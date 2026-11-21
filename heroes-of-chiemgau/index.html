@@ -683,10 +683,13 @@ function findPaths(h){
 function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push(v);return st.reverse()}
 
 /* ---------------- Rundenablauf ---------------- */
+// Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
+function AIF(){return {easy:{agg:1.9,inc:0.6,rec:0.6},normal:{agg:1.5,inc:0.85,rec:1},hard:{agg:1.15,inc:1,rec:1}}[G.diff]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
  for(const h of G.heroes)if(h.owner===p&&h.inc)for(const k in h.inc)inc[k]+=h.inc[k];
+ if(p===1)inc.gold=Math.round(inc.gold*AIF().inc);
  if(G.players[p].ai&&G.diff==='hard')inc.gold+=500;
  return inc}
 function newDay(){
@@ -1053,7 +1056,7 @@ function aiTownTurn(t){
  if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
- for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=F.units[k],n=Math.min(t.av[k],maxAfford(P,U[u].cost));if(n<=0)continue;
+ for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=F.units[k],n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(t.owner===1?AIF().rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
  if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/10))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
@@ -1071,7 +1074,7 @@ function objValue(h,o,P){
   case 'mon':{const ms=o.n*U[o.t].aiv;return hs>ms*1.6?ms*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
-   {if(o.owner>=0&&G.day<{easy:22,normal:15,hard:8}[G.diff])return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*1.3?(o.owner<0?12000:25000):0}
+   {if(o.owner>=0&&G.day<{easy:22,normal:15,hard:8}[G.diff])return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&h.owner===1?AIF().agg:1.3)?(o.owner<0?12000:25000):0}
  }return 0}
 async function aiHeroTurn(h){
  const tried=new Set();
@@ -1083,7 +1086,7 @@ async function aiHeroTurn(h){
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&m.n*U[m.t].aiv*1.6>hs)return}
    const sc=v/Math.pow(1+P.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key}}};
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
-  for(const e of G.heroes){if(e.owner===h.owner)continue;const es=armyStr(e.army,e);if(hs>es*1.3)consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
+  for(const e of G.heroes){if(e.owner===h.owner)continue;const es=armyStr(e.army,e);if(hs>es*(h.owner===1?AIF().agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
   if(!best)return;
   const steps=pathTo(P,best.i);
   const did=await moveHero(h,steps);
