@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .msub{display:block;font-size:13px;color:#f3e3b5;opacity:.85;margin-top:2px}
 .mback{font-size:15px;padding:6px 12px}
 .tsw{display:flex;align-items:center;gap:8px;margin-top:6px}.tsw .btn{width:44px;height:38px;padding:0;font-size:24px;line-height:1}
+.xarts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.xart{display:flex;align-items:center;gap:6px;padding:4px 8px;font-size:14px;text-align:left}.xart small{display:block;font-size:11px;opacity:.8}.xart b{margin-left:4px}
 .xrow{border:1px solid #6b5332;border-radius:8px;padding:8px;background:#0003}.xh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
@@ -1436,9 +1437,10 @@ function reArmy(){UI.xch?renderExchange():UI.town?renderTown():renderSide()}
 function openExchange(a,b){UI.xch={a:a.id,b:b.id};UI.asel=null;renderExchange()}
 function renderExchange(){const a=heroById(UI.xch.a),b=heroById(UI.xch.b);if(!a||!b){UI.xch=null;closeModal();return}
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
- const row=(h,k)=>`<div class="xrow"><div class="xh">${heroIcon(h,56)}<div><b>${h.name}</b><div class="small">${heroTitle(h)}, Stufe ${h.level}</div></div></div><div class="row" style="flex-wrap:wrap">${h.army.map((s,i)=>slotHtml(s,k,i,sel(k,i),true)).join('')}</div></div>`;
- modal(`<div class="panel" style="width:min(560px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.xClose()">✖</button><h2 style="margin-top:0">🤝 Truppen tauschen</h2>
- <div class="small" style="margin-bottom:8px">Tippe einen Trupp an und dann ein Feld beim anderen Helden. Gleiche Einheiten werden zusammengelegt.</div>
+ const row=(h,k)=>`<div class="xrow"><div class="xh">${heroIcon(h,56)}<div><b>${h.name}</b><div class="small">${heroTitle(h)}, Stufe ${h.level}</div></div></div><div class="row" style="flex-wrap:wrap">${h.army.map((s,i)=>slotHtml(s,k,i,sel(k,i),true)).join('')}</div>
+  <div class="xarts">${h.arts.length?h.arts.map((a,i)=>`<button class="btn xart" title="${ART[a].n}: ${artDesc(a)}" onclick="A.xArt('${k}',${i})">${artIcon(a,26)}<span>${ART[a].n}<small>${artDesc(a)}</small></span><b>${k==='xa'?'⬇':'⬆'}</b></button>`).join(''):'<span class="small">Keine Gegenstände</span>'}</div></div>`;
+ modal(`<div class="panel" style="width:min(560px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.xClose()">✖</button><h2 style="margin-top:0">🤝 Helden treffen</h2>
+ <div class="small" style="margin-bottom:8px">Tippe einen Trupp an und dann ein Feld beim anderen Helden. Gleiche Einheiten werden zusammengelegt. Gegenstände antippen, um sie weiterzugeben.</div>
  ${row(a,'xa')}<div class="choice even" style="margin:6px 0"><button class="btn" onclick="A.xAll('xb','xa')">⬆ Alle zu ${a.name}</button><button class="btn" onclick="A.split()">✂️ Teilen</button><button class="btn" onclick="A.xAll('xa','xb')">⬇ Alle zu ${b.name}</button></div>${row(b,'xb')}
  <div class="choice even" style="margin-top:12px"><button class="btn big" onclick="A.xClose()">Fertig</button></div></div>`)}
 function armyArr(key){if(key==='xa')return heroById(UI.xch.a).army;if(key==='xb')return heroById(UI.xch.b).army;if(key==='g')return objById(UI.town).gar;if(key==='v'){const t=objById(UI.town);return heroAt(idx(t.x,t.y)).army}return heroById(UI.sel).army}
@@ -1461,6 +1463,8 @@ const A={
   const k=Math.floor(a.n/2);a.n-=k;arr[j]={t:a.t,n:k};UI.asel=null;reArmy()},
  xAll(from,to){const src=armyArr(from),dst=armyArr(to);const keep=src.findIndex(Boolean);for(let i=0;i<7;i++){if(i===keep)continue;const t=src[i];if(t&&addUnits(dst,t.t,t.n))src[i]=null}
   if(keep>=0){const t=src[keep];const same=dst.find(x=>x&&x.t===t.t);if(same&&t.n>1){same.n+=t.n-1;t.n=1}}UI.asel=null;renderExchange()},
+ xArt(k,i){const from=heroById(k==='xa'?UI.xch.a:UI.xch.b),to=heroById(k==='xa'?UI.xch.b:UI.xch.a);const a=from.arts.splice(i,1)[0];if(!a)return;to.arts.push(a);
+  from.mp=Math.min(from.mp,maxMp(from));from.mana=Math.min(from.mana,maxMana(from));toast(`${artIcon(a,18)} ${ART[a].n} → ${to.name}`);renderExchange()},
  xClose(){UI.xch=null;UI.asel=null;closeModal();renderSide();autoSave()},
  allToHero(){const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
@@ -1533,7 +1537,7 @@ const A={
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>
-  <p><b>Helden treffen:</b> Tippe einen deiner anderen Helden auf der Karte an – dein Held läuft hin und ihr könnt Truppen tauschen.</p>
+  <p><b>Helden treffen:</b> Tippe einen deiner anderen Helden auf der Karte an – dein Held läuft hin und ihr könnt Truppen und Gegenstände tauschen.</p>
   <p><b>Stadt:</b> Doppelklick auf deine Stadt oder Klick in der Seitenleiste. Pro Tag ein Gebäude. Jede Woche wachsen neue Kreaturen nach.
   Ziehe Helden in die Stadt, um Truppen aus der Garnison aufzunehmen.</p>
   <p><b>Kampf:</b> Einheiten handeln nach Geschwindigkeit. Klicke auf ein Feld zum Bewegen oder auf einen Gegner zum Angreifen (die Mausposition bestimmt die Seite).
