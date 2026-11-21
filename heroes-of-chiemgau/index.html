@@ -111,6 +111,12 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .hero-hd .lvb{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);border:1px solid #c9a55a;border-radius:12px;padding:1px 8px;font-size:12px}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 .perks{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:#e6d39a}.perks li{padding:1px 0}.perks li::before{content:'✦ ';color:var(--gold)}
+.hpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.hp{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:2px solid #5a4422;border-radius:10px;padding:6px 4px;cursor:pointer;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%)}
+.hp input{position:absolute;opacity:0;pointer-events:none}
+.hp:has(input:checked){border-color:#ffd96a;box-shadow:0 0 10px rgba(255,217,106,.6)}
+.hp:has(input:focus-visible){outline:2px solid #ffd96a}
+.hp .pk{font-size:11px;color:#e6d39a;line-height:1.25}
 .chip{background:rgba(0,0,0,.35);border:1px solid #5a4422;border-radius:12px;padding:2px 8px;font-size:13px;white-space:nowrap}
 .bars{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;font-size:12px}
 .iconbtn{font-size:18px;padding:4px 10px}
@@ -485,7 +491,7 @@ function genWorld(o){
  const cg=o.map==='chiemgau';
  const W=cg?CG.W:o.w,H=cg?CG.H:o.h,pf=o.fac,af=pf==='kingdom'?'covenant':'kingdom',nm=getNames();
  G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:cg?'chiemgau':'random',labels:[],
-  names:[nm.ally.slice(),nm.enemy.slice()],
+  names:[(()=>{const a=nm.ally.slice();const k=o.hero!=null?a.findIndex(l=>parseName(l).n===o.hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a})(),nm.enemy.slice()],
   players:[{name:'Du',color:'#3a7bd5',f:pf,res:{},ai:false},{name:'Computer',color:'#d53a3a',f:af,res:{},ai:true}],
   fog:[new Array(W*H).fill(0),new Array(W*H).fill(0)]};
  const isl=new Uint8Array(W*H);let towns,extra=null;
@@ -1367,8 +1373,8 @@ const A={
  menu(){startScreen(true)},
  newGame(){startScreen(false)},
  start(){const v=k=>document.querySelector(`input[name=${k}]:checked`).value;const sz={s:[36,28],m:[48,36],l:[64,48]}[v('size')];
-  if(v('map')==='chiemgau')return A.startWith({map:'chiemgau',fac:v('fac'),diff:v('diff')});
-  A.startWith({w:sz[0],h:sz[1],fac:v('fac'),diff:v('diff')})},
+  const hero=v('hero');if(v('map')==='chiemgau')return A.startWith({map:'chiemgau',fac:v('fac'),diff:v('diff'),hero});
+  A.startWith({w:sz[0],h:sz[1],fac:v('fac'),diff:v('diff'),hero})},
  startWith(o){closeModal();genWorld(o);loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
@@ -1396,11 +1402,12 @@ window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 function startScreen(inGame){
  let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
  const r=(n,v,l,c)=>`<label style="margin-right:12px;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel" style="width:min(560px,94vw)"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
- <h3>Karte</h3>${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}
+ modal(`<div class="panel" style="width:min(720px,96vw)"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
+ <h3>Dein Startheld</h3><div class="hpick">${DEF_NAMES.ally.map(parseName).map((e,k)=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${k===0?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.png" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
+ <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}</div>
  <h3>Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
- <h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}
+ <div id="sizeBox" hidden><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}</div>
  <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
 }
 
