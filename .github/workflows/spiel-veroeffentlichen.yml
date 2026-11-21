@@ -3,7 +3,7 @@ name: Spiel veröffentlichen
 on:
   push:
     branches: [ccr-d96ac0f2-e5eckb, main]
-    paths: ['kronen-und-klingen/**', '.github/workflows/spiel-veroeffentlichen.yml']
+    paths: ['heroes-of-chiemgau/**', '.github/workflows/spiel-veroeffentlichen.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,8 +26,8 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp kronen-und-klingen/index.html _site/
-          cp -r kronen-und-klingen/img _site/
+          cp heroes-of-chiemgau/index.html _site/
+          cp -r heroes-of-chiemgau/img _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
