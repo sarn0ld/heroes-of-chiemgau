@@ -31,6 +31,7 @@ Die Beschreibung bestimmt im Spiel auch Klasse und Boni:
 | `juli.png` | Juli, bärtiger Holzfäller mit dunklen Haaren und rot-schwarz kariertem Hemd, Axt über der Schulter | Holzfäller: +2 Holz/Tag, Hemd +1 Verteidigung |
 | `arne.png` | Arne, blonder Paladin mit langen, vollen Locken und schwarzer Brille, glänzende Rüstung mit Wappenrock | Paladin: +1 Verteidigung, +1 Wissen, Brille +1 Wissen |
 | `stefan.png` | Stefan, braunhaariger Barbar mit Schnauzbart, Fellumhang und mächtiger Streitaxt | Barbar: +2 Angriff, Bart +1 Angriff |
+| `julebaer.png` | Julebär, drahtiger Druide mit weißblonder Halbglatze, Eichenstab mit Mistelzweig, grüner Umhang aus Moos und Blättern | Druide: +1 Wissen, +1 Holz/Tag, Halbglatze +1 Zaubermacht, drahtig +150 Bewegung |
 | `david.png` | David, Magier mit kurzem aschblondem/grauem Haar, Magierrobe, unter dem Arm ein Skateboard mit Runen | Magier: +1 Zaubermacht, Skateboard +300 Bewegung |
 | `herzog-tassilo.png` | Herzog Tassilo, stolzer frühmittelalterlicher Ritter-Herzog in Kettenhemd und Krone | Ritter |
 | `der-abt-von-seeon.png` | Der Abt von Seeon, finsterer Totenbeschwörer in schwarzer Kutte, grünes Geisterlicht | Nekromant |

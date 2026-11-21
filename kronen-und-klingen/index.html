@@ -229,7 +229,7 @@ function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+
 function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s*=1+0.05*(hstat(h,'att')+hstat(h,'def'))+0.02*hstat(h,'pow')*Math.min(1,h.spells.length);return s}
 
 const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd','Arne – der blonde Paladin mit langen vollen Locken und schwarzer Brille',
-  'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard'],
+  'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard','Julebär – der drahtige Druide mit weißblonder Halbglatze'],
  enemy:['Heinz vom Stein – der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit Eisenhelm, rotem Bart und Streitkolben','Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
   'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Ritter vom Inn mit Eisenhelm']};
 function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,200)}
@@ -239,11 +239,14 @@ const TRAITS=[
  {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1,know:1},d:'+1 Verteidigung, +1 Wissen'},
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
- {k:/magier|zauber|hexe|druid/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
+ {k:/druide/i,t:'Druide',cls:'mage',st:{know:1},inc:{wood:1},d:'+1 Wissen, +1 Holz pro Tag'},
+ {k:/magier|zauber|hexe/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
  {k:/wilderer|j[äa]ger|sch[üu]tze/i,t:'Jäger',cls:'warrior',st:{att:1},mp:150,d:'+1 Angriff, +150 Bewegung'},
  {k:/raubritter/i,t:'Raubritter',cls:'warrior',st:{att:1},inc:{gold:200},d:'+1 Angriff, Wegzoll: +200 Gold pro Tag'},
  {k:/k[öo]nig/i,t:'König',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
  {k:/ritter|herzog|graf/i,t:'Ritter',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
+ {k:/halbglatze|glatze/i,x:1,st:{pow:1},d:'👨‍🦲 Halbglatze: +1 Zaubermacht'},
+ {k:/drahtig/i,x:1,mp:150,d:'🏃 Drahtig: +150 Bewegung'},
  {k:/skateboard/i,x:1,mp:300,d:'🛹 Skateboard: +300 Bewegung'},
  {k:/brille/i,x:1,st:{know:1},d:'👓 Brille: +1 Wissen'},
  {k:/kariert/i,x:1,st:{def:1},d:'🧥 Kariertes Hemd: +1 Verteidigung'},
