@@ -1,0 +1,14 @@
+name = "heroes-of-chiemgau"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "GAME"
+class_name = "GameDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameDO"]
+
+[vars]
+VAPID_SUBJECT = "https://sarn0ld.github.io/heroes-of-chiemgau/"
