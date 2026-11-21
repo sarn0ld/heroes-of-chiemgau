@@ -301,6 +301,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new
  im.src=path}
 const OBJ_IMG=['tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.png`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.png`);
+ for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.png`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map()});
  for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
