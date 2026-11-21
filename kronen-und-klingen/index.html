@@ -64,7 +64,7 @@ table.st{border-collapse:collapse;font-size:13px}
 table.st td{padding:1px 6px}
 .title{font-size:44px;color:var(--gold);text-align:center;margin:0;letter-spacing:2px;text-shadow:0 2px 0 #000}
 .sub{text-align:center;color:var(--dim);margin-bottom:14px}
-.spellb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.spellb{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 .spellb .btn{text-align:left}
 textarea{background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;font-family:inherit;font-size:14px;padding:6px;border-radius:3px}
 html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -762,7 +762,7 @@ async function interact(h,o){
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
   case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`⛏️ ${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast('⛲ Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`⛲ ${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
-  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`⛩️ Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<br><span class=small>${SP[o.sp].d}</span>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
+  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`⛩️ Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
   case 'stone':if(h.vis['s'+o.id]){if(hum)toast('🗿 Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast(`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
   case 'castle':if(o.done){if(hum)toast('🏛️ Das Schloss wurde bereits geplündert.')}else{o.done=1;P.res.gold+=5000;h.arts.push('crown');
@@ -932,6 +932,16 @@ function hit(a,d,ranged,ret){
  if(U[a.t].drain&&!ranged&&a.n>0){const before=pool(a);setPool(a,Math.min(a.n0*U[a.t].hp,before+Math.round(dmg*0.5)));if(pool(a)>before)fx(a.c,`+${pool(a)-before}`,'#7f7')}
 }
 function spellPower(h){return Math.max(1,hstat(h,'pow'))}
+function spellText(sp,h){const S=SP[sp],a=h?spellAmt(sp,h):null,d=h?spellPower(h)+1:null,n=(v,f)=>v!=null?`<b>${v}</b>`:f;
+ const T={arrow:`Ein Lichtpfeil trifft eine feindliche Einheit für ${n(a,'10 × Zaubermacht + 10')} Schaden.`,
+  bolt:`Ein Blitz schlägt in eine feindliche Einheit ein: ${n(a,'25 × Zaubermacht + 10')} Schaden.`,
+  inferno:`Feuerball auf ein Feld und alle sechs Nachbarfelder: je ${n(a,'15 × Zaubermacht + 15')} Schaden. Trifft auch eigene Einheiten!`,
+  heal:`Heilt eine eigene Einheit um ${n(a,'40 × Zaubermacht + 20')} Trefferpunkte und holt Gefallene zurück.`,
+  haste:`Eigene Einheit wird schneller: +3 Tempo für ${n(d,'Zaubermacht + 1')} Runden.`,
+  slow:`Feindliche Einheit bewegt sich nur noch halb so weit, ${n(d,'Zaubermacht + 1')} Runden lang.`,
+  bless:`Eigene Einheit trifft immer mit Maximalschaden, ${n(d,'Zaubermacht + 1')} Runden lang.`,
+  stone:`Eigene Einheit bekommt +4 Verteidigung für ${n(d,'Zaubermacht + 1')} Runden.`}[sp];
+ return `${T}<div class="small" style="margin-top:3px">${spellIcon(sp,14)} Stufe ${S.l} · ${S.cost} Mana · im Kampf, einmal pro Runde</div>`}
 function spellAmt(sp,h){const p=spellPower(h);return {arrow:10*p+10,bolt:25*p+10,inferno:15*p+15,heal:40*p+20}[sp]||0}
 function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
  if(S.tg==='area')return [c,...hNb(c)].map(stackAt).filter(Boolean);
@@ -1279,7 +1289,7 @@ function renderTown(){
  <h3>Bauen ${t.built?'<span class="small">(heute schon gebaut)</span>':''}</h3><div class="ugrid">${blds}</div>`;
  if(t.b.tavern){const n=myHeroes().length;const nx=(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[0])||[]).map(parseName).find(e=>!used.has(e.n))})();
   html+=`<h3>🍺 Taverne</h3><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${nx.d||''}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
- if(t.b.mage1)html+=`<h3>🔮 Magiergilde</h3><div class="row">${t.gs.map(s=>`<span class="card" title="${SP[s].d}">${spellIcon(s,22)} ${SP[s].n} <span class=small>(${SP[s].cost} Mana)</span></span>`).join('')}</div><div class="small">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div>`;
+ if(t.b.mage1)html+=`<h3>🔮 Magiergilde</h3><div class="small" style="margin-bottom:6px">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div><div class="spellb">${t.gs.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,vh)}</div></div></div>`).join('')}</div>`;
  if(t.b.market){const rate={wood:[250,60],ore:[250,60],crystal:[500,120]};html+=`<h3>⚖️ Marktplatz</h3>${Object.keys(rate).map(r=>`<div class="row" style="margin-bottom:4px"><span style="width:100px">${resIcon(r,20)} ${RNAME[r]}</span>
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1 (${rate[r][0]}💰)</button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5</button>
   <button class="btn" onclick="A.trade('${r}',-1,1)" ${P.res[r]>=1?'':'disabled'}>Verkaufe 1 (${rate[r][1]}💰)</button><button class="btn" onclick="A.trade('${r}',-1,5)" ${P.res[r]>=5?'':'disabled'}>Verkaufe 5</button></div>`).join('')}`}
@@ -1332,12 +1342,12 @@ const A={
  heroInfo(){const h=heroById(UI.sel);if(!h)return;ask(h.name,`<div class="small" style="margin-bottom:6px">${heroTitle(h)}, Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung</div>${h.desc?`<p style="font-style:italic">„${h.name} ${h.desc}“</p>`:''}${(h.traits||[]).map(t=>`<div class="chip" style="display:inline-block;margin:2px">${t}</div>`).join('')}`,['Schließen'],heroIcon(h,260))},
  spellbook(){const h=heroById(UI.sel);if(!h)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauberbuch von ${h.name}</h2><div class="small">Mana ${h.mana}/${maxMana(h)} · Zaubermacht ${spellPower(h)}</div>
-   <div class="spellb" style="margin-top:8px">${h.spells.map(s=>`<div class="card"><b>${spellIcon(s,22)} ${SP[s].n}</b> <span class="small">Stufe ${SP[s].l}, ${SP[s].cost} Mana</span><div class="d">${SP[s].d}</div></div>`).join('')||'<div class=small>Noch keine Zauber. Besuche Schreine oder eine Magiergilde.</div>'}</div>
+   <div class="spellb" style="margin-top:8px">${h.spells.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,h)}</div></div></div>`).join('')||'<div class=small>Noch keine Zauber. Besuche Schreine oder eine Magiergilde.</div>'}</div>
    <div class="choice"><button class="btn big" onclick="closeModal()">Schließen</button></div></div>`)},
  cAct(type){if(C&&C.resolve)C.resolve({type})},
  cSpell(){if(!C||!C.resolve)return;const s=C.active,sd=C.sides[s.side],h=sd.hero;if(!h||sd.cast)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauber wirken</h2><div class="small">Mana ${h.mana} · Zaubermacht ${spellPower(h)}</div><div class="spellb" style="margin-top:8px">
-   ${h.spells.map(x=>`<button class="btn" ${SP[x].cost<=h.mana?'':'disabled'} onclick="A.pickSpell('${x}')"><b>${spellIcon(x,24)} ${SP[x].n}</b> (${SP[x].cost})<br><span class="small">${SP[x].d}</span></button>`).join('')}</div>
+   ${h.spells.map(x=>`<button class="btn cunit" style="text-align:left" ${SP[x].cost<=h.mana?'':'disabled'} onclick="A.pickSpell('${x}')"><div>${spellIcon(x,44)}</div><div style="min-width:0"><b>${SP[x].n}</b><div class="small">${spellText(x,h)}</div></div></button>`).join('')}</div>
    <div class="choice"><button class="btn" onclick="closeModal()">Abbrechen</button></div></div>`)},
  pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
