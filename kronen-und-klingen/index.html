@@ -51,6 +51,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .rec input{width:60px;background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;padding:3px}
 .choice{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 .choice .btn{min-width:120px}
+.choice.even{justify-content:center}.choice.even .btn{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;justify-content:center;gap:6px}
 .log{font-size:12px;color:#d8c89f;max-height:220px;overflow-y:auto;border:1px solid #5a4422;padding:4px;background:rgba(0,0,0,.25)}
 .log div{border-bottom:1px solid rgba(255,255,255,.05);padding:1px 0}
 .queue{display:flex;flex-wrap:wrap;gap:3px}
@@ -1171,7 +1172,7 @@ function attackPlan(){
 }
 function drawCombat(){
  const g=geo();
- const bgi=FULL[C.bg];if(bgi){const k=Math.max(VW/bgi.width,VH/bgi.height);ctx.drawImage(bgi,(VW-bgi.width*k)/2,(VH-bgi.height*k)/2,bgi.width*k,bgi.height*k);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,VW,VH)}
+ const bgi=FULL[C.bg];if(bgi){const hf=0.4,gt=Math.max(0,g.oy-g.R*0.3),k=Math.max(VW/bgi.width,(VH-gt)/((1-hf)*bgi.height));ctx.drawImage(bgi,(VW-bgi.width*k)/2,gt-hf*bgi.height*k,bgi.width*k,bgi.height*k);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,VW,VH)}
  else{const gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#3d5f2c');gr.addColorStop(1,'#2a4420');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
  ctx.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<40;k++){ctx.beginPath();ctx.arc(hash(k,1)*VW,hash(k,2)*VH,10+hash(k,3)*40,0,7);ctx.fill()}}
  const plan=attackPlan();
@@ -1180,9 +1181,10 @@ function drawCombat(){
   if(C.active&&C.active.c===i&&!C.fast)f='rgba(255,217,106,.3)';
   if(plan&&plan.type==='melee'&&plan.from===i)f='rgba(255,217,106,.5)';
   if(i===C.hover)f=f?'rgba(255,255,255,.3)':'rgba(255,255,255,.1)';
+  if(C.obst.has(i))f='rgba(20,12,4,.45)';
   if(C.targeting&&C.hover>=0&&SP[C.targeting].tg==='area'&&(i===C.hover||hNb(C.hover).includes(i)))f='rgba(255,120,40,.35)';
   if(f){ctx.fillStyle=f;ctx.fill()}ctx.strokeStyle=FULL[C.bg]?'rgba(255,245,200,.33)':'rgba(0,0,0,.28)';ctx.lineWidth=FULL[C.bg]?1.3:1;ctx.stroke()}
- for(const o of C.obst){const [cx,cy]=hc(o),k=C.obstIcon[o];icon('o_'+k,{fels:'🪨',laubbaum:'🌳',tanne:'🌲'}[k]||'🪨',cx,cy-(IMG['o_'+k]?g.R*0.2:0),IMG['o_'+k]?g.R*1.35:g.R*1.3,true)}
+ for(const o of C.obst){const [cx,cy]=hc(o),k=C.obstIcon[o];(IMGO['o_'+k]?iconMap:icon)('o_'+k,{fels:'🪨',laubbaum:'🌳',tanne:'🌲'}[k]||'🪨',cx,cy-g.R*0.25,g.R*1.45,true)}
  const ss=C.stacks.filter(s=>s.n>0).sort((a,b)=>(a.ay||hc(a.c)[1])-(b.ay||hc(b.c)[1]));
  const t=performance.now();
  for(const s of ss){let [cx,cy]=hc(s.c);if(s.ax!==undefined){cx=s.ax;cy=s.ay}
@@ -1290,7 +1292,7 @@ function modal(html){const m=$('#modal');m.innerHTML=html;m.style.display='flex'
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML=''}
 function ask(title,text,buttons,img){return new Promise(res=>{
  if(G&&G.players[0].ai&&UI.autoplay){res(0);return}
- modal(`<div class="panel" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
+ modal(`<div class="panel" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
 function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
