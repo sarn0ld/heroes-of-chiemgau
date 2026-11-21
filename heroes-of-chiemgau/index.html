@@ -715,8 +715,10 @@ async function endTurn(){
  if(G.players[0].ai){await aiTurn(0);UI.busy=false;renderSide();if(!G.over&&UI.autoplay)return endTurn();return}
  UI.busy=false;startTurn();
 }
+function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||G.players[0].ai||G.cur!==0)return;try{localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}}
+function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
- toast('📅 '+dateStr());
+ toast('📅 '+dateStr());setTimeout(autoSave,0);
  const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
  const h=heroById(UI.sel);if(h)centerOn(h.x,h.y);else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
  renderSide();
@@ -731,7 +733,7 @@ function checkEnd(){
  return false;
 }
 function showEnd(win){
- UI.busy=false;
+ UI.busy=false;try{localStorage.removeItem('kk_auto')}catch(e){}
  modal(`<div class="panel" style="text-align:center;min-width:360px"><h2>${win?'🏆 Sieg!':'💀 Niederlage'}</h2>
  <p>${win?'Alle feindlichen Helden und Städte sind gefallen. Das Reich gehört dir!':'Du hast alle Helden und Städte verloren.'}</p>
  <p class="small">Gespielt bis ${dateStr()}</p><button class="btn big" onclick="A.newGame()">Neues Spiel</button></div>`);
@@ -1332,7 +1334,7 @@ function modal(html){const m=$('#modal');m.innerHTML=html;m.style.display='flex'
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML=''}
 function ask(title,text,buttons,img){return new Promise(res=>{
  if(G&&G.players[0].ai&&UI.autoplay){res(0);return}
- modal(`<div class="panel" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
+ modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
 function toast(t){if(UI.sim)return;const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
@@ -1344,7 +1346,7 @@ const A={
  selHero(id){if(UI.mobile)A.side(false);UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h)centerOn(h.x,h.y);renderSide()},
  nextHero(){const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>h.mp>=70)||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||G.cur!==0)return;const h=heroById(UI.path.hid);if(!h)return;UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
-  UI.path=null;await moveHero(h,steps);UI.busy=false;
+  UI.path=null;await moveHero(h,steps);UI.busy=false;autoSave();
   if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&!G.over){const P=findPaths(h);if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
  slot(key,i){
   const inTown=!!UI.town;const s=UI.asel;
@@ -1359,7 +1361,7 @@ const A={
   const k=Math.floor(a.n/2);a.n-=k;arr[j]={t:a.t,n:k};UI.asel=null;UI.town?renderTown():renderSide()},
  allToHero(){const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
- closeTown(){UI.town=null;UI.asel=null;closeModal();renderSide()},
+ closeTown(){UI.town=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(t.built||!canAfford(G.players[0],b.cost))return;doBuild(t,id);toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){A.recruit(k,n)},
  recruit(k,nn){const t=objById(UI.town),P=G.players[0],u=FAC[t.f].units[k],T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
@@ -1385,14 +1387,15 @@ const A={
  pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
  save(){if(UI.busy||G.mode!=='map')return;try{localStorage.setItem('kk_save',JSON.stringify(G));toast('💾 Spiel gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}},
- load(){let s=null;try{s=localStorage.getItem('kk_save')}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
-  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();toast('📂 Spiel geladen')},
+ load(key){key=key||'kk_save';let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
+  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
+ resume(){A.load('kk_auto')},
  menu(){startScreen(true)},
  newGame(){startScreen(false)},
  start(){const v=k=>document.querySelector(`input[name=${k}]:checked`).value;const sz={s:[36,28],m:[48,36],l:[64,48]}[v('size')];
   const hero=v('hero');if(v('map')==='chiemgau')return A.startWith({map:'chiemgau',fac:v('fac'),diff:v('diff'),hero});
   A.startWith({w:sz[0],h:sz[1],fac:v('fac'),diff:v('diff'),hero})},
- startWith(o){closeModal();genWorld(o);loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
+ startWith(o){closeModal();genWorld(o);backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
@@ -1420,11 +1423,13 @@ function startScreen(inGame){
  let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
  const r=(n,v,l,c)=>`<label style="margin-right:12px;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel" style="width:min(720px,96vw)"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
+ ${(()=>{const a=inGame?null:readAuto();if(!a||a.over)return '';const h=(a.heroes||[]).find(x=>x.owner===0);return `<div class="choice"><button class="btn big" style="flex:1;font-size:19px;padding:12px" onclick="A.resume()">▶ Weiterspielen<br><span class="small" style="color:#f3e3b5">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span></button></div>`})()}
  <h3>Dein Startheld</h3><div class="hpick">${DEF_NAMES.ally.map(parseName).map((e,k)=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${k===0?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.png" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
  <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}</div>
  <h3>Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
  <div id="sizeBox" hidden><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}</div>
+ 
  <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
 }
 
@@ -1506,6 +1511,19 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{UI.keys[e.key]=false});
 window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
+window.addEventListener('pagehide',autoSave);
+// Zurück-Taste: erst Fenster schließen, dann zweimal zum Verlassen
+function backTrap(){try{if(!history.state||!history.state.kk)history.pushState({kk:1},'')}catch(e){}}
+function handleBack(){
+ if(C&&C.targeting){C.targeting=null;renderCombatSide();return true}
+ if($('#side').classList.contains('open')){A.side(false);return true}
+ const m=$('#modal');if(m.style.display==='flex'){if(m.querySelector('[data-ask]'))return true;if(UI.town){A.closeTown();return true}if(G){closeModal();return true}return false}
+ return false}
+window.addEventListener('popstate',()=>{if(!G){return}
+ if(handleBack()){backTrap();return}
+ const now=Date.now();if(UI.backArm&&now-UI.backArm<3000){autoSave();UI.backArm=0;history.back();return}
+ UI.backArm=now;toast('Zum Verlassen nochmal „Zurück“ drücken – dein Spiel wird gespeichert');backTrap()});
 
 /* ---------------- Hauptschleife ---------------- */
 function mapSig(){let s=`${Math.round(UI.cam.x)},${Math.round(UI.cam.y)},${UI.z},${UI.hover},${UI.sel},${UI.busy},${G.cur},${G.day},${G.objs.length},${UI.path?UI.path.dest+':'+UI.path.steps.length:'-'},${UI.ver},${UI.fogv},${UI.imgv},${VW},${VH},${G.mode}`;
