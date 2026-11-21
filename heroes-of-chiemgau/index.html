@@ -340,7 +340,7 @@ function makeHero(owner,f,x,y,big){
  const inc={},traits=[];let mpb=0;
  for(const t of [main,...extras].filter(Boolean)){for(const k in t.st||{})st[k]+=t.st[k];for(const k in t.inc||{})inc[k]=(inc[k]||0)+t.inc[k];mpb+=t.mp||0;traits.push(t.d)}
  const u=F.units,army=emptyArmy();
- army[0]={t:u[0],n:ri(12,22)};army[1]={t:u[1],n:ri(4,8)};if(big)army[2]={t:u[2],n:ri(2,4)};
+ army[0]={t:u[0],n:ri(18,26)};army[1]={t:u[1],n:ri(7,10)};if(big)army[2]={t:u[2],n:ri(3,5)};
  const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};
  if(cls==='mage')h.spells.push(pick(['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
@@ -510,8 +510,8 @@ function genWorld(o){
  const isRoad=i=>G.terr[i]==='road'||G.terr[i]==='bridge';
  const take=(cond,blocking)=>{for(const i of free){if(occ[i]||!spaced(i))continue;if(blocking&&(isRoad(i)||pnb(i)<6))continue;if(cond&&!cond(i))continue;occ[i]=1;return i}return -1};
  const at=(i,ob)=>{ob.x=i%W;ob.y=(i/W)|0;return addObj(ob)};
- const NR={1:[15,30],2:[10,22],3:[7,15],4:[4,10],5:[3,7],6:[2,4],7:[1,2]};
- const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?6.5:5.5))+(bonus||0)+(cg&&y>=51?1:0),1,7);
+ const NR={1:[12,22],2:[8,16],3:[5,11],4:[3,8],5:[2,5],6:[1,3],7:[1,2]};
+ const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?7:6))+(bonus||0)+(cg&&y>=51?1:0),1,7);
   let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
@@ -812,7 +812,7 @@ function side(kind,ref){
  if(kind==='hero')return {kind,ref,owner:ref.owner,hero:ref,army:ref.army};
  if(kind==='town')return {kind,ref,owner:ref.owner,hero:null,army:ref.gar,town:ref};
  // Monster: in mehrere Trupps aufteilen
- const k=clamp(Math.ceil(ref.n/Math.max(1,{1:6,2:5,3:4,4:3,5:2,6:1,7:1}[U[ref.t].tier]*2)),1,5);
+ const k=clamp(Math.ceil(ref.n/Math.max(1,{1:6,2:5,3:4,4:3,5:2,6:1,7:1}[U[ref.t].tier]*2)),1,3);
  const k2=Math.min(k,ref.n),arr=emptyArmy();let rest=ref.n;
  for(let i=0;i<k2;i++){const n=Math.floor(ref.n/k2)+(i<ref.n%k2?1:0);arr[i]={t:ref.t,n};rest-=n}
  return {kind:'mon',ref,owner:-1,hero:null,army:arr};
@@ -822,7 +822,7 @@ async function fightMonster(h,m){
   UI.autoNext=r===1}
  await battle(side('hero',h),side('mon',m));
 }
-function strWord(my,their){const r=their/Math.max(1,my);return r<0.3?'<span style="color:#7f7">sehr schwach</span>':r<0.7?'<span style="color:#bf7">schwach</span>':r<1.2?'<span style="color:#ff7">ebenbürtig</span>':r<2?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
+function strWord(my,their){const r=their/Math.max(1,my);return r<0.25?'<span style="color:#7f7">sehr schwach</span>':r<0.45?'<span style="color:#bf7">schwach</span>':r<0.8?'<span style="color:#ff7">ebenbürtig</span>':r<1.3?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
 
 /* ---------------- Kampf ---------------- */
 const CW=15,CH=11;
@@ -1002,7 +1002,8 @@ async function battle(a,d){
  });
  const L=1-w,ws=sides[w],ls=sides[L];
  const xp=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
- let raised=0;
+ let raised=0,healed=0;
+ if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*0.3);if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
  if(ls.kind==='hero')removeHero(ls.ref);
  if(ls.kind==='mon')removeObj(ls.ref);
@@ -1012,7 +1013,7 @@ async function battle(a,d){
   const youWon=ws.owner>=0&&isHuman(ws.owner);
   const nm=sd=>sd.hero?`${FAC[sd.hero.f].cls[sd.hero.cls].i} ${sd.hero.name}`:sd.kind==='town'?`🏰 Garnison von ${sd.ref.name}`:`${U[sd.army.find(Boolean).t].i} Wilde Kreaturen`;
   await ask(youWon?'🏆 Sieg!':'💀 Niederlage',`<table class=st><tr><td><b>${nm(a)}</b></td><td>Verluste: ${lossTxt[0]}</td></tr><tr><td><b>${nm(d)}</b></td><td>Verluste: ${lossTxt[1]}</td></tr></table>
-   ${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
+   ${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
  renderSide();checkEnd();
@@ -1371,7 +1372,7 @@ const A={
   <p><b>Stadt:</b> Doppelklick auf deine Stadt oder Klick in der Seitenleiste. Pro Tag ein Gebäude. Jede Woche wachsen neue Kreaturen nach.
   Ziehe Helden in die Stadt, um Truppen aus der Garnison aufzunehmen.</p>
   <p><b>Kampf:</b> Einheiten handeln nach Geschwindigkeit. Klicke auf ein Feld zum Bewegen oder auf einen Gegner zum Angreifen (die Mausposition bestimmt die Seite).
-  Fernkämpfer schießen, solange kein Feind direkt neben ihnen steht. Jeder Trupp schlägt einmal pro Runde zurück. Dein Held kann einmal pro Runde zaubern.</p>
+  Fernkämpfer schießen, solange kein Feind direkt neben ihnen steht. Jeder Trupp schlägt einmal pro Runde zurück. Dein Held kann einmal pro Runde zaubern. Nach einem Sieg kehren 30 % der Gefallenen verwundet zurück (Lazarett). Die Gefahrenanzeige beim Monster (schwach, ebenbürtig, stark …) hilft bei der Einschätzung.</p>
   <p><b>Tasten:</b> <kbd>Pfeiltasten</kbd>/<kbd>WASD</kbd> scrollen · <kbd>Leertaste</kbd> bewegen · <kbd>H</kbd> nächster Held · <kbd>E</kbd> Zug beenden · <kbd>T</kbd> Stadt · Rechte Maustaste ziehen = Karte verschieben.<br>
   Im Kampf: <kbd>W</kbd> warten · <kbd>D</kbd> verteidigen · <kbd>S</kbd> zaubern · <kbd>A</kbd> Auto-Kampf.</p>
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
