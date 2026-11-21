@@ -648,6 +648,13 @@ function fixReach(){
  }
  if(changed&&typeof chunks!=='undefined'){chunks.clear();chunkPx=0}
  return changed}
+const DUCK=[
+ 'Treffen sich zwei Enten auf dem Chiemsee. Sagt die eine: „Quak!“ Sagt die andere: „Wahnsinn – genau das wollte ich auch gerade sagen!“',
+ 'Warum fliegen Enten im Winter nach Süden? – Weil’s zu Fuß bis Italien einfach zu weit ist.',
+ 'Warum zahlen Enten auf der Chiemsee-Fähre nie? – Sie behaupten jedes Mal, sie seien selbst ein Boot.',
+ 'Geht eine Ente in die Apotheke: „Haben Sie Lippenbalsam?“ – „Gern. Wie möchten Sie zahlen?“ – „Schreiben Sie’s auf meinen Schnabel.“',
+ 'Was macht eine Ente im Kampf gegen den Raubritter? – Sie bleibt ganz ruhig. Wer immer oben schwimmt, geht nicht unter.'];
+function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
 
@@ -872,7 +879,7 @@ async function interact(h,o){
   case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<200){if(hum)toast('⛴️ Zu wenig Bewegungspunkte für die Überfahrt.');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
    if(dest<0){if(hum)toast('⛴️ Der Anleger ist belegt.');return 'stay'}
-   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y)}return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;if(G.ducks===1)await ask('⛴️ Der Fährmann erzählt …','<i>'+duckJoke(0)+'</i><br><br><span class="small">Der Fährmann lacht so laut, dass das Boot schaukelt.</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160));else toast('🦆 '+duckJoke(G.ducks-1),8000)}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    return (await townAssault(h,o,idx(o.x,o.y)))?'enter':'stay';
@@ -1403,7 +1410,7 @@ function renderTown(){
  <h3>Rekrutieren</h3><div class="ugrid">${recs}</div>
  <h3>Bauen ${t.built?'<span class="small">(heute schon gebaut)</span>':''}</h3><div class="ugrid">${blds}</div>`;
  if(t.b.tavern){const n=myHeroes().length;const nx=(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[0])||[]).map(parseName).find(e=>!used.has(e.n))})();
-  html+=`<h3>🍺 Taverne</h3><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
+  html+=`<h3>🍺 Taverne</h3><div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
  if(t.b.mage1)html+=`<h3>🔮 Magiergilde</h3><div class="small" style="margin-bottom:6px">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div><div class="spellb">${t.gs.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,vh)}</div></div></div>`).join('')}</div>`;
  if(t.b.market){const rate={wood:[250,60],ore:[250,60],crystal:[500,120]};html+=`<h3>⚖️ Marktplatz</h3>${Object.keys(rate).map(r=>`<div class="row" style="margin-bottom:4px"><span style="width:100px">${resIcon(r,20)} ${RNAME[r]}</span>
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1 (${rate[r][0]}💰)</button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5</button>
@@ -1421,7 +1428,7 @@ function ask(title,text,buttons,img){return new Promise(res=>{
  modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
-function toast(t){if(UI.sim)return;const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
+function toast(t,ms){if(UI.sim)return;const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),ms||3400)}
 function status(t){$('#status').innerHTML=t||''}
 
 /* ---------------- Aktionen ---------------- */
