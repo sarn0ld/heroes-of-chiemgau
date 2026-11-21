@@ -23,7 +23,7 @@ Für Texturen und Hintergründe gilt dasselbe, aber ohne „transparenter Hinter
 
 ## Heldenporträts → `img/helden/<name>.png`
 
-Die Helden entstehen aus **Name und Beschreibung** (Menü → 👥 Heldennamen, Format `Name – Beschreibung`).
+Die Helden entstehen aus **Name und Beschreibung** (festgelegt in `DEF_NAMES` in der index.html, Format `Name – Beschreibung`).
 Die Beschreibung bestimmt im Spiel auch Klasse und Boni:
 
 | Datei | Prompt-Motiv (Brustbild, Blick leicht zur Seite) | Klasse und Boni im Spiel |

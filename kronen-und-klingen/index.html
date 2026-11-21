@@ -291,7 +291,7 @@ const TRAITS=[
 ];
 function townIcon(t,px){const k=IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'+t.f;return iconHtml(k,FAC[t.f].town,px)}
 function heroTitle(h){return h.title||FAC[h.f].cls[h.cls].n}
-function getNames(){try{const s=JSON.parse(localStorage.getItem('kk_names'));if(s&&s.ally&&s.ally.length&&s.enemy&&s.enemy.length)return s}catch(e){}return DEF_NAMES}
+function getNames(){return DEF_NAMES}
 /* ---------------- Eigene Bilder (optional) ---------------- */
 const IMG={},IMGSRC={},FULL={},IMGO={};
 function outlined(src){const N=256,o=document.createElement('canvas');o.width=o.height=N;const g=o.getContext('2d');const sil=document.createElement('canvas');sil.width=sil.height=N;const sg=sil.getContext('2d');sg.drawImage(src,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#1b1208';sg.fillRect(0,0,N,N);
@@ -1364,8 +1364,7 @@ const A={
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
   <p><b>Chiemgau:</b> Du startest in Wasserburg am Inn, der Gegner in Traunstein. Rosenheim, Prien, Trostberg, Ruhpolding und die Festung Burghausen an der Salzach sind neutral und können erobert werden.
-  Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.
-  Über <b>👥 Heldennamen</b> im Menü trägst du deine Freunde und Gegner ein.</p>
+  Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.</p>
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>
@@ -1381,16 +1380,6 @@ const A={
 Object.assign(A,{
  side(open){$('#side').classList.toggle('open',!!open);if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
  townBtn(){const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===0)return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
- names(){const n=getNames();
-  modal(`<div class="panel" style="width:min(900px,96vw)"><h2>👥 Heldennamen</h2><p class="small">Ein Held pro Zeile im Format <b>Name – Beschreibung</b>, z. B. „Juli – der bärtige Holzfäller mit kariertem Hemd“. Wörter wie Holzfäller, Paladin, Barbar, Magier, Ritter, Jäger, Nekromant oder König bestimmen Klasse und Bonus; auch Brille, Bart, Skateboard … geben kleine Boni. Der erste Eintrag ist der Startheld, weitere Helden kommen aus der Taverne. Gilt für neue Spiele.</p>
-  <div class="row" style="align-items:flex-start;gap:16px"><div style="flex:1;min-width:220px"><h3>Deine Helden (Freunde)</h3><textarea id="nA" rows="8" style="width:100%" oninput="A.slugs()">${n.ally.join('\n')}</textarea></div>
-  <div style="flex:1;min-width:220px"><h3>Gegner</h3><textarea id="nE" rows="8" style="width:100%" oninput="A.slugs()">${n.enemy.join('\n')}</textarea></div></div>
-  <h3>Porträts (optional)</h3><div class="small">Lege Bilder mit diesen Dateinamen in den Ordner <b>img/helden/</b> neben der index.html:</div><div id="nSlug" class="small" style="margin-top:4px"></div>
-  <div class="choice"><button class="btn big" onclick="A.saveNames()">💾 Speichern</button><button class="btn" onclick="A.resetNames()">Standardnamen</button><button class="btn" onclick="A.menu()">Zurück</button></div></div>`);A.slugs()},
- slugs(){const l=[...$('#nA').value.split('\n'),...$('#nE').value.split('\n')].map(parseName).filter(e=>e.n);$('#nSlug').innerHTML=l.map(e=>`${e.n} → <code>${slug(e.n)}.png</code>`).join('<br>')},
- saveNames(){const g=id=>$(id).value.split('\n').map(cleanName).filter(Boolean);const ally=g('#nA'),enemy=g('#nE');if(!ally.length||!enemy.length){toast('Bitte auf beiden Seiten mindestens einen Namen eintragen.');return}
-  try{localStorage.setItem('kk_names',JSON.stringify({ally,enemy}));toast('👥 Namen gespeichert – gelten ab dem nächsten neuen Spiel')}catch(e){toast('Speichern nicht möglich')}A.menu()},
- resetNames(){try{localStorage.removeItem('kk_names')}catch(e){}A.names()},
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
@@ -1402,7 +1391,7 @@ function startScreen(inGame){
  <h3>Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
  <h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}
- <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.names()">👥 Heldennamen</button><button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
+ <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
 }
 
 /* ---------------- Eingabe ---------------- */

@@ -7,7 +7,7 @@ Auch am Handy spielbar (Touch: tippen, wischen, mit zwei Fingern zoomen; im Kamp
 `tools/build-artifact.py` erzeugt eine Fassung zum Veröffentlichen als claude.ai-Artifact.
 
 - **Chiemgau-Karte:** Start in Wasserburg am Inn, Gegner in Traunstein, neutrale Städte Rosenheim, Prien, Trostberg, Ruhpolding und Festung Burghausen; Chiemsee mit Fähren nach Herren- und Fraueninsel, Inn, Alz, Traun, Salzach, Chiemgauer Alpen mit Gipfelkreuzen
-- Helden mit Name und Beschreibung (Menü → Heldennamen); Wörter wie Holzfäller, Paladin, Barbar, Magier bestimmen Klasse und Boni
+- Feste Heldenriege: Juli, Arne, Stefan, David und Julebär gegen Heinz vom Stein und Co.; ihre Beschreibungen bestimmen Klasse und Boni
 - Eigene Grafiken optional, siehe [BILDER.md](BILDER.md)
 - Alternativ: Zufallskarte mit mit Nebel des Krieges, Rohstoffen, Minen, Truhen, Artefakten, Schreinen und Monstern
 - Zwei Fraktionen: Königreich 🏰 und Grabesbund 🏯 (mit Nekromantie), je 7 Kreaturenstufen
