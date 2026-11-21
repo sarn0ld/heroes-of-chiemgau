@@ -110,6 +110,7 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .hero-hd .nm b{font-size:21px;display:block;color:#ffe6a8}
 .hero-hd .lvb{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);border:1px solid #c9a55a;border-radius:12px;padding:1px 8px;font-size:12px}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
+.perks{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:#e6d39a}.perks li{padding:1px 0}.perks li::before{content:'✦ ';color:var(--gold)}
 .chip{background:rgba(0,0,0,.35);border:1px solid #5a4422;border-radius:12px;padding:2px 8px;font-size:13px;white-space:nowrap}
 .bars{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;font-size:12px}
 .iconbtn{font-size:18px;padding:4px 10px}
@@ -120,7 +121,8 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .ucard{position:relative;border:1px solid #6b5228;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%);padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .ucard .pic{height:110px;display:flex;align-items:center;justify-content:center}
 .ucard .badge{position:absolute;top:6px;right:6px;background:#2a5aa5;border:1px solid #e8d08a;border-radius:10px;padding:0 7px;font:bold 13px Arial,sans-serif}
-.ucard.built{border-color:#4f8f3a}.ucard.locked{opacity:.55}
+.ucard.built{border-color:#4f8f3a}
+.ucard .perks{font-size:12px}.ucard.locked{opacity:.55}
 .ucard .nm{font-weight:bold;font-size:14px}
 .ucard .cost{font-size:12px;color:var(--dim)}
 .ucard .bd{font-size:12px;color:#d8c89f;line-height:1.25}
@@ -290,6 +292,10 @@ const TRAITS=[
  {k:/salz/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
 ];
 function townIcon(t,px){const k=IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'+t.f;return iconHtml(k,FAC[t.f].town,px)}
+function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
+ return {title:main?main.t:'',cls:main?main.cls:null,list:[main?`${main.t}: ${main.d}`:null,...ex.map(t=>t.d)].filter(Boolean)}}
+function heroPerks(h){if(!h.traits||!h.traits.length)return [];return h.title?[`${h.title}: ${h.traits[0]}`,...h.traits.slice(1)]:h.traits}
+function perksHtml(list){return list.length?`<ul class="perks">${list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
 function heroTitle(h){return h.title||FAC[h.f].cls[h.cls].n}
 function getNames(){return DEF_NAMES}
 /* ---------------- Eigene Bilder (optional) ---------------- */
@@ -1234,7 +1240,7 @@ function renderSide(){
  if(h){const xpn=xpFor(h.level),xp0=h.level>1?xpFor(h.level-1):0;
   html+=`<div class="hero-hd" onclick="A.heroInfo()" title="Tippen für Beschreibung">${IMGSRC[heroKey(h)]?`<img src="${IMGSRC[heroKey(h)]}" alt="${h.name}">`:`<span class="emo">${FAC[h.f].cls[h.cls].i}</span>`}
    <span class="lvb">⭐ Stufe ${h.level}</span><div class="nm"><b>${h.name}</b><span class="small">${heroTitle(h)}</span></div></div>
-  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${(h.traits||[]).map(t=>`<span class="chip" title="${t}">${(t.match(/^\S+/)||[''])[0].match(/[A-Za-zÄÖÜäöü+]/)?'✦':t.split(' ')[0]}</span>`).join('')}${h.arts.map(a=>`<span class="chip" title="${ART[a].n}: ${artDesc(a)}">${artIcon(a,20)}</span>`).join('')}</div>
+  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${h.arts.map(a=>`<span class="chip" title="${ART[a].n}: ${artDesc(a)}">${artIcon(a,20)}</span>`).join('')}</div>${perksHtml(heroPerks(h))}
   <div class="bars"><span title="Bewegung">🐎</span><div class="bar" title="Bewegung ${Math.floor(h.mp)}"><i style="width:${Math.min(100,h.mp/maxMp(h)*100)}%"></i></div>
    <span title="Mana">✨</span><div class="bar mana" title="Mana ${h.mana}/${maxMana(h)}"><i style="width:${h.mana/Math.max(1,maxMana(h))*100}%"></i></div>
    <span title="Erfahrung">⭐</span><div class="bar" title="Erfahrung ${h.xp}/${xpn}"><i style="background:#d8b04a;width:${Math.min(100,(h.xp-xp0)/Math.max(1,xpn-xp0)*100)}%"></i></div></div>
@@ -1289,7 +1295,7 @@ function renderTown(){
  <h3>Rekrutieren</h3><div class="ugrid">${recs}</div>
  <h3>Bauen ${t.built?'<span class="small">(heute schon gebaut)</span>':''}</h3><div class="ugrid">${blds}</div>`;
  if(t.b.tavern){const n=myHeroes().length;const nx=(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[0])||[]).map(parseName).find(e=>!used.has(e.n))})();
-  html+=`<h3>🍺 Taverne</h3><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${nx.d||''}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
+  html+=`<h3>🍺 Taverne</h3><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
  if(t.b.mage1)html+=`<h3>🔮 Magiergilde</h3><div class="small" style="margin-bottom:6px">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div><div class="spellb">${t.gs.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,vh)}</div></div></div>`).join('')}</div>`;
  if(t.b.market){const rate={wood:[250,60],ore:[250,60],crystal:[500,120]};html+=`<h3>⚖️ Marktplatz</h3>${Object.keys(rate).map(r=>`<div class="row" style="margin-bottom:4px"><span style="width:100px">${resIcon(r,20)} ${RNAME[r]}</span>
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1 (${rate[r][0]}💰)</button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5</button>
@@ -1340,7 +1346,10 @@ const A={
  hire(){const t=objById(UI.town);if(heroAt(idx(t.x,t.y))||G.players[0].res.gold<2500)return;const h=hireHero(t);h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){const P=G.players[0],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
   if(dir>0){if(P.res.gold<rate[0]*n)return;P.res.gold-=rate[0]*n;P.res[r]+=n}else{if(P.res[r]<n)return;P.res[r]-=n;P.res.gold+=rate[1]*n}renderTown()},
- heroInfo(){const h=heroById(UI.sel);if(!h)return;ask(h.name,`<div class="small" style="margin-bottom:6px">${heroTitle(h)}, Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung</div>${h.desc?`<p style="font-style:italic">„${h.name} ${h.desc}“</p>`:''}${(h.traits||[]).map(t=>`<div class="chip" style="display:inline-block;margin:2px">${t}</div>`).join('')}`,['Schließen'],heroIcon(h,260))},
+ heroInfo(){const h=heroById(UI.sel);if(!h)return;
+  ask(h.name,`<div class="small" style="margin-bottom:8px">${heroTitle(h)} · Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung</div>
+   <div class="chips" style="justify-content:center">${['att','def','pow','know'].map(k=>`<span class="chip">${statIcon(k,20)} ${STATN[k]} ${hstat(h,k)}</span>`).join('')}</div>
+   <div style="text-align:left;display:inline-block;margin-top:8px">${perksHtml(heroPerks(h))}${h.arts.length?`<ul class="perks">${h.arts.map(a=>`<li>${artIcon(a,18)} ${ART[a].n}: ${artDesc(a)}</li>`).join('')}</ul>`:''}</div>`,['Schließen'],heroIcon(h,260))},
  spellbook(){const h=heroById(UI.sel);if(!h)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauberbuch von ${h.name}</h2><div class="small">Mana ${h.mana}/${maxMana(h)} · Zaubermacht ${spellPower(h)}</div>
    <div class="spellb" style="margin-top:8px">${h.spells.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,h)}</div></div></div>`).join('')||'<div class=small>Noch keine Zauber. Besuche Schreine oder eine Magiergilde.</div>'}</div>
