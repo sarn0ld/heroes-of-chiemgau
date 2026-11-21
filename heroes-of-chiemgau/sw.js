@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v1';
+const CACHE = 'hoc-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -11,17 +11,21 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Server-Anfragen nie cachen
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('.webmanifest')) {
     // Spiel selbst: immer die neueste Fassung, offline die gespeicherte
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
       .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
     return;
   }
-  // Bilder & Co.: aus dem Speicher, sonst laden und merken
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-    if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
-    return r;
-  })));
+  // Bilder & Co.: sofort aus dem Speicher, im Hintergrund aktualisieren
+  e.respondWith(caches.match(req).then(hit => {
+    const net = fetch(req).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+      return r;
+    });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    return net;
+  }));
 });
 
 self.addEventListener('push', e => {
