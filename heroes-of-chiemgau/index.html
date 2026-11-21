@@ -143,7 +143,8 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .ucard .pic{height:110px;display:flex;align-items:center;justify-content:center}
 .ucard .badge{position:absolute;top:6px;right:6px;background:#2a5aa5;border:1px solid #e8d08a;border-radius:10px;padding:0 7px;font:bold 13px Arial,sans-serif}
 .ucard.built{border-color:#4f8f3a}
-.ucard .perks{font-size:12px}.ucard.locked{opacity:.55}
+.ucard .perks{font-size:12px}.ucard.locked{opacity:.75}
+.cr.lack{color:#ff7a6a;font-weight:bold}.need{color:#ff9a8a;font-size:12px;margin:2px 0 4px;line-height:1.25}
 .ucard .nm{font-weight:bold;font-size:14px}
 .ucard .cost{font-size:12px;color:var(--dim)}
 .ucard .bd{font-size:12px;color:#d8c89f;line-height:1.25}
@@ -460,7 +461,7 @@ function terrChiemgau(isl){
  polyTiles(RIV.innS,i=>T[i]='water');polyTiles(RIV.innS,i=>T[i]='water',1);
  for(const k of ['innN','mangfall','alz','traun','prien','achen','salzach'])polyTiles(RIV[k],i=>T[i]='water');
  // Inseln
- const herren=[];ell(29.6,42.2,2.0,1.2,(i,x,y)=>{T[i]=Math.hypot(x+.5-29.6,y+.5-42.2)<0.8?'forest':'grass';isl[i]=1;herren.push(i)});
+ const herren=[];ell(29.6,42.2,2.0,1.2,(i,x,y)=>{T[i]='grass';isl[i]=1;herren.push(i)});
  const frauen=[idx(32,40),idx(33,40),idx(34,40)];for(const i of frauen){T[i]='grass';isl[i]=1}
  for(const i of [...herren,...frauen]){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}
  // Städte
@@ -580,6 +581,7 @@ function genWorld(o){
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
+ fixReach();
  UI.me=Math.max(0,G.players.findIndex(x=>!x.ai));
 }
 function landmarksCG(K){
@@ -615,6 +617,36 @@ function landmarksCG(K){
  const f3=at(docks.gstadt,{type:'ferry',name:'Anleger Gstadt'}),f4=at(docks.frauen,{type:'ferry',name:'Anleger Fraueninsel'});
  f1.to=f2.id;f2.to=f1.id;f3.to=f4.id;f4.to=f3.id;for(const f of [f1,f2,f3,f4])occ[idx(f.x,f.y)]=1;
 }
+/* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
+   Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
+const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
+function fixReach(){
+ if(!G||!G.terr)return 0;const W=G.W,N=W*G.H;let changed=0;
+ const landFor=i=>{const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const t=G.terr[idx(nx,ny)];if(TER[t].p&&t!=='road'&&t!=='bridge')c[t]=(c[t]||0)+1}let b='grass',m=0;for(const k in c)if(c[k]>m){m=c[k];b=k}return b};
+ const om=new Map();for(const o of G.objs)om.set(idx(o.x,o.y),o);
+ for(const [i,o] of om)if(!TER[G.terr[i]].p){G.terr[i]=landFor(i);changed++}
+ const starts=[];for(const o of G.objs)if(o.type==='town')starts.push(idx(o.x,o.y));for(const h of G.heroes)starts.push(idx(h.x,h.y));
+ if(!starts.length)return changed;
+ const flood=()=>{const seen=new Uint8Array(N),q=[];const push=i=>{if(!seen[i]){seen[i]=1;q.push(i)}};push(starts[0]);
+  while(q.length){const u=q.pop();const ou=om.get(u);
+   if(ou&&u!==starts[0]&&!PASS_OBJ[ou.type]){if(ou.type==='ferry'){const t=G.objs.find(x=>x.id===ou.to);if(t)push(idx(t.x,t.y))}else continue}
+   const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(TER[G.terr[v]].p)push(v)}}
+  return seen};
+ for(let guard=0;guard<60;guard++){
+  const seen=flood();const miss=[...starts,...om.keys()].filter(i=>!seen[i]);if(!miss.length)break;
+  // günstigsten Weg vom erreichbaren Gebiet zum ersten unerreichbaren Ort suchen
+  const tgt=miss[0],dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),hp=new Heap();
+  for(let i=0;i<N;i++)if(seen[i]&&!(om.get(i)&&!PASS_OBJ[om.get(i).type])){dist[i]=0;hp.push(0,i)}
+  while(hp.size){const [d,u]=hp.pop();if(d>dist[u])continue;if(u===tgt)break;const ux=u%W,uy=(u/W)|0;
+   for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny),ov=om.get(v);
+    if(ov&&v!==tgt&&!PASS_OBJ[ov.type]&&ov.type!=='ferry')continue;const t=G.terr[v];const c=TER[t].p?1:t==='water'?25:3;
+    if(d+c<dist[v]){dist[v]=d+c;prev[v]=u;hp.push(d+c,v)}
+    if(ov&&ov.type==='ferry'&&v!==tgt){const lk=G.objs.find(x=>x.id===ov.to);if(lk){const w=idx(lk.x,lk.y);if(d+c+1<dist[w]){dist[w]=d+c+1;prev[w]=v;hp.push(d+c+1,w)}}}}}
+  if(dist[tgt]===Infinity)break;
+  for(let v=tgt;v>=0&&dist[v]>0;v=prev[v])if(!TER[G.terr[v]].p){G.terr[v]=G.terr[v]==='water'?'bridge':landFor(v)==='grass'&&G.terr[v]==='mount'?'dirt':landFor(v);if(!TER[G.terr[v]].p)G.terr[v]='grass';changed++}
+ }
+ if(changed&&typeof chunks!=='undefined')chunks.clear();
+ return changed}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){if(p===0)UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
 
@@ -1098,6 +1130,8 @@ function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.ow
 function canAfford(p,c){return RES.every(r=>(p.res[r]||0)>=(c[r]||0))}
 function pay(p,c){RES.forEach(r=>p.res[r]-=(c[r]||0))}
 function maxAfford(p,c){let m=1e9;RES.forEach(r=>{if(c[r])m=Math.min(m,Math.floor(p.res[r]/c[r]))});return m}
+function costNeed(c,P){return RES.filter(r=>c[r]).map(r=>`<span class="cr${(P.res[r]||0)<c[r]?' lack':''}">${c[r]}${resIcon(r,15)}</span>`).join(' ')}
+function missText(c,P){const m=RES.filter(r=>(P.res[r]||0)<(c[r]||0)).map(r=>`${c[r]-(P.res[r]||0)} ${RNAME[r]}`);return m.length?'Fehlt: '+m.join(', '):''}
 function costStr(c){return RES.filter(r=>c[r]).map(r=>`${c[r]}${resIcon(r,15)}`).join(' ')}
 function hireHero(t){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 function aiTownTurn(t){
@@ -1348,9 +1382,9 @@ function renderTown(){
  const bpic=b=>b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
  const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
   return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}"><div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
-   ${built?'<span style="color:#8f8">✔ gebaut</span>':reqOk?`<div class="cost">${costStr(b.cost)}</div><button class="btn" ${aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`:'<div class="cost">🔒 gesperrt</div>'}</div>`}).join('');
+   ${built?'<span style="color:#8f8">✔ gebaut</span>':`<div class="cost">${costNeed(b.cost,P)}</div>${!reqOk?`<div class="need">🔒 Erst bauen: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`:!aff?`<div class="need">${missText(b.cost,P)}</div>`:t.built?'<div class="need" style="color:var(--dim)">Heute schon gebaut – morgen wieder</div>':''}<button class="btn" ${reqOk&&aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`}</div>`}).join('');
  const recs=F.units.map((u,k)=>{if(!t.b['d'+(k+1)])return '';const T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
-  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costStr(T.cost)}</div>
+  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
    <div class="row"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
  let html=`<div class="panel" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div>${(()=>{const ts=myTowns();if(ts.length<2)return '';const k=ts.findIndex(x=>x.id===t.id);return `<div class="tsw"><button class="btn" title="Vorherige Stadt" onclick="A.townStep(-1)">‹</button><span class="small">Stadt ${k+1} von ${ts.length}</span><button class="btn" title="Nächste Stadt" onclick="A.townStep(1)">›</button></div>`})()}<div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
@@ -1367,7 +1401,8 @@ function renderTown(){
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1 (${rate[r][0]}💰)</button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5</button>
   <button class="btn" onclick="A.trade('${r}',-1,1)" ${P.res[r]>=1?'':'disabled'}>Verkaufe 1 (${rate[r][1]}💰)</button><button class="btn" onclick="A.trade('${r}',-1,5)" ${P.res[r]>=5?'':'disabled'}>Verkaufe 5</button></div>`).join('')}`}
  html+=`</div>`;
- modal(html);
+ const same=UI.townShown===t.id&&$('#modal').style.display==='flex',pn=$('#modal .panel'),st=same&&pn?pn.scrollTop:0,mt=same?$('#modal').scrollTop:0;
+ modal(html);UI.townShown=t.id;if(same){const p2=$('#modal .panel');if(p2)p2.scrollTop=st;$('#modal').scrollTop=mt}
 }
 
 /* ---------------- Dialoge ---------------- */
@@ -1403,7 +1438,7 @@ const A={
  allToHero(){const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
  townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
- closeTown(){UI.town=null;UI.asel=null;closeModal();renderSide();autoSave()},
+ closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){A.recruit(k,n)},
  recruit(k,nn){const t=objById(UI.town),P=G.players[ME()],u=FAC[t.f].units[k],T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
@@ -1430,7 +1465,7 @@ const A={
  speed(v){UI.speed=v;renderCombatSide()},
  save(){if(UI.busy||G.mode!=='map')return;try{localStorage.setItem('kk_save',JSON.stringify(G));toast('💾 Spiel gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}},
  load(key){key=key||'kk_save';let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
-  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
+  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  menu(){startScreen(true)},
  helpBack(){startScreen(!!(G&&!G.over))},
@@ -1671,7 +1706,7 @@ async function loadOnline(id,token,server){
  let r;try{r=await fetch(`${server}/games/${id}?t=${token}`).then(x=>x.json())}catch(e){toast('Server nicht erreichbar');return startScreen(false)}
  if(r.error){toast(r.error==='forbidden'?'Dieser Link ist ungültig.':'Spiel nicht gefunden');return startScreen(false)}
  let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
- closeModal();G=JSON.parse(st);G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
+ closeModal();G=JSON.parse(st);try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot});
  loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;renderTerrain();resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
@@ -1740,7 +1775,7 @@ Object.assign(A,{
 });
 
 function boot(data){loadAssets();resize();loop();
- if(data&&data.G){try{G=JSON.parse(data.G);UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
+ if(data&&data.G){try{G=JSON.parse(data.G);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
  refreshOnlineList();
  const q=new URLSearchParams(location.search);if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(IOS&&!STANDALONE){UI.pendingLink=inviteLink(id,t,srv);modal(`<div class="panel" style="width:min(520px,94vw)"><p class="title">⚔️ Wo willst du spielen?</p><div class="choice even" style="flex-direction:column;align-items:stretch;gap:10px"><button class="btn big" style="font-size:19px;padding:14px" onclick="A.toApp()">📱 In der App</button><button class="btn big" style="font-size:19px;padding:14px" onclick="A.hereGo()">🌐 Hier im Browser</button></div><div class="small" style="margin-top:10px">In der App bekommst du Benachrichtigungen, wenn du dran bist.</div></div>`);return}
