@@ -26,7 +26,7 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp heroes-of-chiemgau/index.html _site/
+          cp heroes-of-chiemgau/index.html heroes-of-chiemgau/sw.js heroes-of-chiemgau/manifest.webmanifest heroes-of-chiemgau/*.png _site/
           cp -r heroes-of-chiemgau/img _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

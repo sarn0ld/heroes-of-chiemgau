@@ -1,0 +1,44 @@
+# Online-Server für Heroes of Chiemgau
+
+Cloudflare Worker (`worker.js`) mit einem Durable Object pro Partie. Er speichert den Spielstand, prüft, wer am Zug ist,
+und verschickt Web-Push-Nachrichten („Du bist dran“).
+
+## API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/vapid` | öffentlicher VAPID-Schlüssel für Push |
+| POST | `/games` | neues Spiel `{state, cur, slots:[{name,human}]}` → `{id, tokens}` (ein geheimer Token je menschlichem Platz) |
+| GET | `/games/:id?t=TOKEN[&since=VERSION]` | Spielstand (oder `unchanged:true`) |
+| PUT | `/games/:id?t=TOKEN` | Zug hochladen `{base, state, cur, over}` – nur wer dran ist, nur auf den aktuellen Stand |
+| POST | `/games/:id/push?t=TOKEN` | Push-Abo des Spielers speichern |
+
+## Veröffentlichen (einmalig)
+
+Voraussetzungen in der Cloud-Umgebung: Umgebungsvariablen `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“)
+und `CLOUDFLARE_ACCOUNT_ID`. Im Cloudflare-Dashboard muss unter „Workers & Pages“ einmal eine workers.dev-Subdomain angelegt sein.
+
+```bash
+cd heroes-of-chiemgau/server
+npm install
+node make-vapid.mjs > /tmp/vapid.txt                      # neues Schlüsselpaar, NICHT committen
+grep VAPID_PUBLIC_KEY /tmp/vapid.txt | cut -d= -f2- | npx wrangler secret put VAPID_PUBLIC_KEY
+grep VAPID_PRIVATE_JWK /tmp/vapid.txt | cut -d= -f2- | npx wrangler secret put VAPID_PRIVATE_JWK
+npx wrangler deploy                                       # gibt https://heroes-of-chiemgau.<subdomain>.workers.dev aus
+rm /tmp/vapid.txt
+```
+
+Danach in `heroes-of-chiemgau/index.html` die Konstante `DEFAULT_SERVER` auf diese Adresse setzen, committen und pushen.
+Die Website aktualisiert sich über den GitHub-Workflow.
+
+Hinweis: `wrangler secret put` legt den Worker beim ersten Mal an, falls er noch nicht existiert.
+
+## Lokal testen
+
+```bash
+node make-vapid.mjs > .dev.vars
+npx wrangler dev --port 8787
+# Spiel lokal ausliefern (Service Worker braucht http):
+python3 -m http.server 8000 --directory ..
+# im Browser: http://127.0.0.1:8000/index.html?server=http://127.0.0.1:8787
+```

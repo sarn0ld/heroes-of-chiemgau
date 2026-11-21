@@ -6,6 +6,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a140e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Heroes of Chiemgau</title>
 <style>
 :root{color-scheme:dark;--gold:#c9a55a;--bg:#1a140e;--panel:#2a2016;--txt:#eadcb8;--dim:#a8956c}
@@ -1470,6 +1473,7 @@ function startScreen(inGame){
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
  <div id="sizeBox" hidden><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}</div>
  
+ ${UI.installPrompt?'<div class="choice"><button class="btn big" style="flex:1" onclick="A.install()">📲 Als App installieren</button></div>':''}
  <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
 }
 
@@ -1551,6 +1555,9 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{UI.keys[e.key]=false});
 window.addEventListener('resize',resize);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>{},()=>{});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='turn'){if(G&&G.online)checkOnline(false);else refreshOnlineList()}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.installPrompt=e;if(!G&&$('#modal').style.display==='flex')startScreen(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
 window.addEventListener('pagehide',autoSave);
 // Zurück-Taste: erst Fenster schließen, dann zweimal zum Verlassen
@@ -1617,7 +1624,12 @@ async function loadOnline(id,token,server){
  loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;renderTerrain();resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
  if(r.cur===r.slot){G.cur=r.slot;startTurn()}else showWaiting();
+ setTimeout(()=>A.onPush(true),500);
 }
+async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
+ await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
+  const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over){g.turn=turn;changed=true}if(r.over)g.over=true}catch(e){}}));
+ if(changed){try{localStorage.setItem('kk_online',JSON.stringify(l.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex')startScreen(false)}}
 async function onlineUpload(){
  const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over};
  for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
@@ -1633,7 +1645,7 @@ function showWaiting(){
  modal(`<div class="panel" data-wait="1" style="text-align:center;min-width:min(360px,94vw);max-width:520px"><div class="dlg-img">${h?heroIcon(h,150):''}</div>
   <h2>⏳ <span style="color:${pl.color||'#fff'}">${pl.name||'?'}</span> ist dran</h2><p>${dateStr()}. Du bist <b style="color:${G.players[on.slot].color}">${G.players[on.slot].name}</b>.</p>
   <p class="small">Das Spiel prüft regelmäßig, ob du wieder dran bist.</p>
-  <div class="choice even"><button class="btn big" onclick="A.onPush()">🔔 Benachrichtigen</button><button class="btn big" onclick="A.onRefresh()">🔄 Aktualisieren</button></div>
+  <div class="choice even"><button class="btn big" onclick="A.onPush()">${mine.push?'🔔 Benachrichtigung aktiv':'🔔 Benachrichtigen'}</button><button class="btn big" onclick="A.onRefresh()">🔄 Aktualisieren</button></div>
   <div class="choice even">${mine.invites&&mine.invites.length?'<button class="btn" onclick="A.onInvites()">🔗 Einladungen</button>':''}<button class="btn" onclick="A.onPeek()">🗺️ Karte ansehen</button><button class="btn" onclick="A.menu()">☰ Menü</button></div></div>`);
  pollOnline()}
 let _pollT=null;
@@ -1651,10 +1663,24 @@ Object.assign(A,{
  copyInv(k){const el=$('#inv'+k);try{navigator.clipboard.writeText(el.value).then(()=>toast('📋 Link kopiert'),()=>{el.select()})}catch(e){el.select()}},
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
+ async onPush(silent){const on=G&&G.online;if(!on)return;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){if(silent)return;
+   if(ios&&!standalone)ask('🔔 Benachrichtigungen am iPhone','Auf dem iPhone gehen Benachrichtigungen nur, wenn das Spiel als App installiert ist:<br><br>1. Unten auf <b>Teilen</b> tippen<br>2. <b>Zum Home-Bildschirm</b> wählen<br>3. Das Spiel über das neue Symbol öffnen und hier erneut 🔔 tippen.',['Verstanden']).then(()=>showWaiting());
+   else toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}
+  try{if(Notification.permission!=='granted'){if(silent)return;const p=await Notification.requestPermission();if(p!=='granted'){toast('Benachrichtigungen wurden nicht erlaubt.');return}}
+   const reg=await navigator.serviceWorker.ready,key=(await api('GET','/vapid')).publicKey;if(!key){if(!silent)toast('Der Server hat noch keine Push-Schlüssel.');return}
+   const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw}));
+   await api('POST',`/games/${on.id}/push?t=${on.token}`,sub.toJSON());rememberOnline({id:on.id,token:on.token,push:true});
+   if(!silent){toast('🔔 Du bekommst eine Nachricht, wenn du dran bist.');showWaiting()}}
+  catch(e){if(!silent)toast('Benachrichtigung konnte nicht eingerichtet werden: '+e.message)}},
+ install(){const p=UI.installPrompt;if(!p)return;p.prompt();UI.installPrompt=null;startScreen(false)},
 });
 
 function boot(data){loadAssets();resize();loop();
  if(data&&data.G){try{G=JSON.parse(data.G);UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
+ refreshOnlineList();
  const q=new URLSearchParams(location.search);if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}loadOnline(id,t,srv);return}
  startScreen(false)}
 try{const hot=window.claude&&window.claude.hot;if(hot&&typeof hot.snapshot==='function')hot.snapshot(()=>({G:G&&!G.over&&G.mode==='map'&&!UI.busy?JSON.stringify(G):null}));
