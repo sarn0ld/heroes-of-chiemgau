@@ -1,4 +1,4 @@
-Du arbeitest im Ordner `kronen-und-klingen` eines Browserspiels. Erzeuge mit deinem Bildgenerierungs-Werkzeug die Grafiken,
+Du arbeitest im Ordner `heroes-of-chiemgau` eines Browserspiels. Erzeuge mit deinem Bildgenerierungs-Werkzeug die Grafiken,
 die in `BILDER.md` aufgelistet sind, und speichere jede als PNG unter genau dem dort genannten Pfad (z. B. `img/helden/juli.png`).
 
 Regeln:
