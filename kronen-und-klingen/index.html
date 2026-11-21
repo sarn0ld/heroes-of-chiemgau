@@ -1139,7 +1139,7 @@ function drawCombat(){
   if(plan&&plan.type==='melee'&&plan.from===i)f='rgba(255,217,106,.5)';
   if(i===C.hover)f=f?'rgba(255,255,255,.3)':'rgba(255,255,255,.1)';
   if(C.targeting&&C.hover>=0&&SP[C.targeting].tg==='area'&&(i===C.hover||hNb(C.hover).includes(i)))f='rgba(255,120,40,.35)';
-  if(f){ctx.fillStyle=f;ctx.fill()}ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1;ctx.stroke()}
+  if(f){ctx.fillStyle=f;ctx.fill()}ctx.strokeStyle=FULL[C.bg]?'rgba(255,245,200,.33)':'rgba(0,0,0,.28)';ctx.lineWidth=FULL[C.bg]?1.3:1;ctx.stroke()}
  for(const o of C.obst){const [cx,cy]=hc(o);emoji(C.obstIcon[o],cx,cy,g.R*1.3)}
  const ss=C.stacks.filter(s=>s.n>0).sort((a,b)=>(a.ay||hc(a.c)[1])-(b.ay||hc(b.c)[1]));
  const t=performance.now();
