@@ -1590,7 +1590,7 @@ function loop(){
   if(!combat&&!UI.idleSched){UI.idleSched=true;setTimeout(()=>{UI.idleSched=false;scheduleIdle()},120)}}
 }
 /* ---------------- Online-Spiel ---------------- */
-const DEFAULT_SERVER='';
+const DEFAULT_SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 function onlineServer(){try{const q=new URLSearchParams(location.search).get('server');if(q)localStorage.setItem('kk_server',q);return (localStorage.getItem('kk_server')||DEFAULT_SERVER).replace(/\/$/,'')}catch(e){return DEFAULT_SERVER}}
 function myOnlineGames(){try{return JSON.parse(localStorage.getItem('kk_online')||'[]')}catch(e){return []}}
 function rememberOnline(g){try{const all=myOnlineGames(),old=all.find(x=>x.id===g.id&&x.token===g.token)||{},l=all.filter(x=>x!==old);l.unshift({...old,...g});localStorage.setItem('kk_online',JSON.stringify(l.slice(0,10)))}catch(e){}}

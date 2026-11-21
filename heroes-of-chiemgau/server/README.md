@@ -29,6 +29,8 @@ rm /tmp/vapid.txt
 ```
 
 Danach in `heroes-of-chiemgau/index.html` die Konstante `DEFAULT_SERVER` auf diese Adresse setzen, committen und pushen.
+
+**Aktuell veröffentlicht:** https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev
 Die Website aktualisiert sich über den GitHub-Workflow.
 
 Hinweis: `wrangler secret put` legt den Worker beim ersten Mal an, falls er noch nicht existiert.
