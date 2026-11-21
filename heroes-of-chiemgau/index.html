@@ -1494,7 +1494,7 @@ function startScreen(inGame){
  ${ol.length?B('A.onlineList()',`🌐 Laufende Online-Spiele<span class="msub">${ol.length} Spiel${ol.length>1?'e':''}${turns?` · <b style="color:#ffd96a">${turns}× du bist dran</b>`:''}</span>`):''}
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
- ${onlineServer()&&IOS&&STANDALONE?B('A.joinLink()','📋 Spiel aus Link öffnen'):''}</div>
+ ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
  <div class="choice even" style="margin-top:14px"><button class="btn" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn" onclick="A.install()">📲 Als App installieren</button>':''}</div></div>`);
 }
 function mHead(title,back){return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
