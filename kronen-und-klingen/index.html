@@ -122,6 +122,7 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .ucard.built{border-color:#4f8f3a}.ucard.locked{opacity:.55}
 .ucard .nm{font-weight:bold;font-size:14px}
 .ucard .cost{font-size:12px;color:var(--dim)}
+.ucard .bd{font-size:12px;color:#d8c89f;line-height:1.25}
 .ucard .row{justify-content:center}
 .town-hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .town-hd .pic{width:130px;height:130px;border-radius:12px;background:radial-gradient(circle,#4a3a22,#1a130b 80%);display:flex;align-items:center;justify-content:center;border:1px solid #6b5228;flex:none}
@@ -219,13 +220,13 @@ const FAC={
 };
 const DWC=[{gold:400},{gold:1000,wood:5},{gold:1500,wood:5,ore:5},{gold:2500,ore:10},{gold:3000,wood:5,ore:5,crystal:3},{gold:5000,wood:10,ore:10,crystal:5},{gold:10000,wood:10,ore:10,crystal:10}];
 const BLD={
- hall2:{n:'Rathaus',cost:{gold:2500},req:[],d:'Einkommen 1000 Gold/Tag'},
- hall3:{n:'Kapitol',cost:{gold:5000,wood:5,ore:5},req:['hall2','citadel'],d:'Einkommen 2000 Gold/Tag'},
- citadel:{n:'Zitadelle',cost:{gold:2500,ore:10},req:[],d:'+50% Kreaturenwachstum, Garnison +3 Verteidigung'},
- tavern:{n:'Taverne',cost:{gold:500,wood:5},req:[],d:'Neue Helden anheuern'},
- market:{n:'Marktplatz',cost:{gold:500,wood:5},req:[],d:'Rohstoffe kaufen und verkaufen'},
- mage1:{n:'Magiergilde I',cost:{gold:2000,wood:5,ore:5},req:[],d:'Lehrt 3 Zauber (Stufe 1), füllt Mana auf'},
- mage2:{n:'Magiergilde II',cost:{gold:1500,wood:5,ore:5,crystal:4},req:['mage1'],d:'Lehrt 2 Zauber (Stufe 2)'},
+ hall2:{n:'Rathaus',cost:{gold:2500},req:[],d:'Mehr Steuern: 1000 Gold pro Tag statt 500'},
+ hall3:{n:'Kapitol',cost:{gold:5000,wood:5,ore:5},req:['hall2','citadel'],d:'Noch mehr Steuern: 2000 Gold pro Tag'},
+ citadel:{n:'Zitadelle',cost:{gold:2500,ore:10},req:[],d:'+50 % neue Kreaturen pro Woche, Verteidiger der Stadt +3 Verteidigung'},
+ tavern:{n:'Taverne',cost:{gold:500,wood:5},req:[],d:'Neue Helden anheuern (2500 Gold)'},
+ market:{n:'Marktplatz',cost:{gold:500,wood:5},req:[],d:'Gold gegen Holz, Erz und Salz tauschen'},
+ mage1:{n:'Magiergilde I',cost:{gold:2000,wood:5,ore:5},req:[],d:'Helden lernen 3 Zauber und tanken hier Mana auf'},
+ mage2:{n:'Magiergilde II',cost:{gold:1500,wood:5,ore:5,crystal:4},req:['mage1'],d:'Helden lernen 2 starke Zauber (aus Blitz, Inferno, Wiederbelebung)'},
 };
 const SP={
  arrow:{n:'Magischer Pfeil',l:1,cost:5,i:'✴️',tg:'enemy',d:'Schaden: 10×Macht+10'},
@@ -291,12 +292,14 @@ function townIcon(t,px){const k=IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'
 function heroTitle(h){return h.title||FAC[h.f].cls[h.cls].n}
 function getNames(){try{const s=JSON.parse(localStorage.getItem('kk_names'));if(s&&s.ally&&s.ally.length&&s.enemy&&s.enemy.length)return s}catch(e){}return DEF_NAMES}
 /* ---------------- Eigene Bilder (optional) ---------------- */
-const IMG={},IMGSRC={},FULL={};
+const IMG={},IMGSRC={},FULL={},IMGO={};
+function outlined(src){const N=256,o=document.createElement('canvas');o.width=o.height=N;const g=o.getContext('2d');const sil=document.createElement('canvas');sil.width=sil.height=N;const sg=sil.getContext('2d');sg.drawImage(src,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#1b1208';sg.fillRect(0,0,N,N);
+ for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.drawImage(sil,Math.cos(a)*7,Math.sin(a)*7)}g.drawImage(src,0,0);return o}
 function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;if(cb)cb()};im.src=path}
 function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
 function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new Image();
- im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg')chunks=new Map();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;if(!key.startsWith('h_')&&!['o_tanne','o_laubbaum','o_berg'].includes(key))IMGO[key]=outlined(c);if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg')chunks=new Map();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
@@ -304,12 +307,15 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.png`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.png`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.png`);
- for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map()});
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map()});
  for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
  for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
+function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+ if(!flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s)}else ctx.drawImage(im,x-s/2,y-s/2,s,s);ctx.restore()}
 function iconHtml(key,emo,px){return IMGSRC[key]?`<img src="${IMGSRC[key]}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
 function heroKey(h){return 'h_'+slug(h.name)}
 const RKEY={gold:'o_gold',wood:'o_wood',ore:'o_ore',crystal:'o_salz'};
@@ -619,19 +625,25 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  });
  blendTerrain(c,each);
  const isR=(x,y)=>{const t=G.terr[idx(x,y)];return t==='road'||t==='bridge'};
- for(const [w,col] of [[16,'#8d7347'],[10,'#c4ab78']]){c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';
-  each((x,y)=>{if(!isR(x,y))return;const cx=x*TS+TS/2,cy=y*TS+TS/2;
+ const pat=(k,sc)=>{const t=FULL['g_'+k];if(!t)return null;const p=c.createPattern(t,'repeat');try{p.setTransform(new DOMMatrix().scale(TS*sc/t.width))}catch(e){}return p};
+ const rp=pat('road',2),bp=pat('bridge',1.2);
+ const isB=(x,y)=>G.terr[idx(x,y)]==='bridge';
+ const passes=rp?[[24,'rgba(35,25,10,.22)',4,0],[19,'rgba(70,52,25,.35)',1.5,0],[15,rp,0,0],[22,'#4a3218',0,1],[16,bp||'#8a6a40',0,1]]:[[16,'#8d7347',0,0],[10,'#c4ab78',0,0]];
+ for(const [w,col,blur,bridgeOnly] of passes){c.lineWidth=w;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';if(blur)c.filter=`blur(${blur}px)`;
+  each((x,y)=>{if(!isR(x,y))return;const cx=x*TS+TS/2,cy=y*TS+TS/2;let any=false;
    for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny)||!isR(nx,ny))continue;
-    if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke()}
-   c.beginPath();c.arc(cx,cy,w/2,0,7);c.fillStyle=col;c.fill()})}
+    if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;if(bridgeOnly&&!isB(x,y)&&!isB(nx,ny))continue;
+    c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke();any=true}
+   if(!bridgeOnly||isB(x,y)){c.beginPath();c.arc(cx,cy,w/2,0,7);c.fill()}});c.filter='none'}
  c.textAlign='center';c.textBaseline='middle';
  each((x,y,i)=>{const t=G.terr[i];
   if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8)}}
   if(t==='mount')deco(c,'o_berg','⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2,40);
-  if(t==='bridge'){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
+  if(t==='bridge'&&!FULL.g_bridge){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
  });
  const LF={region2:['italic bold 22px Georgia','rgba(255,255,255,.75)','rgba(0,0,0,.6)'],village:['600 15px Georgia','#2b1d0e','#f4ead0'],mount:['bold 14px Georgia','#fff','#000'],lake:['italic bold 34px Georgia','#e4f1ff','#1b3a5c'],lake2:['italic 17px Georgia','#e4f1ff','#1b3a5c'],
   river:['italic 15px Georgia','#d4ecff','#163150'],isle:['italic 14px Georgia','#fff6d8','#2b1d0e'],region:['italic bold 30px Georgia','rgba(255,255,255,.85)','rgba(0,0,0,.6)']};
+ if(FULL.g_grass){c.fillStyle='rgba(22,16,6,.16)';c.fillRect(X0*TS,Y0*TS,(X1-X0+1)*TS,(Y1-Y0+1)*TS)}
  for(const l of G.labels||[]){if(l.x<X0-6||l.x>X1+7||l.y<Y0-2||l.y>Y1+3)continue;const [f,fill,st]=LF[l.k];const px=l.x*TS,py=l.y*TS;
   if(l.k==='village'){c.fillStyle='#3a2a14';c.beginPath();c.arc(px,py,5,0,7);c.fill();c.strokeStyle='#f4ead0';c.lineWidth=1.5;c.stroke()}
   c.font=f;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle=st;c.lineJoin='round';const ty=l.k==='village'?py+15:py;c.strokeText(l.t,px,ty);c.fillStyle=fill;c.fillText(l.t,px,ty)}
@@ -999,7 +1011,7 @@ async function battle(a,d){
 /* ---------------- KI ---------------- */
 const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','d6','d7','mage2','market'];
 function townBuilds(t){const F=FAC[t.f],list=[];
- F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`${U[u].i} Behausung: ${U[u].n}`,d:`Wachstum ${U[u].grow}/Woche`,cost:DWC[k],req})});
+ F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`${U[u].i} Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  for(const id in BLD)list.push({id,...BLD[id]});return list}
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
@@ -1083,21 +1095,22 @@ function flag(x,y,col){ctx.fillStyle='#222';ctx.fillRect(x,y,2,14);ctx.fillStyle
 function ownerCol(o){return o<0?'#bbb':G.players[o].color}
 function drawObj(o){
  const x=o.x*TS-UI.cam.x,y=o.y*TS-UI.cam.y,cx=x+TS/2,cy=y+TS/2,k=objKey(o);
- ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(cx,y+TS-8,16,5,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,y+TS-8,18,6,0,0,7);ctx.fill();
+ if(o.type==='mon'){ctx.strokeStyle='rgba(220,60,40,.75)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,y+TS-8,19,7,0,0,7);ctx.stroke()}
  switch(o.type){
-  case 'town':icon(IMG['t_'+slug(o.name)]?'t_'+slug(o.name):'t_'+o.f,FAC[o.f].town,cx,cy-6,46,true);flag(x+4,y-10,ownerCol(o.owner));
+  case 'town':iconMap(IMG['t_'+slug(o.name)]?'t_'+slug(o.name):'t_'+o.f,FAC[o.f].town,cx,cy-6,46,true);flag(x+4,y-10,ownerCol(o.owner));
    ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(o.name,cx,y+TS+4);ctx.fillStyle=o.owner<0?'#eee':o.owner===0?'#a8d0ff':'#ffb0a0';ctx.fillText(o.name,cx,y+TS+4);break;
-  case 'res':icon(k,RICON[o.kind],cx,cy,26,true);break;
-  case 'camp':icon(k,o.alm?'🛖':'🔥',cx,cy,26,true);break;
-  case 'chest':icon(k,'🧰',cx,cy,26,true);break;
-  case 'art':icon(k,ART[o.a].i,cx,cy,26,true);ctx.strokeStyle='rgba(255,230,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,18,0,7);ctx.stroke();break;
-  case 'mine':icon(k,{gold:'🍺',wood:'🪚',ore:'⛏️',crystal:'🏭'}[o.kind],cx-3,cy+2,28,true);if(!IMG[k])emoji(RICON[o.kind],cx+13,cy-12,15);flag(x+3,y+2,ownerCol(o.owner));break;
-  case 'well':icon(k,'⛲',cx,cy,30,true);break;
-  case 'shrine':icon(k,o.name?'⛪':'⛩️',cx,cy,30,true);break;
-  case 'stone':icon(k,o.name?'✝️':'🗿',cx,cy,30,true);break;
-  case 'ferry':icon(k,'⛴️',cx,cy,30,true);break;
-  case 'castle':icon(k,'🏛️',cx,cy-4,40,true);break;
-  case 'mon':icon(k,U[o.t].i,cx,cy,30,true);break;
+  case 'res':iconMap(k,RICON[o.kind],cx,cy,26,true);break;
+  case 'camp':iconMap(k,o.alm?'🛖':'🔥',cx,cy,26,true);break;
+  case 'chest':iconMap(k,'🧰',cx,cy,26,true);break;
+  case 'art':iconMap(k,ART[o.a].i,cx,cy,26,true);ctx.strokeStyle='rgba(255,230,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,18,0,7);ctx.stroke();break;
+  case 'mine':iconMap(k,{gold:'🍺',wood:'🪚',ore:'⛏️',crystal:'🏭'}[o.kind],cx-3,cy+2,28,true);if(!IMG[k])emoji(RICON[o.kind],cx+13,cy-12,15);flag(x+3,y+2,ownerCol(o.owner));break;
+  case 'well':iconMap(k,'⛲',cx,cy,30,true);break;
+  case 'shrine':iconMap(k,o.name?'⛪':'⛩️',cx,cy,30,true);break;
+  case 'stone':iconMap(k,o.name?'✝️':'🗿',cx,cy,30,true);break;
+  case 'ferry':iconMap(k,'⛴️',cx,cy,30,true);break;
+  case 'castle':iconMap(k,'🏛️',cx,cy-4,40,true);break;
+  case 'mon':iconMap(k,U[o.t].i,cx,cy,30,true);break;
  }
 }
 function drawHero(h){
@@ -1112,7 +1125,7 @@ function drawHero(h){
   flag(x+r-2,y-r-12,col);return}
  if(h.id===UI.sel&&G.cur===0){ctx.strokeStyle='#ffd96a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+ox,cy+oy+14,18,7,0,0,7);ctx.stroke()}
  ctx.fillStyle=G.players[h.owner].color;ctx.beginPath();ctx.ellipse(cx+ox,cy+oy+14,15,5,0,0,7);ctx.fill();
- icon('o_held','🏇',cx+ox,cy+oy,32,true);flag(px+ox+30,py+oy-2,G.players[h.owner].color);
+ iconMap('o_held','🏇',cx+ox,cy+oy,32,true);flag(px+ox+30,py+oy-2,G.players[h.owner].color);
 }
 function drawMap(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
@@ -1249,7 +1262,7 @@ function renderTown(){
  const P=G.players[0],F=FAC[t.f],h=heroAt(idx(t.x,t.y));const vh=h&&h.owner===0?h:null;
  const bpic=b=>b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
  const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
-  return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}"><div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div>
+  return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}"><div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
    ${built?'<span style="color:#8f8">✔ gebaut</span>':reqOk?`<div class="cost">${costStr(b.cost)}</div><button class="btn" ${aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`:'<div class="cost">🔒 gesperrt</div>'}</div>`}).join('');
  const recs=F.units.map((u,k)=>{if(!t.b['d'+(k+1)])return '';const T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
   return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costStr(T.cost)}</div>
