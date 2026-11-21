@@ -3,6 +3,8 @@
 Ein rundenbasiertes Fantasy-Strategiespiel für den Browser, inspiriert vom Genre klassischer Helden-Strategiespiele.
 
 **Spielen:** `index.html` einfach im Browser öffnen (Doppelklick). Es braucht weder Internet noch Server.
+Auch am Handy spielbar (Touch: tippen, wischen, mit zwei Fingern zoomen; im Kampf zweimal tippen zum Bestätigen).
+`tools/build-artifact.py` erzeugt eine Fassung zum Veröffentlichen als claude.ai-Artifact.
 
 - **Chiemgau-Karte:** Start in Wasserburg am Inn, Gegner in Traunstein, neutrale Städte Rosenheim, Prien, Trostberg, Ruhpolding und Festung Burghausen; Chiemsee mit Fähren nach Herren- und Fraueninsel, Inn, Alz, Traun, Salzach, Chiemgauer Alpen mit Gipfelkreuzen
 - Helden mit Name und Beschreibung (Menü → Heldennamen); Wörter wie Holzfäller, Paladin, Barbar, Magier bestimmen Klasse und Boni
