@@ -42,6 +42,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .bar.mana>i{background:#4a8fdf}
 #mini{width:auto;max-width:100%;max-height:170px;align-self:center;image-rendering:pixelated;border:1px solid #6b5228;cursor:pointer;background:#000}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:10}
+.mpanel{width:min(560px,96vw)}
+.mlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.mbtn{width:100%;font-size:19px;padding:12px 14px;line-height:1.25}
+.msub{display:block;font-size:13px;color:#f3e3b5;opacity:.85;margin-top:2px}
+.mback{font-size:15px;padding:6px 12px}
+.mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
+.msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
+.mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
 .panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
 .panel h3{margin:14px 0 6px;color:var(--gold);font-size:16px;border-bottom:1px solid #5a4422}
@@ -1424,16 +1432,33 @@ const A={
  resume(){A.load('kk_auto')},
  menu(){startScreen(true)},
  newGame(){startScreen(false)},
- prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human';$('#pf'+k).hidden=t==='none'},
- start(){const v=k=>document.querySelector(`input[name=${k}]:checked`).value;const sz={s:[36,28],m:[48,36],l:[64,48]}[v('size')];
-  const players=[{ai:false,fac:v('fac'),hero:v('hero'),name:v('hero')}];
-  for(const k of [1,2,3]){const t=$('#pt'+k).value;if(t==='none')continue;players.push({ai:t==='ai',fac:$('#pf'+k).value,hero:t==='human'?$('#ph'+k).value:undefined,name:t==='human'?$('#ph'+k).value:undefined})}
-  if(players.length<2){toast('Mindestens ein Mitspieler oder Computer wird gebraucht.');return}
-  const hs=players.filter(x=>!x.ai).map(x=>x.hero);if(new Set(hs).size!==hs.length){toast('Jeder menschliche Spieler braucht einen eigenen Helden.');return}
-  const online=!!(onlineServer()&&document.querySelector('input[name=mode]:checked')&&v('mode')==='online');
-  if(online&&!players.slice(1).some(x=>!x.ai)){toast('Für ein Online-Spiel mindestens einen Mitspieler auf „Mensch“ stellen.');return}
-  const o=v('map')==='chiemgau'?{map:'chiemgau',diff:v('diff'),players}:{w:sz[0],h:sz[1],diff:v('diff'),players};
+ prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human'},
+ ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
+   pl:[null,{t:'human',hero:hs[1]},{t:'none',hero:hs[2]},{t:'none',hero:hs[3]}]};
+  if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
+ ngMode(){ngMode()},
+ ngSetMode(m){UI.ng.mode=m;ngHero()},
+ ngHeroShow(){ngHero()},ngPlayersShow(){ngPlayers()},
+ ngHeroNext(){const c=document.querySelector('input[name=hero]:checked');if(c)UI.ng.hero=c.value;const N=UI.ng;
+  if(N.kind==='friends'){for(const k of [1,2,3])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}ngPlayers()}else ngMap()},
+ ngPlayersNext(){const N=UI.ng;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;N.pl[k].hero=$('#ph'+k).value}
+  const act=[1,2,3].filter(k=>N.pl[k].t!=='none');if(!act.length){toast('Mindestens ein Mitspieler wird gebraucht.');return}
+  if(!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
+  const hs=[N.hero,...act.filter(k=>N.pl[k].t==='human').map(k=>N.pl[k].hero)];if(new Set(hs).size!==hs.length){toast('Jeder Mensch braucht einen eigenen Helden.');return}
+  ngMap()},
+ start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
+  N.map=v('map')||N.map;N.size=v('size')||N.size;N.diff=v('diff')||N.diff;N.fac=v('fac')||N.fac;N.foes=+(v('foes')||N.foes);
+  const other=f=>f==='kingdom'?'covenant':'kingdom',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
+  const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero}];
+  if(N.kind==='solo'){for(let k=1;k<=N.foes;k++)players.push({ai:true,fac:k%2?other(N.fac):N.fac})}
+  else for(const k of [1,2,3]){const q=N.pl[k];if(q.t==='none')continue;players.push({ai:q.t==='ai',fac:k%2?other(N.fac):N.fac,hero:q.t==='human'?q.hero:undefined,name:q.t==='human'?q.hero:undefined})}
+  const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
+  const o=N.map==='chiemgau'?{map:'chiemgau',diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){createOnline().catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+e.message);G.online=null})}},
+ onlineList(){UI.page='ol';const l=myOnlineGames();
+  modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">🌐 ${g.name} · Tag ${g.day||1}${g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':'<span class="msub">warten auf Mitspieler</span>'}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}
+  <button class="btn mbtn" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>
+  <div class="small" style="margin-top:10px">🔗 kopiert deinen eigenen Link zum Spiel, z. B. um es in der App am Home-Bildschirm zu öffnen.</div></div>`)},
  startWith(o){closeModal();genWorld(o);backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
@@ -1459,25 +1484,45 @@ Object.assign(A,{
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
 function startScreen(inGame){
+ UI.page='start';UI.inGame=!!inGame;
  let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
- const r=(n,v,l,c)=>`<label style="margin-right:12px;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel" style="width:min(720px,96vw)"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
- ${onlineServer()?`<div class="choice"><button class="btn${IOS&&STANDALONE?' big':''}" style="flex:1" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>`:''}${(()=>{const l=onlineServer()?myOnlineGames():[];if(!l.length)return '';return `<h3>Deine Online-Spiele</h3>${l.map((g,i)=>`<div class="choice"><button class="btn big" style="flex:1" onclick="A.openOnline(${i})">🌐 ${g.name} · Tag ${g.day||1}${g.turn?' · <b style=&quot;color:#ffd96a&quot;>du bist dran</b>':''}</button><button class="btn" title="Eigenen Link kopieren, z. B. für die App am Home-Bildschirm" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}`})()}
- ${(()=>{const a=inGame?null:readAuto();if(!a||a.over)return '';const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);return `<div class="choice"><button class="btn big" style="flex:1;font-size:19px;padding:12px" onclick="A.resume()">▶ Weiterspielen<br><span class="small" style="color:#f3e3b5">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span></button></div>`})()}
- <h3>Dein Startheld</h3><div class="hpick">${DEF_NAMES.ally.map(parseName).map((e,k)=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${k===0?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.png" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
- <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}</div>
- <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
- <h3>Mitspieler</h3>${onlineServer()?`<div class="small" style="margin-bottom:4px">Menschliche Mitspieler spielen</div><div style="margin-bottom:6px">${r('mode','local','📱 am selben Gerät abwechselnd',1)}<br>${r('mode','online','🌐 online, jeder am eigenen Handy')}</div>`:'<div class="small" style="margin-bottom:4px">Menschliche Mitspieler spielen am selben Gerät abwechselnd.</div>'}${[1,2,3].map(k=>{const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`;
-  return `<div class="prow"><b style="color:${PCOL[k]};min-width:92px">● Spieler ${k+1}</b><span class="small" style="min-width:84px">${['','Traunstein','Rosenheim','Burghausen'][k]}</span>
-  <select id="pt${k}" onchange="A.prow(${k})">${o('ai','Computer',k===1)}${o('human','Mensch')}${o('none','—',k>1)}</select>
-  <select id="ph${k}" hidden>${DEF_NAMES.ally.map(parseName).map((e,j)=>o(e.n,e.n,j===k)).join('')}</select>
-  <select id="pf${k}" ${k>1?'hidden':''}>${o('covenant','🏯 Grabesbund',k%2===1)}${o('kingdom','🏰 Königreich',k%2===0)}</select></div>`}).join('')}
- <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
- <div id="sizeBox" hidden><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}</div>
- 
- ${UI.installPrompt?'<div class="choice"><button class="btn big" style="flex:1" onclick="A.install()">📲 Als App installieren</button></div>':''}
- <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
+ const a=inGame?null:readAuto(),ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
+ const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
+ let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ Weiterspielen<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`,'style="font-size:21px"')}
+ modal(`<div class="panel mpanel"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
+ <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
+ ${ol.length?B('A.onlineList()',`🌐 Laufende Online-Spiele<span class="msub">${ol.length} Spiel${ol.length>1?'e':''}${turns?` · <b style="color:#ffd96a">${turns}× du bist dran</b>`:''}</span>`):''}
+ ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
+ ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
+ ${onlineServer()&&IOS&&STANDALONE?B('A.joinLink()','📋 Spiel aus Link öffnen'):''}</div>
+ <div class="choice even" style="margin-top:14px"><button class="btn" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn" onclick="A.install()">📲 Als App installieren</button>':''}</div></div>`);
 }
+function mHead(title,back){return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
+function ngHero(){const N=UI.ng;UI.page='ng';
+ modal(`<div class="panel mpanel">${mHead(N.kind==='friends'?'Dein Held':'Wähle deinen Helden',N.kind==='friends'?'A.ngMode()':'startScreen(UI.inGame)')}
+ <div class="hpick">${DEF_NAMES.ally.map(parseName).map(e=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${e.n===N.hero?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.png" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
+ <div class="choice"><button class="btn big mbtn" onclick="A.ngHeroNext()">Weiter ›</button></div></div>`)}
+function ngMode(){UI.page='ng';
+ modal(`<div class="panel mpanel">${mHead('Wie spielt ihr?','startScreen(UI.inGame)')}<div class="mlist">
+ <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
+ <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
+ </div></div>`)}
+function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`;
+ modal(`<div class="panel mpanel">${mHead('Mitspieler','A.ngHeroShow()')}
+ <div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b> <span class="small">· Wasserburg</span></div><div><b>${N.hero} (du)</b></div></div>
+ ${[1,2,3].map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b> <span class="small">· ${['','Traunstein','Rosenheim','Burghausen'][k]}</span></div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
+  <select id="ph${k}" ${q.t!=='human'?'hidden':''}>${DEF_NAMES.ally.map(parseName).map(e=>o(e.n,e.n,e.n===q.hero)).join('')}</select></div></div>`}).join('')}
+ <div class="small" style="margin-top:6px">${N.mode==='online'?'Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':'Ihr spielt abwechselnd an diesem Handy.'}</div>
+ <div class="choice"><button class="btn big mbtn" onclick="A.ngPlayersNext()">Weiter ›</button></div></div>`)}
+function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
+ modal(`<div class="panel mpanel">${mHead('Karte &amp; Schwierigkeit',N.kind==='friends'?'A.ngPlayersShow()':'A.ngHeroShow()')}
+ <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
+ <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
+ <h3>Schwierigkeit</h3>${r('diff','easy','😊 Leicht',N.diff==='easy')}${r('diff','normal','⚔️ Normal',N.diff==='normal')}${r('diff','hard','💀 Schwer',N.diff==='hard')}
+ <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
+ <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
+ ${N.kind==='solo'?`<h3>Computer-Gegner</h3>${r('foes','1','1',N.foes===1)}${r('foes','2','2',N.foes===2)}${r('foes','3','3',N.foes===3)}`:''}</details>
+ <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.start()">⚔️ Los geht’s!</button></div></div>`)}
 
 /* ---------------- Eingabe ---------------- */
 function mapTile(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/UI.z+UI.cam.x,y=(e.clientY-r.top)/UI.z+UI.cam.y;const tx=Math.floor(x/TS),ty=Math.floor(y/TS);return inMap(tx,ty)?idx(tx,ty):-1}
@@ -1559,7 +1604,7 @@ window.addEventListener('keyup',e=>{UI.keys[e.key]=false});
 window.addEventListener('resize',resize);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>{},()=>{});
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='turn'){if(G&&G.online)checkOnline(false);else refreshOnlineList()}});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.installPrompt=e;if(!G&&$('#modal').style.display==='flex')startScreen(false)});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.installPrompt=e;if(!G&&$('#modal').style.display==='flex'&&UI.page==='start')startScreen(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
 window.addEventListener('pagehide',autoSave);
 // Zurück-Taste: erst Fenster schließen, dann zweimal zum Verlassen
@@ -1633,7 +1678,7 @@ async function loadOnline(id,token,server){
 async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
  await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
   const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over){g.turn=turn;changed=true}if(r.over)g.over=true}catch(e){}}));
- if(changed){try{localStorage.setItem('kk_online',JSON.stringify(l.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex')startScreen(false)}}
+ if(changed){try{localStorage.setItem('kk_online',JSON.stringify(l.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex'){if(UI.page==='start')startScreen(false);else if(UI.page==='ol')A.onlineList()}}}
 async function onlineUpload(){
  const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over};
  for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
@@ -1649,7 +1694,7 @@ function showWaiting(){
  modal(`<div class="panel" data-wait="1" style="text-align:center;min-width:min(360px,94vw);max-width:520px"><div class="dlg-img">${h?heroIcon(h,150):''}</div>
   <h2>⏳ <span style="color:${pl.color||'#fff'}">${pl.name||'?'}</span> ist dran</h2><p>${dateStr()}. Du bist <b style="color:${G.players[on.slot].color}">${G.players[on.slot].name}</b>.</p>
   <p class="small">Das Spiel prüft regelmäßig, ob du wieder dran bist.</p>
-  <div class="choice even"><button class="btn big" onclick="A.onPush()">${mine.push?'🔔 Benachrichtigung aktiv':'🔔 Benachrichtigen'}</button><button class="btn big" onclick="A.onRefresh()">🔄 Aktualisieren</button></div>
+  <div class="choice even"><button class="btn big" onclick="A.onPush()">${mine.push?'🔔 Benachrichtigungen sind an':'🔔 Benachrichtigungen anschalten'}</button><button class="btn big" onclick="A.onRefresh()">🔄 Aktualisieren</button></div>
   <div class="choice even">${mine.invites&&mine.invites.length?'<button class="btn" onclick="A.onInvites()">🔗 Einladungen</button>':''}<button class="btn" onclick="A.onPeek()">🗺️ Karte ansehen</button><button class="btn" onclick="A.menu()">☰ Menü</button></div></div>`);
  pollOnline()}
 let _pollT=null;
@@ -1668,7 +1713,7 @@ Object.assign(A,{
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
  ownLink(i){const g=myOnlineGames()[i];if(!g)return;const url=inviteLink(g.id,g.token,g.server);
-  const done=()=>ask('🔗 Dein Link','Das ist <b>dein eigener</b> Link zu diesem Spiel – nicht weitergeben.<br><br>Um das Spiel in der App am Home-Bildschirm zu öffnen: App starten und auf <b>„📋 Spiel aus Link öffnen“</b> tippen.',['Verstanden']).then(()=>startScreen(false));
+  const done=()=>ask('🔗 Dein Link','Das ist <b>dein eigener</b> Link zu diesem Spiel – nicht weitergeben.<br><br>Um das Spiel in der App am Home-Bildschirm zu öffnen: App starten, <b>„Laufende Online-Spiele“</b> bzw. <b>„📋 Spiel aus Link öffnen“</b> tippen.',['Verstanden']).then(()=>A.onlineList());
   try{navigator.clipboard.writeText(url).then(()=>{toast('📋 Link kopiert');done()},()=>{prompt('Link kopieren:',url);done()})}catch(e){prompt('Link kopieren:',url);done()}},
  joinLink(){const manual=()=>{modal(`<div class="panel" style="width:min(520px,94vw)"><p class="title">🔗 Online-Spiel öffnen</p><div class="small" style="margin-bottom:8px">Füge hier deinen Spiel-Link ein.</div><input id="joinUrl" type="url" placeholder="https://…?g=…&t=…" style="width:100%;font-size:16px;padding:10px;box-sizing:border-box"><div class="choice even" style="margin-top:12px"><button class="btn" onclick="startScreen(false)">Zurück</button><button class="btn big" onclick="A.joinGo()">Öffnen</button></div></div>`);setTimeout(()=>{const el=$('#joinUrl');if(el)el.focus()},50)};
   try{navigator.clipboard.readText().then(v=>{const g=parseGameLink(v);if(g)loadOnline(g.id,g.t,g.srv||onlineServer());else manual()},manual)}catch(e){manual()}},
