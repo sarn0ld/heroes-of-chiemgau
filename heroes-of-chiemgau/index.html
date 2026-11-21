@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .bar{height:5px;background:#000;border-radius:2px;overflow:hidden;flex:1}
 .bar>i{display:block;height:100%;background:#5fbf4a}
 .bar.mana>i{background:#4a8fdf}
-#mini{width:auto;max-width:100%;max-height:170px;align-self:center;image-rendering:pixelated;border:1px solid #6b5228;cursor:pointer;background:#000}
+#mini{width:auto;max-width:100%;max-height:170px;align-self:center;border-radius:6px;touch-action:none;border:1px solid #6b5228;cursor:pointer;background:#000}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:10}
 .mpanel{width:min(560px,96vw)}
 .mlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
@@ -102,7 +102,7 @@ body.mobile .title{font-size:30px}
 body.mobile .btn{min-height:38px}
 body.mobile .slot{width:40px;height:46px}
 body.mobile textarea{font-size:16px}
-body.mobile #mini{max-height:26vh;width:auto;max-width:100%;align-self:center}
+body.mobile #mini{max-height:34vh;width:100%;height:auto;max-width:100%;align-self:center}
 body.mobile.land #mact{top:0;bottom:0;left:auto;width:78px;flex-direction:column;border-top:none;border-left:1px solid #6b5228;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px 6px}
 body.mobile.land #mact .btn{min-height:0;font-size:12px}
 body.mobile.land #mhud{right:78px;padding:3px 8px;font-size:12px}
@@ -645,25 +645,30 @@ function fixReach(){
   if(dist[tgt]===Infinity)break;
   for(let v=tgt;v>=0&&dist[v]>0;v=prev[v])if(!TER[G.terr[v]].p){G.terr[v]=G.terr[v]==='water'?'bridge':landFor(v)==='grass'&&G.terr[v]==='mount'?'dirt':landFor(v);if(!TER[G.terr[v]].p)G.terr[v]='grass';changed++}
  }
- if(changed&&typeof chunks!=='undefined')chunks.clear();
+ if(changed&&typeof chunks!=='undefined'){chunks.clear();chunkPx=0}
  return changed}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
-function reveal(p,x,y,r){if(p===0)UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
+function reveal(p,x,y,r){UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
 
 /* ---------------- Terrain-Rendering ---------------- */
 function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return `rgb(${r},${g},${b})`}
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
-function renderTerrain(){chunks=new Map();overview=null}
-function chunkScale(){return Math.min(2,Math.max(1,window.devicePixelRatio||1))}
+function renderTerrain(){chunks=new Map();chunkPx=0;overview=null}
+function chunkScale(){const d=Math.min(2,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
+let chunkPx=0;
+let seenCache=null,seenKey='';
+function chunkSeen(){const f=G.fog[ME()],k=UI.fogv+':'+ME()+':'+G.W;if(seenCache&&seenKey===k)return seenCache;const cw=Math.ceil(G.W/CHK),a=new Uint8Array(cw*Math.ceil(G.H/CHK));
+ for(let i=0;i<G.W*G.H;i++)if(f[i]){const x=i%G.W,y=(i/G.W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(inMap(nx,ny))a[((ny/CHK)|0)*cw+((nx/CHK)|0)]=1}}seenCache=a;seenKey=k;return a}
+function anyChunk(cx,cy){for(const L of [2,1.5,1,0.75,0.5]){const c=chunks.get(cx+','+cy+','+L);if(c)return c}return null}
 let chunkBudget=1,overview=null;
 function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?'#3d6a2e':t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
 function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);return c}
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
  c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(S,0,0,S,-cx*CHK*TS*S,-cy*CHK*TS*S);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
- chunks.set(key,c);while(chunks.size>56)chunks.delete(chunks.keys().next().value);UI.ver++;return c}
+ chunks.set(key,c);chunkPx+=c.width*c.height;while(chunkPx>24e6&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);chunkPx-=o.width*o.height;chunks.delete(k0)}UI.ver++;return c}
 function deco(c,key,emo,x,y,size){const im=IMG[key];if(im){const s=size*1.5;c.drawImage(im,x-s/2,y-s/2,s,s)}else{c.font=size+'px '+EMO;c.fillText(emo,x,y)}}
 const TPR={water:0,sand:1,dirt:2,swamp:3,grass:4,forest:5,snow:6,mount:7};
 function texKey(i){const t=G.terr[i];return t==='road'?'grass':t==='bridge'?'water':t}
@@ -1247,8 +1252,8 @@ function drawMapInner(){
  const cam=UI.cam,CS=CHK*TS;
  if(!overview)buildOverview();
  const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+VW)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+VH)/CS);
- for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;const ch=getChunk(cx,cy);const dx=Math.round(cx*CS-cam.x),dy=Math.round(cy*CS-cam.y);
-  if(ch)ctx.drawImage(ch,dx,dy,CS,CS);else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS);UI.pendingChunks=true}}
+ const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=getChunk(cx,cy);const dx=Math.round(cx*CS-cam.x),dy=Math.round(cy*CS-cam.y);
+  const alt=ch||anyChunk(cx,cy);if(!ch)UI.pendingChunks=true;if(alt)ctx.drawImage(alt,dx,dy,CS,CS);else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS);UI.pendingChunks=true}}
  UI.view=[c0,c1,r0,r1];
  const x0=Math.max(0,Math.floor(cam.x/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),x1=Math.min(G.W-1,Math.ceil((cam.x+VW)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+VH)/TS));
  const fog=G.fog[ME()];
@@ -1267,15 +1272,17 @@ function drawMapInner(){
 }
 let miniBase=null,miniFogv=-1;
 function drawMini(){
- const m=$('#mini'),c=m.getContext('2d'),sc=Math.max(2,Math.floor(400/G.W));
+ const m=$('#mini');if(!m||m.offsetParent===null)return;const c=m.getContext('2d'),sc=Math.max(3,Math.ceil(480/G.W));
  if(m.width!==G.W*sc){m.width=G.W*sc;m.height=G.H*sc;miniFogv=-1}
  const fog=G.fog[ME()];
- if(miniFogv!==UI.fogv||!miniBase){miniFogv=UI.fogv;miniBase=document.createElement('canvas');miniBase.width=m.width;miniBase.height=m.height;const b=miniBase.getContext('2d');
-  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];b.fillStyle=!fog[i]?'#000':t==='road'||t==='bridge'?'#b09a6a':TER[t].c;b.fillRect(x*sc,y*sc,sc,sc)}}
+ if(miniFogv!==UI.fogv||!miniBase){miniFogv=UI.fogv;
+  const t1=document.createElement('canvas');t1.width=G.W;t1.height=G.H;const b1=t1.getContext('2d'),im=b1.createImageData(G.W,G.H);
+  for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];const hex=!fog[i]?'#1d1610':t==='road'?'#b49a62':t==='bridge'?'#8a7448':t==='forest'?'#2f5a26':t==='mount'?'#8a7f6c':TER[t].c;const n=parseInt(hex.slice(1),16);im.data.set([n>>16,(n>>8)&255,n&255,255],i*4)}
+  b1.putImageData(im,0,0);miniBase=document.createElement('canvas');miniBase.width=m.width;miniBase.height=m.height;const b=miniBase.getContext('2d');b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';b.drawImage(t1,0,0,m.width,m.height)}
  c.drawImage(miniBase,0,0);
- for(const o of G.objs){if(!fog[idx(o.x,o.y)])continue;if(o.type==='town'||o.type==='mine'){c.fillStyle=ownerCol(o.owner);const s=o.type==='town'?sc*2:sc;c.fillRect(o.x*sc-(s-sc)/2,o.y*sc-(s-sc)/2,s,s)}}
- for(const h of G.heroes){if(!fog[idx(h.x,h.y)])continue;c.fillStyle=G.players[h.owner].color;c.fillRect(h.x*sc-1,h.y*sc-1,sc+2,sc+2);c.strokeStyle='#fff';c.strokeRect(h.x*sc-1,h.y*sc-1,sc+2,sc+2)}
- c.strokeStyle='#ffd96a';c.lineWidth=1;c.strokeRect(UI.cam.x/TS*sc,UI.cam.y/TS*sc,MW()/TS*sc,MH()/TS*sc);
+ for(const o of G.objs){if(!fog[idx(o.x,o.y)])continue;if(o.type==='town'||o.type==='mine'){const s=o.type==='town'?sc*2.4:sc*1.4,x=(o.x+.5)*sc,y=(o.y+.5)*sc;c.fillStyle=ownerCol(o.owner);c.strokeStyle='#000';c.lineWidth=1.5;c.fillRect(x-s/2,y-s/2,s,s);c.strokeRect(x-s/2,y-s/2,s,s)}}
+ for(const h of G.heroes){if(!fog[idx(h.x,h.y)])continue;const x=(h.x+.5)*sc,y=(h.y+.5)*sc;c.fillStyle=G.players[h.owner].color;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,sc*1.1,0,7);c.fill();c.stroke()}
+ const rx=UI.cam.x/TS*sc,ry=UI.cam.y/TS*sc,rw=MW()/TS*sc,rh=MH()/TS*sc;c.strokeStyle='#000';c.lineWidth=4;c.strokeRect(rx,ry,rw,rh);c.strokeStyle='#ffd96a';c.lineWidth=2;c.strokeRect(rx,ry,rw,rh);
 }
 
 /* ---------------- Darstellung: Kampf ---------------- */
@@ -1516,7 +1523,7 @@ const A={
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
 };
 Object.assign(A,{
- side(open){$('#side').classList.toggle('open',!!open);if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
+ side(open){$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
  townBtn(){const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===ME())return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
@@ -1629,7 +1636,9 @@ function onTap(e){if(!G)return;const r=cv.getBoundingClientRect();UI.mouse=[e.cl
  UI.hover=mapTile(e);onClick(e)}
 cv.addEventListener('wheel',e=>{if(!G||G.mode!=='map')return;e.preventDefault();const r=cv.getBoundingClientRect();setZoom(UI.z*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 cv.addEventListener('dblclick',e=>{if(!G||G.mode!=='map'||UI.busy)return;const i=mapTile(e);const o=i>=0?objAt(i):null;if(o&&o.type==='town'&&o.owner===ME()){UI.path=null;openTown(o)}});
-$('#mini').addEventListener('click',e=>{if(!G||G.mode!=='map')return;const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*G.W,y=(e.clientY-r.top)/r.height*G.H;centerOn(Math.floor(x),Math.floor(y))});
+{const mm=$('#mini');let drag=false;const go=e=>{if(!G||G.mode!=='map')return;const r=mm.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width*G.W,0,G.W-1),y=clamp((e.clientY-r.top)/r.height*G.H,0,G.H-1);centerOn(Math.floor(x),Math.floor(y))};
+ mm.addEventListener('pointerdown',e=>{drag=true;try{mm.setPointerCapture(e.pointerId)}catch(_){}go(e);e.preventDefault()});mm.addEventListener('pointermove',e=>{if(drag)go(e)});
+ mm.addEventListener('pointerup',()=>drag=false);mm.addEventListener('pointercancel',()=>drag=false)}
 window.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;UI.keys[e.key]=true;if(!G)return;
  const k=e.key.toLowerCase();
@@ -1663,7 +1672,7 @@ function mapSig(){let s=`${Math.round(UI.cam.x)},${Math.round(UI.cam.y)},${UI.z}
 function combatSig(){if(!C)return '';let s=`${C.hover},${C.round},${C.active?C.stacks.indexOf(C.active):-1},${C.targeting},${C.reach?C.reach.size:0},${UI.mouse[0]|0},${UI.mouse[1]|0},${UI.imgv},${VW},${VH},${Math.floor(performance.now()/120)}`;
  if(C.fx.length||C.proj)return s+Math.random();for(const t of C.stacks)s+=`|${t.n},${t.c},${t.ax===undefined?'':Math.round(t.ax)+','+Math.round(t.ay)}`;return s}
 function idleChunks(){if(!G||G.mode!=='map'||!UI.view)return;const [c0,c1,r0,r1]=UI.view;
- for(let cy=Math.max(0,r0-1);cy<=r1+1;cy++)for(let cx=Math.max(0,c0-1);cx<=c1+1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!getChunk(cx,cy,true)){chunkBudget=1;getChunk(cx,cy);return true}}return false}
+ for(let cy=Math.max(0,r0-1);cy<=r1+1;cy++)for(let cx=Math.max(0,c0-1);cx<=c1+1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!chunkSeen()[cy*Math.ceil(G.W/CHK)+cx])continue;if(!getChunk(cx,cy,true)){chunkBudget=1;getChunk(cx,cy);return true}}return false}
 function scheduleIdle(){const run=()=>{if(idleChunks())scheduleIdle()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else setTimeout(run,60)}
 function loop(){
  requestAnimationFrame(loop);if(UI.sim)return;UI.frame++;chunkBudget=1;
@@ -1671,7 +1680,7 @@ function loop(){
  if(G.mode==='map'&&$('#modal').style.display!=='flex'){const K=UI.keys,sp=14;
   if(K.ArrowLeft||K.a||K.A)UI.cam.x-=sp;if(K.ArrowRight||K.d||K.D)UI.cam.x+=sp;if(K.ArrowUp||K.w||K.W)UI.cam.y-=sp;if(K.ArrowDown||K.s||K.S)UI.cam.y+=sp;clampCam()}
  const combat=G.mode==='combat'&&C&&!C.fast,sig=combat?'c'+combatSig():'m'+mapSig();
- if(sig!==UI.lastSig||UI.pendingChunks){UI.lastSig=sig;UI.pendingChunks=false;if(combat)drawCombat();else{drawMap();if(UI.frame-(UI.miniF||0)>=8){UI.miniF=UI.frame;drawMini()}}
+ if(sig!==UI.lastSig||UI.pendingChunks){UI.lastSig=sig;UI.pendingChunks=false;if(combat)drawCombat();else{drawMap();drawMini()}
   if(!combat&&!UI.idleSched){UI.idleSched=true;setTimeout(()=>{UI.idleSched=false;scheduleIdle()},120)}}
 }
 /* ---------------- Online-Spiel ---------------- */
