@@ -1,4 +1,4 @@
-# Eigene Grafiken für Kronen & Klingen
+# Eigene Grafiken für Heroes of Chiemgau
 
 Das Spiel nutzt automatisch Bilder aus dem Ordner `img/`, der neben der `index.html` liegt.
 Fehlt ein Bild, zeigt es weiter ein Emoji. Du kannst also Bild für Bild nachrüsten.

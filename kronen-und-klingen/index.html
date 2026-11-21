@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a140e">
-<title>Kronen &amp; Klingen</title>
+<title>Heroes of Chiemgau</title>
 <style>
 :root{color-scheme:dark;--gold:#c9a55a;--bg:#1a140e;--panel:#2a2016;--txt:#eadcb8;--dim:#a8956c}
 *{box-sizing:border-box}
@@ -147,7 +147,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
 <script>
 'use strict';
 /* =========================================================
-   Kronen & Klingen – rundenbasiertes Fantasy-Strategiespiel
+   Heroes of Chiemgau – Brezen, Burgen & Barbaren
    ========================================================= */
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
@@ -1225,7 +1225,7 @@ function slotHtml(s,key,i,sel,clickable){
 function renderSide(){
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[0];
- $('#sTop').innerHTML=`<h3>👑 Kronen &amp; Klingen</h3><div class="small">${dateStr()}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(0);return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
+ $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small">${dateStr()}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(0);return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html='';
  const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${IMGSRC[heroKey(x)]?`<img src="${IMGSRC[heroKey(x)]}" alt="">`:`<span class="emo">${FAC[x.f].cls[x.cls].i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
@@ -1397,7 +1397,7 @@ window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 function startScreen(inGame){
  let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
  const r=(n,v,l,c)=>`<label style="margin-right:12px;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel" style="width:min(560px,94vw)"><p class="title">👑 Kronen &amp; Klingen</p><div class="sub">Ein rundenbasiertes Fantasy-Strategiespiel – Chiemgau-Edition</div>
+ modal(`<div class="panel" style="width:min(560px,94vw)"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
  <h3>Karte</h3>${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}
  <h3>Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}

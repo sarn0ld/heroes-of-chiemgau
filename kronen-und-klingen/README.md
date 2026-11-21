@@ -1,4 +1,4 @@
-# Kronen & Klingen
+# Heroes of Chiemgau – Brezen, Burgen & Barbaren
 
 Ein rundenbasiertes Fantasy-Strategiespiel für den Browser, inspiriert vom Genre klassischer Helden-Strategiespiele.
 
