@@ -684,6 +684,7 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
+function townGrace(o){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[G.diff]||15)}
 function AIF(){return {easy:{agg:1.9,inc:0.6,rec:0.6},normal:{agg:1.5,inc:0.85,rec:1},hard:{agg:1.15,inc:1,rec:1}}[G.diff]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
@@ -740,7 +741,7 @@ async function moveHero(h,steps){
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner)break;h.mp-=c;did=true;
    const w=await battle(side('hero',h),side('hero',eh));
-   if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)){await townAssault(h,o,t)}
+   if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o))){await townAssault(h,o,t)}
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   await animStep(h,t);h.mp-=c;did=true;
@@ -1074,7 +1075,7 @@ function objValue(h,o,P){
   case 'mon':{const ms=o.n*U[o.t].aiv;return hs>ms*1.6?ms*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
-   {if(o.owner>=0&&G.day<{easy:22,normal:15,hard:8}[G.diff])return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&h.owner===1?AIF().agg:1.3)?(o.owner<0?12000:25000):0}
+   {if(townGrace(o))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&h.owner===1?AIF().agg:1.3)?(o.owner<0?12000:25000):0}
  }return 0}
 async function aiHeroTurn(h){
  const tried=new Set();
@@ -1238,7 +1239,7 @@ function resLine(p){return `<div class="res">${RES.map(r=>`<span title="${RNAME[
 function slotHtml(s,key,i,sel,clickable){
  if(!s)return `<div class="slot ${clickable?'':'empty'} ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''}></div>`;
  const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
-function renderSide(){
+function renderSide(){if(UI.sim)return;
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[0];
  $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small">${dateStr()}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(0);return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
@@ -1262,7 +1263,7 @@ function renderSide(){
  <div class="row"><button class="btn iconbtn" onclick="A.save()" title="Speichern">💾</button><button class="btn iconbtn" onclick="A.load()" title="Laden">📂</button><button class="btn iconbtn" onclick="A.menu()" title="Menü">☰</button></div>`;
  $('#sDyn').innerHTML=html;
 }
-function renderCombatSide(){
+function renderCombatSide(){if(UI.sim)return;
  if(!C||C.fast)return;renderMobile();
  $('#mini').style.display='none';
  const s=C.active;
@@ -1321,7 +1322,7 @@ function ask(title,text,buttons,img){return new Promise(res=>{
  modal(`<div class="panel" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
-function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
+function toast(t){if(UI.sim)return;const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
 function status(t){$('#status').innerHTML=t||''}
 
 /* ---------------- Aktionen ---------------- */
@@ -1495,7 +1496,7 @@ window.addEventListener('resize',resize);
 
 /* ---------------- Hauptschleife ---------------- */
 function loop(){
- requestAnimationFrame(loop);UI.frame++;
+ requestAnimationFrame(loop);if(UI.sim)return;UI.frame++;
  if(!G){ctx.fillStyle='#1a140e';ctx.fillRect(0,0,VW,VH);return}
  if(G.mode==='map'&&$('#modal').style.display!=='flex'){const K=UI.keys,sp=14;
   if(K.ArrowLeft||K.a||K.A)UI.cam.x-=sp;if(K.ArrowRight||K.d||K.D)UI.cam.x+=sp;if(K.ArrowUp||K.w||K.W)UI.cam.y-=sp;if(K.ArrowDown||K.s||K.S)UI.cam.y+=sp;clampCam()}
