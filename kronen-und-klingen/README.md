@@ -4,7 +4,10 @@ Ein rundenbasiertes Fantasy-Strategiespiel für den Browser, inspiriert vom Genr
 
 **Spielen:** `index.html` einfach im Browser öffnen (Doppelklick). Es braucht weder Internet noch Server.
 
-- Abenteuerkarte, zufällig generiert, mit Nebel des Krieges, Rohstoffen, Minen, Truhen, Artefakten, Schreinen und Monstern
+- **Chiemgau-Karte:** Start in Wasserburg am Inn, Gegner in Traunstein, neutrale Städte Rosenheim, Prien, Trostberg, Ruhpolding; Chiemsee mit Fähren nach Herren- und Fraueninsel, Inn, Alz, Traun, Chiemgauer Alpen mit Gipfelkreuzen
+- Heldennamen frei wählbar (Menü → Heldennamen), z. B. für Freunde
+- Eigene Grafiken optional, siehe [BILDER.md](BILDER.md)
+- Alternativ: Zufallskarte mit mit Nebel des Krieges, Rohstoffen, Minen, Truhen, Artefakten, Schreinen und Monstern
 - Zwei Fraktionen: Königreich 🏰 und Grabesbund 🏯 (mit Nekromantie), je 7 Kreaturenstufen
 - Städte mit Gebäuden, wöchentlichem Kreaturenwachstum, Taverne, Magiergilde und Marktplatz
 - Taktische Hex-Kämpfe mit Fernkämpfern, Fliegern, Vergeltungsschlägen, Warten/Verteidigen, Heldenzaubern und Auto-Kampf

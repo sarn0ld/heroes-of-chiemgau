@@ -62,6 +62,7 @@ table.st td{padding:1px 6px}
 .sub{text-align:center;color:var(--dim);margin-bottom:14px}
 .spellb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .spellb .btn{text-align:left}
+textarea{background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;font-family:inherit;font-size:14px;padding:6px;border-radius:3px}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
 </style>
 </head>
@@ -103,8 +104,8 @@ class Heap{constructor(){this.a=[]}get size(){return this.a.length}
 
 /* ---------------- Daten ---------------- */
 const RES=['gold','wood','ore','crystal'];
-const RICON={gold:'💰',wood:'🪵',ore:'🪨',crystal:'💎'};
-const RNAME={gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Kristall'};
+const RICON={gold:'💰',wood:'🪵',ore:'🪨',crystal:'🧂'};
+const RNAME={gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Salz'};
 const TER={
  grass:{n:'Wiese',c:'#4f8f3a',cost:100,p:1},
  dirt:{n:'Erde',c:'#86683a',cost:100,p:1},
@@ -112,6 +113,7 @@ const TER={
  snow:{n:'Schnee',c:'#dbe5ec',cost:150,p:1},
  swamp:{n:'Sumpf',c:'#4a6150',cost:175,p:1},
  road:{n:'Straße',c:'#4f8f3a',cost:70,p:1},
+ bridge:{n:'Brücke',c:'#2a5a8c',cost:70,p:1},
  water:{n:'Wasser',c:'#2a5a8c',p:0},
  mount:{n:'Gebirge',c:'#6f6656',p:0},
  forest:{n:'Wald',c:'#2e5e28',p:0},
@@ -131,6 +133,9 @@ const U={
  lich:{n:'Lich',f:'covenant',tier:5,i:'☠️',att:13,def:10,min:11,max:13,hp:30,spd:6,shots:12,grow:3,cost:{gold:550},undead:1},
  dread:{n:'Todesritter',f:'covenant',tier:6,i:'🐎',att:16,def:16,min:15,max:30,hp:120,spd:7,grow:2,cost:{gold:1200},undead:1},
  dragon:{n:'Knochendrache',f:'covenant',tier:7,i:'🐉',att:17,def:15,min:25,max:50,hp:150,spd:9,fly:1,grow:1,cost:{gold:1800,crystal:1},undead:1},
+ wolpi:{n:'Wolpertinger',f:'neutral',tier:1,i:'🐇',att:4,def:3,min:1,max:3,hp:8,spd:7,grow:12,cost:{gold:60}},
+ haber:{n:'Haberfeldtreiber',f:'neutral',tier:3,i:'👺',att:8,def:7,min:3,max:6,hp:22,spd:5,grow:6,cost:{gold:200}},
+ tatzel:{n:'Tatzelwurm',f:'neutral',tier:5,i:'🦎',att:14,def:10,min:12,max:18,hp:60,spd:6,grow:3,cost:{gold:550}},
  wolf:{n:'Wolf',f:'neutral',tier:2,i:'🐺',att:7,def:5,min:2,max:4,hp:12,spd:7,grow:8,cost:{gold:110}},
  spider:{n:'Riesenspinne',f:'neutral',tier:3,i:'🕷️',att:9,def:6,min:3,max:6,hp:20,spd:6,grow:6,cost:{gold:220}},
  bear:{n:'Höhlenbär',f:'neutral',tier:4,i:'🐻',att:11,def:9,min:6,max:10,hp:40,spd:5,grow:4,cost:{gold:350}},
@@ -191,9 +196,32 @@ function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
 function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s*=1+0.05*(hstat(h,'att')+hstat(h,'def'))+0.02*hstat(h,'pow')*Math.min(1,h.spells.length);return s}
 
+const DEF_NAMES={ally:['Sepp','Vroni','Hias','Resi','Wastl','Kathi'],enemy:['Herzog Tassilo','Märchenkönig Ludwig','Wildschütz Jennerwein','Die Salzgräfin','Der Abt von Seeon','Graf vom Inn']};
+function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,30)}
+function getNames(){try{const s=JSON.parse(localStorage.getItem('kk_names'));if(s&&s.ally&&s.ally.length&&s.enemy&&s.enemy.length)return s}catch(e){}return DEF_NAMES}
+/* ---------------- Eigene Bilder (optional) ---------------- */
+const IMG={},IMGSRC={};
+function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+let _imgT=null;
+function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=Math.min(128/im.width,128/im.height);c.getContext('2d').drawImage(im,(128-im.width*k)/2,(128-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;
+  clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
+ im.src=path}
+const OBJ_IMG=['gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
+function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.png`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.png`)}
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
+ for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
+function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
+ if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
+function iconHtml(key,emo,px){return IMGSRC[key]?`<img src="${IMGSRC[key]}" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">`:emo}
+function heroKey(h){return 'h_'+slug(h.name)}
+function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
+function objKey(o){switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return 'o_artefakt';
+ case 'mine':return 'o_'+{gold:'brauerei',wood:'saegewerk',ore:'erzmine',crystal:'saline'}[o.kind];case 'well':return 'o_brunnen';case 'shrine':return 'o_kloster';case 'stone':return 'o_gipfelkreuz';case 'ferry':return 'o_faehre';case 'castle':return 'o_schloss';case 'mon':return 'u_'+o.t}return ''}
 function makeHero(owner,f,x,y,big){
- const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));
- let names=F.names.filter(n=>!used.has(n));const name=names.length?pick(names):pick(F.names)+' '+['II','III','IV'][ri(0,2)];
+ const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=(G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names;
+ let names=pool.filter(n=>!used.has(n));const name=names.length?names[0]:pick(pool)+' '+['II','III','IV'][ri(0,2)];
+ loadImg('h_'+slug(name),`img/helden/${slug(name)}.png`);
  G.usedNames.push(name);
  const cls=Math.random()<.5?'warrior':'mage';
  const st=cls==='warrior'?{att:2,def:2,pow:1,know:1}:{att:0,def:1,pow:2,know:2};
@@ -215,79 +243,176 @@ function noise(W,H,sc){
  let mn=Infinity,mx=-Infinity;for(const v of out){if(v<mn)mn=v;if(v>mx)mx=v}
  return out.map(v=>(v-mn)/(mx-mn));
 }
-function carve(a,b){
+function carve(a,b,avoid){
  const N=G.W*G.H,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),h=new Heap();
  dist[a]=0;h.push(0,a);
  while(h.size){const [d,u]=h.pop();if(d>dist[u])continue;if(u===b)break;const ux=u%G.W,uy=(u/G.W)|0;
   for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny),t=G.terr[v];
-   let c=t==='road'?0.3:TER[t].p?1:t==='forest'?3:6;c*=(dx&&dy)?1.6:1;c+=Math.random()*0.4;
+   if(avoid&&avoid[v])continue;let c=t==='road'||t==='bridge'?0.3:TER[t].p?1:t==='forest'?3:6;c*=(dx&&dy)?1.6:1;c+=Math.random()*0.4;
    if(d+c<dist[v]){dist[v]=d+c;prev[v]=u;h.push(d+c,v)}}}
- for(let v=b;v!==-1;v=prev[v])if(G.terr[v]!=='road'&&!(G.objs.some(o=>idx(o.x,o.y)===v)))G.terr[v]='road';
+ for(let v=b;v!==-1;v=prev[v])if(G.terr[v]!=='road'&&G.terr[v]!=='bridge'&&!(G.objs.some(o=>idx(o.x,o.y)===v)))G.terr[v]=G.terr[v]==='water'?'bridge':'road';
 }
 function reachFrom(s){const N=G.W*G.H,r=new Uint8Array(N),st=[s];r[s]=1;
  while(st.length){const u=st.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(r[v]||!TER[G.terr[v]].p)continue;r[v]=1;st.push(v)}}return r}
 
-function genWorld(o){
- const W=o.w,H=o.h,pf=o.fac,af=pf==='kingdom'?'covenant':'kingdom';
- G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],
-  players:[{name:'Du',color:FAC[pf].col,f:pf,res:{},ai:false},{name:'Computer',color:'#d53a3a',f:af,res:{},ai:true}],
-  fog:[new Array(W*H).fill(0),new Array(W*H).fill(0)]};
- G.players[1].color='#d53a3a';G.players[0].color='#3a7bd5';
- const e=noise(W,H,7),m=noise(W,H,5);
+/* ---------------- Chiemgau-Karte ---------------- */
+const CG={W:64,H:56,LON0:12.06,LON1:12.80,LAT0:48.13,LAT1:47.64};
+function geo2t(lat,lon){return [(lon-CG.LON0)/(CG.LON1-CG.LON0)*CG.W,(CG.LAT0-lat)/(CG.LAT0-CG.LAT1)*CG.H]}
+const PLACES={
+ 'Bad Endorf':[47.90,12.30],'Amerang':[47.99,12.31],'Obing':[48.0,12.405],'Seeon':[47.975,12.44],'Altenmarkt':[48.0,12.535],'Traunreut':[47.963,12.59],
+ 'Seebruck':[47.94,12.48],'Chieming':[47.89,12.548],'Grabenstätt':[47.845,12.54],'Übersee':[47.818,12.48],'Grassau':[47.78,12.45],'Marquartstein':[47.76,12.462],
+ 'Unterwössen':[47.73,12.46],'Reit im Winkl':[47.677,12.47],'Bernau':[47.81,12.37],'Aschau':[47.777,12.32],'Frasdorf':[47.80,12.28],'Sachrang':[47.70,12.265],
+ 'Siegsdorf':[47.82,12.645],'Bergen':[47.81,12.59],'Inzell':[47.762,12.75],'Gstadt':[47.884,12.42],'Breitbrunn':[47.89,12.39],'Eggstätt':[47.925,12.38],
+ 'Rimsting':[47.88,12.335],'Halfing':[47.95,12.27],'Prutting':[47.89,12.20],'Edling':[48.07,12.16],'Schnaitsee':[48.07,12.36],'Griesstätt':[47.995,12.175],'Stephanskirchen':[47.853,12.18],
+};
+const PEAKS=[['Kampenwand',47.755,12.355],['Hochfelln',47.763,12.56],['Hochgern',47.72,12.51],['Hochries',47.745,12.25],['Geigelstein',47.705,12.40],['Rauschberg',47.73,12.68],['Sonntagshorn',47.68,12.73],['Dürrnbachhorn',47.665,12.55]];
+const RIV={
+ innS:[[47.64,12.105],[47.70,12.11],[47.76,12.12],[47.81,12.13],[47.857,12.14],[47.90,12.135],[47.95,12.15],[47.99,12.17]],
+ innN:[[47.99,12.17],[12.5,12.5],[12.5,8.5],[13.5,6.5],[16.5,6.5],[17.5,7.5],[17.5,9.5],[18.5,10.5],[19.5,9.5],[19.5,6.5],[20.5,3.5],[21.5,-1]],
+ mangfall:[[47.865,12.05],[47.857,12.10],[47.855,12.135]],
+ alz:[[47.94,12.48],[47.955,12.515],[47.98,12.53],[48.0,12.545],[48.03,12.565],[48.08,12.58],[48.14,12.60]],
+ traun:[[47.63,12.62],[47.70,12.63],[47.76,12.648],[47.82,12.652],[47.87,12.656],[47.92,12.625],[47.96,12.595],[48.0,12.548]],
+ prien:[[47.69,12.27],[47.74,12.29],[47.777,12.315],[47.81,12.33],[47.84,12.345],[47.856,12.36]],
+ achen:[[47.63,12.405],[47.69,12.40],[47.725,12.43],[47.76,12.464],[47.79,12.47],[47.815,12.48],[47.835,12.49]],
+};
+const CHIEMSEE=[[47.885,12.335],[47.893,12.36],[47.897,12.385],[47.889,12.405],[47.888,12.425],[47.90,12.45],[47.925,12.465],[47.942,12.478],[47.93,12.505],[47.905,12.528],[47.886,12.545],[47.862,12.545],[47.842,12.525],[47.832,12.495],[47.835,12.46],[47.83,12.43],[47.834,12.395],[47.842,12.372],[47.856,12.358],[47.872,12.343]];
+const tp=p=>p[0]>40?geo2t(p[0],p[1]):p;
+function polyTiles(pts,f,ox){const q=pts.map(tp);let px=null,py=null;ox=ox||0;
+ for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*8));
+  for(let s=0;s<=n;s++){const x=Math.floor(x0+(x1-x0)*s/n+ox),y=Math.floor(y0+(y1-y0)*s/n);if(x===px&&y===py)continue;
+   if(px!==null&&x!==px&&y!==py&&inMap(x,py))f(idx(x,py));if(inMap(x,y))f(idx(x,y));px=x;py=y}}}
+function polyNear(pts,r,f){const q=pts.map(tp);
+ for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*4));
+  for(let s=0;s<=n;s++){const cx=x0+(x1-x0)*s/n,cy=y0+(y1-y0)*s/n;
+   for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&Math.hypot(x+.5-cx,y+.5-cy)<=r)f(idx(x,y))}}}
+function ell(cx,cy,rx,ry,f){for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++)for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++){if(!inMap(x,y))continue;const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)f(idx(x,y),x,y)}}
+function inPoly(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c}
+function terrChiemgau(isl){
+ const W=CG.W,H=CG.H,T=G.terr,n1=noise(W,H,4),n2=noise(W,H,6),n3=noise(W,H,5),n4=noise(W,H,3);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);let t=n3[i]>0.66?'forest':n4[i]<0.27?'dirt':'grass';
+  if(y>=38){const lim=y>=41?0.52-(y-41)*0.014:0.8;t=n1[i]>lim?'mount':n2[i]>0.52?'forest':(y>=47&&n2[i]<0.3)?'snow':n4[i]<.3?'dirt':'grass'}
+  else if(t!=='forest'&&Math.random()<0.035)t='forest';
+  T[i]=t}
+ // Täler in den Bergen
+ const clear=i=>{if(T[i]==='mount')T[i]=n2[i]>0.62?'forest':'grass'};
+ for(const r of [RIV.prien,RIV.achen,RIV.traun])polyNear(r,1.7,clear);
+ for(const n of ['Aschau','Sachrang','Marquartstein','Unterwössen','Reit im Winkl','Inzell','Grassau','Siegsdorf','Bergen']){const [x,y]=geo2t(...PLACES[n]);ell(x,y,2.2,2.2,clear)}
+ polyNear([[47.70,12.635],[47.69,12.58],[47.677,12.47]],1.3,clear);
+ for(const [,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);if(inMap(x|0,y|0))T[idx(x|0,y|0)]='mount'}
+ // Moore & Seen
+ ell(33.5,37.4,3.3,1.4,i=>T[i]='swamp');ell(27,22.6,2.6,1.8,i=>{if(Math.random()<.55)T[i]='swamp'});ell(46,23,1.8,1.2,i=>{if(Math.random()<.5)T[i]='swamp'});
+ const poly=CHIEMSEE.map(p=>geo2t(p[0],p[1]));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inPoly(x+.5,y+.5,poly))T[idx(x,y)]='water';
+ ell(15.3,29.6,4.6,1.05,i=>T[i]='water');
+ for(const [cx,cy,r] of [[26.5,22.5,.85],[27.6,21.5,.75],[25.5,23.5,.7],[33.5,17.5,.85],[45.5,23.5,.8]])ell(cx,cy,r,r,i=>T[i]='water');
+ ell(62,21.5,1.6,3.2,i=>T[i]='water');
+ polyTiles(RIV.innS,i=>T[i]='water');polyTiles(RIV.innS,i=>T[i]='water',1);
+ for(const k of ['innN','mangfall','alz','traun','prien','achen'])polyTiles(RIV[k],i=>T[i]='water');
+ // Inseln
+ const herren=[];ell(29.6,31.2,2.0,1.2,(i,x,y)=>{T[i]=Math.hypot(x+.5-29.6,y+.5-31.2)<0.8?'forest':'grass';isl[i]=1;herren.push(i)});
+ const frauen=[idx(32,29),idx(33,29),idx(34,29)];for(const i of frauen){T[i]='grass';isl[i]=1}
+ for(const i of [...herren,...frauen]){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}
+ // Städte
+ const towns=[{name:'Wasserburg am Inn',key:'Wasserburg',x:15,y:8,owner:0,cap:1},{name:'Traunstein',key:'Traunstein',x:49,y:30,owner:1,cap:1},
+  {name:'Rosenheim',key:'Rosenheim',x:9,y:31,owner:-1,big:1},{name:'Prien am Chiemsee',key:'Prien',x:23,y:30,owner:-1},{name:'Trostberg',key:'Trostberg',x:41,y:11,owner:-1},{name:'Ruhpolding',key:'Ruhpolding',x:52,y:42,owner:-1}];
+ for(const t of towns)ell(t.x+.5,t.y+.5,1.6,1.6,i=>{if(T[i]!=='water')T[i]='grass'});
+ const wp=n=>{const t=towns.find(t=>t.key===n);let x,y;if(t){x=t.x;y=t.y}else{[x,y]=geo2t(...PLACES[n]);x|=0;y|=0}
+  let best=idx(clamp(x,0,W-1),clamp(y,0,H-1)),bd=1e9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[T[j]].p&&!isl[j]&&Math.hypot(dx,dy)<bd){bd=Math.hypot(dx,dy);best=j}}return best};
+ const ROADS=[['Wasserburg','Amerang','Obing','Seeon','Altenmarkt','Trostberg'],['Trostberg','Traunreut','Traunstein'],['Wasserburg','Halfing','Bad Endorf','Rimsting','Prien'],
+  ['Wasserburg','Griesstätt','Rosenheim'],['Wasserburg','Edling'],['Rosenheim','Stephanskirchen','Prutting','Bad Endorf'],['Rosenheim','Frasdorf','Bernau','Übersee','Grabenstätt','Traunstein'],
+  ['Prien','Bernau'],['Bernau','Aschau','Sachrang'],['Übersee','Grassau','Marquartstein','Unterwössen','Reit im Winkl'],['Traunstein','Siegsdorf','Ruhpolding','Reit im Winkl'],
+  ['Ruhpolding','Inzell'],['Seeon','Seebruck','Chieming','Traunstein'],['Siegsdorf','Bergen'],['Bad Endorf','Eggstätt','Breitbrunn','Gstadt','Seebruck'],['Wasserburg','Schnaitsee','Obing']];
+ for(const r of ROADS)for(let k=0;k<r.length-1;k++)carve(wp(r[k]),wp(r[k+1]),isl);
+ for(const t of towns)T[idx(t.x,t.y)]='grass';
+ // Anleger
+ const shore=(tx,ty,cond)=>{let best=-1,bd=1e9;for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(!TER[T[i]].p||!cond(i)||T[i]==='bridge'||towns.some(t=>t.x===x%W&&t.y===y))continue;
+  if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='water'))continue;const d=Math.hypot(x+.5-tx,y+.5-ty)+(T[i]==='road'?1.5:0);if(d<bd){bd=d;best=i}}return best};
+ const docks={prien:shore(25.8,31.8,i=>!isl[i]),herren:shore(26,31.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,27.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen};
+ // Beschriftungen
+ const L=G.labels;const tn=new Set(towns.map(t=>t.key));
+ for(const n in PLACES){if(tn.has(n))continue;const [x,y]=geo2t(...PLACES[n]);L.push({t:n,x,y,k:'village'})}
+ for(const [n,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);L.push({t:n,x:(x|0)+.5,y:(y|0)+1.15,k:'mount'})}
+ L.push({t:'Chiemsee',x:38,y:25.6,k:'lake'},{t:'Simssee',x:15.3,y:31.4,k:'lake2'},{t:'Waginger See',x:61.2,y:25.6,k:'lake2'},{t:'Inn',x:5.3,y:23,k:'river'},{t:'Alz',x:44.6,y:7,k:'river'},
+  {t:'Traun',x:53.5,y:26,k:'river'},{t:'Prien',x:21.5,y:36,k:'river'},{t:'Tiroler Achen',x:36.6,y:47.3,k:'river'},{t:'Herrenchiemsee',x:29.6,y:32.9,k:'isle'},{t:'Fraueninsel',x:33.5,y:28.75,k:'isle'},
+  {t:'Chiemgauer Alpen',x:40,y:51.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:39.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:24.9,k:'isle'});
+ return {towns,docks};
+}
+function terrRandom(){
+ const W=G.W,H=G.H,e=noise(W,H,7),m=noise(W,H,5);
  for(let i=0;i<W*H;i++){const ev=e[i],mv=m[i];let t;
   if(ev<0.25)t='water';else if(ev>0.8)t='mount';else if(ev>0.68)t=mv>0.72?'forest':'snow';
   else if(mv>0.74)t='forest';else if(mv>0.6)t='swamp';else if(mv<0.22)t='sand';else if(mv<0.36)t='dirt';else t='grass';
   if(TER[t].p&&Math.random()<0.045)t=Math.random()<.6?'forest':'mount';
   G.terr[i]=t;}
- let p0={x:ri(3,5),y:ri(3,5)},p1={x:W-1-ri(3,5),y:H-1-ri(3,5)};
+ let p0={x:ri(3,5),y:ri(3,5),owner:0,cap:1},p1={x:W-1-ri(3,5),y:H-1-ri(3,5),owner:1,cap:1};
  if(Math.random()<.5){p0.y=H-1-p0.y;p1.y=H-1-p1.y}
- if(Math.random()<.5)[p0,p1]=[p1,p0];
+ if(Math.random()<.5){[p0.x,p1.x]=[p1.x,p0.x];[p0.y,p1.y]=[p1.y,p0.y]}
  for(const p of [p0,p1])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=p.x+dx,y=p.y+dy;if(inMap(x,y))G.terr[idx(x,y)]=Math.abs(dx)<=1&&Math.abs(dy)<=1||Math.random()<.7?'grass':G.terr[idx(x,y)]==='water'?'grass':G.terr[idx(x,y)]}
  const i0=idx(p0.x,p0.y),i1=idx(p1.x,p1.y);
  carve(i0,i1);
  const rp=()=>idx(ri(3,W-4),ri(3,H-4));
  carve(i0,rp());carve(i1,rp());carve(rp(),rp());carve(rp(),rp());
- G.terr[i0]='grass';G.terr[i1]='grass';
- // Abgeschnittene Regionen anbinden
+ return [p0,p1];
+}
+
+function genWorld(o){
+ const cg=o.map==='chiemgau';
+ const W=cg?CG.W:o.w,H=cg?CG.H:o.h,pf=o.fac,af=pf==='kingdom'?'covenant':'kingdom',nm=getNames();
+ G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:cg?'chiemgau':'random',labels:[],
+  names:[nm.ally.slice(),nm.enemy.slice()],
+  players:[{name:'Du',color:'#3a7bd5',f:pf,res:{},ai:false},{name:'Computer',color:'#d53a3a',f:af,res:{},ai:true}],
+  fog:[new Array(W*H).fill(0),new Array(W*H).fill(0)]};
+ const isl=new Uint8Array(W*H);let towns,extra=null;
+ if(cg){const r=terrChiemgau(isl);towns=r.towns;extra=r.docks}else towns=terrRandom();
+ for(const t of towns){t.f=t.owner===0?pf:t.owner===1?af:pick(['kingdom','covenant']);G.terr[idx(t.x,t.y)]='grass'}
+ const p0=towns.find(t=>t.owner===0),p1=towns.find(t=>t.owner===1),i0=idx(p0.x,p0.y);
+ // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
  for(let pass=0;pass<2;pass++){let r=reachFrom(i0);const seen=new Uint8Array(W*H);
-  for(let i=0;i<W*H;i++){if(r[i]||seen[i]||!TER[G.terr[i]].p)continue;const comp=[i],st=[i];seen[i]=1;
-   while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;comp.push(v);st.push(v)}}
-   if(comp.length>=6){carve(comp[0],i0);r=reachFrom(i0)}}}
+  for(let i=0;i<W*H;i++){if(r[i]||seen[i]||!TER[G.terr[i]].p)continue;const comp=[i],st=[i];seen[i]=1;let hasIsl=isl[i];
+   while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
+   if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
  const reach=reachFrom(i0);
- // Städte
- const mkTown=(p,owner,f)=>addObj({type:'town',x:p.x,y:p.y,owner,f,name:pick(FAC[f].towns),b:{d1:1,d2:1},av:[U[FAC[f].units[0]].grow,U[FAC[f].units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
- mkTown(p0,0,pf);mkTown(p1,1,af);
- const towns=[p0,p1];
- const dT=i=>{const x=i%W,y=(i/W)|0;return Math.min(...towns.map(t=>Math.hypot(t.x-x,t.y-y)))};
- const occ=new Uint8Array(W*H);occ[i0]=occ[i1]=1;
+ const dm={easy:0.65,normal:1,hard:1.35}[o.diff];
+ for(const t of towns){const F=FAC[t.f];
+  const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
+  if(cg&&t.cap)tw.b.hall2=1;
+  if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
+   tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
+   if(t.big)tw.gar[3]={t:F.units[3],n:Math.max(1,Math.round(ri(2,4)*dm))}}}
+ const caps=[p0,p1];
+ const dT=i=>{const x=i%W,y=(i/W)|0;return Math.min(...caps.map(t=>Math.hypot(t.x-x,t.y-y)))};
+ const occ=new Uint8Array(W*H);for(const t of towns)occ[idx(t.x,t.y)]=1;
  const free=[];for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(reach[i]&&towns.every(t=>Math.max(Math.abs(t.x-x),Math.abs(t.y-y))>2))free.push(i)}
  shuffle(free);
  const pnb=i=>{let c=0;const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&TER[G.terr[idx(nx,ny)]].p)c++}return c};
  const spaced=i=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&occ[idx(nx,ny)])return false}return true};
- const take=(cond,blocking)=>{for(const i of free){if(occ[i]||!spaced(i))continue;if(blocking&&(G.terr[i]==='road'||pnb(i)<6))continue;if(cond&&!cond(i))continue;occ[i]=1;return i}return -1};
- const at=(i,o)=>{o.x=i%W;o.y=(i/W)|0;return addObj(o)};
- const dm={easy:0.65,normal:1,hard:1.35}[o.diff];
+ const isRoad=i=>G.terr[i]==='road'||G.terr[i]==='bridge';
+ const take=(cond,blocking)=>{for(const i of free){if(occ[i]||!spaced(i))continue;if(blocking&&(isRoad(i)||pnb(i)<6))continue;if(cond&&!cond(i))continue;occ[i]=1;return i}return -1};
+ const at=(i,ob)=>{ob.x=i%W;ob.y=(i/W)|0;return addObj(ob)};
  const NR={1:[15,30],2:[10,22],3:[7,15],4:[4,10],5:[3,7],6:[2,4],7:[1,2]};
- const mkMon=(i,bonus)=>{const tier=clamp(1+Math.floor(dT(i)/5.5)+(bonus||0),1,7);const cands=Object.values(U).filter(u=>u.tier===tier);const u=pick(cands);const r=NR[tier];
-  return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
+ const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?6.5:5.5))+(bonus||0)+(cg&&y>=40?1:0),1,7);
+  let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
+  const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
- // Startminen nahe der Städte
- for(const t of towns){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
- const A=W*H;
- const mines=['gold','gold','crystal','crystal','wood','ore'];if(A>2000)mines.push('gold','crystal','ore','wood');
+ if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm});
+ for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
+ const A=free.length*1.4;
+ const mines=cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
- const artKeys=Object.keys(ART);
+ const artKeys=Object.keys(ART).filter(a=>!cg||a!=='crown');
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
  for(let k=0;k<Math.round(A/45);k++){const i=take();if(i<0)break;const r=Math.random(),kind=r<.35?'gold':r<.6?'wood':r<.85?'ore':'crystal';
   at(i,{type:'res',kind,amt:kind==='gold'?ri(5,10)*100:kind==='crystal'?ri(3,5):ri(5,10)})}
  for(let k=0;k<Math.round(A/100);k++){const i=take();if(i>=0)at(i,{type:'chest'})}
- for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp'})}
- for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
+ for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=38?1:0})}
+ if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=40);if(i>=0)at(i,{type:'camp',alm:1})}
+ if(!cg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
  const spk=Object.keys(SP);
- for(let k=0;k<Math.max(2,Math.round(A/350));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
- for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
+ for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
+ if(!cg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
  for(let k=0;k<Math.round(A/48);k++){const i=take(j=>dT(j)>4);if(i>=0)mkMon(i,0)}
- // Startressourcen
+ // Namen für Minen nach dem nächsten Ort
+ if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
  const base={easy:[20000,30,30,15],normal:[10000,20,20,8],hard:[7000,15,15,4]}[o.diff];
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
  RES.forEach((r,k)=>{G.players[0].res[r]=base[k];G.players[1].res[r]=ai[k]});
@@ -295,6 +420,36 @@ function genWorld(o){
  if(o.diff==='hard'){const h=G.heroes[1];h.army[0].n+=10;h.army[1].n+=4}
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  reveal(0,p0.x,p0.y,7);reveal(1,p1.x,p1.y,7);
+}
+function landmarksCG(K){
+ const {at,occ,reach,guard,docks,dm}=K,W=G.W,spk=Object.keys(SP);
+ const nearFree=(tx,ty)=>{let best=-1,bd=1e9;for(let y=Math.floor(ty)-7;y<=ty+7;y++)for(let x=Math.floor(tx)-7;x<=tx+7;x++){if(!inMap(x,y))continue;const i=idx(x,y);
+   if(occ[i]||!reach[i]||!TER[G.terr[i]].p||G.terr[i]==='road'||G.terr[i]==='bridge')continue;
+   if(D8.some(([dx,dy])=>inMap(x+dx,y+dy)&&occ[idx(x+dx,y+dy)]))continue;
+   if(G.objs.some(o=>o.type==='town'&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=2))continue;
+   const d=Math.hypot(x+.5-tx,y+.5-ty);if(d<bd){bd=d;best=i}}if(best>=0)occ[best]=1;return best};
+ const put=(g,ob,gb)=>{const [tx,ty]=typeof g==='string'?geo2t(...PLACES[g]):geo2t(g[0],g[1]);const i=nearFree(tx,ty);if(i<0)return null;const o=at(i,ob);if(gb!==undefined)guard(i,gb);return o};
+ put('Bad Endorf',{type:'well',name:'Chiemgau Thermen'});
+ put([47.745,12.66],{type:'well',name:'Heilquelle Ruhpolding'});
+ put('Seeon',{type:'shrine',sp:pick(spk),name:'Kloster Seeon'});
+ put([47.80,12.615],{type:'shrine',sp:pick(spk),name:'Wallfahrtskirche Maria Eck'},0);
+ put([47.89,12.62],{type:'mine',kind:'crystal',owner:-1,name:'Saline Traunstein'});
+ put([47.87,12.16],{type:'mine',kind:'crystal',owner:-1,name:'Saline Rosenheim'},1);
+ put([47.815,12.70],{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kressenberg'},0);
+ put([47.80,12.575],{type:'mine',kind:'ore',owner:-1,name:'Maxhütte Bergen'},0);
+ for(const n of ['Obing','Aschau','Chieming','Traunreut'])put(n,{type:'mine',kind:'gold',owner:-1,name:'Brauerei '+n},1);
+ put([47.735,12.62],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ruhpolding'},0);
+ put([47.69,12.49],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Reit im Winkl'},0);
+ for(const [n,la,lo] of PEAKS)put([la,lo],{type:'stone',name:'Gipfelkreuz '+n},1);
+ // Inseln & Fähren
+ const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-31.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-31.2))[0];
+ at(hc,{type:'castle',name:'Schloss Herrenchiemsee'});occ[hc]=1;
+ const gi=docks.herrenAll.find(i=>i!==hc&&i!==docks.herren&&Math.abs(i%W-hc%W)<=1&&Math.abs(((i/W)|0)-((hc/W)|0))<=1&&!D8.some(([dx,dy])=>idx(i%W+dx,((i/W)|0)+dy)===docks.herren));
+ if(gi!==undefined){at(gi,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))});occ[gi]=1}
+ at(docks.frauenAll[2],{type:'shrine',sp:'heal',name:'Kloster Frauenwörth'});
+ const f1=at(docks.prien,{type:'ferry',name:'Anleger Prien-Stock'}),f2=at(docks.herren,{type:'ferry',name:'Anleger Herreninsel'});
+ const f3=at(docks.gstadt,{type:'ferry',name:'Anleger Gstadt'}),f4=at(docks.frauen,{type:'ferry',name:'Anleger Fraueninsel'});
+ f1.to=f2.id;f2.to=f1.id;f3.to=f4.id;f4.to=f3.id;for(const f of [f1,f2,f3,f4])occ[idx(f.x,f.y)]=1;
 }
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
@@ -315,16 +470,23 @@ function renderTerrain(){
  }
  // Straßen
  for(const [w,col] of [[16,'#8d7347'],[10,'#c4ab78']]){c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';
-  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){if(G.terr[idx(x,y)]!=='road')continue;const cx=x*TS+TS/2,cy=y*TS+TS/2;let any=false;
-   for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny)||G.terr[idx(nx,ny)]!=='road')continue;
-    if(dx&&dy&&(G.terr[idx(x+dx,y)]==='road'||G.terr[idx(x,y+dy)]==='road'))continue;c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke();any=true}
+  const isR=(x,y)=>{const t=G.terr[idx(x,y)];return t==='road'||t==='bridge'};
+  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){if(!isR(x,y))continue;const cx=x*TS+TS/2,cy=y*TS+TS/2;let any=false;
+   for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny)||!isR(nx,ny))continue;
+    if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke();any=true}
    c.beginPath();c.arc(cx,cy,w/2,0,7);c.fillStyle=col;c.fill()}}
  // Bäume & Berge
  c.textAlign='center';c.textBaseline='middle';
  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];
   if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){c.font=(20+hash(i,k)*8)+'px '+EMO;c.fillText(snowy||hash(i,9)<.5?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26)}}
   if(t==='mount'){c.font='40px '+EMO;c.fillText('⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2)}
+  if(t==='bridge'){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
  }
+ const LF={village:['600 15px Georgia','#2b1d0e','#f4ead0'],mount:['bold 14px Georgia','#fff','#000'],lake:['italic bold 34px Georgia','#e4f1ff','#1b3a5c'],lake2:['italic 17px Georgia','#e4f1ff','#1b3a5c'],
+  river:['italic 15px Georgia','#d4ecff','#163150'],isle:['italic 14px Georgia','#fff6d8','#2b1d0e'],region:['italic bold 30px Georgia','rgba(255,255,255,.85)','rgba(0,0,0,.6)']};
+ for(const l of G.labels||[]){const [f,fill,st]=LF[l.k];const px=l.x*TS,py=l.y*TS;
+  if(l.k==='village'){c.fillStyle='#3a2a14';c.beginPath();c.arc(px,py,5,0,7);c.fill();c.strokeStyle='#f4ead0';c.lineWidth=1.5;c.stroke()}
+  c.font=f;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle=st;c.lineJoin='round';const ty=l.k==='village'?py+15:py;c.strokeText(l.t,px,ty);c.fillStyle=fill;c.fillText(l.t,px,ty)}
 }
 
 /* ---------------- Wegfindung ---------------- */
@@ -403,7 +565,7 @@ async function moveHero(h,steps){
    const w=await battle(side('hero',h),side('hero',eh));
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)){await townAssault(h,o,t)}
    break}
-  if(o){did=true;const r=await interact(h,o);if(r!=='enter')break}
+  if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   await animStep(h,t);h.mp-=c;did=true;
   reveal(h.owner,h.x,h.y,5);
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
@@ -436,11 +598,17 @@ async function interact(h,o){
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.i+' Artefakt gefunden!',`<b>${a.n}</b><br>${artDesc(o.a)}`,['Super']);return 'enter'}
-  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`⛏️ ${mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
-  case 'well':if(h.vis['w'+G.day]){if(hum)toast('⛲ Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast('⛲ Mana vollständig aufgefüllt!')}return 'stay';
-  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`⛩️ Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛩️ Schrein der Magie',`Du lernst den Zauber <b>${SP[o.sp].i} ${SP[o.sp].n}</b>.<br><span class=small>${SP[o.sp].d}</span>`,['OK'])}return 'stay';
-  case 'stone':if(h.vis['s'+o.id]){if(hum)toast('🗿 Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast('🗿 Stein des Wissens: +1000 Erfahrung');await gainXp(h,1000)}return 'stay';
+  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`⛏️ ${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
+  case 'well':if(h.vis['w'+G.day]){if(hum)toast('⛲ Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`⛲ ${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
+  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`⛩️ Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${SP[o.sp].i} ${SP[o.sp].n}</b>.<br><span class=small>${SP[o.sp].d}</span>`,['OK'])}return 'stay';
+  case 'stone':if(h.vis['s'+o.id]){if(hum)toast('🗿 Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast(`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
+  case 'castle':if(o.done){if(hum)toast('🏛️ Das Schloss wurde bereits geplündert.')}else{o.done=1;P.res.gold+=5000;h.arts.push('crown');
+   if(hum)await ask('🏛️ Schloss Herrenchiemsee','Im prunkvollen Spiegelsaal findest du die <b>👑 Krone der Könige</b> (+3 Angriff, +3 Verteidigung) und <b>5000 Gold</b>!',['Prächtig!'])}return 'stay';
+  case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<200){if(hum)toast('⛴️ Zu wenig Bewegungspunkte für die Überfahrt.');return 'stay'}
+   let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
+   if(dest<0){if(hum)toast('⛴️ Der Anleger ist belegt.');return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y)}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    return (await townAssault(h,o,idx(o.x,o.y)))?'enter':'stay';
@@ -462,8 +630,8 @@ function onEnterTown(h,o,openUI){
  else if(openUI)openTown(o);
 }
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
-function mineName(k){return {gold:'Goldmine',wood:'Sägewerk',ore:'Erzmine',crystal:'Kristallmine'}[k]}
-function mineInc(k){return {gold:'1000 💰',wood:'2 🪵',ore:'2 🪨',crystal:'1 💎'}[k]}
+function mineName(k){return {gold:'Brauerei',wood:'Sägewerk',ore:'Erzmine',crystal:'Saline'}[k]}
+function mineInc(k){return {gold:'1000 💰',wood:'2 🪵',ore:'2 🪨',crystal:'1 🧂'}[k]}
 function artDesc(a){const A=ART[a];return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
 function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?'Viele':n<100?'Eine Horde':'Ein Heer'}
 
@@ -715,7 +883,7 @@ function objValue(h,o,P){
   case 'mon':{const ms=o.n*U[o.t].aiv;return hs>ms*1.6?ms*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
-   {if(G.day<{easy:22,normal:15,hard:8}[G.diff])return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*1.3?25000:0}
+   {if(o.owner>=0&&G.day<{easy:22,normal:15,hard:8}[G.diff])return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*1.3?(o.owner<0?12000:25000):0}
  }return 0}
 async function aiHeroTurn(h){
  const tried=new Set();
@@ -750,19 +918,22 @@ function emoji(t,x,y,size,flip){ctx.font=size+'px '+EMO;ctx.textAlign='center';c
 function flag(x,y,col){ctx.fillStyle='#222';ctx.fillRect(x,y,2,14);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+2,y);ctx.lineTo(x+13,y+4);ctx.lineTo(x+2,y+8);ctx.fill()}
 function ownerCol(o){return o<0?'#bbb':G.players[o].color}
 function drawObj(o){
- const x=o.x*TS-UI.cam.x,y=o.y*TS-UI.cam.y,cx=x+TS/2,cy=y+TS/2;
+ const x=o.x*TS-UI.cam.x,y=o.y*TS-UI.cam.y,cx=x+TS/2,cy=y+TS/2,k=objKey(o);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(cx,y+TS-8,16,5,0,0,7);ctx.fill();
  switch(o.type){
-  case 'town':emoji(FAC[o.f].town,cx,cy-6,46);flag(x+4,y-10,ownerCol(o.owner));break;
-  case 'res':emoji(RICON[o.kind],cx,cy,26);break;
-  case 'camp':emoji('🔥',cx,cy,26);break;
-  case 'chest':emoji('🧰',cx,cy,26);break;
-  case 'art':emoji(ART[o.a].i,cx,cy,26);ctx.strokeStyle='rgba(255,230,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,18,0,7);ctx.stroke();break;
-  case 'mine':emoji('⛏️',cx-4,cy+2,28);emoji(RICON[o.kind],cx+12,cy-12,16);flag(x+3,y+2,ownerCol(o.owner));break;
-  case 'well':emoji('⛲',cx,cy,30);break;
-  case 'shrine':emoji('⛩️',cx,cy,30);break;
-  case 'stone':emoji('🗿',cx,cy,30);break;
-  case 'mon':emoji(U[o.t].i,cx,cy,30,true);break;
+  case 'town':icon(IMG['t_'+slug(o.name)]?'t_'+slug(o.name):'t_'+o.f,FAC[o.f].town,cx,cy-6,46,true);flag(x+4,y-10,ownerCol(o.owner));
+   ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(o.name,cx,y+TS+4);ctx.fillStyle=o.owner<0?'#eee':o.owner===0?'#a8d0ff':'#ffb0a0';ctx.fillText(o.name,cx,y+TS+4);break;
+  case 'res':icon(k,RICON[o.kind],cx,cy,26,true);break;
+  case 'camp':icon(k,o.alm?'🛖':'🔥',cx,cy,26,true);break;
+  case 'chest':icon(k,'🧰',cx,cy,26,true);break;
+  case 'art':icon(k,ART[o.a].i,cx,cy,26,true);ctx.strokeStyle='rgba(255,230,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,18,0,7);ctx.stroke();break;
+  case 'mine':icon(k,{gold:'🍺',wood:'🪚',ore:'⛏️',crystal:'🏭'}[o.kind],cx-3,cy+2,28,true);if(!IMG[k])emoji(RICON[o.kind],cx+13,cy-12,15);flag(x+3,y+2,ownerCol(o.owner));break;
+  case 'well':icon(k,'⛲',cx,cy,30,true);break;
+  case 'shrine':icon(k,o.name?'⛪':'⛩️',cx,cy,30,true);break;
+  case 'stone':icon(k,o.name?'✝️':'🗿',cx,cy,30,true);break;
+  case 'ferry':icon(k,'⛴️',cx,cy,30,true);break;
+  case 'castle':icon(k,'🏛️',cx,cy-4,40,true);break;
+  case 'mon':icon(k,U[o.t].i,cx,cy,30,true);break;
  }
 }
 function drawHero(h){
@@ -770,7 +941,7 @@ function drawHero(h){
  const inTown=objAt(idx(h.x,h.y));const ox=inTown&&h.ax===undefined?14:0,oy=inTown&&h.ax===undefined?12:0;
  if(h.id===UI.sel&&G.cur===0){ctx.strokeStyle='#ffd96a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx+ox,cy+oy+14,18,7,0,0,7);ctx.stroke()}
  ctx.fillStyle=G.players[h.owner].color;ctx.beginPath();ctx.ellipse(cx+ox,cy+oy+14,15,5,0,0,7);ctx.fill();
- emoji('🏇',cx+ox,cy+oy,32,true);flag(px+ox+30,py+oy-2,G.players[h.owner].color);
+ icon('o_held','🏇',cx+ox,cy+oy,32,true);flag(px+ox+30,py+oy-2,G.players[h.owner].color);
 }
 function drawMap(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
@@ -794,7 +965,7 @@ function drawMini(){
  const m=$('#mini'),c=m.getContext('2d'),sc=Math.max(2,Math.floor(400/G.W));
  if(m.width!==G.W*sc){m.width=G.W*sc;m.height=G.H*sc}
  const fog=G.fog[0];
- for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];c.fillStyle=!fog[i]?'#000':t==='road'?'#b09a6a':TER[t].c;c.fillRect(x*sc,y*sc,sc,sc)}
+ for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];c.fillStyle=!fog[i]?'#000':t==='road'||t==='bridge'?'#b09a6a':TER[t].c;c.fillRect(x*sc,y*sc,sc,sc)}
  for(const o of G.objs){if(!fog[idx(o.x,o.y)])continue;if(o.type==='town'||o.type==='mine'){c.fillStyle=ownerCol(o.owner);const s=o.type==='town'?sc*2:sc;c.fillRect(o.x*sc-(s-sc)/2,o.y*sc-(s-sc)/2,s,s)}}
  for(const h of G.heroes){if(!fog[idx(h.x,h.y)])continue;c.fillStyle=G.players[h.owner].color;c.fillRect(h.x*sc-1,h.y*sc-1,sc+2,sc+2);c.strokeStyle='#fff';c.strokeRect(h.x*sc-1,h.y*sc-1,sc+2,sc+2)}
  c.strokeStyle='#ffd96a';c.lineWidth=1;c.strokeRect(UI.cam.x/TS*sc,UI.cam.y/TS*sc,VW/TS*sc,VH/TS*sc);
@@ -828,7 +999,7 @@ function drawCombat(){
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,cy+g.R*0.55,g.R*0.6,g.R*0.2,0,0,7);ctx.fill();
   if(s===C.active){ctx.strokeStyle=`rgba(255,217,106,${0.6+0.4*Math.sin(t/150)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy+g.R*0.55,g.R*0.7,g.R*0.25,0,0,7);ctx.stroke()}
   if(plan&&plan.target===s){ctx.strokeStyle='#ff5a4a';ctx.lineWidth=3;hexPath(cx,cy,g.R-3);ctx.stroke()}
-  emoji(U[s.t].i,cx,cy-2,g.R*1.25,s.side===0);
+  icon('u_'+s.t,U[s.t].i,cx,cy-2,g.R*1.25,s.side===0);
   const txt=String(s.n);ctx.font=`bold ${Math.round(g.R*0.42)}px Arial`;const w=ctx.measureText(txt).width+8;
   ctx.fillStyle=s.side===0?'#2a5aa5':'#a52a2a';ctx.fillRect(cx+g.R*0.15,cy+g.R*0.38,w,g.R*0.5);ctx.strokeStyle='#e8d08a';ctx.lineWidth=1;ctx.strokeRect(cx+g.R*0.15,cy+g.R*0.38,w,g.R*0.5);
   ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,cx+g.R*0.15+4,cy+g.R*0.64);
@@ -840,7 +1011,7 @@ function drawCombat(){
  // Helden
  C.sides.forEach((sd,i)=>{const x=i?VW-12:12;ctx.textAlign=i?'right':'left';ctx.textBaseline='top';
   let label,ic;if(sd.hero){ic=FAC[sd.hero.f].cls[sd.hero.cls].i;label=`${sd.hero.name}  ✨${sd.hero.mana}`}else if(sd.kind==='town'){ic='🏰';label='Garnison'}else{ic='🐾';label='Wilde Kreaturen'}
-  ctx.font=`30px ${EMO}`;ctx.fillText(ic,x,6);ctx.font='bold 14px Georgia';ctx.fillStyle=i?'#ffb0a0':'#a8c8ff';ctx.fillText(label,i?x-40:x+40,14);ctx.fillStyle='#fff'});
+  if(sd.hero&&IMG[heroKey(sd.hero)])ctx.drawImage(IMG[heroKey(sd.hero)],i?x-36:x,2,36,36);else{ctx.font=`30px ${EMO}`;ctx.fillText(ic,x,6)}ctx.font='bold 14px Georgia';ctx.fillStyle=i?'#ffb0a0':'#a8c8ff';ctx.fillText(label,i?x-40:x+40,14);ctx.fillStyle='#fff'});
  if(C.targeting){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-170,6,340,28);ctx.fillStyle='#ffd96a';ctx.font='15px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${SP[C.targeting].i} Ziel für ${SP[C.targeting].n} wählen (Rechtsklick = Abbruch)`,VW/2,20)}
 }
 
@@ -848,15 +1019,15 @@ function drawCombat(){
 function resLine(p){return `<div class="res">${RES.map(r=>`<span title="${RNAME[r]}">${RICON[r]} ${p.res[r]}</span>`).join('')}</div>`}
 function slotHtml(s,key,i,sel,clickable){
  if(!s)return `<div class="slot ${clickable?'':'empty'} ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''}></div>`;
- const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${T.i}<span class="n">${s.n}</span></div>`}
+ const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
 function renderSide(){
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();
  const p=G.players[0];
  $('#sTop').innerHTML=`<h3>👑 Kronen &amp; Klingen</h3><div class="small">${dateStr()}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(0);return RES.filter(r=>i[r]).map(r=>`${i[r]}${RICON[r]}`).join(' ')})()}</div>`;
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html='';
- html+=`<div><h3>Helden</h3>${hs.map(x=>`<button class="btn hbtn ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})"><span style="font-size:20px">${FAC[x.f].cls[x.cls].i}</span><span style="flex:1">${x.name}<div class="bar"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></div></span></button>`).join('')||'<div class="small">Keine Helden – heuere in einer Taverne an.</div>'}</div>`;
- if(h){const xpn=xpFor(h.level);html+=`<div class="hcard"><div class="row"><span style="font-size:30px">${FAC[h.f].cls[h.cls].i}</span><div><b>${h.name}</b><br><span class="small">${FAC[h.f].cls[h.cls].n}, Stufe ${h.level}</span></div></div>
+ html+=`<div><h3>Helden</h3>${hs.map(x=>`<button class="btn hbtn ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})"><span style="font-size:20px">${heroIcon(x,26)}</span><span style="flex:1">${x.name}<div class="bar"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></div></span></button>`).join('')||'<div class="small">Keine Helden – heuere in einer Taverne an.</div>'}</div>`;
+ if(h){const xpn=xpFor(h.level);html+=`<div class="hcard"><div class="row"><span style="font-size:30px">${heroIcon(h,56)}</span><div><b>${h.name}</b><br><span class="small">${FAC[h.f].cls[h.cls].n}, Stufe ${h.level}</span></div></div>
   <div class="row" style="margin:4px 0;justify-content:space-between">${['att','def','pow','know'].map(k=>`<span title="${STATN[k]}">${STATI[k]} ${hstat(h,k)}</span>`).join('')}</div>
   <div class="small">Erfahrung ${h.xp} / ${xpn}</div>
   <div class="row small">Mana ${h.mana}/${maxMana(h)}<div class="bar mana"><i style="width:${h.mana/Math.max(1,maxMana(h))*100}%"></i></div></div>
@@ -865,7 +1036,7 @@ function renderSide(){
   ${h.arts.length?`<div style="margin-top:4px;font-size:20px">${h.arts.map(a=>`<span title="${ART[a].n}: ${artDesc(a)}">${ART[a].i}</span>`).join(' ')}</div>`:''}
   <div class="row" style="margin-top:5px"><button class="btn" onclick="A.spellbook()">📘 Zauber (${h.spells.length})</button><button class="btn" onclick="A.split()" title="Ausgewählten Trupp halbieren">✂️ Teilen</button></div></div>`}
  const ts=myTowns();
- html+=`<div><h3>Städte</h3>${ts.map(t=>`<button class="btn hbtn" onclick="A.openTown(${t.id})"><span style="font-size:20px">${FAC[t.f].town}</span><span style="flex:1">${t.name}${t.built?'':' <span class=small>(Bau möglich)</span>'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
+ html+=`<div><h3>Städte</h3>${ts.map(t=>`<button class="btn hbtn" onclick="A.openTown(${t.id})"><span style="font-size:20px">${iconHtml(IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'+t.f,FAC[t.f].town,26)}</span><span style="flex:1">${t.name}${t.built?'':' <span class=small>(Bau möglich)</span>'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
  html+=`<div class="row"><button class="btn" onclick="A.go()" title="Leertaste">▶ Bewegen</button><button class="btn" onclick="A.nextHero()" title="H">⏭ Nächster Held</button></div>
  <button class="btn big" onclick="endTurn()" ${G.cur!==0||UI.busy?'disabled':''} title="E">⌛ Zug beenden</button>
  <div class="row"><button class="btn" onclick="A.save()">💾 Speichern</button><button class="btn" onclick="A.load()">📂 Laden</button><button class="btn" onclick="A.menu()">☰ Menü</button></div>`;
@@ -878,7 +1049,7 @@ function renderCombatSide(){
  const q=[s,...C.queue,...C.waitQ].filter((x,i,a)=>x&&x.n>0&&a.indexOf(x)===i);
  const sd=s?C.sides[s.side]:null,human=s&&humanCtrl(s);
  const hov=C.hover>=0?stackAt(C.hover):null,info=hov||s;
- let html=`<h3>⚔️ Kampf – Runde ${C.round}</h3><div class="small">Zugreihenfolge:</div><div class="queue">${q.slice(0,14).map((x,i)=>`<span class="s${x.side} ${i===0?'cur':''}" title="${U[x.t].n} (${x.n})">${U[x.t].i}</span>`).join('')}</div>`;
+ let html=`<h3>⚔️ Kampf – Runde ${C.round}</h3><div class="small">Zugreihenfolge:</div><div class="queue">${q.slice(0,14).map((x,i)=>`<span class="s${x.side} ${i===0?'cur':''}" title="${U[x.t].n} (${x.n})">${iconHtml('u_'+x.t,U[x.t].i,22)}</span>`).join('')}</div>`;
  if(info){const T=U[info.t];html+=`<div class="hcard" style="margin-top:6px"><b>${T.i} ${T.n}</b> × ${info.n} <span class="small">(${info.side===0?'links':'rechts'})</span>
   <table class="st"><tr><td>⚔️ Angriff</td><td>${sAtt(info)}</td><td>🛡️ Vert.</td><td>${sDef(info)}</td></tr><tr><td>🗡️ Schaden</td><td>${T.min}–${T.max}</td><td>❤️ TP</td><td>${info.hp}/${T.hp}</td></tr><tr><td>🏃 Tempo</td><td>${spd(info)}</td><td>${T.shots?'🏹 Schuss':''}</td><td>${T.shots?info.shots:''}</td></tr></table>
   <div class="small">${T.fly?'🪽 Flieger ':''}${T.drain?'🩸 Lebensentzug ':''}${T.undead?'💀 Untot ':''}${Object.keys(info.buffs).map(k=>`${SP[k].i}${SP[k].n} (${info.buffs[k]})`).join(' ')}</div></div>`}
@@ -900,7 +1071,7 @@ function renderTown(){
  const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
   return `<div class="card ${built?'built':''}"><b>${b.n}</b><div class="d">${b.d}</div>${built?'<span style="color:#8f8">✔ Gebaut</span>':`<div>${costStr(b.cost)}</div>${reqOk?`<button class="btn" ${aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">Bauen</button>`:`<div class="small">Benötigt: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`}`}</div>`}).join('');
  const recs=F.units.map((u,k)=>{if(!t.b['d'+(k+1)])return '';const T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
-  return `<div class="rec"><div class="ic">${T.i}</div><div style="flex:1"><b>${T.n}</b> <span class="small">Stufe ${T.tier}</span><br><span class="small">⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}</span></div>
+  return `<div class="rec"><div class="ic">${iconHtml('u_'+u,T.i,44)}</div><div style="flex:1"><b>${T.n}</b> <span class="small">Stufe ${T.tier}</span><br><span class="small">⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}</span></div>
    <div>Verfügbar: <b>${t.av[k]}</b><br><span class="small">${costStr(T.cost)} / Stück</span></div>
    <input type="number" id="rq${k}" min="0" max="${mx}" value="${mx}"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruit(${k})">Rekrutieren</button></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
@@ -908,7 +1079,7 @@ function renderTown(){
  ${resLine(P)}
  <h3>Armeen <span class="small">(Trupp anklicken, dann Zielplatz anklicken)</span></h3>
  <div class="row"><span style="width:110px">🏰 Garnison</span>${t.gar.map((s,i)=>slotHtml(s,'g',i,sel('g',i),true)).join('')}</div>
- <div class="row" style="margin-top:4px"><span style="width:110px">${vh?FAC[vh.f].cls[vh.cls].i+' '+vh.name:'Kein Held'}</span>${vh?vh.army.map((s,i)=>slotHtml(s,'v',i,sel('v',i),true)).join(''):''}</div>
+ <div class="row" style="margin-top:4px"><span style="width:110px">${vh?heroIcon(vh,28)+' '+vh.name:'Kein Held'}</span>${vh?vh.army.map((s,i)=>slotHtml(s,'v',i,sel('v',i),true)).join(''):''}</div>
  <div class="row" style="margin-top:6px"><button class="btn" onclick="A.split()">✂️ Teilen</button>${vh?`<button class="btn" onclick="A.allToHero()">⬇ Alle zum Helden</button>`:''}</div>
  <h3>Kreaturen rekrutieren</h3>${recs}
  <h3>Gebäude ${t.built?'<span class="small">(heute wurde bereits gebaut)</span>':''}</h3><div class="grid">${blds}</div>`;
@@ -975,15 +1146,19 @@ const A={
  speed(v){UI.speed=v;renderCombatSide()},
  save(){if(UI.busy||G.mode!=='map')return;try{localStorage.setItem('kk_save',JSON.stringify(G));toast('💾 Spiel gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}},
  load(){let s=null;try{s=localStorage.getItem('kk_save')}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
-  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();toast('📂 Spiel geladen')},
+  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();toast('📂 Spiel geladen')},
  menu(){startScreen(true)},
  newGame(){startScreen(false)},
  start(){const v=k=>document.querySelector(`input[name=${k}]:checked`).value;const sz={s:[36,28],m:[48,36],l:[64,48]}[v('size')];
+  if(v('map')==='chiemgau')return A.startWith({map:'chiemgau',fac:v('fac'),diff:v('diff')});
   A.startWith({w:sz[0],h:sz[1],fac:v('fac'),diff:v('diff')})},
- startWith(o){closeModal();genWorld(o);C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
+ startWith(o){closeModal();genWorld(o);loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
+  <p><b>Chiemgau:</b> Du startest in Wasserburg am Inn, der Gegner in Traunstein. Rosenheim, Prien, Trostberg und Ruhpolding sind neutral und können erobert werden.
+  Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.
+  Über <b>👥 Heldennamen</b> im Menü trägst du deine Freunde und Gegner ein.</p>
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>
@@ -996,16 +1171,29 @@ const A={
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
   <div class="choice"><button class="btn big" onclick="A.menu()">Zurück</button></div></div>`)},
 };
+Object.assign(A,{
+ names(){const n=getNames();
+  modal(`<div class="panel" style="width:min(700px,94vw)"><h2>👥 Heldennamen</h2><p class="small">Ein Name pro Zeile. Der erste Name ist jeweils der Starthelden-Name, weitere Helden kommen aus der Taverne. Gilt für neue Spiele.</p>
+  <div class="row" style="align-items:flex-start;gap:16px"><div style="flex:1;min-width:220px"><h3>Deine Helden (Freunde)</h3><textarea id="nA" rows="10" style="width:100%" oninput="A.slugs()">${n.ally.join('\n')}</textarea></div>
+  <div style="flex:1;min-width:220px"><h3>Gegner</h3><textarea id="nE" rows="10" style="width:100%" oninput="A.slugs()">${n.enemy.join('\n')}</textarea></div></div>
+  <h3>Porträts (optional)</h3><div class="small">Lege Bilder mit diesen Dateinamen in den Ordner <b>img/helden/</b> neben der index.html:</div><div id="nSlug" class="small" style="margin-top:4px"></div>
+  <div class="choice"><button class="btn big" onclick="A.saveNames()">💾 Speichern</button><button class="btn" onclick="A.resetNames()">Standardnamen</button><button class="btn" onclick="A.menu()">Zurück</button></div></div>`);A.slugs()},
+ slugs(){const l=[...$('#nA').value.split('\n'),...$('#nE').value.split('\n')].map(cleanName).filter(Boolean);$('#nSlug').innerHTML=l.map(n=>`${n} → <code>${slug(n)}.png</code>`).join('<br>')},
+ saveNames(){const g=id=>$(id).value.split('\n').map(cleanName).filter(Boolean);const ally=g('#nA'),enemy=g('#nE');if(!ally.length||!enemy.length){toast('Bitte auf beiden Seiten mindestens einen Namen eintragen.');return}
+  try{localStorage.setItem('kk_names',JSON.stringify({ally,enemy}));toast('👥 Namen gespeichert – gelten ab dem nächsten neuen Spiel')}catch(e){toast('Speichern nicht möglich')}A.menu()},
+ resetNames(){try{localStorage.removeItem('kk_names')}catch(e){}A.names()},
+});
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
 function startScreen(inGame){
  let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
  const r=(n,v,l,c)=>`<label style="margin-right:12px;cursor:pointer"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel" style="width:min(560px,94vw)"><p class="title">👑 Kronen &amp; Klingen</p><div class="sub">Ein rundenbasiertes Fantasy-Strategiespiel</div>
+ modal(`<div class="panel" style="width:min(560px,94vw)"><p class="title">👑 Kronen &amp; Klingen</p><div class="sub">Ein rundenbasiertes Fantasy-Strategiespiel – Chiemgau-Edition</div>
+ <h3>Karte</h3>${r('map','chiemgau','🏔️ Chiemgau (Start: Wasserburg am Inn)',1)}<br>${r('map','random','🎲 Zufallskarte')}
  <h3>Fraktion</h3>${r('fac','kingdom','🏰 Königreich',1)}${r('fac','covenant','🏯 Grabesbund')}
  <h3>Schwierigkeit</h3>${r('diff','easy','Leicht')}${r('diff','normal','Normal',1)}${r('diff','hard','Schwer')}
- <h3>Kartengröße</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}
- <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
+ <h3>Größe der Zufallskarte</h3>${r('size','s','Klein',1)}${r('size','m','Mittel')}${r('size','l','Groß')}
+ <div class="choice" style="margin-top:16px"><button class="btn big" onclick="A.start()">⚔️ Neues Spiel</button>${hasSave?'<button class="btn big" onclick="A.load()">📂 Laden</button>':''}<button class="btn big" onclick="A.names()">👥 Heldennamen</button><button class="btn big" onclick="A.help()">📜 Anleitung</button>${inGame&&G&&!G.over?'<button class="btn big" onclick="closeModal()">Zurück zum Spiel</button>':''}</div></div>`);
 }
 
 /* ---------------- Eingabe ---------------- */
@@ -1014,9 +1202,10 @@ function describeTile(i){
  if(!G.fog[0][i])return 'Unerforscht';
  const o=objAt(i),h=heroAt(i);let s=TER[G.terr[i]].n;
  if(h)s=`${FAC[h.f].cls[h.cls].i} ${h.name} (${G.players[h.owner].name}) – Stärke: ${h.owner===0?'eigene':strWord(armyStr(myArmyRef()),armyStr(h.army,h))}`;
- else if(o){switch(o.type){case 'town':s=`${FAC[o.f].town} ${o.name} (${o.owner===0?'deine Stadt':o.owner<0?'neutral':'feindlich'})`;break;case 'res':s=`${RICON[o.kind]} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s='🔥 Lagerfeuer';break;case 'chest':s='🧰 Schatztruhe';break;
-  case 'art':s=`${ART[o.a].i} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`⛏️ ${mineName(o.kind)} – ${o.owner===0?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
-  case 'well':s='⛲ Magischer Brunnen (füllt Mana)';break;case 'shrine':s=`⛩️ Schrein: ${SP[o.sp].i} ${SP[o.sp].n}`;break;case 'stone':s='🗿 Stein des Wissens (+1000 Erfahrung)';break;
+ else if(o){switch(o.type){case 'town':s=`${FAC[o.f].town} ${o.name} (${o.owner===0?'deine Stadt':o.owner<0?'neutral':'feindlich'})`;break;case 'res':s=`${RICON[o.kind]} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=o.alm?'🛖 Almhütte (Gold + Rohstoffe)':'🔥 Lagerfeuer';break;case 'chest':s='🧰 Schatztruhe';break;
+  case 'art':s=`${ART[o.a].i} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`⛏️ ${o.name||mineName(o.kind)} – ${o.owner===0?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
+  case 'well':s=`⛲ ${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`⛪ ${o.name||'Schrein'}: lehrt ${SP[o.sp].i} ${SP[o.sp].n}`;break;case 'stone':s=`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'} (+1000 Erfahrung)`;break;
+  case 'ferry':s=`⛴️ ${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`🏛️ ${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
   case 'mon':s=`${U[o.t].i} ${monWord(o.n)} ${U[o.t].n} – Gefahr: ${strWord(armyStr(myArmyRef()),o.n*U[o.t].aiv)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
@@ -1074,7 +1263,7 @@ function loop(){
  if(G.mode==='combat'&&C&&!C.fast)drawCombat();else drawMap();
  if(G.mode==='map'&&UI.frame%12===0)drawMini();
 }
-resize();loop();startScreen(false);
+loadAssets();resize();loop();startScreen(false);
 </script>
 </body>
 </html>
