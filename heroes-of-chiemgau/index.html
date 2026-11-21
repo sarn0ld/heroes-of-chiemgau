@@ -47,6 +47,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .mbtn{width:100%;font-size:19px;padding:12px 14px;line-height:1.25}
 .msub{display:block;font-size:13px;color:#f3e3b5;opacity:.85;margin-top:2px}
 .mback{font-size:15px;padding:6px 12px}
+.tsw{display:flex;align-items:center;gap:8px;margin-top:6px}.tsw .btn{width:44px;height:38px;padding:0;font-size:24px;line-height:1}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
@@ -1352,7 +1353,7 @@ function renderTown(){
   return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costStr(T.cost)}</div>
    <div class="row"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
- let html=`<div class="panel" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div><div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
+ let html=`<div class="panel" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div>${(()=>{const ts=myTowns();if(ts.length<2)return '';const k=ts.findIndex(x=>x.id===t.id);return `<div class="tsw"><button class="btn" title="Vorherige Stadt" onclick="A.townStep(-1)">‹</button><span class="small">Stadt ${k+1} von ${ts.length}</span><button class="btn" title="Nächste Stadt" onclick="A.townStep(1)">›</button></div>`})()}<div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
  <h3>Armeen</h3>
  <div class="row"><span style="width:56px;text-align:center" title="Garnison">${townIcon(t,40)}</span>${t.gar.map((s,i)=>slotHtml(s,'g',i,sel('g',i),true)).join('')}</div>
  <div class="row" style="margin-top:4px"><span style="width:56px;text-align:center" title="${vh?vh.name:'Kein Held in der Stadt'}">${vh?heroIcon(vh,48):'—'}</span>${vh?vh.army.map((s,i)=>slotHtml(s,'v',i,sel('v',i),true)).join(''):'<span class="small">Kein Held in der Stadt</span>'}</div>
@@ -1401,6 +1402,7 @@ const A={
   const k=Math.floor(a.n/2);a.n-=k;arr[j]={t:a.t,n:k};UI.asel=null;UI.town?renderTown():renderSide()},
  allToHero(){const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
+ townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
  closeTown(){UI.town=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){A.recruit(k,n)},
