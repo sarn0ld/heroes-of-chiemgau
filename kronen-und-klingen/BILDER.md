@@ -1,17 +1,45 @@
 # Eigene Grafiken für Kronen & Klingen
 
 Das Spiel nutzt automatisch Bilder aus dem Ordner `img/`, der neben der `index.html` liegt.
-Fehlt ein Bild, zeigt es wie bisher ein Emoji. Du kannst also Bild für Bild nachrüsten.
+Fehlt ein Bild, zeigt es weiter ein Emoji. Du kannst also Bild für Bild nachrüsten.
 
-**Format:** PNG, quadratisch (z. B. 1024×1024), **transparenter Hintergrund**. Die Größe passt das Spiel selbst an.
+## Qualität
 
-## Stil-Vorgabe (bei jedem Bild in ChatGPT voranstellen)
+Ziel ist ein **detailreicher, hochauflösender, gemalter Look**, nicht Pixelgrafik.
 
-> Erstelle ein quadratisches PNG mit transparentem Hintergrund im Stil einer handgemalten Fantasy-Strategiespiel-Grafik
-> (Gouache/Ölfarbe, warme satte Farben, klare dunkle Konturen, leichte Aufsicht von schräg oben, gut lesbar auch in sehr kleiner Größe).
-> Ein einzelnes Motiv, zentriert, ganzer Körper sichtbar, keine Schrift, kein Rahmen, kein Boden-Hintergrund.
+- Figuren und Objekte: **PNG mit transparentem Hintergrund**, quadratisch, mindestens **1024×1024**
+- Geländetexturen: **nahtlos kachelbar** (seamless), quadratisch, 1024×1024 oder 2048×2048, ohne Transparenz
+- Kampfhintergründe: Querformat, z. B. **1920×1080** oder größer
 
-Tipp: Erstelle alle Bilder im selben Chat, damit der Stil einheitlich bleibt („gleicher Stil wie vorher“).
+Das Spiel skaliert die Bilder selbst und zeichnet in voller Bildschirmauflösung, also auch auf Retina- und 4K-Displays scharf.
+
+## Stil-Vorgabe (jedem Bild-Prompt voranstellen)
+
+> Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks:
+> gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben.
+> Ein einzelnes Motiv, zentriert, vollständig sichtbar, transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden.
+
+Für Texturen und Hintergründe gilt dasselbe, aber ohne „transparenter Hintergrund“ und ohne „einzelnes Motiv“.
+
+## Heldenporträts → `img/helden/<name>.png`
+
+Die Helden entstehen aus **Name und Beschreibung** (Menü → 👥 Heldennamen, Format `Name – Beschreibung`).
+Die Beschreibung bestimmt im Spiel auch Klasse und Boni:
+
+| Datei | Prompt-Motiv (Brustbild, Blick leicht zur Seite) | Klasse und Boni im Spiel |
+|---|---|---|
+| `juli.png` | Juli, bärtiger Holzfäller mit dunklen Haaren und rot-schwarz kariertem Hemd, Axt über der Schulter | Holzfäller: +2 Holz/Tag, Hemd +1 Verteidigung |
+| `arne.png` | Arne, blonder Paladin mit langen, vollen Locken und schwarzer Brille, glänzende Rüstung mit Wappenrock | Paladin: +1 Verteidigung, +1 Wissen, Brille +1 Wissen |
+| `stefan.png` | Stefan, braunhaariger Barbar mit Schnauzbart, Fellumhang und mächtiger Streitaxt | Barbar: +2 Angriff, Bart +1 Angriff |
+| `david.png` | David, Magier mit kurzem aschblondem/grauem Haar, Magierrobe, unter dem Arm ein Skateboard mit Runen | Magier: +1 Zaubermacht, Skateboard +300 Bewegung |
+| `herzog-tassilo.png` | Herzog Tassilo, stolzer frühmittelalterlicher Ritter-Herzog in Kettenhemd und Krone | Ritter |
+| `der-abt-von-seeon.png` | Der Abt von Seeon, finsterer Totenbeschwörer in schwarzer Kutte, grünes Geisterlicht | Nekromant |
+| `wildschuetz-jennerwein.png` | Wildschütz Jennerwein, verwegener Wilderer mit Gamsbart am Hut und Stutzen | Jäger |
+| `die-salzgraefin.png` | Die Salzgräfin, kühle Zauberin in dunklem Samtkleid, Salzkristalle schweben um ihre Hand | Magierin, +1 Salz/Tag |
+| `maerchenkoenig-ludwig.png` | Märchenkönig Ludwig, schwärmerischer König im Hermelinmantel | König: +250 Gold/Tag |
+| `graf-vom-inn.png` | Graf vom Inn, Raubritter mit Eisenhelm | Ritter |
+
+Neue Helden trägst du einfach im Spiel ein. Der Dateiname wird dort angezeigt.
 
 ## Einheiten → `img/einheiten/<datei>.png`
 
@@ -33,7 +61,7 @@ Wichtig: Kreaturen **blicken nach rechts**, das Spiel spiegelt sie für die Gege
 | `lich.png` | Lich: Skelettmagier in Robe mit grün leuchtendem Stab |
 | `dread.png` | Todesritter auf skelettiertem Schlachtross |
 | `dragon.png` | Knochendrache, untot, grünes Leuchten |
-| `wolpi.png` | Wolpertinger: Hase mit Rehgeweih, Entenflügeln und Fangzähnen (bayerisches Fabelwesen) |
+| `wolpi.png` | Wolpertinger: Hase mit Rehgeweih, Entenflügeln und Fangzähnen |
 | `haber.png` | Haberfeldtreiber: vermummter bayerischer Bauer mit geschwärztem Gesicht, Dreschflegel und Laterne |
 | `tatzel.png` | Tatzelwurm: Alpen-Lindwurm mit Katzenkopf und zwei Vorderbeinen |
 | `wolf.png` | Grauer Wolf, knurrend |
@@ -47,11 +75,12 @@ Wichtig: Kreaturen **blicken nach rechts**, das Spiel spiegelt sie für die Gege
 | Datei | Motiv |
 |---|---|
 | `wasserburg-am-inn.png` | Wasserburg am Inn: Altstadt auf der Innschleife mit Burg, Brucktor und bunten Inn-Stadt-Fassaden |
-| `traunstein.png` | Traunstein: Stadtplatz mit Brunnen, Lindl-Kirche und Kirchturm, als dunkle Feindesfestung |
+| `traunstein.png` | Traunstein: Stadtplatz mit Brunnen und Kirchturm, als dunkle Feindesfestung |
 | `rosenheim.png` | Rosenheim: Mittertor und Stadtplatz mit Laubengängen |
 | `prien-am-chiemsee.png` | Prien: Marktort am See mit Zwiebelturm-Kirche und Dampfer-Anleger |
 | `trostberg.png` | Trostberg: Stadt an der Alz mit Burg auf dem Hügel |
 | `ruhpolding.png` | Ruhpolding: Bergdorf mit Barockkirche vor Bergkulisse |
+| `burghausen.png` | Burghausen: die gewaltige, langgestreckte Burg auf dem Bergrücken über der Salzach |
 | `kingdom.png` / `covenant.png` | allgemeine Burg des Königreichs (hell, blau-weiß) bzw. des Grabesbundes (düster, violett) |
 
 ## Kartenobjekte → `img/objekte/<datei>.png`
@@ -59,28 +88,33 @@ Wichtig: Kreaturen **blicken nach rechts**, das Spiel spiegelt sie für die Gege
 | Datei | Motiv |
 |---|---|
 | `held.png` | Held zu Pferd mit wehender Fahne (für die Karte) |
+| `tanne.png` / `laubbaum.png` / `berg.png` | einzelne Tanne / einzelner Laubbaum / Alpengipfel mit Schnee (Kartendeko) |
 | `gold.png` / `wood.png` / `ore.png` / `salz.png` | Haufen Goldmünzen / Holzstapel / Erzbrocken / Salzsäcke |
 | `truhe.png` | Schatztruhe |
 | `lagerfeuer.png` / `almhuette.png` | Lagerfeuer / Almhütte aus Holz mit Schindeldach |
-| `artefakt.png` | Leuchtender Sockel mit magischem Gegenstand |
-| `brauerei.png` | Bayerische Brauerei mit Sudhaus und Bierfässern |
+| `artefakt.png` | leuchtender Sockel mit magischem Gegenstand |
+| `brauerei.png` | bayerische Brauerei mit Sudhaus und Bierfässern |
 | `saegewerk.png` | Sägewerk mit Wasserrad |
 | `erzmine.png` | Bergwerkseingang mit Lore |
 | `saline.png` | Saline (Salzsiederei) mit Sudpfanne und Dampf |
 | `brunnen.png` | Heilquelle / Thermalbrunnen |
-| `kloster.png` | Kloster mit Zwiebelturm |
+| `kloster.png` | Kloster oder Wallfahrtskirche mit Zwiebelturm |
 | `gipfelkreuz.png` | Gipfelkreuz auf Felsspitze |
 | `faehre.png` | Chiemsee-Raddampfer am Holzsteg |
 | `schloss.png` | Schloss Herrenchiemsee |
 
-## Heldenporträts → `img/helden/<name>.png`
+## Gelände → `img/gelaende/<datei>.png` (nahtlose Texturen, Draufsicht)
 
-Die Dateinamen siehst du im Spiel unter **Menü → 👥 Heldennamen** (z. B. „Maxi Müller“ → `maxi-mueller.png`).
-Für Porträts von Freunden kannst du in ChatGPT ein Foto hochladen (natürlich nur mit deren Einverständnis) und schreiben:
+`grass.png` (Almwiese), `dirt.png` (Ackerboden), `sand.png`, `snow.png`, `swamp.png` (Moor/Filz), `water.png` (Seewasser),
+`forest.png` (Waldboden mit Moos), `mount.png` (Felsgrund).
+Prompt-Zusatz: *„nahtlos kachelbare Textur in Draufsicht, ohne Schatten von Objekten, gleichmäßige Beleuchtung“.*
 
-> Erstelle aus diesem Foto ein Fantasy-Heldenporträt (Brustbild) im obigen Stil, als bayerischer Ritter/Magier/… mit transparentem Hintergrund.
+## Kampfhintergründe → `img/kampf/<datei>.png` (Querformat)
+
+`standard.png` (Wiese mit Bergen am Horizont) sowie optional je Gelände: `grass.png`, `dirt.png`, `sand.png`, `snow.png`,
+`swamp.png`, `forest.png`, `mount.png`, `road.png`. Blick leicht von oben auf ein offenes Schlachtfeld, die Mitte frei von Objekten.
 
 ## Bilder ins Spiel bringen
 
-Lege die PNGs in die Ordner oben (z. B. `kronen-und-klingen/img/einheiten/spear.png`) und lade die Seite neu.
-Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.
+Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.
+Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.

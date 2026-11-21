@@ -86,7 +86,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d');
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla","EmojiOne Color",sans-serif';
 const TS=48;
 let VW=800,VH=600;
-let G=null,C=null,terrCv=null;
+let G=null,C=null;
 const UI={sel:null,path:null,hover:-1,busy:false,asel:null,town:null,cam:{x:0,y:0},keys:{},frame:0,drag:null,mouse:[0,0],speed:1};
 
 /* ---------------- Helfer ---------------- */
@@ -187,7 +187,7 @@ const STATI={att:'⚔️',def:'🛡️',pow:'✨',know:'📖'};
 /* ---------------- Helden ---------------- */
 function hstat(h,k){let v=h[k]||0;for(const a of h.arts)v+=ART[a][k]||0;return v}
 function maxMana(h){return hstat(h,'know')*10}
-function maxMp(h){return 1500+hstat(h,'mp')}
+function maxMp(h){return 1500+hstat(h,'mp')+(h.mpb||0)}
 const XPL=[0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500,20600,24320];
 function xpFor(l){while(XPL.length<=l){const n=XPL.length;XPL.push(Math.round(XPL[n-1]+(XPL[n-1]-XPL[n-2])*1.2))}return XPL[l]}
 function isHuman(p){return !G.players[p].ai}
@@ -196,20 +196,43 @@ function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
 function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s*=1+0.05*(hstat(h,'att')+hstat(h,'def'))+0.02*hstat(h,'pow')*Math.min(1,h.spells.length);return s}
 
-const DEF_NAMES={ally:['Sepp','Vroni','Hias','Resi','Wastl','Kathi'],enemy:['Herzog Tassilo','Märchenkönig Ludwig','Wildschütz Jennerwein','Die Salzgräfin','Der Abt von Seeon','Graf vom Inn']};
-function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,30)}
+const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd','Arne – der blonde Paladin mit langen vollen Locken und schwarzer Brille',
+  'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard'],
+ enemy:['Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
+  'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Raubritter mit Eisenhelm']};
+function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,200)}
+function parseName(l){if(typeof l!=='string')return l;l=cleanName(l);const m=l.match(/^(.+?)\s*(?:[–—:]|\s-\s|,)\s*(.+)$/);return m?{n:m[1].trim().slice(0,30),d:m[2].trim()}:{n:l.slice(0,30),d:''}}
+const TRAITS=[
+ {k:/holzf[äa]ller/i,t:'Holzfäller',cls:'warrior',inc:{wood:2},d:'+2 Holz pro Tag'},
+ {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1,know:1},d:'+1 Verteidigung, +1 Wissen'},
+ {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
+ {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
+ {k:/magier|zauber|hexe|druid/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
+ {k:/wilderer|j[äa]ger|sch[üu]tze/i,t:'Jäger',cls:'warrior',st:{att:1},mp:150,d:'+1 Angriff, +150 Bewegung'},
+ {k:/k[öo]nig/i,t:'König',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
+ {k:/ritter|herzog|graf/i,t:'Ritter',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
+ {k:/skateboard/i,x:1,mp:300,d:'🛹 Skateboard: +300 Bewegung'},
+ {k:/brille/i,x:1,st:{know:1},d:'👓 Brille: +1 Wissen'},
+ {k:/kariert/i,x:1,st:{def:1},d:'🧥 Kariertes Hemd: +1 Verteidigung'},
+ {k:/schnauzbart|bart/i,x:1,st:{att:1},d:'🧔 Bart: +1 Angriff'},
+ {k:/salz/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
+];
+function heroTitle(h){return h.title||FAC[h.f].cls[h.cls].n}
 function getNames(){try{const s=JSON.parse(localStorage.getItem('kk_names'));if(s&&s.ally&&s.ally.length&&s.enemy&&s.enemy.length)return s}catch(e){}return DEF_NAMES}
 /* ---------------- Eigene Bilder (optional) ---------------- */
-const IMG={},IMGSRC={};
+const IMG={},IMGSRC={},FULL={};
+function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;if(cb)cb()};im.src=path}
 function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
 function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new Image();
- im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=Math.min(128/im.width,128/im.height);c.getContext('2d').drawImage(im,(128-im.width*k)/2,(128-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg')chunks=new Map();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
-const OBJ_IMG=['gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.png`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.png`)}
-function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
+const OBJ_IMG=['tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
+function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.png`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.png`);
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map()});
+ for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
  for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
@@ -219,15 +242,19 @@ function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
 function objKey(o){switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return 'o_artefakt';
  case 'mine':return 'o_'+{gold:'brauerei',wood:'saegewerk',ore:'erzmine',crystal:'saline'}[o.kind];case 'well':return 'o_brunnen';case 'shrine':return 'o_kloster';case 'stone':return 'o_gipfelkreuz';case 'ferry':return 'o_faehre';case 'castle':return 'o_schloss';case 'mon':return 'u_'+o.t}return ''}
 function makeHero(owner,f,x,y,big){
- const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=(G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names;
- let names=pool.filter(n=>!used.has(n));const name=names.length?names[0]:pick(pool)+' '+['II','III','IV'][ri(0,2)];
+ const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName);
+ const avail=pool.filter(e=>!used.has(e.n));let ent=avail.length?avail[0]:null;if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
+ const name=ent.n,desc=ent.d||'';
  loadImg('h_'+slug(name),`img/helden/${slug(name)}.png`);
  G.usedNames.push(name);
- const cls=Math.random()<.5?'warrior':'mage';
+ const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
+ const cls=main?main.cls:Math.random()<.5?'warrior':'mage';
  const st=cls==='warrior'?{att:2,def:2,pow:1,know:1}:{att:0,def:1,pow:2,know:2};
+ const inc={},traits=[];let mpb=0;
+ for(const t of [main,...extras].filter(Boolean)){for(const k in t.st||{})st[k]+=t.st[k];for(const k in t.inc||{})inc[k]=(inc[k]||0)+t.inc[k];mpb+=t.mp||0;traits.push(t.d)}
  const u=F.units,army=emptyArmy();
  army[0]={t:u[0],n:ri(12,22)};army[1]={t:u[1],n:ri(4,8)};if(big)army[2]={t:u[2],n:ri(2,4)};
- const h={id:G.nid++,name,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500,army,arts:[],spells:[],vis:{}};
+ const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};
  if(cls==='mage')h.spells.push(pick(['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
 }
@@ -256,21 +283,24 @@ function reachFrom(s){const N=G.W*G.H,r=new Uint8Array(N),st=[s];r[s]=1;
  while(st.length){const u=st.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(r[v]||!TER[G.terr[v]].p)continue;r[v]=1;st.push(v)}}return r}
 
 /* ---------------- Chiemgau-Karte ---------------- */
-const CG={W:64,H:56,LON0:12.06,LON1:12.80,LAT0:48.13,LAT1:47.64};
+const CG={W:75,H:67,LON0:12.06,LON1:12.9271875,LAT0:48.22625,LAT1:47.64};
 function geo2t(lat,lon){return [(lon-CG.LON0)/(CG.LON1-CG.LON0)*CG.W,(CG.LAT0-lat)/(CG.LAT0-CG.LAT1)*CG.H]}
 const PLACES={
  'Bad Endorf':[47.90,12.30],'Amerang':[47.99,12.31],'Obing':[48.0,12.405],'Seeon':[47.975,12.44],'Altenmarkt':[48.0,12.535],'Traunreut':[47.963,12.59],
  'Seebruck':[47.94,12.48],'Chieming':[47.89,12.548],'Grabenstätt':[47.845,12.54],'Übersee':[47.818,12.48],'Grassau':[47.78,12.45],'Marquartstein':[47.76,12.462],
  'Unterwössen':[47.73,12.46],'Reit im Winkl':[47.677,12.47],'Bernau':[47.81,12.37],'Aschau':[47.777,12.32],'Frasdorf':[47.80,12.28],'Sachrang':[47.70,12.265],
  'Siegsdorf':[47.82,12.645],'Bergen':[47.81,12.59],'Inzell':[47.762,12.75],'Gstadt':[47.884,12.42],'Breitbrunn':[47.89,12.39],'Eggstätt':[47.925,12.38],
+ 'Garching an der Alz':[48.135,12.58],'Tittmoning':[48.063,12.765],'Waging am See':[47.935,12.735],'Altötting':[48.217,12.675],'Burgkirchen':[48.165,12.72],'Emmerting':[48.20,12.77],
+ 'Kirchweidach':[48.09,12.65],'Fridolfing':[48.0,12.83],'Teisendorf':[47.85,12.82],'Gars am Inn':[48.155,12.28],'Kraiburg':[48.20,12.43],
  'Rimsting':[47.88,12.335],'Halfing':[47.95,12.27],'Prutting':[47.89,12.20],'Edling':[48.07,12.16],'Schnaitsee':[48.07,12.36],'Griesstätt':[47.995,12.175],'Stephanskirchen':[47.853,12.18],
 };
 const PEAKS=[['Kampenwand',47.755,12.355],['Hochfelln',47.763,12.56],['Hochgern',47.72,12.51],['Hochries',47.745,12.25],['Geigelstein',47.705,12.40],['Rauschberg',47.73,12.68],['Sonntagshorn',47.68,12.73],['Dürrnbachhorn',47.665,12.55]];
 const RIV={
  innS:[[47.64,12.105],[47.70,12.11],[47.76,12.12],[47.81,12.13],[47.857,12.14],[47.90,12.135],[47.95,12.15],[47.99,12.17]],
- innN:[[47.99,12.17],[12.5,12.5],[12.5,8.5],[13.5,6.5],[16.5,6.5],[17.5,7.5],[17.5,9.5],[18.5,10.5],[19.5,9.5],[19.5,6.5],[20.5,3.5],[21.5,-1]],
+ innN:[[47.99,12.17],[12.5,23.5],[12.5,19.5],[13.5,17.5],[16.5,17.5],[17.5,18.5],[17.5,20.5],[18.5,21.5],[19.5,20.5],[19.5,17.5],[20.5,14.5],[21.5,10],[48.17,12.35],[48.195,12.42],[48.205,12.47],[48.24,12.52]],
  mangfall:[[47.865,12.05],[47.857,12.10],[47.855,12.135]],
- alz:[[47.94,12.48],[47.955,12.515],[47.98,12.53],[48.0,12.545],[48.03,12.565],[48.08,12.58],[48.14,12.60]],
+ alz:[[47.94,12.48],[47.955,12.515],[47.98,12.53],[48.0,12.545],[48.03,12.565],[48.08,12.58],[48.135,12.583],[48.16,12.66],[48.175,12.72],[48.21,12.77],[48.24,12.80]],
+ salzach:[[47.93,12.935],[47.99,12.86],[48.04,12.795],[48.065,12.772],[48.11,12.79],[48.16,12.84],[48.20,12.852],[48.24,12.86]],
  traun:[[47.63,12.62],[47.70,12.63],[47.76,12.648],[47.82,12.652],[47.87,12.656],[47.92,12.625],[47.96,12.595],[48.0,12.548]],
  prien:[[47.69,12.27],[47.74,12.29],[47.777,12.315],[47.81,12.33],[47.84,12.345],[47.856,12.36]],
  achen:[[47.63,12.405],[47.69,12.40],[47.725,12.43],[47.76,12.464],[47.79,12.47],[47.815,12.48],[47.835,12.49]],
@@ -290,7 +320,7 @@ function inPoly(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.lengt
 function terrChiemgau(isl){
  const W=CG.W,H=CG.H,T=G.terr,n1=noise(W,H,4),n2=noise(W,H,6),n3=noise(W,H,5),n4=noise(W,H,3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);let t=n3[i]>0.66?'forest':n4[i]<0.27?'dirt':'grass';
-  if(y>=38){const lim=y>=41?0.52-(y-41)*0.014:0.8;t=n1[i]>lim?'mount':n2[i]>0.52?'forest':(y>=47&&n2[i]<0.3)?'snow':n4[i]<.3?'dirt':'grass'}
+  if(y>=49){const lim=y>=52?0.52-(y-52)*0.014:0.8;t=n1[i]>lim?'mount':n2[i]>0.52?'forest':(y>=58&&n2[i]<0.3)?'snow':n4[i]<.3?'dirt':'grass'}
   else if(t!=='forest'&&Math.random()<0.035)t='forest';
   T[i]=t}
  // Täler in den Bergen
@@ -300,41 +330,44 @@ function terrChiemgau(isl){
  polyNear([[47.70,12.635],[47.69,12.58],[47.677,12.47]],1.3,clear);
  for(const [,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);if(inMap(x|0,y|0))T[idx(x|0,y|0)]='mount'}
  // Moore & Seen
- ell(33.5,37.4,3.3,1.4,i=>T[i]='swamp');ell(27,22.6,2.6,1.8,i=>{if(Math.random()<.55)T[i]='swamp'});ell(46,23,1.8,1.2,i=>{if(Math.random()<.5)T[i]='swamp'});
+ ell(33.5,48.4,3.3,1.4,i=>T[i]='swamp');ell(27,33.6,2.6,1.8,i=>{if(Math.random()<.55)T[i]='swamp'});ell(46,34,1.8,1.2,i=>{if(Math.random()<.5)T[i]='swamp'});
  const poly=CHIEMSEE.map(p=>geo2t(p[0],p[1]));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inPoly(x+.5,y+.5,poly))T[idx(x,y)]='water';
- ell(15.3,29.6,4.6,1.05,i=>T[i]='water');
- for(const [cx,cy,r] of [[26.5,22.5,.85],[27.6,21.5,.75],[25.5,23.5,.7],[33.5,17.5,.85],[45.5,23.5,.8]])ell(cx,cy,r,r,i=>T[i]='water');
- ell(62,21.5,1.6,3.2,i=>T[i]='water');
+ ell(15.3,40.6,4.6,1.05,i=>T[i]='water');
+ for(const [cx,cy,r] of [[26.5,33.5,.85],[27.6,32.5,.75],[25.5,34.5,.7],[33.5,28.5,.85],[45.5,34.5,.8]])ell(cx,cy,r,r,i=>T[i]='water');
+ ell(62,32.5,1.6,3.2,i=>T[i]='water');
  polyTiles(RIV.innS,i=>T[i]='water');polyTiles(RIV.innS,i=>T[i]='water',1);
- for(const k of ['innN','mangfall','alz','traun','prien','achen'])polyTiles(RIV[k],i=>T[i]='water');
+ for(const k of ['innN','mangfall','alz','traun','prien','achen','salzach'])polyTiles(RIV[k],i=>T[i]='water');
  // Inseln
- const herren=[];ell(29.6,31.2,2.0,1.2,(i,x,y)=>{T[i]=Math.hypot(x+.5-29.6,y+.5-31.2)<0.8?'forest':'grass';isl[i]=1;herren.push(i)});
- const frauen=[idx(32,29),idx(33,29),idx(34,29)];for(const i of frauen){T[i]='grass';isl[i]=1}
+ const herren=[];ell(29.6,42.2,2.0,1.2,(i,x,y)=>{T[i]=Math.hypot(x+.5-29.6,y+.5-42.2)<0.8?'forest':'grass';isl[i]=1;herren.push(i)});
+ const frauen=[idx(32,40),idx(33,40),idx(34,40)];for(const i of frauen){T[i]='grass';isl[i]=1}
  for(const i of [...herren,...frauen]){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}
  // Städte
- const towns=[{name:'Wasserburg am Inn',key:'Wasserburg',x:15,y:8,owner:0,cap:1},{name:'Traunstein',key:'Traunstein',x:49,y:30,owner:1,cap:1},
-  {name:'Rosenheim',key:'Rosenheim',x:9,y:31,owner:-1,big:1},{name:'Prien am Chiemsee',key:'Prien',x:23,y:30,owner:-1},{name:'Trostberg',key:'Trostberg',x:41,y:11,owner:-1},{name:'Ruhpolding',key:'Ruhpolding',x:52,y:42,owner:-1}];
+ const towns=[{name:'Wasserburg am Inn',key:'Wasserburg',x:15,y:19,owner:0,cap:1},{name:'Traunstein',key:'Traunstein',x:49,y:41,owner:1,cap:1},
+  {name:'Rosenheim',key:'Rosenheim',x:9,y:42,owner:-1,big:1},{name:'Prien am Chiemsee',key:'Prien',x:23,y:41,owner:-1},{name:'Trostberg',key:'Trostberg',x:41,y:22,owner:-1},{name:'Ruhpolding',key:'Ruhpolding',x:52,y:53,owner:-1},
+  {name:'Burghausen',key:'Burghausen',x:65,y:8,owner:-1,fort:1}];
  for(const t of towns)ell(t.x+.5,t.y+.5,1.6,1.6,i=>{if(T[i]!=='water')T[i]='grass'});
  const wp=n=>{const t=towns.find(t=>t.key===n);let x,y;if(t){x=t.x;y=t.y}else{[x,y]=geo2t(...PLACES[n]);x|=0;y|=0}
   let best=idx(clamp(x,0,W-1),clamp(y,0,H-1)),bd=1e9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[T[j]].p&&!isl[j]&&Math.hypot(dx,dy)<bd){bd=Math.hypot(dx,dy);best=j}}return best};
  const ROADS=[['Wasserburg','Amerang','Obing','Seeon','Altenmarkt','Trostberg'],['Trostberg','Traunreut','Traunstein'],['Wasserburg','Halfing','Bad Endorf','Rimsting','Prien'],
   ['Wasserburg','Griesstätt','Rosenheim'],['Wasserburg','Edling'],['Rosenheim','Stephanskirchen','Prutting','Bad Endorf'],['Rosenheim','Frasdorf','Bernau','Übersee','Grabenstätt','Traunstein'],
   ['Prien','Bernau'],['Bernau','Aschau','Sachrang'],['Übersee','Grassau','Marquartstein','Unterwössen','Reit im Winkl'],['Traunstein','Siegsdorf','Ruhpolding','Reit im Winkl'],
-  ['Ruhpolding','Inzell'],['Seeon','Seebruck','Chieming','Traunstein'],['Siegsdorf','Bergen'],['Bad Endorf','Eggstätt','Breitbrunn','Gstadt','Seebruck'],['Wasserburg','Schnaitsee','Obing']];
+  ['Ruhpolding','Inzell'],['Seeon','Seebruck','Chieming','Traunstein'],['Siegsdorf','Bergen'],['Bad Endorf','Eggstätt','Breitbrunn','Gstadt','Seebruck'],['Wasserburg','Schnaitsee','Obing'],
+  ['Trostberg','Garching an der Alz','Burgkirchen','Burghausen'],['Traunstein','Waging am See','Tittmoning','Burghausen'],['Altötting','Emmerting','Burghausen'],['Wasserburg','Gars am Inn','Kraiburg','Altötting'],
+  ['Siegsdorf','Teisendorf'],['Tittmoning','Fridolfing'],['Garching an der Alz','Kirchweidach','Tittmoning']];
  for(const r of ROADS)for(let k=0;k<r.length-1;k++)carve(wp(r[k]),wp(r[k+1]),isl);
  for(const t of towns)T[idx(t.x,t.y)]='grass';
  // Anleger
  const shore=(tx,ty,cond)=>{let best=-1,bd=1e9;for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(!TER[T[i]].p||!cond(i)||T[i]==='bridge'||towns.some(t=>t.x===x%W&&t.y===y))continue;
   if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='water'))continue;const d=Math.hypot(x+.5-tx,y+.5-ty)+(T[i]==='road'?1.5:0);if(d<bd){bd=d;best=i}}return best};
- const docks={prien:shore(25.8,31.8,i=>!isl[i]),herren:shore(26,31.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,27.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen};
+ const docks={prien:shore(25.8,42.8,i=>!isl[i]),herren:shore(26,42.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,38.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen};
  // Beschriftungen
  const L=G.labels;const tn=new Set(towns.map(t=>t.key));
  for(const n in PLACES){if(tn.has(n))continue;const [x,y]=geo2t(...PLACES[n]);L.push({t:n,x,y,k:'village'})}
  for(const [n,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);L.push({t:n,x:(x|0)+.5,y:(y|0)+1.15,k:'mount'})}
- L.push({t:'Chiemsee',x:38,y:25.6,k:'lake'},{t:'Simssee',x:15.3,y:31.4,k:'lake2'},{t:'Waginger See',x:61.2,y:25.6,k:'lake2'},{t:'Inn',x:5.3,y:23,k:'river'},{t:'Alz',x:44.6,y:7,k:'river'},
-  {t:'Traun',x:53.5,y:26,k:'river'},{t:'Prien',x:21.5,y:36,k:'river'},{t:'Tiroler Achen',x:36.6,y:47.3,k:'river'},{t:'Herrenchiemsee',x:29.6,y:32.9,k:'isle'},{t:'Fraueninsel',x:33.5,y:28.75,k:'isle'},
-  {t:'Chiemgauer Alpen',x:40,y:51.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:39.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:24.9,k:'isle'});
+ L.push({t:'Chiemsee',x:38,y:36.6,k:'lake'},{t:'Simssee',x:15.3,y:42.4,k:'lake2'},{t:'Waginger See',x:61.2,y:36.6,k:'lake2'},{t:'Inn',x:5.3,y:34,k:'river'},{t:'Inn',x:29,y:3.2,k:'river'},{t:'Alz',x:44.6,y:18,k:'river'},
+  {t:'Traun',x:53.5,y:37,k:'river'},{t:'Prien',x:21.5,y:47,k:'river'},{t:'Tiroler Achen',x:36.6,y:58.3,k:'river'},{t:'Salzach',x:66,y:20,k:'river'},{t:'Herrenchiemsee',x:29.6,y:43.9,k:'isle'},{t:'Fraueninsel',x:33.5,y:39.75,k:'isle'},
+  {t:'Chiemgauer Alpen',x:40,y:62.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:50.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:35.9,k:'isle'},{t:'Österreich',x:71.5,y:14,k:'region2'});
  return {towns,docks};
 }
 function terrRandom(){
@@ -378,7 +411,8 @@ function genWorld(o){
   if(cg&&t.cap)tw.b.hall2=1;
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
    tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
-   if(t.big)tw.gar[3]={t:F.units[3],n:Math.max(1,Math.round(ri(2,4)*dm))}}}
+   if(t.big)tw.gar[3]={t:F.units[3],n:Math.max(1,Math.round(ri(2,4)*dm))};
+   if(t.fort){tw.b.citadel=1;tw.b.d4=1;tw.av[3]=U[F.units[3]].grow;tw.gar[3]={t:F.units[3],n:Math.max(1,Math.round(ri(5,8)*dm))};tw.gar[4]={t:F.units[4],n:Math.max(1,Math.round(ri(3,5)*dm))};tw.gar[0].n*=2;tw.gar[1].n*=2}}}
  const caps=[p0,p1];
  const dT=i=>{const x=i%W,y=(i/W)|0;return Math.min(...caps.map(t=>Math.hypot(t.x-x,t.y-y)))};
  const occ=new Uint8Array(W*H);for(const t of towns)occ[idx(t.x,t.y)]=1;
@@ -390,7 +424,7 @@ function genWorld(o){
  const take=(cond,blocking)=>{for(const i of free){if(occ[i]||!spaced(i))continue;if(blocking&&(isRoad(i)||pnb(i)<6))continue;if(cond&&!cond(i))continue;occ[i]=1;return i}return -1};
  const at=(i,ob)=>{ob.x=i%W;ob.y=(i/W)|0;return addObj(ob)};
  const NR={1:[15,30],2:[10,22],3:[7,15],4:[4,10],5:[3,7],6:[2,4],7:[1,2]};
- const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?6.5:5.5))+(bonus||0)+(cg&&y>=40?1:0),1,7);
+ const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?6.5:5.5))+(bonus||0)+(cg&&y>=51?1:0),1,7);
   let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
@@ -404,8 +438,8 @@ function genWorld(o){
  for(let k=0;k<Math.round(A/45);k++){const i=take();if(i<0)break;const r=Math.random(),kind=r<.35?'gold':r<.6?'wood':r<.85?'ore':'crystal';
   at(i,{type:'res',kind,amt:kind==='gold'?ri(5,10)*100:kind==='crystal'?ri(3,5):ri(5,10)})}
  for(let k=0;k<Math.round(A/100);k++){const i=take();if(i>=0)at(i,{type:'chest'})}
- for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=38?1:0})}
- if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=40);if(i>=0)at(i,{type:'camp',alm:1})}
+ for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49?1:0})}
+ if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=51);if(i>=0)at(i,{type:'camp',alm:1})}
  if(!cg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
  const spk=Object.keys(SP);
  for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
@@ -432,6 +466,8 @@ function landmarksCG(K){
  put('Bad Endorf',{type:'well',name:'Chiemgau Thermen'});
  put([47.745,12.66],{type:'well',name:'Heilquelle Ruhpolding'});
  put('Seeon',{type:'shrine',sp:pick(spk),name:'Kloster Seeon'});
+ put('Altötting',{type:'shrine',sp:'bolt',name:'Gnadenkapelle Altötting'},1);
+ put([48.06,12.75],{type:'art',a:'aegis',name:'Burg Tittmoning'},1);
  put([47.80,12.615],{type:'shrine',sp:pick(spk),name:'Wallfahrtskirche Maria Eck'},0);
  put([47.89,12.62],{type:'mine',kind:'crystal',owner:-1,name:'Saline Traunstein'});
  put([47.87,12.16],{type:'mine',kind:'crystal',owner:-1,name:'Saline Rosenheim'},1);
@@ -442,7 +478,7 @@ function landmarksCG(K){
  put([47.69,12.49],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Reit im Winkl'},0);
  for(const [n,la,lo] of PEAKS)put([la,lo],{type:'stone',name:'Gipfelkreuz '+n},1);
  // Inseln & Fähren
- const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-31.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-31.2))[0];
+ const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-42.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-42.2))[0];
  at(hc,{type:'castle',name:'Schloss Herrenchiemsee'});occ[hc]=1;
  const gi=docks.herrenAll.find(i=>i!==hc&&i!==docks.herren&&Math.abs(i%W-hc%W)<=1&&Math.abs(((i/W)|0)-((hc/W)|0))<=1&&!D8.some(([dx,dy])=>idx(i%W+dx,((i/W)|0)+dy)===docks.herren));
  if(gi!==undefined){at(gi,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))});occ[gi]=1}
@@ -457,34 +493,43 @@ function reveal(p,x,y,r){const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r
 /* ---------------- Terrain-Rendering ---------------- */
 function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return `rgb(${r},${g},${b})`}
-function renderTerrain(){
- terrCv=document.createElement('canvas');terrCv.width=G.W*TS;terrCv.height=G.H*TS;const c=terrCv.getContext('2d');
- for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];
+/* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
+const CHK=12;let chunks=new Map();
+function renderTerrain(){chunks=new Map()}
+function chunkScale(){return Math.min(2,Math.max(1,window.devicePixelRatio||1))}
+function getChunk(cx,cy){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);return c}
+ c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ g.setTransform(S,0,0,S,-cx*CHK*TS*S,-cy*CHK*TS*S);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
+ chunks.set(key,c);while(chunks.size>20)chunks.delete(chunks.keys().next().value);return c}
+function deco(c,key,emo,x,y,size){const im=IMG[key];if(im){const s=size*1.5;c.drawImage(im,x-s/2,y-s/2,s,s)}else{c.font=size+'px '+EMO;c.fillText(emo,x,y)}}
+function drawTerrainRegion(c,X0,Y0,X1,Y1){
+ X0=Math.max(0,X0);Y0=Math.max(0,Y0);X1=Math.min(G.W-1,X1);Y1=Math.min(G.H-1,Y1);
+ const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))};
+ each((x,y,i)=>{const t=G.terr[i];
   let base=TER[t].c;if(t==='forest')base='#3d7a32';if(t==='mount')base='#7a6e58';
-  c.fillStyle=base;c.fillRect(x*TS,y*TS,TS,TS);
-  for(let k=0;k<7;k++){c.fillStyle=shade(base,0.85+hash(i,k)*0.3);const s=3+hash(i,k+20)*5;c.fillRect(x*TS+hash(i,k+40)*(TS-s),y*TS+hash(i,k+60)*(TS-s),s,s)}
-  if(t==='water'){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;for(let k=0;k<2;k++){const wy=y*TS+10+k*20+hash(i,k)*8,wx=x*TS+6+hash(i,k+5)*12;c.beginPath();c.moveTo(wx,wy);c.quadraticCurveTo(wx+6,wy-4,wx+12,wy);c.quadraticCurveTo(wx+18,wy+4,wx+24,wy);c.stroke()}}
-  if(t==='swamp'){c.fillStyle='rgba(40,70,90,.5)';c.beginPath();c.ellipse(x*TS+14+hash(i,3)*20,y*TS+16+hash(i,4)*18,9,5,0,0,7);c.fill()}
-  // Küsten
-  if(t!=='water'){c.fillStyle='rgba(220,200,140,.55)';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&G.terr[idx(nx,ny)]==='water'){if(dx===1)c.fillRect(x*TS+TS-4,y*TS,4,TS);if(dx===-1)c.fillRect(x*TS,y*TS,4,TS);if(dy===1)c.fillRect(x*TS,y*TS+TS-4,TS,4);if(dy===-1)c.fillRect(x*TS,y*TS,TS,4)}}}
- }
- // Straßen
+  const tk=t==='road'?'grass':t==='bridge'?'water':t,tex=FULL['g_'+tk];
+  if(tex){const sw=tex.width/4,sh=tex.height/4;c.drawImage(tex,(x%4)*sw,(y%4)*sh,sw,sh,x*TS,y*TS,TS+.5,TS+.5)}
+  else{c.fillStyle=base;c.fillRect(x*TS,y*TS,TS+.5,TS+.5);
+   for(let k=0;k<7;k++){c.fillStyle=shade(base,0.85+hash(i,k)*0.3);const s=3+hash(i,k+20)*5;c.fillRect(x*TS+hash(i,k+40)*(TS-s),y*TS+hash(i,k+60)*(TS-s),s,s)}
+   if(t==='water'||t==='bridge'){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;for(let k=0;k<2;k++){const wy=y*TS+10+k*20+hash(i,k)*8,wx=x*TS+6+hash(i,k+5)*12;c.beginPath();c.moveTo(wx,wy);c.quadraticCurveTo(wx+6,wy-4,wx+12,wy);c.quadraticCurveTo(wx+18,wy+4,wx+24,wy);c.stroke()}}
+   if(t==='swamp'){c.fillStyle='rgba(40,70,90,.5)';c.beginPath();c.ellipse(x*TS+14+hash(i,3)*20,y*TS+16+hash(i,4)*18,9,5,0,0,7);c.fill()}}
+  if(t!=='water'&&t!=='bridge'){c.fillStyle='rgba(220,200,140,.55)';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&G.terr[idx(nx,ny)]==='water'){if(dx===1)c.fillRect(x*TS+TS-4,y*TS,4,TS);if(dx===-1)c.fillRect(x*TS,y*TS,4,TS);if(dy===1)c.fillRect(x*TS,y*TS+TS-4,TS,4);if(dy===-1)c.fillRect(x*TS,y*TS,TS,4)}}}
+ });
+ const isR=(x,y)=>{const t=G.terr[idx(x,y)];return t==='road'||t==='bridge'};
  for(const [w,col] of [[16,'#8d7347'],[10,'#c4ab78']]){c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';
-  const isR=(x,y)=>{const t=G.terr[idx(x,y)];return t==='road'||t==='bridge'};
-  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){if(!isR(x,y))continue;const cx=x*TS+TS/2,cy=y*TS+TS/2;let any=false;
+  each((x,y)=>{if(!isR(x,y))return;const cx=x*TS+TS/2,cy=y*TS+TS/2;
    for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny)||!isR(nx,ny))continue;
-    if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke();any=true}
-   c.beginPath();c.arc(cx,cy,w/2,0,7);c.fillStyle=col;c.fill()}}
- // Bäume & Berge
+    if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke()}
+   c.beginPath();c.arc(cx,cy,w/2,0,7);c.fillStyle=col;c.fill()})}
  c.textAlign='center';c.textBaseline='middle';
- for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const i=idx(x,y),t=G.terr[i];
-  if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){c.font=(20+hash(i,k)*8)+'px '+EMO;c.fillText(snowy||hash(i,9)<.5?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26)}}
-  if(t==='mount'){c.font='40px '+EMO;c.fillText('⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2)}
+ each((x,y,i)=>{const t=G.terr[i];
+  if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8)}}
+  if(t==='mount')deco(c,'o_berg','⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2,40);
   if(t==='bridge'){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
- }
- const LF={village:['600 15px Georgia','#2b1d0e','#f4ead0'],mount:['bold 14px Georgia','#fff','#000'],lake:['italic bold 34px Georgia','#e4f1ff','#1b3a5c'],lake2:['italic 17px Georgia','#e4f1ff','#1b3a5c'],
+ });
+ const LF={region2:['italic bold 22px Georgia','rgba(255,255,255,.75)','rgba(0,0,0,.6)'],village:['600 15px Georgia','#2b1d0e','#f4ead0'],mount:['bold 14px Georgia','#fff','#000'],lake:['italic bold 34px Georgia','#e4f1ff','#1b3a5c'],lake2:['italic 17px Georgia','#e4f1ff','#1b3a5c'],
   river:['italic 15px Georgia','#d4ecff','#163150'],isle:['italic 14px Georgia','#fff6d8','#2b1d0e'],region:['italic bold 30px Georgia','rgba(255,255,255,.85)','rgba(0,0,0,.6)']};
- for(const l of G.labels||[]){const [f,fill,st]=LF[l.k];const px=l.x*TS,py=l.y*TS;
+ for(const l of G.labels||[]){if(l.x<X0-6||l.x>X1+7||l.y<Y0-2||l.y>Y1+3)continue;const [f,fill,st]=LF[l.k];const px=l.x*TS,py=l.y*TS;
   if(l.k==='village'){c.fillStyle='#3a2a14';c.beginPath();c.arc(px,py,5,0,7);c.fill();c.strokeStyle='#f4ead0';c.lineWidth=1.5;c.stroke()}
   c.font=f;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle=st;c.lineJoin='round';const ty=l.k==='village'?py+15:py;c.strokeText(l.t,px,ty);c.fillStyle=fill;c.fillText(l.t,px,ty)}
 }
@@ -513,6 +558,7 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
+ for(const h of G.heroes)if(h.owner===p&&h.inc)for(const k in h.inc)inc[k]+=h.inc[k];
  if(G.players[p].ai&&G.diff==='hard')inc.gold+=500;
  return inc}
 function newDay(){
@@ -700,7 +746,8 @@ function cpause(ms){return C.fast?Promise.resolve():sleep(ms/UI.speed)}
 
 async function combat(a,d){
  const human=(a.owner>=0&&isHuman(a.owner))||(d.owner>=0&&isHuman(d.owner));
- C={sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
+ const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass';
+ C={bg:FULL['k_'+bgT]?'k_'+bgT:'k_standard',sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
   sd.army.forEach((sl,slot)=>{if(!sl||sl.n<=0)return;C.stacks.push({side:si,slot,t:sl.t,n:sl.n,n0:sl.n,hp:U[sl.t].hp,c:rows[k++]*CW+(si?CW-1:0),shots:U[sl.t].shots||0,ret:false,buffs:{},defending:false,waited:false})})});
@@ -911,7 +958,7 @@ async function aiTurn(p){
 }
 
 /* ---------------- Darstellung: Karte ---------------- */
-function resize(){const r=$('#view').getBoundingClientRect(),dpr=window.devicePixelRatio||1;VW=r.width;VH=r.height;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);clampCam()}
+function resize(){const r=$('#view').getBoundingClientRect(),dpr=window.devicePixelRatio||1;VW=r.width;VH=r.height;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';chunks=new Map();clampCam()}
 function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS;UI.cam.x=mw<VW?(mw-VW)/2:clamp(UI.cam.x,0,mw-VW);UI.cam.y=mh<VH-30?(mh-VH)/2:clamp(UI.cam.y,0,mh-VH+30)}
 function centerOn(x,y){UI.cam.x=x*TS+TS/2-VW/2;UI.cam.y=y*TS+TS/2-VH/2;clampCam()}
 function emoji(t,x,y,size,flip){ctx.font=size+'px '+EMO;ctx.textAlign='center';ctx.textBaseline='middle';if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.fillText(t,0,0);ctx.restore()}else ctx.fillText(t,x,y)}
@@ -945,7 +992,8 @@ function drawHero(h){
 }
 function drawMap(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
- const cam=UI.cam;ctx.drawImage(terrCv,Math.round(-cam.x),Math.round(-cam.y));
+ const cam=UI.cam,CS=CHK*TS;
+ for(let cy=Math.max(0,Math.floor(cam.y/CS));cy<=Math.floor((cam.y+VH)/CS);cy++)for(let cx=Math.max(0,Math.floor(cam.x/CS));cx<=Math.floor((cam.x+VW)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;ctx.drawImage(getChunk(cx,cy),Math.round(cx*CS-cam.x),Math.round(cy*CS-cam.y),CS,CS)}
  const x0=Math.max(0,Math.floor(cam.x/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),x1=Math.min(G.W-1,Math.ceil((cam.x+VW)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+VH)/TS));
  const fog=G.fog[0];
  // Pfad
@@ -982,8 +1030,9 @@ function attackPlan(){
 }
 function drawCombat(){
  const g=geo();
- const gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#3d5f2c');gr.addColorStop(1,'#2a4420');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
- ctx.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<40;k++){ctx.beginPath();ctx.arc(hash(k,1)*VW,hash(k,2)*VH,10+hash(k,3)*40,0,7);ctx.fill()}
+ const bgi=FULL[C.bg];if(bgi){const k=Math.max(VW/bgi.width,VH/bgi.height);ctx.drawImage(bgi,(VW-bgi.width*k)/2,(VH-bgi.height*k)/2,bgi.width*k,bgi.height*k);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,VW,VH)}
+ else{const gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#3d5f2c');gr.addColorStop(1,'#2a4420');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
+ ctx.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<40;k++){ctx.beginPath();ctx.arc(hash(k,1)*VW,hash(k,2)*VH,10+hash(k,3)*40,0,7);ctx.fill()}}
  const plan=attackPlan();
  for(let i=0;i<CW*CH;i++){const [cx,cy]=hc(i);hexPath(cx,cy,g.R-1);
   let f=null;if(C.reach&&C.reach.has(i))f='rgba(255,255,255,.16)';
@@ -1027,7 +1076,7 @@ function renderSide(){
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html='';
  html+=`<div><h3>Helden</h3>${hs.map(x=>`<button class="btn hbtn ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})"><span style="font-size:20px">${heroIcon(x,26)}</span><span style="flex:1">${x.name}<div class="bar"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></div></span></button>`).join('')||'<div class="small">Keine Helden – heuere in einer Taverne an.</div>'}</div>`;
- if(h){const xpn=xpFor(h.level);html+=`<div class="hcard"><div class="row"><span style="font-size:30px">${heroIcon(h,56)}</span><div><b>${h.name}</b><br><span class="small">${FAC[h.f].cls[h.cls].n}, Stufe ${h.level}</span></div></div>
+ if(h){const xpn=xpFor(h.level);html+=`<div class="hcard"><div class="row"><span style="font-size:30px">${heroIcon(h,56)}</span><div><b>${h.name}</b><br><span class="small">${heroTitle(h)}, Stufe ${h.level}</span></div></div>${h.desc?`<div class="small" style="font-style:italic;margin-top:3px">„${h.name} ${h.desc}“</div>`:''}${h.traits&&h.traits.length?`<div class="small" style="color:#d8c070">${h.traits.join(' · ')}</div>`:''}
   <div class="row" style="margin:4px 0;justify-content:space-between">${['att','def','pow','know'].map(k=>`<span title="${STATN[k]}">${STATI[k]} ${hstat(h,k)}</span>`).join('')}</div>
   <div class="small">Erfahrung ${h.xp} / ${xpn}</div>
   <div class="row small">Mana ${h.mana}/${maxMana(h)}<div class="bar mana"><i style="width:${h.mana/Math.max(1,maxMana(h))*100}%"></i></div></div>
@@ -1156,7 +1205,7 @@ const A={
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
-  <p><b>Chiemgau:</b> Du startest in Wasserburg am Inn, der Gegner in Traunstein. Rosenheim, Prien, Trostberg und Ruhpolding sind neutral und können erobert werden.
+  <p><b>Chiemgau:</b> Du startest in Wasserburg am Inn, der Gegner in Traunstein. Rosenheim, Prien, Trostberg, Ruhpolding und die Festung Burghausen an der Salzach sind neutral und können erobert werden.
   Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.
   Über <b>👥 Heldennamen</b> im Menü trägst du deine Freunde und Gegner ein.</p>
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
@@ -1173,12 +1222,12 @@ const A={
 };
 Object.assign(A,{
  names(){const n=getNames();
-  modal(`<div class="panel" style="width:min(700px,94vw)"><h2>👥 Heldennamen</h2><p class="small">Ein Name pro Zeile. Der erste Name ist jeweils der Starthelden-Name, weitere Helden kommen aus der Taverne. Gilt für neue Spiele.</p>
-  <div class="row" style="align-items:flex-start;gap:16px"><div style="flex:1;min-width:220px"><h3>Deine Helden (Freunde)</h3><textarea id="nA" rows="10" style="width:100%" oninput="A.slugs()">${n.ally.join('\n')}</textarea></div>
-  <div style="flex:1;min-width:220px"><h3>Gegner</h3><textarea id="nE" rows="10" style="width:100%" oninput="A.slugs()">${n.enemy.join('\n')}</textarea></div></div>
+  modal(`<div class="panel" style="width:min(900px,96vw)"><h2>👥 Heldennamen</h2><p class="small">Ein Held pro Zeile im Format <b>Name – Beschreibung</b>, z. B. „Juli – der bärtige Holzfäller mit kariertem Hemd“. Wörter wie Holzfäller, Paladin, Barbar, Magier, Ritter, Jäger, Nekromant oder König bestimmen Klasse und Bonus; auch Brille, Bart, Skateboard … geben kleine Boni. Der erste Eintrag ist der Startheld, weitere Helden kommen aus der Taverne. Gilt für neue Spiele.</p>
+  <div class="row" style="align-items:flex-start;gap:16px"><div style="flex:1;min-width:220px"><h3>Deine Helden (Freunde)</h3><textarea id="nA" rows="8" style="width:100%" oninput="A.slugs()">${n.ally.join('\n')}</textarea></div>
+  <div style="flex:1;min-width:220px"><h3>Gegner</h3><textarea id="nE" rows="8" style="width:100%" oninput="A.slugs()">${n.enemy.join('\n')}</textarea></div></div>
   <h3>Porträts (optional)</h3><div class="small">Lege Bilder mit diesen Dateinamen in den Ordner <b>img/helden/</b> neben der index.html:</div><div id="nSlug" class="small" style="margin-top:4px"></div>
   <div class="choice"><button class="btn big" onclick="A.saveNames()">💾 Speichern</button><button class="btn" onclick="A.resetNames()">Standardnamen</button><button class="btn" onclick="A.menu()">Zurück</button></div></div>`);A.slugs()},
- slugs(){const l=[...$('#nA').value.split('\n'),...$('#nE').value.split('\n')].map(cleanName).filter(Boolean);$('#nSlug').innerHTML=l.map(n=>`${n} → <code>${slug(n)}.png</code>`).join('<br>')},
+ slugs(){const l=[...$('#nA').value.split('\n'),...$('#nE').value.split('\n')].map(parseName).filter(e=>e.n);$('#nSlug').innerHTML=l.map(e=>`${e.n} → <code>${slug(e.n)}.png</code>`).join('<br>')},
  saveNames(){const g=id=>$(id).value.split('\n').map(cleanName).filter(Boolean);const ally=g('#nA'),enemy=g('#nE');if(!ally.length||!enemy.length){toast('Bitte auf beiden Seiten mindestens einen Namen eintragen.');return}
   try{localStorage.setItem('kk_names',JSON.stringify({ally,enemy}));toast('👥 Namen gespeichert – gelten ab dem nächsten neuen Spiel')}catch(e){toast('Speichern nicht möglich')}A.menu()},
  resetNames(){try{localStorage.removeItem('kk_names')}catch(e){}A.names()},

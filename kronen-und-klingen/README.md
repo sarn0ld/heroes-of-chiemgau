@@ -4,8 +4,8 @@ Ein rundenbasiertes Fantasy-Strategiespiel für den Browser, inspiriert vom Genr
 
 **Spielen:** `index.html` einfach im Browser öffnen (Doppelklick). Es braucht weder Internet noch Server.
 
-- **Chiemgau-Karte:** Start in Wasserburg am Inn, Gegner in Traunstein, neutrale Städte Rosenheim, Prien, Trostberg, Ruhpolding; Chiemsee mit Fähren nach Herren- und Fraueninsel, Inn, Alz, Traun, Chiemgauer Alpen mit Gipfelkreuzen
-- Heldennamen frei wählbar (Menü → Heldennamen), z. B. für Freunde
+- **Chiemgau-Karte:** Start in Wasserburg am Inn, Gegner in Traunstein, neutrale Städte Rosenheim, Prien, Trostberg, Ruhpolding und Festung Burghausen; Chiemsee mit Fähren nach Herren- und Fraueninsel, Inn, Alz, Traun, Salzach, Chiemgauer Alpen mit Gipfelkreuzen
+- Helden mit Name und Beschreibung (Menü → Heldennamen); Wörter wie Holzfäller, Paladin, Barbar, Magier bestimmen Klasse und Boni
 - Eigene Grafiken optional, siehe [BILDER.md](BILDER.md)
 - Alternativ: Zufallskarte mit mit Nebel des Krieges, Rohstoffen, Minen, Truhen, Artefakten, Schreinen und Monstern
 - Zwei Fraktionen: Königreich 🏰 und Grabesbund 🏯 (mit Nekromantie), je 7 Kreaturenstufen
