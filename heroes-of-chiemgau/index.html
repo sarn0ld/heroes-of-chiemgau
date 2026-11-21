@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .bar.mana>i{background:#4a8fdf}
 #mini{width:auto;max-width:100%;max-height:170px;align-self:center;image-rendering:pixelated;border:1px solid #6b5228;cursor:pointer;background:#000}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:10}
-.panel{background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
+.panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
 .panel h3{margin:14px 0 6px;color:var(--gold);font-size:16px;border-bottom:1px solid #5a4422}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -77,7 +77,8 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #mhud,#mact,#sideX{display:none}
 body.mobile #side{position:fixed;top:0;right:0;bottom:0;width:min(340px,90vw);z-index:9;transform:translateX(105%);transition:transform .2s;box-shadow:-6px 0 24px #000;padding-top:max(8px,env(safe-area-inset-top))}
 body.mobile #side.open{transform:none}
-body.mobile #sideX{display:block;width:100%}
+body.mobile #sideX{display:block}
+.xbtn,#sideX{position:sticky;top:0;float:right;align-self:flex-end;margin-left:auto !important;width:44px;height:44px;padding:0;margin:0 0 4px 8px;font-size:22px;line-height:1;z-index:5}
 body.mobile #mhud{display:flex;position:absolute;top:0;left:0;right:0;gap:4px 12px;flex-wrap:wrap;align-items:center;background:rgba(20,14,8,.9);padding:5px 10px;padding-top:max(5px,env(safe-area-inset-top));font-size:13px;z-index:4;border-bottom:1px solid #6b5228}
 body.mobile #mact{display:flex;position:absolute;left:0;right:0;bottom:0;gap:5px;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:rgba(20,14,8,.92);z-index:4;border-top:1px solid #6b5228}
 body.mobile #mact .btn{flex:1;font-size:13px;padding:6px 2px;min-height:46px;line-height:1.15}
@@ -150,7 +151,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
 <div id="wrap">
   <div id="view"><canvas id="cv"></canvas><div id="mhud"></div><div id="toasts"></div><div id="status"></div><div id="mact"></div></div>
   <div id="side">
-    <button id="sideX" class="btn" onclick="A.side(false)">✖ Schließen</button>
+    <button id="sideX" class="btn" title="Schließen" onclick="A.side(false)">✖</button>
     <div id="sTop"></div>
     <canvas id="mini" width="200" height="150"></canvas>
     <div id="sDyn"></div>
@@ -1343,7 +1344,7 @@ function renderTown(){
   return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costStr(T.cost)}</div>
    <div class="row"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
- let html=`<div class="panel" style="width:min(1000px,96vw)"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div><div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div><button class="btn big" onclick="A.closeTown()">✖</button></div>
+ let html=`<div class="panel" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div><div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
  <h3>Armeen</h3>
  <div class="row"><span style="width:56px;text-align:center" title="Garnison">${townIcon(t,40)}</span>${t.gar.map((s,i)=>slotHtml(s,'g',i,sel('g',i),true)).join('')}</div>
  <div class="row" style="margin-top:4px"><span style="width:56px;text-align:center" title="${vh?vh.name:'Kein Held in der Stadt'}">${vh?heroIcon(vh,48):'—'}</span>${vh?vh.army.map((s,i)=>slotHtml(s,'v',i,sel('v',i),true)).join(''):'<span class="small">Kein Held in der Stadt</span>'}</div>
