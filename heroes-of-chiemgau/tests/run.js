@@ -93,6 +93,10 @@ T('bilder: Symbol und Text stehen in Menüknöpfen in einer Zeile und mittig',as
 T('bilder: untere Leiste – alle Beschriftungen auf gleicher Höhe',async pg=>{
  const ys=await pg.evaluate(async()=>{__start();await sleep(300);return [...document.querySelectorAll('#mact .btn')].map(b=>{const r=document.createRange();const tn=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim());if(!tn)return null;r.selectNodeContents(tn);return Math.round(r.getBoundingClientRect().top)}).filter(v=>v!=null)});
  ok(ys.length>=4,'Leiste nicht gefunden');ok(Math.max(...ys)-Math.min(...ys)<=3,'Beschriftungen ungleich hoch: '+ys.join(','))});
+T('layout: Titel im Hauptmenü bleibt einzeilig (320–430 px)',async pg=>{
+ const bad=[];for(const w of [320,360,375,390,430]){await pg.setViewportSize({width:w,height:800});await pg.evaluate(()=>A.menu());await pg.waitForTimeout(250);
+  const r=await pg.evaluate(()=>{const t=document.querySelector('.startp .title');const lh=parseFloat(getComputedStyle(t).fontSize);return {h:t.getBoundingClientRect().height,lh,over:t.scrollWidth>t.clientWidth+1}});if(r.h>r.lh*1.9||r.over)bad.push(w+'px')}
+ ok(!bad.length,'zweizeilig oder abgeschnitten bei '+bad.join(', '))});
 T('layout: keine waagrechte Scrollleiste auf Start, Karte, Stadt (Handy)',async pg=>{
  const bad=[];const chk=async n=>{await pg.waitForTimeout(250);const w=await pg.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(w[0]>w[1]+1)bad.push(`${n} ${w[0]}>${w[1]}`)};
  await chk('Start');await pg.evaluate(()=>__start());await chk('Karte');await pg.evaluate(()=>A.openTown(__myTown().id));await chk('Stadt');
