@@ -29,6 +29,9 @@ window.__visEmoji=()=>{const out=new Set();const w=document.createTreeWalker(doc
 // =====================================================================
 // A) Statische Prüfungen am Quelltext (ohne Browser)
 // =====================================================================
+T('quelltext: JavaScript ist fehlerfrei übersetzbar (sonst startet das Spiel gar nicht)',()=>{
+ const vm=require('vm');const scripts=[...SRC.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);ok(scripts.length,'kein Skript gefunden');
+ for(const sc of scripts){try{new vm.Script(sc)}catch(e){throw new Fail('Syntaxfehler: '+e.message)}}},{static:true});
 T('quelltext: keine doppelten globalen Funktionsnamen (Namenskonflikt wie bei noise)',()=>{
  const names=[...SRC.matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]);
  const seen=new Map();for(const n of names)seen.set(n,(seen.get(n)||0)+1);
