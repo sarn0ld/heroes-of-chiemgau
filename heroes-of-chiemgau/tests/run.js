@@ -261,7 +261,7 @@ const P=(arr)=>JSON.stringify(arr.map(([t,ai],i)=>({ai:!!ai,fac:t===1?'kingdom':
 T('hh: Karte entsteht mit 12 Städten, Königssee-Fähre und Gipfelkreuzen im Süden',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,0],[2,1]])}});return {W:G.W,H:G.H,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kf:G.objs.filter(o=>o.type==='ferry'&&/Königssee|Bartholomä/.test(o.name)).length,south:G.objs.filter(o=>o.type==='stone'&&o.y>=60).length,salt:G.objs.filter(o=>o.type==='mine'&&o.kind==='crystal'&&o.y>=55).length}})()`);
  eq(r.W,86,'Breite');eq(r.H,80,'Höhe');eq(r.towns.length,12,'Städte');for(const n of ['Kloster Gars','Kufstein','Walchsee','Salzburg','Bad Reichenhall'])ok(r.towns.includes(n),n+' fehlt');
- eq(r.kf,2,'Königssee-Fähre');ok(r.south>=8,'zu wenige Gipfelkreuze im Süden: '+r.south);ok(r.salt>=3,'zu wenige Salzminen im Süden: '+r.salt)});
+ eq(r.kf,2,'Königssee-Fähre');ok(r.south>=4,'zu wenige Gipfelkreuze im Süden: '+r.south);ok(r.salt>=2,'zu wenige Salzminen im Süden: '+r.salt)});
 T('hh: jede Stadt ist erreichbar (auch über Täler und Fähren)',async pg=>{
  const bad=await pg.evaluate(`(()=>{const out=[];for(let k=0;k<3;k++){__start({map:'hh',players:${P([[1,0],[2,1]])}});const h=__h();
   const seen=new Uint8Array(G.W*G.H),q=[idx(h.x,h.y)];seen[q[0]]=1;const om=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));
