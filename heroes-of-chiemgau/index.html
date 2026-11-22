@@ -683,7 +683,8 @@ function genWorld(o){
    const pools=[['Wasserburg','Burghausen','Gars am Inn','Trostberg'],['Kufstein','Salzburg','Walchsee','Bad Reichenhall'],['Rosenheim','Traunstein']];
    const tl=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tl.includes(t))tl.push(t)});
    const ffa=tl.length===nP,used=new Set();towns.forEach(t=>{t.owner=-1;t.cap=0});
-   slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?pools[i%2]:pools[Math.min(ti,2)];
+   // jeder gegen jeden: weit verteilte Startorte (Nachbarn wie Wasserburg/Gars wären sonst sofort Feinde)
+   slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']:pools[Math.min(ti,2)];
     let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}})}
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
@@ -2055,6 +2056,10 @@ const A={
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
   <p><b>Chiemgau:</b> Du startest in Wasserburg am Inn, der Gegner in Traunstein. Rosenheim, Prien, Trostberg, Ruhpolding und die Festung Burghausen an der Salzach sind neutral und können erobert werden.
   Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.</p>
+  <p><b>Haberer &amp; Habsburger:</b> Die große Karte für bis zu 6 Spieler: Bayern im Norden (Wasserburg, Burghausen, Kloster Gars, Trostberg) gegen die untoten Österreicher im Süden (Kufstein, Salzburg, Walchsee, Bad Reichenhall) – angeführt von Sisi, Andreas Hofer, der Sennerin von der Gwirchtalm und Wolferl Mozart.
+  Der Süden kommt langsamer durch die Berge, hat dafür Salzbergwerke, Gipfelkreuze und mehr Startgold. Die Talstraße verbindet die österreichischen Städte, das Moor (Schönramer Filz) bremst zwischen Teisendorf und der Salzach, die Königssee-Fähre führt nach St. Bartholomä. Bei „jeder gegen jeden“ starten alle weit verteilt.</p>
+  <p><b>Teams &amp; Mitspieler:</b> Bei „Neues Spiel“ wählst du Held, Karte und dann die Mitspieler: Mensch, Computer oder leer – jeweils mit Team-Nummer, Computer mit eigener Stufe (Leicht, Normal, Schwer) und wählbarem Helden.
+  Gleiche Team-Nummer heißt verbündet: Verbündete greifen sich nicht an, sehen die Karte gemeinsam und gewinnen zusammen, sobald nur noch ihr Team übrig ist. Ungleiche Teams (z. B. 4 gegen 2) sind erlaubt.</p>
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>

@@ -280,7 +280,7 @@ T('hh: Startorte je nach Teams (3:3, 4:2, drei Teams, jeder gegen jeden)',async 
  ok(r.d33.slice(0,3).every(n=>N.includes(n))&&r.d33.slice(3).every(n=>S.includes(n)),'3:3 '+r.d33);
  ok(r.d42.slice(0,4).every(n=>N.includes(n))&&r.d42.slice(4).join()===['Kufstein','Salzburg'].join(),'4:2 '+r.d42);
  ok(r.d222.slice(4).every(n=>['Rosenheim','Traunstein'].includes(n)),'drittes Team '+r.d222);
- ok(N.includes(r.ffa[0])&&S.includes(r.ffa[1])&&N.includes(r.ffa[2])&&S.includes(r.ffa[3]),'jeder gegen jeden '+r.ffa)});
+ eq(r.ffa.join(),['Wasserburg am Inn','Salzburg','Burghausen','Kufstein'].join(),'jeder gegen jeden')});
 T('hh: Österreicher bekommen ihre untoten Helden passend zum Startort',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,0],[1,1],[2,1],[2,1],[2,1],[2,1]])}});const out={};G.players.forEach((p,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap);out[t.name]=startHeroName(i)});
   const tav=G.names[2].map(n=>parseName(n).n);const pk=Object.fromEntries(DEF_NAMES.austria.map(parseName).map(e=>[e.n,perksOf(e.d)]));return {out,tav,cls:Object.fromEntries(Object.entries(pk).map(([k,v])=>[k,v.title+':'+v.list.length]))}})()`);
@@ -344,7 +344,7 @@ T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
 T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
  const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
- for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
+ for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt','Teams','Haberer'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
 
 // =====================================================================
 // H) Darstellung und Tempo

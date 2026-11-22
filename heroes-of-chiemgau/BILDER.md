@@ -166,3 +166,10 @@ Vorhanden u. a.: brille, hemd, bart, glatze, skateboard, drahtig, krone, freunde
 pferdekopf, zauberbuch, schere, hammer, weiter, speichern, laden, zurueck, kaefer, ausbau, runter, haken, schloss, weltkugel,
 glocke, kette, automat, fahne, flucht, totenkopf, herz, pokal, ente, pfote, fluegel, blutstropfen, spross, winken,
 augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm.
+
+## Untote Österreicher (Karte „Haberer & Habsburger“) → `img/helden/<name>.webp`
+
+Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchtende Augen, Grabesnebel – mit Witz):
+`sisi` (Geisterkaiserin im weißen Sternenkleid), `andreas-hofer` (Tiroler Geisterhauptmann mit Rauschebart und Stutzen),
+`sennerin-von-der-gwirchtalm` (Almhexe mit Butterfass), `wolferl-mozart` (Werwolf mit Perücke und Geige),
+`paracelsus` (untoter Alchemist mit Elixier), `sepp-der-gamsjaeger` (Skelettjäger mit Gamsbart).
