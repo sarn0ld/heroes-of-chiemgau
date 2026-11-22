@@ -543,6 +543,7 @@ const tp=p=>p.tile?p:p[0]>40?geo2t(p[0],p[1]):p;
 const tl=pts=>pts.map(q=>{const a=[q[0],q[1]];a.tile=1;return a});// Kachel-Koordinaten (sonst gilt x>40 als Breitengrad)
 /* „Haberer & Habsburger“: Chiemgau-Karte nach Süden und Osten erweitert (Tirol, Salzburger und Berchtesgadener Land).
    Der Chiemgau-Teil entsteht genau wie auf der kleinen Karte; die neuen Orte sind bewusst nicht maßstabsgetreu (Salzburg unten rechts). */
+const pools1=n=>['Kufstein','Salzburg','Walchsee','Bad Reichenhall'].includes(n);
 const HH={W:86,H:80},HH_SUED={gold:5000,crystal:8,ore:5};
 const HPL={'Kufstein':[7,73],'Ebbs':[8,68],'Niederndorf':[12,69],'Walchsee':[22,68],'Kössen':[31,67],'Waidring':[40,72],'Lofer':[48,74],'Unken':[55,70],'Schneizlreuth':[59,67],
  'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[75,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Grödig':[78,66]};
@@ -726,7 +727,7 @@ function genWorld(o){
   let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
- if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big});
+ if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big,ffa:big&&tOrd.length===nP});
  for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=free.length*1.4;
  const mines=cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
@@ -751,7 +752,8 @@ function genWorld(o){
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
  if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
- G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}reveal(k,c.x,c.y,7)});
+ G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}
+  if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}// Südhelden starten im Team-Modus mit mehr Truppenreveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  fixReach();
  UI.me=Math.max(0,G.players.findIndex(x=>!x.ai));
@@ -786,7 +788,7 @@ function landmarksCG(K){
   putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
   putT(10,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kaisertal'},0);
   // Bergstädte im Westen: Einkommen direkt vor der Tür
-  putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'},0);putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'});putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
+  if(!K.ffa){putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'},0);putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'})}// bei jeder gegen jeden nicht nötig (Kufstein liegt abseits in der Ecke)putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
   putT(72,60,{type:'well',name:'Solequelle Piding'});
