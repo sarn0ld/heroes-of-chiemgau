@@ -652,9 +652,9 @@ function fixReach(){
 const DUCK=[
  'Treffen sich zwei Enten auf dem Chiemsee. Sagt die eine: „Quak!“ Sagt die andere: „Wahnsinn – genau das wollte ich auch gerade sagen!“',
  'Warum fliegen Enten im Winter nach Süden? – Weil’s zu Fuß bis Italien einfach zu weit ist.',
- 'Warum zahlen Enten auf der Chiemsee-Fähre nie? – Sie behaupten jedes Mal, sie seien selbst ein Boot.',
- 'Geht eine Ente in die Apotheke: „Haben Sie Lippenbalsam?“ – „Gern. Wie möchten Sie zahlen?“ – „Schreiben Sie’s auf meinen Schnabel.“',
- 'Was macht eine Ente im Kampf gegen den Raubritter? – Sie bleibt ganz ruhig. Wer immer oben schwimmt, geht nicht unter.'];
+ 'Watschelt eine Ente in die Wirtschaft: „Hast du Brot?“ – „Nein.“ Am nächsten Tag: „Hast du Brot?“ – „Nein! Und wenn du noch einmal fragst, nagle ich dir den Schnabel an den Stammtisch!“ Am dritten Tag: „Hast du Nägel?“ – „Nein.“ – „Hast du Brot?“',
+ 'Welche Taste drückt eine Ente am Computer am liebsten? – Die Ente-r-Taste.',
+ 'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!'];
 function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
