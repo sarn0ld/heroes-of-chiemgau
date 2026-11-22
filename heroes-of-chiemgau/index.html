@@ -72,7 +72,7 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;background:linear-gradient(#4a3a22,#2b2116);border:2px solid var(--gold);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #000c;color:#f3e3b5;font-size:15px;white-space:nowrap;max-width:94vw}
 #upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
-.msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel .mme{flex:1;align-self:center}
+.msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel .mme{flex:1;align-self:center}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
 .panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
@@ -619,8 +619,10 @@ function genWorld(o){
  G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:cg?'chiemgau':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
-   if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const taken=slots.filter(y=>!y.ai).map(y=>y.hero);const a=nm.ally.filter(l=>!taken.includes(parseName(l).n));const k=slots.filter((y,j)=>j<i&&y.ai&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
-   return nm.enemy.slice()}),
+   const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
+   if(x.hero){const pool=nm.ally.some(l=>parseName(l).n===x.hero)?nm.ally:nm.enemy;const a=pool.filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
+   if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
+   return nm.enemy.filter(free)}),
   players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(['kingdom','covenant']),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
@@ -1930,7 +1932,7 @@ const A={
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
  newGame(){startScreen(false)},
- prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none'},
+ prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):q.hero);ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
    team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},{t:'none',hero:hs[2],team:3,diff:'normal'},{t:'none',hero:hs[3],team:4,diff:'normal'}]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
@@ -1939,11 +1941,11 @@ const A={
  ngHeroShow(){ngHero()},ngPlayersShow(){ngPlayers()},
  ngHeroNext(){const c=document.querySelector('input[name=hero]:checked');if(c)UI.ng.hero=c.value;const N=UI.ng;
   {for(const k of [1,2,3])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngPlayers()},
- ngPlayersNext(){const N=UI.ng;N.team0=+$('#pt0t').value;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;N.pl[k].hero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
+ ngPlayersNext(){const N=UI.ng;N.team0=+$('#pt0t').value;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human')N.pl[k].hero=$('#ph'+k).value;else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
   const act=[1,2,3].filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
   if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
   if(new Set([N.team0,...act.map(k=>N.pl[k].team)]).size<2){toast('Alle sind im selben Team – es braucht mindestens zwei Teams.');return}
-  const hs=[N.hero,...act.filter(k=>N.pl[k].t==='human').map(k=>N.pl[k].hero)];if(new Set(hs).size!==hs.length){toast('Jeder Mensch braucht einen eigenen Helden.');return}
+  const hs=[N.hero,...act.map(k=>N.pl[k].t==='human'?N.pl[k].hero:N.pl[k].aiHero).filter(h=>h&&h!=='auto')];if(new Set(hs).size!==hs.length){toast('Jeder Held kann nur einmal mitspielen.');return}
   ngMap()},
  start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
   N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;
@@ -1951,7 +1953,7 @@ const A={
   const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero,team:N.team0}];
   for(const k of [1,2,3]){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
-   players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:undefined,name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
+   players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'?{map:'chiemgau',diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
@@ -2013,12 +2015,14 @@ function ngMode(){UI.page='ng';
  <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
  <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
  </div></div>`)}
+function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,al=DEF_NAMES.ally.map(parseName).map(e=>e.n),en=DEF_NAMES.enemy.map(parseName).map(e=>e.n);
+ return t==='human'?al.map(n=>o(n,n)).join(''):o('auto','Held: automatisch')+`<optgroup label="Eure Seite">${al.map(n=>o(n,n)).join('')}</optgroup><optgroup label="Gegner">${en.map(n=>o(n,n)).join('')}</optgroup>`}
 function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo';
  const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${[1,2,3,4].map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
  modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngHeroShow()')}
  <div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b> <span class="small">· Wasserburg</span></div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
  ${[1,2,3].map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b> <span class="small">· ${['','Traunstein','Rosenheim','Burghausen'][k]}</span></div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
-  <select id="ph${k}" ${q.t!=='human'?'hidden':''}>${DEF_NAMES.ally.map(parseName).map(e=>o(e.n,e.n,e.n===q.hero)).join('')}</select>
+  <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):q.hero)}</select>
   <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}</select>
   <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span></div></div>`}).join('')}
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>

@@ -239,6 +239,12 @@ T('teams: Einrichtung – Solo hat Computer-Mitspieler mit Team und Stufe',async
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opts=[...$('#pt1').options].map(o=>o.value);$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#pd1').value='hard';$('#pd2').value='easy';A.ngPlayersNext();await sleep(150);A.start();await sleep(400);
   return {opts,pl:G.players.map(p=>({ai:p.ai,team:p.team,diff:p.diff,f:p.f}))}});
  ok(!r.opts.includes('human'),'Solo bietet „Mensch“ an');eq(r.pl.length,3,'Spielerzahl');eq(r.pl[1].diff,'hard','Stufe Gegner');eq(r.pl[2].team,1,'Verbündeter im Team 1');eq(r.pl[2].diff,'easy','Stufe Verbündeter');eq(r.pl[2].f,r.pl[0].f,'Verbündeter hat nicht die eigene Fraktion')});
+T('teams: Computer-Helden sind wählbar, doppelte Helden werden abgelehnt',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);
+  $('#ph1').value='Der Abt von Seeon';$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#ph2').value='Juli';A.ngPlayersNext();await sleep(150);const dupBlocked=!!$('#pt1');const t1=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ');
+  $('#ph2').value='David';A.ngPlayersNext();await sleep(150);A.start();await sleep(400);
+  const hn=p=>G.heroes.find(h=>h.owner===p).name;return {dupBlocked,t1,foe:hn(1),ally:hn(2),start:startHeroName(1)}});
+ ok(r.dupBlocked&&/nur einmal/.test(r.t1),'doppelter Held (Juli) nicht abgelehnt');eq(r.foe,'Der Abt von Seeon','gewählter Gegner-Held');eq(r.ally,'David','gewählter Verbündeten-Held');eq(r.start,'Der Abt von Seeon','Startheld-Name')});
 T('teams: Einrichtung verlangt mindestens zwei Teams',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);$('#pt1t').value='1';A.ngPlayersNext();await sleep(150);return {still:!!$('#pt1'),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ')}});
  ok(r.still,'weitergegangen trotz nur einem Team');ok(/zwei Teams/.test(r.toast),'kein Hinweis')});
