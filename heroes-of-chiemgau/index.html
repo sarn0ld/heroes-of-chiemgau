@@ -885,6 +885,8 @@ function showEnd(wi){
 }
 
 /* ---------------- Bewegung & Interaktion ---------------- */
+function guardAt(t,pref){const x=t%G.W,y=(t/G.W)|0,gs=G.objs.filter(o=>o.type==='mon'&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))===1);if(!gs.length)return null;
+ const p=pref!=null?gs.find(o=>idx(o.x,o.y)===pref):null;return p||gs.slice().sort((a,b)=>b.n*U[b.t].aiv-a.n*U[a.t].aiv)[0]}
 async function moveHero(h,steps){
  let did=false;const W=G.W;
  for(let k=0;k<steps.length;k++){
@@ -897,10 +899,12 @@ async function moveHero(h,steps){
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o))){await townAssault(h,o,t)}
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
+  const gm=o&&o.type==='town'?null:guardAt(t,steps[steps.length-1]);let asked=false;
+  if(gm&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const r=await askFight(h,gm);if(r==='cancel'){UI.path=null;break}asked=true}
   const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
   reveal(h.owner,h.x,h.y,5+skl(h,'aufklaerung'));
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
-  const z=zocMap()[t];if(z>=0){const m=objById(z);if(m){await fightMonster(h,m);break}}
+  if(gm&&G.objs.includes(gm)){await fightMonster(h,gm,asked);break}
  }
  if(UI.path&&UI.path.hid===h.id){UI.path=null}
  renderSide();return did;
@@ -1010,9 +1014,10 @@ function side(kind,ref){
  for(let i=0;i<k2;i++){const n=Math.floor(ref.n/k2)+(i<ref.n%k2?1:0);arr[i]={t:ref.t,n};rest-=n}
  return {kind:'mon',ref,owner:-1,hero:null,army:arr};
 }
-async function fightMonster(h,m){
- if(isMe(h.owner)){const r=await ask(`${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen stellen sich dir in den Weg!<br><span class=small>Geschätzt: ${m.n} ${U[m.t].n} – Stärke ${strWord(armyStr(h.army,h),m.n*U[m.t].aiv)}</span>`,['⚔️ Angreifen','🤖 Auto-Kampf'],iconHtml('u_'+m.t,U[m.t].i,170));
-  UI.autoNext=r===1}
+async function askFight(h,m){const r=await ask(`${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen bewachen den Weg!<br><span class=small>Geschätzt: ${m.n} ${U[m.t].n} – Stärke ${strWord(armyStr(h.army,h),m.n*U[m.t].aiv)}</span>`,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht kämpfen'],iconHtml('u_'+m.t,U[m.t].i,170));
+ if(r===2)return 'cancel';UI.autoNext=r===1;return 'fight'}
+async function fightMonster(h,m,asked){
+ if(isMe(h.owner)&&!asked&&!UI.sim&&!UI.autoplay){if(await askFight(h,m)==='cancel')return 'cancel'}
  await battle(side('hero',h),side('mon',m));
 }
 function strWord(my,their){const r=their/Math.max(1,my);return r<0.25?'<span style="color:#7f7">sehr schwach</span>':r<0.45?'<span style="color:#bf7">schwach</span>':r<0.8?'<span style="color:#ff7">ebenbürtig</span>':r<1.3?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
