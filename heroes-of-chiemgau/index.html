@@ -381,14 +381,15 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.png`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
-function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`)}
  for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconHtml(key,emo,px){return IMGSRC[key]?`<img src="${IMGSRC[key]}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
-function heroKey(h){return 'h_'+slug(h.name)}
+function baseName(n){return String(n).replace(/ (II|III|IV|V|\d+)$/,'')}
+function heroKey(h){return 'h_'+slug(baseName(h.name))}
 const RKEY={gold:'o_gold',wood:'o_wood',ore:'o_ore',crystal:'o_salz'};
 function resIcon(r,px){const k='s_'+(r==='crystal'?'salz':r);return iconHtml(IMGSRC[k]?k:RKEY[r],RICON[r],px||16)}
 function statIcon(k,px){return iconHtml('s_'+k,STATI[k],px||16)}
@@ -402,7 +403,7 @@ function makeHero(owner,f,x,y,big){
  const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName);
  const avail=pool.filter(e=>!used.has(e.n));let ent=avail.length?avail[0]:null;if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
  const name=ent.n,desc=ent.d||'';
- loadImg('h_'+slug(name),`img/helden/${slug(name)}.png`);
+ loadImg('h_'+slug(baseName(name)),`img/helden/${slug(baseName(name))}.png`);
  G.usedNames.push(name);
  const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
  const cls=main?main.cls:Math.random()<.5?'warrior':'mage';
