@@ -34,18 +34,40 @@ export class GameDO {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
   async fetch(req) {
+    try { return await this.handle(req); }
+    catch (e) { return json({ error: 'server' }, 500); }
+  }
+
+  // Körper zuerst lesen (mit Größenlimit), danach Spielstand lesen, prüfen und schreiben –
+  // ohne await dazwischen, damit sich zwei Anfragen nicht gegenseitig überschreiben.
+  async body(req) {
+    const len = +req.headers.get('Content-Length') || 0;
+    if (len > MAX_STATE + 10000) throw new Error('too big');
+    const txt = await req.text();
+    if (txt.length > MAX_STATE + 10000) throw new Error('too big');
+    return JSON.parse(txt || '{}');
+  }
+
+  async handle(req) {
     const url = new URL(req.url);
     const [, id, action] = url.pathname.split('/').filter(Boolean);
     const token = url.searchParams.get('t') || '';
+    let body = null;
+    if (req.method === 'POST' || req.method === 'PUT') {
+      try { body = await this.body(req); } catch (e) { return json({ error: 'body' }, 400); }
+    }
     let game = await this.ctx.storage.get('game');
 
     // Neues Spiel anlegen
     if (req.method === 'POST' && !action) {
       if (game) return json({ error: 'exists' }, 409);
-      const body = await req.json();
-      if (!body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
-      const slots = (body.slots || []).map(s => ({ name: String(s.name || '').slice(0, 30), human: !!s.human, token: s.human ? rid(16) : null, subs: [] }));
-      game = { id, state: body.state, version: 1, cur: body.cur | 0, over: false, slots, created: Date.now(), updated: Date.now() };
+      if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
+      const raw = Array.isArray(body.slots) ? body.slots.slice(0, 4) : [];
+      if (raw.length < 2) return json({ error: 'slots' }, 400);
+      const slots = raw.map(s => ({ name: String((s && s.name) || '').replace(/[<>"'`&]/g, '').slice(0, 30), human: !!(s && s.human), token: s && s.human ? rid(16) : null, subs: [] }));
+      const cur = body.cur | 0;
+      if (!slots[cur] || !slots[cur].human) return json({ error: 'cur' }, 400);
+      game = { id, state: body.state, version: 1, cur, over: false, slots, created: Date.now(), updated: Date.now() };
       await this.ctx.storage.put('game', game);
       return json({ id, version: 1, tokens: slots.map(s => s.token) });
     }
@@ -64,38 +86,46 @@ export class GameDO {
     if (req.method === 'PUT' && !action) {
       if (game.over) return json({ error: 'over' }, 409);
       if (game.cur !== slot) return json({ error: 'not your turn', cur: game.cur }, 409);
-      const body = await req.json();
       if (body.base !== game.version) return json({ error: 'stale', version: game.version }, 409);
-      if (!body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
-      game.state = body.state; game.version++; game.cur = body.cur | 0; game.over = !!body.over; game.updated = Date.now();
+      if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
+      const over = !!body.over, cur = body.cur | 0;
+      if (!over && (!game.slots[cur] || !game.slots[cur].human)) return json({ error: 'cur' }, 400);
+      game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }
       return json(info());
     }
-    // Push-Abo speichern
+    // Push-Abo speichern (nur die nötigen Felder, mit Längenlimit)
     if (req.method === 'POST' && action === 'push') {
-      const sub = await req.json();
-      if (!sub || typeof sub.endpoint !== 'string' || !sub.endpoint.startsWith('https://')) return json({ error: 'sub' }, 400);
+      const sub = body;
+      if (!sub || typeof sub.endpoint !== 'string' || !sub.endpoint.startsWith('https://') || sub.endpoint.length > 1000) return json({ error: 'sub' }, 400);
+      const clean = { endpoint: sub.endpoint };
       const s = game.slots[slot];
-      s.subs = [sub, ...s.subs.filter(x => x.endpoint !== sub.endpoint)].slice(0, 5);
+      s.subs = [clean, ...s.subs.filter(x => x.endpoint !== clean.endpoint)].slice(0, 5);
       await this.ctx.storage.put('game', game);
       return json({ ok: true });
     }
     return json({ error: 'not found' }, 404);
   }
 
+  // Push verschicken; danach nur die abgelaufenen Abos entfernen – frisch gelesen,
+  // damit ein inzwischen hochgeladener Zug nicht überschrieben wird.
   async notify(slotIndex) {
-    const s = this.ctx && (await this.ctx.storage.get('game'));
+    const s = await this.ctx.storage.get('game');
     const target = s && s.slots[slotIndex];
     if (!target || !target.subs.length || !this.env.VAPID_PRIVATE_JWK) return;
-    const keep = [];
+    const dead = [];
     for (const sub of target.subs) {
       try {
         const r = await sendPush(sub.endpoint, this.env);
-        if (r.status !== 404 && r.status !== 410) keep.push(sub);
-      } catch (e) { keep.push(sub); }
+        if (r.status === 404 || r.status === 410) dead.push(sub.endpoint);
+      } catch (e) {}
     }
-    if (keep.length !== target.subs.length) { target.subs = keep; await this.ctx.storage.put('game', s); }
+    if (!dead.length) return;
+    const now = await this.ctx.storage.get('game');
+    if (!now || !now.slots[slotIndex]) return;
+    now.slots[slotIndex].subs = now.slots[slotIndex].subs.filter(x => !dead.includes(x.endpoint));
+    await this.ctx.storage.put('game', now);
   }
 }
 

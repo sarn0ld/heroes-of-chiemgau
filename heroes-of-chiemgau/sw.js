@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v3';
+const CACHE = 'hoc-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -12,9 +12,13 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return; // Server-Anfragen nie cachen
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('.webmanifest')) {
-    // Spiel selbst: immer die neueste Fassung, offline die gespeicherte
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
+    // Spiel selbst: immer die neueste Fassung (unter festem Schlüssel, ohne Links mit Zugangsdaten),
+    // bei schlechtem Netz nach 5 s die gespeicherte
+    const key = url.pathname.endsWith('.webmanifest') ? './manifest.webmanifest' : './index.html';
+    const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; });
+    const cached = () => caches.match(key).then(r => r || caches.match('./index.html'));
+    const slow = new Promise(res => setTimeout(res, 5000)).then(cached);
+    e.respondWith(Promise.race([net.catch(cached), slow.then(r => r || net)]).then(r => r || net));
     return;
   }
   // Bilder & Co.: sofort aus dem Speicher, im Hintergrund aktualisieren
@@ -36,7 +40,7 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {
-    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const list = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
     for (const c of list) { if ('focus' in c) { c.postMessage({ type: 'turn' }); return c.focus(); } }
     return self.clients.openWindow('./?push=1');
   })());
