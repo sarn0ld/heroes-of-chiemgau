@@ -184,6 +184,7 @@ body.mobile .town-hd .pic{width:104px;height:104px}.tsw .small{white-space:nowra
 .cunit .pic{width:96px;height:96px;flex:none;border-radius:10px;background:radial-gradient(circle,#4a3a22,#1a130b 80%);display:flex;align-items:center;justify-content:center}
 details.log2 summary{cursor:pointer;color:var(--gold);margin:6px 0}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
+.sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
 </style>
 </head>
 <body>
@@ -897,7 +898,7 @@ async function beginHumanTurn(){
 function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}try{localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
- const go=()=>{toast('📅 '+dateStr());setTimeout(autoSave,0);
+ const go=()=>{toast('📅 '+dateStr());sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
   renderSide()};
@@ -924,7 +925,7 @@ function showEnd(wi){
  const wName=wi!=null?startHeroName(wi):'Der Feind',wl=wi!=null?(G.heroes.find(h=>h.owner===wi&&baseName(h.name)===wName)||{name:wName}):null;
  const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
- const head=win?(humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
+ sfx(win?'win':'lose');const head=win?(humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
  const txt=win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
@@ -997,6 +998,7 @@ async function animStep(h,t){
  const vis=G.fog[ME()][t]||G.fog[ME()][idx(h.x,h.y)];
  if(vis&&!UI.autoplay&&!UI.sim){
   if(!isMe(h.owner))await followEnemy(h,tx,ty);
+  sfx('step');
   const dur=(isMe(h.owner)?110:170)/UI.speed,sx=h.x*TS,sy=h.y*TS,t0=performance.now();
   await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/dur);h.ax=sx+(tx*TS-sx)*p;h.ay=sy+(ty*TS-sy)*p;if(isMe(h.owner))follow(h.ax,h.ay);if(p<1)requestAnimationFrame(f);else res()};f()});
   delete h.ax;delete h.ay;
@@ -1009,26 +1011,26 @@ function removeHero(h){G.heroes=G.heroes.filter(x=>x!==h);if(UI.sel===h.id){cons
 async function interact(h,o){
  const P=G.players[h.owner],hum=isMe(h.owner);
  switch(o.type){
-  case 'res':P.res[o.kind]+=o.amt;if(hum)toast(`${resIcon(o.kind,20)} +${o.amt} ${RNAME[o.kind]}`);removeObj(o);return 'enter';
-  case 'camp':{const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`${oIc(o)}Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
-  case 'chest':{removeObj(o);const big=!!o.name,g=ri(10,15)*100*(big?3:1),xp=g-500;
+  case 'res':if(hum)sfx(o.kind==='gold'?'coin':'res');P.res[o.kind]+=o.amt;if(hum)toast(`${resIcon(o.kind,20)} +${o.amt} ${RNAME[o.kind]}`);removeObj(o);return 'enter';
+  case 'camp':{if(hum)sfx('coin');const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`${oIc(o)}Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
+  case 'chest':{removeObj(o);if(hum)sfx('chest');const big=!!o.name,g=ri(10,15)*100*(big?3:1),xp=g-500;
    let c;if(hum)c=await ask((o.name||'Schatztruhe'),big?'In den Felsengängen der Höhlenburg Stein liegt der Schatz des Raubritters Heinz! Was nimmst du?':'Du findest eine Schatztruhe. Was möchtest du nehmen?',[`💰 ${g} Gold`,`⭐ ${xp} Erfahrung`],iconHtml('o_truhe','🧰',150));else c=P.res.gold<6000?0:1;
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
-  case 'art':{removeObj(o);const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
+  case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
-  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
-  case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
-  case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
-  case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
-  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
-  case 'stone':if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
+  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
+  case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
+  case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
+  case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
+  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
+  case 'stone':if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
-  case 'castle':if(o.done){if(hum)toast(oIc(o)+'Das Schloss wurde bereits geplündert.')}else{o.done=1;P.res.gold+=5000;h.arts.push('crown');
+  case 'castle':if(o.done){if(hum)toast(oIc(o)+'Das Schloss wurde bereits geplündert.')}else{o.done=1;if(hum)sfx('art');P.res.gold+=5000;h.arts.push('crown');
    if(hum)await ask('Schloss Herrenchiemsee','Im Spiegelsaal findest du die <b>👑 Krone der Könige</b> (+3 ⚔️, +3 🛡️) und <b>5000 💰</b>!',['Prächtig!'],iconHtml('o_schloss','🏛️',180))}return 'stay';
   case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<300){if(hum)toast(oIc(o)+'Zu wenig Bewegungspunkte für die Überfahrt (300 nötig).');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
    if(dest<0){if(hum)toast(oIc(o)+'Der Anleger ist belegt.');return 'stay'}
-   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`${oIc(o)}Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`${oIc(o)}Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;sfx('ferry');await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    if(hum&&!UI.sim&&!UI.autoplay&&armyCount(o.gar)>0){if(await askAttack(h,`🏰 ${o.name}`,`Die Garnison verteidigt die Stadt${o.owner>=0?' von '+G.players[o.owner].name:''}.<br><span class=small>Stärke: ${strVs(h,o)}</span>`,townIcon(o,150))==='cancel'){UI.path=null;delete h.plan;return 'stay'}}
@@ -1062,7 +1064,7 @@ async function gainXp(h,xp){
   const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:15}:{att:15,def:15,pow:35,know:35};
   const rollStat=ex=>{const ks=Object.keys(w).filter(k=>k!==ex);let r=Math.random()*ks.reduce((s,k)=>s+w[k],0);for(const k of ks){r-=w[k];if(r<=0)return k}return ks[0]};
   const a=rollStat(),b=rollStat(a);let c=a;
-  if(isMe(h.owner)&&G.heroes.includes(h)){const r=await ask(`${h.name} erreicht Stufe ${h.level}!`,'Wähle eine Verbesserung:',[`${statIcon(a,24)} +1 ${STATN[a]}`,`${statIcon(b,24)} +1 ${STATN[b]}`],heroIcon(h,170));c=r===0?a:b}
+  if(isMe(h.owner)&&G.heroes.includes(h)){sfx('levelup');const r=await ask(`${h.name} erreicht Stufe ${h.level}!`,'Wähle eine Verbesserung:',[`${statIcon(a,24)} +1 ${STATN[a]}`,`${statIcon(b,24)} +1 ${STATN[b]}`],heroIcon(h,170));c=r===0?a:b}
   else c=Math.random()<.5?a:b;
   h[c]++;if(c==='know')h.mana+=10;
   const of=skOffers(h);if(of.length){let k=of[0];
@@ -1091,10 +1093,10 @@ function monMood(h,m){const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms)
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
  if(md.kind==='join'){const can=P.res.gold>=md.cost;
   const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold – du hast ${P.res.gold} Gold${can?'':', das reicht nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[...(can?[`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`]:[]),'⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
-  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
+  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
   if(rr===3)return 'cancel';UI.autoNext=rr===2;return 'fight'}
  if(md.kind==='flee'){const r=await ask(`🏃 ${monWord(m.n)} ${U[m.t].n}`,`Beim Anblick deiner Armee ergreifen die Kreaturen die Flucht!<br><span class=small>Du kannst sie ziehen lassen oder verfolgen (Kampf, dafür gibt es Erfahrung).</span>`,['👋 Ziehen lassen','⚔️ Verfolgen','🤖 Auto-Kampf'],img);
-  if(r===0){removeObj(m);toast(`👋 Die ${U[m.t].n} sind geflohen.`);return 'fled'}UI.autoNext=r===2;return 'fight'}
+  if(r===0){removeObj(m);sfx('flee');toast(`👋 Die ${U[m.t].n} sind geflohen.`);return 'fled'}UI.autoNext=r===2;return 'fight'}
  return askFight0(h,m)}
 function aiMonDeal(h,m){const md=monMood(h,m),P=G.players[h.owner];if(md.kind==='join'&&P.res.gold>=md.cost*2){pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);return true}return false}
 async function askFight0(h,m){const r=await ask(`${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen bewachen den Weg!<br><span class=small>Geschätzt: ${m.n} ${U[m.t].n} – Stärke: ${strVs(h,m)}</span>`,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht kämpfen'],iconHtml('u_'+m.t,U[m.t].i,170));
@@ -1171,9 +1173,9 @@ async function combat(a,d){
    const s=C.queue.length?C.queue.shift():C.waitQ.shift();if(s.n<=0)continue;
    C.active=s;s.defending=false;if(human)renderCombatSide();
    const mo=U[s.t].undead?0:C.mor[s.side];
-   if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){fx(s.c,'😨','#9cf');await cpause(500)}continue}
+   if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){sfx('fear');fx(s.c,'😨','#9cf');await cpause(500)}continue}
    const r=await stackTurn(s);
-   if(r!=='wait'&&r!=='escape'&&s.n>0&&mo>0&&!s.moraled&&cWinner()<0&&Math.random()<mo/16){s.moraled=true;C.queue.unshift(s);clog(`${morIc(16)} Moralschub! ${uI(s.t)} ${U[s.t].n} handelt noch einmal.`);if(human){fx(s.c,'🎺','#ffd96a','s_moral');await cpause(450)}}
+   if(r!=='wait'&&r!=='escape'&&s.n>0&&mo>0&&!s.moraled&&cWinner()<0&&Math.random()<mo/16){s.moraled=true;C.queue.unshift(s);clog(`${morIc(16)} Moralschub! ${uI(s.t)} ${U[s.t].n} handelt noch einmal.`);if(human){sfx('morale');fx(s.c,'🎺','#ffd96a','s_moral');await cpause(450)}}
    if(r==='escape'){winner=1-C.escape.side;break outer}
    if(r==='wait'){s.waited=true;C.waitQ.push(s);C.waitQ.sort((x,y)=>spd(x)-spd(y))}
    winner=cWinner();if(winner>=0)break outer;
@@ -1222,7 +1224,7 @@ async function moveStack(s,to){
 }
 async function attack(a,d,ranged){
  const [x0,y0]=hc(a.c),[x1,y1]=hc(d.c);
- if(ranged){a.shots--;C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
+ if(ranged){a.shots--;if(!C.fast)sfx('shoot');C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
  else{await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*p;a.ay=y0+(y1-y0)*0.35*p})}
  hit(a,d,ranged);
  if(!ranged){await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*(1-p);a.ay=y0+(y1-y0)*0.35*(1-p)});delete a.ax;delete a.ay}
@@ -1234,6 +1236,7 @@ async function attack(a,d,ranged){
 }
 function hit(a,d,ranged,ret){
  const dmg=calcDmg(a,d,ranged),k=applyDmg(d,dmg),lucky=C.lucky;
+ if(!C.fast){sfx(ranged?'impact':'hit');if(d.n<=0)sfx('death',0.12);if(lucky)sfx('luck',0.05)}
  if(lucky){fx(a.c,'🍀','#7f7','s_glueck');clog(`${luckIc(16)} Glückstreffer! ${U[a.t].n} macht doppelten Schaden.`)}
  fx(d.c,`-${dmg}`,'#ff6a5a');if(k)setTimeout(()=>fx(d.c,`†${k}`,'#fff'),150);
  clog(`${uI(a.t)} ${U[a.t].n}${ret?' (Vergeltung)':''} ${ranged?'schießt auf':'greift an:'} ${uI(d.t)} ${U[d.t].n}: ${dmg} Schaden${k?`, ${k} gefallen`:''}.`);
@@ -1257,12 +1260,12 @@ function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
 async function castSpell(si,sp,c){
  const sd=C.sides[si],h=sd.hero,S=SP[sp];const tg=spellTargets(si,sp,c);if(!tg.length)return;
  h.mana-=S.cost;sd.cast=true;
- clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);
+ clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse'}[sp]||'buff');
  for(const t of tg)fx(t.c,S.i,'#fff');
  await cpause(350);
  const amt=spellAmt(sp,h),dur=spellPower(h)+1;
  for(const t of tg){
-  if(['arrow','bolt','inferno'].includes(sp)){const k=applyDmg(t,amt);fx(t.c,`-${amt}`,'#ff6a5a');clog(`  ${uI(t.t)} ${U[t.t].n}: ${amt} Schaden${k?`, ${k} gefallen`:''}.`)}
+  if(['arrow','bolt','inferno'].includes(sp)){const k=applyDmg(t,amt);if(!C.fast&&t.n<=0)sfx('death',0.15);fx(t.c,`-${amt}`,'#ff6a5a');clog(`  ${uI(t.t)} ${U[t.t].n}: ${amt} Schaden${k?`, ${k} gefallen`:''}.`)}
   else if(sp==='heal'){const b=pool(t);setPool(t,Math.min(t.n0*U[t.t].hp,b+amt));fx(t.c,`+${pool(t)-b}`,'#7f7')}
   else{t.buffs[sp]=dur;if(sp==='slow')delete t.buffs.haste;if(sp==='haste')delete t.buffs.slow}
  }
@@ -1324,7 +1327,7 @@ async function battle(a,d){
   const youWon=isMe(ws.owner);
   const nm=sd=>sd.hero?`${heroIcon(sd.hero,26)} ${sd.hero.name}`:sd.kind==='town'?`${townIcon(sd.ref,26)} Garnison von ${sd.ref.name}`:`${uI((sd.army.find(Boolean)||{t:'wolf'}).t,26)} Wilde Kreaturen`;
   const escTxt=esc?(esc.type==='flee'?`<p>🏃 ${ls.hero.name} ist geflohen – die Armee ist verloren. In der Taverne kannst du ${ls.hero.name} wieder anheuern.</p>`:`<p>🏳️ ${ls.hero.name} hat kapituliert und ${esc.cost} Gold gezahlt. Mit der ganzen Armee wartet ${ls.hero.name} in der Taverne.</p>`):'';
-  await ask(esc&&!youWon?(esc.type==='flee'?'🏃 Geflohen':'🏳️ Kapituliert'):youWon?'🏆 Sieg!':'💀 Niederlage',`<div class="lossb"><div class="lname">${nm(a)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[0]}</div></div><div class="lossb"><div class="lname">${nm(d)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[1]}</div></div>
+  sfx(youWon?'win':'lose');await ask(esc&&!youWon?(esc.type==='flee'?'🏃 Geflohen':'🏳️ Kapituliert'):youWon?'🏆 Sieg!':'💀 Niederlage',`<div class="lossb"><div class="lname">${nm(a)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[0]}</div></div><div class="lossb"><div class="lname">${nm(d)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[1]}</div></div>
    ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
@@ -1397,6 +1400,7 @@ async function aiHeroTurn(h){
  }
 }
 async function aiTurn(p){
+ if(!UI.sim&&G.players.some(x=>!x.ai))sfx('enemy');
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
  for(const h of G.heroes.filter(h=>h.owner===p)){await aiHeroTurn(h);if(G.over)return}
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)transferAll(t.gar,h.army)}
@@ -1720,7 +1724,7 @@ function renderTown(){
 }
 
 /* ---------------- Dialoge ---------------- */
-function modal(html){const m=$('#modal');if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
+function modal(html){const m=$('#modal');if(m.style.display!=='flex')sfx('open');if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';updRbar()}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
  const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,.endp,#hoGo,[data-wait]'));
@@ -1731,6 +1735,72 @@ function ask(title,text,buttons,img){return new Promise(res=>{
  modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
+/* ---------------- Sound ----------------
+   Alle Effekte werden im Browser erzeugt (Web Audio, keine Dateien).
+   Austauschbar: Name in SND_FILES eintragen und sounds/<name>.m4a ablegen – dann spielt die Datei statt der Synthese. */
+const SND_FILES=[];
+const SND={on:true,vol:0.7,ac:null,out:null,noise:null,buf:{},last:{}};
+try{const v=JSON.parse(localStorage.getItem('kk_snd')||'null');if(v){SND.on=v.on!==false;if(typeof v.vol==='number')SND.vol=v.vol}}catch(e){}
+function sndSave(){try{localStorage.setItem('kk_snd',JSON.stringify({on:SND.on,vol:SND.vol}))}catch(e){}}
+function sndInit(){if(SND.ac)return SND.ac;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+ const ac=SND.ac=new AC();SND.out=ac.createGain();SND.out.gain.value=SND.vol;
+ // leichte Kompression, damit sich gleichzeitige Effekte nicht übersteuern
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;SND.out.connect(comp);comp.connect(ac.destination);
+ const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=nb;
+ for(const n of SND_FILES)fetch(`sounds/${n}.m4a`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ac.decodeAudioData(b)).then(b=>{if(b)SND.buf[n]=b}).catch(()=>{});
+ return ac}
+// Ton freischalten (Handy: erst nach einer Berührung erlaubt)
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.btn');if(b&&!b.disabled)sfx('click')},true);
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(!SND.on)return;const ac=sndInit();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})},{capture:true,passive:true}));
+function sndSet(on,vol){if(on!=null)SND.on=on;if(vol!=null)SND.vol=vol;if(SND.out)SND.out.gain.value=SND.vol;sndSave();if(SND.on){const ac=sndInit();if(ac)ac.resume().catch(()=>{})}}
+// Bausteine
+function _env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
+function tone(t,{f=440,f2,type='sine',a=0.005,d=0.2,v=0.3,det=0,lp}={}){const ac=SND.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);if(det)o.detune.value=det;
+ let n=o;if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g);g.connect(SND.out);_env(g,t,a,v,d);o.start(t);o.stop(t+a+d+0.05)}
+function noise(t,{a=0.003,d=0.1,v=0.3,type='bandpass',f=1000,f2,q=1}={}){const ac=SND.ac,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=SND.noise;s.loop=true;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+d);fl.Q.value=q;
+ s.connect(fl);fl.connect(g);g.connect(SND.out);_env(g,t,a,v,d);s.start(t,Math.random()*0.5);s.stop(t+a+d+0.05)}
+function bell(t,f,v=0.18,d=1.4){for(const [m,k] of [[1,1],[2.01,.5],[2.76,.35],[5.4,.15]])tone(t,{f:f*m,a:0.004,d:d/(m>2?1.8:1),v:v*k})}
+// Rezepte (dezent gehalten)
+const SFXR={
+ click:t=>{noise(t,{f:2600,q:3,d:0.03,v:0.12});tone(t,{f:700,f2:450,d:0.04,v:0.05,type:'triangle'})},
+ open:t=>{noise(t,{type:'highpass',f:3000,a:0.02,d:0.12,v:0.06});noise(t+0.06,{type:'highpass',f:4500,a:0.01,d:0.08,v:0.04})},
+ coin:t=>{[0,0.07,0.15].forEach((o,i)=>{tone(t+o,{f:[1900,2400,2150][i],d:0.25,v:0.09,type:'triangle'});tone(t+o,{f:[1900,2400,2150][i]*2.7,d:0.12,v:0.03})})},
+ res:t=>{tone(t,{f:140,f2:60,d:0.18,v:0.35});noise(t,{type:'lowpass',f:500,d:0.15,v:0.25})},
+ build:t=>{[0,0.18,0.36].forEach(o=>{noise(t+o,{f:1300,q:2,d:0.06,v:0.3});tone(t+o,{f:320,f2:220,d:0.08,v:0.15,type:'triangle'})})},
+ recruit:t=>{[0,0.12,0.3].forEach((o,i)=>{tone(t+o,{f:95,f2:55,d:0.18,v:i==2?0.4:0.28});noise(t+o,{type:'lowpass',f:300,d:0.08,v:0.15})})},
+ day:t=>bell(t,523,0.14,1.6),
+ week:t=>{bell(t,523,0.14,1.4);bell(t+0.55,392,0.14,1.8)},
+ levelup:t=>{[523,659,784].forEach((f,i)=>tone(t+i*0.11,{f,type:'sawtooth',lp:2200,a:0.01,d:0.16,v:0.1}));tone(t+0.33,{f:1046,type:'sawtooth',lp:2600,a:0.01,d:0.6,v:0.12});tone(t+0.33,{f:784,type:'triangle',d:0.6,v:0.08})},
+ step:t=>{noise(t,{f:380+Math.random()*120,q:2.5,d:0.05,v:0.12});tone(t,{f:130+Math.random()*20,f2:80,d:0.05,v:0.08})},
+ chest:t=>{noise(t,{f:700,f2:1400,q:6,a:0.05,d:0.25,v:0.12});SFXR.coin(t+0.25)},
+ art:t=>{[1046,1318,1568,2093,1568,2637].forEach((f,i)=>tone(t+i*0.07,{f,d:0.5,v:0.06}))},
+ mine:t=>{SFXR.recruit(t);tone(t+0.35,{f:392,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.1});tone(t+0.35,{f:523,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.08})},
+ ferry:t=>{noise(t,{type:'lowpass',f:500,a:0.25,d:0.6,v:0.2});noise(t+0.4,{type:'lowpass',f:400,a:0.3,d:0.6,v:0.15});tone(t+0.2,{f:196,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.12});tone(t+0.2,{f:247,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.1})},
+ chapel:t=>{[262,330,392,523].forEach(f=>{tone(t,{f,a:0.15,d:1.2,v:0.07});tone(t,{f:f*2,a:0.15,d:1,v:0.025})})},
+ maypole:t=>{[1568,1318,1568,2093].forEach((f,i)=>tone(t+i*0.13,{f,d:0.45,v:0.07,type:'triangle'}))},
+ magic:t=>{[880,1109,1319,1760].forEach((f,i)=>tone(t+i*0.06,{f,d:0.6,v:0.06}));noise(t,{type:'highpass',f:6000,a:0.1,d:0.4,v:0.03})},
+ join:t=>{[392,494,587,784].forEach((f,i)=>tone(t+i*0.09,{f,type:'triangle',d:0.3,v:0.1}))},
+ flee:t=>{[0,0.08,0.16,0.24].forEach((o,i)=>noise(t+o,{type:'lowpass',f:600-i*100,d:0.06,v:0.2-i*0.04}))},
+ enemy:t=>{for(let i=0;i<8;i++)noise(t+i*0.045,{type:'lowpass',f:420,d:0.05,v:0.05+i*0.015});tone(t+0.38,{f:80,f2:50,d:0.3,v:0.25})},
+ hit:t=>{noise(t,{type:'highpass',f:2500+Math.random()*1500,d:0.07,v:0.25});tone(t,{f:1800+Math.random()*600,f2:900,d:0.09,v:0.06,type:'square',lp:4000});noise(t+0.02,{type:'lowpass',f:500,d:0.1,v:0.25})},
+ shoot:t=>{tone(t,{f:330,f2:160,type:'triangle',d:0.12,v:0.18});noise(t+0.02,{f:2000,f2:600,q:1.5,a:0.02,d:0.2,v:0.08})},
+ impact:t=>noise(t,{type:'lowpass',f:700,d:0.1,v:0.3}),
+ bolt:t=>{for(let i=0;i<6;i++)noise(t+i*0.03,{type:'highpass',f:3000,d:0.03,v:0.25*(1-i/7)});tone(t,{f:1200,f2:90,type:'sawtooth',lp:3000,d:0.35,v:0.12});noise(t+0.1,{type:'lowpass',f:200,d:0.5,v:0.3})},
+ fire:t=>{noise(t,{type:'lowpass',f:300,f2:1500,a:0.15,d:0.5,v:0.3});noise(t+0.1,{type:'bandpass',f:900,q:0.7,a:0.1,d:0.4,v:0.12})},
+ heal:t=>{[523,659,784,1046,1318].forEach((f,i)=>tone(t+i*0.07,{f,d:0.55,v:0.06}))},
+ buff:t=>{tone(t,{f:440,f2:880,a:0.05,d:0.35,v:0.08,type:'triangle'});tone(t+0.05,{f:660,f2:1320,a:0.05,d:0.35,v:0.05})},
+ curse:t=>{tone(t,{f:400,f2:150,a:0.05,d:0.45,v:0.1,type:'sawtooth',lp:900})},
+ death:t=>{tone(t,{f:260,f2:70,type:'sawtooth',lp:800,d:0.45,v:0.12});noise(t+0.15,{type:'lowpass',f:300,d:0.25,v:0.3})},
+ morale:t=>{tone(t,{f:523,type:'sawtooth',lp:2200,a:0.01,d:0.12,v:0.1});tone(t+0.13,{f:784,type:'sawtooth',lp:2400,a:0.01,d:0.35,v:0.11})},
+ luck:t=>{tone(t,{f:2093,d:0.4,v:0.07});tone(t+0.09,{f:2637,d:0.5,v:0.07})},
+ fear:t=>tone(t,{f:300,f2:200,type:'triangle',a:0.02,d:0.3,v:0.07,det:-20}),
+ win:t=>{[[523,0],[659,.15],[784,.3],[1046,.45],[784,.75],[1046,.9]].forEach(([f,o],i)=>{tone(t+o,{f,type:'sawtooth',lp:2400,a:0.01,d:i==5?1.2:0.22,v:0.1});tone(t+o,{f:f/2,type:'triangle',d:i==5?1.2:0.22,v:0.06})});bell(t+0.9,1046,0.06,1.6)},
+ lose:t=>{[[392,0],[370,.3],[349,.6],[262,.95]].forEach(([f,o],i)=>{tone(t+o,{f,type:'sawtooth',lp:1100,a:0.03,d:i==3?1.3:0.32,v:0.09});tone(t+o,{f:f/2,type:'triangle',d:i==3?1.3:0.32,v:0.07})})},
+};
+// Abspielen: Datei (falls vorhanden) oder Synthese; gleiche Effekte kurz hintereinander werden zusammengefasst
+function sfx(n,delay){if(!SND.on||(typeof UI!=='undefined'&&UI.sim))return;const ac=SND.ac;if(!ac||ac.state!=='running')return;
+ const now=ac.currentTime;if(SND.last[n]&&now-SND.last[n]<0.05)return;SND.last[n]=now;const t=now+0.01+(delay||0);
+ try{const b=SND.buf[n];if(b){const s=ac.createBufferSource();s.buffer=b;s.connect(SND.out);s.start(t);return}const r=SFXR[n];if(r)r(t)}catch(e){}}
 function toast(t,ms){if(UI.sim)return;const d=document.createElement('div');d.className='toast';d.innerHTML=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),ms||3400)}
 function status(t){$('#status').innerHTML=t||''}
 
@@ -1777,12 +1847,12 @@ const A={
  openTown(id){if(UI.busy||!G||G.mode!=='map')return;A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
  townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
  closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
- build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(!b||t.b[id]||!b.req.every(r=>t.b[r])||t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);toast(`🔨 ${b.n} errichtet!`);renderTown()},
+ build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(!b||t.b[id]||!b.req.every(r=>t.b[r])||t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);sfx('build');toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){if(!canAct())return;A.recruit(k,n)},
  recruit(k,nn){if(!canAct())return;const t=objById(UI.town),P=G.players[ME()],u=recUnit(t,k),T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
   const vh=heroAt(idx(t.x,t.y));
   if(!addUnits(t.gar,u,n)){if(!(vh&&addUnits(vh.army,u,n))){toast('Kein Platz in Garnison oder Heldenarmee!');return}}
-  t.av[k]-=n;pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${uI(T.id)} ${n} ${T.n} rekrutiert`);renderTown()},
+  t.av[k]-=n;sfx('recruit');pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${uI(T.id)} ${n} ${T.n} rekrutiert`);renderTown()},
  hire(){if(!canAct())return;const t=objById(UI.town);if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
   if(P.tav&&P.tav.length){h=P.tav.shift();pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false)}else h=hireHero(t);h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){if(!canAct()||![1,5].includes(n)||![1,-1].includes(dir))return;const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
@@ -1813,6 +1883,8 @@ const A={
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  menu(){startScreen(true)},
+ sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
+ sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
  newGame(){startScreen(false)},
  prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human'},
@@ -1882,8 +1954,10 @@ function startScreen(inGame){
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
  ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
- <div class="bgrid c${1+(hasSave?1:0)+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn mbtn2" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
+ <div class="bgrid c${1+(hasSave?1:0)+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn mbtn2" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
 }
+// Ton-Einstellung im Menü: Schalter + Lautstärke
+function sndRow(){return `<div class="sndrow"><button class="btn mbtn2" id="sndBtn" onclick="A.sndToggle()">${SND.on?'🔊 Ton: an':'🔇 Ton: aus'}</button><input type="range" id="sndVol" min="0" max="100" value="${Math.round(SND.vol*100)}" ${SND.on?'':'disabled'} oninput="A.sndVol(this.value)" onchange="sfx('coin')" aria-label="Lautstärke"></div>`}
 function mHead(title,back){backTrap();return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
 function ngHero(){const N=UI.ng;UI.page='ng';
  modal(`<div class="panel mpanel">${mHead(N.kind==='friends'?'Dein Held':'Wähle deinen Helden',N.kind==='friends'?'A.ngMode()':'startScreen(UI.inGame)')}
