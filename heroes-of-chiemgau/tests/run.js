@@ -47,6 +47,11 @@ T('quelltext: Liste der Stadtbilder passt zum Ordner img/orte',()=>{
  const m=SRC.match(/const TOWN_IMG=new Set\((\[[^\]]*\])\)/);ok(m,'TOWN_IMG fehlt');const list=JSON.parse(m[1]);
  const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant'].includes(f));
  const miss=files.filter(f=>!list.includes(f)),extra=list.filter(f=>!files.includes(f));ok(!miss.length,'Bild ohne Eintrag: '+miss.join(', '));ok(!extra.length,'Eintrag ohne Bild: '+extra.join(', '))},{static:true});
+T('bilder: Geländetexturen höchstens 512 px (mehr wird nie gezeichnet, kostet nur Speicher)',()=>{
+ const big=[];for(const f of fs.readdirSync(path.join(ROOT,'img/gelaende')).filter(f=>f.endsWith('.webp'))){const b=fs.readFileSync(path.join(ROOT,'img/gelaende',f));
+  // WebP-Größe aus dem Dateikopf lesen (VP8, VP8L oder VP8X)
+  const t=b.toString('ascii',12,16);let w=0;if(t==='VP8 ')w=b.readUInt16LE(26)&0x3fff;else if(t==='VP8L')w=1+(((b[22]<<8)|b[21])&0x3fff);else if(t==='VP8X')w=1+b.readUIntLE(24,3);if(w>512)big.push(f+' '+w)}
+ ok(!big.length,'zu groß: '+big.join(', '))},{static:true});
 T('quelltext: Versionsstempel für den Update-Hinweis vorhanden',()=>{ok(SRC.includes("const APP_VER='__BUILD__'"),'APP_VER-Platzhalter fehlt (Workflow-sed greift sonst nicht)')},{static:true});
 T('quelltext: Bilder der Helden, Einheiten und Fähigkeiten vorhanden',()=>{
  const need=['img/faehigkeiten/logistik.webp','img/symbole/moral.webp','img/symbole/glueck.webp','img/ui/sanduhr.webp','img/ui/angst.webp','img/ui/ton.webp','img/ui/stumm.webp'];
