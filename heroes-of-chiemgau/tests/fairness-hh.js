@@ -11,7 +11,7 @@ const jobs=[...Array(n11).fill(1),...Array(n33).fill(3)];
   while(next<jobs.length){const k=jobs[next++];
    const r=await pg.evaluate(async([k,gold])=>{UI.sim=true;UI.autoplay=true;if(gold)HH_SUED.gold=+gold;
     const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-    const nb=mix(DEF_NAMES.ally.map(parseName).map(e=>e.n)),ne=mix(DEF_NAMES.enemy.map(parseName).map(e=>e.n));
+    const nb=mix(DEF_NAMES.ally.map(parseName).map(e=>e.n)),ne=mix(DEF_NAMES.austria.map(parseName).map(e=>e.n));
     const pl=[];for(let i=0;i<k;i++)pl.push({ai:true,fac:'kingdom',team:1,diff:'normal',hero:nb[i]});for(let i=0;i<k;i++)pl.push({ai:true,fac:'covenant',team:2,diff:'normal',hero:ne[i]});
     closeModal();A.startWith({map:'hh',diff:'normal',players:pl});
     const start=G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i).name),hero=G.players.map((p,i)=>startHeroName(i));
