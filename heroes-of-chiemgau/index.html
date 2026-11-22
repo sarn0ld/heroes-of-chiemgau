@@ -753,7 +753,8 @@ function genWorld(o){
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
  if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}
-  if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}// Südhelden starten im Team-Modus mit mehr Truppenreveal(k,c.x,c.y,7)});
+  if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
+  reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  fixReach();
  UI.me=Math.max(0,G.players.findIndex(x=>!x.ai));
@@ -788,7 +789,7 @@ function landmarksCG(K){
   putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
   putT(10,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kaisertal'},0);
   // Bergstädte im Westen: Einkommen direkt vor der Tür
-  if(!K.ffa){putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'},0);putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'})}// bei jeder gegen jeden nicht nötig (Kufstein liegt abseits in der Ecke)putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
+  if(!K.ffa){putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'},0);putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'})}/* bei jeder gegen jeden nicht nötig: Kufstein liegt abseits in der Ecke */putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
   putT(72,60,{type:'well',name:'Solequelle Piding'});
