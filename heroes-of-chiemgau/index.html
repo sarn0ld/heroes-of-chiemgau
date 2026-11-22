@@ -61,7 +61,7 @@ body.mobile .bgrid.c4{grid-template-columns:repeat(2,1fr)}
 .tpanel{padding-top:0!important}.tbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;background:linear-gradient(#3a2d1e,#2b2116);margin:0 -20px 10px;padding:8px 12px;border-bottom:1px solid #8a6d3b;box-shadow:0 4px 10px #0008}
 body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap:nowrap;min-width:0;overflow:hidden}.tbar .chip{padding:1px 5px;font-size:13px;gap:2px;white-space:nowrap}.tdate{font-size:13px;color:#f3e3b5;white-space:nowrap}
 .tbar .xbtn{position:static;float:none;margin:0 0 0 auto;width:36px;height:36px;flex:0 0 36px;font-size:18px}
-.ibtn{position:absolute;top:6px;left:6px;width:32px;height:32px;padding:0;font-size:16px;line-height:1;z-index:2;min-width:0!important}
+.ibtn{position:absolute;top:6px;left:6px;width:28px;height:28px;padding:0;line-height:24px;z-index:2;min-width:0!important;background:rgba(0,0,0,.35)!important;border:2px solid #fff!important;border-radius:50%!important;color:#fff!important;font:bold italic 17px Georgia,'Times New Roman',serif!important;box-shadow:0 1px 4px #000;text-shadow:none}
 .ro .btn:not(.xbtn):not(.ibtn):not(.tsw .btn),.ro .slot{pointer-events:none;opacity:.45}.robanner{background:#5a2a1a;border:1px solid #c2553a;border-radius:8px;padding:6px 10px;margin:0 50px 8px 0;font-size:14px}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
@@ -79,7 +79,7 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 .rec input{width:60px;background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;padding:3px}
 .choice{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 .choice .btn{min-width:120px}
-.choice.even{justify-content:center}.choice.even .btn{flex-wrap:wrap;text-align:center}.choice.even .btn small{flex-basis:100%;margin-top:4px}.choice.even .btn{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;justify-content:center;gap:6px}
+.choice.even{justify-content:center}.choice.even .btn{flex-wrap:wrap;text-align:center}.choice.even .btn small{flex-basis:100%;margin-top:4px}.choice.even:has(.btn:nth-child(4)) .btn{flex:1 1 calc(50% - 10px);max-width:none}.choice.even .btn{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;justify-content:center;gap:6px}
 .log{font-size:12px;color:#d8c89f;max-height:220px;overflow-y:auto;border:1px solid #5a4422;padding:4px;background:rgba(0,0,0,.25)}
 .log div{border-bottom:1px solid rgba(255,255,255,.05);padding:1px 0}
 .queue{display:flex;flex-wrap:wrap;gap:3px}
@@ -156,7 +156,7 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ucard{position:relative;border:1px solid #6b5228;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%);padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .ucard .pic{height:110px;display:flex;align-items:center;justify-content:center}
-.ucard .badge{position:absolute;top:6px;right:6px;background:#2a5aa5;border:1px solid #e8d08a;border-radius:10px;padding:0 7px;font:bold 13px Arial,sans-serif}
+.ucard .badge{position:absolute;top:6px;right:6px;background:rgba(26,19,11,.85);border:1px solid var(--gold);color:#ffd96a;border-radius:12px;padding:1px 8px;font:bold 14px Georgia,serif;box-shadow:0 1px 4px #000}
 .ucard.built{border-color:#4f8f3a}
 .ucard .perks{font-size:12px}.ucard.locked{opacity:.75}
 .cr.lack{color:#ff7a6a;font-weight:bold}.need{color:#ff9a8a;font-size:12px;margin:2px 0 4px;line-height:1.25}
@@ -329,7 +329,7 @@ const SK={
  zauberei:{n:'Zauberei',i:'🔥',d:l=>`+${[10,20,30][l-1]} % Wirkung von Schadens- und Heilzaubern`},
  intelligenz:{n:'Intelligenz',i:'📖',d:l=>`+${[25,50,100][l-1]} % Mana`},
  landbesitz:{n:'Landbesitz',i:'🏡',d:l=>`+${[125,250,500][l-1]} Gold pro Tag`},
- diplomatie:{n:'Diplomatie',i:'🤝',d:l=>`Kapitulation ${[20,40,60][l-1]} % billiger`},
+ diplomatie:{n:'Diplomatie',i:'🤝',d:l=>`Kreaturen schließen sich eher an${l>=2?' (meist kostenlos)':''}, Kapitulation ${[20,40,60][l-1]} % billiger`},
  feldscher:{n:'Feldscher',i:'🩹',d:l=>`Lazarett: +${[10,20,30][l-1]} % der Gefallenen kehren zurück`},
 };
 const SKLV=['','Grundlagen','Fortgeschritten','Experte'],SKMAX=5;
@@ -911,7 +911,7 @@ async function moveHero(h,steps){
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   const gm=o&&o.type==='town'?null:guardAt(t,steps[steps.length-1]);let asked=false;
-  if(gm&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const r=await askFight(h,gm);if(r==='cancel'){UI.path=null;break}asked=true}
+  if(gm&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const r=await askFight(h,gm);if(r==='cancel'){UI.path=null;break}asked=r==='fight'}
   const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
   reveal(h.owner,h.x,h.y,5+skl(h,'aufklaerung'));
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
@@ -1027,10 +1027,26 @@ function side(kind,ref){
  return {kind:'mon',ref,owner:-1,hero:null,army:arr};
 }
 async function askAttack(h,title,txt,img){const r=await ask(title,txt,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht angreifen'],img);if(r===2)return 'cancel';UI.autoNext=r===1;return 'fight'}
-async function askFight(h,m){const r=await ask(`${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen bewachen den Weg!<br><span class=small>Geschätzt: ${m.n} ${U[m.t].n} – Stärke: ${strVs(h,m)}</span>`,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht kämpfen'],iconHtml('u_'+m.t,U[m.t].i,170));
+function monMood(h,m){const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms);if(m.jr==null)m.jr=Math.random();
+ const same=h.army.some(s=>s&&(s.t===m.t||U[s.t].up===m.t||UPG[s.t]===m.t)),dip=skl(h,'diplomatie'),room=h.army.some(s=>!s||s.t===m.t);
+ let ch=0;const why=[];if(r>=2){ch+=0.15;why.push('beeindruckt von deiner Stärke')}if(r>=4)ch+=0.15;if(same){ch+=0.25;why.push(`du führst schon ${U[m.t].n} an`)}if(dip){ch+=0.2*dip;why.push('Diplomatie')}
+ if(r<1.2)ch=0;ch=Math.min(0.9,ch);
+ if(room&&ch>0&&m.jr<ch){const free=dip>=2||(same&&r>=4);return {kind:'join',why,cost:free?0:Math.round(m.n*U[m.t].cost.gold*(1-0.25*dip)/10)*10}}
+ if(r>=5)return {kind:'flee'};return {kind:null}}
+async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
+ if(md.kind==='join'){const can=P.res.gold>=md.cost;
+  const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold${can?'':' – so viel hast du nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[can?`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`:'🤝 Zu wenig Gold','⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
+  if(r===0&&can){pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
+  if(r===0)return askFight(h,m);if(r===3)return 'cancel';UI.autoNext=r===2;return 'fight'}
+ if(md.kind==='flee'){const r=await ask(`🏃 ${monWord(m.n)} ${U[m.t].n}`,`Beim Anblick deiner Armee ergreifen die Kreaturen die Flucht!<br><span class=small>Du kannst sie ziehen lassen oder verfolgen (Kampf, dafür gibt es Erfahrung).</span>`,['👋 Ziehen lassen','⚔️ Verfolgen','🤖 Auto-Kampf'],img);
+  if(r===0){removeObj(m);toast(`👋 Die ${U[m.t].n} sind geflohen.`);return 'fled'}UI.autoNext=r===2;return 'fight'}
+ return askFight0(h,m)}
+function aiMonDeal(h,m){const md=monMood(h,m),P=G.players[h.owner];if(md.kind==='join'&&P.res.gold>=md.cost*2){pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);return true}return false}
+async function askFight0(h,m){const r=await ask(`${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen bewachen den Weg!<br><span class=small>Geschätzt: ${m.n} ${U[m.t].n} – Stärke: ${strVs(h,m)}</span>`,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht kämpfen'],iconHtml('u_'+m.t,U[m.t].i,170));
  if(r===2)return 'cancel';UI.autoNext=r===1;return 'fight'}
 async function fightMonster(h,m,asked){
- if(isMe(h.owner)&&!asked&&!UI.sim&&!UI.autoplay){if(await askFight(h,m)==='cancel')return 'cancel'}
+ if(isMe(h.owner)&&!asked&&!UI.sim&&!UI.autoplay){const r=await askFight(h,m);if(r!=='fight')return r}
+ else if(!isHuman(h.owner)||UI.autoplay){if(aiMonDeal(h,m))return 'joined'}
  await battle(side('hero',h),side('mon',m));
 }
 function foeStr(x){if(!x)return 0;if(x.type==='mon')return x.n*U[x.t].aiv;if(x.type==='town'){const vh=heroAt(idx(x.x,x.y));return armyStr(x.gar)*1.15+(vh&&vh.owner===x.owner?armyStr(vh.army,vh):0)}
@@ -1532,10 +1548,10 @@ function renderTown(){
  const bpic=b=>b.id[0]==='u'?iconHtml('u_'+UPG[F.units[+b.id.slice(1)-1]],U[UPG[F.units[+b.id.slice(1)-1]]].i,90):b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
  const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
   const iu=b.id[0]==='d'?F.units[+b.id.slice(1)-1]:b.id[0]==='u'?UPG[F.units[+b.id.slice(1)-1]]:null;
-  return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}">${iu?`<button class="btn ibtn" title="Infos zur Einheit" onclick="unitInfo('${iu}')">ℹ️</button>`:''}<div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
+  return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}">${iu?`<button class="btn ibtn" title="Infos zur Einheit" onclick="unitInfo('${iu}')">i</button>`:''}<div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
    ${built?'<span style="color:#8f8">✔ gebaut</span>':`<div class="cost">${costNeed(b.cost,P)}</div>${!reqOk?`<div class="need">🔒 Erst bauen: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`:!aff?`<div class="need">${missText(b.cost,P)}</div>`:t.built?'<div class="need" style="color:var(--dim)">Heute schon gebaut – morgen wieder</div>':''}<button class="btn" ${reqOk&&aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`}</div>`}).join('');
  const recs=F.units.map((u0,k)=>{if(!t.b['d'+(k+1)])return '';const u=recUnit(t,k),T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
-  return `<div class="ucard"><button class="btn ibtn" title="Infos" onclick="unitInfo('${u}')">ℹ️</button><div style="display:contents" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div>${abil(T)?`<div class="small" style="font-size:11px">${abil(T)}</div>`:''}<div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
+  return `<div class="ucard"><button class="btn ibtn" title="Infos" onclick="unitInfo('${u}')">i</button><div style="display:contents" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge" title="Verfügbar diese Woche">${t.av[k]} frei</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div>${abil(T)?`<div class="small" style="font-size:11px">${abil(T)}</div>`:''}<div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
    <div class="bgrid c2" style="width:100%"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
  let html=`<div class="panel tpanel ${canAct()?'':'ro'}" style="width:min(1000px,96vw)"><div class="tbar"><span class="tdate">📅 ${dateStr().replace('Monat ','M').replace(', Woche ',' · W').replace(', Tag ',' · T')}</span><span class="chips">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,15)}${P.res[r]}</span>`).join('')}</span><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button></div>${canAct()?'':'<div class="robanner">👀 Nur ansehen – du bist gerade nicht am Zug.</div>'}<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div>${(()=>{const ts=myTowns();if(ts.length<2)return '';const k=ts.findIndex(x=>x.id===t.id);return `<div class="tsw"><button class="btn" title="Vorherige Stadt" onclick="A.townStep(-1)">‹</button><span class="small">Stadt ${k+1} von ${ts.length}</span><button class="btn" title="Nächste Stadt" onclick="A.townStep(1)">›</button></div>`})()}</div></div></div>
