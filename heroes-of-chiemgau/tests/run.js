@@ -209,6 +209,46 @@ T('simulation: je eine komplette KI-Partie pro Schwierigkeit läuft fehlerfrei d
   ok(r.over||r.day>=60,`${d}: Partie hängt bei Tag ${r.day}`)}},{timeout:180000});
 
 // =====================================================================
+// F2) Teams
+// =====================================================================
+const TEAM4=`[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:1},{ai:true,fac:'kingdom',team:1,diff:'normal'},{ai:true,fac:'covenant',team:2,diff:'hard'},{ai:true,fac:'covenant',team:2,diff:'easy'}]`;
+T('teams: Verbündete sehen die Karte gemeinsam, Gegner nicht',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const i=idx(40,30);const f=q=>G.fog[q][i];const b=[f(0),f(1),f(2)];reveal(1,40,30,2);return {b,a:[f(0),f(1),f(2)]}})()`);
+ eq(r.a[1],1,'eigene Sicht');eq(r.a[0],1,'Verbündeter sieht nicht mit');eq(r.a[2],r.b[2],'Gegner sieht mit')});
+T('teams: Verbündete greifen sich nicht an (Held, Stadt, Mine)',async pg=>{
+ const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});UI.autoplay=true;const h=__h(),a=G.heroes.find(x=>x.owner===1);let fights=0;const ob=window.battle;window.battle=async(...x)=>{fights++;return ob(...x)};
+  // Held läuft auf den verbündeten Helden zu
+  const t=idx(a.x,a.y);h.x=a.x-1;h.y=a.y;h.mp=5000;await moveHero(h,[t]);
+  // verbündete Stadt und Mine
+  const town=G.objs.find(o=>o.type==='town'&&o.owner===1);const res1=await interact(h,town);const m=G.objs.find(o=>o.type==='mine');m.owner=1;await interact(h,m);
+  return {fights,townOwner:town.owner,res1,mine:m.owner,label:(()=>{status(describeTile(idx(town.x,town.y)));return $('#status').innerText})()}})()`);
+ eq(r.fights,0,'Kampf gegen Verbündeten');eq(r.townOwner,1,'Stadt des Verbündeten erobert');eq(r.mine,1,'Mine des Verbündeten übernommen');ok(/[Vv]erbündet/.test(r.label),'Infoleiste zeigt nicht „verbündet“')});
+T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
+ const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>teamOf(h.owner)===1);for(const o of G.objs)if(o.type==='town'&&teamOf(o.owner)===2)o.owner=-1;const end=checkEnd();await sleep(200);return {end,over:G.over,txt:$('#modal').innerText}})()`);
+ ok(r.end&&r.over,'Spiel nicht beendet');ok(/Team|Sieg/.test(r.txt),'kein Sieg-Text');ok(r.txt.includes('Juli'),'Teamname fehlt im Siegtext')});
+T('teams: Spiel läuft weiter, solange zwei Teams leben (auch wenn ein Spieler ausscheidet)',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>h.owner!==3);for(const o of G.objs)if(o.owner===3)o.owner=-1;checkEnd();return {over:G.over,out3:G.players[3].out}})()`);
+ ok(r.out3,'Spieler 4 nicht ausgeschieden');ok(!r.over,'Spiel beendet, obwohl sein Verbündeter noch lebt')});
+T('teams: Computer-Verbündete eines Menschen haben Helden der eigenen Seite',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const n=p=>G.heroes.find(h=>h.owner===p).name;return {a:n(1),e:n(2),me:n(0)}})()`);
+ ok(['Arne','Stefan','David','Julebär'].includes(r.a.replace(/ [IVX]+$/,'')),'Verbündeter heißt '+r.a);ok(r.a!==r.me,'gleicher Held wie du');ok(!['Arne','Stefan','David','Julebär','Juli'].includes(r.e),'Gegner hat Held der eigenen Seite: '+r.e)});
+T('teams: Schwierigkeit je Computerspieler wirkt getrennt',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});return {h:pDiff(2),e:pDiff(3),ih:AIF(2).inc,ie:AIF(3).inc}})()`);
+ eq(r.h,'hard','Stufe Spieler 3');eq(r.e,'easy','Stufe Spieler 4');ok(r.ih>r.ie,'Einkommen schwer nicht höher als leicht')});
+T('teams: Einrichtung – Solo hat Computer-Mitspieler mit Team und Stufe',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opts=[...$('#pt1').options].map(o=>o.value);$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#pd1').value='hard';$('#pd2').value='easy';A.ngPlayersNext();await sleep(150);A.start();await sleep(400);
+  return {opts,pl:G.players.map(p=>({ai:p.ai,team:p.team,diff:p.diff,f:p.f}))}});
+ ok(!r.opts.includes('human'),'Solo bietet „Mensch“ an');eq(r.pl.length,3,'Spielerzahl');eq(r.pl[1].diff,'hard','Stufe Gegner');eq(r.pl[2].team,1,'Verbündeter im Team 1');eq(r.pl[2].diff,'easy','Stufe Verbündeter');eq(r.pl[2].f,r.pl[0].f,'Verbündeter hat nicht die eigene Fraktion')});
+T('teams: Einrichtung verlangt mindestens zwei Teams',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);$('#pt1t').value='1';A.ngPlayersNext();await sleep(150);return {still:!!$('#pt1'),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ')}});
+ ok(r.still,'weitergegangen trotz nur einem Team');ok(/zwei Teams/.test(r.toast),'kein Hinweis')});
+T('teams: komplette 2-gegen-2-Partie der Computer ohne Kampf unter Verbündeten',async pg=>{
+ const r=await pg.evaluate(`(async()=>{UI.sim=true;__start({players:${TEAM4}});G.players[0].ai=true;UI.autoplay=true;const bad=[];const ob=window.battle;window.battle=async(a,d)=>{if(a.owner>=0&&d.owner>=0&&ally(a.owner,d.owner))bad.push(a.owner+'-'+d.owner);return ob(a,d)};
+  const t0=Date.now();endTurn();while(!G.over&&G.day<70&&Date.now()-t0<60000)await sleep(20);
+  const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out);return {bad,over:G.over,day:G.day,teams:[...new Set(alive.map(teamOf))]}})()`);
+ eq(r.bad.length,0,'Kämpfe unter Verbündeten: '+r.bad.join(','));if(r.over)eq(r.teams.length,1,'mehrere Teams übrig trotz Spielende')},{timeout:120000});
+
+// =====================================================================
 // G) Ton
 // =====================================================================
 T('ton: alle Sound-Rezepte laufen ohne Fehler',async pg=>{

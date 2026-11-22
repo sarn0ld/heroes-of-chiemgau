@@ -72,7 +72,7 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;background:linear-gradient(#4a3a22,#2b2116);border:2px solid var(--gold);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #000c;color:#f3e3b5;font-size:15px;white-space:nowrap;max-width:94vw}
 #upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
-.msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
+.msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel .mme{flex:1;align-self:center}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
 .panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
@@ -366,6 +366,12 @@ function maxMp(h){let a=0;for(const x of h.arts)a+=ART[x].mp||0;return Math.roun
 const XPL=[0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500,20600,24320];
 function xpFor(l){while(XPL.length<=l){const n=XPL.length;XPL.push(Math.round(XPL[n-1]+(XPL[n-1]-XPL[n-2])*1.2))}return XPL[l]}
 function isHuman(p){return p>=0&&!!G.players[p]&&!G.players[p].ai}
+// Teams: gleiche Team-Nummer = verbündet (ohne Angabe ist jeder sein eigenes Team)
+function teamOf(p){const P=G.players[p];return P&&P.team!=null?P.team:p}
+function ally(a,b){return a===b||(a>=0&&b>=0&&!!G.players[a]&&!!G.players[b]&&teamOf(a)===teamOf(b))}
+function hasTeams(){return G.players.some((P,i)=>G.players.some((Q,j)=>i!==j&&ally(i,j)))}
+// Schwierigkeit je Computerspieler (ältere Spielstände: eine für alle)
+function pDiff(p){const P=G.players[p];return (P&&P.diff)||G.diff||'normal'}
 function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
@@ -611,8 +617,11 @@ function genWorld(o){
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
  const allyFor=hero=>{const a=nm.ally.slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
  G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:cg?'chiemgau':'random',labels:[],online:o.online||null,
-  names:slots.map(x=>x.ai?nm.enemy.slice():allyFor(x.hero)),
-  players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(['kingdom','covenant']),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false})),
+  // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
+  names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
+   if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const taken=slots.filter(y=>!y.ai).map(y=>y.hero);const a=nm.ally.filter(l=>!taken.includes(parseName(l).n));const k=slots.filter((y,j)=>j<i&&y.ai&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
+   return nm.enemy.slice()}),
+  players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(['kingdom','covenant']),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
  const isl=new Uint8Array(W*H);let towns,extra=null;
@@ -750,7 +759,9 @@ const DUCK=[
  'Welche Taste drückt eine Ente am Computer am liebsten? – Die Ente-r-Taste.'];
 function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
-function reveal(p,x,y,r){const f=G.fog[p];let ch=false;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny)){const i=idx(nx,ny);if(!f[i]){f[i]=1;ch=true}}}if(ch||UI.fogv==null)UI.fogv=(UI.fogv||0)+1}
+function reveal(p,x,y,r){let ch=false;// Verbündete sehen gemeinsam
+ for(let q=0;q<G.fog.length;q++){if(!ally(p,q))continue;const f=G.fog[q];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny)){const i=idx(nx,ny);if(!f[i]){f[i]=1;ch=true}}}}
+ if(ch||UI.fogv==null)UI.fogv=(UI.fogv||0)+1}
 
 /* ---------------- Terrain-Rendering ---------------- */
 function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
@@ -867,14 +878,14 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
-function townGrace(o){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[G.diff]||15)}
-function AIF(){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.88,rec:0.98},hard:{agg:0.98,inc:1.35,rec:1}}[G.diff]||{agg:1.3,inc:1,rec:1}}
+function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[pDiff(att)]||15)}
+function AIF(p){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.88,rec:0.98},hard:{agg:0.98,inc:1.35,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
  for(const h of G.heroes)if(h.owner===p){if(h.inc)for(const k in h.inc)inc[k]+=h.inc[k];inc.gold+=[0,125,250,500][skl(h,'landbesitz')]}
- if(G.players[p].bot)inc.gold=Math.round(inc.gold*AIF().inc);
- if(G.players[p].ai&&G.diff==='hard')inc.gold+=500;
+ if(G.players[p].bot)inc.gold=Math.round(inc.gold*AIF(p).inc);
+ if(G.players[p].ai&&pDiff(p)==='hard')inc.gold+=500;
  return inc}
 function newDay(){
  G.day++;const week=(G.day-1)%7===0;
@@ -920,7 +931,7 @@ function checkEnd(){
  const alive=p=>G.heroes.some(h=>h.owner===p)||G.objs.some(o=>o.type==='town'&&o.owner===p);
  G.players.forEach((pl,i)=>{if(!pl.out&&!alive(i)){pl.out=true;if(!UI.sim&&!pl.ai)toast(`💀 ${pl.name} ist ausgeschieden`)}});
  const left=G.players.map((x,i)=>i).filter(i=>!G.players[i].out),humansLeft=left.filter(i=>!G.players[i].ai);
- if(left.length<=1){G.over=true;showEnd(left[0]);return true}
+ if(new Set(left.map(teamOf)).size<=1){G.over=true;showEnd(left[0]);return true}
  if(humansLeft.length===0&&G.players.some(x=>!x.ai)){G.over=true;showEnd(left[0]);return true}
  return false;
 }
@@ -929,13 +940,17 @@ function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
  UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.removeItem('kk_auto')}catch(e){}
- const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],win=wi!=null&&isHuman(wi)&&(humans===1||G.online?wi===ME():true);
- const me=G.online?ME():(win?wi:Math.max(0,G.players.findIndex(x=>!x.ai))),P=G.players[me],st=P.st||{won:0,lost:0,towns:0,joined:0};
+ const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
+ // Gewonnen hat das ganze Team des Siegers
+ const mates=wi!=null?G.players.map((x,i)=>i).filter(i=>ally(i,wi)):[],teamWin=mates.length>1;
+ const win=wi!=null&&(G.online?ally(wi,ME()):humans===1?ally(wi,firstH):mates.some(i=>isHuman(i)));
+ const me=G.online?ME():(win?(mates.find(i=>isHuman(i))??wi):firstH),P=G.players[me],st=P.st||{won:0,lost:0,towns:0,joined:0};
+ const tNames=mates.map(i=>esc(startHeroName(i))).join(', ').replace(/, ([^,]*)$/,' und $1');
  const wName=wi!=null?startHeroName(wi):'Der Feind',wl=wi!=null?(G.heroes.find(h=>h.owner===wi&&baseName(h.name)===wName)||{name:wName}):null;
  const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
- sfx(win?'win':'lose');const head=win?(humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
+ sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
+ const txt=teamWin?(win?`${tNames} haben den Chiemgau gemeinsam erobert!`:`${tNames} haben den Chiemgau erobert.`):win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
@@ -965,11 +980,12 @@ async function moveHero(h,steps){
   if(h.mp<c)break;
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}break}
+   if(ally(eh.owner,h.owner)){if(isMe(h.owner)&&!UI.sim)toast(`${heroIcon(eh,20)} ${esc(eh.name)} ist dein Verbündeter.`);UI.path=null;delete h.plan;break}
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
     if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
    h.mp-=c;did=true;
    const w=await battle(side('hero',h),side('hero',eh));
-   if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o))){await townAssault(h,o,t)}
+   if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o,h.owner))){await townAssault(h,o,t)}
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   const gm=o&&o.type==='town'?null:guardAt(t,steps[steps.length-1]);let asked=false;
@@ -1027,7 +1043,7 @@ async function interact(h,o){
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
-  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
+  case 'mine':if(!ally(o.owner,h.owner)){o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
@@ -1042,6 +1058,7 @@ async function interact(h,o){
    h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`${oIc(o)}Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;sfx('ferry');await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
+   if(ally(o.owner,h.owner)){if(hum)toast(`${townIcon(o,20)} ${o.name} gehört deinem Verbündeten.`);return 'stay'}
    if(hum&&!UI.sim&&!UI.autoplay&&armyCount(o.gar)>0){if(await askAttack(h,`🏰 ${o.name}`,`Die Garnison verteidigt die Stadt${o.owner>=0?' von '+G.players[o.owner].name:''}.<br><span class=small>Stärke: ${strVs(h,o)}</span>`,townIcon(o,150))==='cancel'){UI.path=null;delete h.plan;return 'stay'}}
    return (await townAssault(h,o,idx(o.x,o.y)))?'enter':'stay';
  }
@@ -1368,7 +1385,7 @@ function aiTownTurn(t){
  if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
- for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF().rec:1));if(n<=0)continue;
+ for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
  if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/10))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
@@ -1380,7 +1397,7 @@ function objValue(h,o,P){
  switch(o.type){
   case 'res':return o.kind==='gold'?o.amt:o.kind==='crystal'?o.amt*350:o.amt*150;
   case 'camp':return 900;case 'chest':return 1200;case 'art':return 2500;
-  case 'mine':return o.owner===h.owner?0:o.kind==='gold'?4000:o.kind==='crystal'?2500:1800;
+  case 'mine':return ally(o.owner,h.owner)?0:o.kind==='gold'?4000:o.kind==='crystal'?2500:1800;
   case 'chapel':return h.bm?0:250;case 'maypole':return h.bl?0:250;
   case 'well':return h.mana<maxMana(h)*0.4&&!h.vis['w'+G.day]&&h.spells.length?300:0;
   case 'shrine':return h.spells.includes(o.sp)?0:700;
@@ -1388,7 +1405,8 @@ function objValue(h,o,P){
   case 'mon':{const ms=o.n*U[o.t].aiv;return hs>ms*1.6?ms*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
-   {if(townGrace(o))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF().agg:1.3)?(o.owner<0?12000:25000):0}
+   if(ally(o.owner,h.owner))return 0;
+   {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:1.3)?(o.owner<0?12000:25000):0}
  }return 0}
 async function aiHeroTurn(h){
  const tried=new Set();
@@ -1400,7 +1418,7 @@ async function aiHeroTurn(h){
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&m.n*U[m.t].aiv*1.6>hs)return}
    const sc=v/Math.pow(1+P.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key}}};
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
-  for(const e of G.heroes){if(e.owner===h.owner)continue;const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF().agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
+  for(const e of G.heroes){if(ally(e.owner,h.owner))continue;const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
   if(!best)return;
   const steps=pathTo(P,best.i);
   const did=await moveHero(h,steps);
@@ -1912,26 +1930,29 @@ const A={
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
  newGame(){startScreen(false)},
- prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human'},
+ prow(k){const t=$('#pt'+k).value;$('#ph'+k).hidden=t!=='human';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
-   pl:[null,{t:'human',hero:hs[1]},{t:'none',hero:hs[2]},{t:'none',hero:hs[3]}]};
+   team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},{t:'none',hero:hs[2],team:3,diff:'normal'},{t:'none',hero:hs[3],team:4,diff:'normal'}]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
  ngMode(){ngMode()},
  ngSetMode(m){UI.ng.mode=m;ngHero()},
  ngHeroShow(){ngHero()},ngPlayersShow(){ngPlayers()},
  ngHeroNext(){const c=document.querySelector('input[name=hero]:checked');if(c)UI.ng.hero=c.value;const N=UI.ng;
-  if(N.kind==='friends'){for(const k of [1,2,3])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}ngPlayers()}else ngMap()},
- ngPlayersNext(){const N=UI.ng;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;N.pl[k].hero=$('#ph'+k).value}
-  const act=[1,2,3].filter(k=>N.pl[k].t!=='none');if(!act.length){toast('Mindestens ein Mitspieler wird gebraucht.');return}
-  if(!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
+  {for(const k of [1,2,3])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngPlayers()},
+ ngPlayersNext(){const N=UI.ng;N.team0=+$('#pt0t').value;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;N.pl[k].hero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
+  const act=[1,2,3].filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
+  if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
+  if(new Set([N.team0,...act.map(k=>N.pl[k].team)]).size<2){toast('Alle sind im selben Team – es braucht mindestens zwei Teams.');return}
   const hs=[N.hero,...act.filter(k=>N.pl[k].t==='human').map(k=>N.pl[k].hero)];if(new Set(hs).size!==hs.length){toast('Jeder Mensch braucht einen eigenen Helden.');return}
   ngMap()},
  start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
-  N.map=v('map')||N.map;N.size=v('size')||N.size;N.diff=v('diff')||N.diff;N.fac=v('fac')||N.fac;N.foes=+(v('foes')||N.foes);
+  N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;
   const other=f=>f==='kingdom'?'covenant':'kingdom',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
-  const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero}];
-  if(N.kind==='solo'){for(let k=1;k<=N.foes;k++)players.push({ai:true,fac:k%2?other(N.fac):N.fac})}
-  else for(const k of [1,2,3]){const q=N.pl[k];if(q.t==='none')continue;players.push({ai:q.t==='ai',fac:k%2?other(N.fac):N.fac,hero:q.t==='human'?q.hero:undefined,name:q.t==='human'?q.hero:undefined})}
+  const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero,team:N.team0}];
+  for(const k of [1,2,3]){const q=N.pl[k];if(q.t==='none')continue;
+   // Verbündete spielen die eigene Fraktion, Gegner die andere
+   players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:undefined,name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
+  const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'?{map:'chiemgau',diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
@@ -1992,21 +2013,23 @@ function ngMode(){UI.page='ng';
  <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
  <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
  </div></div>`)}
-function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`;
- modal(`<div class="panel mpanel">${mHead('Mitspieler','A.ngHeroShow()')}
- <div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b> <span class="small">· Wasserburg</span></div><div><b>${N.hero} (du)</b></div></div>
- ${[1,2,3].map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b> <span class="small">· ${['','Traunstein','Rosenheim','Burghausen'][k]}</span></div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
-  <select id="ph${k}" ${q.t!=='human'?'hidden':''}>${DEF_NAMES.ally.map(parseName).map(e=>o(e.n,e.n,e.n===q.hero)).join('')}</select></div></div>`}).join('')}
- <div class="small" style="margin-top:6px">${N.mode==='online'?'Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':'Ihr spielt abwechselnd an diesem Handy.'}</div>
+function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo';
+ const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${[1,2,3,4].map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
+ modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngHeroShow()')}
+ <div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b> <span class="small">· Wasserburg</span></div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
+ ${[1,2,3].map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b> <span class="small">· ${['','Traunstein','Rosenheim','Burghausen'][k]}</span></div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
+  <select id="ph${k}" ${q.t!=='human'?'hidden':''}>${DEF_NAMES.ally.map(parseName).map(e=>o(e.n,e.n,e.n===q.hero)).join('')}</select>
+  <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}</select>
+  <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span></div></div>`}).join('')}
+ <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
  <div class="choice"><button class="btn big mbtn" onclick="A.ngPlayersNext()">Weiter ›</button></div></div>`)}
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel mpanel">${mHead('Karte &amp; Schwierigkeit',N.kind==='friends'?'A.ngPlayersShow()':'A.ngHeroShow()')}
+ modal(`<div class="panel mpanel">${mHead('Karte','A.ngPlayersShow()')}
  <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
- <h3>Schwierigkeit</h3>${r('diff','easy','😊 Leicht',N.diff==='easy')}${r('diff','normal','⚔️ Normal',N.diff==='normal')}${r('diff','hard','💀 Schwer',N.diff==='hard')}
  <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
  <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
- ${N.kind==='solo'?`<h3>Computer-Gegner</h3>${r('foes','1','1',N.foes===1)}${r('foes','2','2',N.foes===2)}${r('foes','3','3',N.foes===3)}`:''}</details>
+</details>
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.start()">⚔️ Los geht’s!</button></div></div>`)}
 
 /* ---------------- Eingabe ---------------- */
@@ -2014,8 +2037,8 @@ function mapTile(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/UI.z
 function describeTile(i){
  if(!G.fog[ME()][i])return 'Unerforscht';
  const o=objAt(i),h=heroAt(i);let s=TER[G.terr[i]].n;
- if(h)s=`${heroIcon(h,20)} ${h.name} · ${PCOLN[h.owner]||''} · Stufe ${h.level} – Stärke: ${h.owner===ME()?'eigene':strVs(heroById(UI.sel),h)}`;
- else if(o){const oi=iconHtml(objKey(o),'',24)+' ';switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':'feindlich'})${o.owner!==ME()&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=oi+(o.alm?'Almhütte (Gold + Rohstoffe)':'Lagerfeuer');break;case 'chest':s=`${oi}${o.name||'Schatztruhe'}`;break;
+ if(h)s=`${heroIcon(h,20)} ${h.name} · ${PCOLN[h.owner]||''} · Stufe ${h.level}${h.owner===ME()?' – eigener Held':ally(h.owner,ME())?' – Verbündeter':' – Stärke: '+strVs(heroById(UI.sel),h)}`;
+ else if(o){const oi=iconHtml(objKey(o),'',24)+' ';switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':ally(o.owner,ME())?'verbündet':'feindlich'})${!ally(o.owner,ME())&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=oi+(o.alm?'Almhütte (Gold + Rohstoffe)':'Lagerfeuer');break;case 'chest':s=`${oi}${o.name||'Schatztruhe'}`;break;
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`${oi}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf`;break;
   case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
