@@ -305,7 +305,9 @@ T('online: Liste der laufenden Spiele zeigt Karte, Tag, Teams und wer dran ist',
   {id:'b2',token:'t',slot:1,server:'http://127.0.0.1:9',name:'Stefan',day:3,turn:false,map:'chiemgau',cur:0,updated:now-20*60e3,pl:[{n:'David',c:'#3a7bd5',t:0},{n:'Stefan',c:'#d53a3a',t:1}]}]));
   A.onlineList();await sleep(300);return [...document.querySelectorAll('.olbtn')].map(b=>b.innerText.replace(/\s+/g,' '))});
  ok(r.length===2,'Einträge: '+r.length);ok(/Haberer & Habsburger · Tag 12/.test(r[0]),'Kopfzeile 1: '+r[0]);ok(/Juli & Arne gegen Sisi & Andreas Hofer/.test(r[0]),'Teams 1: '+r[0]);ok(/du bist dran/.test(r[0]),'Status 1');
- ok(/Chiemgau · Tag 3/.test(r[1])&&/David gegen Stefan/.test(r[1]),'Eintrag 2: '+r[1]);ok(/David ist dran · zuletzt vor 20 Min/.test(r[1]),'Status 2: '+r[1])});
+ ok(/Chiemgau · Tag 3/.test(r[1])&&/David gegen Stefan/.test(r[1]),'Eintrag 2: '+r[1]);ok(/David ist dran · zuletzt vor 20 Min/.test(r[1]),'Status 2: '+r[1])
+ const r2=await pg.evaluate(async()=>{localStorage.setItem('kk_online',JSON.stringify([{id:'c',token:'t',slot:0,server:'http://127.0.0.1:9',day:5,map:'hh',cur:2,pl:['Juli','Sisi','Arne','Paracelsus'].map((n,i)=>({n,c:'#888',t:i}))}]));A.onlineList();await sleep(300);return document.querySelector('.olbtn').innerText.replace(/\s+/g,' ')});
+ ok(/Jeder gegen jeden: Juli, Sisi, Arne, Paracelsus/.test(r2),'Jeder gegen jeden: '+r2)});
 // =====================================================================
 // G) Ton
 // =====================================================================

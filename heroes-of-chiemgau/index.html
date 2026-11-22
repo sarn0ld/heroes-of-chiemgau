@@ -2040,7 +2040,7 @@ const A={
   const olItem=g=>{const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
    const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';
    if(g.pl&&g.pl.length){const teams=[];g.pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===g.slot?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
-    who=`<span class="msub olwho">${teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}</span>`}
+    who=`<span class="msub olwho">${teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}</span>`}
    else who=`<span class="msub">${esc(g.name||'')}</span>`;
    const curN=g.pl&&g.cur!=null&&g.pl[g.cur]?esc(g.pl[g.cur].n):'',ago=agoTxt(g.updated);
    const st=g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':`<span class="msub">${curN?curN+' ist dran':'warten auf Mitspieler'}${ago?' · zuletzt '+ago:''}</span>`;
