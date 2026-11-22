@@ -102,7 +102,8 @@ T('sicherheit: Online-Spielstand wird entschärft (HTML-Zeichen, Farben, Namen)'
 // C) Karte: Bewegung, Objekte, Nächster-Knopf
 // =====================================================================
 T('bewegung: Held läuft, verbraucht Bewegungspunkte und deckt Nebel auf',async pg=>{
- const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');// Weg ohne Wächter, sonst wartet ein Kampf auf Eingaben
+  const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
   const mp0=h.mp,x0=h.x,y0=h.y,f0=G.fog[0].reduce((a,b)=>a+b,0);await moveHero(h,pathTo(P,t));return {moved:h.x!==x0||h.y!==y0,used:mp0-h.mp,fog:G.fog[0].reduce((a,b)=>a+b,0)-f0}});
  ok(r.moved,'Held hat sich nicht bewegt');ok(r.used>0,'keine Bewegungspunkte verbraucht');ok(r.fog>=0,'Nebel falsch')});
 T('objekte: Rohstoff aufheben gibt Gold/Rohstoff, entfernt Objekt, spielt Sound',async pg=>{
