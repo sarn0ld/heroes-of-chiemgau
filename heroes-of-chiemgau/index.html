@@ -425,6 +425,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
 const TOWN_IMG=new Set(["burghausen", "prien-am-chiemsee", "rosenheim", "ruhpolding", "traunstein", "trostberg", "wasserburg-am-inn"]);
+try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz','moral','glueck',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.webp`);
@@ -1666,7 +1667,7 @@ function renderSide(){if(UI.sim)return;UI.ver++;
  html+=`<h3>Städte</h3><div class="ptiles">${ts.map(t=>`<button class="ptile" style="width:auto;min-width:62px;padding:0 6px;display:flex;align-items:center;gap:6px" onclick="A.openTown(${t.id})" title="${t.name}">${townIcon(t,46)}<span style="font-size:12px;color:var(--txt);max-width:90px;text-align:left">${t.name.replace(' am Inn','').replace(' am Chiemsee','')}${t.built?'':' 🔨'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
  html+=`<div class="sbot"><div class="bgrid c2"><button class="btn" onclick="A.go()" title="Leertaste">▶ Losgehen</button><button class="btn" onclick="A.nextHero()" title="Taste H">⏭ Nächster Held</button></div>
  <button class="btn big" style="width:100%" onclick="endTurn()" ${!myTurn()||UI.busy?'disabled':''} title="E">⌛ Zug beenden</button>
- <div class="bgrid c3"><button class="btn" onclick="A.save()" ${G.online?'disabled title="Online-Spiele speichern automatisch"':''}>💾 Speichern</button><button class="btn" onclick="A.load()">📂 Laden</button><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
+ <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
  $('#sDyn').innerHTML=html;
 }
 function renderCombatSide(){if(UI.sim)return;
@@ -1902,8 +1903,8 @@ const A={
    <div class="choice"><button class="btn" onclick="closeModal()">Abbrechen</button></div></div>`)},
  pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
- save(){if(UI.busy||G.mode!=='map')return;try{localStorage.setItem('kk_save',JSON.stringify(G));toast('💾 Spiel gespeichert')}catch(e){toast('Speichern fehlgeschlagen')}},
- load(key){key=key||'kk_save';let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
+ load(key){key=key||'kk_auto';// gespeichert wird nur noch automatisch
+  let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  menu(){startScreen(true)},
@@ -1968,7 +1969,6 @@ window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
 function startScreen(inGame){
  UI.page='start';backTrap();UI.inGame=!!inGame;
- let hasSave=false;try{hasSave=!!localStorage.getItem('kk_save')}catch(e){}
  const a=inGame?null:readAuto(),ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ Weiterspielen<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`,'style="font-size:21px"')}
@@ -1978,7 +1978,7 @@ function startScreen(inGame){
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
  ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
- <div class="bgrid c${1+(hasSave?1:0)+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn mbtn2" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
+ <div class="bgrid c${1+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
 }
 // Ton-Einstellung im Menü: Schalter + Lautstärke
 function sndRow(){return `<div class="sndrow"><button class="btn mbtn2" id="sndBtn" onclick="A.sndToggle()">${SND.on?'🔊 Ton: an':'🔇 Ton: aus'}</button><input type="range" id="sndVol" min="0" max="100" value="${Math.round(SND.vol*100)}" ${SND.on?'':'disabled'} oninput="A.sndVol(this.value)" onchange="sfx('coin')" aria-label="Lautstärke"></div>`}

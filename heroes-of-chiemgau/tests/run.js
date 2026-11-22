@@ -191,9 +191,12 @@ T('treffen: Helden tauschen alle Truppen',async pg=>{
 // =====================================================================
 // F) Spielstand, Rundenende, Spielende
 // =====================================================================
-T('speichern: Spielstand speichern und laden stellt alles wieder her',async pg=>{
- const r=await pg.evaluate(()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;A.save();P.res.gold=1;G.day=1;A.load();return {g:G.players[0].res.gold,d:G.day}});
+T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
+T('speichern: keine Knöpfe Speichern/Laden mehr (Seitenleiste, Hauptmenü)',async pg=>{
+ const r=await pg.evaluate(async()=>{const t=[];A.menu();await sleep(200);t.push($('#modal').innerText);closeModal();__start();resize();renderSide();await sleep(200);t.push(($('#side')||{}).innerText||'');A.menu();await sleep(200);t.push($('#modal').innerText);return t.join(' | ')});
+ ok(!/Speichern|Laden|Spielstand laden/.test(r),'Knopf noch da')},{device:'desktop'});
 T('runde: Zug beenden – KI zieht, nächster Tag, Autospeicherstand',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const d0=G.day;endTurn();for(let i=0;i<150&&(G.day===d0||G.cur!==0);i++)await sleep(100);UI.autoplay=false;return {d:G.day-d0,cur:G.cur,auto:!!readAuto()}});
  eq(r.d,1,'Tag nicht weitergezählt');eq(r.cur,0,'nicht wieder am Zug');ok(r.auto,'kein Autospeicherstand')});
