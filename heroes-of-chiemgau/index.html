@@ -441,6 +441,7 @@ function spellIcon(sp,px){return iconHtml('s_'+sp,SP[sp].i,px||20)}
 function artIcon(a,px){return iconHtml(IMGSRC['a_'+a]?'a_'+a:'o_artefakt',ART[a].i,px||20)}
 function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
 const BICON={hall2:'🏛️',hall3:'🏛️',citadel:'🏯',tavern:'🍺',market:'⚖️',mage1:'🔮',mage2:'🔮'};
+function oIc(o){return iconHtml(objKey(o),'',24)+' '}
 function objKey(o){switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return IMG['a_'+o.a]?'a_'+o.a:'o_artefakt';
  case 'mine':return 'o_'+{gold:'brauerei',wood:'saegewerk',ore:'erzmine',crystal:'saline'}[o.kind];case 'well':return 'o_brunnen';case 'chapel':return 'o_kapelle';case 'maypole':return 'o_maibaum';case 'shrine':return 'o_kloster';case 'stone':return 'o_gipfelkreuz';case 'ferry':return 'o_faehre';case 'castle':return 'o_schloss';case 'mon':return 'u_'+o.t}return ''}
 function makeHero(owner,f,x,y,big){
@@ -995,25 +996,25 @@ async function interact(h,o){
  const P=G.players[h.owner],hum=isMe(h.owner);
  switch(o.type){
   case 'res':P.res[o.kind]+=o.amt;if(hum)toast(`${resIcon(o.kind,20)} +${o.amt} ${RNAME[o.kind]}`);removeObj(o);return 'enter';
-  case 'camp':{const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`🔥 Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
+  case 'camp':{const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`${oIc(o)}Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
   case 'chest':{removeObj(o);const big=!!o.name,g=ri(10,15)*100*(big?3:1),xp=g-500;
    let c;if(hum)c=await ask((o.name||'Schatztruhe'),big?'In den Felsengängen der Höhlenburg Stein liegt der Schatz des Raubritters Heinz! Was nimmst du?':'Du findest eine Schatztruhe. Was möchtest du nehmen?',[`💰 ${g} Gold`,`⭐ ${xp} Erfahrung`],iconHtml('o_truhe','🧰',150));else c=P.res.gold<6000?0:1;
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
-  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`⛏️ ${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
-  case 'chapel':if(h.bm){if(hum)toast('⛪ Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)toast(`⛪ ${o.name}: Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
-  case 'maypole':if(h.bl){if(hum)toast('🎋 Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)toast(`🎋 ${o.name}: Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
-  case 'well':if(h.vis['w'+G.day]){if(hum)toast('⛲ Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`⛲ ${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
-  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`⛩️ Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
-  case 'stone':if(h.vis['s'+o.id]){if(hum)toast('🗿 Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast(`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
+  case 'mine':if(o.owner!==h.owner){o.owner=h.owner;reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast('Diese Mine gehört dir bereits.');return 'stay';
+  case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)toast(`${oIc(o)}${o.name}: Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
+  case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)toast(`${oIc(o)}${o.name}: Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
+  case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
+  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
+  case 'stone':if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
-  case 'castle':if(o.done){if(hum)toast('🏛️ Das Schloss wurde bereits geplündert.')}else{o.done=1;P.res.gold+=5000;h.arts.push('crown');
+  case 'castle':if(o.done){if(hum)toast(oIc(o)+'Das Schloss wurde bereits geplündert.')}else{o.done=1;P.res.gold+=5000;h.arts.push('crown');
    if(hum)await ask('Schloss Herrenchiemsee','Im Spiegelsaal findest du die <b>👑 Krone der Könige</b> (+3 ⚔️, +3 🛡️) und <b>5000 💰</b>!',['Prächtig!'],iconHtml('o_schloss','🏛️',180))}return 'stay';
-  case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<300){if(hum)toast('⛴️ Zu wenig Bewegungspunkte für die Überfahrt (300 nötig).');return 'stay'}
+  case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<300){if(hum)toast(oIc(o)+'Zu wenig Bewegungspunkte für die Überfahrt (300 nötig).');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
-   if(dest<0){if(hum)toast('⛴️ Der Anleger ist belegt.');return 'stay'}
-   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
+   if(dest<0){if(hum)toast(oIc(o)+'Der Anleger ist belegt.');return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`${oIc(o)}Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    if(hum&&!UI.sim&&!UI.autoplay&&armyCount(o.gar)>0){if(await askAttack(h,`🏰 ${o.name}`,`Die Garnison verteidigt die Stadt${o.owner>=0?' von '+G.players[o.owner].name:''}.<br><span class=small>Stärke: ${strVs(h,o)}</span>`,townIcon(o,150))==='cancel'){UI.path=null;delete h.plan;return 'stay'}}
@@ -1024,7 +1025,7 @@ async function interact(h,o){
 async function townAssault(h,o,t){
  if(armyCount(o.gar)>0){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
  const prev=o.owner;o.owner=h.owner;o.gar=emptyArmy();o.av=o.av.map(()=>0);
- {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`🏰 ${o.name} wurde erobert!`);else if(prev===ME())toast(`⚠️ Der Feind hat ${o.name} erobert!`);
+ {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`${townIcon(o,20)} ${o.name} wurde erobert!`);else if(prev===ME())toast(`${townIcon(o,20)} Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
  checkEnd();return false;
@@ -1037,7 +1038,7 @@ function onEnterTown(h,o,openUI){
 }
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
 function mineName(k){return {gold:'Brauerei',wood:'Sägewerk',ore:'Erzmine',crystal:'Saline'}[k]}
-function mineInc(k){return {gold:'1000 💰',wood:'2 🪵',ore:'2 🪨',crystal:'1 🧂'}[k]}
+function mineInc(k){return ({gold:1000,wood:2,ore:2,crystal:1})[k]+' '+resIcon(k,16)}
 function artDesc(a){const A=ART[a];return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
 function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?'Viele':n<100?'Eine Horde':'Ein Heer'}
 
@@ -1883,11 +1884,11 @@ function describeTile(i){
  if(!G.fog[ME()][i])return 'Unerforscht';
  const o=objAt(i),h=heroAt(i);let s=TER[G.terr[i]].n;
  if(h)s=`${heroIcon(h,20)} ${h.name} · ${PCOLN[h.owner]||''} · Stufe ${h.level} – Stärke: ${h.owner===ME()?'eigene':strVs(heroById(UI.sel),h)}`;
- else if(o){switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':'feindlich'})${o.owner!==ME()&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=o.alm?'🛖 Almhütte (Gold + Rohstoffe)':'🔥 Lagerfeuer';break;case 'chest':s=`🧰 ${o.name||'Schatztruhe'}`;break;
-  case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`⛏️ ${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
-  case 'chapel':s=`⛪ ${o.name}: Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`🎋 ${o.name}: Glück +1 bis zum nächsten Kampf`;break;
-  case 'well':s=`⛲ ${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`⛪ ${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'} (+1000 Erfahrung)`;break;
-  case 'ferry':s=`⛴️ ${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`🏛️ ${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
+ else if(o){const oi=iconHtml(objKey(o),'',24)+' ';switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':'feindlich'})${o.owner!==ME()&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=oi+(o.alm?'Almhütte (Gold + Rohstoffe)':'Lagerfeuer');break;case 'chest':s=`${oi}${o.name||'Schatztruhe'}`;break;
+  case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
+  case 'chapel':s=`${oi}${o.name}: Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: Glück +1 bis zum nächsten Kampf`;break;
+  case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
+  case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
   case 'mon':s=`${uI(o.t)} ${monWord(o.n)} ${U[o.t].n} – Stärke: ${strVs(heroById(UI.sel),o)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
