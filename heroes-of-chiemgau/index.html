@@ -1404,7 +1404,7 @@ function MW(){return VW/UI.z}function MH(){return VH/UI.z}
 function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?64:30)/UI.z,rgt=(land?78:0)/UI.z;
  UI.cam.x=mw<vw?(mw-vw)/2:clamp(UI.cam.x,0,mw-vw+rgt);UI.cam.y=mh<vh-top-bot?(mh-vh)/2:clamp(UI.cam.y,-top,mh-vh+bot)}
 function centerOn(x,y){UI.cam.x=x*TS+TS/2-MW()/2;UI.cam.y=y*TS+TS/2-MH()/2;clampCam()}
-function setZoom(z,sx,sy){if(!G)return;z=clamp(z,0.4,1.8);const wx=UI.cam.x+sx/UI.z,wy=UI.cam.y+sy/UI.z;UI.z=z;UI.cam.x=wx-sx/z;UI.cam.y=wy-sy/z;clampCam()}
+function setZoom(z,sx,sy){if(!G)return;z=clamp(z,0.4,1.8);UI.zoomT=performance.now();const wx=UI.cam.x+sx/UI.z,wy=UI.cam.y+sy/UI.z;UI.z=z;UI.cam.x=wx-sx/z;UI.cam.y=wy-sy/z;clampCam()}
 function emoji(t,x,y,size,flip){ctx.font=size+'px '+EMO;ctx.textAlign='center';ctx.textBaseline='middle';if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.fillText(t,0,0);ctx.restore()}else ctx.fillText(t,x,y)}
 function flag(x,y,col){ctx.fillStyle='#222';ctx.fillRect(x,y,2,14);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+2,y);ctx.lineTo(x+13,y+4);ctx.lineTo(x+2,y+8);ctx.fill()}
 function ownerCol(o){return o<0?'#bbb':G.players[o].color}
@@ -1451,18 +1451,33 @@ function drawMap(){
 /* Statische Ebene (Gelände, Objekte, Nebel) wird als ein Bild mit Rand zwischengespeichert –
    beim Scrollen und bei Heldenbewegung muss dann nur noch dieses Bild verschoben werden. */
 let layer=null;
-function layerKey(){let o=0;for(const b of G.objs)o=(o*31+(b.owner|0)+2+(b.x<<3)+b.y)|0;return [UI.z,cv.width,VW,VH,G.objs.length,o,UI.fogv,UI.imgv,ME(),G.W].join(',')}
+function layerKey(){let o=0;for(const b of G.objs)o=(o*31+(b.owner|0)+2+(b.x<<3)+b.y)|0;return [G.objs.length,o,UI.fogv,UI.imgv,ME(),G.W].join(',')}
+// Nebelmaske (1 Pixel je Feld, unerkundet = schwarz) – für die Ränder beim Zoomen
+let fogOv=null,fogOvK='';
+function fogOverview(){const k=UI.fogv+':'+ME()+':'+G.W;if(fogOv&&fogOvK===k)return fogOv;fogOvK=k;const f=G.fog[ME()];fogOv=document.createElement('canvas');fogOv.width=G.W;fogOv.height=G.H;const b=fogOv.getContext('2d'),im=b.createImageData(G.W,G.H);
+ for(let i=0;i<G.W*G.H;i++)if(!f[i])im.data.set([7,5,10,255],i*4);b.putImageData(im,0,0);return fogOv}
+// Ränder beim Zoomen: vorhandene Geländekacheln (beliebige Auflösung) + Nebelmaske, ohne Neuberechnung
+function drawQuickEdges(){const cam=UI.cam,CS=CHK*TS,seenC=chunkSeen(),cw=Math.ceil(G.W/CHK);
+ for(let cy=Math.max(0,Math.floor(cam.y/CS));cy<=Math.floor((cam.y+VH)/CS);cy++)for(let cx=Math.max(0,Math.floor(cam.x/CS));cx<=Math.floor((cam.x+VW)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;
+  const dx=cx*CS-cam.x,dy=cy*CS-cam.y,ch=anyChunk(cx,cy);if(dx>=layer.x-cam.x&&dy>=layer.y-cam.y&&dx+CS<=layer.x+layer.w-cam.x&&dy+CS<=layer.y+layer.h-cam.y)continue;
+  if(ch)ctx.drawImage(ch,dx,dy,CS,CS);else{if(!overview)buildOverview();const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS)}}
+ ctx.drawImage(fogOverview(),-cam.x,-cam.y,G.W*TS,G.H*TS)}
 function drawMapInner(){
  const cam=UI.cam,dpr=cv.width/VW;// Gerätepixel je Kartenpixel
  // Rand um den sichtbaren Bereich; bei sehr großen Bildschirmen kleiner (Speicher), notfalls ganz ohne Ebene
  const sp=cv.width*cv.height,mf=Math.min(.3,(Math.sqrt(9e6/sp)-1)/2);if(mf<.08){layer=null;drawStatic(cam.x,cam.y,VW,VH,true);drawDynamic();return}
- const mx=Math.round(VW*mf),my=Math.round(VH*mf),same=layer&&layer.key===layerKey()&&layer.dpr===dpr&&layer.cv.width===Math.round((VW+2*mx)*dpr)&&layer.cv.height===Math.round((VH+2*my)*dpr);
- const cover=same&&cam.x>=layer.x&&cam.y>=layer.y&&cam.x+VW<=layer.x+layer.w&&cam.y+VH<=layer.y+layer.h;
- // Rechtzeitig nachschieben: weicht die Kamera um mehr als den halben Rand ab, wird nur der neue Streifen gezeichnet
- const drift=same&&(Math.abs(cam.x-mx-layer.x)>mx/2||Math.abs(cam.y-my-layer.y)>my/2);
- let use=cover;
- if(!same||drift){const r=buildLayer(dpr,mx,my,same);if(r)use=true}
- if(use&&layer)ctx.drawImage(layer.cv,Math.round((layer.x-cam.x)*dpr)/dpr,Math.round((layer.y-cam.y)*dpr)/dpr,layer.w,layer.h);
+ const mx=Math.round(VW*mf),my=Math.round(VH*mf),key=layerKey(),sameK=layer&&layer.key===key;
+ const exact=sameK&&layer.z===UI.z&&layer.dpr===dpr&&layer.cv.width===Math.round((VW+2*mx)*dpr)&&layer.cv.height===Math.round((VH+2*my)*dpr);
+ const zooming=performance.now()-(UI.zoomT||0)<200;
+ let use=false;
+ if(exact){use=cam.x>=layer.x&&cam.y>=layer.y&&cam.x+VW<=layer.x+layer.w&&cam.y+VH<=layer.y+layer.h;
+  // Rechtzeitig nachschieben: weicht die Kamera um mehr als den halben Rand ab, wird nur der neue Streifen gezeichnet
+  if(Math.abs(cam.x-mx-layer.x)>mx/2||Math.abs(cam.y-my-layer.y)>my/2){if(buildLayer(dpr,mx,my,true))use=true}}
+ else if(!(sameK&&zooming)&&buildLayer(dpr,mx,my,false))use=true;
+ if(use)ctx.drawImage(layer.cv,Math.round((layer.x-cam.x)*dpr)/dpr,Math.round((layer.y-cam.y)*dpr)/dpr,layer.w,layer.h);
+ else if(sameK){// Beim Zoomen (oder solange Kacheln fehlen): vorhandenes Bild nur skalieren – scharf wird es danach
+  if(!(cam.x>=layer.x&&cam.y>=layer.y&&cam.x+VW<=layer.x+layer.w&&cam.y+VH<=layer.y+layer.h))drawQuickEdges();
+  ctx.imageSmoothingQuality='low';ctx.drawImage(layer.cv,layer.x-cam.x,layer.y-cam.y,layer.w,layer.h);ctx.imageSmoothingQuality='high';if(!zooming)UI.pendingChunks=true}
  else drawStatic(cam.x,cam.y,VW,VH,true);
  drawDynamic();
 }
@@ -1485,7 +1500,7 @@ function buildLayer(dpr,mx,my,shift){
    for(const [sx,sy,sw,sh] of strips){if(sw<=0||sh<=0)continue;g.save();g.beginPath();g.rect(sx-x,sy-y,sw,sh);g.clip();g.clearRect(sx-x,sy-y,sw,sh);drawStatic(sx,sy,sw,sh,false,x,y);g.restore()}
   }else{g.setTransform(dpr,0,0,dpr,0,0);drawStatic(x,y,w,h,false)}
  }finally{ctx=sctx;UI.cam=scam}
- layer={cv:c,spare:layer&&layer.cv!==c?layer.cv:null,x,y,w,h,dpr,key:layerKey()};return true}
+ layer={cv:c,spare:layer&&layer.cv!==c?layer.cv:null,x,y,w,h,dpr,z:UI.z,key:layerKey()};return true}
 function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  // vx..vw: zu zeichnender Bereich, ox/oy: Ursprung der Zeichenfläche (UI.cam muss dazu passen)
  const cam={x:vx,y:vy},o0={x:ox,y:oy},CS=CHK*TS,kp=ctx.getTransform().a||1;
@@ -1973,11 +1988,12 @@ window.addEventListener('popstate',()=>{const open=$('#modal').style.display==='
  UI.backArm=now;toast('Zum Verlassen nochmal „Zurück“ drücken – dein Spiel wird gespeichert');backTrap()});
 
 /* ---------------- Hauptschleife ---------------- */
-function mapSig(){let s=`${Math.round(UI.cam.x)},${Math.round(UI.cam.y)},${UI.z},${UI.hover},${UI.sel},${UI.busy},${G.cur},${G.day},${G.objs.length},${UI.path?UI.path.dest+':'+UI.path.steps.length:'-'},${UI.ver},${UI.fogv},${UI.imgv},${VW},${VH},${G.mode}`;
+function mapSig(){let s=`${Math.round(UI.cam.x)},${Math.round(UI.cam.y)},${UI.z},${UI.hover},${UI.sel},${UI.busy},${G.cur},${G.day},${G.objs.length},${UI.path?UI.path.dest+':'+UI.path.steps.length:'-'},${UI.ver},${UI.fogv},${UI.imgv},${VW},${VH},${G.mode},${performance.now()-(UI.zoomT||0)<200}`;
  for(const h of G.heroes)s+=`|${h.x},${h.y},${h.ax===undefined?'':Math.round(h.ax)+','+Math.round(h.ay)}`;return s}
 function combatSig(){if(!C)return '';let s=`${C.hover},${C.round},${C.active?C.stacks.indexOf(C.active):-1},${C.targeting},${C.reach?C.reach.size:0},${UI.mouse[0]|0},${UI.mouse[1]|0},${UI.imgv},${VW},${VH},${Math.floor(performance.now()/120)}`;
  if(C.fx.length||C.proj)return s+Math.random();for(const t of C.stacks)s+=`|${t.n},${t.c},${t.ax===undefined?'':Math.round(t.ax)+','+Math.round(t.ay)}`;return s}
-function idleChunks(){if(!G||G.mode!=='map'||!UI.view)return;const [c0,c1,r0,r1]=UI.view;
+function idleChunks(){if(!G||G.mode!=='map'||!UI.view)return;if(performance.now()-(UI.zoomT||0)<250)return true;// während des Zoomens keine Kacheln für Zwischenstufen bauen
+ const [c0,c1,r0,r1]=UI.view;
  for(let cy=Math.max(0,r0-1);cy<=r1+1;cy++)for(let cx=Math.max(0,c0-1);cx<=c1+1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!chunkSeen()[cy*Math.ceil(G.W/CHK)+cx])continue;if(!getChunk(cx,cy,true)){chunkBudget=1;getChunk(cx,cy);return true}}return false}
 function scheduleIdle(){const run=()=>{if(idleChunks())scheduleIdle()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else setTimeout(run,60)}
 function loop(){
