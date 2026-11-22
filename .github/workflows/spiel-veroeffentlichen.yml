@@ -11,16 +11,14 @@ permissions:
   pages: write
   id-token: write
 
+# Ein laufendes Veröffentlichen nicht abbrechen, neuere Läufe warten (Empfehlung von GitHub für Pages)
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Seite zusammenstellen
@@ -33,5 +31,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      # GitHub findet das eben hochgeladene Paket manchmal erst nach ein paar Sekunden –
+      # deshalb bei einem Fehlschlag kurz warten und noch einmal versuchen.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Kurz warten
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
