@@ -289,7 +289,7 @@ const FAC={
   names:['Morvak','Sythra','Vaelor','Nyxara','Grimwald','Ossia','Thanor','Velka','Draugr','Mirel'],towns:['Nebelgruft','Schwarzmoor','Aschenthron']},
 };
 const UPG={};for(const k in U)if(U[k].up)UPG[U[k].up]=k;
-const UPC=[{gold:500,wood:3},{gold:800,wood:5},{gold:1200,ore:5},{gold:2000,wood:5,ore:5},{gold:2500,crystal:3},{gold:4000,ore:10,crystal:3},{gold:8000,crystal:8}];
+const UPC=[{gold:1000,wood:5},{gold:1500,wood:5,ore:5},{gold:2500,ore:5,crystal:2},{gold:3500,wood:5,ore:10},{gold:5000,ore:5,crystal:5},{gold:7500,wood:10,ore:10,crystal:5},{gold:15000,ore:10,crystal:12}];
 function unitInfo(t){if(UI.town){const pn=$('#modal .panel');UI.tsc=[pn?pn.scrollTop:0,$('#modal').scrollTop]}const T=U[t],T0=T.up?U[T.up]:null,T2=UPG[t]?U[UPG[t]]:null,row=(l,v,v0)=>`<tr><td>${l}</td><td><b>${v}</b>${v0!=null&&v0!==false&&v0!==v?` <span class="small">(vorher ${v0})</span>`:''}</td></tr>`;
  ask(T.n,`<div class="small">${T.f==='neutral'?'Neutrale Kreatur':FAC[T.f].n} · Stufe ${T.tier}${T.up?' · aufgerüstete Fassung':''}</div>
   <table class="st" style="margin:8px auto;text-align:left">${row('⚔️ Angriff',T.att,T0&&T0.att)}${row('🛡️ Verteidigung',T.def,T0&&T0.def)}${row('🗡️ Schaden',T.min+'–'+T.max,T0&&T0.min+'–'+T0.max)}${row('❤️ Lebenspunkte',T.hp,T0&&T0.hp)}${row('🏃 Tempo',bspd(T),T0&&bspd(T0))}${T.shots?row('🏹 Schüsse',T.shots,T0&&T0.shots):''}${row('🌱 Zuwachs pro Woche',T.grow)}${row('💰 Kosten',costStr(T.cost))}</table>
