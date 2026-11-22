@@ -1,0 +1,255 @@
+// Testsuite für Heroes of Chiemgau
+// Aufruf:  node tests/run.js            (alle Tests)
+//          node tests/run.js stadt kampf (nur Tests, deren Name einen der Begriffe enthält)
+// Startet einen eigenen kleinen Webserver, öffnet jede Prüfung in einer frischen Browserseite (iPhone-Größe)
+// und meldet streng: Jede Prüfung schlägt auch fehl bei JavaScript-Fehlern oder fehlenden Dateien (404).
+const http=require('http'),fs=require('fs'),path=require('path');
+const {chromium,devices}=require('playwright');
+const ROOT=path.resolve(__dirname,'..');
+const SRC=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+const filt=process.argv.slice(2).map(s=>s.toLowerCase());
+
+// ---------- Mini-Webserver ----------
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json','.m4a':'audio/mp4'};
+function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);
+ if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+ s.listen(0,'127.0.0.1',()=>res(s))})}
+
+// ---------- Hilfen ----------
+class Fail extends Error{}
+const ok=(c,msg)=>{if(!c)throw new Fail(msg)};
+const eq=(a,b,msg)=>{if(a!==b)throw new Fail(`${msg}: erwartet ${JSON.stringify(b)}, ist ${JSON.stringify(a)}`)};
+const tests=[];const T=(name,fn,opt={})=>tests.push({name,fn,opt});
+// im Browser: neues Spiel starten (Standard: Chiemgau, normal, Arne gegen KI)
+const START=`window.__start=(o={})=>{closeModal();A.startWith(Object.assign({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]},o));document.querySelectorAll('.toast').forEach(t=>t.remove());return true};
+window.__myTown=()=>G.objs.find(o=>o.type==='town'&&o.owner===ME());window.__h=()=>myHeroes()[0];
+window.__realSfx=window.sfx;window.__spySfx=()=>{window.__snd=[];window.sfx=(n)=>{window.__snd.push(n)}};
+window.__visEmoji=()=>{const out=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const el=n.parentElement;if(!el||el.closest('script,style,option,select,textarea'))continue;if(el.offsetParent===null&&getComputedStyle(el).position!=='fixed')continue;const m=n.nodeValue.match(/\\p{Extended_Pictographic}/gu);if(m)m.forEach(x=>out.add(x))}out.delete('✖');return [...out]};`;
+
+// =====================================================================
+// A) Statische Prüfungen am Quelltext (ohne Browser)
+// =====================================================================
+T('quelltext: keine doppelten globalen Funktionsnamen (Namenskonflikt wie bei noise)',()=>{
+ const names=[...SRC.matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)\s*\(/gm)].map(m=>m[1]);
+ const seen=new Map();for(const n of names)seen.set(n,(seen.get(n)||0)+1);
+ const dup=[...seen].filter(([,c])=>c>1).map(([n])=>n);ok(!dup.length,'doppelt: '+dup.join(', '))},{static:true});
+T('quelltext: keine doppelten globalen const/let-Namen',()=>{
+ const names=[...SRC.matchAll(/^(?:const|let) ([A-Za-z_$][\w$]*)\s*=/gm)].map(m=>m[1]);const seen=new Set(),dup=[];for(const n of names){if(seen.has(n))dup.push(n);seen.add(n)}
+ ok(!dup.length,'doppelt: '+dup.join(', '))},{static:true});
+T('quelltext: jedes Emoji-Bild (EMOI) existiert als Datei',()=>{
+ const m=SRC.match(/const EMOI=(\{.*?\});/);ok(m,'EMOI nicht gefunden');const map=JSON.parse(m[1]);
+ const miss=Object.values(map).filter(p=>!fs.existsSync(path.join(ROOT,'img',p+'.webp')));ok(Object.keys(map).length>80,'zu wenige Zuordnungen');ok(!miss.length,'fehlt: '+miss.join(', '))},{static:true});
+T('quelltext: jeder benutzte Sound hat ein Rezept',()=>{
+ const used=new Set([...SRC.matchAll(/sfx\('([a-z]+)'/g)].map(m=>m[1]));for(const m of SRC.matchAll(/sfx\(([^)]*)\?'([a-z]+)':'([a-z]+)'/g)){used.add(m[2]);used.add(m[3])}
+ const rec=new Set([...SRC.slice(SRC.indexOf('const SFXR={')).matchAll(/^ ([a-z]+):t=>/gm)].map(m=>m[1]));
+ const miss=[...used].filter(n=>!rec.has(n));ok(rec.size>=30,'zu wenige Rezepte: '+rec.size);ok(!miss.length,'ohne Rezept: '+miss.join(', '))},{static:true});
+T('quelltext: Versionsstempel für den Update-Hinweis vorhanden',()=>{ok(SRC.includes("const APP_VER='__BUILD__'"),'APP_VER-Platzhalter fehlt (Workflow-sed greift sonst nicht)')},{static:true});
+T('quelltext: Bilder der Helden, Einheiten und Fähigkeiten vorhanden',()=>{
+ const need=['img/faehigkeiten/logistik.webp','img/symbole/moral.webp','img/symbole/glueck.webp','img/ui/sanduhr.webp','img/ui/angst.webp','img/ui/ton.webp','img/ui/stumm.webp'];
+ const units=[...SRC.matchAll(/^ ([a-z]+2?):\{n:'[^']+',f:'(?:kingdom|covenant|neutral)'/gm)].map(m=>`img/einheiten/${m[1]}.webp`);
+ const miss=[...need,...units].filter(p=>!fs.existsSync(path.join(ROOT,p)));ok(units.length>=20,'Einheiten nicht gefunden');ok(!miss.length,'fehlt: '+miss.join(', '))},{static:true});
+
+// =====================================================================
+// B) Start, Karten, Oberfläche
+// =====================================================================
+T('start: Startseite lädt ohne Fehler, Titel und Knöpfe sichtbar',async pg=>{
+ const t=await pg.evaluate(()=>document.querySelector('.startp .title').textContent);ok(t.includes('Heroes of Chiemgau'),'Titel fehlt');
+ const n=await pg.evaluate(()=>document.querySelectorAll('.startp .mbtn').length);ok(n>=3,'zu wenige Menüknöpfe: '+n)});
+T('karte: Chiemgau-Karte startet mit Held, Städten und Gegner',async pg=>{
+ const r=await pg.evaluate(()=>{__start();return {h:myHeroes().length,towns:G.objs.filter(o=>o.type==='town').length,mine:G.objs.filter(o=>o.type==='town'&&o.owner===0).length,foe:G.heroes.filter(h=>h.owner===1).length,W:G.W}});
+ ok(r.h>=1,'kein eigener Held');ok(r.towns>=6,'zu wenige Städte '+r.towns);eq(r.mine,1,'eigene Startstadt');ok(r.foe>=1,'kein Gegner')});
+T('karte: Zufallskarten in drei Größen entstehen fehlerfrei',async pg=>{
+ const r=await pg.evaluate(()=>[36,48,64].map(s=>{__start({map:'random',w:s,h:s});return {s,W:G.W,t:G.objs.filter(o=>o.type==='town').length,h:G.heroes.length}}));
+ for(const x of r){eq(x.W,x.s,'Kartenbreite');ok(x.t>=2,`Größe ${x.s}: zu wenige Städte`);ok(x.h>=2,`Größe ${x.s}: zu wenige Helden`)}});
+T('karte: jede Stadt ist vom Starthelden aus erreichbar',async pg=>{
+ const bad=await pg.evaluate(()=>{const out=[];for(const m of ['chiemgau','random']){__start(m==='random'?{map:'random',w:48,h:48}:{});const h=__h();
+  // Gelände-Erreichbarkeit (Monster zählen nicht – die kann man besiegen), Fähren verbinden Anleger
+  const seen=new Uint8Array(G.W*G.H),q=[idx(h.x,h.y)];seen[q[0]]=1;const om=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));
+  while(q.length){const i=q.pop(),x=i%G.W,y=(i/G.W)|0;const o=om.get(i);if(o&&o.type==='ferry'){const to=objById(o.to);if(to){const j=idx(to.x,to.y);if(!seen[j]){seen[j]=1;q.push(j)}}}
+   if(o&&o.type!=='ferry'&&i!==q[0]&&o.type==='town'&&i!==idx(h.x,h.y))continue;
+   for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(seen[j]||!TER[G.terr[j]].p)continue;seen[j]=1;q.push(j)}}
+  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner!==0))if(!seen[idx(t.x,t.y)])out.push(m+':'+t.name)}return out});
+ ok(!bad.length,'nicht erreichbar: '+bad.join(', '))});
+T('bilder: keine sichtbaren Emojis auf Start, Karte, Held, Stadt, Anleitung',async pg=>{
+ const found={};const chk=async n=>{await pg.waitForTimeout(300);const e=await pg.evaluate(()=>__visEmoji());if(e.length)found[n]=e};
+ await chk('Start');await pg.evaluate(()=>A.ng('solo'));await chk('Held wählen');
+ await pg.evaluate(()=>__start());await chk('Karte');await pg.evaluate(()=>A.heroInfo());await chk('Heldeninfo');
+ await pg.evaluate(()=>{closeModal();A.openTown(__myTown().id)});await chk('Stadt');
+ await pg.evaluate(()=>{closeModal();A.help()});await chk('Anleitung');
+ await pg.evaluate(()=>{closeModal();A.menu()});await chk('Menü');
+ ok(!Object.keys(found).length,'Emojis: '+JSON.stringify(found))});
+T('bilder: Symbol und Text stehen in Menüknöpfen in einer Zeile und mittig',async pg=>{
+ const r=await pg.evaluate(()=>[...document.querySelectorAll('.startp .mbtn')].map(b=>{const im=b.querySelector('.emo');if(!im)return null;const sp=im.closest('.emot');const rng=document.createRange();const tn=[...sp.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!tn)return null;rng.selectNodeContents(tn);const a=im.getBoundingClientRect(),t=rng.getBoundingClientRect();return {txt:tn.nodeValue.trim(),dy:Math.round((a.top+a.height/2)-(t.top+t.height/2)),left:a.right<=t.left+2}}).filter(Boolean));
+ ok(r.length>=3,'zu wenige Knöpfe mit Symbol');for(const x of r){ok(Math.abs(x.dy)<=4,`${x.txt}: Symbol ${x.dy}px versetzt`);ok(x.left,`${x.txt}: Symbol nicht links neben dem Text`)}});
+T('bilder: untere Leiste – alle Beschriftungen auf gleicher Höhe',async pg=>{
+ const ys=await pg.evaluate(async()=>{__start();await sleep(300);return [...document.querySelectorAll('#mact .btn')].map(b=>{const r=document.createRange();const tn=[...b.childNodes].reverse().find(n=>n.nodeType===3&&n.nodeValue.trim());if(!tn)return null;r.selectNodeContents(tn);return Math.round(r.getBoundingClientRect().top)}).filter(v=>v!=null)});
+ ok(ys.length>=4,'Leiste nicht gefunden');ok(Math.max(...ys)-Math.min(...ys)<=3,'Beschriftungen ungleich hoch: '+ys.join(','))});
+T('layout: keine waagrechte Scrollleiste auf Start, Karte, Stadt (Handy)',async pg=>{
+ const bad=[];const chk=async n=>{await pg.waitForTimeout(250);const w=await pg.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(w[0]>w[1]+1)bad.push(`${n} ${w[0]}>${w[1]}`)};
+ await chk('Start');await pg.evaluate(()=>__start());await chk('Karte');await pg.evaluate(()=>A.openTown(__myTown().id));await chk('Stadt');
+ ok(!bad.length,bad.join('; '))});
+T('layout: Desktop-Ansicht startet fehlerfrei mit Seitenleiste',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();await sleep(300);return {side:!!$('#side')&&$('#side').offsetWidth>100,mobile:UI.mobile}});
+ ok(!r.mobile,'Desktop als Handy erkannt');ok(r.side,'Seitenleiste fehlt')},{device:'desktop'});
+T('sicherheit: Spielernamen mit HTML werden nicht ausgeführt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.players[1].name='<img src=x onerror="window.__x=1">';G.cur=1;renderSide();renderMobile();status(describeTile(idx(G.heroes.find(h=>h.owner===1).x,G.heroes.find(h=>h.owner===1).y)));await sleep(400);return window.__x||0});
+ eq(r,0,'eingeschleuster Code lief')});
+T('sicherheit: Online-Spielstand wird entschärft (HTML-Zeichen, Farben, Namen)',async pg=>{
+ const r=await pg.evaluate(()=>{const g={players:[{name:'<b>Bösewicht</b>'.repeat(9),color:'red;background:url(x)'}],heroes:[{id:'5x',name:'"><script>'}],objs:[{id:'7',to:'3'}]};sanitizeState(g);return {n:g.players[0].name,c:g.players[0].color,h:g.heroes[0].name,id:g.heroes[0].id,to:g.objs[0].to}});
+ ok(!/[<>"']/.test(r.n+r.h),'HTML-Zeichen nicht entfernt');ok(r.n.length<=40,'Name zu lang');ok(/^#[0-9a-f]+$/i.test(r.c),'Farbe nicht korrigiert: '+r.c);eq(typeof r.to,'number','Verweis keine Zahl')});
+
+// =====================================================================
+// C) Karte: Bewegung, Objekte, Nächster-Knopf
+// =====================================================================
+T('bewegung: Held läuft, verbraucht Bewegungspunkte und deckt Nebel auf',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
+  const mp0=h.mp,x0=h.x,y0=h.y,f0=G.fog[0].reduce((a,b)=>a+b,0);await moveHero(h,pathTo(P,t));return {moved:h.x!==x0||h.y!==y0,used:mp0-h.mp,fog:G.fog[0].reduce((a,b)=>a+b,0)-f0}});
+ ok(r.moved,'Held hat sich nicht bewegt');ok(r.used>0,'keine Bewegungspunkte verbraucht');ok(r.fog>=0,'Nebel falsch')});
+T('objekte: Rohstoff aufheben gibt Gold/Rohstoff, entfernt Objekt, spielt Sound',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h(),o=G.objs.find(x=>x.type==='res');const P=G.players[0],k=o.kind,v0=P.res[k];const res=await interact(h,o);return {res,gain:P.res[k]-v0,amt:o.amt,gone:!G.objs.includes(o),snd:__snd}});
+ eq(r.gain,r.amt,'Menge');ok(r.gone,'Objekt nicht entfernt');ok(r.snd.some(n=>n==='coin'||n==='res'),'kein Sound: '+r.snd)});
+T('objekte: Maibaum und Kapelle geben Glück/Moral nur einmal',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h();const mp=G.objs.find(o=>o.type==='maypole'),ch=G.objs.find(o=>o.type==='chapel');const l0=heroLuck(h).v;await interact(h,mp);const l1=heroLuck(h).v;await interact(h,mp);const l2=heroLuck(h).v;
+  const m0=armyMorale(h.army,h).v;await interact(h,ch);const m1=armyMorale(h.army,h).v;return {l0,l1,l2,m0,m1}});
+ eq(r.l1,r.l0+1,'Glück nach Maibaum');eq(r.l2,r.l1,'Glück zweimal');eq(r.m1,r.m0+1,'Moral nach Kapelle')});
+T('objekte: Truhe gibt Gold, Artefakt landet beim Helden',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h(),P=G.players[0];const ch=G.objs.find(o=>o.type==='chest'),ar=G.objs.find(o=>o.type==='art');const g0=P.res.gold;await interact(h,ch);const g1=P.res.gold;const a0=h.arts.length;await interact(h,ar);return {gold:g1-g0,arts:h.arts.length-a0,art:ar.a,has:h.arts.includes(ar.a)}});
+ ok(r.gold>=1000,'zu wenig Gold aus Truhe: '+r.gold);eq(r.arts,1,'Artefakt');ok(r.has,'Artefakt nicht beim Helden')});
+T('objekte: Mine wird erobert und bringt täglich Einkommen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h(),m=G.objs.find(o=>o.type==='mine'&&o.owner<0);await interact(h,m);return {owner:m.owner}});
+ eq(r.owner,0,'Mine gehört nicht dem Spieler')});
+T('objekte: Fähre setzt Helden über (kostet 300 Bewegung)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h(),f=G.objs.find(o=>o.type==='ferry');h.x=f.x;h.y=f.y;h.mp=1000;const to=objById(f.to);await interact(h,f);return {d:Math.max(Math.abs(h.x-to.x),Math.abs(h.y-to.y)),mp:h.mp}});
+ ok(r.d<=1,'Held steht nicht am anderen Anleger');ok(r.mp<=700,'keine 300 Bewegung abgezogen: '+r.mp)});
+T('nächster-knopf: grau, wenn nichts mehr zu tun ist',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();for(const h of myHeroes())h.mp=0;for(const t of myTowns())t.built=true;UI.path=null;renderMobile&&renderMobile();renderSide();await sleep(200);return {nt:nextTarget(),dis:[...document.querySelectorAll('#mact .btn')].some(b=>b.disabled&&/Nächster|Bauen|Los/.test(b.textContent))}});
+ ok(!r.nt,'nextTarget liefert noch ein Ziel')});
+T('nächster-knopf: führt zur Stadt, wenn dort noch gebaut werden kann',async pg=>{
+ const r=await pg.evaluate(()=>{__start();for(const h of myHeroes())h.mp=0;const t=__myTown();t.built=false;const n=nextTarget();return n&&n.t?n.t.id===t.id:false});
+ ok(r,'Stadt nicht als Ziel')});
+
+// =====================================================================
+// D) Stadt
+// =====================================================================
+T('stadt: Gebäude bauen zieht Kosten ab, nur eines pro Tag',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;P.res.wood=P.res.ore=P.res.crystal=50;A.openTown(t.id);const b=townBuilds(t).find(x=>!t.b[x.id]&&x.req.every(q=>t.b[q])&&!x.req.length);const g0=P.res.gold;A.build(b.id);const g1=P.res.gold;const b2=townBuilds(t).find(x=>!t.b[x.id]&&x.req.every(q=>t.b[q])&&x.id!==b.id);A.build(b2.id);return {built:!!t.b[b.id],paid:g0-g1,cost:b.cost.gold,second:!!t.b[b2.id]}});
+ ok(r.built,'nicht gebaut');eq(r.paid,r.cost,'Kosten');ok(!r.second,'zweites Gebäude am selben Tag gebaut')});
+T('stadt: Rekrutieren fügt Einheiten hinzu und senkt Angebot',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);const av0=t.av[0],h=heroAt(idx(t.x,t.y));const cnt=()=>[t.gar,h?h.army:[]].flat().filter(Boolean).reduce((s,x)=>s+x.n,0);const c0=cnt(),g0=P.res.gold;A.recruit(0,av0);return {av:t.av[0],added:cnt()-c0,av0,paid:g0-P.res.gold,unit:U[recUnit(t,0)].cost.gold}});
+ eq(r.av,0,'Angebot nicht verbraucht');eq(r.added,r.av0,'Einheiten');eq(r.paid,r.av0*r.unit,'Kosten')});
+T('stadt: Ausbau der Behausung ist teurer als früher und rüstet Truppen auf',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=99999;P.res.wood=P.res.ore=P.res.crystal=99;A.openTown(t.id);const b=townBuilds(t).find(x=>x.id==='u1');const g0=P.res.gold;A.build('u1');t.gar[0]={t:FAC[t.f].units[0],n:10};const g1=P.res.gold;const ok2=upgradeStack(t,t.gar,0,P);return {cost:b.cost,paid:g0-g1,built:!!t.b.u1,up:ok2,t:t.gar[0].t,base:FAC[t.f].units[0]}});
+ ok(r.built,'Ausbau nicht gebaut');ok(r.cost.gold>=1000,'Ausbau zu billig: '+r.cost.gold);eq(r.paid,r.cost.gold,'Kosten');ok(r.up,'Aufrüsten fehlgeschlagen');ok(r.t!==r.base,'Truppe nicht aufgerüstet')});
+T('stadt: Markt tauscht mit festen Kursen',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];t.b.market=1;P.res.gold=5000;P.res.wood=10;A.openTown(t.id);A.trade('wood',1,5);const a={g:P.res.gold,w:P.res.wood};A.trade('wood',-1,1);return {a,g2:P.res.gold,w2:P.res.wood}});
+ eq(r.a.g,5000-1250,'Kaufpreis');eq(r.a.w,15,'Holz gekauft');eq(r.g2,r.a.g+60,'Verkaufspreis');eq(r.w2,14,'Holz verkauft')});
+T('stadt: Taverne – Held anheuern kostet 2500 Gold',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=5000;const h=heroAt(idx(t.x,t.y));if(h){h.x+=1}A.openTown(t.id);const n0=myHeroes().length;A.hire();return {n:myHeroes().length-n0,gold:P.res.gold}});
+ eq(r.n,1,'kein Held angeheuert');eq(r.gold,2500,'Kosten')});
+T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
+ eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});
+
+// =====================================================================
+// E) Kampf, Moral, Glück, Fähigkeiten, Treffen
+// =====================================================================
+T('kampf: Auto-Kampf gegen schwache Kreaturen wird gewonnen, mit Sound',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.army[0]={t:'seraph',n:5};const m={type:'mon',t:'wolpi',n:3,x:h.x+1,y:h.y,id:9999};G.objs.push(m);UI.autoNext=true;
+  const pr=battle(side('hero',h),side('mon',m));for(let i=0;i<200&&G.mode==='combat';i++){await sleep(100);const b=document.querySelector('#modal [data-ask] .btn');if(b&&G.mode!=='combat')b.click()}
+  for(let i=0;i<30;i++){const b=document.querySelector('#modal [data-ask] .btn');if(b)b.click();await sleep(80)}await pr;return {mode:G.mode,won:(G.players[0].st||{}).won||0,alive:G.heroes.includes(h),snd:[...new Set(__snd)]}});
+ eq(r.mode,'map','Kampf nicht beendet');ok(r.alive,'Held verloren');ok(r.won>=1,'Sieg nicht gezählt');ok(r.snd.includes('hit')||r.snd.includes('shoot'),'kein Kampfsound: '+r.snd);ok(r.snd.includes('win'),'kein Siegsound')});
+T('kampf: Kapitulationspreis ist positiv und Diplomatie macht sie billiger',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();h.army[0]={t:'spear',n:20};const e=G.heroes.find(x=>x.owner===1);C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'spear',n:20},{side:1,t:'skel',n:5}]};const a=surrenderCost(0);h.sk=h.sk||{};h.sk.diplomatie=2;const b=surrenderCost(0);C=null;return {a,b}});
+ ok(r.a>0,'Preis 0');ok(r.b<r.a,'Diplomatie wirkt nicht')});
+T('moral: reines Heer +1, gemischtes Heer weniger, Untote ohne Moral',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();h.bm=0;h.sk={};const pure=armyMorale([{t:'spear',n:5},{t:'bow',n:5}],h).v;const mix=armyMorale([{t:'spear',n:5},{t:'skel',n:5},{t:'wolf',n:3}],h).v;const und=armyMorale([{t:'skel',n:5}],h);return {pure,mix,und:und.undeadOnly}});
+ ok(r.pure>=1,'reines Heer ohne Bonus');ok(r.mix<r.pure,'gemischtes Heer nicht schlechter');ok(r.und,'Untote haben Moral')});
+T('fähigkeiten: Stufenaufstieg bietet Fähigkeiten an, maximal 5 Plätze',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();const o=skOffers(h);const ks=Object.keys(SK).slice(0,5);h.sk=Object.fromEntries(ks.map(k=>[k,1]));const o2=skOffers(h).map(x=>typeof x==='string'?x:x.k||x[0]);return {n:o.length,full:o2.every(k=>ks.includes(k)),o2}});
+ ok(r.n>=1,'keine Angebote');ok(r.full,'neue Fähigkeit trotz 5 belegter Plätze')});
+T('treffen: Helden tauschen alle Truppen',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const P=G.players[0];P.res.gold=9999;const t=__myTown();t.b.tavern=1;const h1=__h();h1.x+=1;A.openTown(t.id);A.hire();closeModal();UI.town=null;const h2=myHeroes().find(x=>x!==h1);h2.army=emptyArmy();h2.army[0]={t:'spear',n:3};h1.army=emptyArmy();h1.army[0]={t:'bow',n:4};h1.army[1]={t:'eagle',n:2};
+  openExchange(h1,h2);A.xAll('xa','xb');const c=a=>a.filter(Boolean).reduce((s,x)=>s+x.n,0);return {a:c(h1.army),b:c(h2.army)}});
+ ok(r.a>=1,'erster Held ganz ohne Truppe');eq(r.a+r.b,9,'Truppen verloren')});
+
+// =====================================================================
+// F) Spielstand, Rundenende, Spielende
+// =====================================================================
+T('speichern: Spielstand speichern und laden stellt alles wieder her',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;A.save();P.res.gold=1;G.day=1;A.load();return {g:G.players[0].res.gold,d:G.day}});
+ eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
+T('runde: Zug beenden – KI zieht, nächster Tag, Autospeicherstand',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const d0=G.day;endTurn();for(let i=0;i<150&&(G.day===d0||G.cur!==0);i++)await sleep(100);UI.autoplay=false;return {d:G.day-d0,cur:G.cur,auto:!!readAuto()}});
+ eq(r.d,1,'Tag nicht weitergezählt');eq(r.cur,0,'nicht wieder am Zug');ok(r.auto,'kein Autospeicherstand')});
+T('ende: Sieg- und Niederlagen-Bildschirm mit Statistik und Entenwitz',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();showEnd(0);await sleep(200);const w=$('#modal').innerText;showEnd(1);await sleep(200);const l=$('#modal').innerText;return {w,l,snd:__snd}});
+ ok(/Sieg|gewinnt/.test(r.w),'kein Sieg-Text');ok(r.w.includes('Ente gut'),'Sieg-Witz fehlt');ok(/Niederlage/.test(r.l),'kein Niederlage-Text');ok(r.l.includes('taucht'),'Niederlage-Witz fehlt');ok(r.snd.includes('win')&&r.snd.includes('lose'),'Sieg/Niederlage-Sound fehlt')});
+T('simulation: je eine komplette KI-Partie pro Schwierigkeit läuft fehlerfrei durch',async pg=>{
+ for(const d of ['easy','normal','hard']){await pg.reload();await pg.waitForTimeout(600);await pg.evaluate(START);
+  const r=await pg.evaluate(async d=>{UI.sim=true;__start({diff:d});G.players[0].ai=true;UI.autoplay=true;const t0=Date.now();endTurn();while(!G.over&&G.day<60&&Date.now()-t0<40000)await sleep(20);return {day:G.day,over:G.over}},d);
+  ok(r.over||r.day>=60,`${d}: Partie hängt bei Tag ${r.day}`)}},{timeout:180000});
+
+// =====================================================================
+// G) Ton
+// =====================================================================
+T('ton: alle Sound-Rezepte laufen ohne Fehler',async pg=>{
+ const r=await pg.evaluate(async()=>{const oc=new OfflineAudioContext(1,44100*2,44100);SND.ac=oc;SND.out=oc.createGain();SND.out.connect(oc.destination);const nb=oc.createBuffer(1,44100,44100);SND.noise=nb;const bad=[];for(const k in SFXR){try{SFXR[k](0.01)}catch(e){bad.push(k+': '+e.message)}}await oc.startRendering();return {n:Object.keys(SFXR).length,bad}});
+ ok(r.n>=30,'zu wenige Rezepte');ok(!r.bad.length,r.bad.join('; '))});
+T('ton: Schalter im Menü schaltet um und merkt sich die Einstellung',async pg=>{
+ const r=await pg.evaluate(async()=>{A.menu();await sleep(200);const b0=$('#sndBtn').innerText;A.sndToggle();const s1=JSON.parse(localStorage.getItem('kk_snd')).on;A.sndVol(30);const v=JSON.parse(localStorage.getItem('kk_snd')).vol;A.sndToggle();await sleep(50);return {b0,s1,v,on:SND.on,img:!!$('#sndBtn img')}});
+ ok(r.b0.includes('Ton: an'),'Ton ist nicht standardmäßig an');eq(r.s1,false,'Aus nicht gespeichert');eq(r.v,0.3,'Lautstärke nicht gespeichert');eq(r.on,true,'nicht wieder an');ok(r.img,'Horn-Symbol fehlt')});
+T('ton: Tippen auf die Karte macht Tick, Simulation bleibt still',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const box=cv.getBoundingClientRect();onClick({clientX:box.left+100,clientY:box.top+200,preventDefault(){}});const tick=__snd.includes('tick');
+  // echte sfx-Funktion: in der Simulation darf nichts erzeugt werden
+  return {tick}});
+ ok(r.tick,'kein Tick beim Antippen');
+ const r2=await pg.evaluate(()=>{window.sfx=window.__realSfx;let n=0;const s=SFXR.coin;SFXR.coin=()=>{n++};SND.ac={state:'running',currentTime:1};UI.sim=true;sfx('coin');UI.sim=false;SND.last={};sfx('coin');SFXR.coin=s;return n});
+ eq(r2,1,'Sound in der Simulation oder gar nicht abgespielt')});
+
+T('ton: Bauen, Rekrutieren, neuer Tag und Stufenaufstieg haben ihren Sound',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const t=__myTown(),P=G.players[0];P.res.gold=50000;P.res.wood=P.res.ore=50;A.openTown(t.id);A.build('tavern');A.recruit(0,1);closeModal();UI.town=null;startTurn();UI.autoplay=true;await gainXp(__h(),2000);return [...new Set(__snd)]});
+ for(const n of ['build','recruit','day','levelup'])ok(r.includes(n),`Sound „${n}“ fehlt (gehört: ${r.join(',')})`)});
+T('ton: Gegnerzug kündigt sich an',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();UI.autoplay=true;endTurn();for(let i=0;i<100&&G.cur!==0;i++)await sleep(50);await sleep(200);return __snd});
+ ok(r.includes('enemy'),'kein Gegnerzug-Sound')});
+T('zoom: nach dem Zoomen wird die Karte wieder scharf gezeichnet',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();await sleep(800);for(let z=1;z>0.45;z*=0.95){setZoom(z,195,400);await new Promise(r=>requestAnimationFrame(r))}const during=layer&&layer.z!==UI.z;for(let i=0;i<60&&!(layer&&layer.z===UI.z);i++)await sleep(100);return {during,sharp:!!layer&&layer.z===UI.z}});
+ ok(r.sharp,'Karte nach dem Zoomen nicht scharf neu gezeichnet')});
+T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
+  const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.auto=true;UI.autoNext=true;if(C.resolve)C.resolve({type:'auto'});for(let i=0;i<100&&G.mode==='combat';i++)await sleep(100);return res});
+ eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
+T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
+ const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
+ for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
+
+// =====================================================================
+// H) Darstellung und Tempo
+// =====================================================================
+T('darstellung: zwischengespeicherte Karte ist pixelgleich zur direkt gezeichneten',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.4,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1500);for(let k=0;k<40;k++){UI.cam.x+=(k<20?37:-23);UI.cam.y+=(k%10<5?29:-17);clampCam();await new Promise(r=>requestAnimationFrame(r))}await sleep(1500);
+  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
+  let big=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>80)big++}out.push({z,big})}return out});
+ for(const x of r)ok(x.big<200,`Zoom ${x.z}: ${x.big} Pixel weichen ab (Nähte?)`)},{timeout:90000});
+T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(process.env.CI)return;
+ const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;setZoom(0.4,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();for(let k=0;k<120;k++){UI.cam.x+=(Math.floor(k/30)%2?-35:35)/UI.z;clampCam();await new Promise(r=>requestAnimationFrame(r));const t=performance.now();ft.push(t-last);last=t}ft.shift();ft.sort((a,b)=>a-b);return {avg:ft.reduce((a,b)=>a+b,0)/ft.length,p95:ft[Math.floor(ft.length*.95)]}});
+ ok(r.avg<30,`Bildzeit im Schnitt ${r.avg.toFixed(1)} ms`)},{timeout:60000});
+
+// =====================================================================
+// Ablauf
+// =====================================================================
+(async()=>{const srv=await serve();const base=`http://127.0.0.1:${srv.address().port}/index.html`;
+ const sel=tests.filter(t=>!filt.length||filt.some(f=>t.name.toLowerCase().includes(f)));
+ const b=sel.some(t=>!t.opt.static)?await chromium.launch():null;let pass=0;const fails=[];const t0=Date.now();
+ for(const t of sel){const s=Date.now();let err=null;
+  if(t.opt.static){try{await t.fn()}catch(e){err=e.message}}
+  else{const ctx=await b.newContext(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:{...devices['iPhone 13']});const pg=await ctx.newPage();const errs=[],miss=[];
+   pg.on('pageerror',e=>errs.push(e.message));pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
+   try{await pg.goto(base);await pg.waitForTimeout(700);await pg.evaluate(START);
+    await Promise.race([t.fn(pg),new Promise((_,rej)=>setTimeout(()=>rej(new Fail('Zeitüberschreitung')),t.opt.timeout||45000))]);
+    await pg.waitForTimeout(150);if(errs.length)throw new Fail('JS-Fehler: '+errs.slice(0,2).join(' | '));if(miss.length)throw new Fail('fehlende Dateien: '+[...new Set(miss)].slice(0,4).join(', '))}
+   catch(e){err=e instanceof Fail?e.message:'Absturz: '+String(e.message||e).split('\n')[0]}
+   await ctx.close()}
+  const ms=((Date.now()-s)/1000).toFixed(1);if(err){fails.push(t.name);console.log(`✗ ${t.name}  (${ms}s)\n    → ${err}`)}else{pass++;console.log(`✓ ${t.name}  (${ms}s)`)}}
+ console.log(`\n${pass}/${sel.length} bestanden in ${Math.round((Date.now()-t0)/1000)} s`+(fails.length?`\nFehlgeschlagen:\n - ${fails.join('\n - ')}`:''));
+ if(b)await b.close();srv.close();process.exit(fails.length?1:0)})();

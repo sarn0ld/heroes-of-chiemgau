@@ -1,0 +1,35 @@
+name: Spiel testen
+
+on:
+  push:
+    branches: [ccr-d96ac0f2-e5eckb, main]
+    paths: ['heroes-of-chiemgau/**', '.github/workflows/spiel-testen.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Neuere Läufe ersetzen ältere – es zählt nur der aktuelle Stand
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser installieren
+        working-directory: heroes-of-chiemgau
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Tests ausführen
+        working-directory: heroes-of-chiemgau
+        env:
+          CI: '1'
+        run: node tests/run.js
