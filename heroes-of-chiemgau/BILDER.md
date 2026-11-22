@@ -157,3 +157,12 @@ Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.
 
 - `img/symbole/moral.webp` (goldene Fanfare mit blau-weißem Wimpel), `img/symbole/glueck.webp` (vierblättriges Kleeblatt)
 - `img/faehigkeiten/<fähigkeit>.webp` – je ein Symbol für jede Helden-Fähigkeit (Schlüssel wie in `SK` in der index.html: logistik, pfadfinder, aufklaerung, angriff, schiessen, ruestung, fuehrung, glueck, zauberei, intelligenz, landbesitz, diplomatie, feldscher)
+
+## Oberflächen-Symbole → `img/ui/<name>.webp`
+
+Emojis im Text werden automatisch durch Bilder ersetzt (Tabelle `EMOI` in der index.html: Emoji → Bildpfad).
+Fehlt ein Bild, bleibt das Emoji stehen. Neue Symbole: Bild nach `img/ui/` legen und in `EMOI` eintragen.
+Vorhanden u. a.: brille, hemd, bart, glatze, skateboard, drahtig, krone, freunde, linkzettel, schriftrolle, kalender, burg, sanduhr, stern,
+pferdekopf, zauberbuch, schere, hammer, weiter, speichern, laden, zurueck, kaefer, ausbau, runter, haken, schloss, weltkugel,
+glocke, kette, automat, fahne, flucht, totenkopf, herz, pokal, ente, pfote, fluegel, blutstropfen, spross, winken,
+augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm.
