@@ -962,7 +962,7 @@ async function interact(h,o){
   case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<200){if(hum)toast('⛴️ Zu wenig Bewegungspunkte für die Überfahrt.');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
    if(dest<0){if(hum)toast('⛴️ Der Anleger ist belegt.');return 'stay'}
-   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;if(G.ducks===1)await ask('⛴️ Der Fährmann erzählt …','<i>'+duckJoke(0)+'</i><br><br><span class="small">Der Fährmann lacht so laut, dass das Boot schaukelt.</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160));else toast('🦆 '+duckJoke(G.ducks-1),8000)}return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.','Selbst der Seewind muss kichern.'][(G.ducks-1)%5]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    return (await townAssault(h,o,idx(o.x,o.y)))?'enter':'stay';
