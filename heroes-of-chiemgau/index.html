@@ -185,6 +185,7 @@ body.mobile .town-hd .pic{width:104px;height:104px}.tsw .small{white-space:nowra
 details.log2 summary{cursor:pointer;color:var(--gold);margin:6px 0}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
 .sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
+.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.25em;display:inline-block}
 </style>
 </head>
 <body>
@@ -424,6 +425,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz','moral','glueck',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.webp`);
  for(const k of Object.keys(SK))loadImg('sk_'+k,`img/faehigkeiten/${k}.webp`);
+ for(const k of ['sanduhr','angst'])loadImg('ui_'+k,`img/ui/${k}.webp`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
@@ -1173,7 +1175,7 @@ async function combat(a,d){
    const s=C.queue.length?C.queue.shift():C.waitQ.shift();if(s.n<=0)continue;
    C.active=s;s.defending=false;if(human)renderCombatSide();
    const mo=U[s.t].undead?0:C.mor[s.side];
-   if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){sfx('fear');fx(s.c,'😨','#9cf');await cpause(500)}continue}
+   if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){sfx('fear');fx(s.c,'😨','#9cf','ui_angst');await cpause(500)}continue}
    const r=await stackTurn(s);
    if(r!=='wait'&&r!=='escape'&&s.n>0&&mo>0&&!s.moraled&&cWinner()<0&&Math.random()<mo/16){s.moraled=true;C.queue.unshift(s);clog(`${morIc(16)} Moralschub! ${uI(s.t)} ${U[s.t].n} handelt noch einmal.`);if(human){sfx('morale');fx(s.c,'🎺','#ffd96a','s_moral');await cpause(450)}}
    if(r==='escape'){winner=1-C.escape.side;break outer}
@@ -1261,7 +1263,7 @@ async function castSpell(si,sp,c){
  const sd=C.sides[si],h=sd.hero,S=SP[sp];const tg=spellTargets(si,sp,c);if(!tg.length)return;
  h.mana-=S.cost;sd.cast=true;
  clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse'}[sp]||'buff');
- for(const t of tg)fx(t.c,S.i,'#fff');
+ for(const t of tg)fx(t.c,S.i,'#fff','s_'+sp);
  await cpause(350);
  const amt=spellAmt(sp,h),dur=spellPower(h)+1;
  for(const t of tg){
@@ -1465,7 +1467,7 @@ function drawHero(h){
 function drawMap(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
  const sVW=VW,sVH=VH;ctx.save();ctx.scale(UI.z,UI.z);VW=MW();VH=MH();try{drawMapInner()}finally{VW=sVW;VH=sVH;ctx.restore()}
- if(!myTurn()){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-130,VH-(UI.mobile?130:70),260,32);ctx.fillStyle='#f0d890';ctx.font='16px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`⏳ ${G.players[G.cur].name} ist am Zug …`,VW/2,VH-(UI.mobile?114:54))}
+ if(!myTurn()){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-130,VH-(UI.mobile?130:70),260,32);ctx.fillStyle='#f0d890';ctx.font='16px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';{const y=VH-(UI.mobile?114:54),tx=`${G.players[G.cur].name} ist am Zug …`,im=IMG.ui_sanduhr;if(im){const w=ctx.measureText(tx).width;ctx.drawImage(im,VW/2-w/2-14,y-11,22,22);ctx.fillText(tx,VW/2+12,y)}else ctx.fillText('⏳ '+tx,VW/2,y)}}
 }
 /* Statische Ebene (Gelände, Objekte, Nebel) wird als ein Bild mit Rand zwischengespeichert –
    beim Scrollen und bei Heldenbewegung muss dann nur noch dieses Bild verschoben werden. */
@@ -1735,6 +1737,20 @@ function ask(title,text,buttons,img){return new Promise(res=>{
  modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
  $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
 })}
+/* ---------------- Emojis → Bilder ----------------
+   Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
+   Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
+const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "orte/kingdom", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz"};
+const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
+const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
+function emoSwap(root){if(!_emoRe||!root)return;const list=[];
+ if(root.nodeType===3){list.push(root)}else if(root.nodeType===1){if(EMO_SKIP.has(root.tagName)||root.closest('.noemo'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())list.push(n)}
+ for(const n of list){const t=n.nodeValue;if(!t||!_emoRe.test(t))continue;_emoRe.lastIndex=0;const par=n.parentElement;if(!par||EMO_SKIP.has(par.tagName)||par.closest('.noemo'))continue;
+  const f=document.createDocumentFragment();let last=0;t.replace(_emoRe,(m,i)=>{if(i>last)f.appendChild(document.createTextNode(t.slice(last,i)));
+   const im=document.createElement('img');im.className='emo';im.alt=m;im.src=`img/${EMOI[m.replace(/\uFE0F/g,'')]}.webp`;im.onerror=function(){this.replaceWith(document.createTextNode(m))};f.appendChild(im);last=i+m.length;return m});
+  if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)}}
+if(window.MutationObserver)new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')emoSwap(m.target);else for(const a of m.addedNodes)emoSwap(a)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+emoSwap(document.body);
 /* ---------------- Sound ----------------
    Alle Effekte werden im Browser erzeugt (Web Audio, keine Dateien).
    Austauschbar: Name in SND_FILES eintragen und sounds/<name>.m4a ablegen – dann spielt die Datei statt der Synthese. */
@@ -1755,47 +1771,47 @@ addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,
 function sndSet(on,vol){if(on!=null)SND.on=on;if(vol!=null)SND.vol=vol;if(SND.out)SND.out.gain.value=SND.vol;sndSave();if(SND.on){const ac=sndInit();if(ac)ac.resume().catch(()=>{})}}
 // Bausteine
 function _env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
-function tone(t,{f=440,f2,type='sine',a=0.005,d=0.2,v=0.3,det=0,lp}={}){const ac=SND.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);if(det)o.detune.value=det;
+function sTone(t,{f=440,f2,type='sine',a=0.005,d=0.2,v=0.3,det=0,lp}={}){const ac=SND.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);if(det)o.detune.value=det;
  let n=o;if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g);g.connect(SND.out);_env(g,t,a,v,d);o.start(t);o.stop(t+a+d+0.05)}
-function noise(t,{a=0.003,d=0.1,v=0.3,type='bandpass',f=1000,f2,q=1}={}){const ac=SND.ac,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=SND.noise;s.loop=true;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+d);fl.Q.value=q;
+function sNoise(t,{a=0.003,d=0.1,v=0.3,type='bandpass',f=1000,f2,q=1}={}){const ac=SND.ac,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=SND.noise;s.loop=true;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+d);fl.Q.value=q;
  s.connect(fl);fl.connect(g);g.connect(SND.out);_env(g,t,a,v,d);s.start(t,Math.random()*0.5);s.stop(t+a+d+0.05)}
-function bell(t,f,v=0.18,d=1.4){for(const [m,k] of [[1,1],[2.01,.5],[2.76,.35],[5.4,.15]])tone(t,{f:f*m,a:0.004,d:d/(m>2?1.8:1),v:v*k})}
+function sBell(t,f,v=0.18,d=1.4){for(const [m,k] of [[1,1],[2.01,.5],[2.76,.35],[5.4,.15]])sTone(t,{f:f*m,a:0.004,d:d/(m>2?1.8:1),v:v*k})}
 // Rezepte (dezent gehalten)
 const SFXR={
- click:t=>{noise(t,{f:2600,q:3,d:0.03,v:0.12});tone(t,{f:700,f2:450,d:0.04,v:0.05,type:'triangle'})},
- open:t=>{noise(t,{type:'highpass',f:3000,a:0.02,d:0.12,v:0.06});noise(t+0.06,{type:'highpass',f:4500,a:0.01,d:0.08,v:0.04})},
- coin:t=>{[0,0.07,0.15].forEach((o,i)=>{tone(t+o,{f:[1900,2400,2150][i],d:0.25,v:0.09,type:'triangle'});tone(t+o,{f:[1900,2400,2150][i]*2.7,d:0.12,v:0.03})})},
- res:t=>{tone(t,{f:140,f2:60,d:0.18,v:0.35});noise(t,{type:'lowpass',f:500,d:0.15,v:0.25})},
- build:t=>{[0,0.18,0.36].forEach(o=>{noise(t+o,{f:1300,q:2,d:0.06,v:0.3});tone(t+o,{f:320,f2:220,d:0.08,v:0.15,type:'triangle'})})},
- recruit:t=>{[0,0.12,0.3].forEach((o,i)=>{tone(t+o,{f:95,f2:55,d:0.18,v:i==2?0.4:0.28});noise(t+o,{type:'lowpass',f:300,d:0.08,v:0.15})})},
- day:t=>bell(t,523,0.14,1.6),
- week:t=>{bell(t,523,0.14,1.4);bell(t+0.55,392,0.14,1.8)},
- levelup:t=>{[523,659,784].forEach((f,i)=>tone(t+i*0.11,{f,type:'sawtooth',lp:2200,a:0.01,d:0.16,v:0.1}));tone(t+0.33,{f:1046,type:'sawtooth',lp:2600,a:0.01,d:0.6,v:0.12});tone(t+0.33,{f:784,type:'triangle',d:0.6,v:0.08})},
- step:t=>{noise(t,{f:380+Math.random()*120,q:2.5,d:0.05,v:0.12});tone(t,{f:130+Math.random()*20,f2:80,d:0.05,v:0.08})},
- chest:t=>{noise(t,{f:700,f2:1400,q:6,a:0.05,d:0.25,v:0.12});SFXR.coin(t+0.25)},
- art:t=>{[1046,1318,1568,2093,1568,2637].forEach((f,i)=>tone(t+i*0.07,{f,d:0.5,v:0.06}))},
- mine:t=>{SFXR.recruit(t);tone(t+0.35,{f:392,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.1});tone(t+0.35,{f:523,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.08})},
- ferry:t=>{noise(t,{type:'lowpass',f:500,a:0.25,d:0.6,v:0.2});noise(t+0.4,{type:'lowpass',f:400,a:0.3,d:0.6,v:0.15});tone(t+0.2,{f:196,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.12});tone(t+0.2,{f:247,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.1})},
- chapel:t=>{[262,330,392,523].forEach(f=>{tone(t,{f,a:0.15,d:1.2,v:0.07});tone(t,{f:f*2,a:0.15,d:1,v:0.025})})},
- maypole:t=>{[1568,1318,1568,2093].forEach((f,i)=>tone(t+i*0.13,{f,d:0.45,v:0.07,type:'triangle'}))},
- magic:t=>{[880,1109,1319,1760].forEach((f,i)=>tone(t+i*0.06,{f,d:0.6,v:0.06}));noise(t,{type:'highpass',f:6000,a:0.1,d:0.4,v:0.03})},
- join:t=>{[392,494,587,784].forEach((f,i)=>tone(t+i*0.09,{f,type:'triangle',d:0.3,v:0.1}))},
- flee:t=>{[0,0.08,0.16,0.24].forEach((o,i)=>noise(t+o,{type:'lowpass',f:600-i*100,d:0.06,v:0.2-i*0.04}))},
- enemy:t=>{for(let i=0;i<8;i++)noise(t+i*0.045,{type:'lowpass',f:420,d:0.05,v:0.05+i*0.015});tone(t+0.38,{f:80,f2:50,d:0.3,v:0.25})},
- hit:t=>{noise(t,{type:'highpass',f:2500+Math.random()*1500,d:0.07,v:0.25});tone(t,{f:1800+Math.random()*600,f2:900,d:0.09,v:0.06,type:'square',lp:4000});noise(t+0.02,{type:'lowpass',f:500,d:0.1,v:0.25})},
- shoot:t=>{tone(t,{f:330,f2:160,type:'triangle',d:0.12,v:0.18});noise(t+0.02,{f:2000,f2:600,q:1.5,a:0.02,d:0.2,v:0.08})},
- impact:t=>noise(t,{type:'lowpass',f:700,d:0.1,v:0.3}),
- bolt:t=>{for(let i=0;i<6;i++)noise(t+i*0.03,{type:'highpass',f:3000,d:0.03,v:0.25*(1-i/7)});tone(t,{f:1200,f2:90,type:'sawtooth',lp:3000,d:0.35,v:0.12});noise(t+0.1,{type:'lowpass',f:200,d:0.5,v:0.3})},
- fire:t=>{noise(t,{type:'lowpass',f:300,f2:1500,a:0.15,d:0.5,v:0.3});noise(t+0.1,{type:'bandpass',f:900,q:0.7,a:0.1,d:0.4,v:0.12})},
- heal:t=>{[523,659,784,1046,1318].forEach((f,i)=>tone(t+i*0.07,{f,d:0.55,v:0.06}))},
- buff:t=>{tone(t,{f:440,f2:880,a:0.05,d:0.35,v:0.08,type:'triangle'});tone(t+0.05,{f:660,f2:1320,a:0.05,d:0.35,v:0.05})},
- curse:t=>{tone(t,{f:400,f2:150,a:0.05,d:0.45,v:0.1,type:'sawtooth',lp:900})},
- death:t=>{tone(t,{f:260,f2:70,type:'sawtooth',lp:800,d:0.45,v:0.12});noise(t+0.15,{type:'lowpass',f:300,d:0.25,v:0.3})},
- morale:t=>{tone(t,{f:523,type:'sawtooth',lp:2200,a:0.01,d:0.12,v:0.1});tone(t+0.13,{f:784,type:'sawtooth',lp:2400,a:0.01,d:0.35,v:0.11})},
- luck:t=>{tone(t,{f:2093,d:0.4,v:0.07});tone(t+0.09,{f:2637,d:0.5,v:0.07})},
- fear:t=>tone(t,{f:300,f2:200,type:'triangle',a:0.02,d:0.3,v:0.07,det:-20}),
- win:t=>{[[523,0],[659,.15],[784,.3],[1046,.45],[784,.75],[1046,.9]].forEach(([f,o],i)=>{tone(t+o,{f,type:'sawtooth',lp:2400,a:0.01,d:i==5?1.2:0.22,v:0.1});tone(t+o,{f:f/2,type:'triangle',d:i==5?1.2:0.22,v:0.06})});bell(t+0.9,1046,0.06,1.6)},
- lose:t=>{[[392,0],[370,.3],[349,.6],[262,.95]].forEach(([f,o],i)=>{tone(t+o,{f,type:'sawtooth',lp:1100,a:0.03,d:i==3?1.3:0.32,v:0.09});tone(t+o,{f:f/2,type:'triangle',d:i==3?1.3:0.32,v:0.07})})},
+ click:t=>{sNoise(t,{f:2600,q:3,d:0.03,v:0.12});sTone(t,{f:700,f2:450,d:0.04,v:0.05,type:'triangle'})},
+ open:t=>{sNoise(t,{type:'highpass',f:3000,a:0.02,d:0.12,v:0.06});sNoise(t+0.06,{type:'highpass',f:4500,a:0.01,d:0.08,v:0.04})},
+ coin:t=>{[0,0.07,0.15].forEach((o,i)=>{sTone(t+o,{f:[1900,2400,2150][i],d:0.25,v:0.09,type:'triangle'});sTone(t+o,{f:[1900,2400,2150][i]*2.7,d:0.12,v:0.03})})},
+ res:t=>{sTone(t,{f:140,f2:60,d:0.18,v:0.35});sNoise(t,{type:'lowpass',f:500,d:0.15,v:0.25})},
+ build:t=>{[0,0.18,0.36].forEach(o=>{sNoise(t+o,{f:1300,q:2,d:0.06,v:0.3});sTone(t+o,{f:320,f2:220,d:0.08,v:0.15,type:'triangle'})})},
+ recruit:t=>{[0,0.12,0.3].forEach((o,i)=>{sTone(t+o,{f:95,f2:55,d:0.18,v:i==2?0.4:0.28});sNoise(t+o,{type:'lowpass',f:300,d:0.08,v:0.15})})},
+ day:t=>sBell(t,523,0.14,1.6),
+ week:t=>{sBell(t,523,0.14,1.4);sBell(t+0.55,392,0.14,1.8)},
+ levelup:t=>{[523,659,784].forEach((f,i)=>sTone(t+i*0.11,{f,type:'sawtooth',lp:2200,a:0.01,d:0.16,v:0.1}));sTone(t+0.33,{f:1046,type:'sawtooth',lp:2600,a:0.01,d:0.6,v:0.12});sTone(t+0.33,{f:784,type:'triangle',d:0.6,v:0.08})},
+ step:t=>{sNoise(t,{f:380+Math.random()*120,q:2.5,d:0.05,v:0.12});sTone(t,{f:130+Math.random()*20,f2:80,d:0.05,v:0.08})},
+ chest:t=>{sNoise(t,{f:700,f2:1400,q:6,a:0.05,d:0.25,v:0.12});SFXR.coin(t+0.25)},
+ art:t=>{[1046,1318,1568,2093,1568,2637].forEach((f,i)=>sTone(t+i*0.07,{f,d:0.5,v:0.06}))},
+ mine:t=>{SFXR.recruit(t);sTone(t+0.35,{f:392,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.1});sTone(t+0.35,{f:523,type:'sawtooth',lp:1500,a:0.03,d:0.35,v:0.08})},
+ ferry:t=>{sNoise(t,{type:'lowpass',f:500,a:0.25,d:0.6,v:0.2});sNoise(t+0.4,{type:'lowpass',f:400,a:0.3,d:0.6,v:0.15});sTone(t+0.2,{f:196,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.12});sTone(t+0.2,{f:247,type:'sawtooth',lp:700,a:0.06,d:0.7,v:0.1})},
+ chapel:t=>{[262,330,392,523].forEach(f=>{sTone(t,{f,a:0.15,d:1.2,v:0.07});sTone(t,{f:f*2,a:0.15,d:1,v:0.025})})},
+ maypole:t=>{[1568,1318,1568,2093].forEach((f,i)=>sTone(t+i*0.13,{f,d:0.45,v:0.07,type:'triangle'}))},
+ magic:t=>{[880,1109,1319,1760].forEach((f,i)=>sTone(t+i*0.06,{f,d:0.6,v:0.06}));sNoise(t,{type:'highpass',f:6000,a:0.1,d:0.4,v:0.03})},
+ join:t=>{[392,494,587,784].forEach((f,i)=>sTone(t+i*0.09,{f,type:'triangle',d:0.3,v:0.1}))},
+ flee:t=>{[0,0.08,0.16,0.24].forEach((o,i)=>sNoise(t+o,{type:'lowpass',f:600-i*100,d:0.06,v:0.2-i*0.04}))},
+ enemy:t=>{for(let i=0;i<8;i++)sNoise(t+i*0.045,{type:'lowpass',f:420,d:0.05,v:0.05+i*0.015});sTone(t+0.38,{f:80,f2:50,d:0.3,v:0.25})},
+ hit:t=>{sNoise(t,{type:'highpass',f:2500+Math.random()*1500,d:0.07,v:0.25});sTone(t,{f:1800+Math.random()*600,f2:900,d:0.09,v:0.06,type:'square',lp:4000});sNoise(t+0.02,{type:'lowpass',f:500,d:0.1,v:0.25})},
+ shoot:t=>{sTone(t,{f:330,f2:160,type:'triangle',d:0.12,v:0.18});sNoise(t+0.02,{f:2000,f2:600,q:1.5,a:0.02,d:0.2,v:0.08})},
+ impact:t=>sNoise(t,{type:'lowpass',f:700,d:0.1,v:0.3}),
+ bolt:t=>{for(let i=0;i<6;i++)sNoise(t+i*0.03,{type:'highpass',f:3000,d:0.03,v:0.25*(1-i/7)});sTone(t,{f:1200,f2:90,type:'sawtooth',lp:3000,d:0.35,v:0.12});sNoise(t+0.1,{type:'lowpass',f:200,d:0.5,v:0.3})},
+ fire:t=>{sNoise(t,{type:'lowpass',f:300,f2:1500,a:0.15,d:0.5,v:0.3});sNoise(t+0.1,{type:'bandpass',f:900,q:0.7,a:0.1,d:0.4,v:0.12})},
+ heal:t=>{[523,659,784,1046,1318].forEach((f,i)=>sTone(t+i*0.07,{f,d:0.55,v:0.06}))},
+ buff:t=>{sTone(t,{f:440,f2:880,a:0.05,d:0.35,v:0.08,type:'triangle'});sTone(t+0.05,{f:660,f2:1320,a:0.05,d:0.35,v:0.05})},
+ curse:t=>{sTone(t,{f:400,f2:150,a:0.05,d:0.45,v:0.1,type:'sawtooth',lp:900})},
+ death:t=>{sTone(t,{f:260,f2:70,type:'sawtooth',lp:800,d:0.45,v:0.12});sNoise(t+0.15,{type:'lowpass',f:300,d:0.25,v:0.3})},
+ morale:t=>{sTone(t,{f:523,type:'sawtooth',lp:2200,a:0.01,d:0.12,v:0.1});sTone(t+0.13,{f:784,type:'sawtooth',lp:2400,a:0.01,d:0.35,v:0.11})},
+ luck:t=>{sTone(t,{f:2093,d:0.4,v:0.07});sTone(t+0.09,{f:2637,d:0.5,v:0.07})},
+ fear:t=>sTone(t,{f:300,f2:200,type:'triangle',a:0.02,d:0.3,v:0.07,det:-20}),
+ win:t=>{[[523,0],[659,.15],[784,.3],[1046,.45],[784,.75],[1046,.9]].forEach(([f,o],i)=>{sTone(t+o,{f,type:'sawtooth',lp:2400,a:0.01,d:i==5?1.2:0.22,v:0.1});sTone(t+o,{f:f/2,type:'triangle',d:i==5?1.2:0.22,v:0.06})});sBell(t+0.9,1046,0.06,1.6)},
+ lose:t=>{[[392,0],[370,.3],[349,.6],[262,.95]].forEach(([f,o],i)=>{sTone(t+o,{f,type:'sawtooth',lp:1100,a:0.03,d:i==3?1.3:0.32,v:0.09});sTone(t+o,{f:f/2,type:'triangle',d:i==3?1.3:0.32,v:0.07})})},
 };
 // Abspielen: Datei (falls vorhanden) oder Synthese; gleiche Effekte kurz hintereinander werden zusammengefasst
 function sfx(n,delay){if(!SND.on||(typeof UI!=='undefined'&&UI.sim))return;const ac=SND.ac;if(!ac||ac.state!=='running')return;
