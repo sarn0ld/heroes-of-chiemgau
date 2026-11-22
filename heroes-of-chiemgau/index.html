@@ -780,7 +780,7 @@ function newDay(){
 }
 function dateStr(){const d=G.day-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map')return;closeModal();UI.busy=true;UI.path=null;
+ if(!G||UI.busy||G.over||G.mode!=='map')return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
   let next=G.cur+1;if(next>=n){newDay();next=0;if(allAI){if(G.day>=(UI.simMaxDay||70)){break}await new Promise(r=>setTimeout(r,0))}}
@@ -801,10 +801,11 @@ async function beginHumanTurn(){
 function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}try{localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
- toast('📅 '+dateStr());setTimeout(autoSave,0);
- const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
- const h=heroById(UI.sel);if(h)centerOn(h.x,h.y);else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
- renderSide();
+ const go=()=>{toast('📅 '+dateStr());setTimeout(autoSave,0);
+  const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
+  const h=heroById(UI.sel);if(h)centerOn(h.x,h.y);else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
+  renderSide()};
+ if(G.online&&G.mlog&&G.mlog.some(m=>m.s>(G.players[ME()].seenSeq||0)&&m.o!==ME())&&!UI.sim){renderSide();replayMoves().then(go)}else{if(G.online)G.players[ME()].seenSeq=G.mseq||0;go()}
 }
 function myHeroes(){return G.heroes.filter(h=>h.owner===ME())}
 function myTowns(){return G.objs.filter(o=>o.type==='town'&&o.owner===ME())}
@@ -838,7 +839,7 @@ async function moveHero(h,steps){
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o))){await townAssault(h,o,t)}
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
-  await animStep(h,t);h.mp-=c;did=true;
+  const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
   reveal(h.owner,h.x,h.y,5);
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
   const z=zocMap()[t];if(z>=0){const m=objById(z);if(m){await fightMonster(h,m);break}}
@@ -846,12 +847,29 @@ async function moveHero(h,steps){
  if(UI.path&&UI.path.hid===h.id){UI.path=null}
  renderSide();return did;
 }
+function panTo(x,y,ms){const sx=UI.cam.x,sy=UI.cam.y;centerOn(x,y);const ex=UI.cam.x,ey=UI.cam.y;UI.cam.x=sx;UI.cam.y=sy;if(Math.hypot(ex-sx,ey-sy)<4){UI.cam.x=ex;UI.cam.y=ey;return Promise.resolve()}
+ const t0=performance.now();return new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;UI.cam.x=sx+(ex-sx)*e;UI.cam.y=sy+(ey-sy)*e;if(p<1)requestAnimationFrame(f);else res()};f()})}
+async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,off=vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2;
+ if(UI.lastMover!==h.id){UI.lastMover=h.id;await panTo(h.x,h.y,off?450:200);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250/UI.speed)}
+ else if(off)await panTo(tx,ty,250)}
+async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),P=G.players[me],from=P.seenSeq||0;
+ const list=G.mlog.filter(m=>m.s>from&&m.o!==me);P.seenSeq=G.mseq||0;
+ const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);
+ const fog=G.fog[me];let shown=0;UI.busy=true;
+ try{for(let k=0;k<list.length;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
+  const h=heroById(hid);if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast('👀 Das ist seit deinem letzten Zug passiert');shown++;
+  const fx=grp[0].f%G.W,fy=(grp[0].f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
+  for(const m of grp){const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
+   const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
+   await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
+  delete h.ax;delete h.ay;await sleep(300)}}
+ finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false}}
 async function animStep(h,t){
  const tx=t%G.W,ty=(t/G.W)|0;
  const vis=G.fog[ME()][t]||G.fog[ME()][idx(h.x,h.y)];
  if(vis&&!UI.autoplay&&!UI.sim){
-  const dur=(isMe(h.owner)?110:80)/UI.speed,sx=h.x*TS,sy=h.y*TS,t0=performance.now();
-  if(!isMe(h.owner)){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y;if(vx<0||vy<0||vx>MW()-TS||vy>MH()-TS)centerOn(tx,ty)}
+  if(!isMe(h.owner))await followEnemy(h,tx,ty);
+  const dur=(isMe(h.owner)?110:170)/UI.speed,sx=h.x*TS,sy=h.y*TS,t0=performance.now();
   await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/dur);h.ax=sx+(tx*TS-sx)*p;h.ay=sy+(ty*TS-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()});
   delete h.ax;delete h.ay;
  }
