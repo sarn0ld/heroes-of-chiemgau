@@ -136,6 +136,15 @@ Prompt-Zusatz: *„nahtlos kachelbare Textur in Draufsicht, ohne Schatten von Ob
 `standard.png` (Wiese mit Bergen am Horizont) sowie optional je Gelände: `grass.png`, `dirt.png`, `sand.png`, `snow.png`,
 `swamp.png`, `forest.png`, `mount.png`, `road.png`. Blick leicht von oben auf ein offenes Schlachtfeld, die Mitte frei von Objekten.
 
+Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horizont die Stadtmauer, das Schlachtfeld davor frei:
+- `burg_kingdom.png`: bayerische Stadtmauer mit Tortürmen, blau-weißen Fahnen und Zwiebelturm dahinter, Wiese davor
+- `burg_covenant.png`: düstere Festungsmauer aus schwarzem Stein mit Knochenzinnen, grünem Geisterlicht und kahlem Boden davor
+
+## Neue Kartenorte → `img/objekte/<datei>.png`
+
+- `kapelle.png`: kleine weiße bayerische Wallfahrtskirche mit Zwiebelturm (gibt Moral)
+- `maibaum.png`: bayerischer Maibaum, blau-weiß gestreift, mit Kranz und Zunftschildern (gibt Glück)
+
 ## Bilder ins Spiel bringen
 
 Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.

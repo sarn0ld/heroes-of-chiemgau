@@ -266,7 +266,7 @@ const BLD={
 };
 const SP={
  arrow:{n:'Magischer Pfeil',l:1,cost:5,i:'✴️',tg:'enemy',d:'Schaden: 10×Macht+10'},
- haste:{n:'Eile',l:1,cost:6,i:'💨',tg:'ally',d:'+3 Geschwindigkeit'},
+ haste:{n:'Eile',l:1,cost:6,i:'💨',tg:'ally',d:'+2 Geschwindigkeit'},
  slow:{n:'Verlangsamen',l:1,cost:6,i:'🐌',tg:'enemy',d:'Halbiert Geschwindigkeit'},
  bless:{n:'Segen',l:1,cost:5,i:'🙏',tg:'ally',d:'Einheit macht immer Maximalschaden'},
  stone:{n:'Steinhaut',l:1,cost:5,i:'🗿',tg:'ally',d:'+4 Verteidigung'},
@@ -817,7 +817,7 @@ function newDay(){
 }
 function dateStr(){const d=G.day-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map'||!myTurn())return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;
+ if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
   let next=G.cur+1;if(next>=n){newDay();next=0;if(allAI){if(G.day>=(UI.simMaxDay||70)){break}await new Promise(r=>setTimeout(r,0))}}
@@ -997,14 +997,15 @@ async function fightMonster(h,m){
 function strWord(my,their){const r=their/Math.max(1,my);return r<0.25?'<span style="color:#7f7">sehr schwach</span>':r<0.45?'<span style="color:#bf7">schwach</span>':r<0.8?'<span style="color:#ff7">ebenbürtig</span>':r<1.3?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
 
 /* ---------------- Kampf ---------------- */
-const CW=15,CH=11;
+const CW=10,CH=8;
 const hxy=i=>[i%CW,(i/CW)|0];
 function hNb(i){const [x,y]=hxy(i),ds=(y&1)?[[1,0],[-1,0],[1,-1],[0,-1],[1,1],[0,1]]:[[1,0],[-1,0],[0,-1],[-1,-1],[0,1],[-1,1]],o=[];
  for(const [dx,dy] of ds){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<CW&&ny<CH)o.push(ny*CW+nx)}return o}
 function hDist(a,b){const [ax,ay]=hxy(a),[bx,by]=hxy(b);const aq=ax-((ay-(ay&1))>>1),bq=bx-((by-(by&1))>>1),dq=aq-bq,dr=ay-by;return (Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2}
-const ROWS={1:[5],2:[3,7],3:[2,5,8],4:[1,4,6,9],5:[0,3,5,7,10],6:[0,2,4,6,8,10],7:[0,2,3,5,7,8,10]};
+const ROWS={1:[4],2:[2,5],3:[1,4,6],4:[0,2,5,7],5:[0,2,4,5,7],6:[0,1,3,4,6,7],7:[0,1,2,4,5,6,7]};
 function stackAt(c){return C.stacks.find(s=>s.n>0&&s.c===c)}
-function spd(s){let v=U[s.t].spd;if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=3;return v}
+function bspd(T){return Math.max(2,Math.round(T.spd*0.7))}
+function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;return v}
 function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)}
 function sDef(s){const sd=C.sides[s.side],h=sd.hero;let d=U[s.t].def+(h?hstat(h,'def'):0)+(s.buffs.stone?4:0)+(sd.town&&sd.town.b.citadel?3:0);if(s.defending)d=Math.ceil(d*1.25);return d}
 function pool(s){return s.n<=0?0:(s.n-1)*U[s.t].hp+s.hp}
@@ -1016,7 +1017,7 @@ function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a
  let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);const ha=C.sides[a.side].hero,hd=C.sides[d.side].hero;
  m*=ranged?1+[0,.1,.25,.5][skl(ha,'schiessen')]:1+0.1*skl(ha,'angriff');m*=1-0.05*skl(hd,'ruestung');
  C.lucky=false;if(!mode&&C.luck&&C.luck[a.side]>0&&Math.random()<C.luck[a.side]/16){m*=2;C.lucky=true}
- if(U[a.t].shots&&!ranged)m*=0.5;if(ranged&&hDist(a.c,d.c)>10)m*=0.5;
+ if(U[a.t].shots&&!ranged)m*=0.5;if(ranged&&hDist(a.c,d.c)>7)m*=0.5;
  return Math.max(1,Math.round(dmg*m))}
 function canShoot(s){return U[s.t].shots&&s.shots>0&&!hNb(s.c).some(c=>{const e=stackAt(c);return e&&e.side!==s.side})}
 function reach(s){
@@ -1025,7 +1026,7 @@ function reach(s){
  const q=[s.c],dist=new Map([[s.c,0]]);
  while(q.length){const u=q.shift(),du=dist.get(u);if(du>=sp)continue;for(const v of hNb(u)){if(occ.has(v)||dist.has(v))continue;dist.set(v,du+1);res.set(v,{d:du+1,p:u});q.push(v)}}
  return res}
-function geo(){const land=UI.mobile&&UI.land,top=land?6:UI.mobile?52:30,bot=land?26:UI.mobile?102:12,rb=land?78:0,aw=VW-16-rb,ah=VH-top-bot,s3=Math.sqrt(3);
+function geo(){const land=UI.mobile&&UI.land,top=land?6:UI.mobile?84:30,bot=land?26:UI.mobile?102:12,rb=land?78:0,aw=VW-16-rb,ah=VH-top-bot,s3=Math.sqrt(3);
  const rN=Math.min(aw/((CW+0.5)*s3),ah/(CH*1.5+0.5)),rR=Math.min(ah/((CW+0.5)*s3),aw/(CH*1.5+0.5));const rot=UI.mobile&&rR>rN*1.15;
  const R=Math.max(8,rot?rR:rN),hw=s3*R,tw=hw*(CW+0.5),th=R*(CH*1.5+0.5);
  return rot?{R,hw,rot,tw,th,ox:(VW-rb-th)/2,oy:top+(ah-tw)/2}:{R,hw,rot,tw,th,ox:(VW-rb-tw)/2,oy:top+(ah-th)/2}}
@@ -1033,8 +1034,9 @@ function hc(i){const g=geo(),[x,y]=hxy(i),lx=x*g.hw+((y&1)?g.hw/2:0)+g.hw/2,ly=y
 function hexAt(px,py){const g=geo();let best=-1,bd=g.R;for(let i=0;i<CW*CH;i++){const [cx,cy]=hc(i),d=Math.hypot(px-cx,py-cy);if(d<bd){bd=d;best=i}}return best}
 function clog(t){C.log.push(t);if(C.log.length>80)C.log.shift();if(!C.fast)renderCombatSide()}
 function fx(c,text,col){if(C.fast)return;const [x,y]=hc(c);C.fx.push({x,y,text,col,t0:performance.now()})}
-function tween(ms,f){if(C.fast){f(1);return Promise.resolve()}ms/=UI.speed;const t0=performance.now();return new Promise(res=>{const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else res()};st()})}
-function cpause(ms){return C.fast?Promise.resolve():sleep(ms/UI.speed)}
+function cspeed(){return UI.speed*(C&&C.auto?4:1)}
+function tween(ms,f){if(C.fast){f(1);return Promise.resolve()}ms/=cspeed();const t0=performance.now();return new Promise(res=>{const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else res()};st()})}
+function cpause(ms){return C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
@@ -1044,7 +1046,7 @@ async function combat(a,d){
  C.mor=[a,d].map(sd=>armyMorale(sd.army,sd.hero).v);C.luck=[a,d].map(sd=>heroLuck(sd.hero).v);
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
   sd.army.forEach((sl,slot)=>{if(!sl||sl.n<=0)return;C.stacks.push({side:si,slot,t:sl.t,n:sl.n,n0:sl.n,hp:U[sl.t].hp,c:rows[k++]*CW+(si?CW-1:0),shots:U[sl.t].shots||0,ret:false,buffs:{},defending:false,waited:false})})});
- const no=ri(3,7);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(3,CW-4);if(!stackAt(c))C.obst.add(c)}
+ const no=ri(2,5);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))C.obst.add(c)}
  C.obstIcon={};for(const o of C.obst)C.obstIcon[o]=pick(['fels','laubbaum','fels','tanne']);
  if(human){G.mode='combat';closeModal();renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
@@ -1129,7 +1131,7 @@ function spellText(sp,h){const S=SP[sp],a=h?spellAmt(sp,h):null,d=h?spellPower(h
   bolt:`Ein Blitz schlägt in eine feindliche Einheit ein: ${n(a,'25 × Zaubermacht + 10')} Schaden.`,
   inferno:`Feuerball auf ein Feld und alle sechs Nachbarfelder: je ${n(a,'15 × Zaubermacht + 15')} Schaden. Trifft auch eigene Einheiten!`,
   heal:`Heilt eine eigene Einheit um ${n(a,'40 × Zaubermacht + 20')} Trefferpunkte und holt Gefallene zurück.`,
-  haste:`Eigene Einheit wird schneller: +3 Tempo für ${n(d,'Zaubermacht + 1')} Runden.`,
+  haste:`Eigene Einheit wird schneller: +2 Tempo für ${n(d,'Zaubermacht + 1')} Runden.`,
   slow:`Feindliche Einheit bewegt sich nur noch halb so weit, ${n(d,'Zaubermacht + 1')} Runden lang.`,
   bless:`Eigene Einheit trifft immer mit Maximalschaden, ${n(d,'Zaubermacht + 1')} Runden lang.`,
   stone:`Eigene Einheit bekommt +4 Verteidigung für ${n(d,'Zaubermacht + 1')} Runden.`}[sp];
@@ -1431,7 +1433,7 @@ function drawCombat(){
 function resLine(p){return `<div class="res">${RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,20)} ${p.res[r]}</span>`).join('')}</div>`}
 function slotHtml(s,key,i,sel,clickable){
  if(!s)return `<div class="slot ${clickable?'':'empty'} ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''}></div>`;
- const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
+ const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
 function renderSide(){if(UI.sim)return;UI.ver++;
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[ME()];
@@ -1487,7 +1489,7 @@ function renderTown(){
   return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}"><div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
    ${built?'<span style="color:#8f8">✔ gebaut</span>':`<div class="cost">${costNeed(b.cost,P)}</div>${!reqOk?`<div class="need">🔒 Erst bauen: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`:!aff?`<div class="need">${missText(b.cost,P)}</div>`:t.built?'<div class="need" style="color:var(--dim)">Heute schon gebaut – morgen wieder</div>':''}<button class="btn" ${reqOk&&aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`}</div>`}).join('');
  const recs=F.units.map((u,k)=>{if(!t.b['d'+(k+1)])return '';const T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
-  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${T.spd}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
+  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
    <div class="bgrid c2" style="width:100%"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
  let html=`<div class="panel ${canAct()?'':'ro'}" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button>${canAct()?'':'<div class="robanner">👀 Nur ansehen – du bist gerade nicht am Zug.</div>'}<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div>${(()=>{const ts=myTowns();if(ts.length<2)return '';const k=ts.findIndex(x=>x.id===t.id);return `<div class="tsw"><button class="btn" title="Vorherige Stadt" onclick="A.townStep(-1)">‹</button><span class="small">Stadt ${k+1} von ${ts.length}</span><button class="btn" title="Nächste Stadt" onclick="A.townStep(1)">›</button></div>`})()}<div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
