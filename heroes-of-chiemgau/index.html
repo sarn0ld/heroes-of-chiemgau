@@ -893,16 +893,17 @@ function checkEnd(){
  return false;
 }
 const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!',lose:'Was macht eine Ente nach einer verlorenen Schlacht? – Sie taucht erst mal unter.'};
+function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
  UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.removeItem('kk_auto')}catch(e){}
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],win=wi!=null&&isHuman(wi)&&(humans===1||G.online?wi===ME():true);
  const me=G.online?ME():(win?wi:Math.max(0,G.players.findIndex(x=>!x.ai))),P=G.players[me],st=P.st||{won:0,lost:0,towns:0,joined:0};
- const wl=wi!=null?leaderOf(wi):null,wName=wl?wl.name:(w?w.name:'Der Feind');
+ const wName=wi!=null?startHeroName(wi):'Der Feind',wl=wi!=null?(G.heroes.find(h=>h.owner===wi&&baseName(h.name)===wName)||{name:wName}):null;
  const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  const head=win?(humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)}${w&&!w.ai&&w.name!==wName?` (${esc(w.name)})`:''} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
+ const txt=win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
@@ -928,7 +929,7 @@ async function moveHero(h,steps){
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}break}
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
-    if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} (${G.players[eh.owner].name}, Stufe ${eh.level})${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
+    if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
    h.mp-=c;did=true;
    const w=await battle(side('hero',h),side('hero',eh));
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o))){await townAssault(h,o,t)}
@@ -1795,7 +1796,7 @@ function mapTile(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/UI.z
 function describeTile(i){
  if(!G.fog[ME()][i])return 'Unerforscht';
  const o=objAt(i),h=heroAt(i);let s=TER[G.terr[i]].n;
- if(h)s=`${heroIcon(h,20)} ${h.name} (${G.players[h.owner].name}) – Stärke: ${h.owner===ME()?'eigene':strVs(heroById(UI.sel),h)}`;
+ if(h)s=`${heroIcon(h,20)} ${h.name} · ${PCOLN[h.owner]||''} · Stufe ${h.level} – Stärke: ${h.owner===ME()?'eigene':strVs(heroById(UI.sel),h)}`;
  else if(o){switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':'feindlich'})${o.owner!==ME()&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=o.alm?'🛖 Almhütte (Gold + Rohstoffe)':'🔥 Lagerfeuer';break;case 'chest':s=`🧰 ${o.name||'Schatztruhe'}`;break;
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`⛏️ ${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`⛪ ${o.name}: Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`🎋 ${o.name}: Glück +1 bis zum nächsten Kampf`;break;
