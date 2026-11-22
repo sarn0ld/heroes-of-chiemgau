@@ -727,8 +727,7 @@ const DUCK=[
  'Treffen sich zwei Enten auf dem Chiemsee. Sagt die eine: „Quak!“ Sagt die andere: „Wahnsinn – genau das wollte ich auch gerade sagen!“',
  'Warum fliegen Enten im Winter nach Süden? – Weil’s zu Fuß bis Italien einfach zu weit ist.',
  'Watschelt eine Ente in die Wirtschaft: „Hast du Brot?“ – „Nein.“ Am nächsten Tag: „Hast du Brot?“ – „Nein! Und wenn du noch einmal fragst, nagle ich dir den Schnabel an den Stammtisch!“ Am dritten Tag: „Hast du Nägel?“ – „Nein.“ – „Hast du Brot?“',
- 'Welche Taste drückt eine Ente am Computer am liebsten? – Die Ente-r-Taste.',
- 'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!'];
+ 'Welche Taste drückt eine Ente am Computer am liebsten? – Die Ente-r-Taste.'];
 function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
@@ -893,7 +892,7 @@ function checkEnd(){
  if(humansLeft.length===0&&G.players.some(x=>!x.ai)){G.over=true;showEnd(left[0]);return true}
  return false;
 }
-const END_JOKE={win:'',lose:''};
+const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!',lose:'Was macht eine Ente nach einer verlorenen Schlacht? – Sie taucht erst mal unter.'};
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
  UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.removeItem('kk_auto')}catch(e){}
@@ -998,7 +997,7 @@ async function interact(h,o){
   case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<300){if(hum)toast('⛴️ Zu wenig Bewegungspunkte für die Überfahrt (300 nötig).');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
    if(dest<0){if(hum)toast('⛴️ Der Anleger ist belegt.');return 'stay'}
-   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.','Selbst der Seewind muss kichern.'][(G.ducks-1)%5]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
+   h.x=dest%G.W;h.y=(dest/G.W)|0;h.mp=Math.max(0,h.mp-300);reveal(h.owner,h.x,h.y,5);if(hum){toast(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`);centerOn(h.x,h.y);G.ducks=(G.ducks||0)+1;await ask(`⛴️ Überfahrt nach ${to.name.replace('Anleger ','')}`,'<b>Der Fährmann erzählt:</b><br><i>'+duckJoke(G.ducks-1)+'</i><br><br><span class="small">'+['Der Fährmann lacht so laut, dass das Boot schaukelt.','Ein Haubentaucher schaut beleidigt weg.','Am Ufer schnattert eine Ente – ob sie den Witz schon kannte?','Der Fährmann klopft sich auf die Schenkel.'][(G.ducks-1)%4]+'</span>',['🦆 Haha!'],iconHtml('o_faehre','⛴️',160))}return 'stay'}
   case 'town':
    if(o.owner===h.owner)return 'enter';
    if(hum&&!UI.sim&&!UI.autoplay&&armyCount(o.gar)>0){if(await askAttack(h,`🏰 ${o.name}`,`Die Garnison verteidigt die Stadt${o.owner>=0?' von '+G.players[o.owner].name:''}.<br><span class=small>Stärke: ${strVs(h,o)}</span>`,townIcon(o,150))==='cancel'){UI.path=null;delete h.plan;return 'stay'}}
