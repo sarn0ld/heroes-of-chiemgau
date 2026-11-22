@@ -189,6 +189,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
 .btn .emot,#status .emot,.toast .emot,.title .emot,h3 .emot,.tdate .emot,#mhud .emot{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}.btn .emot .emo,#status .emot .emo,.toast .emot .emo,.title .emot .emo,h3 .emot .emo,.tdate .emot .emo,#mhud .emot .emo{top:0}
 #status{display:flex;align-items:center;flex-wrap:wrap;column-gap:.3em}#status img{vertical-align:middle}
 #mact .emo,#mact .btn img{width:24px!important;height:24px!important;vertical-align:middle}.mbtn .emo{width:1.6em;height:1.6em}.mbtn2 .emo,.sndrow .emo{width:1.4em;height:1.4em}.title .emo{width:1.3em;height:1.3em}
+.olbtn .olwho{font-size:15px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -2036,7 +2037,15 @@ const A={
   const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
-  modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">🌐 ${g.name} · Tag ${g.day||1}${g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':'<span class="msub">warten auf Mitspieler</span>'}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}
+  const olItem=g=>{const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
+   const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';
+   if(g.pl&&g.pl.length){const teams=[];g.pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===g.slot?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
+    who=`<span class="msub olwho">${teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}</span>`}
+   else who=`<span class="msub">${esc(g.name||'')}</span>`;
+   const curN=g.pl&&g.cur!=null&&g.pl[g.cur]?esc(g.pl[g.cur].n):'',ago=agoTxt(g.updated);
+   const st=g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':`<span class="msub">${curN?curN+' ist dran':'warten auf Mitspieler'}${ago?' · zuletzt '+ago:''}</span>`;
+   return head+who+st};
+  modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn olbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">${olItem(g)}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}
   <button class="btn mbtn" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>
   <div class="small" style="margin-top:10px">🔗 kopiert deinen eigenen Link zum Spiel, z. B. um es in der App am Home-Bildschirm zu öffnen.</div></div>`)},
  startWith(o){closeModal();genWorld(o);backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
@@ -2263,6 +2272,9 @@ function sanitizeState(g){const walk=v=>{if(typeof v==='string')return v.replace
  walk(g);(g.players||[]).forEach((p,i)=>{if(!/^#[0-9a-f]{3,8}$/i.test(p.color||''))p.color=PCOL[i]||'#888';p.name=String(p.name||'').slice(0,40)});
  for(const h of g.heroes||[]){h.id=+h.id|0;h.name=String(h.name||'').slice(0,40)}for(const o of g.objs||[]){o.id=+o.id|0;if(o.to!=null)o.to=+o.to|0}return g}
 function myOnlineGames(){try{return JSON.parse(localStorage.getItem('kk_online')||'[]')}catch(e){return []}}
+// Kurzinfo eines Online-Spiels für die Liste (Karte, Spieler mit Farbe und Team)
+function onlineMeta(){if(!G)return {};return {map:G.map,pl:G.players.map((p,i)=>({n:startHeroName(i),c:p.color,t:teamOf(i),ai:!!p.ai})),cur:G.cur,updated:Date.now()}}
+function agoTxt(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<2?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tag${m>=2880?'en':''}`}
 function rememberOnline(g){try{const all=myOnlineGames(),old=all.find(x=>x.id===g.id&&x.token===g.token)||{},l=all.filter(x=>x!==old);l.unshift({...old,...g});localStorage.setItem('kk_online',JSON.stringify(l.slice(0,30)))}catch(e){}}
 function forgetOnline(id){try{localStorage.setItem('kk_online',JSON.stringify(myOnlineGames().filter(x=>x.id!==id)))}catch(e){}}
 function stateForUpload(){const on=G.online;G.online=null;const s=JSON.stringify(G);G.online=on;return s}
@@ -2278,7 +2290,7 @@ async function createOnline(){
  if(!r.id)throw new Error(r.error||'Server');
  G.online={id:r.id,token:r.tokens[0],slot:0,version:r.version,server};
  const invites=r.tokens.map((t,i)=>t&&i>0?{name:G.players[i].name,link:inviteLink(r.id,t)}:null).filter(Boolean);
- rememberOnline({id:r.id,token:r.tokens[0],slot:0,name:G.players[0].name,invites,day:1,server});
+ rememberOnline({id:r.id,token:r.tokens[0],slot:0,name:G.players[0].name,invites,day:1,server,...onlineMeta()});
  showInvites(invites);
 }
 function showInvites(invites){
@@ -2295,7 +2307,7 @@ async function loadOnline0(id,token,server){
  let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
  const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
  if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
- rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot});
+ rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot,...onlineMeta(),updated:r.updated||Date.now()});
  loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else{UI.lastSig=null;layer=null;UI.fogv=(UI.fogv||0)+1}resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
  if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();toast(`⏳ Jetzt ist ${G.players[G.cur].name} dran`)}else showWaiting();
@@ -2303,12 +2315,12 @@ async function loadOnline0(id,token,server){
 }
 async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
  await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
-  const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over){g.turn=turn;changed=true}if(r.over)g.over=true}catch(e){}}));
- if(changed){try{const now=myOnlineGames();for(const g of l){const n=now.find(x=>x.id===g.id&&x.token===g.token);if(n){n.turn=g.turn;if(g.over)n.over=true}}localStorage.setItem('kk_online',JSON.stringify(now.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex'){if(UI.page==='start')startScreen(false);else if(UI.page==='ol')A.onlineList()}}}
+  const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over||r.cur!==g.cur||(r.updated&&r.updated!==g.updated)){g.turn=turn;g.cur=r.cur;if(r.updated)g.updated=r.updated;changed=true}if(r.over)g.over=true}catch(e){}}));
+ if(changed){try{const now=myOnlineGames();for(const g of l){const n=now.find(x=>x.id===g.id&&x.token===g.token);if(n){n.turn=g.turn;n.cur=g.cur;n.updated=g.updated;if(g.over)n.over=true}}localStorage.setItem('kk_online',JSON.stringify(now.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex'){if(UI.page==='start')startScreen(false);else if(UI.page==='ol')A.onlineList()}}}
 async function onlineUpload(){
  const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over};
  for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
-   rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot});return true}
+   rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot,...onlineMeta()});return true}
   catch(e){if(e.status===409){toast('⚠️ Dein Zug konnte nicht gespeichert werden: '+esc(e.message));return false}await sleep(1500*(k+1))}}
  try{localStorage.setItem('kk_up_'+on.id,JSON.stringify(body))}catch(e){}toast('⚠️ Keine Verbindung – dein Zug wird automatisch erneut gesendet.');return false}
 async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null;try{b=JSON.parse(localStorage.getItem('kk_up_'+on.id)||'null')}catch(e){}if(!b)return true;

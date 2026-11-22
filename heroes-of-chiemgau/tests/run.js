@@ -299,6 +299,13 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
+T('online: Liste der laufenden Spiele zeigt Karte, Tag, Teams und wer dran ist',async pg=>{
+ const r=await pg.evaluate(async()=>{const now=Date.now();localStorage.setItem('kk_online',JSON.stringify([
+  {id:'a1',token:'t',slot:0,server:'http://127.0.0.1:9',name:'Juli',day:12,turn:true,map:'hh',cur:0,updated:now-3*3600e3,pl:[{n:'Juli',c:'#3a7bd5',t:1},{n:'Arne',c:'#d53a3a',t:1},{n:'Sisi',c:'#3aa55a',t:2},{n:'Andreas Hofer',c:'#e08a2a',t:2}]},
+  {id:'b2',token:'t',slot:1,server:'http://127.0.0.1:9',name:'Stefan',day:3,turn:false,map:'chiemgau',cur:0,updated:now-20*60e3,pl:[{n:'David',c:'#3a7bd5',t:0},{n:'Stefan',c:'#d53a3a',t:1}]}]));
+  A.onlineList();await sleep(300);return [...document.querySelectorAll('.olbtn')].map(b=>b.innerText.replace(/\s+/g,' '))});
+ ok(r.length===2,'Einträge: '+r.length);ok(/Haberer & Habsburger · Tag 12/.test(r[0]),'Kopfzeile 1: '+r[0]);ok(/Juli & Arne gegen Sisi & Andreas Hofer/.test(r[0]),'Teams 1: '+r[0]);ok(/du bist dran/.test(r[0]),'Status 1');
+ ok(/Chiemgau · Tag 3/.test(r[1])&&/David gegen Stefan/.test(r[1]),'Eintrag 2: '+r[1]);ok(/David ist dran · zuletzt vor 20 Min/.test(r[1]),'Status 2: '+r[1])});
 // =====================================================================
 // G) Ton
 // =====================================================================
