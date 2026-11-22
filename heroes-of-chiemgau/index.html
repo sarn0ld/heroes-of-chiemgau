@@ -130,7 +130,6 @@ body.mobile.land #mact{top:0;bottom:0;left:auto;width:78px;flex-direction:column
 body.mobile.land #mact .btn{min-height:0;font-size:12px}
 body.mobile.land #mhud{right:78px;padding:3px 8px;font-size:12px}
 body.mobile.land #status{bottom:0;right:78px}
-body.incombat #status{display:none}
 body.mobile.land.incombat #mhud{display:none}
 body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 /* Bildbetonte Oberfläche */
@@ -1138,7 +1137,7 @@ async function combat(a,d){
   sd.army.forEach((sl,slot)=>{if(!sl||sl.n<=0)return;C.stacks.push({side:si,slot,t:sl.t,n:sl.n,n0:sl.n,hp:U[sl.t].hp,c:rows[k++]*CW+(si?CW-1:0),shots:U[sl.t].shots||0,ret:false,buffs:{},defending:false,waited:false})})});
  const no=ri(1,4);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))C.obst.add(c)}
  C.obstIcon={};for(const o of C.obst)C.obstIcon[o]=pick(['fels','laubbaum','fels','tanne']);
- if(human){G.mode='combat';closeModal();renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
+ if(human){G.mode='combat';closeModal();status('');renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
  outer:for(;;){
   C.round++;for(const s of C.stacks){s.ret=false;s.waited=false;s.moraled=false}C.sides.forEach(s=>s.cast=false);
@@ -1296,7 +1295,7 @@ async function battle(a,d){
    removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc.type;(P.tav=P.tav||[]).unshift(h)}else removeHero(ls.ref)}
  if(ls.kind==='mon')removeObj(ls.ref);
  if(ws.kind==='mon'&&ws.ref.n<=0)removeObj(ws.ref);
- G.mode='map';C.fx=[];
+ G.mode='map';C.fx=[];status('');
  if(human){
   const youWon=isMe(ws.owner);
   const nm=sd=>sd.hero?`${heroIcon(sd.hero,26)} ${sd.hero.name}`:sd.kind==='town'?`${townIcon(sd.ref,26)} Garnison von ${sd.ref.name}`:`${uI((sd.army.find(Boolean)||{t:'wolf'}).t,26)} Wilde Kreaturen`;
