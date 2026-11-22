@@ -717,7 +717,7 @@ function genWorld(o){
  const take=(cond,blocking)=>{for(const i of free){if(occ[i]||!spaced(i))continue;if(blocking&&(isRoad(i)||pnb(i)<6))continue;if(cond&&!cond(i))continue;occ[i]=1;return i}return -1};
  const at=(i,ob)=>{ob.x=i%W;ob.y=(i/W)|0;return addObj(ob)};
  const NR={1:[12,22],2:[8,16],3:[5,11],4:[3,8],5:[2,5],6:[1,3],7:[1,2]};
- const westValley=i=>big&&[[7,73],[22,68]].some(([x,y])=>Math.hypot(i%W-x,((i/W)|0)-y)<12);
+ const westValley=i=>big&&[[22,68]].some(([x,y])=>Math.hypot(i%W-x,((i/W)|0)-y)<12);
  const mkMon=(i,bonus)=>{const y=(i/W)|0;const tier=clamp(1+Math.floor(dT(i)/(cg?7:6))+(bonus||0)+(cg&&y>=51&&!westValley(i)?1:0),1,7);
   let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
@@ -782,10 +782,11 @@ function landmarksCG(K){
   putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
   putT(10,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kaisertal'},0);
   // Bergstädte im Westen: Einkommen direkt vor der Tür
-  putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'});putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'});putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
+  putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'},0);putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'});putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
   putT(72,60,{type:'well',name:'Solequelle Piding'});
+  putT(63,11,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Burghausen'});// Burghausen ist durch Forst und Moor abgeschnitten
   // Wächter der beiden Moor-Durchgänge
   for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
