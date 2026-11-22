@@ -3,6 +3,9 @@
 Das Spiel nutzt automatisch Bilder aus dem Ordner `img/`, der neben der `index.html` liegt.
 Fehlt ein Bild, zeigt es weiter ein Emoji. Du kannst also Bild für Bild nachrüsten.
 
+
+> **Hinweis:** Im Spiel liegen die Bilder als **WebP** (kleiner, gleiche Qualität). Neue PNGs von Codex werden vor dem Einchecken auf 512 px verkleinert und in WebP umgewandelt.
+
 ## Qualität
 
 Ziel ist ein **detailreicher, hochauflösender, gemalter Look**, nicht Pixelgrafik.

@@ -409,14 +409,14 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.png`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.png`);
- for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.png`);
- for(const k of ['att','def','pow','know','gold','wood','ore','salz',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.png`);
- for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.png`);
- for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map();chunkPx=0});
- for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.png`)}
-function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`)}
- for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
+function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
+ for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
+ for(const k of ['att','def','pow','know','gold','wood','ore','salz',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.webp`);
+ for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
+ for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
+ for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.webp`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
@@ -438,7 +438,7 @@ function makeHero(owner,f,x,y,big){
  const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName);
  const avail=pool.filter(e=>!used.has(e.n));let ent=avail.length?avail[0]:null;if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
  const name=ent.n,desc=ent.d||'';
- loadImg('h_'+slug(baseName(name)),`img/helden/${slug(baseName(name))}.png`);
+ loadImg('h_'+slug(baseName(name)),`img/helden/${slug(baseName(name))}.webp`);
  G.usedNames.push(name);
  const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
  const cls=main?main.cls:Math.random()<.5?'warrior':'mage';
@@ -1753,7 +1753,7 @@ function startScreen(inGame){
 function mHead(title,back){backTrap();return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
 function ngHero(){const N=UI.ng;UI.page='ng';
  modal(`<div class="panel mpanel">${mHead(N.kind==='friends'?'Dein Held':'Wähle deinen Helden',N.kind==='friends'?'A.ngMode()':'startScreen(UI.inGame)')}
- <div class="hpick">${DEF_NAMES.ally.map(parseName).map(e=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${e.n===N.hero?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.png" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
+ <div class="hpick">${DEF_NAMES.ally.map(parseName).map(e=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${e.n===N.hero?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.webp" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
  <div class="choice"><button class="btn big mbtn" onclick="A.ngHeroNext()">Weiter ›</button></div></div>`)}
 function ngMode(){UI.page='ng';
  modal(`<div class="panel mpanel">${mHead('Wie spielt ihr?','startScreen(UI.inGame)')}<div class="mlist">
