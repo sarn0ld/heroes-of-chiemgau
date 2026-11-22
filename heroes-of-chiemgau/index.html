@@ -185,7 +185,10 @@ body.mobile .town-hd .pic{width:104px;height:104px}.tsw .small{white-space:nowra
 details.log2 summary{cursor:pointer;color:var(--gold);margin:6px 0}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
 .sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
-.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.25em;display:inline-block}
+.emot{display:inline}.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;display:inline-block;position:relative;top:-.08em}
+.btn .emot,#status .emot,.toast .emot,.title .emot,h3 .emot,.tdate .emot,#mhud .emot{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}.btn .emot .emo,#status .emot .emo,.toast .emot .emo,.title .emot .emo,h3 .emot .emo,.tdate .emot .emo,#mhud .emot .emo{top:0}
+#status{display:flex;align-items:center;flex-wrap:wrap;column-gap:.3em}#status img{vertical-align:middle}
+#mact .emo,#mact .btn img{width:24px!important;height:24px!important;vertical-align:middle}.mbtn .emo{width:1.6em;height:1.6em}.mbtn2 .emo,.sndrow .emo{width:1.4em;height:1.4em}.title .emo{width:1.3em;height:1.3em}
 </style>
 </head>
 <body>
@@ -1740,13 +1743,14 @@ function ask(title,text,buttons,img){return new Promise(res=>{
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "orte/kingdom", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz"};
+const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
  if(root.nodeType===3){list.push(root)}else if(root.nodeType===1){if(EMO_SKIP.has(root.tagName)||root.closest('.noemo'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())list.push(n)}
  for(const n of list){const t=n.nodeValue;if(!t||!_emoRe.test(t))continue;_emoRe.lastIndex=0;const par=n.parentElement;if(!par||EMO_SKIP.has(par.tagName)||par.closest('.noemo'))continue;
-  const f=document.createDocumentFragment();let last=0;t.replace(_emoRe,(m,i)=>{if(i>last)f.appendChild(document.createTextNode(t.slice(last,i)));
+  const f=document.createElement('span');f.className='emot';let last=0;// Bild und Text bleiben zusammen (auch in Spalten-Knöpfen)
+  t.replace(_emoRe,(m,i)=>{if(i>last)f.appendChild(document.createTextNode(t.slice(last,i)));
    const im=document.createElement('img');im.className='emo';im.alt=m;im.src=`img/${EMOI[m.replace(/\uFE0F/g,'')]}.webp`;im.onerror=function(){this.replaceWith(document.createTextNode(m))};f.appendChild(im);last=i+m.length;return m});
   if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)}}
 if(window.MutationObserver)new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')emoSwap(m.target);else for(const a of m.addedNodes)emoSwap(a)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -1778,6 +1782,7 @@ function sNoise(t,{a=0.003,d=0.1,v=0.3,type='bandpass',f=1000,f2,q=1}={}){const 
 function sBell(t,f,v=0.18,d=1.4){for(const [m,k] of [[1,1],[2.01,.5],[2.76,.35],[5.4,.15]])sTone(t,{f:f*m,a:0.004,d:d/(m>2?1.8:1),v:v*k})}
 // Rezepte (dezent gehalten)
 const SFXR={
+ tick:t=>{sNoise(t,{f:3800,q:4,d:0.018,v:0.09});sTone(t,{f:1500,f2:1100,d:0.02,v:0.025,type:'triangle'})},
  click:t=>{sNoise(t,{f:2600,q:3,d:0.03,v:0.12});sTone(t,{f:700,f2:450,d:0.04,v:0.05,type:'triangle'})},
  open:t=>{sNoise(t,{type:'highpass',f:3000,a:0.02,d:0.12,v:0.06});sNoise(t+0.06,{type:'highpass',f:4500,a:0.01,d:0.08,v:0.04})},
  coin:t=>{[0,0.07,0.15].forEach((o,i)=>{sTone(t+o,{f:[1900,2400,2150][i],d:0.25,v:0.09,type:'triangle'});sTone(t+o,{f:[1900,2400,2150][i]*2.7,d:0.12,v:0.03})})},
@@ -2033,7 +2038,7 @@ cv.addEventListener('mousedown',e=>{if(e.button===2&&G&&G.mode==='map'){UI.drag=
 window.addEventListener('mouseup',()=>{UI.drag=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(C&&C.targeting){C.targeting=null;renderCombatSide()}});
 cv.addEventListener('click',e=>{if(performance.now()-(UI.touchT||0)<800)return;onClick(e)});
-function onClick(e){
+function onClick(e){if(G)sfx('tick');
  if(!G||G.over)return;
  if(G.mode==='combat'){if(!C||!C.resolve)return;const c=C.hover;if(c<0)return;
   if(C.targeting){if(spellTargets(C.active.side,C.targeting,c).length)C.resolve({type:'spell',spell:C.targeting,target:c});else toast('Ungültiges Ziel');return}
@@ -2066,7 +2071,7 @@ function ptEnd(e){if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);
  if(pinch&&PT.size<2){pinch=null;if(PT.size===1){const p=[...PT.values()][0];tapS={x:p.x,y:p.y,cx:UI.cam.x,cy:UI.cam.y}}}
  if(PT.size===0){if(!dragged&&tapS&&e.type==='pointerup'){UI.touchT=performance.now();onTap(e)}tapS=null}}
 cv.addEventListener('pointerup',ptEnd);cv.addEventListener('pointercancel',ptEnd);
-function onTap(e){if(!G)return;const r=cv.getBoundingClientRect();UI.mouse=[e.clientX-r.left,e.clientY-r.top];
+function onTap(e){if(!G)return;sfx('tick');const r=cv.getBoundingClientRect();UI.mouse=[e.clientX-r.left,e.clientY-r.top];
  if(G.mode==='combat'&&C){const c=hexAt(UI.mouse[0],UI.mouse[1]);if(c<0)return;
   if(C.tapSel===c&&C.resolve){C.tapSel=-1;C.hover=c;onClick(e);return}
   C.tapSel=c;C.hover=c;combatHoverInfo();return}
