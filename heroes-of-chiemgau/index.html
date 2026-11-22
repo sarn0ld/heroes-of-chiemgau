@@ -156,7 +156,8 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .dlg-img img{filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 .dlg-img span{filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.ucard{position:relative;border:1px solid #6b5228;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%);padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ugrid{align-items:stretch;grid-auto-rows:1fr}.ucard>.bgrid:last-child,.ucard>.btn:last-child,.ucard>span:last-child{margin-top:auto}.ucard .cost+.bgrid,.ucard .need+.btn{margin-top:auto}
+.ucard{height:100%;box-sizing:border-box;position:relative;border:1px solid #6b5228;border-radius:10px;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%);padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .ucard .pic{height:110px;display:flex;align-items:center;justify-content:center}
 .ucard .badge{position:absolute;top:6px;right:6px;background:rgba(26,19,11,.85);border:1px solid var(--gold);color:#ffd96a;border-radius:12px;padding:1px 8px;font:bold 14px Georgia,serif;box-shadow:0 1px 4px #000}
 .ucard.built{border-color:#4f8f3a}
@@ -895,6 +896,9 @@ function showEnd(wi){
 }
 
 /* ---------------- Bewegung & Interaktion ---------------- */
+function nextTarget(){if(!G||!myTurn())return null;const cur=heroById(UI.sel),hs=myHeroes();const i=hs.indexOf(cur);const order=hs.slice(i+1).concat(hs.slice(0,i+1));
+ const h=order.find(x=>x.mp>=70&&x!==cur)||(cur&&cur.mp>=70?cur:null);if(h&&h!==cur)return {h};
+ const t=myTowns().find(t=>!t.built&&!(UI.tvis&&UI.tvis[t.id+':'+G.day])&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)));if(t)return {t};return h?{h}:null}
 function restorePlan(h){if(!h||h.plan==null||!myTurn())return;if(idx(h.x,h.y)===h.plan){delete h.plan;return}const P=findPaths(h,!!heroAt(h.plan));if(P.dist[h.plan]<Infinity)UI.path={hid:h.id,dest:h.plan,steps:pathTo(P,h.plan)};else delete h.plan}
 function guardAt(t,pref){const x=t%G.W,y=(t/G.W)|0,gs=G.objs.filter(o=>o.type==='mon'&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))===1);if(!gs.length)return null;
  const p=pref!=null?gs.find(o=>idx(o.x,o.y)===pref):null;return p||gs.slice().sort((a,b)=>b.n*U[b.t].aiv-a.n*U[a.t].aiv)[0]}
@@ -1360,7 +1364,7 @@ function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle(
  hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
  const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
- act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${h&&h.mp<70&&myHeroes().some(x=>x!==h&&x.mp>=70)?`<button class="btn" onclick="A.nextHero()" ${dis}>⏭<br>Nächster</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
+ act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${h&&h.mp<70||!h?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
 function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
 function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?64:30)/UI.z,rgt=(land?78:0)/UI.z;
@@ -1549,7 +1553,7 @@ function renderTown(){
  const t=objById(UI.town);if(!t||t.owner!==ME()){UI.town=null;closeModal();return}
  const P=G.players[ME()],F=FAC[t.f],h=heroAt(idx(t.x,t.y));const vh=h&&h.owner===ME()?h:null;
  const bpic=b=>b.id[0]==='u'?iconHtml('u_'+UPG[F.units[+b.id.slice(1)-1]],U[UPG[F.units[+b.id.slice(1)-1]]].i,90):b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
- const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
+ const blds=townBuilds(t).filter(b=>b.id[0]!=='u'||(t.b['d'+b.id.slice(1)]&&!t.b[b.id])).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
   const iu=b.id[0]==='d'?F.units[+b.id.slice(1)-1]:b.id[0]==='u'?UPG[F.units[+b.id.slice(1)-1]]:null;
   return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}">${iu?`<button class="btn ibtn" title="Infos zur Einheit" onclick="unitInfo('${iu}')">i</button>`:''}<div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
    ${built?'<span style="color:#8f8">✔ gebaut</span>':`<div class="cost">${costNeed(b.cost,P)}</div>${!reqOk?`<div class="need">🔒 Erst bauen: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`:!aff?`<div class="need">${missText(b.cost,P)}</div>`:t.built?'<div class="need" style="color:var(--dim)">Heute schon gebaut – morgen wieder</div>':''}<button class="btn" ${reqOk&&aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`}</div>`}).join('');
@@ -1607,6 +1611,7 @@ function renderExchange(){const a=heroById(UI.xch.a),b=heroById(UI.xch.b);if(!a|
 function armyArr(key){if(key==='xa')return heroById(UI.xch.a).army;if(key==='xb')return heroById(UI.xch.b).army;if(key==='g')return objById(UI.town).gar;if(key==='v'){const t=objById(UI.town);return heroAt(idx(t.x,t.y)).army}return heroById(UI.sel).army}
 const A={
  selHero(id){if(UI.mobile)A.side(false);UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h){centerOn(h.x,h.y);restorePlan(h)}renderSide()},
+ nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=1;A.openTown(na.t.id)}},
  nextHero(){const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>h.mp>=70)||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
   UI.path=null;await moveHero(h,steps);UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
