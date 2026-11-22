@@ -1780,7 +1780,12 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{UI.keys[e.key]=false});
 window.addEventListener('resize',resize);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>{},()=>{});
-if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='turn'){if(G&&G.online)checkOnline(false);else refreshOnlineList()}});
+async function openTurnGame(){await refreshOnlineList();const l=myOnlineGames().filter(g=>g.turn&&!g.over);
+ if(G&&G.online&&l.some(g=>g.id===G.online.id&&g.token===G.online.token)){if(!myTurn())await checkOnline(true);return}
+ if(!l.length){if(G&&G.online)checkOnline(false);return}
+ if(G&&!G.online&&!G.over)autoSave();
+ if(l.length===1){const g=l[0];loadOnline(g.id,g.token,g.server)}else{if(G&&$('#modal').style.display!=='flex')startScreen(!!G);A.onlineList();toast(`⚔️ Du bist in ${l.length} Spielen dran`)}}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='turn')openTurnGame()});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.installPrompt=e;if(!G&&$('#modal').style.display==='flex'&&UI.page==='start')startScreen(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
 window.addEventListener('pagehide',autoSave);
@@ -1919,7 +1924,7 @@ Object.assign(A,{
 function boot(data){loadAssets();resize();loop();
  if(data&&data.G){try{G=JSON.parse(data.G);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
  refreshOnlineList();
- const q=new URLSearchParams(location.search);if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}
+ const q=new URLSearchParams(location.search);if(q.get('push')){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(openTurnGame,300)}if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(IOS&&!STANDALONE){UI.pendingLink=inviteLink(id,t,srv);modal(`<div class="panel" style="width:min(520px,94vw)"><p class="title">⚔️ Wo willst du spielen?</p><div class="choice even" style="flex-direction:column;align-items:stretch;gap:10px"><button class="btn big" style="font-size:19px;padding:14px" onclick="A.toApp()">📱 In der App</button><button class="btn big" style="font-size:19px;padding:14px" onclick="A.hereGo()">🌐 Hier im Browser</button></div><div class="small" style="margin-top:10px">In der App bekommst du Benachrichtigungen, wenn du dran bist.</div></div>`);return}
   loadOnline(id,t,srv);return}
  startScreen(false)}

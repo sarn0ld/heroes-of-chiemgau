@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v2';
+const CACHE = 'hoc-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -38,6 +38,6 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of list) { if ('focus' in c) { c.postMessage({ type: 'turn' }); return c.focus(); } }
-    return self.clients.openWindow('./');
+    return self.clients.openWindow('./?push=1');
   })());
 });
