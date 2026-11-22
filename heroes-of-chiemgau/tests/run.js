@@ -286,9 +286,9 @@ T('hh: Menschen können auch österreichische Helden wählen',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('friends');await sleep(100);if(document.querySelector('[onclick*="ngSetMode"]'))A.ngSetMode('local');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
   const opts=[...$('#ph1').options].map(o=>o.value);$('#ph1').value='Sisi';A.ngPlayersNext();await sleep(600);return {opts,name:G.players[1].name,f:G.players[1].f,start:G.objs.find(o=>o.type==='town'&&o.owner===1&&o.cap).name}});
  ok(r.opts.includes('Sisi'),'Sisi nicht wählbar');eq(r.name,'Sisi','Spielername');eq(r.f,'covenant','Fraktion');ok(['Kufstein','Salzburg'].includes(r.start),'Startort '+r.start)});
-T('hh: Südseite bekommt Startkapital als Ausgleich',async pg=>{
- const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1]])}});return G.players.map(p=>p.res.gold)})()`);
- ok(r[1]>r[0],'kein Vorsprung für den Süden: '+r.join('/'))});
+T('hh: Salzburg und Walchsee bekommen Startkapital als Ausgleich, Kufstein nicht',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1],[2,1],[2,1]])}});const g={};G.players.forEach((p,i)=>{g[G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name]=p.res.gold});return g})()`);
+ ok(r['Salzburg']>r['Wasserburg am Inn']&&r['Walchsee']>r['Wasserburg am Inn'],'kein Vorsprung: '+JSON.stringify(r));eq(r['Kufstein'],r['Wasserburg am Inn'],'Kufstein mit Startkapital')});
 T('hh: Einrichtung bietet 6 Plätze und Teams 1–6, Bayern gegen Grabesbund',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
   const slots=document.querySelectorAll('[id^=pt][id$=t]').length,teams=$('#pt1t').options.length;$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';A.ngPlayersNext();await sleep(600);
