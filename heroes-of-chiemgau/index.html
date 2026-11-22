@@ -543,7 +543,7 @@ const tl=pts=>pts.map(q=>{const a=[q[0],q[1]];a.tile=1;return a});// Kachel-Koor
    Der Chiemgau-Teil entsteht genau wie auf der kleinen Karte; die neuen Orte sind bewusst nicht maßstabsgetreu (Salzburg unten rechts). */
 const HH={W:86,H:80},HH_SUED={gold:3000,crystal:5,ore:5};
 const HPL={'Kufstein':[7,73],'Ebbs':[8,68],'Niederndorf':[12,69],'Walchsee':[22,68],'Kössen':[31,67],'Waidring':[40,72],'Lofer':[48,74],'Unken':[55,70],'Schneizlreuth':[59,67],
- 'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[78,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Hallein':[82,75],'Grödig':[78,66]};
+ 'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[75,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Grödig':[78,66]};
 const HPEAKS=[['Zahmer Kaiser',13,70],['Wilder Kaiser',16,76],['Loferer Steinberge',44,77],['Reiteralpe',56,74],['Watzmann',69,76],['Untersberg',75,66],['Hoher Göll',79,76],['Heuberg (Wasserwand)',8,56]];
 const HH_NOPEAK=['Hochgern','Rauschberg'];// auf der großen Karte ohne Gipfelkreuz (nach Höhe gekürzt)
 function polyTiles(pts,f,ox){const q=pts.map(tp);let px=null,py=null;ox=ox||0;
@@ -584,6 +584,13 @@ function terrChiemgau(isl,big){
  for(const k of ['innN','mangfall','alz','traun','prien','achen','salzach'])polyTiles(RIV[k],i=>T[i]='water');
  const kg=[];// Königssee mit der Insel St. Bartholomä
  if(big){for(const r of [[[3.9,67],[4.5,73],[5,79]],[[75.7,33.8],[77,42],[79,52],[80,62],[80,69],[83,79]],[[48,75],[55,71],[60,67],[64,65],[71,66],[80,67]],[[52.5,66],[52,72]],[[35.7,67],[34,72]]])polyTiles(tl(r),i=>T[i]='water');
+  // Die Karte endet an der Salzach: dahinter nur dichter Wald (Weilhartsforst, unpassierbar)
+  const sal=RIV.salzach.map(tp).reverse().concat(tl([[77,42],[79,52],[80,62],[80,69],[83,79]])).sort((a,b)=>a[1]-b[1]);
+  const rx=y=>{for(let k=0;k<sal.length-1;k++){const [x0,y0]=sal[k],[x1,y1]=sal[k+1];if(y>=y0&&y<=y1)return x0+(x1-x0)*(y-y0)/((y1-y0)||1)}return y<sal[0][1]?sal[0][0]:sal[sal.length-1][0]};
+  for(let y=0;y<H;y++){const lim=rx(y+.5)+1.5;for(let x=Math.ceil(lim);x<W;x++){const i=idx(x,y);if(T[i]!=='water')T[i]='forest'}}
+  // Moorgürtel Schönramer Filz / Ainringer Moos quer durchs Flachland, Durchgänge bei Teisendorf und Laufen
+  for(let y=45;y<=48;y++)for(let x=56;x<=79;x++){const i=idx(x,y);if(T[i]==='water'||T[i]==='forest'&&x>rx(y)+1)continue;
+   if((y===45||y===48)&&n4[i]<.35)continue;T[i]=(x>=62&&x<=63)||(x>=74&&x<=75)?'grass':'swamp'}
   ell(72.5,77,1.6,3.2,i=>T[i]='water');for(const i of [idx(72,77)]){T[i]='grass';isl[i]=1;kg.push(i)}
   for(const i of kg){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}}
  // Inseln
@@ -607,9 +614,10 @@ function terrChiemgau(isl,big){
   ['Trostberg','Garching an der Alz','Burgkirchen','Burghausen'],['Traunstein','Waging am See','Tittmoning','Burghausen'],['Altötting','Emmerting','Burghausen'],['Wasserburg','Gars am Inn','Kraiburg','Altötting'],
   ['Siegsdorf','Teisendorf'],['Tittmoning','Fridolfing'],['Garching an der Alz','Kirchweidach','Tittmoning']];
  // große Karte: Talstraße zwischen den österreichischen Städten (keine Straße über die Berge nach Bayern)
- if(big)ROADS.push(['Kufstein','Niederndorf','Walchsee','Kössen','Waidring','Lofer','Unken','Schneizlreuth','Bad Reichenhall','Salzburg'],['Salzburg','Berchtesgaden'],['Salzburg','Hallein'],['Kufstein','Ebbs']);
+ if(big)ROADS.push(['Kufstein','Niederndorf','Walchsee','Kössen','Waidring','Lofer','Unken','Schneizlreuth','Bad Reichenhall','Salzburg'],['Salzburg','Berchtesgaden'],['Kufstein','Ebbs']);
  for(const r of ROADS)for(let k=0;k<r.length-1;k++)carve(wp(r[k]),wp(r[k+1]),isl);
  for(const t of towns)T[idx(t.x,t.y)]='grass';
+ if(big)for(let y=45;y<=48;y++)for(let x=56;x<=79;x++){const i=idx(x,y);if((T[i]==='road')&&!((x>=62&&x<=63)||(x>=74&&x<=75)))T[i]='swamp'}// keine Abkürzung durchs Moor
  // Anleger
  const shore=(tx,ty,cond)=>{let best=-1,bd=1e9;for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(!TER[T[i]].p||!cond(i)||T[i]==='bridge'||towns.some(t=>t.x===x%W&&t.y===y))continue;
   if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='water'))continue;const d=Math.hypot(x+.5-tx,y+.5-ty)+(T[i]==='road'?1.5:0);if(d<bd){bd=d;best=i}}return best};
@@ -625,7 +633,7 @@ function terrChiemgau(isl,big){
  for(const [n,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);L.push({t:n,x:(x|0)+.5,y:(y|0)+1.15,k:'mount'})}
  L.push({t:'Chiemsee',x:38,y:36.6,k:'lake'},{t:'Simssee',x:15.3,y:42.4,k:'lake2'},{t:'Waginger See',x:61.2,y:36.6,k:'lake2'},{t:'Inn',x:5.3,y:34,k:'river'},{t:'Inn',x:29,y:3.2,k:'river'},{t:'Alz',x:44.6,y:18,k:'river'},
   {t:'Traun',x:53.5,y:37,k:'river'},{t:'Prien',x:21.5,y:47,k:'river'},{t:'Tiroler Achen',x:36.6,y:58.3,k:'river'},{t:'Salzach',x:66,y:20,k:'river'},{t:'Herrenchiemsee',x:29.6,y:43.9,k:'isle'},{t:'Fraueninsel',x:33.5,y:39.75,k:'isle'},
-  {t:'Chiemgauer Alpen',x:40,y:62.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:50.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:35.9,k:'isle'},{t:'Österreich',x:71.5,y:14,k:'region2'});
+  {t:'Chiemgauer Alpen',x:40,y:62.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:50.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:35.9,k:'isle'},...(big?[{t:'Weilhartsforst',x:78,y:16,k:'region2'},{t:'Schönramer Filz',x:68.5,y:47,k:'isle'},{t:'Ainringer Moos',x:77.5,y:49.6,k:'isle'}]:[{t:'Österreich',x:71.5,y:14,k:'region2'}]));
  return {towns,docks};
 }
 function terrRandom(n){n=n||2;
@@ -774,7 +782,9 @@ function landmarksCG(K){
   putT(9,75,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Kufstein'});putT(9,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ebbs'});putT(20,66,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Walchsee'});putT(25,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kössen'});
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
-  putT(72,60,{type:'well',name:'Solequelle Piding'});putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
+  putT(72,60,{type:'well',name:'Solequelle Piding'});
+  // Wächter der beiden Moor-Durchgänge
+  for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
    const b=at(docks.bart,{type:'ferry',name:'Anleger St. Bartholomä'});occ[docks.bart]=1;a.to=b.id;b.to=a.id}}
  // Inseln & Fähren
