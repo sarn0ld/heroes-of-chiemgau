@@ -71,6 +71,27 @@ Wichtig: Kreaturen **blicken nach rechts**, das Spiel spiegelt sie für die Gege
 | `ogre.png` | Oger mit Keule |
 | `unicorn.png` | Weißes Einhorn, aufbäumend |
 
+## Aufgerüstete Einheiten → `img/einheiten/<datei>.png`
+
+Wie oben: Kreaturen blicken nach rechts, transparenter Hintergrund. Jede aufgerüstete Fassung soll **erkennbar dieselbe Figur, aber prächtiger, größer und stärker** wirken als die Grundfassung.
+
+| Datei | Motiv |
+|---|---|
+| `spear2.png` | Hellebardier: bayerischer Landsknecht mit Hellebarde, Brustpanzer und Federbarett, blau-weiß |
+| `bow2.png` | Armbrustschütze: schwere Armbrust, Lederwams, grüner Hut mit großer Feder |
+| `eagle2.png` | Königsadler: goldener Riesenadler mit Blitzen im Gefieder und kleinem Kronenkamm, im Flug |
+| `sword2.png` | Kreuzritter: Plattenrüstung mit blau-weißem Rauten-Wappenrock, Langschwert und Schild |
+| `monk2.png` | Zelot: Mönch in weißer Kutte mit goldenem Saum, schleudert heilige Flammen |
+| `lancer2.png` | Champion: schwer gepanzerter Ritter auf gepanzertem Schlachtross, lange Lanze, Wimpel |
+| `seraph2.png` | Erzengel: strahlender Engel in goldener Rüstung mit großen weißen Flügeln und Flammenschwert |
+| `skel2.png` | Skelettwächter: Skelett in rostiger Rüstung mit Hellebarde und Turmschild |
+| `ghoul2.png` | Moderghul: massiger, halb verwester Untoter mit Ketten und langen Klauen |
+| `wraith2.png` | Todesfee: kreischender Frauengeist in wehenden Fetzen, bläulich leuchtend |
+| `vamp2.png` | Vampirfürst: Vampir-Adliger in prächtigem roten Mantel, Fledermausflügel-Kragen |
+| `lich2.png` | Erzlich: Skelettmagier mit Krone und dunkler Robe, violett-grüne Magie |
+| `dread2.png` | Höllenritter: Ritter in schwarzer Stachelrüstung auf brennendem Skelettross |
+| `dragon2.png` | Geisterdrache: durchscheinender, geisterhafter Knochendrache mit blauem Leuchten |
+
 ## Orte → `img/orte/<datei>.png`
 
 | Datei | Motiv |
