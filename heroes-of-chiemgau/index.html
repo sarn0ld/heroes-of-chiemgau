@@ -375,7 +375,7 @@ function pDiff(p){const P=G.players[p];return (P&&P.diff)||G.diff||'normal'}
 function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
-const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a'],PCOLN=['Blau','Rot','Grün','Orange'];
+const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5'],PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis'];
 function emptyArmy(){return [null,null,null,null,null,null,null]}
 function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
@@ -527,7 +527,14 @@ const RIV={
  achen:[[47.63,12.405],[47.69,12.40],[47.725,12.43],[47.76,12.464],[47.79,12.47],[47.815,12.48],[47.835,12.49]],
 };
 const CHIEMSEE=[[47.885,12.335],[47.893,12.36],[47.897,12.385],[47.889,12.405],[47.888,12.425],[47.90,12.45],[47.925,12.465],[47.942,12.478],[47.93,12.505],[47.905,12.528],[47.886,12.545],[47.862,12.545],[47.842,12.525],[47.832,12.495],[47.835,12.46],[47.83,12.43],[47.834,12.395],[47.842,12.372],[47.856,12.358],[47.872,12.343]];
-const tp=p=>p[0]>40?geo2t(p[0],p[1]):p;
+const tp=p=>p.tile?p:p[0]>40?geo2t(p[0],p[1]):p;
+const tl=pts=>pts.map(q=>{const a=[q[0],q[1]];a.tile=1;return a});// Kachel-Koordinaten (sonst gilt x>40 als Breitengrad)
+/* „Haberer & Habsburger“: Chiemgau-Karte nach Süden und Osten erweitert (Tirol, Salzburger und Berchtesgadener Land).
+   Der Chiemgau-Teil entsteht genau wie auf der kleinen Karte; die neuen Orte sind bewusst nicht maßstabsgetreu (Salzburg unten rechts). */
+const HH={W:86,H:80},HH_SUED={gold:3000,crystal:5,ore:5};
+const HPL={'Kufstein':[7,73],'Ebbs':[8,68],'Niederndorf':[12,69],'Walchsee':[22,68],'Kössen':[31,67],'Waidring':[40,72],'Lofer':[48,74],'Unken':[55,70],'Schneizlreuth':[59,67],
+ 'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[78,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Hallein':[82,75],'Grödig':[78,66]};
+const HPEAKS=[['Zahmer Kaiser',13,70],['Wilder Kaiser',16,76],['Unterberghorn',29,73],['Loferer Steinberge',44,77],['Reiteralpe',56,74],['Lattengebirge',64,69],['Untersberg',75,66],['Watzmann',69,76],['Hoher Göll',79,76]];
 function polyTiles(pts,f,ox){const q=pts.map(tp);let px=null,py=null;ox=ox||0;
  for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*8));
   for(let s=0;s<=n;s++){const x=Math.floor(x0+(x1-x0)*s/n+ox),y=Math.floor(y0+(y1-y0)*s/n);if(x===px&&y===py)continue;
@@ -538,10 +545,11 @@ function polyNear(pts,r,f){const q=pts.map(tp);
    for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inMap(x,y)&&Math.hypot(x+.5-cx,y+.5-cy)<=r)f(idx(x,y))}}}
 function ell(cx,cy,rx,ry,f){for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++)for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++){if(!inMap(x,y))continue;const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)f(idx(x,y),x,y)}}
 function inPoly(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c}
-function terrChiemgau(isl){
- const W=CG.W,H=CG.H,T=G.terr,n1=noise(W,H,4),n2=noise(W,H,6),n3=noise(W,H,5),n4=noise(W,H,3);
+function terrChiemgau(isl,big){
+ const W=big?HH.W:CG.W,H=big?HH.H:CG.H,T=G.terr,n1=noise(W,H,4),n2=noise(W,H,6),n3=noise(W,H,5),n4=noise(W,H,3);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);let t=n3[i]>0.66?'forest':n4[i]<0.27?'dirt':'grass';
-  if(y>=49){const lim=y>=52?0.52-(y-52)*0.014:0.8;t=n1[i]>lim?'mount':n2[i]>0.52?'forest':(y>=58&&n2[i]<0.3)?'snow':n4[i]<.3?'dirt':'grass'}
+  const yy=big&&x>=70?y-4:y;// große Karte: Salzburger Flachland im Osten reicht weiter nach Süden
+  if(yy>=49){const y=yy,lim=y>=52?0.52-(y-52)*0.014:0.8;t=n1[i]>lim?'mount':n2[i]>0.52?'forest':(y>=58&&n2[i]<0.3)?'snow':n4[i]<.3?'dirt':'grass'}
   else if(t!=='forest'&&Math.random()<0.035)t='forest';
   T[i]=t}
  // Täler in den Bergen
@@ -549,7 +557,11 @@ function terrChiemgau(isl){
  for(const r of [RIV.prien,RIV.achen,RIV.traun])polyNear(r,1.7,clear);
  for(const n of ['Aschau','Sachrang','Marquartstein','Unterwössen','Reit im Winkl','Inzell','Grassau','Siegsdorf','Bergen']){const [x,y]=geo2t(...PLACES[n]);ell(x,y,2.2,2.2,clear)}
  polyNear([[47.70,12.635],[47.69,12.58],[47.677,12.47]],1.3,clear);
+ if(big){// Täler: Inntal (Kufstein), Talstraße der Österreicher, Saalach, Salzachtal, Berchtesgadener Tal
+  for(const v of [[[4,64],[5,72],[6,79]],[[7,73],[12,69],[22,68],[31,67],[40,72],[48,74],[55,70],[59,67],[64,64],[71,66],[79,70]],[[64,64],[66,58],[68,52]],[[76,48],[78,56],[79,70],[82,79]],[[74,71],[72,74]],[[48,74],[49,66],[50,60]]])polyNear(tl(v),1.8,clear);
+  for(const n in HPL){const [x,y]=HPL[n];ell(x+.5,y+.5,2,2,clear)}}
  for(const [,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);if(inMap(x|0,y|0))T[idx(x|0,y|0)]='mount'}
+ if(big)for(const [,x,y] of HPEAKS)T[idx(x,y)]='mount';
  // Moore & Seen
  ell(33.5,48.4,3.3,1.4,i=>T[i]='swamp');ell(27,33.6,2.6,1.8,i=>{if(Math.random()<.55)T[i]='swamp'});ell(46,34,1.8,1.2,i=>{if(Math.random()<.5)T[i]='swamp'});
  const poly=CHIEMSEE.map(p=>geo2t(p[0],p[1]));
@@ -559,6 +571,10 @@ function terrChiemgau(isl){
  ell(62,32.5,1.6,3.2,i=>T[i]='water');
  polyTiles(RIV.innS,i=>T[i]='water');polyTiles(RIV.innS,i=>T[i]='water',1);
  for(const k of ['innN','mangfall','alz','traun','prien','achen','salzach'])polyTiles(RIV[k],i=>T[i]='water');
+ const kg=[];// Königssee mit der Insel St. Bartholomä
+ if(big){for(const r of [[[3.9,67],[4.5,73],[5,79]],[[75.7,33.8],[77,42],[79,52],[80,62],[80,69],[83,79]],[[48,75],[55,71],[60,67],[64,65],[71,66],[80,67]],[[52.5,66],[52,72]],[[35.7,67],[34,72]]])polyTiles(tl(r),i=>T[i]='water');
+  ell(72.5,77,1.6,3.2,i=>T[i]='water');for(const i of [idx(72,77)]){T[i]='grass';isl[i]=1;kg.push(i)}
+  for(const i of kg){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}}
  // Inseln
  const herren=[];ell(29.6,42.2,2.0,1.2,(i,x,y)=>{T[i]='grass';isl[i]=1;herren.push(i)});
  const frauen=[idx(32,40),idx(33,40),idx(34,40)];for(const i of frauen){T[i]='grass';isl[i]=1}
@@ -567,8 +583,11 @@ function terrChiemgau(isl){
  const towns=[{name:'Wasserburg am Inn',key:'Wasserburg',x:15,y:19,owner:0,cap:1},{name:'Traunstein',key:'Traunstein',x:49,y:41,owner:1,cap:1},
   {name:'Rosenheim',key:'Rosenheim',x:9,y:42,owner:-1,big:1},{name:'Prien am Chiemsee',key:'Prien',x:23,y:41,owner:-1},{name:'Trostberg',key:'Trostberg',x:41,y:22,owner:-1},{name:'Ruhpolding',key:'Ruhpolding',x:52,y:53,owner:-1},
   {name:'Burghausen',key:'Burghausen',x:65,y:8,owner:-1,fort:1}];
+ if(big){towns.find(t=>t.key==='Ruhpolding').y=56;towns.find(t=>t.key==='Ruhpolding').x=49;
+  towns.push({name:'Kloster Gars',key:'Gars am Inn',x:25,y:10,owner:-1},{name:'Kufstein',key:'Kufstein',x:7,y:73,owner:-1,fort:1},{name:'Walchsee',key:'Walchsee',x:22,y:68,owner:-1},
+   {name:'Bad Reichenhall',key:'Bad Reichenhall',x:64,y:64,owner:-1},{name:'Salzburg',key:'Salzburg',x:79,y:70,owner:-1,big:1,fort:1})}
  for(const t of towns)ell(t.x+.5,t.y+.5,1.6,1.6,i=>{if(T[i]!=='water')T[i]='grass'});
- const wp=n=>{const t=towns.find(t=>t.key===n);let x,y;if(t){x=t.x;y=t.y}else{[x,y]=geo2t(...PLACES[n]);x|=0;y|=0}
+ const wp=n=>{const t=towns.find(t=>t.key===n);let x,y;if(t){x=t.x;y=t.y}else if(big&&HPL[n]){[x,y]=HPL[n]}else{[x,y]=geo2t(...PLACES[n]);x|=0;y|=0}
   let best=idx(clamp(x,0,W-1),clamp(y,0,H-1)),bd=1e9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[T[j]].p&&!isl[j]&&Math.hypot(dx,dy)<bd){bd=Math.hypot(dx,dy);best=j}}return best};
  const ROADS=[['Wasserburg','Amerang','Obing','Seeon','Altenmarkt','Trostberg'],['Trostberg','Traunreut','Traunstein'],['Wasserburg','Halfing','Bad Endorf','Rimsting','Prien'],
   ['Wasserburg','Griesstätt','Rosenheim'],['Wasserburg','Edling'],['Rosenheim','Stephanskirchen','Prutting','Bad Endorf'],['Rosenheim','Frasdorf','Bernau','Übersee','Grabenstätt','Traunstein'],
@@ -576,15 +595,22 @@ function terrChiemgau(isl){
   ['Ruhpolding','Inzell'],['Seeon','Seebruck','Chieming','Traunstein'],['Siegsdorf','Bergen'],['Bad Endorf','Eggstätt','Breitbrunn','Gstadt','Seebruck'],['Wasserburg','Schnaitsee','Obing'],
   ['Trostberg','Garching an der Alz','Burgkirchen','Burghausen'],['Traunstein','Waging am See','Tittmoning','Burghausen'],['Altötting','Emmerting','Burghausen'],['Wasserburg','Gars am Inn','Kraiburg','Altötting'],
   ['Siegsdorf','Teisendorf'],['Tittmoning','Fridolfing'],['Garching an der Alz','Kirchweidach','Tittmoning']];
+ // große Karte: Talstraße zwischen den österreichischen Städten (keine Straße über die Berge nach Bayern)
+ if(big)ROADS.push(['Kufstein','Niederndorf','Walchsee','Kössen','Waidring','Lofer','Unken','Schneizlreuth','Bad Reichenhall','Salzburg'],['Salzburg','Berchtesgaden'],['Salzburg','Hallein'],['Kufstein','Ebbs']);
  for(const r of ROADS)for(let k=0;k<r.length-1;k++)carve(wp(r[k]),wp(r[k+1]),isl);
  for(const t of towns)T[idx(t.x,t.y)]='grass';
  // Anleger
  const shore=(tx,ty,cond)=>{let best=-1,bd=1e9;for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(!TER[T[i]].p||!cond(i)||T[i]==='bridge'||towns.some(t=>t.x===x%W&&t.y===y))continue;
   if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='water'))continue;const d=Math.hypot(x+.5-tx,y+.5-ty)+(T[i]==='road'?1.5:0);if(d<bd){bd=d;best=i}}return best};
- const docks={prien:shore(25.8,42.8,i=>!isl[i]),herren:shore(26,42.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,38.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen};
+ const docks={prien:shore(25.8,42.8,i=>!isl[i]),herren:shore(26,42.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,38.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen,
+  koenig:big?shore(72.5,73.2,i=>!isl[i]&&((i/W)|0)<75):-1,bart:kg[0]};
  // Beschriftungen
  const L=G.labels;const tn=new Set(towns.map(t=>t.key));
- for(const n in PLACES){if(tn.has(n))continue;const [x,y]=geo2t(...PLACES[n]);L.push({t:n,x,y,k:'village'})}
+ for(const n in PLACES){if(tn.has(n))continue;const [x,y]=geo2t(...PLACES[n]);if(big&&n==='Ruhpolding')continue;L.push({t:n,x,y,k:'village'})}
+ if(big){for(const n in HPL){if(tn.has(n))continue;const [x,y]=HPL[n];L.push({t:n,x:x+.5,y:y+.5,k:'village'})}
+  for(const [n,x,y] of HPEAKS)L.push({t:n,x:x+.5,y:y+1.15,k:'mount'});
+  L.push({t:'Tirol',x:24,y:76,k:'region2'},{t:'Kaisergebirge',x:14,y:73.5,k:'region'},{t:'Salzburger Land',x:81,y:58,k:'region2'},{t:'Berchtesgadener Land',x:68,y:79,k:'region'},
+   {t:'Königssee',x:75.8,y:77,k:'lake2'},{t:'Saalach',x:58,y:68.4,k:'river'},{t:'Salzach',x:81.4,y:63,k:'river'},{t:'Inn',x:3,y:76,k:'river'},{t:'St. Bartholomä',x:72.5,y:78.4,k:'isle'})}
  for(const [n,la,lo] of PEAKS){const [x,y]=geo2t(la,lo);L.push({t:n,x:(x|0)+.5,y:(y|0)+1.15,k:'mount'})}
  L.push({t:'Chiemsee',x:38,y:36.6,k:'lake'},{t:'Simssee',x:15.3,y:42.4,k:'lake2'},{t:'Waginger See',x:61.2,y:36.6,k:'lake2'},{t:'Inn',x:5.3,y:34,k:'river'},{t:'Inn',x:29,y:3.2,k:'river'},{t:'Alz',x:44.6,y:18,k:'river'},
   {t:'Traun',x:53.5,y:37,k:'river'},{t:'Prien',x:21.5,y:47,k:'river'},{t:'Tiroler Achen',x:36.6,y:58.3,k:'river'},{t:'Salzach',x:66,y:20,k:'river'},{t:'Herrenchiemsee',x:29.6,y:43.9,k:'isle'},{t:'Fraueninsel',x:33.5,y:39.75,k:'isle'},
@@ -611,12 +637,12 @@ function terrRandom(n){n=n||2;
 }
 
 function genWorld(o){
- const cg=o.map==='chiemgau';
- const W=cg?CG.W:o.w,H=cg?CG.H:o.h,nm=getNames();
+ const big=o.map==='hh',cg=o.map==='chiemgau'||big;
+ const W=big?HH.W:cg?CG.W:o.w,H=big?HH.H:cg?CG.H:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
  const allyFor=hero=>{const a=nm.ally.slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
- G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:cg?'chiemgau':'random',labels:[],online:o.online||null,
+ G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
    const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
@@ -627,8 +653,14 @@ function genWorld(o){
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
  const isl=new Uint8Array(W*H);let towns,extra=null;
- if(cg){const r=terrChiemgau(isl);towns=r.towns;extra=r.docks;
-  const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}
+ if(cg){const r=terrChiemgau(isl,big);towns=r.towns;extra=r.docks;
+  if(big){// Startorte nach Team: erstes Team Bayern (Norden), zweites Österreich (Süden), drittes Rosenheim/Traunstein
+   const pools=[['Wasserburg','Burghausen','Gars am Inn','Trostberg'],['Kufstein','Salzburg','Walchsee','Bad Reichenhall'],['Rosenheim','Traunstein']];
+   const tl=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tl.includes(t))tl.push(t)});
+   const ffa=tl.length===nP,used=new Set();towns.forEach(t=>{t.owner=-1;t.cap=0});
+   slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?pools[i%2]:pools[Math.min(ti,2)];
+    let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0})}
+  else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
  else towns=terrRandom(nP);
  for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:pick(['kingdom','covenant']);G.terr[idx(t.x,t.y)]='grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
@@ -661,7 +693,7 @@ function genWorld(o){
   let cands=Object.values(U).filter(u=>u.tier===tier);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
- if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm});
+ if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big});
  for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=free.length*1.4;
  const mines=cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
@@ -684,6 +716,8 @@ function genWorld(o){
  const base={easy:[20000,30,30,15],normal:[10000,20,20,8],hard:[7000,15,15,4]}[o.diff];
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
+ // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
+ if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.y>=60){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  fixReach();
@@ -714,6 +748,15 @@ function landmarksCG(K){
  put([47.735,12.62],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ruhpolding'},0);
  put([47.69,12.49],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Reit im Winkl'},0);
  for(const [n,la,lo] of PEAKS)put([la,lo],{type:'stone',name:'Gipfelkreuz '+n},1);
+ if(K.big){const putT=(x,y,ob,gb)=>{const i=nearFree(x+.5,y+.5);if(i<0)return null;const o=at(i,ob);if(gb!==undefined)guard(i,gb);return o};
+  for(const [n,x,y] of HPEAKS)putT(x,y,{type:'stone',name:'Gipfelkreuz '+n},1);
+  putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
+  putT(82,73,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Hallein'},1);putT(10,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kaisertal'},0);
+  putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
+  putT(77,68,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
+  putT(72,60,{type:'well',name:'Solequelle Piding'});putT(9,75,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
+  if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
+   const b=at(docks.bart,{type:'ferry',name:'Anleger St. Bartholomä'});occ[docks.bart]=1;a.to=b.id;b.to=a.id}}
  // Inseln & Fähren
  const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-42.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-42.2))[0];
  at(hc,{type:'castle',name:'Schloss Herrenchiemsee'});occ[hc]=1;
@@ -1934,29 +1977,33 @@ const A={
  newGame(){startScreen(false)},
  prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):q.hero);ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
-   team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},{t:'none',hero:hs[2],team:3,diff:'normal'},{t:'none',hero:hs[3],team:4,diff:'normal'}]};
+   team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},...[2,3,4,5].map(k=>({t:'none',hero:hs[k%hs.length],team:k+1,diff:'normal'}))]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
  ngMode(){ngMode()},
  ngSetMode(m){UI.ng.mode=m;ngHero()},
  ngHeroShow(){ngHero()},ngPlayersShow(){ngPlayers()},
  ngHeroNext(){const c=document.querySelector('input[name=hero]:checked');if(c)UI.ng.hero=c.value;const N=UI.ng;
-  {for(const k of [1,2,3])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngPlayers()},
- ngPlayersNext(){const N=UI.ng;N.team0=+$('#pt0t').value;for(const k of [1,2,3]){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human')N.pl[k].hero=$('#ph'+k).value;else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
-  const act=[1,2,3].filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
+  {for(const k of [1,2,3,4,5])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3,4,5].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngMap()},
+ ngMapShow(){ngMap()},
+ ngMapNext(){const N=UI.ng,v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;ngPlayers()},
+ ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human')N.pl[k].hero=$('#ph'+k).value;else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
+  const act=ks.filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
   if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
   if(new Set([N.team0,...act.map(k=>N.pl[k].team)]).size<2){toast('Alle sind im selben Team – es braucht mindestens zwei Teams.');return}
   const hs=[N.hero,...act.map(k=>N.pl[k].t==='human'?N.pl[k].hero:N.pl[k].aiHero).filter(h=>h&&h!=='auto')];if(new Set(hs).size!==hs.length){toast('Jeder Held kann nur einmal mitspielen.');return}
-  ngMap()},
+  A.start()},
  start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
-  N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;
+
   const other=f=>f==='kingdom'?'covenant':'kingdom',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
+  // „Haberer & Habsburger“: Bayern spielen Königreich, Österreicher den untoten Grabesbund
+  if(N.map==='hh')N.fac='kingdom';
   const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero,team:N.team0}];
-  for(const k of [1,2,3]){const q=N.pl[k];if(q.t==='none')continue;
+  for(const k of nSlots()){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
    players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
-  const o=N.map==='chiemgau'?{map:'chiemgau',diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
+  const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
   modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">🌐 ${g.name} · Tag ${g.day||1}${g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':'<span class="msub">warten auf Mitspieler</span>'}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}
@@ -2017,24 +2064,26 @@ function ngMode(){UI.page='ng';
  </div></div>`)}
 function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,al=DEF_NAMES.ally.map(parseName).map(e=>e.n),en=DEF_NAMES.enemy.map(parseName).map(e=>e.n);
  return t==='human'?al.map(n=>o(n,n)).join(''):o('auto','Held: automatisch')+`<optgroup label="Eure Seite">${al.map(n=>o(n,n)).join('')}</optgroup><optgroup label="Gegner">${en.map(n=>o(n,n)).join('')}</optgroup>`}
-function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo';
- const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${[1,2,3,4].map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
- modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngHeroShow()')}
- <div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b> <span class="small">· Wasserburg</span></div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
- ${[1,2,3].map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b> <span class="small">· ${['','Traunstein','Rosenheim','Burghausen'][k]}</span></div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
+function nSlots(){return UI.ng.map==='hh'?[1,2,3,4,5]:[1,2,3]}
+function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=hh?6:4;
+ const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';
+ const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${Array.from({length:nT},(_,t)=>t+1).map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
+ modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngMapShow()')}
+ ${hh?'<div class="small" style="margin:4px 0 6px">Dein Team startet als Bayern im Norden, das erste gegnerische Team als Österreicher im Süden.</div>':''}<div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
+ ${nSlots().map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
   <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):q.hero)}</select>
   <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}</select>
   <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span></div></div>`}).join('')}
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
- <div class="choice"><button class="btn big mbtn" onclick="A.ngPlayersNext()">Weiter ›</button></div></div>`)}
+ <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
- modal(`<div class="panel mpanel">${mHead('Karte','A.ngPlayersShow()')}
- <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
+ modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
+ <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
  <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
  <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
 </details>
- <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.start()">⚔️ Los geht’s!</button></div></div>`)}
+ <div class="choice"><button class="btn big mbtn" onclick="A.ngMapNext()">Weiter ›</button></div></div>`)}
 
 /* ---------------- Eingabe ---------------- */
 function mapTile(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/UI.z+UI.cam.x,y=(e.clientY-r.top)/UI.z+UI.cam.y;const tx=Math.floor(x/TS),ty=Math.floor(y/TS);return inMap(tx,ty)?idx(tx,ty):-1}

@@ -236,23 +236,59 @@ T('teams: Schwierigkeit je Computerspieler wirkt getrennt',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});return {h:pDiff(2),e:pDiff(3),ih:AIF(2).inc,ie:AIF(3).inc}})()`);
  eq(r.h,'hard','Stufe Spieler 3');eq(r.e,'easy','Stufe Spieler 4');ok(r.ih>r.ie,'Einkommen schwer nicht höher als leicht')});
 T('teams: Einrichtung – Solo hat Computer-Mitspieler mit Team und Stufe',async pg=>{
- const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opts=[...$('#pt1').options].map(o=>o.value);$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#pd1').value='hard';$('#pd2').value='easy';A.ngPlayersNext();await sleep(150);A.start();await sleep(400);
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);const opts=[...$('#pt1').options].map(o=>o.value);$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#pd1').value='hard';$('#pd2').value='easy';A.ngPlayersNext();await sleep(500);
   return {opts,pl:G.players.map(p=>({ai:p.ai,team:p.team,diff:p.diff,f:p.f}))}});
  ok(!r.opts.includes('human'),'Solo bietet „Mensch“ an');eq(r.pl.length,3,'Spielerzahl');eq(r.pl[1].diff,'hard','Stufe Gegner');eq(r.pl[2].team,1,'Verbündeter im Team 1');eq(r.pl[2].diff,'easy','Stufe Verbündeter');eq(r.pl[2].f,r.pl[0].f,'Verbündeter hat nicht die eigene Fraktion')});
 T('teams: Computer-Helden sind wählbar, doppelte Helden werden abgelehnt',async pg=>{
- const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);
   $('#ph1').value='Der Abt von Seeon';$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';$('#ph2').value='Juli';A.ngPlayersNext();await sleep(150);const dupBlocked=!!$('#pt1');const t1=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ');
-  $('#ph2').value='David';A.ngPlayersNext();await sleep(150);A.start();await sleep(400);
+  $('#ph2').value='David';A.ngPlayersNext();await sleep(500);
   const hn=p=>G.heroes.find(h=>h.owner===p).name;return {dupBlocked,t1,foe:hn(1),ally:hn(2),start:startHeroName(1)}});
  ok(r.dupBlocked&&/nur einmal/.test(r.t1),'doppelter Held (Juli) nicht abgelehnt');eq(r.foe,'Der Abt von Seeon','gewählter Gegner-Held');eq(r.ally,'David','gewählter Verbündeten-Held');eq(r.start,'Der Abt von Seeon','Startheld-Name')});
 T('teams: Einrichtung verlangt mindestens zwei Teams',async pg=>{
- const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);$('#pt1t').value='1';A.ngPlayersNext();await sleep(150);return {still:!!$('#pt1'),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ')}});
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);$('#pt1t').value='1';A.ngPlayersNext();await sleep(150);return {still:!!$('#pt1'),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText).join(' ')}});
  ok(r.still,'weitergegangen trotz nur einem Team');ok(/zwei Teams/.test(r.toast),'kein Hinweis')});
 T('teams: komplette 2-gegen-2-Partie der Computer ohne Kampf unter Verbündeten',async pg=>{
  const r=await pg.evaluate(`(async()=>{UI.sim=true;__start({players:${TEAM4}});G.players[0].ai=true;UI.autoplay=true;const bad=[];const ob=window.battle;window.battle=async(a,d)=>{if(a.owner>=0&&d.owner>=0&&ally(a.owner,d.owner))bad.push(a.owner+'-'+d.owner);return ob(a,d)};
   const t0=Date.now();endTurn();while(!G.over&&G.day<70&&Date.now()-t0<60000)await sleep(20);
   const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out);return {bad,over:G.over,day:G.day,teams:[...new Set(alive.map(teamOf))]}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten: '+r.bad.join(','));if(r.over)eq(r.teams.length,1,'mehrere Teams übrig trotz Spielende')},{timeout:120000});
+
+// =====================================================================
+// F3) Karte „Haberer & Habsburger“
+// =====================================================================
+const P=(arr)=>JSON.stringify(arr.map(([t,ai],i)=>({ai:!!ai,fac:t===1?'kingdom':'covenant',team:t,diff:'normal',...(ai?{}:{hero:['Juli','Arne','Stefan','David','Julebär'][i],name:['Juli','Arne','Stefan','David','Julebär'][i]})})));
+T('hh: Karte entsteht mit 12 Städten, Königssee-Fähre und Gipfelkreuzen im Süden',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,0],[2,1]])}});return {W:G.W,H:G.H,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kf:G.objs.filter(o=>o.type==='ferry'&&/Königssee|Bartholomä/.test(o.name)).length,south:G.objs.filter(o=>o.type==='stone'&&o.y>=60).length,salt:G.objs.filter(o=>o.type==='mine'&&o.kind==='crystal'&&o.y>=55).length}})()`);
+ eq(r.W,86,'Breite');eq(r.H,80,'Höhe');eq(r.towns.length,12,'Städte');for(const n of ['Kloster Gars','Kufstein','Walchsee','Salzburg','Bad Reichenhall'])ok(r.towns.includes(n),n+' fehlt');
+ eq(r.kf,2,'Königssee-Fähre');ok(r.south>=8,'zu wenige Gipfelkreuze im Süden: '+r.south);ok(r.salt>=3,'zu wenige Salzminen im Süden: '+r.salt)});
+T('hh: jede Stadt ist erreichbar (auch über Täler und Fähren)',async pg=>{
+ const bad=await pg.evaluate(`(()=>{const out=[];for(let k=0;k<3;k++){__start({map:'hh',players:${P([[1,0],[2,1]])}});const h=__h();
+  const seen=new Uint8Array(G.W*G.H),q=[idx(h.x,h.y)];seen[q[0]]=1;const om=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));
+  while(q.length){const i=q.pop(),x=i%G.W,y=(i/G.W)|0;const o=om.get(i);if(o&&o.type==='ferry'){const to=objById(o.to);if(to){const j=idx(to.x,to.y);if(!seen[j]){seen[j]=1;q.push(j)}}}
+   for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(seen[j]||!TER[G.terr[j]].p)continue;seen[j]=1;q.push(j)}}
+  for(const t of G.objs.filter(o=>o.type==='town'))if(!seen[idx(t.x,t.y)])out.push(t.name)}return out})()`);
+ ok(!bad.length,'nicht erreichbar: '+bad.join(', '))});
+T('hh: Startorte je nach Teams (3:3, 4:2, drei Teams, jeder gegen jeden)',async pg=>{
+ const r=await pg.evaluate(`(()=>{const st=pl=>{__start({map:'hh',players:pl});return G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name)};
+  return {d33:st(${P([[1,0],[1,1],[1,1],[2,1],[2,1],[2,1]])}),d42:st(${P([[1,0],[1,1],[1,1],[1,1],[2,1],[2,1]])}),d222:st(${P([[1,0],[1,1],[2,1],[2,1],[3,1],[3,1]])}),ffa:st(${P([[1,0],[2,1],[3,1],[4,1]])})}})()`);
+ const N=['Wasserburg am Inn','Burghausen','Kloster Gars','Trostberg'],S=['Kufstein','Salzburg','Walchsee','Bad Reichenhall'];
+ ok(r.d33.slice(0,3).every(n=>N.includes(n))&&r.d33.slice(3).every(n=>S.includes(n)),'3:3 '+r.d33);
+ ok(r.d42.slice(0,4).every(n=>N.includes(n))&&r.d42.slice(4).join()===['Kufstein','Salzburg'].join(),'4:2 '+r.d42);
+ ok(r.d222.slice(4).every(n=>['Rosenheim','Traunstein'].includes(n)),'drittes Team '+r.d222);
+ ok(N.includes(r.ffa[0])&&S.includes(r.ffa[1])&&N.includes(r.ffa[2])&&S.includes(r.ffa[3]),'jeder gegen jeden '+r.ffa)});
+T('hh: Südseite bekommt Startkapital als Ausgleich',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1]])}});return G.players.map(p=>p.res.gold)})()`);
+ ok(r[1]>r[0],'kein Vorsprung für den Süden: '+r.join('/'))});
+T('hh: Einrichtung bietet 6 Plätze und Teams 1–6, Bayern gegen Grabesbund',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
+  const slots=document.querySelectorAll('[id^=pt][id$=t]').length,teams=$('#pt1t').options.length;$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';A.ngPlayersNext();await sleep(600);
+  return {slots,teams,map:G.map,f:G.players.map(p=>p.f),n:G.players.length}});
+ eq(r.slots,6,'Plätze');eq(r.teams,6,'Team-Auswahl');eq(r.map,'hh','Karte');eq(r.f.join(),'kingdom,covenant,kingdom','Fraktionen')});
+T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
+ const r=await pg.evaluate(`(async()=>{UI.sim=true;__start({map:'hh',players:${P([[1,1],[1,1],[1,1],[2,1],[2,1],[2,1]])}});UI.autoplay=true;const bad=[];const ob=window.battle;window.battle=async(a,d)=>{if(a.owner>=0&&d.owner>=0&&ally(a.owner,d.owner))bad.push(a.owner+'-'+d.owner);return ob(a,d)};
+  const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
+ eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
 // =====================================================================
 // G) Ton

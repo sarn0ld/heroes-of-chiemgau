@@ -62,7 +62,7 @@ export class GameDO {
     if (req.method === 'POST' && !action) {
       if (game) return json({ error: 'exists' }, 409);
       if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
-      const raw = Array.isArray(body.slots) ? body.slots.slice(0, 4) : [];
+      const raw = Array.isArray(body.slots) ? body.slots.slice(0, 6) : [];
       if (raw.length < 2) return json({ error: 'slots' }, 400);
       const slots = raw.map(s => ({ name: String((s && s.name) || '').replace(/[<>"'`&]/g, '').slice(0, 30), human: !!(s && s.human), token: s && s.human ? rid(16) : null, subs: [] }));
       const cur = body.cur | 0;
