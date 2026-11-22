@@ -75,7 +75,7 @@ body.mobile .bgrid.c4{grid-template-columns:repeat(2,1fr)}
 .rec input{width:60px;background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;padding:3px}
 .choice{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 .choice .btn{min-width:120px}
-.choice.even{justify-content:center}.choice.even .btn{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;justify-content:center;gap:6px}
+.choice.even{justify-content:center}.choice.even .btn{flex-wrap:wrap;text-align:center}.choice.even .btn small{flex-basis:100%;margin-top:4px}.choice.even .btn{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;justify-content:center;gap:6px}
 .log{font-size:12px;color:#d8c89f;max-height:220px;overflow-y:auto;border:1px solid #5a4422;padding:4px;background:rgba(0,0,0,.25)}
 .log div{border-bottom:1px solid rgba(255,255,255,.05);padding:1px 0}
 .queue{display:flex;flex-wrap:wrap;gap:3px}
@@ -289,8 +289,32 @@ const STATI={att:'⚔️',def:'🛡️',pow:'✨',know:'📖'};
 
 /* ---------------- Helden ---------------- */
 function hstat(h,k){let v=h[k]||0;for(const a of h.arts)v+=ART[a][k]||0;return v}
-function maxMana(h){return hstat(h,'know')*10}
-function maxMp(h){return 1500+hstat(h,'mp')+(h.mpb||0)}
+const SK={
+ logistik:{n:'Logistik',i:'🥾',d:l=>`+${[10,20,30][l-1]} % Bewegung auf der Karte`},
+ pfadfinder:{n:'Pfadfinder',i:'🧭',d:l=>`Sumpf, Sand und Schnee bremsen ${[25,50,75][l-1]} % weniger`},
+ aufklaerung:{n:'Aufklärung',i:'🔭',d:l=>`+${l} Sichtweite auf der Karte`},
+ angriff:{n:'Angriffskunst',i:'⚔️',d:l=>`+${[10,20,30][l-1]} % Nahkampfschaden`},
+ schiessen:{n:'Bogenschießen',i:'🏹',d:l=>`+${[10,25,50][l-1]} % Fernkampfschaden`},
+ ruestung:{n:'Rüstung',i:'🛡️',d:l=>`−${[5,10,15][l-1]} % erlittener Schaden`},
+ fuehrung:{n:'Führung',i:'🎺',d:l=>`+${l} Moral für die Armee`,later:1},
+ glueck:{n:'Glück',i:'🍀',d:l=>`+${l} Glück für die Armee`,later:1},
+ zauberei:{n:'Zauberei',i:'🔥',d:l=>`+${[10,20,30][l-1]} % Wirkung von Schadens- und Heilzaubern`},
+ intelligenz:{n:'Intelligenz',i:'📖',d:l=>`+${[25,50,100][l-1]} % Mana`},
+ landbesitz:{n:'Landbesitz',i:'🏡',d:l=>`+${[125,250,500][l-1]} Gold pro Tag`},
+ diplomatie:{n:'Diplomatie',i:'🤝',d:l=>`Kapitulation ${[20,40,60][l-1]} % billiger`},
+ feldscher:{n:'Feldscher',i:'🩹',d:l=>`Lazarett: +${[10,20,30][l-1]} % der Gefallenen kehren zurück`},
+};
+const SKLV=['','Grundlagen','Fortgeschritten','Experte'],SKMAX=5;
+function skl(h,k){return h&&h.sk?(h.sk[k]||0):0}
+function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung'};
+ let k=m[h.title]||(h.cls==='warrior'?'angriff':'zauberei');if(SK[k].later)k=k==='fuehrung'?'ruestung':'angriff';return {[k]:1}}
+function skIcon(k,px){return iconHtml('k_'+k,SK[k].i,px||18)}
+function skHtml(h){const ks=Object.keys(h.sk||{});return ks.length?`<ul class="perks">${ks.map(k=>`<li>${skIcon(k,18)} <b>${SK[k].n}</b> (${SKLV[h.sk[k]]}): ${SK[k].d(h.sk[k])}</li>`).join('')}</ul>`:''}
+function skOffers(h){const sk=h.sk||(h.sk={}),ks=Object.keys(sk);
+ const up=ks.filter(k=>sk[k]<3&&!SK[k].later),nw=ks.length<SKMAX?Object.keys(SK).filter(k=>!sk[k]&&!SK[k].later):[];
+ const o=[];if(up.length)o.push(pick(up));const rest=shuffle(nw.concat(up.filter(k=>!o.includes(k))));for(const k of rest){if(o.length>=2)break;if(!o.includes(k))o.push(k)}return o}
+function maxMana(h){return Math.round(hstat(h,'know')*10*[1,1.25,1.5,2][skl(h,'intelligenz')])}
+function maxMp(h){let a=0;for(const x of h.arts)a+=ART[x].mp||0;return Math.round((1500+a+(h.mpb||0))*(1+0.1*skl(h,'logistik')))}
 const XPL=[0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500,20600,24320];
 function xpFor(l){while(XPL.length<=l){const n=XPL.length;XPL.push(Math.round(XPL[n-1]+(XPL[n-1]-XPL[n-2])*1.2))}return XPL[l]}
 function isHuman(p){return p>=0&&!!G.players[p]&&!G.players[p].ai}
@@ -387,7 +411,7 @@ function makeHero(owner,f,x,y,big){
  for(const t of [main,...extras].filter(Boolean)){for(const k in t.st||{})st[k]+=t.st[k];for(const k in t.inc||{})inc[k]=(inc[k]||0)+t.inc[k];mpb+=t.mp||0;traits.push(t.d)}
  const u=F.units,army=emptyArmy();
  army[0]={t:u[0],n:ri(18,26)};army[1]={t:u[1],n:ri(7,10)};if(big)army[2]={t:u[2],n:ri(3,5)};
- const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};
+ const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};h.sk=starterSk(h);h.mana=maxMana(h);h.mp=maxMp(h);
  if(cls==='mage')h.spells.push(pick(['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
 }
@@ -632,7 +656,7 @@ function landmarksCG(K){
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
 const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
 function fixReach(){
- if(!G||!G.terr)return 0;const W=G.W,N=W*G.H;let changed=0;
+ if(!G||!G.terr)return 0;for(const h of G.heroes)if(!h.sk)h.sk=starterSk(h);for(const P of G.players)for(const h of (P.tav||[]))if(!h.sk)h.sk=starterSk(h);const W=G.W,N=W*G.H;let changed=0;
  const landFor=i=>{const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const t=G.terr[idx(nx,ny)];if(TER[t].p&&t!=='road'&&t!=='bridge')c[t]=(c[t]||0)+1}let b='grass',m=0;for(const k in c)if(c[k]>m){m=c[k];b=k}return b};
  const om=new Map();for(const o of G.objs)om.set(idx(o.x,o.y),o);
  for(const [i,o] of om)if(!TER[G.terr[i]].p){G.terr[i]=landFor(i);changed++}
@@ -754,7 +778,8 @@ function heroAt(i){const x=i%G.W,y=(i/G.W)|0;return G.heroes.find(h=>h.x===x&&h.
 function objById(id){return G.objs.find(o=>o.id===id)}
 function heroById(id){return G.heroes.find(h=>h.id===id)}
 function zocMap(){const z=new Int32Array(G.W*G.H).fill(-1);for(const o of G.objs)if(o.type==='mon')for(const [dx,dy] of D8){const nx=o.x+dx,ny=o.y+dy;if(inMap(nx,ny))z[idx(nx,ny)]=o.id}return z}
-function stepCost(from,to){const fx=from%G.W,fy=(from/G.W)|0,tx=to%G.W,ty=(to/G.W)|0;return TER[G.terr[to]].cost*((fx!==tx&&fy!==ty)?1.414:1)}
+function tcost(h,i){const c=TER[G.terr[i]].cost,l=skl(h,'pfadfinder');return c>100&&l?Math.round(100+(c-100)*(1-0.25*l)):c}
+function stepCost(from,to,h){const fx=from%G.W,fy=(from/G.W)|0,tx=to%G.W,ty=(to/G.W)|0;return tcost(h,to)*((fx!==tx&&fy!==ty)?1.414:1)}
 function findPaths(h,meet){
  const W=G.W,N=W*G.H,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),occ=new Int8Array(N);
  for(const o of G.objs)occ[idx(o.x,o.y)]=o.type==='mon'?4:1;
@@ -763,7 +788,7 @@ function findPaths(h,meet){
  dist[s]=0;hp.push(0,s);
  while(hp.size){const [d,u]=hp.pop();if(d>dist[u])continue;if(u!==s&&occ[u])continue;const zo=u!==s&&z[u]>=0;const ux=u%W,uy=(u/W)|0;
   for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(occ[v]===2&&!meet))continue;if(zo&&occ[v]!==4)continue;if(fog&&!fog[v])continue;
-   const nd=d+TER[G.terr[v]].cost*(dx&&dy?1.414:1);if(nd<dist[v]){dist[v]=nd;prev[v]=u;hp.push(nd,v)}}}
+   const nd=d+tcost(h,v)*(dx&&dy?1.414:1);if(nd<dist[v]){dist[v]=nd;prev[v]=u;hp.push(nd,v)}}}
  return {dist,prev,s};
 }
 function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push(v);return st.reverse()}
@@ -775,7 +800,7 @@ function AIF(){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.88
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
- for(const h of G.heroes)if(h.owner===p&&h.inc)for(const k in h.inc)inc[k]+=h.inc[k];
+ for(const h of G.heroes)if(h.owner===p){if(h.inc)for(const k in h.inc)inc[k]+=h.inc[k];inc.gold+=[0,125,250,500][skl(h,'landbesitz')]}
  if(G.players[p].bot)inc.gold=Math.round(inc.gold*AIF().inc);
  if(G.players[p].ai&&G.diff==='hard')inc.gold+=500;
  return inc}
@@ -840,7 +865,7 @@ async function moveHero(h,steps){
  let did=false;const W=G.W;
  for(let k=0;k<steps.length;k++){
   if(!G.heroes.includes(h)||G.over)break;
-  const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t);
+  const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t,h);
   if(h.mp<c)break;
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;openExchange(h,eh)}break}h.mp-=c;did=true;
@@ -849,7 +874,7 @@ async function moveHero(h,steps){
    break}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
-  reveal(h.owner,h.x,h.y,5);
+  reveal(h.owner,h.x,h.y,5+skl(h,'aufklaerung'));
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
   const z=zocMap()[t];if(z>=0){const m=objById(z);if(m){await fightMonster(h,m);break}}
  }
@@ -943,6 +968,11 @@ async function gainXp(h,xp){
   if(isMe(h.owner)&&G.heroes.includes(h)){const r=await ask(`${h.name} erreicht Stufe ${h.level}!`,'Wähle eine Verbesserung:',[`${statIcon(a,24)} +1 ${STATN[a]}`,`${statIcon(b,24)} +1 ${STATN[b]}`],heroIcon(h,170));c=r===0?a:b}
   else c=Math.random()<.5?a:b;
   h[c]++;if(c==='know')h.mana+=10;
+  const of=skOffers(h);if(of.length){let k=of[0];
+   if(isMe(h.owner)&&G.heroes.includes(h)&&!UI.sim){const lbl=k=>{const nl=(h.sk[k]||0)+1;return `${skIcon(k,26)} ${SK[k].n} ${nl>1?SKLV[nl]:'lernen'}<small style="display:block;font-size:12px;opacity:.85">${SK[k].d(nl)}</small>`};
+    const r=await ask(`${h.name}: neue Fähigkeit`,`Wähle, was ${h.name} lernen oder verbessern soll.${Object.keys(h.sk).length>=SKMAX?' (Alle '+SKMAX+' Plätze belegt – nur Verbesserungen möglich.)':''}`,of.map(lbl),heroIcon(h,140));k=of[r]||of[0]}
+   else{const pref=['angriff','ruestung','logistik','schiessen','zauberei','intelligenz'];k=of.find(x=>pref.includes(x))||of[0]}
+   const was=h.mpMax0=maxMp(h);h.sk[k]=(h.sk[k]||0)+1;if(k==='logistik')h.mp+=maxMp(h)-was;if(k==='intelligenz')h.mana=Math.min(maxMana(h),h.mana+5);delete h.mpMax0}
  }
 }
 function side(kind,ref){
@@ -978,7 +1008,8 @@ function applyDmg(s,d){const n0=s.n;setPool(s,pool(s)-d);return n0-s.n}
 function baseDmg(a,mode){const T=U[a.t],n=a.n;if(a.buffs.bless||mode==='max')return T.max*n;if(mode==='min')return T.min*n;if(mode==='avg')return (T.min+T.max)/2*n;
  let s=0;const k=Math.min(n,10);for(let i=0;i<k;i++)s+=ri(T.min,T.max);return Math.round(s*n/k)}
 function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a),D=sDef(d);
- let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);
+ let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);const ha=C.sides[a.side].hero,hd=C.sides[d.side].hero;
+ m*=ranged?1+[0,.1,.25,.5][skl(ha,'schiessen')]:1+0.1*skl(ha,'angriff');m*=1-0.05*skl(hd,'ruestung');
  if(U[a.t].shots&&!ranged)m*=0.5;if(ranged&&hDist(a.c,d.c)>10)m*=0.5;
  return Math.max(1,Math.round(dmg*m))}
 function canShoot(s){return U[s.t].shots&&s.shots>0&&!hNb(s.c).some(c=>{const e=stackAt(c);return e&&e.side!==s.side})}
@@ -1030,7 +1061,7 @@ async function combat(a,d){
  return winner;
 }
 function cWinner(){const al=[0,1].map(i=>C.stacks.some(s=>s.side===i&&s.n>0));if(!al[1])return 0;if(!al[0])return 1;return -1}
-function surrenderCost(si){return Math.round(C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
+function surrenderCost(si){return Math.round((1-0.2*skl(C.sides[si].hero,'diplomatie'))*C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
 function humanCtrl(s){const o=C.sides[s.side].owner;return isMe(o)&&!C.auto}
 async function stackTurn(s){
  if(!humanCtrl(s)){await aiCast(s.side);if(cWinner()>=0||s.n<=0)return;await cpause(220);return await aiStack(s)}
@@ -1082,7 +1113,7 @@ function spellText(sp,h){const S=SP[sp],a=h?spellAmt(sp,h):null,d=h?spellPower(h
   bless:`Eigene Einheit trifft immer mit Maximalschaden, ${n(d,'Zaubermacht + 1')} Runden lang.`,
   stone:`Eigene Einheit bekommt +4 Verteidigung für ${n(d,'Zaubermacht + 1')} Runden.`}[sp];
  return `${T}<div class="small" style="margin-top:3px">${spellIcon(sp,14)} Stufe ${S.l} · ${S.cost} Mana · im Kampf, einmal pro Runde</div>`}
-function spellAmt(sp,h){const p=spellPower(h);return {arrow:10*p+10,bolt:25*p+10,inferno:15*p+15,heal:40*p+20}[sp]||0}
+function spellAmt(sp,h){const p=spellPower(h);return Math.round(({arrow:10*p+10,bolt:25*p+10,inferno:15*p+15,heal:40*p+20}[sp]||0)*(1+0.1*skl(h,'zauberei')))}
 function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
  if(S.tg==='area')return [c,...hNb(c)].map(stackAt).filter(Boolean);
  if(!st)return [];if(S.tg==='enemy'&&st.side===sideIdx)return [];if(S.tg==='ally'&&st.side!==sideIdx)return [];return [st]}
@@ -1143,7 +1174,7 @@ async function battle(a,d){
  const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;
  const xp=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
  let raised=0,healed=0;
- if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*0.3);if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
+ if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*(0.3+0.1*skl(ws.hero,'feldscher')));if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
  if(ls.kind==='hero'){if(esc){const h=ls.ref,P=G.players[h.owner];if(esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
    removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc.type;(P.tav=P.tav||[]).unshift(h)}else removeHero(ls.ref)}
@@ -1299,7 +1330,7 @@ function drawMapInner(){
  const x0=Math.max(0,Math.floor(cam.x/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),x1=Math.min(G.W-1,Math.ceil((cam.x+VW)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+VH)/TS));
  const fog=G.fog[ME()];
  // Pfad
- if(UI.path&&myTurn()){const h=heroById(UI.path.hid);if(h){let mp=h.mp,prev=idx(h.x,h.y);UI.path.steps.forEach((s,k)=>{mp-=stepCost(prev,s);prev=s;const x=(s%G.W)*TS-cam.x+TS/2,y=((s/G.W)|0)*TS-cam.y+TS/2;
+ if(UI.path&&myTurn()){const h=heroById(UI.path.hid);if(h){let mp=h.mp,prev=idx(h.x,h.y);UI.path.steps.forEach((s,k)=>{mp-=stepCost(prev,s,h);prev=s;const x=(s%G.W)*TS-cam.x+TS/2,y=((s/G.W)|0)*TS-cam.y+TS/2;
   ctx.fillStyle=mp>=0?'#7cff6a':'#ff5a4a';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();
   if(k===UI.path.steps.length-1){ctx.arc(x,y,8,0,7)}else ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke()})}}
  const objs=G.objs.filter(o=>o.x>=x0&&o.x<=x1&&o.y>=y0&&o.y<=y1&&fog[idx(o.x,o.y)]).sort((a,b)=>a.y-b.y);
@@ -1388,7 +1419,7 @@ function renderSide(){if(UI.sim)return;UI.ver++;
  if(h){const xpn=xpFor(h.level),xp0=h.level>1?xpFor(h.level-1):0;
   html+=`<div class="hero-hd" onclick="A.heroInfo()" title="Tippen für Beschreibung">${IMGSRC[heroKey(h)]?`<img src="${IMGSRC[heroKey(h)]}" alt="${h.name}">`:`<span class="emo">${FAC[h.f].cls[h.cls].i}</span>`}
    <span class="lvb">⭐ Stufe ${h.level}</span><div class="nm"><b>${h.name}</b><span class="small">${heroTitle(h)}</span></div></div>
-  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${h.arts.map(a=>`<span class="chip" title="${ART[a].n}: ${artDesc(a)}">${artIcon(a,20)}</span>`).join('')}</div>${perksHtml(heroPerks(h))}
+  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${h.arts.map(a=>`<span class="chip" title="${ART[a].n}: ${artDesc(a)}">${artIcon(a,20)}</span>`).join('')}</div>${perksHtml(heroPerks(h))}<div class="chips" style="margin-top:4px">${Object.keys(h.sk||{}).map(k=>`<span class="chip" title="${SK[k].n} (${SKLV[h.sk[k]]}): ${SK[k].d(h.sk[k])}">${skIcon(k,16)} ${SK[k].n} ${'I'.repeat(h.sk[k])}</span>`).join('')}</div>
   <div class="bars"><span title="Bewegung">🐎</span><div class="bar" title="Bewegung ${Math.floor(h.mp)}"><i style="width:${Math.min(100,h.mp/maxMp(h)*100)}%"></i></div>
    <span title="Mana">✨</span><div class="bar mana" title="Mana ${h.mana}/${maxMana(h)}"><i style="width:${h.mana/Math.max(1,maxMana(h))*100}%"></i></div>
    <span title="Erfahrung">⭐</span><div class="bar" title="Erfahrung ${h.xp}/${xpn}"><i style="background:#d8b04a;width:${Math.min(100,(h.xp-xp0)/Math.max(1,xpn-xp0)*100)}%"></i></div></div>
@@ -1517,7 +1548,7 @@ const A={
  heroInfo(){const h=heroById(UI.sel);if(!h)return;
   ask(h.name,`<div class="small" style="margin-bottom:8px">${heroTitle(h)} · Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung</div>
    <div class="chips" style="justify-content:center">${['att','def','pow','know'].map(k=>`<span class="chip">${statIcon(k,20)} ${STATN[k]} ${hstat(h,k)}</span>`).join('')}</div>
-   <div style="text-align:left;display:inline-block;margin-top:8px">${perksHtml(heroPerks(h))}${h.arts.length?`<ul class="perks">${h.arts.map(a=>`<li>${artIcon(a,18)} ${ART[a].n}: ${artDesc(a)}</li>`).join('')}</ul>`:''}</div>`,['Schließen'],heroIcon(h,260))},
+   <div style="text-align:left;display:inline-block;margin-top:8px">${perksHtml(heroPerks(h))}<b>Fähigkeiten</b> <span class="small">(${Object.keys(h.sk||{}).length}/${SKMAX} Plätze)</span>${skHtml(h)}${h.arts.length?`<ul class="perks">${h.arts.map(a=>`<li>${artIcon(a,18)} ${ART[a].n}: ${artDesc(a)}</li>`).join('')}</ul>`:''}</div>`,['Schließen'],heroIcon(h,260))},
  spellbook(){const h=heroById(UI.sel);if(!h)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauberbuch von ${h.name}</h2><div class="small">Mana ${h.mana}/${maxMana(h)} · Zaubermacht ${spellPower(h)}</div>
    <div class="spellb" style="margin-top:8px">${h.spells.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,h)}</div></div></div>`).join('')||'<div class=small>Noch keine Zauber. Besuche Schreine oder eine Magiergilde.</div>'}</div>
@@ -1578,6 +1609,7 @@ const A={
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>
+  <p><b>Fähigkeiten:</b> Bei jedem Stufenaufstieg wählt dein Held eine neue Fähigkeit oder verbessert eine vorhandene (Grundlagen → Fortgeschritten → Experte). Jeder Held hat 5 Plätze – überleg dir gut, wofür.</p>
   <p><b>Helden treffen:</b> Tippe einen deiner anderen Helden auf der Karte an – dein Held läuft hin und ihr könnt Truppen und Gegenstände tauschen.</p>
   <p><b>Stadt:</b> Doppelklick auf deine Stadt oder Klick in der Seitenleiste. Pro Tag ein Gebäude. Jede Woche wachsen neue Kreaturen nach.
   Ziehe Helden in die Stadt, um Truppen aus der Garnison aufzunehmen.</p>
@@ -1646,7 +1678,7 @@ function describeTile(i){
   case 'well':s=`⛲ ${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`⛪ ${o.name||'Schrein'}: lehrt ${SP[o.sp].i} ${SP[o.sp].n}`;break;case 'stone':s=`${o.name?'✝️ '+o.name:'🗿 Stein des Wissens'} (+1000 Erfahrung)`;break;
   case 'ferry':s=`⛴️ ${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`🏛️ ${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
   case 'mon':s=`${U[o.t].i} ${monWord(o.n)} ${U[o.t].n} – Gefahr: ${strWord(armyStr(myArmyRef()),o.n*U[o.t].aiv)}`;break}}
- if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
+ if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
 function myArmyRef(){const h=heroById(UI.sel);return h?h.army:[]}
 cv.addEventListener('mousemove',e=>{
