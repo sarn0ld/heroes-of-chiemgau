@@ -384,7 +384,13 @@ function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s
 const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd','Arne – der blonde Paladin mit langen vollen Locken und schwarzer Brille',
   'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard','Julebär – der drahtige Druide mit weißblonder Halbglatze'],
  enemy:['Heinz vom Stein – der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit Eisenhelm, rotem Bart und Streitkolben','Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
-  'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Ritter vom Inn mit Eisenhelm']};
+  'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Ritter vom Inn mit Eisenhelm'],
+ // die untoten Österreicher der Karte „Haberer & Habsburger“
+ austria:['Sisi – die bleiche Geisterkaiserin im weißen Sternenkleid','Andreas Hofer – der Tiroler Geisterhauptmann der Schützen mit Rauschebart',
+  'Sennerin von der Gwirchtalm – die Almhexe mit Kräuterzauber und Butterfass','Wolferl Mozart – der Werwolf mit Geige, der mit Teufelstönen die Toten weckt',
+  'Paracelsus – der untote Alchemist und Totenbeschwörer aus Salzburg','Sepp der Gamsjäger – der Skelettjäger mit Gamsbart aus dem Kaisergebirge']};
+// Startort → Held der Österreicher (bei automatischer Wahl)
+const AT_START={Kufstein:'Andreas Hofer',Walchsee:'Sennerin von der Gwirchtalm',Salzburg:'Sisi','Bad Reichenhall':'Wolferl Mozart'};
 function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,200)}
 function parseName(l){if(typeof l!=='string')return l;l=cleanName(l);const m=l.match(/^(.+?)\s*(?:[–—:]|\s-\s|,)\s*(.+)$/);return m?{n:m[1].trim().slice(0,30),d:m[2].trim()}:{n:l.slice(0,30),d:''}}
 const TRAITS=[
@@ -396,6 +402,8 @@ const TRAITS=[
  {k:/magier|zauber|hexe/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
  {k:/wilderer|j[äa]ger|sch[üu]tze/i,t:'Jäger',cls:'warrior',st:{att:1},mp:150,d:'+1 Angriff, +150 Bewegung'},
  {k:/raubritter/i,t:'Raubritter',cls:'warrior',st:{att:1},inc:{gold:200},d:'+1 Angriff, Wegzoll: +200 Gold pro Tag'},
+ {k:/kaiserin/i,t:'Kaiserin',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
+ {k:/werwolf/i,t:'Werwolf',cls:'warrior',st:{att:1,def:1},d:'+1 Angriff, +1 Verteidigung'},
  {k:/k[öo]nig/i,t:'König',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
  {k:/ritter|herzog|graf/i,t:'Ritter',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
  {k:/halbglatze|glatze/i,x:1,st:{pow:1},d:'👨‍🦲 Halbglatze: +1 Zaubermacht'},
@@ -405,6 +413,8 @@ const TRAITS=[
  {k:/kariert/i,x:1,st:{def:1},d:'🧥 Kariertes Hemd: +1 Verteidigung'},
  {k:/schnauzbart|bart/i,x:1,st:{att:1},d:'🧔 Bart: +1 Angriff'},
  {k:/salz/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
+ {k:/geige/i,x:1,st:{pow:1},d:'Geige: +1 Zaubermacht'},
+ {k:/butterfass/i,x:1,st:{def:1},d:'Butterfass: +1 Verteidigung'},
 ];
 function townIcon(t,px){const k=IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'+t.f;return iconHtml(k,FAC[t.f].town,px)}
 function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
@@ -534,7 +544,7 @@ const tl=pts=>pts.map(q=>{const a=[q[0],q[1]];a.tile=1;return a});// Kachel-Koor
 const HH={W:86,H:80},HH_SUED={gold:3000,crystal:5,ore:5};
 const HPL={'Kufstein':[7,73],'Ebbs':[8,68],'Niederndorf':[12,69],'Walchsee':[22,68],'Kössen':[31,67],'Waidring':[40,72],'Lofer':[48,74],'Unken':[55,70],'Schneizlreuth':[59,67],
  'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[78,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Hallein':[82,75],'Grödig':[78,66]};
-const HPEAKS=[['Zahmer Kaiser',13,70],['Wilder Kaiser',16,76],['Loferer Steinberge',44,77],['Reiteralpe',56,74],['Watzmann',69,76],['Heuberg (Wasserwand)',8,56]];
+const HPEAKS=[['Zahmer Kaiser',13,70],['Wilder Kaiser',16,76],['Loferer Steinberge',44,77],['Reiteralpe',56,74],['Watzmann',69,76],['Untersberg',75,66],['Hoher Göll',79,76],['Heuberg (Wasserwand)',8,56]];
 const HH_NOPEAK=['Hochgern','Rauschberg'];// auf der großen Karte ohne Gipfelkreuz (nach Höhe gekürzt)
 function polyTiles(pts,f,ox){const q=pts.map(tp);let px=null,py=null;ox=ox||0;
  for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*8));
@@ -642,12 +652,16 @@ function genWorld(o){
  const W=big?HH.W:cg?CG.W:o.w,H=big?HH.H:cg?CG.H:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
- const allyFor=hero=>{const a=nm.ally.slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
+ const listOf=hero=>[nm.ally,nm.austria||[],nm.enemy].find(l=>l.some(x=>parseName(x).n===hero))||nm.ally;
+ const allyFor=hero=>{const a=(hero?listOf(hero):nm.ally).slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
+ const tOrd=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tOrd.includes(t))tOrd.push(t)});
+ const isAT=(x,i)=>big&&(tOrd.length===nP?i%2===1:tOrd.indexOf(x.team!=null?+x.team:i)===1);// spielt auf der österreichischen Seite
  G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
    const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
-   if(x.hero){const pool=nm.ally.some(l=>parseName(l).n===x.hero)?nm.ally:nm.enemy;const a=pool.filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
+   if(x.hero){const a=listOf(x.hero).filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
+   if(isAT(x,i))return nm.austria.filter(free);
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
    return nm.enemy.filter(free)}),
   players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(['kingdom','covenant']),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined})),
@@ -660,7 +674,8 @@ function genWorld(o){
    const tl=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tl.includes(t))tl.push(t)});
    const ffa=tl.length===nP,used=new Set();towns.forEach(t=>{t.owner=-1;t.cap=0});
    slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?pools[i%2]:pools[Math.min(ti,2)];
-    let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0})}
+    let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
+    const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}})}
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
  else towns=terrRandom(nP);
  for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:pick(['kingdom','covenant']);G.terr[idx(t.x,t.y)]='grass'}
@@ -2066,8 +2081,9 @@ function ngMode(){UI.page='ng';
  <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
  <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
  </div></div>`)}
-function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,al=DEF_NAMES.ally.map(parseName).map(e=>e.n),en=DEF_NAMES.enemy.map(parseName).map(e=>e.n);
- return t==='human'?al.map(n=>o(n,n)).join(''):o('auto','Held: automatisch')+`<optgroup label="Eure Seite">${al.map(n=>o(n,n)).join('')}</optgroup><optgroup label="Gegner">${en.map(n=>o(n,n)).join('')}</optgroup>`}
+function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,nm=l=>l.map(parseName).map(e=>e.n),al=nm(DEF_NAMES.ally),en=nm(DEF_NAMES.enemy),at=UI.ng&&UI.ng.map==='hh'?nm(DEF_NAMES.austria):[];
+ const atG=at.length?`<optgroup label="Österreicher (untot)">${at.map(n=>o(n,n)).join('')}</optgroup>`:'';
+ return t==='human'?(at.length?`<optgroup label="Bayern">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}`:al.map(n=>o(n,n)).join('')):o('auto','Held: automatisch')+`<optgroup label="${at.length?'Bayern':'Eure Seite'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="${at.length?'Bayerische Bösewichte':'Gegner'}">${en.map(n=>o(n,n)).join('')}</optgroup>`}
 function nSlots(){return UI.ng.map==='hh'?[1,2,3,4,5]:[1,2,3]}
 function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=hh?6:4;
  const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';

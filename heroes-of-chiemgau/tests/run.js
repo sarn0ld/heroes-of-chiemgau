@@ -277,6 +277,15 @@ T('hh: Startorte je nach Teams (3:3, 4:2, drei Teams, jeder gegen jeden)',async 
  ok(r.d42.slice(0,4).every(n=>N.includes(n))&&r.d42.slice(4).join()===['Kufstein','Salzburg'].join(),'4:2 '+r.d42);
  ok(r.d222.slice(4).every(n=>['Rosenheim','Traunstein'].includes(n)),'drittes Team '+r.d222);
  ok(N.includes(r.ffa[0])&&S.includes(r.ffa[1])&&N.includes(r.ffa[2])&&S.includes(r.ffa[3]),'jeder gegen jeden '+r.ffa)});
+T('hh: Österreicher bekommen ihre untoten Helden passend zum Startort',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,0],[1,1],[2,1],[2,1],[2,1],[2,1]])}});const out={};G.players.forEach((p,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap);out[t.name]=startHeroName(i)});
+  const tav=G.names[2].map(n=>parseName(n).n);const pk=Object.fromEntries(DEF_NAMES.austria.map(parseName).map(e=>[e.n,perksOf(e.d)]));return {out,tav,cls:Object.fromEntries(Object.entries(pk).map(([k,v])=>[k,v.title+':'+v.list.length]))}})()`);
+ eq(r.out['Kufstein'],'Andreas Hofer','Kufstein');eq(r.out['Salzburg'],'Sisi','Salzburg');eq(r.out['Walchsee'],'Sennerin von der Gwirchtalm','Walchsee');eq(r.out['Bad Reichenhall'],'Wolferl Mozart','Bad Reichenhall');
+ ok(r.tav.includes('Paracelsus')&&r.tav.includes('Sepp der Gamsjäger'),'Zweithelden fehlen in der Liste');for(const [k,v] of Object.entries(r.cls))ok(!v.startsWith(':'),k+' ohne Klasse')});
+T('hh: Menschen können auch österreichische Helden wählen',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('friends');await sleep(100);if(document.querySelector('[onclick*="ngSetMode"]'))A.ngSetMode('local');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
+  const opts=[...$('#ph1').options].map(o=>o.value);$('#ph1').value='Sisi';A.ngPlayersNext();await sleep(600);return {opts,name:G.players[1].name,f:G.players[1].f,start:G.objs.find(o=>o.type==='town'&&o.owner===1&&o.cap).name}});
+ ok(r.opts.includes('Sisi'),'Sisi nicht wählbar');eq(r.name,'Sisi','Spielername');eq(r.f,'covenant','Fraktion');ok(['Kufstein','Salzburg'].includes(r.start),'Startort '+r.start)});
 T('hh: Südseite bekommt Startkapital als Ausgleich',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1]])}});return G.players.map(p=>p.res.gold)})()`);
  ok(r[1]>r[0],'kein Vorsprung für den Süden: '+r.join('/'))});
