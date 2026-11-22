@@ -1,0 +1,20 @@
+// Schwierigkeit messen: ganze Partien Computer gegen Computer (Spieler 0 spielt mit KI-Logik), 4 Tabs parallel, ohne Zeichnen.
+// Aufruf: node tests/schwierigkeit.js <leicht> <normal> <schwer>   (Anzahl Partien je Stufe, z. B. 200 300 200)
+// Zielwerte Siegquote: leicht ~7/8, normal ~5/8, schwer ~1/8. Unter 100 Partien je Stufe streut das Ergebnis stark.
+const {chromium}=require('playwright');
+const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(process.argv[3]??8)],['hard',+(process.argv[4]??4)]])for(let k=0;k<n;k++)jobs.push(d);
+(async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
+ async function worker(){const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
+  await pg.goto(''+require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href+'');await pg.waitForTimeout(300);
+  while(next<jobs.length){const d=jobs[next++];
+   const r=await pg.evaluate(async(d)=>{UI.sim=true;const f=Math.random()<.5?'kingdom':'covenant',hs=['Juli','Arne','Stefan','David','Julebär'];const hn=hs[Math.floor(Math.random()*5)];A.startWith({map:'chiemgau',diff:d,players:[{ai:false,fac:f,hero:hn,name:hn},{ai:true,fac:f==='kingdom'?'covenant':'kingdom'}]});G.players[0].ai=true;UI.autoplay=true;
+    const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
+    const snap={};const t1=Date.now();endTurn();
+    while(!G.over&&G.day<70&&Date.now()-t1<30000){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1)]}
+    const alive=p=>G.objs.some(o=>o.type==='town'&&o.owner===p)||G.heroes.some(h=>h.owner===p);
+    return {d,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',woche3:snap[2]||null,sek:Math.round((Date.now()-t1)/1000)}},d);
+   await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(300);res.push(r);console.log(JSON.stringify(r))}
+  if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
+ await Promise.all([0,1,2,3].map(worker));
+ for(const d of ['easy','normal','hard']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
+ console.log('GESAMT',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
