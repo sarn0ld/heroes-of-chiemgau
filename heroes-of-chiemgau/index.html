@@ -1767,7 +1767,7 @@ function startScreen(inGame){
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
  ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
- <div class="bgrid c${1+(hasSave?1:0)+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn mbtn2" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div></div>`);
+ <div class="bgrid c${1+(hasSave?1:0)+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${hasSave?'<button class="btn mbtn2" onclick="A.load()">📂 Spielstand laden</button>':''}${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
 }
 function mHead(title,back){backTrap();return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
 function ngHero(){const N=UI.ng;UI.page='ng';
@@ -2009,6 +2009,11 @@ Object.assign(A,{
  onRefresh(){checkOnline(true)},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
  onPeek(){closeModal();toast('Nur ansehen – zum Weiterspielen „🔄“ in der Leiste antippen.');UI.peek=true;renderSide()},
+ async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
+  toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug',human:true},{name:'debug',human:true}]})}).then(x=>x.json());
+   if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
+   ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
+  catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
  copyInv(k){const el=$('#inv'+k);try{navigator.clipboard.writeText(el.value).then(()=>toast('📋 Link kopiert'),()=>{el.select()})}catch(e){el.select()}},
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
