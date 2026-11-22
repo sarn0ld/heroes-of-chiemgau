@@ -901,8 +901,8 @@ function showEnd(wi){
  const wl=wi!=null?leaderOf(wi):null,wName=wl?wl.name:(w?w.name:'Der Feind');
  const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
- const head=win?(humans>1?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=win?(humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)}${w&&w.ai?'':` (${esc(w.name)})`} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
+ const head=win?(humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
+ const txt=win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)}${w&&!w.ai&&w.name!==wName?` (${esc(w.name)})`:''} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
