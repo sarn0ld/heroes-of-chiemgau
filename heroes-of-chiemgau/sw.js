@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v5';
+const CACHE = 'hoc-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
     // Spiel selbst: immer die neueste Fassung (unter festem Schlüssel, ohne Links mit Zugangsdaten),
     // bei schlechtem Netz nach 5 s die gespeicherte
     const key = url.pathname.endsWith('.webmanifest') ? './manifest.webmanifest' : './index.html';
-    const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; });
+    // immer beim Server nachfragen (der Browser-Zwischenspeicher hält die Seite sonst bis zu 10 Minuten)
+    const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; });
     const cached = () => caches.match(key).then(r => r || caches.match('./index.html'));
     const slow = new Promise(res => setTimeout(res, 5000)).then(cached);
     e.respondWith(Promise.race([net.catch(cached), slow.then(r => r || net)]).then(r => r || net));
