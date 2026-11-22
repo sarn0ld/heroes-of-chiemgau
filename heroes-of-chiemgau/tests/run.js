@@ -88,6 +88,12 @@ T('layout: keine waagrechte Scrollleiste auf Start, Karte, Stadt (Handy)',async 
  const bad=[];const chk=async n=>{await pg.waitForTimeout(250);const w=await pg.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);if(w[0]>w[1]+1)bad.push(`${n} ${w[0]}>${w[1]}`)};
  await chk('Start');await pg.evaluate(()=>__start());await chk('Karte');await pg.evaluate(()=>A.openTown(__myTown().id));await chk('Stadt');
  ok(!bad.length,bad.join('; '))});
+T('bilder: kein Symbol wird riesig (Handy hoch, Handy quer, Desktop)',async(pg,ctx)=>{
+ const bad=[];for(const vp of [[390,844],[844,390],[1280,800]]){await pg.setViewportSize({width:vp[0],height:vp[1]});await pg.evaluate(()=>{__start();resize();renderSide();renderMobile()});await pg.waitForTimeout(400);
+  for(const step of ['Karte','Held','Stadt']){if(step==='Held')await pg.evaluate(()=>A.heroInfo());if(step==='Stadt')await pg.evaluate(()=>{closeModal();A.openTown(__myTown().id)});await pg.waitForTimeout(300);
+   const big=await pg.evaluate(()=>[...document.querySelectorAll('img.emo')].filter(i=>i.offsetParent).map(i=>{const r=i.getBoundingClientRect();return [i.alt,Math.round(Math.max(r.width,r.height))]}).filter(x=>x[1]>48));
+   for(const b of big)bad.push(`${vp.join('x')} ${step}: ${b[0]} ${b[1]}px`)}await pg.evaluate(()=>closeModal())}
+ ok(!bad.length,'zu groß: '+[...new Set(bad)].slice(0,6).join('; '))});
 T('layout: Desktop-Ansicht startet fehlerfrei mit Seitenleiste',async pg=>{
  const r=await pg.evaluate(async()=>{__start();await sleep(300);return {side:!!$('#side')&&$('#side').offsetWidth>100,mobile:UI.mobile}});
  ok(!r.mobile,'Desktop als Handy erkannt');ok(r.side,'Seitenleiste fehlt')},{device:'desktop'});
