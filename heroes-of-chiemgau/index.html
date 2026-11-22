@@ -203,7 +203,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
    Heroes of Chiemgau – Brezen, Burgen & Barbaren
    ========================================================= */
 const $=s=>document.querySelector(s);
-const cv=$('#cv'),ctx=cv.getContext('2d');
+const cv=$('#cv');let ctx=cv.getContext('2d');
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla","EmojiOne Color",sans-serif';
 const TS=48;
 let VW=800,VH=600;
@@ -737,14 +737,14 @@ const DUCK=[
  'Welche Taste drückt eine Ente am Computer am liebsten? – Die Ente-r-Taste.'];
 function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
-function reveal(p,x,y,r){UI.fogv=(UI.fogv||0)+1;const f=G.fog[p];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny))f[idx(nx,ny)]=1}}
+function reveal(p,x,y,r){const f=G.fog[p];let ch=false;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny)){const i=idx(nx,ny);if(!f[i]){f[i]=1;ch=true}}}if(ch||UI.fogv==null)UI.fogv=(UI.fogv||0)+1}
 
 /* ---------------- Terrain-Rendering ---------------- */
 function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return `rgb(${r},${g},${b})`}
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
-function renderTerrain(){chunks=new Map();chunkPx=0;overview=null}
+function renderTerrain(){chunks=new Map();chunkPx=0;overview=null;layer=null}
 function chunkScale(){const d=Math.min(2,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
 let chunkPx=0;
 let seenCache=null,seenKey='';
@@ -974,13 +974,16 @@ async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),
    await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
   delete h.ax;delete h.ay;await sleep(300)}}
  finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false}}
+// Kamera gleitet mit, sobald der Held aus dem inneren Bereich läuft (statt zu springen)
+function follow(px,py){const mw=MW(),mh=MH(),bx=Math.min(mw*.3,TS*3),by=Math.min(mh*.3,TS*3),vx=px-UI.cam.x,vy=py-UI.cam.y;
+ if(vx<bx)UI.cam.x=px-bx;else if(vx>mw-bx-TS)UI.cam.x=px-mw+bx+TS;if(vy<by)UI.cam.y=py-by;else if(vy>mh-by-TS)UI.cam.y=py-mh+by+TS;clampCam()}
 async function animStep(h,t){
  const tx=t%G.W,ty=(t/G.W)|0;
  const vis=G.fog[ME()][t]||G.fog[ME()][idx(h.x,h.y)];
  if(vis&&!UI.autoplay&&!UI.sim){
   if(!isMe(h.owner))await followEnemy(h,tx,ty);
   const dur=(isMe(h.owner)?110:170)/UI.speed,sx=h.x*TS,sy=h.y*TS,t0=performance.now();
-  await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/dur);h.ax=sx+(tx*TS-sx)*p;h.ay=sy+(ty*TS-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()});
+  await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/dur);h.ax=sx+(tx*TS-sx)*p;h.ay=sy+(ty*TS-sy)*p;if(isMe(h.owner))follow(h.ax,h.ay);if(p<1)requestAnimationFrame(f);else res()};f()});
   delete h.ax;delete h.ay;
  }
  h.x=tx;h.y=ty;
@@ -1445,27 +1448,71 @@ function drawMap(){
  const sVW=VW,sVH=VH;ctx.save();ctx.scale(UI.z,UI.z);VW=MW();VH=MH();try{drawMapInner()}finally{VW=sVW;VH=sVH;ctx.restore()}
  if(!myTurn()){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-130,VH-(UI.mobile?130:70),260,32);ctx.fillStyle='#f0d890';ctx.font='16px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`⏳ ${G.players[G.cur].name} ist am Zug …`,VW/2,VH-(UI.mobile?114:54))}
 }
+/* Statische Ebene (Gelände, Objekte, Nebel) wird als ein Bild mit Rand zwischengespeichert –
+   beim Scrollen und bei Heldenbewegung muss dann nur noch dieses Bild verschoben werden. */
+let layer=null;
+function layerKey(){let o=0;for(const b of G.objs)o=(o*31+(b.owner|0)+2+(b.x<<3)+b.y)|0;return [UI.z,cv.width,VW,VH,G.objs.length,o,UI.fogv,UI.imgv,ME(),G.W].join(',')}
 function drawMapInner(){
- const cam=UI.cam,CS=CHK*TS;
+ const cam=UI.cam,dpr=cv.width/VW;// Gerätepixel je Kartenpixel
+ // Rand um den sichtbaren Bereich; bei sehr großen Bildschirmen kleiner (Speicher), notfalls ganz ohne Ebene
+ const sp=cv.width*cv.height,mf=Math.min(.3,(Math.sqrt(9e6/sp)-1)/2);if(mf<.08){layer=null;drawStatic(cam.x,cam.y,VW,VH,true);drawDynamic();return}
+ const mx=Math.round(VW*mf),my=Math.round(VH*mf),same=layer&&layer.key===layerKey()&&layer.dpr===dpr&&layer.cv.width===Math.round((VW+2*mx)*dpr)&&layer.cv.height===Math.round((VH+2*my)*dpr);
+ const cover=same&&cam.x>=layer.x&&cam.y>=layer.y&&cam.x+VW<=layer.x+layer.w&&cam.y+VH<=layer.y+layer.h;
+ // Rechtzeitig nachschieben: weicht die Kamera um mehr als den halben Rand ab, wird nur der neue Streifen gezeichnet
+ const drift=same&&(Math.abs(cam.x-mx-layer.x)>mx/2||Math.abs(cam.y-my-layer.y)>my/2);
+ let use=cover;
+ if(!same||drift){const r=buildLayer(dpr,mx,my,same);if(r)use=true}
+ if(use&&layer)ctx.drawImage(layer.cv,Math.round((layer.x-cam.x)*dpr)/dpr,Math.round((layer.y-cam.y)*dpr)/dpr,layer.w,layer.h);
+ else drawStatic(cam.x,cam.y,VW,VH,true);
+ drawDynamic();
+}
+function buildLayer(dpr,mx,my,shift){
+ // Ursprung und Größe auf ganze Gerätepixel ausrichten, sonst entstehen an den Streifenkanten feine Linien
+ const x=Math.round((UI.cam.x-mx)*dpr)/dpr,y=Math.round((UI.cam.y-my)*dpr)/dpr,W=Math.round((VW+2*mx)*dpr),H=Math.round((VH+2*my)*dpr),w=W/dpr,h=H/dpr,CS=CHK*TS;
+ // Erst wenn alle Geländekacheln da sind – sonst direkt zeichnen und Kacheln nachladen
+ const seenC=chunkSeen(),cw=Math.ceil(G.W/CHK);let miss=false;
+ for(let cy=Math.max(0,Math.floor(y/CS));cy<=Math.floor((y+h)/CS);cy++)for(let cx=Math.max(0,Math.floor(x/CS));cx<=Math.floor((x+w)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true)){if(chunkBudget>0)getChunk(cx,cy);miss=true}}
+ if(miss){UI.pendingChunks=true;return false}
+ const spare=layer&&layer.spare;
+ let c=spare||document.createElement('canvas');if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.imageSmoothingQuality='high';
+ const sctx=ctx,scam=UI.cam;
+ try{ctx=g;UI.cam={x,y};
+  if(shift){// alten Inhalt verschieben, nur die frei gewordenen Streifen neu zeichnen
+   const L=layer;g.drawImage(L.cv,Math.round((L.x-x)*dpr),Math.round((L.y-y)*dpr));g.setTransform(dpr,0,0,dpr,0,0);
+   const strips=[];if(x<L.x)strips.push([x,y,L.x-x,h]);if(x+w>L.x+L.w)strips.push([L.x+L.w,y,x+w-L.x-L.w,h]);
+   const ix0=Math.max(x,L.x),ix1=Math.min(x+w,L.x+L.w);if(y<L.y)strips.push([ix0,y,ix1-ix0,L.y-y]);if(y+h>L.y+L.h)strips.push([ix0,L.y+L.h,ix1-ix0,y+h-L.y-L.h]);
+   for(const [sx,sy,sw,sh] of strips){if(sw<=0||sh<=0)continue;g.save();g.beginPath();g.rect(sx-x,sy-y,sw,sh);g.clip();g.clearRect(sx-x,sy-y,sw,sh);drawStatic(sx,sy,sw,sh,false,x,y);g.restore()}
+  }else{g.setTransform(dpr,0,0,dpr,0,0);drawStatic(x,y,w,h,false)}
+ }finally{ctx=sctx;UI.cam=scam}
+ layer={cv:c,spare:layer&&layer.cv!==c?layer.cv:null,x,y,w,h,dpr,key:layerKey()};return true}
+function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
+ // vx..vw: zu zeichnender Bereich, ox/oy: Ursprung der Zeichenfläche (UI.cam muss dazu passen)
+ const cam={x:vx,y:vy},o0={x:ox,y:oy},CS=CHK*TS,kp=ctx.getTransform().a||1;
  if(!overview)buildOverview();
- const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+VW)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+VH)/CS);
- const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=getChunk(cx,cy);const dx=Math.round(cx*CS-cam.x),dy=Math.round(cy*CS-cam.y);
-  const alt=ch||anyChunk(cx,cy);if(!ch)UI.pendingChunks=true;if(alt)ctx.drawImage(alt,dx,dy,CS,CS);else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS);UI.pendingChunks=true}}
- UI.view=[c0,c1,r0,r1];
- const x0=Math.max(0,Math.floor(cam.x/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),x1=Math.min(G.W-1,Math.ceil((cam.x+VW)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+VH)/TS));
+ const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+vw)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+vh)/CS);
+ const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=direct?getChunk(cx,cy):getChunk(cx,cy,true);// Kanten auf ganze Gerätepixel runden – nahtlos und bei jedem Neuzeichnen gleich
+  const dx=Math.round((cx*CS-o0.x)*kp)/kp,dy=Math.round((cy*CS-o0.y)*kp)/kp,dw=Math.round(((cx+1)*CS-o0.x)*kp)/kp-dx,dh=Math.round(((cy+1)*CS-o0.y)*kp)/kp-dy;
+  const alt=ch||anyChunk(cx,cy);if(!ch)UI.pendingChunks=true;if(alt)ctx.drawImage(alt,dx,dy,dw,dh);else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
+ if(direct)UI.view=[c0,c1,r0,r1];
+ const x0=Math.max(0,Math.floor(cam.x/TS)-1),y0=Math.max(0,Math.floor(cam.y/TS)-1),x1=Math.min(G.W-1,Math.ceil((cam.x+vw)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+vh)/TS));
+ const fog=G.fog[ME()];
+ const objs=G.objs.filter(o=>o.x>=x0-2&&o.x<=x1+2&&o.y>=y0-1&&o.y<=y1+1&&fog[idx(o.x,o.y)]).sort((a,b)=>a.y-b.y);
+ for(const o of objs)drawObj(o);
+ // Nebel
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(!fog[i]){ctx.fillStyle='#07050a';ctx.fillRect(x*TS-o0.x,y*TS-o0.y,TS+1,TS+1)}
+  else{let e=0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!fog[idx(nx,ny)])e++}if(e){ctx.fillStyle=`rgba(7,5,10,${Math.min(.55,e*.09)})`;ctx.fillRect(x*TS-o0.x,y*TS-o0.y,TS,TS)}}}
+}
+function drawDynamic(){
+ const cam=UI.cam,CS=CHK*TS;
+ UI.view=[Math.max(0,Math.floor(cam.x/CS)),Math.floor((cam.x+VW)/CS),Math.max(0,Math.floor(cam.y/CS)),Math.floor((cam.y+VH)/CS)];
  const fog=G.fog[ME()];
  // Pfad
  if(UI.path&&myTurn()){const h=heroById(UI.path.hid);if(h){let mp=h.mp,prev=idx(h.x,h.y);UI.path.steps.forEach((s,k)=>{mp-=stepCost(prev,s,h);prev=s;const x=(s%G.W)*TS-cam.x+TS/2,y=((s/G.W)|0)*TS-cam.y+TS/2;
   ctx.fillStyle=mp>=0?'#7cff6a':'#ff5a4a';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();
   if(k===UI.path.steps.length-1){ctx.arc(x,y,8,0,7)}else ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke()})}}
- const objs=G.objs.filter(o=>o.x>=x0&&o.x<=x1&&o.y>=y0&&o.y<=y1&&fog[idx(o.x,o.y)]).sort((a,b)=>a.y-b.y);
- for(const o of objs)drawObj(o);
  for(const h of G.heroes)if(fog[idx(h.x,h.y)]||(h.ax!==undefined&&fog[idx(Math.round(h.ax/TS),Math.round(h.ay/TS))]))drawHero(h);
- // Nebel
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(!fog[i]){ctx.fillStyle='#07050a';ctx.fillRect(x*TS-cam.x,y*TS-cam.y,TS+1,TS+1)}
-  else{let e=0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!fog[idx(nx,ny)])e++}if(e){ctx.fillStyle=`rgba(7,5,10,${Math.min(.55,e*.09)})`;ctx.fillRect(x*TS-cam.x,y*TS-cam.y,TS,TS)}}}
  if(UI.hover>=0&&!UI.busy){const x=(UI.hover%G.W)*TS-cam.x,y=((UI.hover/G.W)|0)*TS-cam.y;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,TS-1,TS-1)}
-
 }
 let miniBase=null,miniFogv=-1;
 function drawMini(){
@@ -1990,7 +2037,7 @@ async function loadOnline0(id,token,server){
  const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
  if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot});
- loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else UI.lastSig=null;resize();G.mode='map';backTrap();
+ loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else{UI.lastSig=null;layer=null;UI.fogv=(UI.fogv||0)+1}resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
  if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();toast(`⏳ Jetzt ist ${G.players[G.cur].name} dran`)}else showWaiting();
  if(!same)setTimeout(()=>A.onPush(true),500);
