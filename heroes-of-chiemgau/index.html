@@ -424,6 +424,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
+const TOWN_IMG=new Set(["burghausen", "prien-am-chiemsee", "rosenheim", "ruhpolding", "traunstein", "trostberg", "wasserburg-am-inn"]);
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz','moral','glueck',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.webp`);
@@ -433,7 +434,8 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
- for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.webp`)}
+ // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
+ for(const o of G.objs)if(o.type==='town'&&TOWN_IMG.has(slug(o.name)))loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.webp`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;

@@ -43,6 +43,10 @@ T('quelltext: jeder benutzte Sound hat ein Rezept',()=>{
  const used=new Set([...SRC.matchAll(/sfx\('([a-z]+)'/g)].map(m=>m[1]));for(const m of SRC.matchAll(/sfx\(([^)]*)\?'([a-z]+)':'([a-z]+)'/g)){used.add(m[2]);used.add(m[3])}
  const rec=new Set([...SRC.slice(SRC.indexOf('const SFXR={')).matchAll(/^ ([a-z]+):t=>/gm)].map(m=>m[1]));
  const miss=[...used].filter(n=>!rec.has(n));ok(rec.size>=30,'zu wenige Rezepte: '+rec.size);ok(!miss.length,'ohne Rezept: '+miss.join(', '))},{static:true});
+T('quelltext: Liste der Stadtbilder passt zum Ordner img/orte',()=>{
+ const m=SRC.match(/const TOWN_IMG=new Set\((\[[^\]]*\])\)/);ok(m,'TOWN_IMG fehlt');const list=JSON.parse(m[1]);
+ const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant'].includes(f));
+ const miss=files.filter(f=>!list.includes(f)),extra=list.filter(f=>!files.includes(f));ok(!miss.length,'Bild ohne Eintrag: '+miss.join(', '));ok(!extra.length,'Eintrag ohne Bild: '+extra.join(', '))},{static:true});
 T('quelltext: Versionsstempel für den Update-Hinweis vorhanden',()=>{ok(SRC.includes("const APP_VER='__BUILD__'"),'APP_VER-Platzhalter fehlt (Workflow-sed greift sonst nicht)')},{static:true});
 T('quelltext: Bilder der Helden, Einheiten und Fähigkeiten vorhanden',()=>{
  const need=['img/faehigkeiten/logistik.webp','img/symbole/moral.webp','img/symbole/glueck.webp','img/ui/sanduhr.webp','img/ui/angst.webp','img/ui/ton.webp','img/ui/stumm.webp'];
