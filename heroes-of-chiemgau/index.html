@@ -346,7 +346,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.png`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.png`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.png`);
- for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map()});
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n of ns)loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`);
  for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
@@ -1009,6 +1009,7 @@ async function combat(a,d){
    const s=C.queue.length?C.queue.shift():C.waitQ.shift();if(s.n<=0)continue;
    C.active=s;s.defending=false;if(human)renderCombatSide();
    const r=await stackTurn(s);
+   if(r==='escape'){winner=1-C.escape.side;break outer}
    if(r==='wait'){s.waited=true;C.waitQ.push(s);C.waitQ.sort((x,y)=>spd(x)-spd(y))}
    winner=cWinner();if(winner>=0)break outer;
   }
@@ -1020,12 +1021,14 @@ async function combat(a,d){
  return winner;
 }
 function cWinner(){const al=[0,1].map(i=>C.stacks.some(s=>s.side===i&&s.n>0));if(!al[1])return 0;if(!al[0])return 1;return -1}
+function surrenderCost(si){return Math.round(C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
 function humanCtrl(s){const o=C.sides[s.side].owner;return isMe(o)&&!C.auto}
 async function stackTurn(s){
  if(!humanCtrl(s)){await aiCast(s.side);if(cWinner()>=0||s.n<=0)return;await cpause(220);return await aiStack(s)}
  for(;;){
   C.reach=reach(s);renderCombatSide();
   const act=await new Promise(r=>C.resolve=r);C.resolve=null;C.reach=null;C.targeting=null;
+  if(act.type==='flee'||act.type==='surrender'){C.escape={side:s.side,type:act.type,cost:act.cost||0};return 'escape'}
   if(act.type==='auto'){C.auto=true;renderCombatSide();await aiCast(s.side);if(cWinner()>=0||s.n<=0)return;return await aiStack(s)}
   if(act.type==='spell'){await castSpell(s.side,act.spell,act.target);if(cWinner()>=0||s.n<=0)return;continue}
   if(act.type==='wait'){if(!s.waited){clog(`${U[s.t].i} ${U[s.t].n} wartet.`);return 'wait'}continue}
@@ -1128,20 +1131,22 @@ async function battle(a,d){
   lossTxt[i]=Object.keys(lost).map(t=>`${U[t].i} ${lost[t]}`).join(' &nbsp; ')||'keine';
   if(sd.kind==='hero')sd.ref.army=arr;else if(sd.kind==='town')sd.ref.gar=arr;else sd.ref.n=arr.reduce((t,x)=>t+(x?x.n:0),0);
  });
- const L=1-w,ws=sides[w],ls=sides[L];
+ const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;
  const xp=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
  let raised=0,healed=0;
  if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*0.3);if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
- if(ls.kind==='hero')removeHero(ls.ref);
+ if(ls.kind==='hero'){if(esc){const h=ls.ref,P=G.players[h.owner];if(esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
+   removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc.type;(P.tav=P.tav||[]).unshift(h)}else removeHero(ls.ref)}
  if(ls.kind==='mon')removeObj(ls.ref);
  if(ws.kind==='mon'&&ws.ref.n<=0)removeObj(ws.ref);
  G.mode='map';C.fx=[];
  if(human){
   const youWon=isMe(ws.owner);
   const nm=sd=>sd.hero?`${FAC[sd.hero.f].cls[sd.hero.cls].i} ${sd.hero.name}`:sd.kind==='town'?`🏰 Garnison von ${sd.ref.name}`:`${U[sd.army.find(Boolean).t].i} Wilde Kreaturen`;
-  await ask(youWon?'🏆 Sieg!':'💀 Niederlage',`<table class=st><tr><td><b>${nm(a)}</b></td><td>Verluste: ${lossTxt[0]}</td></tr><tr><td><b>${nm(d)}</b></td><td>Verluste: ${lossTxt[1]}</td></tr></table>
-   ${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
+  const escTxt=esc?(esc.type==='flee'?`<p>🏃 ${ls.hero.name} ist geflohen – die Armee ist verloren. In der Taverne kannst du ${ls.hero.name} wieder anheuern.</p>`:`<p>🏳️ ${ls.hero.name} hat kapituliert und ${esc.cost} Gold gezahlt. Mit der ganzen Armee wartet ${ls.hero.name} in der Taverne.</p>`):'';
+  await ask(esc&&!youWon?(esc.type==='flee'?'🏃 Geflohen':'🏳️ Kapituliert'):youWon?'🏆 Sieg!':'💀 Niederlage',`<table class=st><tr><td><b>${nm(a)}</b></td><td>Verluste: ${lossTxt[0]}</td></tr><tr><td><b>${nm(d)}</b></td><td>Verluste: ${lossTxt[1]}</td></tr></table>
+   ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
  renderSide();checkEnd();
@@ -1222,12 +1227,12 @@ function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle(
   const nm=sd2=>sd2.hero?sd2.hero.name+' ✨'+sd2.hero.mana:sd2.kind==='town'?'Garnison':'Wilde Kreaturen';
   hud.innerHTML=`<b>⚔️ Runde ${C.round}</b><span style="color:#a8c8ff">${nm(C.sides[0])}</span> gegen <span style="color:#ffb0a0">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${U[s.t].i} ${U[s.t].n} (${s.n})</span>`:''}`;
   const canCast=hum&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
-  act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''}>🤖<br>Auto</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
+  act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''}>🤖<br>Auto</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
  hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
  const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
  act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button><button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button><button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
-function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';chunks=new Map();clampCam()}
+function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
 function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?64:30)/UI.z,rgt=(land?78:0)/UI.z;
  UI.cam.x=mw<vw?(mw-vw)/2:clamp(UI.cam.x,0,mw-vw+rgt);UI.cam.y=mh<vh-top-bot?(mh-vh)/2:clamp(UI.cam.y,-top,mh-vh+bot)}
@@ -1401,7 +1406,7 @@ function renderCombatSide(){if(UI.sim)return;
   <div class="chips" style="margin-top:4px"><span class="chip" title="Angriff">${statIcon('att',16)} ${sAtt(info)}</span><span class="chip" title="Verteidigung">${statIcon('def',16)} ${sDef(info)}</span><span class="chip" title="Schaden">🗡️ ${T.min}–${T.max}</span><span class="chip" title="Trefferpunkte">❤️ ${info.hp}/${T.hp}</span><span class="chip" title="Tempo">🏃 ${spd(info)}</span>${T.shots?`<span class="chip" title="Schüsse">🏹 ${info.shots}</span>`:''}${T.fly?'<span class="chip" title="Flieger">🪽</span>':''}${T.drain?'<span class="chip" title="Lebensentzug">🩸</span>':''}${Object.keys(info.buffs).map(k=>`<span class="chip" title="${SP[k].n}">${spellIcon(k,16)}${info.buffs[k]}</span>`).join('')}</div></div></div>`}
  const canCast=human&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
  html+=`<div class="row" style="margin-top:6px"><button class="btn" onclick="A.cAct('wait')" ${human&&!s.waited?'':'disabled'} title="W">⏳ Warten</button><button class="btn" onclick="A.cAct('defend')" ${human?'':'disabled'} title="D">🛡 Verteidigen</button>
-  <button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'} title="S">📘 Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''} title="A">🤖 Auto</button></div>
+  <button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'} title="S">📘 Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''} title="A">🤖 Auto</button><button class="btn" onclick="A.cRetreat()" ${human&&sd.hero?'':'disabled'}>🏳️ Rückzug</button></div>
   <div class="row small">Tempo: ${[1,2,4].map(v=>`<button class="btn ${UI.speed===v?'on':''}" onclick="A.speed(${v})">${v}×</button>`).join('')}</div>
   <details class="log2" ${UI.logOpen?'open':''} ontoggle="UI.logOpen=this.open"><summary>📜 Kampfbericht</summary><div class="log" id="clog">${C.log.slice(-40).map(l=>`<div>${l}</div>`).join('')}</div></details>`;
  $('#sTop').innerHTML='';
@@ -1428,8 +1433,8 @@ function renderTown(){
  <div class="row" style="margin-top:6px"><button class="btn" onclick="A.split()" title="Ausgewählten Trupp halbieren">✂️ Teilen</button>${vh?`<button class="btn" onclick="A.allToHero()">⬇ Alle zum Helden</button>`:''}</div>
  <h3>Rekrutieren</h3><div class="ugrid">${recs}</div>
  <h3>Bauen ${t.built?'<span class="small">(heute schon gebaut)</span>':''}</h3><div class="ugrid">${blds}</div>`;
- if(t.b.tavern){const n=myHeroes().length;const nx=(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[0])||[]).map(parseName).find(e=>!used.has(e.n))})();
-  html+=`<h3>🍺 Taverne</h3><div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="ucard" style="max-width:220px">${nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
+ if(t.b.tavern){const n=myHeroes().length,ret=(P.tav||[])[0];const nx=ret?null:(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[ME()])||[]).map(parseName).find(e=>!used.has(e.n))})();
+  html+=`<h3>🍺 Taverne</h3><div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="ucard" style="max-width:240px">${ret?`<div class="pic">${heroIcon(ret,100)}</div><div class="nm">${ret.name}</div><div class="cost">${heroTitle(ret)}, Stufe ${ret.level}</div><div class="small">${ret.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
  if(t.b.mage1)html+=`<h3>🔮 Magiergilde</h3><div class="small" style="margin-bottom:6px">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div><div class="spellb">${t.gs.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,vh)}</div></div></div>`).join('')}</div>`;
  if(t.b.market){const rate={wood:[250,60],ore:[250,60],crystal:[500,120]};html+=`<h3>⚖️ Marktplatz</h3>${Object.keys(rate).map(r=>`<div class="row" style="margin-bottom:4px"><span style="width:100px">${resIcon(r,20)} ${RNAME[r]}</span>
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1 (${rate[r][0]}💰)</button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5</button>
@@ -1494,7 +1499,8 @@ const A={
   const vh=heroAt(idx(t.x,t.y));
   if(!addUnits(t.gar,u,n)){if(!(vh&&addUnits(vh.army,u,n))){toast('Kein Platz in Garnison oder Heldenarmee!');return}}
   t.av[k]-=n;pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${T.i} ${n} ${T.n} rekrutiert`);renderTown()},
- hire(){const t=objById(UI.town);if(heroAt(idx(t.x,t.y))||G.players[ME()].res.gold<2500)return;const h=hireHero(t);h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
+ hire(){const t=objById(UI.town);if(heroAt(idx(t.x,t.y))||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
+  if(P.tav&&P.tav.length){h=P.tav.shift();pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false)}else h=hireHero(t);h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
   if(dir>0){if(P.res.gold<rate[0]*n)return;P.res.gold-=rate[0]*n;P.res[r]+=n}else{if(P.res[r]<n)return;P.res[r]-=n;P.res.gold+=rate[1]*n}renderTown()},
  heroInfo(){const h=heroById(UI.sel);if(!h)return;
@@ -1506,6 +1512,12 @@ const A={
    <div class="spellb" style="margin-top:8px">${h.spells.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,h)}</div></div></div>`).join('')||'<div class=small>Noch keine Zauber. Besuche Schreine oder eine Magiergilde.</div>'}</div>
    <div class="choice"><button class="btn big" onclick="closeModal()">Schließen</button></div></div>`)},
  cAct(type){if(C&&C.resolve)C.resolve({type})},
+ cRetreat(){if(!C||!C.resolve||!C.active)return;const si=C.active.side,me=C.sides[si],en=C.sides[1-si];if(!me.hero){toast('Nur ein Held kann sich zurückziehen.');return}
+  const cost=surrenderCost(si),gold=G.players[me.owner].res.gold,canSur=en.kind==='hero';
+  ask('🏳️ Rückzug',`<p><b>🏃 Flucht:</b> ${me.hero.name} entkommt, aber die ganze Armee ist verloren. Danach kannst du ${me.hero.name} in einer Stadt mit Taverne wieder anheuern – mit Stufe und Gegenständen.</p>
+   <p><b>🏳️ Kapitulation:</b> ${canSur?`Du zahlst <b>${cost} Gold</b> und behältst die Armee. ${me.hero.name} wartet danach mit allen Truppen in der Taverne.${gold<cost?` <span style="color:#ff8a7a">Du hast nur ${gold} Gold.</span>`:''}`:'Geht nur gegen gegnerische Helden, nicht gegen wilde Kreaturen oder Garnisonen.'}</p>`,
+   ['🏃 Fliehen',canSur&&gold>=cost?`🏳️ Kapitulieren (${cost} Gold)`:'🏳️ Kapitulieren','Weiterkämpfen'],heroIcon(me.hero,120)).then(c=>{
+   if(c===0)C.resolve&&C.resolve({type:'flee'});else if(c===1){if(!canSur||gold<cost){toast(canSur?'Nicht genug Gold.':'Kapitulation geht nur gegen Helden.');return}C.resolve&&C.resolve({type:'surrender',cost})}})},
  cSpell(){if(!C||!C.resolve)return;const s=C.active,sd=C.sides[s.side],h=sd.hero;if(!h||sd.cast)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauber wirken</h2><div class="small">Mana ${h.mana} · Zaubermacht ${spellPower(h)}</div><div class="spellb" style="margin-top:8px">
    ${h.spells.map(x=>`<button class="btn cunit" style="text-align:left" ${SP[x].cost<=h.mana?'':'disabled'} onclick="A.pickSpell('${x}')"><div>${spellIcon(x,44)}</div><div style="min-width:0"><b>${SP[x].n}</b><div class="small">${spellText(x,h)}</div></div></button>`).join('')}</div>
@@ -1762,12 +1774,13 @@ async function loadOnline(id,token,server){
  let r;try{r=await fetch(`${server}/games/${id}?t=${token}`).then(x=>x.json())}catch(e){toast('Server nicht erreichbar');return startScreen(false)}
  if(r.error){toast(r.error==='forbidden'?'Dieser Link ist ungültig.':'Spiel nicht gefunden');return startScreen(false)}
  let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
- closeModal();G=JSON.parse(st);try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
+ const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
+ if(!peek)closeModal();G=JSON.parse(st);try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot});
- loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;renderTerrain();resize();G.mode='map';backTrap();
+ loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else UI.lastSig=null;resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
- if(r.cur===r.slot){G.cur=r.slot;startTurn()}else showWaiting();
- setTimeout(()=>A.onPush(true),500);
+ if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();toast(`⏳ Jetzt ist ${G.players[G.cur].name} dran`)}else showWaiting();
+ if(!same)setTimeout(()=>A.onPush(true),500);
 }
 async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
  await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
