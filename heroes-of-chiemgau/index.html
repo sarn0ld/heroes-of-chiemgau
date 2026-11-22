@@ -236,6 +236,20 @@ const U={
  lich:{n:'Lich',f:'covenant',tier:5,i:'☠️',att:13,def:10,min:11,max:13,hp:30,spd:6,shots:12,grow:3,cost:{gold:550},undead:1},
  dread:{n:'Todesritter',f:'covenant',tier:6,i:'🐎',att:16,def:16,min:15,max:30,hp:120,spd:7,grow:2,cost:{gold:1200},undead:1},
  dragon:{n:'Knochendrache',f:'covenant',tier:7,i:'🐉',att:17,def:15,min:25,max:50,hp:150,spd:9,fly:1,grow:1,cost:{gold:1800,crystal:1},undead:1},
+ spear2:{n:'Hellebardier',f:'kingdom',tier:1,i:'🛡️',att:6,def:6,min:2,max:3,hp:10,spd:5,grow:14,cost:{gold:75},up:'spear'},
+ bow2:{n:'Armbrustschütze',f:'kingdom',tier:2,i:'🏹',att:6,def:3,min:2,max:3,hp:10,spd:6,shots:24,grow:9,cost:{gold:150},up:'bow',dbl:1},
+ eagle2:{n:'Königsadler',f:'kingdom',tier:3,i:'🦅',att:9,def:10,min:3,max:6,hp:30,spd:9,fly:1,grow:7,cost:{gold:250},up:'eagle'},
+ sword2:{n:'Kreuzritter',f:'kingdom',tier:4,i:'⚔️',att:12,def:12,min:7,max:10,hp:35,spd:6,grow:4,cost:{gold:400},up:'sword',dbl:1},
+ monk2:{n:'Zelot',f:'kingdom',tier:5,i:'🧘',att:12,def:10,min:10,max:12,hp:30,spd:7,shots:24,grow:3,cost:{gold:450},up:'monk',noMP:1},
+ lancer2:{n:'Champion',f:'kingdom',tier:6,i:'🐴',att:16,def:16,min:20,max:25,hp:100,spd:9,grow:2,cost:{gold:1200},up:'lancer'},
+ seraph2:{n:'Erzengel',f:'kingdom',tier:7,i:'👼',att:30,def:30,min:50,max:50,hp:250,spd:15,fly:1,grow:1,cost:{gold:4000,crystal:2},up:'seraph'},
+ skel2:{n:'Skelettwächter',f:'covenant',tier:1,i:'💀',att:6,def:6,min:1,max:3,hp:6,spd:5,grow:12,cost:{gold:70},undead:1,up:'skel'},
+ ghoul2:{n:'Moderghul',f:'covenant',tier:2,i:'🧟',att:6,def:6,min:2,max:3,hp:20,spd:4,grow:8,cost:{gold:140},undead:1,up:'ghoul'},
+ wraith2:{n:'Todesfee',f:'covenant',tier:3,i:'👻',att:8,def:7,min:3,max:6,hp:20,spd:7,fly:1,grow:7,cost:{gold:230},undead:1,up:'wraith',noRet:1},
+ vamp2:{n:'Vampirfürst',f:'covenant',tier:4,i:'🧛',att:10,def:10,min:5,max:8,hp:40,spd:9,fly:1,grow:4,cost:{gold:500},undead:1,drain:1,up:'vamp',noRet:1},
+ lich2:{n:'Erzlich',f:'covenant',tier:5,i:'☠️',att:13,def:10,min:11,max:15,hp:40,spd:7,shots:24,grow:3,cost:{gold:600},undead:1,up:'lich'},
+ dread2:{n:'Höllenritter',f:'covenant',tier:6,i:'🐎',att:18,def:18,min:15,max:30,hp:120,spd:9,grow:2,cost:{gold:1500},undead:1,up:'dread'},
+ dragon2:{n:'Geisterdrache',f:'covenant',tier:7,i:'🐉',att:19,def:17,min:25,max:50,hp:200,spd:14,fly:1,grow:1,cost:{gold:3000,crystal:2},undead:1,up:'dragon'},
  wolpi:{n:'Wolpertinger',f:'neutral',tier:1,i:'🐇',att:4,def:3,min:1,max:3,hp:8,spd:7,grow:12,cost:{gold:60}},
  haber:{n:'Haberfeldtreiber',f:'neutral',tier:3,i:'👺',att:8,def:7,min:3,max:6,hp:22,spd:5,grow:6,cost:{gold:200}},
  tatzel:{n:'Tatzelwurm',f:'neutral',tier:5,i:'🦎',att:14,def:10,min:12,max:18,hp:60,spd:6,grow:3,cost:{gold:550}},
@@ -254,6 +268,12 @@ const FAC={
   cls:{warrior:{n:'Schwarzer Ritter',i:'🦹'},mage:{n:'Nekromant',i:'🧙'}},
   names:['Morvak','Sythra','Vaelor','Nyxara','Grimwald','Ossia','Thanor','Velka','Draugr','Mirel'],towns:['Nebelgruft','Schwarzmoor','Aschenthron']},
 };
+const UPG={};for(const k in U)if(U[k].up)UPG[U[k].up]=k;
+const UPC=[{gold:500,wood:3},{gold:800,wood:5},{gold:1200,ore:5},{gold:2000,wood:5,ore:5},{gold:2500,crystal:3},{gold:4000,ore:10,crystal:3},{gold:8000,crystal:8}];
+function abil(T){const a=[];if(T.fly)a.push('fliegt');if(T.shots)a.push('Fernkampf');if(T.dbl)a.push(T.shots?'schießt zweimal':'schlägt zweimal zu');if(T.noRet)a.push('Gegner schlägt nicht zurück');if(T.noMP)a.push('kein Nahkampf-Abzug');if(T.drain)a.push('Lebensentzug');if(T.undead)a.push('untot');return a.join(', ')}
+function recUnit(t,k){const u=FAC[t.f].units[k];return t.b['u'+(k+1)]&&UPG[u]?UPG[u]:u}
+function upInfo(t,s){if(!s)return null;const T=U[s.t];if(T.up||!UPG[s.t])return null;const k=FAC[t.f].units.indexOf(s.t);if(k<0||!t.b['u'+(k+1)])return null;const T2=U[UPG[s.t]];return {to:UPG[s.t],cost:{gold:(T2.cost.gold-T.cost.gold)*s.n,crystal:((T2.cost.crystal||0)-(T.cost.crystal||0))*s.n}}}
+function upgradeStack(t,arr,i,P){const u=upInfo(t,arr[i]);if(!u||!canAfford(P,u.cost))return false;pay(P,u.cost);arr[i]={t:u.to,n:arr[i].n};return true}
 const DWC=[{gold:400},{gold:1000,wood:5},{gold:1500,wood:5,ore:5},{gold:2500,ore:10},{gold:3000,wood:5,ore:5,crystal:3},{gold:5000,wood:10,ore:10,crystal:5},{gold:10000,wood:10,ore:10,crystal:10}];
 const BLD={
  hall2:{n:'Rathaus',cost:{gold:2500},req:[],d:'Mehr Steuern: 1000 Gold pro Tag statt 500'},
@@ -380,7 +400,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.png`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.png`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.png`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.png`,()=>{chunks=new Map();chunkPx=0});
- for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road'])loadFull('k_'+t,`img/kampf/${t}.png`)}
+ for(const t of ['standard','grass','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.png`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.png`)}
  for(const o of G.objs)if(o.type==='town')loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.png`)}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
@@ -1018,7 +1038,7 @@ function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a
  let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);const ha=C.sides[a.side].hero,hd=C.sides[d.side].hero;
  m*=ranged?1+[0,.1,.25,.5][skl(ha,'schiessen')]:1+0.1*skl(ha,'angriff');m*=1-0.05*skl(hd,'ruestung');
  C.lucky=false;if(!mode&&C.luck&&C.luck[a.side]>0&&Math.random()<C.luck[a.side]/16){m*=2;C.lucky=true}
- if(U[a.t].shots&&!ranged)m*=0.5;if(ranged&&hDist(a.c,d.c)>7)m*=0.5;
+ if(U[a.t].shots&&!ranged&&!U[a.t].noMP)m*=0.5;if(ranged&&hDist(a.c,d.c)>7)m*=0.5;
  return Math.max(1,Math.round(dmg*m))}
 function canShoot(s){return U[s.t].shots&&s.shots>0&&!hNb(s.c).some(c=>{const e=stackAt(c);return e&&e.side!==s.side})}
 function reach(s){
@@ -1027,11 +1047,11 @@ function reach(s){
  const q=[s.c],dist=new Map([[s.c,0]]);
  while(q.length){const u=q.shift(),du=dist.get(u);if(du>=sp)continue;for(const v of hNb(u)){if(occ.has(v)||dist.has(v))continue;dist.set(v,du+1);res.set(v,{d:du+1,p:u});q.push(v)}}
  return res}
-function geo(){const land=UI.mobile&&UI.land,top=land?6:UI.mobile?84:30,bot=land?26:UI.mobile?102:12,rb=land?78:0,aw=VW-16-rb,ah=VH-top-bot,s3=Math.sqrt(3);
- const rN=Math.min(aw/((CW+0.5)*s3),ah/(CH*1.5+0.5)),rR=Math.min(ah/((CW+0.5)*s3),aw/(CH*1.5+0.5));const rot=UI.mobile&&rR>rN*1.15;
+function geo(){const land=UI.mobile&&UI.land,siege=C&&C.bg&&C.bg.startsWith('k_burg'),top=land?6:UI.mobile?(siege?150:84):30,bot=land?26:UI.mobile?102:12,rb=land?78:0,aw=VW-16-rb,ah=VH-top-bot,s3=Math.sqrt(3);
+ const rN=Math.min(aw/((CW+0.5)*s3),ah/(CH*1.5+0.5)),rR=Math.min(ah/((CW+0.5)*s3),aw/(CH*1.5+0.5));const rot=UI.mobile&&(!land&&VH>VW||rR>rN*1.15);
  const R=Math.max(8,rot?rR:rN),hw=s3*R,tw=hw*(CW+0.5),th=R*(CH*1.5+0.5);
  return rot?{R,hw,rot,tw,th,ox:(VW-rb-th)/2,oy:top+(ah-tw)/2}:{R,hw,rot,tw,th,ox:(VW-rb-tw)/2,oy:top+(ah-th)/2}}
-function hc(i){const g=geo(),[x,y]=hxy(i),lx=x*g.hw+((y&1)?g.hw/2:0)+g.hw/2,ly=y*1.5*g.R+g.R;return g.rot?[g.ox+(g.th-ly),g.oy+lx]:[g.ox+lx,g.oy+ly]}
+function hc(i){const g=geo(),[x,y]=hxy(i),lx=x*g.hw+((y&1)?g.hw/2:0)+g.hw/2,ly=y*1.5*g.R+g.R;return g.rot?[g.ox+(g.th-ly),g.oy+(g.tw-lx)]:[g.ox+lx,g.oy+ly]}
 function hexAt(px,py){const g=geo();let best=-1,bd=g.R;for(let i=0;i<CW*CH;i++){const [cx,cy]=hc(i),d=Math.hypot(px-cx,py-cy);if(d<bd){bd=d;best=i}}return best}
 function clog(t){C.log.push(t);if(C.log.length>80)C.log.shift();if(!C.fast)renderCombatSide()}
 function fx(c,text,col){if(C.fast)return;const [x,y]=hc(c);C.fx.push({x,y,text,col,t0:performance.now()})}
@@ -1041,8 +1061,8 @@ function cpause(ms){return C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
- const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass';
- C={bg:FULL['k_'+bgT]?'k_'+bgT:'k_standard',sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
+ const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+tw2.f:null;
+ C={bg:bgB&&FULL[bgB]?bgB:FULL['k_'+bgT]?'k_'+bgT:'k_standard',sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
  C.mor=[a,d].map(sd=>armyMorale(sd.army,sd.hero).v);C.luck=[a,d].map(sd=>heroLuck(sd.hero).v);
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
@@ -1115,9 +1135,10 @@ async function attack(a,d,ranged){
  hit(a,d,ranged);
  if(!ranged){await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*(1-p);a.ay=y0+(y1-y0)*0.35*(1-p)});delete a.ax;delete a.ay}
  await cpause(150);
- if(!ranged&&d.n>0&&a.n>0&&!d.ret){d.ret=true;
+ if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet){d.ret=true;
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*p;d.ay=y1+(y0-y1)*0.3*p});hit(d,a,false,true);
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*(1-p);d.ay=y1+(y0-y1)*0.3*(1-p)});delete d.ax;delete d.ay;await cpause(120)}
+ if(U[a.t].dbl&&!a.dbl2&&a.n>0&&d.n>0&&(!ranged||a.shots>0)){a.dbl2=true;try{await attack(a,d,ranged)}finally{a.dbl2=false}}
 }
 function hit(a,d,ranged,ret){
  const dmg=calcDmg(a,d,ranged),k=applyDmg(d,dmg),lucky=C.lucky;
@@ -1219,9 +1240,10 @@ async function battle(a,d){
 }
 
 /* ---------------- KI ---------------- */
-const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','d6','d7','mage2','market'];
+const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7','market'];
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`${U[u].i} Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
+ F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
  for(const id in BLD)list.push({id,...BLD[id]});return list}
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
@@ -1241,11 +1263,12 @@ function aiTownTurn(t){
  if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
- for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=F.units[k],n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF().rec:1));if(n<=0)continue;
+ for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF().rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
  if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/10))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)transferAll(t.gar,h.army);
+ if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
 }
 function objValue(h,o,P){
  const hs=armyStr(h.army,h);
@@ -1395,7 +1418,7 @@ function attackPlan(){
 }
 function drawCombat(){
  const g=geo();
- const bgi=FULL[C.bg];if(bgi){const hf=0.4,gt=Math.max(0,g.oy-g.R*0.3),k=Math.max(VW/bgi.width,(VH-gt)/((1-hf)*bgi.height));ctx.drawImage(bgi,(VW-bgi.width*k)/2,gt-hf*bgi.height*k,bgi.width*k,bgi.height*k);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,VW,VH)}
+ const bgi=FULL[C.bg];if(bgi){const hf=g.rot?0.29:0.4,gt=g.rot?g.oy+g.R*0.6:Math.max(0,g.oy-g.R*0.3),k=Math.max(VW/bgi.width,(VH-gt)/((1-hf)*bgi.height));ctx.drawImage(bgi,(VW-bgi.width*k)/2,gt-hf*bgi.height*k,bgi.width*k,bgi.height*k);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,VW,VH)}
  else{const gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#3d5f2c');gr.addColorStop(1,'#2a4420');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
  ctx.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<40;k++){ctx.beginPath();ctx.arc(hash(k,1)*VW,hash(k,2)*VH,10+hash(k,3)*40,0,7);ctx.fill()}}
  const plan=attackPlan();
@@ -1485,12 +1508,12 @@ function openTown(t){if(!t||t.owner!==ME())return;UI.town=t.id;UI.asel=null;rend
 function renderTown(){
  const t=objById(UI.town);if(!t||t.owner!==ME()){UI.town=null;closeModal();return}
  const P=G.players[ME()],F=FAC[t.f],h=heroAt(idx(t.x,t.y));const vh=h&&h.owner===ME()?h:null;
- const bpic=b=>b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
+ const bpic=b=>b.id[0]==='u'?iconHtml('u_'+UPG[F.units[+b.id.slice(1)-1]],U[UPG[F.units[+b.id.slice(1)-1]]].i,90):b.id[0]==='d'?iconHtml('u_'+F.units[+b.id.slice(1)-1],U[F.units[+b.id.slice(1)-1]].i,90):iconHtml('b_'+b.id,BICON[b.id]||'🏠',90);
  const blds=townBuilds(t).map(b=>{const built=t.b[b.id],reqOk=b.req.every(r=>t.b[r]),aff=canAfford(P,b.cost);
   return `<div class="ucard ${built?'built':reqOk?'':'locked'}" title="${b.d}${reqOk?'':' – benötigt: '+b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}"><div class="pic">${bpic(b)}</div><div class="nm">${b.n.replace(/^\S+ Behausung: /,'')}</div><div class="bd">${b.d}</div>
    ${built?'<span style="color:#8f8">✔ gebaut</span>':`<div class="cost">${costNeed(b.cost,P)}</div>${!reqOk?`<div class="need">🔒 Erst bauen: ${b.req.filter(r=>!t.b[r]).map(r=>bname(t,r)).join(', ')}</div>`:!aff?`<div class="need">${missText(b.cost,P)}</div>`:t.built?'<div class="need" style="color:var(--dim)">Heute schon gebaut – morgen wieder</div>':''}<button class="btn" ${reqOk&&aff&&!t.built?'':'disabled'} onclick="A.build('${b.id}')">🔨 Bauen</button>`}</div>`}).join('');
- const recs=F.units.map((u,k)=>{if(!t.b['d'+(k+1)])return '';const T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
-  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div><div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
+ const recs=F.units.map((u0,k)=>{if(!t.b['d'+(k+1)])return '';const u=recUnit(t,k),T=U[u],mx=Math.min(t.av[k],maxAfford(P,T.cost));
+  return `<div class="ucard" title="${T.n} – Stufe ${T.tier}&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹':''}${T.fly?' 🪽':''}"><span class="badge">${t.av[k]}</span><div class="pic">${iconHtml('u_'+u,T.i,100)}</div><div class="nm">${T.n}</div>${abil(T)?`<div class="small" style="font-size:11px">${abil(T)}</div>`:''}<div class="cost">${costNeed(T.cost,P)}</div>${t.av[k]>0&&mx<1?`<div class="need">${missText(T.cost,P)}</div>`:''}
    <div class="bgrid c2" style="width:100%"><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},1)">+1</button><button class="btn" ${mx>0?'':'disabled'} onclick="A.recruitN(${k},${mx})">Alle ${mx}</button></div></div>`}).join('');
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
  let html=`<div class="panel ${canAct()?'':'ro'}" style="width:min(1000px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.closeTown()">✖</button>${canAct()?'':'<div class="robanner">👀 Nur ansehen – du bist gerade nicht am Zug.</div>'}<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="town-hd"><div class="pic">${townIcon(t,120)}</div><div><h2 style="margin:0">${t.name}</h2><div class="small">${F.n}</div>${(()=>{const ts=myTowns();if(ts.length<2)return '';const k=ts.findIndex(x=>x.id===t.id);return `<div class="tsw"><button class="btn" title="Vorherige Stadt" onclick="A.townStep(-1)">‹</button><span class="small">Stadt ${k+1} von ${ts.length}</span><button class="btn" title="Nächste Stadt" onclick="A.townStep(1)">›</button></div>`})()}<div class="chips" style="margin-top:6px">${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')}</div></div></div></div>
@@ -1498,7 +1521,8 @@ function renderTown(){
  <div class="small" style="margin-bottom:4px">Oben: Garnison der Stadt · unten: ${vh?vh.name:'kein Held in der Stadt'}</div>
  <div class="arow"><span class="aic" title="Garnison">${townIcon(t,40)}</span>${t.gar.map((s,i)=>slotHtml(s,'g',i,sel('g',i),true)).join('')}</div>
  <div class="arow" style="margin-top:4px"><span class="aic" title="${vh?vh.name:'Kein Held in der Stadt'}">${vh?heroIcon(vh,40):'—'}</span>${vh?vh.army.map((s,i)=>slotHtml(s,'v',i,sel('v',i),true)).join(''):'<span class="small" style="grid-column:2/-1;align-self:center">Kein Held in der Stadt</span>'}</div>
- <div class="bgrid c2" style="margin-top:6px"><button class="btn" onclick="A.split()" title="Ausgewählten Trupp halbieren">✂️ Teilen</button><button class="btn" onclick="A.allToHero()" ${vh?'':'disabled'}>⬇ Alle zum Helden</button></div>
+ <div class="bgrid c2" style="margin-top:6px"><button class="btn" onclick="A.split()" title="Ausgewählten Trupp halbieren">✂️ Teilen</button><button class="btn" onclick="A.allToHero()" ${vh?'':'disabled'}>⬇ Alle zum Helden</button></div>${(()=>{const arrs=[['g',t.gar],['v',vh?vh.army:[]]];let tot={gold:0,crystal:0},cnt=0;for(const [,a] of arrs)a.forEach(s=>{const u=upInfo(t,s);if(u){tot.gold+=u.cost.gold;tot.crystal+=u.cost.crystal;cnt++}});const sel=UI.asel&&(UI.asel.key==='g'||UI.asel.key==='v')?upInfo(t,(UI.asel.key==='g'?t.gar:vh?vh.army:[])[UI.asel.i]):null;
+  if(!cnt)return '';return `<div class="bgrid c2"><button class="btn" onclick="A.upSel()" ${sel&&canAfford(P,sel.cost)?'':'disabled'}>⬆ Auswahl aufrüsten<small>${sel?costNeed(sel.cost,P):'erst Trupp antippen'}</small></button><button class="btn" onclick="A.upAll()" ${canAfford(P,tot)?'':'disabled'}>⬆ Alle aufrüsten (${cnt})<small>${costNeed(tot,P)}</small></button></div>`})()}
  <h3>Rekrutieren</h3><div class="ugrid">${recs}</div>
  <h3>Bauen ${t.built?'<span class="small">(heute schon gebaut)</span>':''}</h3><div class="ugrid">${blds}</div>`;
  if(t.b.tavern){const n=myHeroes().length,ret=(P.tav||[])[0];const nx=ret?null:(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[ME()])||[]).map(parseName).find(e=>!used.has(e.n))})();
@@ -1558,13 +1582,15 @@ const A={
  xArt(k,i){if(!canAct())return;const from=heroById(k==='xa'?UI.xch.a:UI.xch.b),to=heroById(k==='xa'?UI.xch.b:UI.xch.a);const a=from.arts.splice(i,1)[0];if(!a)return;to.arts.push(a);
   from.mp=Math.min(from.mp,maxMp(from));from.mana=Math.min(from.mana,maxMana(from));toast(`${artIcon(a,18)} ${ART[a].n} → ${to.name}`);renderExchange()},
  xClose(){UI.xch=null;UI.asel=null;closeModal();renderSide();autoSave()},
+ upSel(){if(!canAct())return;const t=objById(UI.town),s=UI.asel;if(!s)return;const vh=heroAt(idx(t.x,t.y));const arr=s.key==='g'?t.gar:vh&&vh.army;if(!arr)return;const T=U[arr[s.i].t];if(upgradeStack(t,arr,s.i,G.players[ME()])){toast(`⬆ ${T.n} → ${U[arr[s.i].t].n}`);UI.asel=null;renderTown()}},
+ upAll(){if(!canAct())return;const t=objById(UI.town),vh=heroAt(idx(t.x,t.y)),P=G.players[ME()];let n=0;for(const arr of [t.gar,vh&&vh.owner===ME()?vh.army:null])if(arr)for(let i=0;i<7;i++)if(upgradeStack(t,arr,i,P))n++;if(n)toast(`⬆ ${n} Trupps aufgerüstet`);UI.asel=null;renderTown()},
  allToHero(){if(!canAct())return;const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
  townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
  closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){if(!canAct())return;A.recruit(k,n)},
- recruit(k,nn){if(!canAct())return;const t=objById(UI.town),P=G.players[ME()],u=FAC[t.f].units[k],T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
+ recruit(k,nn){if(!canAct())return;const t=objById(UI.town),P=G.players[ME()],u=recUnit(t,k),T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
   const vh=heroAt(idx(t.x,t.y));
   if(!addUnits(t.gar,u,n)){if(!(vh&&addUnits(vh.army,u,n))){toast('Kein Platz in Garnison oder Heldenarmee!');return}}
   t.av[k]-=n;pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${T.i} ${n} ${T.n} rekrutiert`);renderTown()},
@@ -1636,6 +1662,7 @@ const A={
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
   Monster bewachen die Felder um sich herum – wer daneben tritt, muss kämpfen.</p>
+  <p><b>Aufrüsten:</b> Jede Behausung lässt sich ausbauen (⬆ Ausbau). Danach wirbst du die stärkere Fassung an, z. B. Hellebardier statt Speerträger, und kannst vorhandene Truppen in der Stadt gegen den Preisunterschied aufrüsten.</p>
   <p><b>Moral &amp; Glück:</b> Gute Moral (🎺) lässt eine Einheit manchmal noch einmal handeln, schlechte lässt sie zögern. Ein Heer aus nur einem Volk hat +1, stark gemischte Heere verlieren Moral, Untote sind davon unberührt. Glück (🍀) sorgt manchmal für doppelten Schaden. Wallfahrtskirchen ⛪ und Maibäume 🎋 geben +1 bis zum nächsten Kampf.</p>
   <p><b>Fähigkeiten:</b> Bei jedem Stufenaufstieg wählt dein Held eine neue Fähigkeit oder verbessert eine vorhandene (Grundlagen → Fortgeschritten → Experte). Jeder Held hat 5 Plätze – überleg dir gut, wofür.</p>
   <p><b>Helden treffen:</b> Tippe einen deiner anderen Helden auf der Karte an – dein Held läuft hin und ihr könnt Truppen und Gegenstände tauschen.</p>
