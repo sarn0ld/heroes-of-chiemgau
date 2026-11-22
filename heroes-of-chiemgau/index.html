@@ -408,7 +408,8 @@ function outlined(src){const N=256,P=N+2*OPAD,o=document.createElement('canvas')
 function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;if(cb)cb()};im.src=path}
 function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
-function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;const im=new Image();
+const IMGPATH={},IMGFAIL={};
+function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;UI.imgv++;if(!key.startsWith('h_')&&!['o_tanne','o_laubbaum','o_berg'].includes(key))IMGO[key]=outlined(c);if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg')chunks=new Map();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
@@ -426,7 +427,7 @@ function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function uI(t,px){return iconHtml('u_'+t,U[t].i,px||20)}
-function iconHtml(key,emo,px){return IMGSRC[key]?`<img src="${IMGSRC[key]}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
+function iconHtml(key,emo,px){const src=IMGSRC[key]||(!IMGFAIL[key]&&IMGPATH[key]);return src?`<img src="${src}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle"${IMGSRC[key]?'':` onerror="this.outerHTML='<span style=&quot;font-size:${Math.round(px*0.75)}px;line-height:1&quot;>${emo}</span>'"`}>`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
 function baseName(n){return String(n).replace(/ (II|III|IV|V|\d+)$/,'')}
 function heroKey(h){return 'h_'+slug(baseName(h.name))}
 const RKEY={gold:'o_gold',wood:'o_wood',ore:'o_ore',crystal:'o_salz'};
