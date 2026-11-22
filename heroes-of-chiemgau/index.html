@@ -1501,9 +1501,13 @@ function drawCombat(){
   if(s===C.active){ctx.strokeStyle=`rgba(255,217,106,${0.6+0.4*Math.sin(t/150)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy+g.R*0.55,g.R*0.7,g.R*0.25,0,0,7);ctx.stroke()}
   if(plan&&plan.target===s){ctx.strokeStyle='#ff5a4a';ctx.lineWidth=3;hexPath(cx,cy,g.R-3);ctx.stroke()}
   icon('u_'+s.t,U[s.t].i,cx,cy-2-(IMG['u_'+s.t]?g.R*0.15:0),IMG['u_'+s.t]?g.R*1.55:g.R*1.25,s.side===0);
-  const txt=String(s.n);ctx.font=`bold ${Math.round(g.R*0.42)}px Arial`;const w=ctx.measureText(txt).width+8;
-  ctx.fillStyle=s.side===0?'#2a5aa5':'#a52a2a';ctx.fillRect(cx+g.R*0.15,cy+g.R*0.38,w,g.R*0.5);ctx.strokeStyle='#e8d08a';ctx.lineWidth=1;ctx.strokeRect(cx+g.R*0.15,cy+g.R*0.38,w,g.R*0.5);
-  ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,cx+g.R*0.15+4,cy+g.R*0.64);
+  s._cx=cx;s._cy=cy;
+ }
+ // Zahlen und Zauber-Symbole erst nach allen Einheiten, damit kein Bild sie verdeckt
+ for(const s of ss){const cx=s._cx,cy=s._cy;
+  const txt=String(s.n);ctx.font=`bold ${Math.round(g.R*0.42)}px Arial`;const w=ctx.measureText(txt).width+8,bx=cx+g.R*0.15,by=cy+g.R*0.38,bh=g.R*0.5;
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=4;ctx.fillStyle=s.side===0?'#2a5aa5':'#a52a2a';ctx.fillRect(bx,by,w,bh);ctx.shadowBlur=0;ctx.strokeStyle='#e8d08a';ctx.lineWidth=1;ctx.strokeRect(bx,by,w,bh);
+  ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,bx+4,cy+g.R*0.64);
   const bl=Object.keys(s.buffs).concat(s.defending?['def']:[]);bl.forEach((k,j)=>icon('s_'+k,k==='def'?'🛡':SP[k].i,cx+(j-(bl.length-1)/2)*g.R*0.42,cy-g.R*0.85,g.R*0.3,true));
  }
  if(C.proj){ctx.fillStyle=C.proj.col;ctx.beginPath();ctx.arc(C.proj.x,C.proj.y,5,0,7);ctx.fill();ctx.shadowBlur=0}
