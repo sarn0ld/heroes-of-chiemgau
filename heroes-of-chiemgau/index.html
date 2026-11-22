@@ -69,6 +69,8 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 .lossb{border:1px solid #6b5332;border-radius:8px;padding:6px 8px;margin:6px 0;background:#0002;text-align:left}.lname{margin-bottom:4px}.lrow{display:flex;flex-wrap:wrap;gap:6px}.lchip{display:inline-flex;align-items:center;gap:3px;background:#1a130b;border:1px solid #6b5332;border-radius:8px;padding:2px 6px}
 .estats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.estat{background:#0003;border:1px solid #6b5332;border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;gap:2px}.estat b{font-size:22px;color:#ffd96a}.estat span{font-size:12px;opacity:.85}
 .ejoke{margin-top:10px;padding:8px;border-top:1px solid #6b5332;font-size:15px}.endp.won h2{color:#ffd96a}.endp.lost h2{color:#e8a08a}.endp.lost .dlg-img{filter:saturate(.85)}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;background:linear-gradient(#4a3a22,#2b2116);border:2px solid var(--gold);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #000c;color:#f3e3b5;font-size:15px;white-space:nowrap;max-width:94vw}
+#upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
@@ -1925,6 +1927,11 @@ function loop(){
 }
 /* ---------------- Online-Spiel ---------------- */
 const DEFAULT_SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
+// Update-Hinweis: Die Veröffentlichung ersetzt __BUILD__ durch die Versionsnummer.
+const APP_VER='__BUILD__';let _newVer=null;
+async function checkUpdate(){if(APP_VER.startsWith('__')||_newVer||UI.sim)return;try{const t=await fetch('./?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!m[1].startsWith('__')){_newVer=m[1];showUpdate()}}catch(e){}}
+function showUpdate(){if(!_newVer||$('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML='<span>✨ Neue Version verfügbar</span><button class="btn" onclick="A.doUpdate()">Jetzt aktualisieren</button><button class="btn updx" title="Später" onclick="this.parentNode.remove()">✖</button>';document.body.appendChild(d)}
+setInterval(checkUpdate,10*60*1000);setTimeout(checkUpdate,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 function okServer(u){u=String(u||'').replace(/\/$/,'');return u===DEFAULT_SERVER||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u)?u:null}
 function onlineServer(){try{const q=okServer(new URLSearchParams(location.search).get('server'));if(q)localStorage.setItem('kk_server',q);return okServer(localStorage.getItem('kk_server'))||DEFAULT_SERVER}catch(e){return DEFAULT_SERVER}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]))}
@@ -2014,6 +2021,7 @@ Object.assign(A,{
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
   catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
+ doUpdate(){if(G&&(G.mode==='combat'||UI.busy)){toast('Erst nach dem Kampf bzw. wenn der Held steht – dann nochmal tippen.');return}try{if(G&&!G.online&&!G.over)localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}autoSave();try{if(G&&G.online)sessionStorage.setItem('kk_reopen',JSON.stringify({id:G.online.id,token:G.online.token,server:G.online.server}))}catch(e){}const u=location.pathname+(G&&!G.over?'?resume=1':'');location.replace(u)},
  copyInv(k){const el=$('#inv'+k);try{navigator.clipboard.writeText(el.value).then(()=>toast('📋 Link kopiert'),()=>{el.select()})}catch(e){el.select()}},
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
@@ -2044,7 +2052,9 @@ Object.assign(A,{
 function boot(data){loadAssets();resize();loop();
  if(data&&data.G){try{G=JSON.parse(data.G);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
  refreshOnlineList();
- const q=new URLSearchParams(location.search);if(q.get('push')){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(openTurnGame,300)}if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}
+ const q=new URLSearchParams(location.search);if(q.get('resume')){try{history.replaceState(null,'',location.pathname)}catch(e){}let ro=null;try{ro=JSON.parse(sessionStorage.getItem('kk_reopen')||'null');sessionStorage.removeItem('kk_reopen')}catch(e){}
+  setTimeout(()=>{if(ro)loadOnline(ro.id,ro.token,ro.server);else if(readAuto())A.resume()},200)}
+ if(q.get('push')){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(openTurnGame,300)}if(q.get('g')&&q.get('t')){const id=q.get('g'),t=q.get('t'),srv=onlineServer();try{history.replaceState(null,'',location.pathname)}catch(e){}
   if(IOS&&!STANDALONE){UI.pendingLink=inviteLink(id,t,srv);modal(`<div class="panel" style="width:min(520px,94vw)"><p class="title">⚔️ Wo willst du spielen?</p><div class="choice even" style="flex-direction:column;align-items:stretch;gap:10px"><button class="btn big" style="font-size:19px;padding:14px" onclick="A.toApp()">📱 In der App</button><button class="btn big" style="font-size:19px;padding:14px" onclick="A.hereGo()">🌐 Hier im Browser</button></div><div class="small" style="margin-top:10px">In der App bekommst du Benachrichtigungen, wenn du dran bist.</div></div>`);return}
   loadOnline(id,t,srv);return}
  startScreen(false)}

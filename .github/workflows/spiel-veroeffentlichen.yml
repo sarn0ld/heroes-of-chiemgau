@@ -27,6 +27,9 @@ jobs:
           cp heroes-of-chiemgau/index.html heroes-of-chiemgau/sw.js heroes-of-chiemgau/manifest.webmanifest heroes-of-chiemgau/*.png _site/
           cp -r heroes-of-chiemgau/img _site/
           touch _site/.nojekyll
+          # Versionsnummer für den Update-Hinweis im Spiel
+          sed -i "s/const APP_VER='__BUILD__'/const APP_VER='${GITHUB_SHA::7}'/" _site/index.html
+          grep -q "const APP_VER='${GITHUB_SHA::7}'" _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
