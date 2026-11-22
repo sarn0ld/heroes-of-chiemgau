@@ -31,7 +31,7 @@ Die Beschreibung bestimmt im Spiel auch Klasse und Boni:
 
 | Datei | Prompt-Motiv (Brustbild, Blick leicht zur Seite) | Klasse und Boni im Spiel |
 |---|---|---|
-| `juli.png` | Juli, bärtiger Holzfäller mit dunklen Haaren und rot-schwarz kariertem Hemd, Axt über der Schulter | Holzfäller: +2 Holz/Tag, Hemd +1 Verteidigung |
+| `juli.png` | Juli, bärtiger Holzfäller mit dunklen Haaren und rot-schwarz kariertem Hemd, Axt über der Schulter | Holzfäller: +1 Holz/Tag, Hemd +1 Verteidigung |
 | `arne.png` | Arne, blonder Paladin mit langen, vollen Locken und schwarzer Brille, glänzende Rüstung mit Wappenrock | Paladin: +1 Verteidigung, +1 Wissen, Brille +1 Wissen |
 | `stefan.png` | Stefan, braunhaariger Barbar mit Schnauzbart, Fellumhang und mächtiger Streitaxt | Barbar: +2 Angriff, Bart +1 Angriff |
 | `julebaer.png` | Julebär, drahtiger Druide mit weißblonder Halbglatze, Eichenstab mit Mistelzweig, grüner Umhang aus Moos und Blättern | Druide: +1 Wissen, +1 Holz/Tag, Halbglatze +1 Zaubermacht, drahtig +150 Bewegung |
