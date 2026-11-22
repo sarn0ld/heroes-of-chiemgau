@@ -799,7 +799,7 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
 function townGrace(o){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[G.diff]||15)}
-function AIF(){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.88,rec:1},hard:{agg:0.98,inc:1.35,rec:1}}[G.diff]||{agg:1.3,inc:1,rec:1}}
+function AIF(){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.85,rec:0.97},hard:{agg:0.98,inc:1.35,rec:1}}[G.diff]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
