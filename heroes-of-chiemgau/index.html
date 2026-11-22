@@ -67,6 +67,8 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 .ibtn{position:absolute;top:6px;left:6px;width:28px!important;height:28px!important;min-height:0!important;max-height:28px;flex:none!important;aspect-ratio:1;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;padding:0!important;line-height:1;z-index:2;min-width:0!important;background:rgba(26,19,11,.8)!important;border:2px solid #d8b86a!important;border-radius:50%!important;color:#f0d890!important;font:bold italic 17px Georgia,'Times New Roman',serif!important;box-shadow:0 1px 4px #000;text-shadow:none}
 .ro .btn:not(.xbtn):not(.ibtn):not(.tsw .btn),.ro .slot{pointer-events:none;opacity:.45}.robanner{background:#5a2a1a;border:1px solid #c2553a;border-radius:8px;padding:6px 10px;margin:0 50px 8px 0;font-size:14px}
 .lossb{border:1px solid #6b5332;border-radius:8px;padding:6px 8px;margin:6px 0;background:#0002;text-align:left}.lname{margin-bottom:4px}.lrow{display:flex;flex-wrap:wrap;gap:6px}.lchip{display:inline-flex;align-items:center;gap:3px;background:#1a130b;border:1px solid #6b5332;border-radius:8px;padding:2px 6px}
+.estats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.estat{background:#0003;border:1px solid #6b5332;border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;gap:2px}.estat b{font-size:22px;color:#ffd96a}.estat span{font-size:12px;opacity:.85}
+.ejoke{margin-top:10px;padding:8px;border-top:1px solid #6b5332;font-size:15px}.endp.won h2{color:#ffd96a}.endp.lost h2{color:#e8a08a}.endp.lost .dlg-img{filter:saturate(.85)}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel select{flex:1;font-size:16px;padding:6px}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
@@ -891,12 +893,23 @@ function checkEnd(){
  if(humansLeft.length===0&&G.players.some(x=>!x.ai)){G.over=true;showEnd(left[0]);return true}
  return false;
 }
+const END_JOKE={win:'',lose:''};
+function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
  UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.removeItem('kk_auto')}catch(e){}
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],win=wi!=null&&isHuman(wi)&&(humans===1||G.online?wi===ME():true);
- modal(`<div class="panel" style="text-align:center;min-width:min(360px,94vw)"><h2>${win?'🏆 '+(humans>1?w.name+' gewinnt!':'Sieg!'):'💀 Niederlage'}</h2>
- <p>${win?(humans>1?`${w.name} hat den Chiemgau erobert!`:'Alle feindlichen Helden und Städte sind gefallen. Das Reich gehört dir!'):(w?`${w.name} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.')}</p>
- <p class="small">Gespielt bis ${dateStr()}</p><button class="btn big" onclick="A.newGame()">Neues Spiel</button></div>`);
+ const me=G.online?ME():(win?wi:Math.max(0,G.players.findIndex(x=>!x.ai))),P=G.players[me],st=P.st||{won:0,lost:0,towns:0,joined:0};
+ const wl=wi!=null?leaderOf(wi):null,wName=wl?wl.name:(w?w.name:'Der Feind');
+ const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
+ const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
+ const head=win?(humans>1?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
+ const txt=win?(humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)}${w&&w.ai?'':` (${esc(w.name)})`} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
+ const joke=win?END_JOKE.win:END_JOKE.lose;
+ const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
+ modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
+ <div class="estats">${box(G.day,'Tage gespielt')}${box(st.won,'Kämpfe gewonnen')}${box(st.lost,'Kämpfe verloren')}${box(st.towns,'Städte erobert')}${box(Math.max(st.maxLv||1,best?best.level:1),'höchste Heldenstufe')}${box(st.joined,'Kreaturen angeschlossen')}</div>
+ ${joke?`<div class="ejoke">🦆 <i>${joke}</i></div>`:''}
+ <div class="choice even" style="margin-top:12px"><button class="btn big" onclick="A.newGame()">⚔️ Neues Spiel</button><button class="btn big" onclick="G=null;startScreen(false)">☰ Hauptmenü</button></div></div>`);
 }
 
 /* ---------------- Bewegung & Interaktion ---------------- */
@@ -996,7 +1009,7 @@ async function interact(h,o){
 async function townAssault(h,o,t){
  if(armyCount(o.gar)>0){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
  const prev=o.owner;o.owner=h.owner;o.gar=emptyArmy();o.av=o.av.map(()=>0);
- if(isMe(h.owner))toast(`🏰 ${o.name} wurde erobert!`);else if(prev===ME())toast(`⚠️ Der Feind hat ${o.name} erobert!`);
+ {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`🏰 ${o.name} wurde erobert!`);else if(prev===ME())toast(`⚠️ Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
  checkEnd();return false;
@@ -1015,7 +1028,7 @@ function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?
 
 async function gainXp(h,xp){
  h.xp+=Math.round(xp);
- while(h.xp>=xpFor(h.level)){h.level++;
+ while(h.xp>=xpFor(h.level)){h.level++;{const P=G.players[h.owner];if(P){const st=P.st||(P.st={won:0,lost:0,towns:0,joined:0});st.maxLv=Math.max(st.maxLv||1,h.level)}}
   const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:15}:{att:15,def:15,pow:35,know:35};
   const rollStat=ex=>{const ks=Object.keys(w).filter(k=>k!==ex);let r=Math.random()*ks.reduce((s,k)=>s+w[k],0);for(const k of ks){r-=w[k];if(r<=0)return k}return ks[0]};
   const a=rollStat(),b=rollStat(a);let c=a;
@@ -1048,7 +1061,7 @@ function monMood(h,m){const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms)
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
  if(md.kind==='join'){const can=P.res.gold>=md.cost;
   const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold – du hast ${P.res.gold} Gold${can?'':', das reicht nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[...(can?[`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`]:[]),'⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
-  const rr=can?r:r+1;if(rr===0){pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
+  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
   if(rr===3)return 'cancel';UI.autoNext=rr===2;return 'fight'}
  if(md.kind==='flee'){const r=await ask(`🏃 ${monWord(m.n)} ${U[m.t].n}`,`Beim Anblick deiner Armee ergreifen die Kreaturen die Flucht!<br><span class=small>Du kannst sie ziehen lassen oder verfolgen (Kampf, dafür gibt es Erfahrung).</span>`,['👋 Ziehen lassen','⚔️ Verfolgen','🤖 Auto-Kampf'],img);
   if(r===0){removeObj(m);toast(`👋 Die ${U[m.t].n} sind geflohen.`);return 'fled'}UI.autoNext=r===2;return 'fight'}
@@ -1266,6 +1279,7 @@ async function battle(a,d){
   if(sd.kind==='hero')sd.ref.army=arr;else if(sd.kind==='town')sd.ref.gar=arr;else sd.ref.n=arr.reduce((t,x)=>t+(x?x.n:0),0);
  });
  for(const sd of sides)if(sd.hero){delete sd.hero.bm;delete sd.hero.bl}
+ {const st=o=>{if(o==null||o<0||!G.players[o])return null;const P=G.players[o];return P.st||(P.st={won:0,lost:0,towns:0,joined:0})};const a1=st(sides[w].owner),b1=st(sides[1-w].owner);if(a1)a1.won++;if(b1)b1.lost++}
  const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;
  const xp=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
  let raised=0,healed=0;
@@ -1590,7 +1604,7 @@ function renderTown(){
 function modal(html){const m=$('#modal');if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';updRbar()}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
- const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,#hoGo,[data-wait]'));
+ const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,.endp,#hoGo,[data-wait]'));
  b.style.display=show?'flex':'none';m.classList.toggle('withbar',show);if(!show)return;const P=G.players[ME()];
  b.innerHTML=`<span class="tdate">📅 ${dateStr().replace('Monat ','M').replace(', Woche ',' · W').replace(', Tag ',' · T')}</span>${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,16)} ${P.res[r]}</span>`).join('')}`}
 function ask(title,text,buttons,img){return new Promise(res=>{
