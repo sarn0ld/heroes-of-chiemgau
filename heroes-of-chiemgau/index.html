@@ -686,6 +686,8 @@ function genWorld(o){
    // jeder gegen jeden: weit verteilte Startorte (Nachbarn wie Wasserburg/Gars wären sonst sofort Feinde)
    slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']:pools[Math.min(ti,2)];
     let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
+    // Ausgleich: im Team-Modus die ganze Südseite (langer Weg aus den Bergen), bei jeder gegen jeden die umkämpfte Mitte
+    t.bonus=ffa?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}})}
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
  else towns=terrRandom(nP);
@@ -701,7 +703,7 @@ function genWorld(o){
  for(const t of towns){const F=FAC[t.f];
   const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
   if(cg&&t.cap)tw.b.hall2=1;
-  if(big&&t.cap&&t.name==='Salzburg')tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
+  if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
    tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
    if(t.big)tw.gar[3]={t:F.units[3],n:Math.max(1,Math.round(ri(2,4)*dm))};
@@ -746,7 +748,7 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
- if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&['Walchsee','Salzburg'].includes(c.name)){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
+ if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  fixReach();
