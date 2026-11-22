@@ -382,7 +382,7 @@ const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und
 function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,200)}
 function parseName(l){if(typeof l!=='string')return l;l=cleanName(l);const m=l.match(/^(.+?)\s*(?:[–—:]|\s-\s|,)\s*(.+)$/);return m?{n:m[1].trim().slice(0,30),d:m[2].trim()}:{n:l.slice(0,30),d:''}}
 const TRAITS=[
- {k:/holzf[äa]ller/i,t:'Holzfäller',cls:'warrior',inc:{wood:1},d:'+1 Holz pro Tag'},
+ {k:/holzf[äa]ller/i,t:'Holzfäller',cls:'warrior',inc:{wood:2},d:'+2 Holz pro Tag'},
  {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
