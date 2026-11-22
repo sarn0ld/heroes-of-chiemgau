@@ -152,3 +152,8 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 
 Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.
 Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.
+
+## Moral, Glück und Fähigkeiten
+
+- `img/symbole/moral.webp` (goldene Fanfare mit blau-weißem Wimpel), `img/symbole/glueck.webp` (vierblättriges Kleeblatt)
+- `img/faehigkeiten/<fähigkeit>.webp` – je ein Symbol für jede Helden-Fähigkeit (Schlüssel wie in `SK` in der index.html: logistik, pfadfinder, aufklaerung, angriff, schiessen, ruestung, fuehrung, glueck, zauberei, intelligenz, landbesitz, diplomatie, feldscher)
