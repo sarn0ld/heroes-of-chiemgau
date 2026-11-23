@@ -1642,7 +1642,7 @@ function drawMapInner(){
   else if(layer.fb&&!moving()){if(buildLayer(dpr,mx,my,false))use=true;else UI.pendingChunks=true}}
  else if(!(sameK&&zooming)&&buildLayer(dpr,mx,my,false))use=true;
  if(use)drawLayer(true);
- else if(sameK){// Beim Zoomen (oder solange Kacheln fehlen): vorhandenes Bild nur skalieren – scharf wird es danach
+ else if(sameK&&(zooming||!exact||cam.x<layer.x+layer.w&&cam.y<layer.y+layer.h&&cam.x+VW>layer.x&&cam.y+VH>layer.y)){// Beim Zoomen (oder solange Kacheln fehlen): vorhandenes Bild nur skalieren – scharf wird es danach
   if(!(cam.x>=layer.x&&cam.y>=layer.y&&cam.x+VW<=layer.x+layer.w&&cam.y+VH<=layer.y+layer.h))drawQuickEdges();
   ctx.imageSmoothingQuality='low';drawLayer(false);ctx.imageSmoothingQuality='high';if(!zooming)UI.pendingChunks=true}
  else drawStatic(cam.x,cam.y,VW,VH,true);
@@ -1654,6 +1654,8 @@ function buildLayer(dpr,mx,my,shift){
  const X=Math.round((UI.cam.x-mx)*dpr),Y=Math.round((UI.cam.y-my)*dpr),x=X/dpr,y=Y/dpr,W=Math.round((VW+2*mx)*dpr),H=Math.round((VH+2*my)*dpr),w=W/dpr,h=H/dpr,CS=CHK*TS;
  // Erst wenn alle Geländekacheln da sind – sonst direkt zeichnen und Kacheln nachladen
  // Beim Wischen nicht warten: fehlende Kacheln vorerst gröber (andere Zoomstufe) zeigen und später scharf nachzeichnen
+ /* Sprung weiter als die Ebene breit/hoch ist: Streifen würden sich im Ringpuffer selbst überschreiben – alles neu zeichnen */
+ if(shift&&layer&&(Math.abs(x-layer.x)>=w||Math.abs(y-layer.y)>=h))shift=false;
  const seenC=chunkSeen(),cw=Math.ceil(G.W/CHK),mov=moving();let miss=false;
  for(let cy=Math.max(0,Math.floor(y/CS));cy<=Math.floor((y+h)/CS);cy++)for(let cx=Math.max(0,Math.floor(x/CS));cx<=Math.floor((x+w)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true)){if(chunkBudget>0&&(!mov||UI.frame%3===0))getChunk(cx,cy);if(!getChunk(cx,cy,true))miss=true}}
  if(miss){UI.pendingChunks=true;if(!mov||!shift)return false}
