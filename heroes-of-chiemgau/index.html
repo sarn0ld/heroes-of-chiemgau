@@ -800,6 +800,12 @@ function landmarksCG(K){
  put([47.735,12.62],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Ruhpolding'},0);
  put([47.69,12.49],{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Reit im Winkl'},0);
  for(const [n,la,lo] of PEAKS){if(K.big&&HH_NOPEAK.includes(n))continue;put([la,lo],{type:'stone',name:'Gipfelkreuz '+n},1)}
+ /* Wächter direkt neben den Schatz einer Insel stellen – der Anleger behält einen freien Landeplatz; notfalls wird ein Wasserfeld zu Ufer */
+ const isleGuard=(tr,dock,tiles,ob)=>{const nb=i=>D8.map(([dx,dy])=>[i%W+dx,((i/W)|0)+dy]).filter(([x,y])=>inMap(x,y)).map(([x,y])=>idx(x,y));
+  const landOk=j=>nb(dock).some(k=>k!==j&&!occ[k]&&TER[G.terr[k]].p);
+  let j=nb(tr).find(k=>tiles.includes(k)&&k!==dock&&!occ[k]&&TER[G.terr[k]].p&&landOk(k));
+  if(j===undefined){j=nb(tr).find(k=>k!==dock&&!occ[k]&&G.terr[k]==='water'&&landOk(k));if(j!==undefined)G.terr[j]='grass'}
+  if(j===undefined)return null;occ[j]=1;return at(j,ob)};
  if(K.big){const putT=(x,y,ob,gb)=>{const i=nearFree(x+.5,y+.5);if(i<0)return null;const o=at(i,ob);if(gb!==undefined)guard(i,gb);return o};
   for(const [n,x,y] of HPEAKS)putT(x,y,{type:'stone',name:'Gipfelkreuz '+n},1);
   putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
@@ -814,13 +820,13 @@ function landmarksCG(K){
   for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
    const b=at(docks.bart,{type:'ferry',name:'Anleger St. Bartholomä'});occ[docks.bart]=1;a.to=b.id;b.to=a.id;
-   const kc=(docks.bartAll||[])[2];if(kc!=null&&!occ[kc]){occ[kc]=1;at(kc,{type:'chest',name:'Opferstock von St. Bartholomä'})}}}/* lohnt die Überfahrt */
+   const kc=(docks.bartAll||[])[2];if(kc!=null&&!occ[kc]){occ[kc]=1;at(kc,{type:'chest',name:'Opferstock von St. Bartholomä'});isleGuard(kc,docks.bart,docks.bartAll,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(4,6)*dm))})}}}/* lohnt die Überfahrt */
  // Inseln & Fähren
  const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-42.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-42.2))[0];
  at(hc,{type:'castle',name:'Schloss Herrenchiemsee'});occ[hc]=1;
  const gi=docks.herrenAll.find(i=>i!==hc&&i!==docks.herren&&Math.abs(i%W-hc%W)<=1&&Math.abs(((i/W)|0)-((hc/W)|0))<=1&&!D8.some(([dx,dy])=>idx(i%W+dx,((i/W)|0)+dy)===docks.herren));
  if(gi!==undefined){at(gi,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))});occ[gi]=1}
- at(docks.frauenAll[2],{type:'shrine',sp:'heal',name:'Kloster Frauenwörth'});
+ at(docks.frauenAll[2],{type:'shrine',sp:'heal',name:'Kloster Frauenwörth'});occ[docks.frauenAll[2]]=1;isleGuard(docks.frauenAll[2],docks.frauen,docks.frauenAll,{type:'mon',t:'haber',n:Math.max(4,Math.round(ri(6,9)*dm))});
  const f1=at(docks.prien,{type:'ferry',name:'Anleger Prien-Stock'}),f2=at(docks.herren,{type:'ferry',name:'Anleger Herreninsel'});
  const f3=at(docks.gstadt,{type:'ferry',name:'Anleger Gstadt'}),f4=at(docks.frauen,{type:'ferry',name:'Anleger Fraueninsel'});
  f1.to=f2.id;f2.to=f1.id;f3.to=f4.id;f4.to=f3.id;for(const f of [f1,f2,f3,f4])occ[idx(f.x,f.y)]=1;

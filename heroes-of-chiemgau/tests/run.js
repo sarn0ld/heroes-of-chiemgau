@@ -136,6 +136,11 @@ T('karte: jeder Fähranleger hat freien Landeplatz (auch St. Bartholomä)',async
  const r=await pg.evaluate(()=>{const bad=[];for(const map of ['hh','chiemgau'])for(let k=0;k<3;k++){UI.sim=true;closeModal();A.startWith({map,diff:'normal',players:[{ai:false,fac:'kingdom'},{ai:true,fac:'covenant'}]});
   for(const o of G.objs.filter(o=>o.type==='ferry')){if(!D8.some(([dx,dy])=>{const x=o.x+dx,y=o.y+dy;if(!inMap(x,y))return false;const j=idx(x,y);return TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)}))bad.push(map+': '+o.name)}}return [...new Set(bad)]});
  ok(!r.length,'kein Landeplatz: '+r.join(', '))});
+T('karte: Schätze an den Insel-Anlegern werden von einem Monster bewacht',async pg=>{
+ const r=await pg.evaluate(()=>{const bad=[];for(const map of ['hh','chiemgau'])for(let k=0;k<3;k++){UI.sim=true;closeModal();A.startWith({map,diff:'normal',players:[{ai:false,fac:'kingdom'},{ai:true,fac:'covenant'}]});
+  for(const n of ['Schloss Herrenchiemsee','Kloster Frauenwörth','Opferstock von St. Bartholomä']){const o=G.objs.find(x=>x.name===n);if(!o){if(map==='hh'||!/Bartholom/.test(n))bad.push(map+': '+n+' fehlt');continue}
+   if(!guardAt(idx(o.x,o.y)))bad.push(map+': '+n+' unbewacht')}}return [...new Set(bad)]});
+ ok(!r.length,r.join(', '))});
 T('bewegung: Held läuft, verbraucht Bewegungspunkte und deckt Nebel auf',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');// Weg ohne Wächter, sonst wartet ein Kampf auf Eingaben
   const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
