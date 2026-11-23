@@ -1125,15 +1125,17 @@ async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,of
  else if(off)await panTo(tx,ty,250)}
 async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),P=G.players[me],from=P.seenSeq||0;
  const list=G.mlog.filter(m=>m.s>from&&m.o!==me);P.seenSeq=G.mseq||0;
- const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);
+ const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);const gone=G.gone||[];if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id));
  const fog=G.fog[me];let shown=0;UI.busy=true;
  try{for(let k=0;k<list.length;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
-  const h=heroById(hid);if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast('👀 Das ist seit deinem letzten Zug passiert');shown++;
+  let h=heroById(hid),ghost=false;if(!h){h=gone.find(g=>g.id===hid);ghost=!!h}if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast('👀 Das ist seit deinem letzten Zug passiert');shown++;
+  if(ghost)G.heroes.push(h);/* gefallener Held: nur fürs Nachspielen kurz zurück auf die Karte */
+  try{
   const m0=grp.find(m=>fog[m.t]||fog[m.f]),fx=m0.f%G.W,fy=(m0.f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
   for(const m of grp){if(!fog[m.f]&&!fog[m.t]){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
    const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
    await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
-  delete h.ax;delete h.ay;await sleep(300)}}
+  delete h.ax;delete h.ay;await sleep(300)}finally{if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
  finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false}}
 // Kamera gleitet mit, sobald der Held aus dem inneren Bereich läuft (statt zu springen)
 function follow(px,py){const mw=MW(),mh=MH(),bx=Math.min(mw*.3,TS*3),by=Math.min(mh*.3,TS*3),vx=px-UI.cam.x,vy=py-UI.cam.y;
@@ -1152,7 +1154,7 @@ async function animStep(h,t){
  if(isMe(h.owner)){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y;if(vx<TS*2||vy<TS*2||vx>MW()-TS*3||vy>MH()-TS*3)centerOn(tx,ty)}
 }
 function removeObj(o){G.objs=G.objs.filter(x=>x!==o)}
-function removeHero(h){G.heroes=G.heroes.filter(x=>x!==h);if(UI.sel===h.id){const hs=myHeroes();UI.sel=hs.length?hs[0].id:null}}
+function removeHero(h){G.heroes=G.heroes.filter(x=>x!==h);if(G.online&&!UI.sim){const g=JSON.parse(JSON.stringify(h));delete g.ax;delete g.ay;(G.gone=G.gone||[]).push(g)}/* für das Nachspielen: auch gefallene Helden zeigen */if(UI.sel===h.id){const hs=myHeroes();UI.sel=hs.length?hs[0].id:null}}
 async function interact(h,o){
  const P=G.players[h.owner],hum=isMe(h.owner);
  switch(o.type){

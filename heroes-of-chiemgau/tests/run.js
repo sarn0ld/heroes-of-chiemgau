@@ -266,6 +266,13 @@ T('teams: Infoleiste nennt verbündete Minen, Städte und Helden „verbündet�
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;G.heroes=G.heroes.filter(x=>x.owner===0);/* Helden stehen auf den Städten */
   const d=o=>describeTile(idx(o.x,o.y));return {m:d(m),t:d(t),e:d(e)}})()`);
  ok(/verbündet/.test(r.m)&&!/feindlich/.test(r.m),'Mine: '+r.m);ok(/verbündet/i.test(r.t),'Stadt: '+r.t);ok(/feindlich/.test(r.e),'Feindstadt: '+r.e)});
+T('online: Nachspielen zeigt die Züge aller Gegner, auch gefallener Helden',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;
+  G.online={id:'test'};G.mlog=[];G.mseq=0;const a=G.heroes.find(h=>h.owner===1),b=G.heroes.find(h=>h.owner===2);
+  for(const h of [a,b]){const f=idx(h.x,h.y),t=idx(h.x+1,h.y);G.mlog.push({s:++G.mseq,h:h.id,o:h.owner,f,t})}
+  removeHero(b);/* b fällt in seinem Zug */const seen=new Set();const od=window.drawHero;window.drawHero=h=>{if(h.ax!==undefined)seen.add(h.id);od(h)};
+  await replayMoves();window.drawHero=od;G.online=null;return {a:seen.has(a.id),b:seen.has(b.id),still:G.heroes.includes(b)}});
+ ok(r.a,'erster Gegner nicht gezeigt');ok(r.b,'gefallener Held nicht gezeigt');ok(!r.still,'gefallener Held bleibt auf der Karte')},{timeout:30000});
 T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
