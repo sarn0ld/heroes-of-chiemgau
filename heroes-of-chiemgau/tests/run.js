@@ -239,7 +239,7 @@ T('teams: Verbündete greifen sich nicht an (Held, Stadt, Mine)',async pg=>{
   return {fights,townOwner:town.owner,res1,mine:m.owner,label:(()=>{status(describeTile(idx(town.x,town.y)));return $('#status').innerText})()}})()`);
  eq(r.fights,0,'Kampf gegen Verbündeten');eq(r.townOwner,1,'Stadt des Verbündeten erobert');eq(r.mine,1,'Mine des Verbündeten übernommen');ok(/[Vv]erbündet/.test(r.label),'Infoleiste zeigt nicht „verbündet“')});
 T('teams: Infoleiste nennt verbündete Minen, Städte und Helden „verbündet“',async pg=>{
- const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;G.heroes=G.heroes.filter(x=>x.owner===0);/* Helden stehen auf den Städten */
   const d=o=>describeTile(idx(o.x,o.y));return {m:d(m),t:d(t),e:d(e)}})()`);
  ok(/verbündet/.test(r.m)&&!/feindlich/.test(r.m),'Mine: '+r.m);ok(/verbündet/i.test(r.t),'Stadt: '+r.t);ok(/feindlich/.test(r.e),'Feindstadt: '+r.e)});
 T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
