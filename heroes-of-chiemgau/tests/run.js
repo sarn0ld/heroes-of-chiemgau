@@ -395,12 +395,30 @@ T('hinweis: Fällt ein verbündeter Held im Computerzug, erscheint sofort eine M
   a.army=emptyArmy();a.army[0]={t:'spear',n:1};e.army=emptyArmy();e.army[0]={t:'seraph',n:5};await battle(side('hero',e),side('hero',a));await sleep(200);
   return {t:[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | '),gone:!G.heroes.includes(a)}})()`);
  ok(r.gone,'Held nicht gefallen');ok(/wurde von .* besiegt/.test(r.t),'keine Meldung: '+r.t)});
-T('hinweis: Verpasste Heldenschicksale kommen beim eigenen Zugbeginn (gleiches Handy, online)',async pg=>{
+T('kampf: besiegter Held flieht in die Taverne, der Sieger erbeutet die Hälfte der Artefakte',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const a=__h(),e=G.heroes.find(h=>h.owner===1);a.army=emptyArmy();a.army[0]={t:'spear',n:1};a.arts=['boots','crown','sword'].filter(x=>ART[x]);const n0=a.arts.length,lv=a.level;
+  e.army=emptyArmy();e.army[0]={t:'dragon',n:20};const e0=e.arts.length;G.players[0].ai=true;/* wie in Abwesenheit: niemand steuert */await battle(side('hero',e),side('hero',a));G.players[0].ai=false;
+  const P=G.players[0],t=__myTown();t.b.tavern=1;P.res.gold=9999;const c=tavernCands(t,P)[0];return {n0,lv,inTav:(P.tav||[]).includes(a),onMap:G.heroes.includes(a),kept:a.arts.length,won:e.arts.length-e0,army:armyCount(a.army),first:c&&c.hero===a,esc:a.esc,lvNow:a.level}});
+ ok(r.inTav&&!r.onMap,'nicht in der Taverne');ok(r.first,'nicht vorne in der Taverne');eq(r.won,Math.ceil(r.n0/2),'Beute');eq(r.kept,r.n0-Math.ceil(r.n0/2),'behalten');eq(r.army,0,'Armee');eq(r.lvNow,r.lv,'Stufe');eq(r.esc,'fall','Grund')},{timeout:30000});
+T('ki: holt besiegte Helden aus der Taverne zurück',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p);removeHero(h);h.army=emptyArmy();h.esc='fall';P.tav=[h];
+  t.b.tavern=1;P.res.gold=99999;G.day=30;G.heroes=G.heroes.filter(x=>x.owner!==p);if(heroAt(idx(t.x,t.y)))heroAt(idx(t.x,t.y)).x++;aiTownTurn(t);return {back:G.heroes.includes(h),tav:P.tav.length,army:armyCount(h.army)}});
+ ok(r.back,'nicht zurückgeholt');eq(r.tav,0,'Taverne');ok(r.army>0,'ohne Truppe')});
+T('hinweis: Bericht „Während du weg warst“ nennt verlorene Helden, Städte und Minen und springt zur Stelle',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});UI.autoplay=true;
+  const t2=G.objs.find(o=>o.type==='town'&&o.owner<0),m=G.objs.find(o=>o.type==='mine');t2.owner=0;m.owner=0;
+  G.cur=0;UI.me=0;const pe=endTurn();for(let k=0;k<30&&!document.getElementById('hoGo');k++)await sleep(100);const hg=document.getElementById('hoGo');if(hg)hg.click();await pe;/* jetzt Arne */const a=G.heroes.find(h=>h.owner===0),e=G.heroes.find(h=>h.owner===1);a.army=emptyArmy();a.army[0]={t:'spear',n:1};e.army=emptyArmy();e.army[0]={t:'dragon',n:20};
+  UI.autoplay=false;G.players.forEach(p=>p.ai=true);await battle(side('hero',e),side('hero',a));G.players.forEach(p=>p.ai=false);t2.owner=1;m.owner=1;closeModal();
+  G.cur=0;UI.me=0;startTurn();await sleep(800);const txt=$('#modal').innerText;const rows=document.querySelectorAll('#modal .rrow').length;
+  const b=[...document.querySelectorAll('#modal .rrow')].find(x=>x.innerText.includes(t2.name));b.click();const cam=UI.cam.x+MW()/2,want=t2.x*TS+TS/2;
+  return {txt,rows,jump:Math.abs(cam-want)<TS*3||UI.cam.x===0,closed:$('#modal').style.display!=='flex'}});
+ ok(/Während du weg warst/.test(r.txt),'kein Bericht');ok(/besiegt/.test(r.txt)&&/Taverne/.test(r.txt),'Held fehlt: '+r.txt);ok(/erobert/.test(r.txt),'Stadt fehlt');ok(/verloren/.test(r.txt),'Mine fehlt');ok(r.closed&&r.jump,'Sprung')},{timeout:40000});
+T('hinweis: Verpasste Heldenschicksale stehen beim eigenen Zugbeginn im Bericht (gleiches Handy, online)',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:1},{ai:false,fac:'covenant',hero:'Arne',name:'Arne',team:2},{ai:true,fac:'covenant',team:2}]});
   const e=G.heroes.find(h=>h.owner===2);G.evlog=[{s:1,ty:'flee',n:e.name,o:2,wo:0,wn:'Juli',by:'Juli',i:idx(e.x,e.y),seen:[0]}];
   // Spieler 2 (Arne) ist dran: er war nicht dabei und ist verbündet mit dem Geflohenen
-  G.cur=1;UI.me=1;document.querySelectorAll('.toast').forEach(t=>t.remove());startTurn();await sleep(1500);const t1=[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | ');
-  document.querySelectorAll('.toast').forEach(t=>t.remove());startTurn();await sleep(1500);const t2=[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | ');return {t1,t2}});
+  const rep=()=>$('#modal').style.display==='flex'&&/Während du weg warst/.test($('#modal').innerText)?$('#modal').innerText:'';
+  G.cur=1;UI.me=1;closeModal();startTurn();await sleep(800);const t1=rep();closeModal();startTurn();await sleep(800);const t2=rep();return {t1,t2}});
  ok(/ist vor Juli geflohen/.test(r.t1),'keine Meldung: '+r.t1);ok(!/geflohen/.test(r.t2),'Meldung kam doppelt')});
 T('teams: Schwierigkeit je Computerspieler wirkt getrennt',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});return {h:pDiff(2),e:pDiff(3),ih:AIF(2).inc,ie:AIF(3).inc}})()`);

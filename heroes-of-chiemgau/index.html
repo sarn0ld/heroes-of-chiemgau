@@ -118,7 +118,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
-.toast.sticky{animation:none}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
+.toast.sticky{animation:none}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -1014,6 +1014,7 @@ function newDay(){
 function dateStr(){const d=G.day-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
  if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
+ {const P=G.players[G.cur];if(P&&!P.ai)P.own=G.objs.filter(x=>(x.type==='town'||x.type==='mine')&&x.owner===G.cur).map(x=>x.id)}/* für den Bericht beim nächsten Zugbeginn */
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
   let next=G.cur+1;if(next>=n){newDay();next=0;if(allAI){if(G.day>=(UI.simMaxDay||70)){break}await new Promise(r=>setTimeout(r,0))}}
@@ -1036,7 +1037,7 @@ function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStor
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
  if(G.online&&G.cur===G.online.slot&&!UI.sim){liveInit();elogInit()}
- const go=()=>{toast('📅 '+dateStr());showFates();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
+ const go=()=>{toast('📅 '+dateStr());showReport();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
   renderSide()};
@@ -1490,9 +1491,9 @@ async function aiStack(s){
  if(mc!==s.c){await moveStack(s,mc);if(C.human)clog(`${uI(s.t)} ${U[s.t].n} rückt vor.`)}else s.defending=true;
 }
 // Hinweis, wenn ein Held fällt, flieht oder kapituliert – sofort (Computerzug vor den Augen) oder beim nächsten eigenen Zug (online, gleiches Handy)
-function heroFateLog(ls,ws,esc,human){const h=ls.ref,i=idx(h.x,h.y);
+function heroFateLog(ls,ws,esc,human,loot){const h=ls.ref,i=idx(h.x,h.y);
  const by=ws.hero?ws.hero.name:ws.kind==='town'?`der Garnison von ${ws.ref.name}`:'wilden Kreaturen';
- const ev={s:G.evseq=(G.evseq||0)+1,ty:esc?esc.type:'fall',n:h.name,o:h.owner,wo:ws.owner,wn:ws.hero?ws.hero.name:null,by,i,seen:[]};
+ const ev={s:G.evseq=(G.evseq||0)+1,ty:esc?esc.type:'fall',n:h.name,hid:h.id,o:h.owner,wo:ws.owner,wn:ws.hero?ws.hero.name:null,by,i,loot:loot&&loot.length?loot.slice():undefined,day:G.day,seen:[]};
  // wer selbst im Kampf war, hat ihn gesehen
  for(const p of [ev.o,ev.wo])if(p!=null&&p>=0&&isHuman(p)&&human)ev.seen.push(p);
  (G.evlog=G.evlog||[]).push(ev);if(G.evlog.length>40)G.evlog.shift();
@@ -1501,7 +1502,21 @@ function fateFor(ev,p){if(p==null||!isHuman(p)||ev.seen.includes(p))return false
 function fateTxt(ev){const nm=(n,o)=>o!=null&&o>=0&&G.players[o]?`<b style="color:${G.players[o].color}">${esc(n)}</b>`:esc(n);
  const by=ev.wn?nm(ev.wn,ev.wo):esc(ev.by);
  return ev.ty==='flee'?`🏃 ${nm(ev.n,ev.o)} ist vor ${by} geflohen`:ev.ty==='surrender'?`🏳️ ${nm(ev.n,ev.o)} hat vor ${by} kapituliert`:`⚔️ ${nm(ev.n,ev.o)} wurde von ${by} besiegt`}
-function showFates(){const me=ME();if(!G.evlog||!isHuman(me))return;let k=0;for(const ev of G.evlog)if(fateFor(ev,me)){ev.seen.push(me);const t=fateTxt(ev);setTimeout(()=>toast(t,6000),900+k++*700)}}
+/* Bericht „Während du weg warst“: besiegte/geflohene Helden (mit Beute und Taverne), verlorene Städte und Minen – bleibt stehen, Tipp springt zur Stelle */
+function reportRows(me){const rows=[],P=G.players[me],pn=o=>{const p=G.players[o];return p?`<b style="color:${p.color}">${esc(p.name)}</b>`:'?'};
+ const heroAny=id=>G.heroes.find(h=>h.id===id)||G.players.flatMap(p=>p.tav||[]).find(h=>h.id===id)||(G.gone||[]).find(h=>h.id===id);
+ for(const ev of G.evlog||[])if(fateFor(ev,me)){ev.seen.push(me);const h=heroAny(ev.hid);let t=fateTxt(ev);
+  if(ev.loot&&ev.loot.length)t+=`<br><span class="small">Beute für ${ev.wn?esc(ev.wn):'den Sieger'}: ${ev.loot.map(a=>artIcon(a,18)+' '+esc(ART[a].n)).join(', ')}</span>`;
+  if(ev.o===me&&(P.tav||[]).some(x=>x.id===ev.hid))t+=`<br><span class="small">🍺 ${esc(ev.n)} wartet in der Taverne auf dich.</span>`;
+  rows.push({img:h?heroIcon(h,44):'',t,i:ev.i})}
+ if(P.own){const lost=P.own.map(objById).filter(o=>o&&o.owner!==me);
+  for(const o of lost.filter(o=>o.type==='town'))rows.push({img:'🏰',t:`${esc(o.name)} wurde ${o.owner>=0?'von '+pn(o.owner)+' ':''}erobert`,i:idx(o.x,o.y)});
+  const ms=lost.filter(o=>o.type==='mine');if(ms.length)rows.push({img:'⛏',t:ms.length===1?`${esc(ms[0].name||mineName(ms[0].kind))} verloren${ms[0].owner>=0?' an '+pn(ms[0].owner):''}`:`${ms.length} Minen verloren: ${ms.map(m=>esc(m.name||mineName(m.kind))).join(', ')}`,i:idx(ms[0].x,ms[0].y)})}
+ delete P.own;return rows}
+function showReport(){const me=ME();if(!isHuman(me))return;const rows=reportRows(me);if(!rows.length)return;
+ modal(`<div class="panel" data-ask="1" style="min-width:min(360px,94vw);max-width:520px"><h2 style="text-align:center">📜 Während du weg warst</h2>
+  <div class="rlist">${rows.map(r=>`<button class="btn rrow" onclick="A.reportGo(${r.i})"><span class="rimg">${r.img}</span><span class="rtxt">${r.t}</span></button>`).join('')}</div>
+  <div class="choice even"><button class="btn big" onclick="closeModal()">▶ Weiter</button></div></div>`)}
 async function battle(a,d){
  const sides=[a,d];
  const w=await combat(a,d);
@@ -1521,9 +1536,12 @@ async function battle(a,d){
  let raised=0,healed=0;
  if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*(0.3+0.1*skl(ws.hero,'feldscher')));if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
- if(ls.kind==='hero'&&!UI.sim)heroFateLog(ls,ws,esc,human);
- if(ls.kind==='hero'){if(esc){const h=ls.ref,P=G.players[h.owner];if(esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
-   removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc.type;(P.tav=P.tav||[]).unshift(h)}else removeHero(ls.ref)}
+ /* besiegt: der siegreiche Held erbeutet die Hälfte der Artefakte (aufgerundet, zufällig), der Rest bleibt beim Verlierer */
+ let loot=[];if(ls.kind==='hero'&&!esc&&ws.hero&&G.heroes.includes(ws.hero)&&ls.ref.arts.length){const a=ls.ref.arts;for(let k=Math.ceil(a.length/2);k>0;k--)loot.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);ws.hero.arts.push(...loot)}
+ if(ls.kind==='hero'&&!UI.sim)heroFateLog(ls,ws,esc,human,loot);
+ /* wer verliert, stirbt nicht: er flieht in die Taverne seines Spielers (Stufe, Fähigkeiten, Zauber bleiben; Armee weg, außer bei Kapitulation) */
+ if(ls.kind==='hero'){const h=ls.ref,P=G.players[h.owner];if(esc&&esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
+   removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc?esc.type:'fall';(P.tav=P.tav||[]).unshift(h)}
  if(ls.kind==='mon')removeObj(ls.ref);
  if(ws.kind==='mon'&&ws.ref.n<=0)removeObj(ws.ref);
  G.mode='map';C.fx=[];status('');
@@ -1565,6 +1583,8 @@ function missText(c,P){const m=RES.filter(r=>(P.res[r]||0)<(c[r]||0)).map(r=>`${
 function costStr(c){return RES.filter(r=>c[r]).map(r=>`${c[r]}${resIcon(r,15)}`).join(' ')}
 // Zwei Helden zur Wahl: zuerst Zurückgekehrte (geflohen/kapituliert), dann die nächsten freien Namen
 function tavernCands(t,P){const r=(P.tav||[]).slice(0,2).map(h=>({hero:h}));return r.concat(heroCandidates(t.owner,t.f,2-r.length))}
+/* Held aus der Taverne zurückholen (geflohen, kapituliert oder besiegt) */
+function rehireHero(t,h){const P=G.players[t.owner];P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
 function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
@@ -1580,7 +1600,7 @@ function aiTownTurn(t){
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
- if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
+ if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
 }
@@ -1939,7 +1959,7 @@ function renderTown(){
   const card=(c,k)=>{const h=c.hero,base=h?{st:{att:h.att,def:h.def,pow:h.pow,know:h.know},title:heroTitle(h),list:heroPerks(h)}:heroBase(c.d),name=h?h.name:c.n;
    const army=h?(armyCount(h.army)?h.army.filter(Boolean):[{t:FAC[h.f].units[0],n:'5–8'}]):[{t:FAC[t.f].units[0],n:'18–26'},{t:FAC[t.f].units[1],n:'7–10'}];
    return `<div class="ucard tcand"><div class="pic">${h?heroIcon(h,100):iconHtml('h_'+slug(baseName(name)),'🧑',100)}</div><div class="nm">${esc(name)}</div><div class="cost">${base.title||'Held'}${h?', Stufe '+h.level:''}</div>
-    <div class="tstats">${stat(base.st)}</div>${h?`<div class="small">${h.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:''}
+    <div class="tstats">${stat(base.st)}</div>${h?`<div class="small">${h.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':h.esc==='fall'?'⚔️ Wurde besiegt – kommt mit einer kleinen Truppe zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:''}
     <div style="text-align:left">${perksHtml(base.list)}</div><div class="tarmy">${army.map(a=>`<span class="tchip">${uI(a.t,26)}<b>${a.n}</b></span>`).join('')}</div>
     <button class="btn" ${P.res.gold>=2500&&!hh&&n<5?'':'disabled'} onclick="A.hire(${k})">Anheuern 2500 💰</button></div>`};
   const hh=heroAt(idx(t.x,t.y));
@@ -2102,7 +2122,7 @@ const A={
   t.av[k]-=n;sfx('recruit');pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${uI(T.id)} ${n} ${T.n} rekrutiert`);renderTown()},
  hire(k){if(!canAct())return;const t=objById(UI.town);if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
   const c=tavernCands(t,P)[k||0];if(!c)return;
-  if(c.hero){h=c.hero;P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false)}else h=hireHero(t,{n:c.n,d:c.d});h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
+  if(c.hero)h=rehireHero(t,c.hero);else h=hireHero(t,{n:c.n,d:c.d});h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){if(!canAct()||![1,5].includes(n)||![1,-1].includes(dir))return;const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
   if(dir>0){if(P.res.gold<rate[0]*n)return;P.res.gold-=rate[0]*n;P.res[r]+=n}else{if(P.res[r]<n)return;P.res[r]-=n;P.res.gold+=rate[1]*n}renderTown()},
  heroInfo(){const h=heroById(UI.sel);if(!h)return;
@@ -2548,6 +2568,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>{if(G&&G.online&&G.cur!==G.online.slot)checkOnline(false)});
 Object.assign(A,{
  onRefresh(){checkOnline(true)},
+ reportGo(i){closeModal();if(i>=0){centerOn(i%G.W,(i/G.W)|0);UI.sel=(heroAt(i)||{}).id||UI.sel;renderSide()}},
  async replay(){const r=replaySource();if(!r||UI.busy)return;closeModal();UI.peek=true;await playMoves(r.list,r.gone||[],'👀 Die letzte Runde noch einmal');renderSide()},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
  onPeek(){closeModal();UI.peek=true;renderSide();liveCatchUp().then(liveWatch)},
