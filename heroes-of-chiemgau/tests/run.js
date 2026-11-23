@@ -299,6 +299,9 @@ T('menü: aus einem Online-Spiel zurück zum lokalen Spiel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.day=7;autoSave();__start();G.online={id:'x',token:'y'};startScreen(true);await sleep(100);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent));if(!btn)return {btn:false};btn.click();await sleep(300);return {btn:true,day:G.day,online:!!G.online}});
  ok(r.btn,'Knopf fehlt');ok(r.day===7&&!r.online,'lokales Spiel nicht geladen')});
+T('karte: neutrale Städte sind hälftig Königreich und Grabesbund',async pg=>{
+ const r=await pg.evaluate(()=>{const out=[];for(const map of ['chiemgau','hh','random'])for(let k=0;k<4;k++){__start(map==='random'?{map,w:48,h:48}:{map});const n=G.objs.filter(o=>o.type==='town'&&o.owner<0),a=n.filter(o=>o.f==='kingdom').length;out.push([map,a,n.length-a])}return out});
+ ok(r.every(([m,a,b])=>Math.abs(a-b)<=1),JSON.stringify(r))});
 T('karte: nach Wechsel Online → lokales Spiel auf derselben Karte ist das erkundete Gelände sichtbar',async pg=>{
  const r=await pg.evaluate(async()=>{const hh={map:'hh',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]};
   __start(hh);G.fog[ME()].fill(1);autoSave();__start(hh);G.online={id:'x',token:'y'};await sleep(300);chunkSeen();

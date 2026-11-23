@@ -710,7 +710,9 @@ function genWorld(o){
    if(ffa){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
  else towns=terrRandom(nP);
- for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:pick(['kingdom','covenant']);G.terr[idx(t.x,t.y)]='grass'}
+ /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
+ const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>i%2?'covenant':'kingdom');if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
+ for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]='grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
  for(let pass=0;pass<2;pass++){let r=reachFrom(i0);const seen=new Uint8Array(W*H);
