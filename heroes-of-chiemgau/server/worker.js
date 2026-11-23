@@ -90,6 +90,7 @@ export class GameDO {
       if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
       const over = !!body.over, cur = body.cur | 0;
       if (!over && (!game.slots[cur] || !game.slots[cur].human)) return json({ error: 'cur' }, 400);
+      this.live = null;
       game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }
@@ -104,6 +105,28 @@ export class GameDO {
       s.subs = [clean, ...s.subs.filter(x => x.endpoint !== clean.endpoint)].slice(0, 5);
       await this.ctx.storage.put('game', game);
       return json({ ok: true });
+    }
+    // Live-Zuschauen: der Spieler am Zug schickt nur seine neuen Schritte (kleine Zahlenlisten), die anderen holen sie ab.
+    // Nur im Arbeitsspeicher, nichts wird gespeichert; mit dem nächsten Zug (neue Version) verfällt alles.
+    if (action === 'live') {
+      const v = +(req.method === 'GET' ? url.searchParams.get('v') : body && body.v) || 0;
+      if (v !== game.version || game.over) return json({ stale: true, version: game.version, cur: game.cur });
+      if (!this.live || this.live.v !== game.version) this.live = { v: game.version, ev: [] };
+      const L = this.live;
+      if (req.method === 'GET') {
+        const since = Math.max(0, +url.searchParams.get('since') || 0);
+        return json({ n: L.ev.length, ev: L.ev.slice(since, since + 2000) });
+      }
+      if (req.method === 'POST') {
+        if (game.cur !== slot) return json({ error: 'not your turn' }, 409);
+        const at = +body.at || 0, ev = body.ev;
+        const okEv = e => Array.isArray(e) && e.length >= 2 && e.length <= 6 && e.every(x => Number.isInteger(x) && Math.abs(x) < 1e7);
+        if (!Array.isArray(ev) || ev.length > 2000 || !ev.every(okEv)) return json({ error: 'ev' }, 400);
+        if (at > L.ev.length) return json({ n: L.ev.length });/* Server hat vergessen (neu gestartet): ab hier neu schicken */
+        if (at + ev.length > 20000) return json({ error: 'full' }, 413);
+        L.ev = L.ev.slice(0, at).concat(ev);
+        return json({ n: L.ev.length });
+      }
     }
     return json({ error: 'not found' }, 404);
   }

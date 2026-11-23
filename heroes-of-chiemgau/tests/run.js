@@ -294,6 +294,26 @@ T('online: „Wiederholen“ beim Warten spielt die letzte Runde noch einmal ab,
 T('online: „Wiederholen“ ist grau, solange es nichts zu zeigen gibt',async pg=>{
  const r=await pg.evaluate(()=>{__start();G.online={id:'leer'};G.cur=1;renderSide();const b=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholen/.test(x.textContent));G.online=null;return b&&b.disabled});
  ok(r,'Knopf nicht grau')});
+T('online live: Zug wird als kleine Ereignisse gesammelt und beim Zuschauer sicher übernommen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.online={id:'live',slot:0,version:3};G.mlog=[];G.mseq=0;G.players[0].seenSeq=0;liveInit();
+  const h=__h(),f=idx(h.x,h.y),t=idx(h.x+1,h.y);G.mlog.push({s:++G.mseq,h:h.id,o:0,f,t});const m=G.objs.find(o=>o.type==='mine');m.owner=0;const e=G.heroes.find(x=>x.owner===1);G.heroes=G.heroes.filter(x=>x!==e);
+  liveCollect();const ev=LIVE.ev.slice();
+  /* Zuschauer: frischer Stand, Spieler 1 sieht zu */
+  __start();G.online={id:'live',slot:1,version:3};G.fog[1].fill(1);G.cur=0;UI.me=1;UI.peek=true;const h2=G.heroes.find(x=>x.owner===0),e2=G.heroes.find(x=>x.owner===1),m2=G.objs.find(o=>o.type==='mine');
+  h2.x=f%G.W;h2.y=(f/G.W)|0;h2.id=h.id;e2.id=e.id;const evil=[[1,m2.x,m2.y,99],[1,-5,3,0],[3,'x'],'quatsch',[0,9,h.id,-1,5]];
+  await liveApply(evil.concat(ev.map(x=>x[0]===1?[1,m2.x,m2.y,x[3]]:x)));const json=JSON.stringify(G);
+  return {ev,kinds:ev.map(x=>x[0]),pos:idx(h2.x,h2.y)===t,mine:m2.owner,gone:!G.heroes.includes(e2),seen:liveSeenGet(),size:JSON.stringify(ev).length}});
+ ok(r.kinds.includes(0)&&r.kinds.includes(1)&&r.kinds.includes(3),'Ereignisse: '+JSON.stringify(r.ev));ok(r.size<200,'zu groß: '+r.size);
+ ok(r.pos,'Held nicht bewegt');eq(r.mine,0,'Mine nicht übernommen');ok(r.gone,'gefallener Held noch da');eq(r.seen,1,'nicht als gesehen gemerkt')},{timeout:30000});
+T('online live: beim Zugbeginn wird live Gesehenes nicht noch einmal abgespielt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);G.online={id:'dopp'};G.mlog=[];G.mseq=0;
+  const a=G.heroes.find(h=>h.owner===1);for(let k=0;k<3;k++)G.mlog.push({s:++G.mseq,h:a.id,o:1,f:idx(a.x,a.y),t:idx(a.x+1,a.y)});localStorage.setItem('kk_live_dopp','2');
+  const n=[];const o=window.playMoves;window.playMoves=async(l,g,i)=>{n.push(l.map(m=>m.s));return o(l,g,i)};await replayMoves();window.playMoves=o;const rep=readReplay();G.online=null;return {n,rep:rep&&rep.list.length}});
+ eq(JSON.stringify(r.n),'[[3]]','abgespielt');eq(r.rep,3,'„Wiederholen“ soll die ganze Runde zeigen')},{timeout:30000});
+T('darstellung: Hinweis mit Symbol mitten im Satz bricht als Fließtext um',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();document.querySelectorAll('.toast').forEach(t=>t.remove());toast('Ein ziemlich langer Hinweis mit „🔄“ mitten im Satz, der umbrechen muss.',9999);await sleep(300);
+  const e=document.querySelector('.toast .emot');return {d:getComputedStyle(e).display,h:document.querySelector('.toast').getBoundingClientRect().height}});
+ eq(r.d,'inline','Anzeige');ok(r.h<80,'Höhe '+r.h)});
 T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});

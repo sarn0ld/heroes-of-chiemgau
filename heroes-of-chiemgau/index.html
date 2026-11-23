@@ -117,6 +117,8 @@ body.mobile #mact .btn{flex:1;font-size:13px;padding:6px 2px;min-height:46px;lin
 body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13px;padding:6px 10px}
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
+/* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
+.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -186,7 +188,7 @@ details.log2 summary{cursor:pointer;color:var(--gold);margin:6px 0}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
 .sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
 .emot{display:inline}.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;display:inline-block;position:relative;top:-.08em}
-.btn .emot,#status .emot,.toast .emot,.title .emot,h3 .emot,.tdate .emot,#mhud .emot{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}.btn .emot .emo,#status .emot .emo,.toast .emot .emo,.title .emot .emo,h3 .emot .emo,.tdate .emot .emo,#mhud .emot .emo{top:0}
+.btn .emot,#status .emot,.title .emot,h3 .emot,.tdate .emot,#mhud .emot{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}.btn .emot .emo,#status .emot .emo,.title .emot .emo,h3 .emot .emo,.tdate .emot .emo,#mhud .emot .emo{top:0}
 #status{display:flex;align-items:center;flex-wrap:wrap;column-gap:.3em}#status img{vertical-align:middle}
 #mact .emo,#mact .btn img{width:24px!important;height:24px!important;vertical-align:middle}.mbtn .emo{width:1.6em;height:1.6em}.mbtn2 .emo,.sndrow .emo{width:1.4em;height:1.4em}.title .emo{width:1.3em;height:1.3em}
 .olbtn .olwho{font-size:15px;line-height:1.3}
@@ -1033,6 +1035,7 @@ function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())re
 function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
+ if(G.online&&G.cur===G.online.slot&&!UI.sim)liveInit();
  const go=()=>{toast('📅 '+dateStr());showFates();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
@@ -1128,7 +1131,7 @@ async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,of
 async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),P=G.players[me],from=P.seenSeq||0;
  const list=G.mlog.filter(m=>m.s>from&&m.o!==me);P.seenSeq=G.mseq||0;
  const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);const gone=G.gone||[];saveReplay(list,gone);if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id));
- await playMoves(list,gone,'👀 Das ist seit deinem letzten Zug passiert')}
+ const live=liveSeenGet();await playMoves(list.filter(m=>m.s>live),gone,'👀 Das ist seit deinem letzten Zug passiert')}
 /* Züge abspielen (beim Zugbeginn und erneut über „Wiederholen“); Tippen überspringt */
 async function playMoves(list,gone,intro){if(UI.sim||!list.length)return;
 const me=ME(),fog=G.fog[me];let shown=0;UI.busy=true;UI.repSkip=false;UI.replaying=true;
@@ -2410,7 +2413,7 @@ async function loadOnline0(id,token,server){
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot,...onlineMeta(),updated:r.updated||Date.now()});
  loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else{UI.lastSig=null;layer=null;UI.fogv=(UI.fogv||0)+1}resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
- if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();toast(`⏳ Jetzt ist ${G.players[G.cur].name} dran`)}else showWaiting();
+ if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();toast(`⏳ Jetzt ist ${esc(G.players[G.cur].name)} dran`);liveCatchUp()}else showWaiting();
  if(!same)setTimeout(()=>A.onPush(true),500);
 }
 async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
@@ -2428,6 +2431,46 @@ async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null
 async function onlineAfterTurn(){
  if(G.cur===G.online.slot){startTurn();return}
  UI.busy=true;await onlineUpload();UI.busy=false;showWaiting()}
+/* ---------------- Live-Zuschauen ---------------- */
+// Der Spieler am Zug schickt alle 5 s nur seine neuen Ereignisse als kleine Zahlenlisten an den Server (nicht den Spielstand):
+// [0,s,held,von,nach] Schritt · [1,x,y,besitzer] Mine/Stadt erobert · [2,x,y] Objekt weg · [3,held] Held gefallen
+// Wer wartet und die Karte ansieht, holt sie ab und sieht sie abgespielt. Am Zugende kommt wie bisher der ganze Stand.
+const LIVE={};
+function liveSnap(){const o={};for(const b of G.objs)o[b.x+','+b.y]=b.owner==null?-9:b.owner;return {o,h:new Set(G.heroes.map(h=>h.id))}}
+function liveInit(){const on=G.online;LIVE.id=on.id;LIVE.v=on.version;LIVE.ev=[];LIVE.acked=0;LIVE.seq=G.players[on.slot].seenSeq||0;LIVE.snap=liveSnap()}
+function liveCollect(){const on=G.online,me=on.slot;if(LIVE.v!==on.version||LIVE.id!==on.id)liveInit();
+ for(const m of G.mlog||[])if(m.s>LIVE.seq&&m.o===me){LIVE.ev.push([0,m.s,m.h,m.f,m.t]);LIVE.seq=m.s}
+ const now=liveSnap(),xy=k=>k.split(',').map(Number);
+ for(const k in now.o){const a=LIVE.snap.o[k];if(a!==undefined&&a!==now.o[k])LIVE.ev.push([1,...xy(k),now.o[k]])}
+ for(const k in LIVE.snap.o)if(!(k in now.o))LIVE.ev.push([2,...xy(k)]);
+ for(const id of LIVE.snap.h)if(!now.h.has(id))LIVE.ev.push([3,id]);
+ LIVE.snap=now}
+async function liveSend(){const on=G&&G.online;if(!on||UI.sim||G.over||G.cur!==on.slot||UI.me!==on.slot||LIVE.busy)return;liveCollect();if(LIVE.acked>=LIVE.ev.length)return;
+ LIVE.busy=true;const v=on.version;try{const r=await api('POST',`/games/${on.id}/live?t=${on.token}`,{v,at:LIVE.acked,ev:LIVE.ev.slice(LIVE.acked,LIVE.acked+2000)});if(Number.isInteger(r.n)&&LIVE.v===v)LIVE.acked=Math.min(r.n,LIVE.ev.length)}catch(e){/* alter Server oder keine Verbindung: dann eben ohne Live-Bild */}finally{LIVE.busy=false}}
+function liveSeenGet(){try{return +localStorage.getItem('kk_live_'+G.online.id)||0}catch(e){return 0}}
+function liveSeenSet(s){try{if(s>liveSeenGet())localStorage.setItem('kk_live_'+G.online.id,s)}catch(e){}}
+function watching(){const on=G&&G.online;return !!(on&&!UI.sim&&UI.peek&&G.cur!==on.slot&&!G.over&&$('#modal').style.display!=='flex')}
+async function liveWatch(){if(!watching()||UI.busy||LIVE.wbusy||document.visibilityState!=='visible')return;const on=G.online;
+ if(LIVE.wv!==on.version||LIVE.wid!==on.id){LIVE.wid=on.id;LIVE.wv=on.version;LIVE.n=0}
+ LIVE.wbusy=true;try{let r;try{r=await api('GET',`/games/${on.id}/live?t=${on.token}&v=${on.version}&since=${LIVE.n}`)}catch(e){return}
+  if(G.online!==on||!watching())return;
+  if(r.stale){await checkOnline(false);return}/* Zug zu Ende: ganzen Stand holen */
+  if(!Array.isArray(r.ev)||!r.ev.length)return;LIVE.n+=r.ev.length;await liveApply(r.ev)}finally{LIVE.wbusy=false}}
+// fremde Ereignisse nur in die eigene Ansicht übernehmen (wird nie gespeichert oder hochgeladen – am Zugende kommt der echte Stand)
+async function liveApply(ev){const P=G.players.length,N=G.W*G.H,moves=[],ok=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&inMap(x,y);
+ const flush=async()=>{if(!moves.length)return;const l=moves.splice(0).filter(m=>heroById(m.h));if(!l.length)return;
+  await playMoves(l,[],`👀 Live: ${esc(G.players[G.cur].name)} ist am Zug`);for(const m of l){const h=heroById(m.h);if(h){h.x=m.t%G.W;h.y=(m.t/G.W)|0}}liveSeenSet(Math.max(...l.map(m=>m.s)))};
+ for(const e of ev){if(!Array.isArray(e))continue;
+  if(e[0]===0){const [,s,h,f,t]=e;if(Number.isInteger(s)&&f>=0&&t>=0&&f<N&&t<N)moves.push({s,h,o:G.cur,f,t});continue}
+  await flush();
+  if(e[0]===1&&ok(e[1],e[2])&&Number.isInteger(e[3])&&e[3]>=-1&&e[3]<P){const o=G.objs.find(o=>o.x===e[1]&&o.y===e[2]&&(o.type==='mine'||o.type==='town'));if(o)o.owner=e[3]}
+  else if(e[0]===2&&ok(e[1],e[2])){const i=G.objs.findIndex(o=>o.x===e[1]&&o.y===e[2]&&o.type!=='town'&&o.type!=='mine');if(i>=0)G.objs.splice(i,1)}
+  else if(e[0]===3)G.heroes=G.heroes.filter(h=>h.id!==e[1])}
+ await flush();renderSide()}
+// neuer Stand beim Zuschauen geladen: was davon noch nicht live zu sehen war, nachholen
+async function liveCatchUp(){if(!watching()||UI.busy)return;const from=Math.max(G.players[ME()].seenSeq||0,liveSeenGet()),l=(G.mlog||[]).filter(m=>m.s>from&&m.o!==ME());if(!l.length)return;
+ await playMoves(l,G.gone||[],'👀 Das ist inzwischen passiert');liveSeenSet(Math.max(...l.map(m=>m.s)))}
+setInterval(()=>{if(G&&G.online&&!UI.sim){liveSend();liveWatch()}},5000);
 /* letzte nachgespielte Runde nur auf diesem Gerät merken (nicht im gemeinsamen Spielstand) */
 function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.map(m=>m.h));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
 function readReplay(){try{const r=G&&G.online&&JSON.parse(localStorage.getItem('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
@@ -2455,7 +2498,7 @@ Object.assign(A,{
  onRefresh(){checkOnline(true)},
  async replay(){const r=readReplay();if(!r||UI.busy)return;closeModal();UI.peek=true;await playMoves(r.list,r.gone||[],'👀 Die letzte Runde noch einmal');renderSide()},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
- onPeek(){closeModal();toast('Nur ansehen – zum Weiterspielen „🔄“ in der Leiste antippen.');UI.peek=true;renderSide()},
+ onPeek(){closeModal();toast('👀 Du schaust nur zu. Was die anderen ziehen, siehst du live.');UI.peek=true;renderSide();liveCatchUp().then(liveWatch)},
  async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
   toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug',human:true},{name:'debug',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
