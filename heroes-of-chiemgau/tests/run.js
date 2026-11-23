@@ -147,6 +147,9 @@ T('objekte: Fähre setzt Helden über (kostet 300 Bewegung)',async pg=>{
 T('nächster-knopf: grau, wenn nichts mehr zu tun ist',async pg=>{
  const r=await pg.evaluate(async()=>{__start();for(const h of myHeroes())h.mp=0;for(const t of myTowns())t.built=true;UI.path=null;renderMobile&&renderMobile();renderSide();await sleep(200);return {nt:nextTarget(),dis:[...document.querySelectorAll('#mact .btn')].some(b=>b.disabled&&/Nächster|Bauen|Los/.test(b.textContent))}});
  ok(!r.nt,'nextTarget liefert noch ein Ziel')});
+T('nächster-knopf: bleibt aktiv, wenn man eine Stadt angeschaut, aber nichts gebaut hat',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();for(const h of myHeroes())h.mp=0;const t=__myTown();t.built=false;G.players[0].res.gold=50000;A.nextAction();await sleep(200);closeModal&&closeModal();A.closeTown&&A.closeTown();await sleep(100);const n=nextTarget();return n&&n.t?n.t.id===t.id:false});
+ ok(r,'nach dem Anschauen kein Ziel mehr')});
 T('nächster-knopf: führt zur Stadt, wenn dort noch gebaut werden kann',async pg=>{
  const r=await pg.evaluate(()=>{__start();for(const h of myHeroes())h.mp=0;const t=__myTown();t.built=false;const n=nextTarget();return n&&n.t?n.t.id===t.id:false});
  ok(r,'Stadt nicht als Ziel')});

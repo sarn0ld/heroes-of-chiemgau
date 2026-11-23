@@ -1070,7 +1070,10 @@ function canStep(h){if(!h)return false;const pth=UI.path&&UI.path.hid===h.id&&UI
  return canMove(h)}
 function nextTarget(){if(!G||!myTurn())return null;const cur=heroById(UI.sel),hs=myHeroes();const i=hs.indexOf(cur);const order=hs.slice(i+1).concat(hs.slice(0,i+1));
  const h=order.find(x=>x!==cur&&canStep(x))||(cur&&canStep(cur)?cur:null);if(h&&h!==cur)return {h};
- const t=myTowns().find(t=>!t.built&&!(UI.tvis&&UI.tvis[t.id+':'+G.day])&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)));if(t)return {t};return h?{h}:null}
+ const vis=t=>(UI.tvis&&UI.tvis[t.id+':'+G.day])||0,can=myTowns().filter(t=>!t.built&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)));
+ const t=can.find(t=>!vis(t));if(t)return {t};if(h)return {h};
+ /* schon angeschaute Städte, in denen noch gebaut werden kann: reihum wieder anbieten (Knopf bleibt aktiv) */
+ return can.length?{t:can.reduce((a,b)=>vis(b)<vis(a)?b:a)}:null}
 function restorePlan(h){if(!h||h.plan==null||!myTurn())return;if(idx(h.x,h.y)===h.plan){delete h.plan;return}const P=findPaths(h,!!heroAt(h.plan));if(P.dist[h.plan]<Infinity)UI.path={hid:h.id,dest:h.plan,steps:pathTo(P,h.plan)};else delete h.plan}
 function guardAt(t,pref){const x=t%G.W,y=(t/G.W)|0,gs=G.objs.filter(o=>o.type==='mon'&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))===1);if(!gs.length)return null;
  const p=pref!=null?gs.find(o=>idx(o.x,o.y)===pref):null;return p||gs.slice().sort((a,b)=>b.n*U[b.t].aiv-a.n*U[a.t].aiv)[0]}
@@ -1990,7 +1993,7 @@ function renderExchange(){const a=heroById(UI.xch.a),b=heroById(UI.xch.b);if(!a|
 function armyArr(key){if(key==='xa')return heroById(UI.xch.a).army;if(key==='xb')return heroById(UI.xch.b).army;if(key==='g')return objById(UI.town).gar;if(key==='v'){const t=objById(UI.town);return heroAt(idx(t.x,t.y)).army}return heroById(UI.sel).army}
 const A={
  selHero(id){if(UI.mobile)A.side(false);UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h){centerOn(h.x,h.y);restorePlan(h)}renderSide()},
- nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=1;A.openTown(na.t.id)}},
+ nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=UI.tvc=(UI.tvc||0)+1;A.openTown(na.t.id)}},
  nextHero(){if(UI.busy||!G||G.mode!=='map')return;const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
   UI.path=null;await moveHero(h,steps);UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
