@@ -2165,7 +2165,7 @@ const A={
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
- onlineList(){UI.page='ol';olRefreshSoon();const l=myOnlineGames();
+ onlineList(){UI.page='ol';const l=myOnlineGames();
   const olItem=g=>{const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
    const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';
    if(g.pl&&g.pl.length){const teams=[];g.pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===g.slot?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
@@ -2211,7 +2211,6 @@ window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
 function startScreen(inGame){
  UI.page='start';backTrap();UI.inGame=!!inGame;
- olRefreshSoon();
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
@@ -2449,8 +2448,6 @@ async function loadOnline0(id,token,server){
  if(r.cur===r.slot){UI.peek=false;G.cur=r.slot;startTurn()}else if(peek){renderSide();liveCatchUp()}/* Hinweis oben nennt, wer dran ist */else showWaiting();
  if(!same)setTimeout(()=>A.onPush(true),500);
 }
-/* Menü/Liste geöffnet: kurz beim Server nachfragen, wer dran ist (höchstens alle 10 s; zeichnet nur bei Änderung neu) */
-function olRefreshSoon(){const now=Date.now();if(now-(UI.olRef||0)<10000)return;UI.olRef=now;setTimeout(()=>refreshOnlineList().catch(()=>{}),0)}
 async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;let changed=false;
  await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
   const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over||r.cur!==g.cur||(r.updated&&r.updated!==g.updated)){g.turn=turn;g.cur=r.cur;if(r.updated)g.updated=r.updated;changed=true}if(r.over)g.over=true}catch(e){}}));
