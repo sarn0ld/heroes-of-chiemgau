@@ -281,7 +281,7 @@ T('hh: Startorte je nach Teams (3:3, 4:2, drei Teams, jeder gegen jeden)',async 
   return {d33:st(${P([[1,0],[1,1],[1,1],[2,1],[2,1],[2,1]])}),d42:st(${P([[1,0],[1,1],[1,1],[1,1],[2,1],[2,1]])}),d222:st(${P([[1,0],[1,1],[2,1],[2,1],[3,1],[3,1]])}),ffa:st(${P([[1,0],[2,1],[3,1],[4,1]])})}})()`);
  const N=['Wasserburg am Inn','Burghausen','Kloster Gars','Trostberg'],S=['Kufstein','Salzburg','Walchsee','Bad Reichenhall'];
  ok(r.d33.slice(0,3).every(n=>N.includes(n))&&r.d33.slice(3).every(n=>S.includes(n)),'3:3 '+r.d33);
- ok(r.d42.slice(0,4).every(n=>N.includes(n))&&r.d42.slice(4).join()===['Kufstein','Salzburg'].join(),'4:2 '+r.d42);
+ ok(r.d42.slice(0,4).every(n=>N.includes(n))&&r.d42.slice(4).sort().join()===['Kufstein','Salzburg'].join(),'4:2 '+r.d42);
  ok(r.d222.slice(4).every(n=>['Rosenheim','Traunstein'].includes(n)),'drittes Team '+r.d222);
  eq(r.ffa.join(),['Wasserburg am Inn','Salzburg','Burghausen','Kufstein'].join(),'jeder gegen jeden')});
 T('hh: Österreicher bekommen ihre untoten Helden passend zum Startort',async pg=>{
@@ -293,6 +293,12 @@ T('hh: Menschen können auch österreichische Helden wählen',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('friends');await sleep(100);if(document.querySelector('[onclick*="ngSetMode"]'))A.ngSetMode('local');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
   const opts=[...$('#ph1').options].map(o=>o.value);$('#ph1').value='Sisi';A.ngPlayersNext();await sleep(600);return {opts,name:G.players[1].name,f:G.players[1].f,start:G.objs.find(o=>o.type==='town'&&o.owner===1&&o.cap).name}});
  ok(r.opts.includes('Sisi'),'Sisi nicht wählbar');eq(r.name,'Sisi','Spielername');eq(r.f,'covenant','Fraktion');ok(['Kufstein','Salzburg'].includes(r.start),'Startort '+r.start)});
+T('hh: Helden starten in ihrer Heimatstadt (Stefan in Gars, Arne in Burghausen …)',async pg=>{
+ const r=await pg.evaluate(`(()=>{const st=pl=>{__start({map:'hh',players:pl});const o={};G.players.forEach((p,i)=>{o[startHeroName(i)]=G.objs.find(t=>t.type==='town'&&t.owner===i&&t.cap).name});return o};
+  return {a:st([{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:true,fac:'kingdom',hero:'Arne',team:1},{ai:true,fac:'kingdom',hero:'David',team:1},{ai:true,fac:'covenant',team:2},{ai:true,fac:'covenant',hero:'Sisi',team:2}]),
+   b:st([{ai:false,fac:'kingdom',hero:'Julebär',name:'Julebär',team:1},{ai:true,fac:'covenant',team:2}])}})()`);
+ eq(r.a['Stefan'],'Kloster Gars','Stefan');eq(r.a['Arne'],'Burghausen','Arne');eq(r.a['David'],'Trostberg','David');eq(r.a['Sisi'],'Salzburg','Sisi');eq(r.a['Andreas Hofer'],'Kufstein','Hofer (automatisch)');
+ eq(r.b['Julebär'],'Wasserburg am Inn','Held ohne Heimat nimmt den ersten freien Startort')});
 T('hh: Südseite bekommt im Team-Modus Startkapital als Ausgleich',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1],[2,1],[2,1]])}});const g={};G.players.forEach((p,i)=>{g[G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name]=p.res.gold});return g})()`);
  ok(r['Salzburg']>r['Wasserburg am Inn']&&r['Walchsee']>r['Wasserburg am Inn']&&r['Kufstein']>r['Wasserburg am Inn'],'kein Vorsprung: '+JSON.stringify(r))});

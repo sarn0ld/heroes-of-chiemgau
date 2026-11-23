@@ -393,6 +393,8 @@ const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und
   'Paracelsus – der untote Alchemist und Totenbeschwörer aus Salzburg','Sepp der Gamsjäger – der Skelettjäger mit Gamsbart aus dem Kaisergebirge']};
 // Startort → Held der Österreicher (bei automatischer Wahl)
 const AT_START={Kufstein:'Andreas Hofer',Walchsee:'Sennerin von der Gwirchtalm',Salzburg:'Sisi','Bad Reichenhall':'Wolferl Mozart'};
+// Heimatstädte auf „Haberer & Habsburger“: jeder Held startet zu Hause, sofern seine Stadt zu seiner Seite gehört
+const HH_HOME={Juli:'Wasserburg',Stefan:'Gars am Inn',Arne:'Burghausen',David:'Trostberg',...Object.fromEntries(Object.entries(AT_START).map(([t,h])=>[h,t]))};
 function cleanName(n){return n.replace(/[<>&"'`\\]/g,'').trim().slice(0,200)}
 function parseName(l){if(typeof l!=='string')return l;l=cleanName(l);const m=l.match(/^(.+?)\s*(?:[–—:]|\s-\s|,)\s*(.+)$/);return m?{n:m[1].trim().slice(0,30),d:m[2].trim()}:{n:l.slice(0,30),d:''}}
 const TRAITS=[
@@ -685,8 +687,12 @@ function genWorld(o){
    const tl=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tl.includes(t))tl.push(t)});
    const ffa=tl.length===nP,used=new Set();towns.forEach(t=>{t.owner=-1;t.cap=0});
    // jeder gegen jeden: weit verteilte Startorte (Nachbarn wie Wasserburg/Gars wären sonst sofort Feinde)
-   slots.forEach((x,i)=>{const ti=tl.indexOf(x.team!=null?+x.team:i),pool=ffa?['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']:pools[Math.min(ti,2)];
-    let key=pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
+   const poolOf=(x,i)=>ffa?['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']:pools[Math.min(tl.indexOf(x.team!=null?+x.team:i),2)];
+   const homeOf=(x,i)=>HH_HOME[x.hero||parseName(G.names[i][0]).n];
+   // zuerst die Heimatstädte vergeben (nicht bei jeder gegen jeden), dann der Reihe nach
+   const pick=slots.map(()=>null);if(!ffa)slots.forEach((x,i)=>{const h=homeOf(x,i);if(h&&poolOf(x,i).includes(h)&&!used.has(h)){pick[i]=h;used.add(h)}});
+   slots.forEach((x,i)=>{const pool=poolOf(x,i);
+    let key=pick[i]||pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
     // Ausgleich: im Team-Modus die ganze Südseite (langer Weg aus den Bergen), bei jeder gegen jeden die umkämpfte Mitte
     t.bonus=ffa?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}});
