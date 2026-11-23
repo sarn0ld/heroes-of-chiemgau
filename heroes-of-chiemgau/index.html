@@ -877,7 +877,7 @@ function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*127
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return `rgb(${r},${g},${b})`}
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
-function renderTerrain(){chunks=new Map();chunkPx=0;overview=null;layer=null}
+function renderTerrain(){chunks=new Map();chunkPx=0;overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
 function chunkScale(){const d=Math.min(2,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
 let chunkPx=0;
 let seenCache=null,seenKey='';

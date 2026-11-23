@@ -299,6 +299,12 @@ T('menü: aus einem Online-Spiel zurück zum lokalen Spiel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.day=7;autoSave();__start();G.online={id:'x',token:'y'};startScreen(true);await sleep(100);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent));if(!btn)return {btn:false};btn.click();await sleep(300);return {btn:true,day:G.day,online:!!G.online}});
  ok(r.btn,'Knopf fehlt');ok(r.day===7&&!r.online,'lokales Spiel nicht geladen')});
+T('karte: nach Wechsel Online → lokales Spiel auf derselben Karte ist das erkundete Gelände sichtbar',async pg=>{
+ const r=await pg.evaluate(async()=>{const hh={map:'hh',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]};
+  __start(hh);G.fog[ME()].fill(1);autoSave();__start(hh);G.online={id:'x',token:'y'};await sleep(300);chunkSeen();
+  startScreen(true);await sleep(100);[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent)).click();await sleep(300);
+  const s=chunkSeen();return {seen:s.filter(Boolean).length,all:s.length}});
+ ok(r.seen===r.all,'erkannte Kacheln '+r.seen+' von '+r.all)});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
