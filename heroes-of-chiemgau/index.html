@@ -606,7 +606,7 @@ function terrChiemgau(isl,big){
   // Moorgürtel Schönramer Filz / Ainringer Moos quer durchs Flachland, Durchgänge bei Teisendorf und Laufen
   for(let y=45;y<=48;y++)for(let x=56;x<=79;x++){const i=idx(x,y);if(T[i]==='water'||T[i]==='forest'&&x>rx(y)+1)continue;
    if((y===45||y===48)&&n4[i]<.35)continue;T[i]=(x>=62&&x<=63)||(x>=74&&x<=75)?'grass':'swamp'}
-  ell(72.5,77,1.6,3.2,i=>T[i]='water');for(const i of [idx(72,77)]){T[i]='grass';isl[i]=1;kg.push(i)}
+  ell(72.5,77,1.6,3.2,i=>T[i]='water');for(const i of [idx(72,77),idx(71,77),idx(71,78)]){T[i]='grass';isl[i]=1;kg.push(i)}/* Halbinsel: Anleger, Landeplatz, Kirche */
   for(const i of kg){const x=i%W,y=(i/W)|0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(inMap(nx,ny)&&!isl[idx(nx,ny)])T[idx(nx,ny)]='water'}}}
  // Inseln
  const herren=[];ell(29.6,42.2,2.0,1.2,(i,x,y)=>{T[i]='grass';isl[i]=1;herren.push(i)});
@@ -637,7 +637,7 @@ function terrChiemgau(isl,big){
  const shore=(tx,ty,cond)=>{let best=-1,bd=1e9;for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(!TER[T[i]].p||!cond(i)||T[i]==='bridge'||towns.some(t=>t.x===x%W&&t.y===y))continue;
   if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='water'))continue;const d=Math.hypot(x+.5-tx,y+.5-ty)+(T[i]==='road'?1.5:0);if(d<bd){bd=d;best=i}}return best};
  const docks={prien:shore(25.8,42.8,i=>!isl[i]),herren:shore(26,42.5,i=>isl[i]&&herren.includes(i)),gstadt:shore(32.5,38.5,i=>!isl[i]),frauen:frauen[0],herrenAll:herren,frauenAll:frauen,
-  koenig:big?shore(72.5,73.2,i=>!isl[i]&&((i/W)|0)<75):-1,bart:kg[0]};
+  koenig:big?shore(72.5,73.2,i=>!isl[i]&&((i/W)|0)<75):-1,bart:kg[0],bartAll:kg};
  // Beschriftungen
  const L=G.labels;const tn=new Set(towns.map(t=>t.key));
  for(const n in PLACES){if(tn.has(n))continue;const [x,y]=geo2t(...PLACES[n]);if(big&&n==='Ruhpolding')continue;L.push({t:n,x,y,k:'village'})}
@@ -813,7 +813,8 @@ function landmarksCG(K){
   // Wächter der beiden Moor-Durchgänge
   for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
-   const b=at(docks.bart,{type:'ferry',name:'Anleger St. Bartholomä'});occ[docks.bart]=1;a.to=b.id;b.to=a.id}}
+   const b=at(docks.bart,{type:'ferry',name:'Anleger St. Bartholomä'});occ[docks.bart]=1;a.to=b.id;b.to=a.id;
+   const kc=(docks.bartAll||[])[2];if(kc!=null&&!occ[kc]){occ[kc]=1;at(kc,{type:'chest',name:'Opferstock von St. Bartholomä'})}}}/* lohnt die Überfahrt */
  // Inseln & Fähren
  const hc=docks.herrenAll.slice().sort((a,b)=>Math.hypot(a%W+.5-29.6,((a/W)|0)+.5-42.2)-Math.hypot(b%W+.5-29.6,((b/W)|0)+.5-42.2))[0];
  at(hc,{type:'castle',name:'Schloss Herrenchiemsee'});occ[hc]=1;
