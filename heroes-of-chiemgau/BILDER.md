@@ -165,7 +165,7 @@ Fehlt ein Bild, bleibt das Emoji stehen. Neue Symbole: Bild nach `img/ui/` legen
 Vorhanden u. a.: brille, hemd, bart, glatze, skateboard, drahtig, krone, freunde, linkzettel, schriftrolle, kalender, burg, sanduhr, stern,
 pferdekopf, zauberbuch, schere, hammer, weiter, speichern, laden, zurueck, kaefer, ausbau, runter, haken, schloss, weltkugel,
 glocke, kette, automat, fahne, flucht, totenkopf, herz, pokal, ente, pfote, fluegel, blutstropfen, spross, winken,
-augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm.
+augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm, wiederholung (⏪, Rückwärtspfeil um Sanduhr).
 
 ## Untote Österreicher (Karte „Haberer & Habsburger“) → `img/helden/<name>.webp`
 
