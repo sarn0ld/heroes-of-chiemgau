@@ -292,6 +292,10 @@ T('ki: kauft am Markt fehlende Rohstoffe und lässt eine Garnison zurück',async
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.market=1;P.res={gold:9000,wood:0,ore:0,crystal:0};aiMarket(P,p,{gold:2000,wood:5,ore:5});const bought=P.res.wood>=5&&P.res.ore>=5;
   const h=G.heroes.find(x=>x.owner===p);t.gar=[{t:FAC[t.f].units[0],n:30},{t:FAC[t.f].units[1],n:10},{t:FAC[t.f].units[2],n:5},null,null,null,null];h.army=[null,null,null,null,null,null,null];aiTakeGar(t,h);return {bought,gar:t.gar.filter(Boolean).length,hero:h.army.filter(Boolean).length}});
  ok(r.bought,'nichts gekauft');ok(r.gar===1,'Garnison: '+r.gar);ok(r.hero===2,'Held: '+r.hero)});
+T('menü: aus einem Online-Spiel zurück zum lokalen Spiel',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.day=7;autoSave();__start();G.online={id:'x',token:'y'};startScreen(true);await sleep(100);
+  const btn=[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent));if(!btn)return {btn:false};btn.click();await sleep(300);return {btn:true,day:G.day,online:!!G.online}});
+ ok(r.btn,'Knopf fehlt');ok(r.day===7&&!r.online,'lokales Spiel nicht geladen')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
