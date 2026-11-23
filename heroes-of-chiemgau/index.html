@@ -697,7 +697,7 @@ function genWorld(o){
    const tl=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tl.includes(t))tl.push(t)});
    const ffa=tl.length===nP,used=new Set();towns.forEach(t=>{t.owner=-1;t.cap=0});
    // jeder gegen jeden: weit verteilte Startorte (Nachbarn wie Wasserburg/Gars wären sonst sofort Feinde)
-   const poolOf=(x,i)=>ffa?['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']:pools[Math.min(tl.indexOf(x.team!=null?+x.team:i),2)];
+   const poolOf=(x,i)=>ffa?(nP===2?['Wasserburg','Kufstein']:['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']):pools[Math.min(tl.indexOf(x.team!=null?+x.team:i),2)];
    const homeOf=(x,i)=>HH_HOME[x.hero||parseName(G.names[i][0]).n];
    // zuerst die Heimatstädte vergeben (nicht bei jeder gegen jeden), dann der Reihe nach
    const pick=slots.map(()=>null);if(!ffa)slots.forEach((x,i)=>{const h=homeOf(x,i);if(h&&poolOf(x,i).includes(h)&&!used.has(h)){pick[i]=h;used.add(h)}});
@@ -767,7 +767,7 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
- if(big){const m=G.players.length===2?2:1;/* im Duell ist der Süden sonst klar im Nachteil (gemessen 68:32) */G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
+ if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
@@ -1260,7 +1260,8 @@ function armyThr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv*thrF(x
 function foeStr(x){if(!x)return 0;if(x.type==='mon')return x.n*U[x.t].aiv*thrF(x.t);if(x.type==='town'){const vh=heroAt(idx(x.x,x.y));return armyThr(x.gar)*1.15+(vh&&vh.owner===x.owner?armyThr(vh.army,vh):0)}
  if(x.army){const o=objAt(idx(x.x,x.y));return armyThr(x.army,x)+(o&&o.type==='town'&&o.owner===x.owner?armyThr(o.gar)*1.15:0)}return 0}
 function strVs(h,x){return strWord(h?armyThr(h.army,h):1,foeStr(x))}
-function strWord(my,their){const r=their/Math.max(1,my);return r<0.25?'<span style="color:#7f7">sehr schwach</span>':r<0.45?'<span style="color:#bf7">schwach</span>':r<0.8?'<span style="color:#ff7">ebenbürtig</span>':r<1.3?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
+/* Grenzen aus Kampfsimulationen: <0,22 kaum Verluste, <0,38 spürbare Verluste (bis ~20 %), <0,55 schwere Verluste, <0,8 Niederlage wahrscheinlich */
+function strWord(my,their){const r=their/Math.max(1,my);return r<0.22?'<span style="color:#7f7">sehr schwach</span>':r<0.38?'<span style="color:#bf7">schwach</span>':r<0.55?'<span style="color:#ff7">ebenbürtig</span>':r<0.8?'<span style="color:#f97">stark</span>':'<span style="color:#f55">tödlich</span>'}
 
 /* ---------------- Kampf ---------------- */
 const CW=8,CH=7;
