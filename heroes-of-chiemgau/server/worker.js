@@ -120,7 +120,7 @@ export class GameDO {
       if (req.method === 'POST') {
         if (game.cur !== slot) return json({ error: 'not your turn' }, 409);
         const at = +body.at || 0, ev = body.ev;
-        const okEv = e => Array.isArray(e) && e.length >= 2 && e.length <= 6 && e.every(x => Number.isInteger(x) && Math.abs(x) < 1e7);
+        const okEv = e => Array.isArray(e) && e.length >= 2 && e.length <= 8 && e.every(x => Number.isInteger(x) && Math.abs(x) < 1e7);
         if (!Array.isArray(ev) || ev.length > 2000 || !ev.every(okEv)) return json({ error: 'ev' }, 400);
         if (at > L.ev.length) return json({ n: L.ev.length });/* Server hat vergessen (neu gestartet): ab hier neu schicken */
         if (at + ev.length > 20000) return json({ error: 'full' }, 413);

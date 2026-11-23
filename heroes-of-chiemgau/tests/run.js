@@ -295,16 +295,16 @@ T('online: „Wiederholen“ ist grau, solange es nichts zu zeigen gibt',async p
  const r=await pg.evaluate(()=>{__start();G.online={id:'leer'};G.cur=1;renderSide();const b=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholen/.test(x.textContent));G.online=null;return b&&b.disabled});
  ok(r,'Knopf nicht grau')});
 T('online live: Zug wird als kleine Ereignisse gesammelt und beim Zuschauer sicher übernommen',async pg=>{
- const r=await pg.evaluate(async()=>{__start();G.online={id:'live',slot:0,version:3};G.mlog=[];G.mseq=0;G.players[0].seenSeq=0;liveInit();
+ const r=await pg.evaluate(async()=>{__start();G.online={id:'live',slot:0,version:3};G.mlog=[];G.mseq=0;G.players[0].seenSeq=0;liveInit();elogInit();
   const h=__h(),f=idx(h.x,h.y),t=idx(h.x+1,h.y);G.mlog.push({s:++G.mseq,h:h.id,o:0,f,t});const m=G.objs.find(o=>o.type==='mine');m.owner=0;const e=G.heroes.find(x=>x.owner===1);G.heroes=G.heroes.filter(x=>x!==e);
   liveCollect();const ev=LIVE.ev.slice();
   /* Zuschauer: frischer Stand, Spieler 1 sieht zu */
   __start();G.online={id:'live',slot:1,version:3};G.fog[1].fill(1);G.cur=0;UI.me=1;UI.peek=true;const h2=G.heroes.find(x=>x.owner===0),e2=G.heroes.find(x=>x.owner===1),m2=G.objs.find(o=>o.type==='mine');
   h2.x=f%G.W;h2.y=(f/G.W)|0;h2.id=h.id;e2.id=e.id;const evil=[[1,m2.x,m2.y,99],[1,-5,3,0],[3,'x'],'quatsch',[0,9,h.id,-1,5]];
-  await liveApply(evil.concat(ev.map(x=>x[0]===1?[1,m2.x,m2.y,x[3]]:x)));const json=JSON.stringify(G);
+  await liveApply(evil.concat(ev.map(x=>x[0]===11?[11,x[1],m2.x,m2.y,x[4]]:x)));const json=JSON.stringify(G);
   return {ev,kinds:ev.map(x=>x[0]),pos:idx(h2.x,h2.y)===t,mine:m2.owner,gone:!G.heroes.includes(e2),seen:liveSeenGet(),size:JSON.stringify(ev).length}});
- ok(r.kinds.includes(0)&&r.kinds.includes(1)&&r.kinds.includes(3),'Ereignisse: '+JSON.stringify(r.ev));ok(r.size<200,'zu groß: '+r.size);
- ok(r.pos,'Held nicht bewegt');eq(r.mine,0,'Mine nicht übernommen');ok(r.gone,'gefallener Held noch da');eq(r.seen,1,'nicht als gesehen gemerkt')},{timeout:30000});
+ ok(r.kinds.includes(0)&&r.kinds.includes(11)&&r.kinds.includes(13),'Ereignisse: '+JSON.stringify(r.ev));ok(r.size<200,'zu groß: '+r.size);
+ ok(r.pos,'Held nicht bewegt');eq(r.mine,0,'Mine nicht übernommen');ok(r.gone,'gefallener Held noch da');ok(r.seen>=1,'nicht als gesehen gemerkt: '+r.seen)},{timeout:30000});
 T('online live: beim Zugbeginn wird live Gesehenes nicht noch einmal abgespielt',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);G.online={id:'dopp'};G.mlog=[];G.mseq=0;
   const a=G.heroes.find(h=>h.owner===1);for(let k=0;k<3;k++)G.mlog.push({s:++G.mseq,h:a.id,o:1,f:idx(a.x,a.y),t:idx(a.x+1,a.y)});localStorage.setItem('kk_live_dopp','2');
@@ -314,6 +314,23 @@ T('darstellung: Hinweis mit Symbol mitten im Satz bricht als Fließtext um',asyn
  const r=await pg.evaluate(async()=>{__start();document.querySelectorAll('.toast').forEach(t=>t.remove());toast('Ein ziemlich langer Hinweis mit „🔄“ mitten im Satz, der umbrechen muss.',9999);await sleep(300);
   const e=document.querySelector('.toast .emot');return {d:getComputedStyle(e).display,h:document.querySelector('.toast').getBoundingClientRect().height}});
  eq(r.d,'inline','Anzeige');ok(r.h<80,'Höhe '+r.h)});
+T('online: Nachspielen zeigt Eroberung, Kampf, Aufheben und Anheuern im richtigen Moment',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});UI.autoplay=true;
+  G.online={id:'ev',slot:0,version:1};G.mlog=[];G.mseq=0;G.players.forEach(p=>p.seenSeq=0);UI.me=0;G.cur=0;elogInit();
+  const h=__h();h.army=[{t:'dragon',n:20},null,null,null,null,null,null];
+  const mine=G.objs.find(o=>o.type==='mine'&&o.owner<0),mon=G.objs.find(o=>o.type==='mon'),chest=G.objs.find(o=>o.type==='chest');
+  const log=(G.mlog=G.mlog||[]),step=(x,y)=>{const f=idx(h.x,h.y);h.x=x;h.y=y;elogDiff();log.push({s:G.mseq=G.mseq+1,h:h.id,o:0,f,t:idx(x,y)})};
+  step(mine.x,mine.y);await interact(h,mine);step(mon.x,mon.y);/* Kampf wie in battle() protokolliert (echter Kampf kann auf Eingaben warten) */elogBattle(side('hero',h),side('mon',mon));elogWin(0);removeObj(mon);step(chest.x,chest.y);await interact(h,chest);
+  const t=myTowns()[0];G.players[0].res.gold=99999;const nh=hireHero(t);elogDiff();
+  const kinds=(G.elog||[]).map(e=>e.k).join('');
+  /* Sicht des Gegners */UI.autoplay=false;G.cur=1;UI.me=1;G.online.slot=1;G.fog[1].fill(1);UI.fogv++;
+  const before=JSON.stringify({o:G.objs,h:G.heroes});const n0=G.elog.length;elogInit();/* wie beim echten Zugbeginn */liveInit();const at=[];const ope=window.playEvent;
+  window.playEvent=async(e,v,hid,g)=>{const st={mine:ownAt(mine.x,mine.y).owner,mon:G.objs.some(o=>o.x===mon.x&&o.y===mon.y&&o.type==='mon'),chest:G.objs.some(o=>o.x===chest.x&&o.y===chest.y&&o.type==='chest'),nh:!!heroById(nh.id)};at.push([e.k,st]);return ope(e,v,hid,g)};const os=window.sleep,op=window.panTo;window.sleep=async()=>{};window.panTo=async()=>{};
+  await replayMoves();window.playEvent=ope;window.sleep=os;window.panTo=op;const after=JSON.stringify({o:G.objs,h:G.heroes});G.online=null;
+  return {kinds,at,n0,n:G.elog.length,same:before===after,mineNow:mine.owner,bw:(G.elog||[]).find(e=>e.k==='b')}});
+ ok(/o/.test(r.kinds)&&/b/.test(r.kinds)&&/r/.test(r.kinds)&&/n/.test(r.kinds),'Protokoll: '+r.kinds);
+ const f=k=>r.at.find(x=>x[0]===k);ok(f('o')&&f('o')[1].mine!==0,'Mine gehörte schon vorher dem Eroberer');ok(f('b')&&f('b')[1].mon,'Monster schon vor dem Kampf weg');
+ ok(f('n')&&!f('n')[1].nh,'neuer Held schon vor dem Anheuern da');ok(r.same,'Spielstand nach dem Nachspielen verändert');ok(r.n===r.n0,'Protokoll beim Abspielen verändert');eq(r.mineNow,0,'Mine')},{timeout:40000});
 T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
@@ -515,7 +532,7 @@ T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(p
  for(const t of sel){const s=Date.now();let err=null;
   if(t.opt.static){try{await t.fn()}catch(e){err=e.message}}
   else{const ctx=await b.newContext(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:{...devices['iPhone 13']});const pg=await ctx.newPage();const errs=[],miss=[];
-   pg.on('pageerror',e=>errs.push(e.message));pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
+   pg.on('pageerror',e=>errs.push(e.message));if(process.env.LOG){pg.on('console',m=>console.log('    >',m.text()));pg.on('response',r=>{if(r.status()>=400)console.log('    > HTTP',r.status(),r.url())})}pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
    try{await pg.goto(base);await pg.waitForTimeout(700);await pg.evaluate(START);
     await Promise.race([t.fn(pg),new Promise((_,rej)=>setTimeout(()=>rej(new Fail('Zeitüberschreitung')),t.opt.timeout||45000))]);
     await pg.waitForTimeout(150);if(errs.length)throw new Fail('JS-Fehler: '+errs.slice(0,2).join(' | '));if(miss.length)throw new Fail('fehlende Dateien: '+[...new Set(miss)].slice(0,4).join(', '))}

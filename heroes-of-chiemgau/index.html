@@ -1013,12 +1013,12 @@ function newDay(){
 }
 function dateStr(){const d=G.day-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;
+ if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
   let next=G.cur+1;if(next>=n){newDay();next=0;if(allAI){if(G.day>=(UI.simMaxDay||70)){break}await new Promise(r=>setTimeout(r,0))}}
   G.cur=next;if(G.players[G.cur].out)continue;
-  if(G.players[G.cur].ai){renderSide();await aiTurn(G.cur);if(G.over){UI.busy=false;return}continue}
+  if(G.players[G.cur].ai){renderSide();await aiTurn(G.cur);elogDiff();/* Taten des Computers ihm zuschreiben */if(G.over){UI.busy=false;return}continue}
   break}
  UI.busy=false;if(G.over||allAI)return;
  await beginHumanTurn();
@@ -1035,12 +1035,12 @@ function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())re
 function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
- if(G.online&&G.cur===G.online.slot&&!UI.sim)liveInit();
+ if(G.online&&G.cur===G.online.slot&&!UI.sim){liveInit();elogInit()}
  const go=()=>{toast('📅 '+dateStr());showFates();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
   renderSide()};
- if(G.online&&G.mlog&&G.mlog.some(m=>m.s>(G.players[ME()].seenSeq||0)&&m.o!==ME())&&!UI.sim){renderSide();replayMoves().then(go)}else{if(G.online)G.players[ME()].seenSeq=G.mseq||0;go()}
+ if(G.online&&!UI.sim&&roundLog(G.players[ME()].seenSeq||0,ME()).length){renderSide();replayMoves().then(go)}else{if(G.online)G.players[ME()].seenSeq=G.mseq||0;go()}
 }
 function myHeroes(){return G.heroes.filter(h=>h.owner===ME())}
 function myTowns(){return G.objs.filter(o=>o.type==='town'&&o.owner===ME())}
@@ -1115,7 +1115,7 @@ async function moveHero(h,steps){
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   const gm=o&&o.type==='town'?null:guardAt(t,steps[steps.length-1]);let asked=false;
   if(gm&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const r=await askFight(h,gm);if(r==='cancel'){UI.path=null;delete h.plan;break}asked=r==='fight'}
-  const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
+  const fromT=idx(h.x,h.y);await animStep(h,t);h.mp-=c;did=true;if(G.online){elogDiff();(G.mlog=G.mlog||[]).push({s:G.mseq=(G.mseq||0)+1,h:h.id,o:h.owner,f:fromT,t})}
   reveal(h.owner,h.x,h.y,5+skl(h,'aufklaerung'));
   if(o&&o.type==='town'){onEnterTown(h,o,k===steps.length-1);break}
   if(gm&&G.objs.includes(gm)){await fightMonster(h,gm,asked);break}
@@ -1128,23 +1128,52 @@ function panTo(x,y,ms){const sx=UI.cam.x,sy=UI.cam.y;centerOn(x,y);const ex=UI.c
 async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,off=vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2;
  if(UI.lastMover!==h.id){UI.lastMover=h.id;await panTo(h.x,h.y,off?450:200);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250/UI.speed)}
  else if(off)await panTo(tx,ty,250)}
-async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),P=G.players[me],from=P.seenSeq||0;
- const list=G.mlog.filter(m=>m.s>from&&m.o!==me);P.seenSeq=G.mseq||0;
- const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);const gone=G.gone||[];saveReplay(list,gone);if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id));
+async function replayMoves(){if(!G.online||!G.mlog&&!G.elog||UI.sim)return;G.mlog=G.mlog||[];const me=ME(),P=G.players[me],from=P.seenSeq||0;
+ const list=roundLog(from,me);P.seenSeq=G.mseq||0;
+ const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);if(G.elog)G.elog=G.elog.filter(m=>m.s>minSeen);const gone=G.gone||[];saveReplay(list,gone);if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id)||(G.elog||[]).some(m=>m.h===g.id||m.a===g.id||m.dk===0&&m.d===g.id));
  const live=liveSeenGet();await playMoves(list.filter(m=>m.s>live),gone,'👀 Das ist seit deinem letzten Zug passiert')}
-/* Züge abspielen (beim Zugbeginn und erneut über „Wiederholen“); Tippen überspringt */
-async function playMoves(list,gone,intro){if(UI.sim||!list.length)return;
-const me=ME(),fog=G.fog[me];let shown=0;UI.busy=true;UI.repSkip=false;UI.replaying=true;
- try{for(let k=0;k<list.length&&!UI.repSkip;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
-  let h=heroById(hid),ghost=false;if(!h){h=gone.find(g=>g.id===hid);ghost=!!h}if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast(intro);shown++;
-  if(ghost)G.heroes.push(h);/* gefallener Held: nur fürs Nachspielen kurz zurück auf die Karte */
-  try{
-  const m0=grp.find(m=>fog[m.t]||fog[m.f]),fx=m0.f%G.W,fy=(m0.f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
-  for(const m of grp){if(UI.repSkip||!fog[m.f]&&!fog[m.t]){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
-   const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
-   await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
-  await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
- finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false}}
+/* Züge und Ereignisse abspielen (beim Zugbeginn, über „Wiederholen“ und live); Tippen überspringt.
+   Nachspielen (nicht live): auf einer Anzeige-Kopie, die erst zum Stand vor der Runde zurückgedreht wird; danach gilt wieder der echte Stand. */
+async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
+ const me=ME(),fog=G.fog[me],vis=i=>i>=0&&!!fog[i],live=!!opt.live,keep=live?null:{objs:G.objs,heroes:G.heroes},hid={};let shown=0;
+ UI.busy=true;UI.repSkip=false;UI.replaying=true;
+ try{
+  if(keep){G.objs=JSON.parse(JSON.stringify(G.objs));G.heroes=JSON.parse(JSON.stringify(G.heroes));
+   for(let i=list.length-1;i>=0;i--){const e=list[i];if(!e.k)continue;/* rückwärts zurückdrehen */
+    if(e.k==='o'){const o=ownAt(e.x,e.y);if(o)o.owner=e.ow0}
+    else if(e.k==='r'){if(e.obj&&!G.objs.some(o=>o.x===e.x&&o.y===e.y&&o.type===e.obj.type))G.objs.push(JSON.parse(JSON.stringify(e.obj)))}
+    else if(e.k==='n'){const h=heroById(e.h);if(h){hid[e.h]=h;G.heroes=G.heroes.filter(x=>x!==h)}}
+    else if(e.k==='x'){if(!heroById(e.h)){const g=gone.find(g=>g.id===e.h)||hid[e.h];if(g)G.heroes.push(JSON.parse(JSON.stringify(g)))}}}}
+  const hasX=new Set(list.filter(e=>e.k==='x').map(e=>e.h));
+  for(let k=0;k<list.length&&(live||!UI.repSkip);){const e=list[k];
+   if(e.k){k++;if(!shown&&!UI.repSkip&&evVisible(e,vis)){toast(intro);shown++}await playEvent(e,vis,hid,gone);continue}
+   const hid0=e.h;let j=k;while(j<list.length&&!list[j].k&&list[j].h===hid0)j++;const grp=list.slice(k,j);k=j;
+   let h=heroById(hid0),ghost=false;if(!h&&!hasX.has(hid0)){h=gone.find(g=>g.id===hid0);ghost=!!h}if(!h)continue;
+   const last=grp[grp.length-1];if(!grp.some(m=>vis(m.t)||vis(m.f))||UI.repSkip){if(live){h.x=last.t%G.W;h.y=(last.t/G.W)|0}continue}
+   if(!shown){toast(intro);shown++}
+   if(ghost)G.heroes.push(h);/* gefallener Held ohne Ereignis (alte Protokolle): nur fürs Nachspielen kurz zurück auf die Karte */
+   try{
+   const m0=grp.find(m=>vis(m.t)||vis(m.f)),fx=m0.f%G.W,fy=(m0.f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${esc(h.name)}</b> ist unterwegs …`);await sleep(250);
+   for(const m of grp){if(UI.repSkip||!vis(m.f)&&!vis(m.t)){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
+    const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
+    await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
+   /* Held steht jetzt dort, wo er hingelaufen ist (wichtig, damit folgende Ereignisse an der richtigen Stelle passieren) */
+   h.x=last.t%G.W;h.y=(last.t/G.W)|0;
+   await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
+ finally{if(keep){G.objs=keep.objs;G.heroes=keep.heroes}for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false}}
+function ownAt(x,y){return G.objs.find(o=>o.x===x&&o.y===y&&(o.type==='mine'||o.type==='town'))}
+function evAt(e){if(e.x!=null)return idx(e.x,e.y);if(e.h!=null){const h=heroById(e.h);if(h)return idx(h.x,h.y)}return -1}
+function evVisible(e,vis){return e.k!=='n'&&vis(evAt(e))}
+function evName(id,gone){const h=heroById(id)||(gone||[]).find(g=>g.id===id);return h?`<b style="color:${(G.players[h.owner]||{}).color||'#ccc'}">${esc(h.name)}</b>`:'ein Held'}
+// ein Ereignis auf der (Anzeige-)Karte ausführen; sichtbare mit kurzem Hinweis
+async function playEvent(e,vis,hid,gone){const fast=UI.repSkip,seen=vis(evAt(e))&&!fast,P=o=>G.players[o]||{},nm=o=>`<b style="color:${P(o).color||'#ccc'}">${esc(P(o).name||'?')}</b>`;
+ if(e.k==='o'){const o=ownAt(e.x,e.y);if(!o)return;if(seen)await panTo(e.x,e.y,300);o.owner=e.ow;if(seen){if(o.type==='town')toast(`🏰 ${nm(e.ow)} erobert ${esc(o.name)}`);await sleep(450)}}
+ else if(e.k==='r'){const i=G.objs.findIndex(o=>o.x===e.x&&o.y===e.y&&o.type!=='town'&&o.type!=='mine');if(i<0)return;G.objs.splice(i,1);if(seen)await sleep(300)}
+ else if(e.k==='x'){if(seen)await sleep(200);G.heroes=G.heroes.filter(h=>h.id!==e.h)}
+ else if(e.k==='n'){const h=hid&&hid[e.h];if(!h||heroById(e.h))return;G.heroes.push(h);if(vis(idx(h.x,h.y))&&!fast){await panTo(h.x,h.y,300);toast(`🍺 ${evName(h.id)} tritt in ${nm(h.owner)}s Dienste`);await sleep(900)}}
+ else if(e.k==='b'){if(!seen)return;await panTo(e.x,e.y,300);
+  const d=e.dk===0?evName(e.d,gone):e.dk===1?`die Stadt ${esc((objById(e.d)||{}).name||'')}`:`${esc((U[Object.keys(U)[e.mt]]||{n:'Monster'}).n)}`;
+  toast(`⚔️ ${evName(e.a,gone)} greift ${d} an – ${e.w===0?evName(e.a,gone):d} gewinnt`,3000);sfx('hit');await sleep(1400)}}
 // Kamera gleitet mit, sobald der Held aus dem inneren Bereich läuft (statt zu springen)
 function follow(px,py){const mw=MW(),mh=MH(),bx=Math.min(mw*.3,TS*3),by=Math.min(mh*.3,TS*3),vx=px-UI.cam.x,vy=py-UI.cam.y;
  if(vx<bx)UI.cam.x=px-bx;else if(vx>mw-bx-TS)UI.cam.x=px-mw+bx+TS;if(vy<by)UI.cam.y=py-by;else if(vy>mh-by-TS)UI.cam.y=py-mh+by+TS;clampCam()}
@@ -1476,6 +1505,7 @@ function showFates(){const me=ME();if(!G.evlog||!isHuman(me))return;let k=0;for(
 async function battle(a,d){
  const sides=[a,d];
  const w=await combat(a,d);
+ elogBattle(a,d);elogWin(w);
  const human=C.human;
  const lossTxt=[];
  sides.forEach((sd,i)=>{const arr=emptyArmy(),lost={};
@@ -2421,7 +2451,7 @@ async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;l
   const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over||r.cur!==g.cur||(r.updated&&r.updated!==g.updated)){g.turn=turn;g.cur=r.cur;if(r.updated)g.updated=r.updated;changed=true}if(r.over)g.over=true}catch(e){}}));
  if(changed){try{const now=myOnlineGames();for(const g of l){const n=now.find(x=>x.id===g.id&&x.token===g.token);if(n){n.turn=g.turn;n.cur=g.cur;n.updated=g.updated;if(g.over)n.over=true}}localStorage.setItem('kk_online',JSON.stringify(now.filter(g=>!g.over)))}catch(e){}if(!G&&$('#modal').style.display==='flex'){if(UI.page==='start')startScreen(false);else if(UI.page==='ol')A.onlineList()}}}
 async function onlineUpload(){
- const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over};
+ elogDiff();const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over};
  for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
    rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot,...onlineMeta()});return true}
   catch(e){if(e.status===409){toast('⚠️ Dein Zug konnte nicht gespeichert werden: '+esc(e.message));return false}await sleep(1500*(k+1))}}
@@ -2431,21 +2461,43 @@ async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null
 async function onlineAfterTurn(){
  if(G.cur===G.online.slot){startTurn();return}
  UI.busy=true;await onlineUpload();UI.busy=false;showWaiting()}
+/* ---- Ereignisprotokoll fürs Nachspielen (G.elog, nur im Online-Spiel): wer wann Minen/Städte nimmt, Objekte aufhebt, Helden verliert/anheuert, kämpft ----
+   Einträge teilen sich die Nummern (s) mit G.mlog, damit die Reihenfolge stimmt. Alte App-Versionen ignorieren das Feld. */
+let ELS=null;
+function elogSnap(){const o={};for(const b of G.objs)o[b.x+','+b.y+','+b.type]=b;const ow={};for(const b of G.objs)if(b.type==='mine'||b.type==='town')ow[b.x+','+b.y]=b.owner;return {o,ow,h:new Set(G.heroes.map(h=>h.id))}}
+function elogInit(){const on=G.online;ELS={id:on.id,v:on.version,...elogSnap()}}
+function elogOn(){const on=G&&G.online;return !!(on&&!UI.sim&&!UI.replaying/* beim Abspielen zeigt die Karte vorübergehend einen alten Stand */&&ELS&&ELS.id===on.id&&ELS.v===on.version)}
+function elogPush(e){(G.elog=G.elog||[]).push(Object.assign({s:G.mseq=(G.mseq||0)+1,o:G.cur},e))}
+function elogDiff(){if(!elogOn())return;const now=elogSnap();
+ for(const k in now.ow){const a=ELS.ow[k];if(a!==undefined&&a!==now.ow[k]){const [x,y]=k.split(',').map(Number);elogPush({k:'o',x,y,ow:now.ow[k],ow0:a})}}
+ for(const k in ELS.o)if(!now.o[k]){const b=ELS.o[k];if(b.type==='town'||b.type==='mine')continue;const c=JSON.parse(JSON.stringify(b));elogPush({k:'r',x:b.x,y:b.y,obj:c})}
+ for(const id of ELS.h)if(!now.h.has(id))elogPush({k:'x',h:id});
+ for(const id of now.h)if(!ELS.h.has(id))elogPush({k:'n',h:id});
+ Object.assign(ELS,now)}
+function elogBattle(a,d){if(!elogOn())return;elogDiff();const r=d.ref||{};
+ elogPush({k:'b',x:r.x|0,y:r.y|0,a:a.hero?a.hero.id:-1,dk:d.kind==='hero'?0:d.kind==='town'?1:2,d:d.kind==='hero'?r.id:d.kind==='town'?r.id:-1,mt:d.kind==='mon'?Object.keys(U).indexOf(r.t):-1,w:-1})}
+function elogWin(w){const e=G.elog&&G.elog[G.elog.length-1];if(elogOn()&&e&&e.k==='b'&&e.w===-1)e.w=w}
+/* Bewegungen und Ereignisse eines Bereichs, nach Nummer sortiert */
+function roundLog(from,me){return [...(G.mlog||[]),...(G.elog||[])].filter(m=>m.s>from&&m.o!==me).sort((a,b)=>a.s-b.s)}
 /* ---------------- Live-Zuschauen ---------------- */
 // Der Spieler am Zug schickt alle 5 s nur seine neuen Ereignisse als kleine Zahlenlisten an den Server (nicht den Spielstand):
 // [0,s,held,von,nach] Schritt · [1,x,y,besitzer] Mine/Stadt erobert · [2,x,y] Objekt weg · [3,held] Held gefallen
 // Wer wartet und die Karte ansieht, holt sie ab und sieht sie abgespielt. Am Zugende kommt wie bisher der ganze Stand.
 const LIVE={};
-function liveSnap(){const o={};for(const b of G.objs)o[b.x+','+b.y]=b.owner==null?-9:b.owner;return {o,h:new Set(G.heroes.map(h=>h.id))}}
-function liveInit(){const on=G.online;LIVE.id=on.id;LIVE.v=on.version;LIVE.ev=[];LIVE.acked=0;LIVE.seq=G.players[on.slot].seenSeq||0;LIVE.snap=liveSnap()}
-function liveCollect(){const on=G.online,me=on.slot;if(LIVE.v!==on.version||LIVE.id!==on.id)liveInit();
- for(const m of G.mlog||[])if(m.s>LIVE.seq&&m.o===me){LIVE.ev.push([0,m.s,m.h,m.f,m.t]);LIVE.seq=m.s}
- const now=liveSnap(),xy=k=>k.split(',').map(Number);
- for(const k in now.o){const a=LIVE.snap.o[k];if(a!==undefined&&a!==now.o[k])LIVE.ev.push([1,...xy(k),now.o[k]])}
- for(const k in LIVE.snap.o)if(!(k in now.o))LIVE.ev.push([2,...xy(k)]);
- for(const id of LIVE.snap.h)if(!now.h.has(id))LIVE.ev.push([3,id]);
- LIVE.snap=now}
-async function liveSend(){const on=G&&G.online;if(!on||UI.sim||G.over||G.cur!==on.slot||UI.me!==on.slot||LIVE.busy)return;liveCollect();if(LIVE.acked>=LIVE.ev.length)return;
+// Ereignis → kleine Zahlenliste für den Server und zurück
+// (1–3 ohne Nummer: Format der ersten Live-Version, wird noch verstanden; 11–14 mit Nummer s)
+function evPack(e){return !e.k?[0,e.s,e.h,e.f,e.t]:e.k==='o'?[11,e.s,e.x,e.y,e.ow]:e.k==='r'?[12,e.s,e.x,e.y]:e.k==='x'?[13,e.s,e.h]:e.k==='b'?[14,e.s,e.x,e.y,e.a,e.dk*1e6+(e.dk===2?e.mt:e.d)+1,e.w]:null}
+function evUnpack(a){const I=Number.isInteger,N=G.W*G.H,P=G.players.length,xy=(x,y)=>I(x)&&I(y)&&inMap(x,y);if(!Array.isArray(a)||!a.every(I))return null;
+ if(a[0]===0)return a[3]>=0&&a[4]>=0&&a[3]<N&&a[4]<N?{s:a[1],h:a[2],o:G.cur,f:a[3],t:a[4]}:null;
+ let s;if(a[0]>10){s=a[1];a=[a[0]-10,...a.slice(2)]}
+ const e=a[0]===1&&xy(a[1],a[2])&&a[3]>=-1&&a[3]<P?{k:'o',x:a[1],y:a[2],ow:a[3]}:a[0]===2&&xy(a[1],a[2])?{k:'r',x:a[1],y:a[2]}:a[0]===3?{k:'x',h:a[1]}:
+  a[0]===4&&xy(a[1],a[2])&&a[4]>0&&a[4]<=3e6?{k:'b',x:a[1],y:a[2],a:a[3],dk:Math.floor((a[4]-1)/1e6),d:-1,mt:-1,w:a[5]}:null;
+ if(e&&e.k==='b'){const v=(a[4]-1)%1e6;if(e.dk===2)e.mt=v;else e.d=v}
+ if(e&&s!=null)e.s=s;return e}
+function liveInit(){const on=G.online;LIVE.id=on.id;LIVE.v=on.version;LIVE.ev=[];LIVE.acked=0;LIVE.seq=G.players[on.slot].seenSeq||0}
+function liveCollect(){const on=G.online,me=on.slot;if(LIVE.v!==on.version||LIVE.id!==on.id)liveInit();elogDiff();
+ for(const e of [...(G.mlog||[]),...(G.elog||[])].filter(m=>m.s>LIVE.seq&&m.o===me).sort((a,b)=>a.s-b.s)){if(e.k==='b'&&e.w===-1)break;/* Kampf läuft noch */const p=evPack(e);if(p)LIVE.ev.push(p);LIVE.seq=e.s}}
+async function liveSend(){const on=G&&G.online;if(!on||UI.sim||UI.replaying||G.over||G.cur!==on.slot||UI.me!==on.slot||LIVE.busy)return;liveCollect();if(LIVE.acked>=LIVE.ev.length)return;
  LIVE.busy=true;const v=on.version;try{const r=await api('POST',`/games/${on.id}/live?t=${on.token}`,{v,at:LIVE.acked,ev:LIVE.ev.slice(LIVE.acked,LIVE.acked+2000)});if(Number.isInteger(r.n)&&LIVE.v===v)LIVE.acked=Math.min(r.n,LIVE.ev.length)}catch(e){/* alter Server oder keine Verbindung: dann eben ohne Live-Bild */}finally{LIVE.busy=false}}
 function liveSeenGet(){try{return +localStorage.getItem('kk_live_'+G.online.id)||0}catch(e){return 0}}
 function liveSeenSet(s){try{if(s>liveSeenGet())localStorage.setItem('kk_live_'+G.online.id,s)}catch(e){}}
@@ -2457,22 +2509,14 @@ async function liveWatch(){if(!watching()||UI.busy||LIVE.wbusy||document.visibil
   if(r.stale){await checkOnline(false);return}/* Zug zu Ende: ganzen Stand holen */
   if(!Array.isArray(r.ev)||!r.ev.length)return;LIVE.n+=r.ev.length;await liveApply(r.ev)}finally{LIVE.wbusy=false}}
 // fremde Ereignisse nur in die eigene Ansicht übernehmen (wird nie gespeichert oder hochgeladen – am Zugende kommt der echte Stand)
-async function liveApply(ev){const P=G.players.length,N=G.W*G.H,moves=[],ok=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&inMap(x,y);
- const flush=async()=>{if(!moves.length)return;const l=moves.splice(0).filter(m=>heroById(m.h));if(!l.length)return;
-  await playMoves(l,[],`👀 Live: ${esc(G.players[G.cur].name)} ist am Zug`);for(const m of l){const h=heroById(m.h);if(h){h.x=m.t%G.W;h.y=(m.t/G.W)|0}}liveSeenSet(Math.max(...l.map(m=>m.s)))};
- for(const e of ev){if(!Array.isArray(e))continue;
-  if(e[0]===0){const [,s,h,f,t]=e;if(Number.isInteger(s)&&f>=0&&t>=0&&f<N&&t<N)moves.push({s,h,o:G.cur,f,t});continue}
-  await flush();
-  if(e[0]===1&&ok(e[1],e[2])&&Number.isInteger(e[3])&&e[3]>=-1&&e[3]<P){const o=G.objs.find(o=>o.x===e[1]&&o.y===e[2]&&(o.type==='mine'||o.type==='town'));if(o)o.owner=e[3]}
-  else if(e[0]===2&&ok(e[1],e[2])){const i=G.objs.findIndex(o=>o.x===e[1]&&o.y===e[2]&&o.type!=='town'&&o.type!=='mine');if(i>=0)G.objs.splice(i,1)}
-  else if(e[0]===3)G.heroes=G.heroes.filter(h=>h.id!==e[1])}
- await flush();renderSide()}
+async function liveApply(ev){const l=ev.map(evUnpack).filter(Boolean);if(!l.length)return;
+ await playMoves(l,G.gone||[],`👀 Live: ${esc(G.players[G.cur].name)} ist am Zug`,{live:true});const ms=l.filter(m=>m.s!=null).map(m=>m.s);if(ms.length)liveSeenSet(Math.max(...ms));renderSide()}
 // neuer Stand beim Zuschauen geladen: was davon noch nicht live zu sehen war, nachholen
-async function liveCatchUp(){if(!watching()||UI.busy)return;const from=Math.max(G.players[ME()].seenSeq||0,liveSeenGet()),l=(G.mlog||[]).filter(m=>m.s>from&&m.o!==ME());if(!l.length)return;
+async function liveCatchUp(){if(!watching()||UI.busy)return;const from=Math.max(G.players[ME()].seenSeq||0,liveSeenGet()),l=roundLog(from,ME());if(!l.length)return;
  await playMoves(l,G.gone||[],'👀 Das ist inzwischen passiert');liveSeenSet(Math.max(...l.map(m=>m.s)))}
 setInterval(()=>{if(G&&G.online&&!UI.sim){liveSend();liveWatch()}},5000);
 /* letzte nachgespielte Runde nur auf diesem Gerät merken (nicht im gemeinsamen Spielstand) */
-function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.map(m=>m.h));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
+function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.flatMap(m=>[m.h,m.a,m.dk===0?m.d:null]));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
 function readReplay(){try{const r=G&&G.online&&JSON.parse(localStorage.getItem('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
 addEventListener('pointerdown',()=>{if(UI.replaying)UI.repSkip=true},{capture:true});
 function showWaiting(){
