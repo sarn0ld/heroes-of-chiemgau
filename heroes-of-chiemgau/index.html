@@ -704,7 +704,7 @@ function genWorld(o){
    slots.forEach((x,i)=>{const pool=poolOf(x,i);
     let key=pick[i]||pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
     // Ausgleich: im Team-Modus die ganze Südseite (langer Weg aus den Bergen), bei jeder gegen jeden die umkämpfte Mitte
-    t.bonus=ffa?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);
+    t.bonus=ffa&&nP>2?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);/* auch 1 gegen 1: der Süden bekommt den Ausgleich */
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}});
    // jeder gegen jeden: das neutrale Walchsee ist eine Festung (sonst schnappt es sich Kufstein sofort)
    if(ffa){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}
