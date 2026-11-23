@@ -981,7 +981,7 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
 function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[pDiff(att)]||15)}
-function AIF(p){return {easy:{agg:1.4,inc:0.87,rec:0.88},normal:{agg:1.5,inc:0.88,rec:0.98},hard:{agg:0.98,inc:1.35,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
+function AIF(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
@@ -1482,10 +1482,11 @@ async function battle(a,d){
 }
 
 /* ---------------- KI ---------------- */
-const PRIO=['d3','tavern','hall2','d4','market','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7'];
+const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7','market'];
+const PRIO_M=['d3','tavern','hall2','d4','market',...PRIO.filter(x=>!['d3','tavern','hall2','d4','market'].includes(x))];/* normal/schwer: Markt früh, damit die KI tauschen kann */
 const MKT={wood:[250,60],ore:[250,60],crystal:[500,120]};/* Kaufen, Verkaufen (Gold je Stück) */
 /* KI am Markt: fehlende Rohstoffe fürs nächste Gebäude kaufen, Überschuss verkaufen, wenn Gold fehlt */
-function aiMarket(P,p,cost){if(!G.objs.some(o=>o.type==='town'&&o.owner===p&&o.b.market))return;
+function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town'&&o.owner===p&&o.b.market))return;
  for(const r in MKT){const keep=r==='crystal'?15:20,need=Math.max(0,(cost.gold||0)-P.res.gold);if(P.res[r]>keep&&need>0){const n=Math.min(P.res[r]-keep,Math.ceil(need/MKT[r][1]));P.res[r]-=n;P.res.gold+=n*MKT[r][1]}}
  let price=0;for(const r in MKT)price+=Math.max(0,(cost[r]||0)-P.res[r])*MKT[r][0];if(price>0&&P.res.gold>=(cost.gold||0)+price)for(const r in MKT){const n=Math.max(0,(cost[r]||0)-P.res[r]);P.res[r]+=n;P.res.gold-=n*MKT[r][0]}}
 function townBuilds(t){const F=FAC[t.f],list=[];
@@ -1508,14 +1509,14 @@ function costStr(c){return RES.filter(r=>c[r]).map(r=>`${c[r]}${resIcon(r,15)}`)
 function tavernCands(t,P){const r=(P.tav||[]).slice(0,2).map(h=>({hero:h}));return r.concat(heroCandidates(t.owner,t.f,2-r.length))}
 function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
-function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean))return;const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
+function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
 /* Neutrale Stadt näher an einer Stadt eines menschlichen Verbündeten als an jeder eigenen: der Mensch soll sie erobern */
 function leaveForHuman(o,p){const d=t=>Math.max(Math.abs(t.x-o.x),Math.abs(t.y-o.y)),T=G.objs.filter(t=>t.type==='town'&&t.owner>=0);
  const hum=T.filter(t=>t.owner!==p&&ally(t.owner,p)&&!G.players[t.owner].ai&&!G.players[t.owner].out);if(!hum.length)return false;
  const mine=T.filter(t=>t.owner===p);return Math.min(...hum.map(d))<(mine.length?Math.min(...mine.map(d)):1e9)}
 function aiTownTurn(t){
  const P=G.players[t.owner];
- if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
+ if(!t.built){const pr=pDiff(t.owner)==='easy'?PRIO:PRIO_M;for(const id of pr){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
