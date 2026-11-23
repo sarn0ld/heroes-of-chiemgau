@@ -1093,6 +1093,10 @@ async function moveHero(h,steps){
    const w=await battle(side('hero',h),side('hero',eh));
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o,h.owner))){await townAssault(h,o,t)}
    break}
+  /* Bewachte Gegenstände: erst die Wächter besiegen (oder vertreiben), dann mit einem weiteren Klick hingehen */
+  if(o&&o.type!=='town'&&o.type!=='mon'){const g0=guardAt(t,steps[steps.length-1]);if(g0){let r='fight';
+   if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){r=await askFight(h,g0);if(r==='cancel'){UI.path=null;delete h.plan;break}}else if(aiMonDeal(h,g0))r='joined';
+   if(r==='fight'){h.mp-=c;did=true;UI.path=null;delete h.plan;await battle(side('hero',h),side('mon',g0));break}}}
   if(o){did=true;const r=await interact(h,o);if(r!=='enter'){if(o.type==='ferry')UI.path=null;break}}
   const gm=o&&o.type==='town'?null:guardAt(t,steps[steps.length-1]);let asked=false;
   if(gm&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const r=await askFight(h,gm);if(r==='cancel'){UI.path=null;delete h.plan;break}asked=r==='fight'}

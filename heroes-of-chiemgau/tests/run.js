@@ -123,6 +123,15 @@ T('sicherheit: Online-Spielstand wird entschärft (HTML-Zeichen, Farben, Namen)'
 // =====================================================================
 // C) Karte: Bewegung, Objekte, Nächster-Knopf
 // =====================================================================
+T('bewegung: bewachter Gegenstand – erst kämpfen, dann mit neuem Klick aufheben',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.objs=G.objs.filter(o=>o.type!=='mon');const h=__h();h.mp=5000;h.army=[{t:'seraph',n:5},null,null,null,null,null,null];
+  /* freies Feld zwei Schritte rechts vom Helden: Artefakt, Wächter daneben (oben), so dass der Weg nicht durch den Wachbereich führt */
+  const ax=h.x+2,ay=h.y,ai=idx(ax,ay);for(const [x,y] of [[h.x+1,h.y],[ax,ay],[ax+1,ay-1],[ax,ay-1]]){const i=idx(x,y);if(objAt(i)||heroAt(i))return {skip:1};G.terr[i]='grass'}
+  const art={type:'art',id:90001,x:ax,y:ay,a:Object.keys(ART)[0]},mon={type:'mon',id:90002,x:ax+1,y:ay-1,t:'wolf',n:3};G.objs.push(art,mon);
+  let asked=0;window.ask=async()=>0;window.askFight=async()=>{asked++;UI.autoNext=true;return 'fight'};
+  await moveHero(h,[idx(h.x+1,h.y),ai]);const first={asked,artThere:G.objs.includes(art),monThere:G.objs.includes(mon),onArt:idx(h.x,h.y)===ai};
+  await moveHero(h,[ai]);return {first,picked:!G.objs.includes(art)}});
+ if(r.skip)return;ok(r.first.asked===1,'nicht gefragt');ok(r.first.artThere&&!r.first.onArt,'Gegenstand schon genommen');ok(!r.first.monThere,'Wächter noch da');ok(r.picked,'Gegenstand danach nicht aufgehoben')});
 T('bewegung: Held läuft, verbraucht Bewegungspunkte und deckt Nebel auf',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');// Weg ohne Wächter, sonst wartet ein Kampf auf Eingaben
   const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
