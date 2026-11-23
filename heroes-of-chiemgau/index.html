@@ -767,7 +767,7 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
- if(big)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold;pl.res.crystal+=HH_SUED.crystal;pl.res.ore+=HH_SUED.ore}});
+ if(big){const m=G.players.length===2?2:1;/* im Duell ist der Süden sonst klar im Nachteil (gemessen 68:32) */G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
