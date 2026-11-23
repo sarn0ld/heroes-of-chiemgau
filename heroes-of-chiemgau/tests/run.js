@@ -239,6 +239,18 @@ T('teams: Spiel läuft weiter, solange zwei Teams leben (auch wenn ein Spieler a
 T('teams: Computer-Verbündete eines Menschen haben Helden der eigenen Seite',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const n=p=>G.heroes.find(h=>h.owner===p).name;return {a:n(1),e:n(2),me:n(0)}})()`);
  ok(['Arne','Stefan','David','Julebär'].includes(r.a.replace(/ [IVX]+$/,'')),'Verbündeter heißt '+r.a);ok(r.a!==r.me,'gleicher Held wie du');ok(!['Arne','Stefan','David','Julebär','Juli'].includes(r.e),'Gegner hat Held der eigenen Seite: '+r.e)});
+T('hinweis: Fällt ein verbündeter Held im Computerzug, erscheint sofort eine Meldung',async pg=>{
+ const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});document.querySelectorAll('.toast').forEach(t=>t.remove());const a=G.heroes.find(h=>h.owner===1),e=G.heroes.find(h=>h.owner===2);
+  a.army=emptyArmy();a.army[0]={t:'spear',n:1};e.army=emptyArmy();e.army[0]={t:'seraph',n:5};await battle(side('hero',e),side('hero',a));await sleep(200);
+  return {t:[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | '),gone:!G.heroes.includes(a)}})()`);
+ ok(r.gone,'Held nicht gefallen');ok(/wurde von .* besiegt/.test(r.t),'keine Meldung: '+r.t)});
+T('hinweis: Verpasste Heldenschicksale kommen beim eigenen Zugbeginn (gleiches Handy, online)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:1},{ai:false,fac:'covenant',hero:'Arne',name:'Arne',team:2},{ai:true,fac:'covenant',team:2}]});
+  const e=G.heroes.find(h=>h.owner===2);G.evlog=[{s:1,ty:'flee',n:e.name,o:2,wo:0,wn:'Juli',by:'Juli',i:idx(e.x,e.y),seen:[0]}];
+  // Spieler 2 (Arne) ist dran: er war nicht dabei und ist verbündet mit dem Geflohenen
+  G.cur=1;UI.me=1;document.querySelectorAll('.toast').forEach(t=>t.remove());startTurn();await sleep(1500);const t1=[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | ');
+  document.querySelectorAll('.toast').forEach(t=>t.remove());startTurn();await sleep(1500);const t2=[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | ');return {t1,t2}});
+ ok(/ist vor Juli geflohen/.test(r.t1),'keine Meldung: '+r.t1);ok(!/geflohen/.test(r.t2),'Meldung kam doppelt')});
 T('teams: Schwierigkeit je Computerspieler wirkt getrennt',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});return {h:pDiff(2),e:pDiff(3),ih:AIF(2).inc,ie:AIF(3).inc}})()`);
  eq(r.h,'hard','Stufe Spieler 3');eq(r.e,'easy','Stufe Spieler 4');ok(r.ih>r.ie,'Einkommen schwer nicht höher als leicht')});
