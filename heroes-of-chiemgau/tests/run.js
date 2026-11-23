@@ -169,6 +169,14 @@ T('stadt: Markt tauscht mit festen Kursen',async pg=>{
 T('stadt: Taverne – Held anheuern kostet 2500 Gold',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=5000;const h=heroAt(idx(t.x,t.y));if(h){h.x+=1}A.openTown(t.id);const n0=myHeroes().length;A.hire();return {n:myHeroes().length-n0,gold:P.res.gold}});
  eq(r.n,1,'kein Held angeheuert');eq(r.gold,2500,'Kosten')});
+T('stadt: Taverne zeigt zwei Helden mit Bild und Werten, auch wenn die Namen aufgebraucht sind',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=20000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;
+  const look=async()=>{A.openTown(t.id);await sleep(300);return [...document.querySelectorAll('.tcand')].map(c=>({img:!!c.querySelector('.pic img'),nm:c.querySelector('.nm').innerText,stats:c.querySelectorAll('.tstat').length}))};
+  const a=await look();const second=a[1]&&a[1].nm;A.hire(1);const hired=myHeroes().some(x=>x.name===second);
+  // alle Namen verbrauchen
+  G.usedNames.push(...G.names[0].map(n=>parseName(n).n));closeModal();const hh=heroAt(idx(t.x,t.y));if(hh)hh.x+=2;const b=await look();return {a,hired,b}});
+ eq(r.a.length,2,'Kandidaten');ok(r.a.every(c=>c.img&&c.stats===4),'Bild oder Werte fehlen: '+JSON.stringify(r.a));ok(r.hired,'zweiter Kandidat nicht angeheuert');
+ eq(r.b.length,2,'Kandidaten nach Verbrauch');ok(r.b.every(c=>c.img&&/ (II|III)$/.test(c.nm)),'Nachfahren ohne Bild: '+JSON.stringify(r.b))});
 T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
  eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});

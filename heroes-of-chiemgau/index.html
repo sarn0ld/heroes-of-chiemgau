@@ -191,6 +191,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
 #mact .emo,#mact .btn img{width:24px!important;height:24px!important;vertical-align:middle}.mbtn .emo{width:1.6em;height:1.6em}.mbtn2 .emo,.sndrow .emo{width:1.4em;height:1.4em}.title .emo{width:1.3em;height:1.3em}
 .olbtn .olwho{font-size:15px;line-height:1.3}
 .startp .title,body.mobile .startp .title{white-space:nowrap;font-size:min(44px,7.4vw);letter-spacing:1px}.startp .title .emo{width:1.1em;height:1.1em}
+.tcands{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.tcands .tcand{flex:1 1 200px;max-width:260px}.tstats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}.tstat{white-space:nowrap}.tarmy{display:flex;gap:6px;justify-content:center;margin:6px 0}.tchip{display:inline-flex;align-items:center;gap:2px}
 </style>
 </head>
 <body>
@@ -476,14 +477,23 @@ const BICON={hall2:'🏛️',hall3:'🏛️',citadel:'🏯',tavern:'🍺',market
 function oIc(o){return iconHtml(objKey(o),'',24)+' '}
 function objKey(o){switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return IMG['a_'+o.a]?'a_'+o.a:'o_artefakt';
  case 'mine':return 'o_'+{gold:'brauerei',wood:'saegewerk',ore:'erzmine',crystal:'saline'}[o.kind];case 'well':return 'o_brunnen';case 'chapel':return 'o_kapelle';case 'maypole':return 'o_maibaum';case 'shrine':return 'o_kloster';case 'stone':return 'o_gipfelkreuz';case 'ferry':return 'o_faehre';case 'castle':return 'o_schloss';case 'mon':return 'u_'+o.t}return ''}
-function makeHero(owner,f,x,y,big){
+// Grundwerte eines Helden aus seiner Beschreibung (für das Anheuern und die Vorschau in der Taverne)
+function heroBase(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
+ const cls=main?main.cls:'warrior',st=cls==='warrior'?{att:2,def:2,pow:1,know:1}:{att:0,def:1,pow:2,know:2};
+ for(const t of [main,...extras].filter(Boolean))for(const k in t.st||{})st[k]+=t.st[k];return {cls,st,title:main?main.t:'',list:perksOf(desc).list}}
+// Die nächsten freien Helden eines Spielers (wie im Original: zwei zur Auswahl); ist die Liste aufgebraucht, kommen Nachfahren („II“, „III“)
+function heroCandidates(owner,f,k){const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:FAC[f].names).map(parseName);
+ const out=pool.filter(e=>!used.has(e.n)).slice(0,k);
+ for(const suf of ['II','III','IV','V'])for(const b of pool){if(out.length>=k)break;const n=b.n+' '+suf;if(!used.has(n)&&!out.some(e=>e.n===n))out.push({n,d:b.d})}
+ return out}
+function makeHero(owner,f,x,y,big,want){
  const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName);
- const avail=pool.filter(e=>!used.has(e.n));let ent=avail.length?avail[0]:null;if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
+ const avail=pool.filter(e=>!used.has(e.n));let ent=want||(avail.length?avail[0]:null);if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
  const name=ent.n,desc=ent.d||'';
  loadImg('h_'+slug(baseName(name)),`img/helden/${slug(baseName(name))}.webp`);
  G.usedNames.push(name);
  const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
- const cls=main?main.cls:Math.random()<.5?'warrior':'mage';
+ const cls=main?main.cls:'warrior';/* wie heroBase: Vorschau in der Taverne stimmt */
  const st=cls==='warrior'?{att:2,def:2,pow:1,know:1}:{att:0,def:1,pow:2,know:2};
  const inc={},traits=[];let mpb=0;
  for(const t of [main,...extras].filter(Boolean)){for(const k in t.st||{})st[k]+=t.st[k];for(const k in t.inc||{})inc[k]=(inc[k]||0)+t.inc[k];mpb+=t.mp||0;traits.push(t.d)}
@@ -799,7 +809,7 @@ function landmarksCG(K){
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
   putT(72,60,{type:'well',name:'Solequelle Piding'});
-  putT(63,11,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Burghausen'});// Burghausen ist durch Forst und Moor abgeschnitten
+  putT(63,11,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Burghausen'});putT(28,11,{type:'mine',kind:'gold',owner:-1,name:'Klosterbrauerei Gars'});// Burghausen ist durch Forst und Moor abgeschnitten
   // Wächter der beiden Moor-Durchgänge
   for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
@@ -1485,7 +1495,9 @@ function maxAfford(p,c){let m=1e9;RES.forEach(r=>{if(c[r])m=Math.min(m,Math.floo
 function costNeed(c,P){return RES.filter(r=>c[r]).map(r=>`<span class="cr${(P.res[r]||0)<c[r]?' lack':''}">${c[r]}${resIcon(r,15)}</span>`).join(' ')}
 function missText(c,P){const m=RES.filter(r=>(P.res[r]||0)<(c[r]||0)).map(r=>`${c[r]-(P.res[r]||0)} ${RNAME[r]}`);return m.length?'Fehlt: '+m.join(', '):''}
 function costStr(c){return RES.filter(r=>c[r]).map(r=>`${c[r]}${resIcon(r,15)}`).join(' ')}
-function hireHero(t){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
+// Zwei Helden zur Wahl: zuerst Zurückgekehrte (geflohen/kapituliert), dann die nächsten freien Namen
+function tavernCands(t,P){const r=(P.tav||[]).slice(0,2).map(h=>({hero:h}));return r.concat(heroCandidates(t.owner,t.f,2-r.length))}
+function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 function aiTownTurn(t){
  const P=G.players[t.owner];
  if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
@@ -1845,8 +1857,16 @@ function renderTown(){
   if(!cnt)return '';return `<div class="bgrid c2"><button class="btn" onclick="A.upSel()" ${sel&&canAfford(P,sel.cost)?'':'disabled'}>⬆ Auswahl aufrüsten<small>${sel?costNeed(sel.cost,P):'erst Trupp antippen'}</small></button><button class="btn" onclick="A.upAll()" ${canAfford(P,tot)?'':'disabled'}>⬆ Alle aufrüsten (${cnt})<small>${costNeed(tot,P)}</small></button></div>`})()}</div>
  <div class="tsec${tcl('rec')}">${secH('rec','Rekrutieren',`${F.units.reduce((a,u,k)=>a+(t.b['d'+(k+1)]?t.av[k]:0),0)} Einheiten frei`)}<div class="ugrid">${recs}</div></div>
  <div class="tsec${tcl('bau')}">${secH('bau','Bauen',(()=>{const open=townBuilds(t).filter(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])),aff=open.filter(b=>canAfford(P,b.cost)).length;return t.built?'heute schon gebaut':aff?aff+' heute baubar':open.length?'nichts bezahlbar':'alles gebaut'})())}<div class="ugrid">${blds}</div></div>`;
- if(t.b.tavern){const n=myHeroes().length,ret=(P.tav||[])[0];const nx=ret?null:(()=>{const used=new Set(G.heroes.map(x=>x.name).concat(G.usedNames));return ((G.names&&G.names[ME()])||[]).map(parseName).find(e=>!used.has(e.n))})();
-  html+=`<div class="tbox tsec${tcl('tav')}">${secH('tav','🍺 Taverne','')}<div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="ucard" style="max-width:240px">${ret?`<div class="pic">${heroIcon(ret,100)}</div><div class="nm">${ret.name}</div><div class="cost">${heroTitle(ret)}, Stufe ${ret.level}</div><div class="small">${ret.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:nx?`<div class="pic">${iconHtml('h_'+slug(nx.n),'🧑',100)}</div><div class="nm">${nx.n}</div><div class="cost">${perksOf(nx.d).title||'Held'}</div><div style="text-align:left">${perksHtml(perksOf(nx.d).list)}</div>`:''}<button class="btn" ${P.res.gold>=2500&&!h&&n<5?'':'disabled'} onclick="A.hire()">Anheuern 2500 💰</button><span class="small">${h?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div></div>`}
+ if(t.b.tavern){const n=myHeroes().length,cands=tavernCands(t,P);
+  const stat=(st)=>['att','def','pow','know'].map(k=>`<span class="tstat">${statIcon(k,16)} ${st[k]}</span>`).join('');
+  const card=(c,k)=>{const h=c.hero,base=h?{st:{att:h.att,def:h.def,pow:h.pow,know:h.know},title:heroTitle(h),list:heroPerks(h)}:heroBase(c.d),name=h?h.name:c.n;
+   const army=h?(armyCount(h.army)?h.army.filter(Boolean):[{t:FAC[h.f].units[0],n:'5–8'}]):[{t:FAC[t.f].units[0],n:'18–26'},{t:FAC[t.f].units[1],n:'7–10'}];
+   return `<div class="ucard tcand"><div class="pic">${h?heroIcon(h,100):iconHtml('h_'+slug(baseName(name)),'🧑',100)}</div><div class="nm">${esc(name)}</div><div class="cost">${base.title||'Held'}${h?', Stufe '+h.level:''}</div>
+    <div class="tstats">${stat(base.st)}</div>${h?`<div class="small">${h.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:''}
+    <div style="text-align:left">${perksHtml(base.list)}</div><div class="tarmy">${army.map(a=>`<span class="tchip">${uI(a.t,26)}<b>${a.n}</b></span>`).join('')}</div>
+    <button class="btn" ${P.res.gold>=2500&&!hh&&n<5?'':'disabled'} onclick="A.hire(${k})">Anheuern 2500 💰</button></div>`};
+  const hh=heroAt(idx(t.x,t.y));
+  html+=`<div class="tbox tsec${tcl('tav')}">${secH('tav','🍺 Taverne','')}<div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="tcands">${cands.map(card).join('')}</div><span class="small">${hh?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
  if(t.b.mage1)html+=`<div class="tbox tsec${tcl('mag')}">${secH('mag','🔮 Magiergilde',`${t.gs.length} Zauber`)}<div class="small" style="margin-bottom:6px">Helden, die die Stadt besuchen, lernen diese Zauber und füllen ihr Mana auf.</div><div class="spellb">${t.gs.map(s=>`<div class="card cunit"><div>${spellIcon(s,48)}</div><div style="min-width:0"><b>${SP[s].n}</b><div class="d">${spellText(s,vh)}</div></div></div>`).join('')}</div></div>`;
  if(t.b.market){const rate={wood:[250,60],ore:[250,60],crystal:[500,120]};html+=`<div class="tbox tsec${tcl('mkt')}">${secH('mkt','⚖️ Marktplatz','')}${Object.keys(rate).map(r=>`<div class="mkrow"><div class="mkname">${resIcon(r,22)} ${RNAME[r]} <span class="small">(du hast ${P.res[r]})</span></div><div class="bgrid c4">
   <button class="btn" onclick="A.trade('${r}',1,1)" ${P.res.gold>=rate[r][0]?'':'disabled'}>Kaufe 1<small>−${rate[r][0]} ${resIcon('gold',14)}</small></button><button class="btn" onclick="A.trade('${r}',1,5)" ${P.res.gold>=rate[r][0]*5?'':'disabled'}>Kaufe 5<small>−${rate[r][0]*5} ${resIcon('gold',14)}</small></button>
@@ -2002,8 +2022,9 @@ const A={
   const vh=heroAt(idx(t.x,t.y));
   if(!addUnits(t.gar,u,n)){if(!(vh&&addUnits(vh.army,u,n))){toast('Kein Platz in Garnison oder Heldenarmee!');return}}
   t.av[k]-=n;sfx('recruit');pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${uI(T.id)} ${n} ${T.n} rekrutiert`);renderTown()},
- hire(){if(!canAct())return;const t=objById(UI.town);if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
-  if(P.tav&&P.tav.length){h=P.tav.shift();pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false)}else h=hireHero(t);h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
+ hire(k){if(!canAct())return;const t=objById(UI.town);if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
+  const c=tavernCands(t,P)[k||0];if(!c)return;
+  if(c.hero){h=c.hero;P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false)}else h=hireHero(t,{n:c.n,d:c.d});h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){if(!canAct()||![1,5].includes(n)||![1,-1].includes(dir))return;const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
   if(dir>0){if(P.res.gold<rate[0]*n)return;P.res.gold-=rate[0]*n;P.res[r]+=n}else{if(P.res[r]<n)return;P.res[r]-=n;P.res.gold+=rate[1]*n}renderTown()},
  heroInfo(){const h=heroById(UI.sel);if(!h)return;
