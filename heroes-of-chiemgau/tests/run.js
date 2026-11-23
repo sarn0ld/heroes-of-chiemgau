@@ -252,6 +252,18 @@ T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',as
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
  ok(r.inFog===0,'Held im Nebel gezeichnet');ok(r.atEnd===1,'Held am sichtbaren Ziel fehlt')});
+T('ki: Verbündete überlassen dem Menschen die neutrale Stadt in seiner Nähe',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const mt=__myTown(),nt=G.objs.filter(o=>o.type==='town'&&o.owner<0);if(!nt.length)return null;
+  const d=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),near=nt.reduce((a,b)=>d(b,mt)<d(a,mt)?b:a);return {near:leaveForHuman(near,1),enemy:leaveForHuman(near,2)}})()`);
+ ok(r,'keine neutrale Stadt');ok(r.near,'Verbündeter würde die Stadt neben dem Menschen nehmen');ok(!r.enemy,'Gegner hält sich fälschlich zurück')});
+T('ki: kauft am Markt fehlende Rohstoffe und lässt eine Garnison zurück',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.market=1;P.res={gold:9000,wood:0,ore:0,crystal:0};aiMarket(P,p,{gold:2000,wood:5,ore:5});const bought=P.res.wood>=5&&P.res.ore>=5;
+  const h=G.heroes.find(x=>x.owner===p);t.gar=[{t:FAC[t.f].units[0],n:30},{t:FAC[t.f].units[1],n:10},{t:FAC[t.f].units[2],n:5},null,null,null,null];h.army=[null,null,null,null,null,null,null];aiTakeGar(t,h);return {bought,gar:t.gar.filter(Boolean).length,hero:h.army.filter(Boolean).length}});
+ ok(r.bought,'nichts gekauft');ok(r.gar===1,'Garnison: '+r.gar);ok(r.hero===2,'Held: '+r.hero)});
+T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
+  return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
+ ok(r.last,'kk_last fehlt');ok(!r.auto,'kk_auto noch da');ok(r.btn,'Knopf fehlt im Hauptmenü')});
 T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
  const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>teamOf(h.owner)===1);for(const o of G.objs)if(o.type==='town'&&teamOf(o.owner)===2)o.owner=-1;const end=checkEnd();await sleep(200);return {end,over:G.over,txt:$('#modal').innerText}})()`);
  ok(r.end&&r.over,'Spiel nicht beendet');ok(/Team|Sieg/.test(r.txt),'kein Sieg-Text');ok(r.txt.includes('Juli'),'Teamname fehlt im Siegtext')});

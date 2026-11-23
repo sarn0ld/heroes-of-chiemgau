@@ -1018,6 +1018,7 @@ async function beginHumanTurn(){
    document.getElementById('modal').style.background='#120d08';$('#hoGo').onclick=()=>{document.getElementById('modal').style.background='';closeModal();res()}})}
  startTurn()}
 function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}try{localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}}
+function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 function startTurn(){
  const go=()=>{toast('📅 '+dateStr());showFates();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
@@ -1041,7 +1042,7 @@ const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist?
 function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
- UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.removeItem('kk_auto')}catch(e){}
+ UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
  // Gewonnen hat das ganze Team des Siegers
  const mates=wi!=null?G.players.map((x,i)=>i).filter(i=>ally(i,wi)):[],teamWin=mates.length>1;
@@ -1481,7 +1482,12 @@ async function battle(a,d){
 }
 
 /* ---------------- KI ---------------- */
-const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7','market'];
+const PRIO=['d3','tavern','hall2','d4','market','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7'];
+const MKT={wood:[250,60],ore:[250,60],crystal:[500,120]};/* Kaufen, Verkaufen (Gold je Stück) */
+/* KI am Markt: fehlende Rohstoffe fürs nächste Gebäude kaufen, Überschuss verkaufen, wenn Gold fehlt */
+function aiMarket(P,p,cost){if(!G.objs.some(o=>o.type==='town'&&o.owner===p&&o.b.market))return;
+ for(const r in MKT){const keep=r==='crystal'?15:20,need=Math.max(0,(cost.gold||0)-P.res.gold);if(P.res[r]>keep&&need>0){const n=Math.min(P.res[r]-keep,Math.ceil(need/MKT[r][1]));P.res[r]-=n;P.res.gold+=n*MKT[r][1]}}
+ let price=0;for(const r in MKT)price+=Math.max(0,(cost[r]||0)-P.res[r])*MKT[r][0];if(price>0&&P.res.gold>=(cost.gold||0)+price)for(const r in MKT){const n=Math.max(0,(cost[r]||0)-P.res[r]);P.res[r]+=n;P.res.gold-=n*MKT[r][0]}}
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
@@ -1501,16 +1507,22 @@ function costStr(c){return RES.filter(r=>c[r]).map(r=>`${c[r]}${resIcon(r,15)}`)
 // Zwei Helden zur Wahl: zuerst Zurückgekehrte (geflohen/kapituliert), dann die nächsten freien Namen
 function tavernCands(t,P){const r=(P.tav||[]).slice(0,2).map(h=>({hero:h}));return r.concat(heroCandidates(t.owner,t.f,2-r.length))}
 function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
+/* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
+function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean))return;const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
+/* Neutrale Stadt näher an einer Stadt eines menschlichen Verbündeten als an jeder eigenen: der Mensch soll sie erobern */
+function leaveForHuman(o,p){const d=t=>Math.max(Math.abs(t.x-o.x),Math.abs(t.y-o.y)),T=G.objs.filter(t=>t.type==='town'&&t.owner>=0);
+ const hum=T.filter(t=>t.owner!==p&&ally(t.owner,p)&&!G.players[t.owner].ai&&!G.players[t.owner].out);if(!hum.length)return false;
+ const mine=T.filter(t=>t.owner===p);return Math.min(...hum.map(d))<(mine.length?Math.min(...mine.map(d)):1e9)}
 function aiTownTurn(t){
  const P=G.players[t.owner];
  if(!t.built){for(const id of PRIO){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
-  if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
+  if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
  if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/10))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
- const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)transferAll(t.gar,h.army);
+ const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
 }
 function objValue(h,o,P){
@@ -1527,6 +1539,7 @@ function objValue(h,o,P){
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
    if(ally(o.owner,h.owner))return 0;
+   if(o.owner<0&&leaveForHuman(o,h.owner))return 0;
    {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:1.3)?(o.owner<0?12000:25000):0}
  }return 0}
 async function aiHeroTurn(h){
@@ -1551,7 +1564,7 @@ async function aiTurn(p){
  if(!UI.sim&&G.players.some(x=>!x.ai))sfx('enemy');
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
  for(const h of G.heroes.filter(h=>h.owner===p)){await aiHeroTurn(h);if(G.over)return}
- for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)transferAll(t.gar,h.army)}
+ for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)aiTakeGar(t,h)}
  checkEnd();
 }
 
@@ -2147,7 +2160,7 @@ function startScreen(inGame){
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
  ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
- <div class="bgrid c${1+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&readAuto())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button></div>':''}</div>`);
+ <div class="bgrid c${1+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&hasLocalSave())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Letzten Spielstand senden (Fehlersuche)</button></div>':''}</div>`);
 }
 // Ton-Einstellung im Menü: Schalter + Lautstärke
 function sndRow(){return `<div class="sndrow"><button class="btn mbtn2" id="sndBtn" onclick="A.sndToggle()">${SND.on?'🔊 Ton: an':'🔇 Ton: aus'}</button><input type="range" id="sndVol" min="0" max="100" value="${Math.round(SND.vol*100)}" ${SND.on?'':'disabled'} oninput="A.sndVol(this.value)" onchange="sfx('coin')" aria-label="Lautstärke"></div>`}
@@ -2411,7 +2424,7 @@ Object.assign(A,{
  onRefresh(){checkOnline(true)},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
  onPeek(){closeModal();toast('Nur ansehen – zum Weiterspielen „🔄“ in der Leiste antippen.');UI.peek=true;renderSide()},
- async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
+ async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
   toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug',human:true},{name:'debug',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
