@@ -809,7 +809,7 @@ function landmarksCG(K){
   putT(49,72,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Lofer'},0);putT(26,69,{type:'mine',kind:'wood',owner:-1,name:'Sägewerk Walchsee'},0);
   putT(72,74,{type:'chest',name:'Schatz der Fürsterzbischöfe'},2);putT(31,70,{type:'maypole',name:'Maibaum Kössen'});putT(58,68,{type:'chapel',name:'Wallfahrtskirche Maria Kunterweg'});
   putT(72,60,{type:'well',name:'Solequelle Piding'});
-  putT(63,11,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Burghausen'});putT(28,11,{type:'mine',kind:'gold',owner:-1,name:'Klosterbrauerei Gars'});// Burghausen ist durch Forst und Moor abgeschnitten
+  putT(63,11,{type:'mine',kind:'gold',owner:-1,name:'Brauerei Burghausen'});putT(28,11,{type:'mine',kind:'wood',owner:-1,name:'Klostersägewerk Gars'});// Burghausen ist durch Forst und Moor abgeschnitten
   // Wächter der beiden Moor-Durchgänge
   for(const [x,y] of [[62.5,46.5],[74.5,46.5]]){const i=idx(x|0,y|0);if(!occ[i]){occ[i]=1;at(i,{type:'mon',t:'tatzel',n:Math.max(3,Math.round(ri(5,7)*dm))})}}putT(12,73,{type:'shrine',sp:pick(spk),name:'Festung Kufstein – Heldenorgel'},1);
   if(docks.koenig>=0&&docks.bart!=null){const a=at(docks.koenig,{type:'ferry',name:'Anleger Schönau am Königssee'});occ[docks.koenig]=1;
