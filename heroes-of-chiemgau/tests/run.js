@@ -264,6 +264,10 @@ T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
  ok(r.last,'kk_last fehlt');ok(!r.auto,'kk_auto noch da');ok(r.btn,'Knopf fehlt im Hauptmenü')});
+T('stärke: Seraphim werden nicht als „sehr schwach“ unterschätzt, Wölfe unverändert',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();h.army=[{t:'spear',n:100},null,null,null,null,null,null];const k=armyStr(h.army,h)/100;h.army[0].n=Math.round(2*U.seraph.aiv/0.18/k);
+  const w=x=>strVs(h,x).replace(/<[^>]+>/g,'');return {ser:w({type:'mon',t:'seraph',n:2}),wolf:w({type:'mon',t:'wolf',n:Math.floor(2*U.seraph.aiv/U.wolf.aiv)})}});
+ ok(r.ser!=='sehr schwach','Seraphim: '+r.ser);ok(r.wolf==='sehr schwach','Wölfe: '+r.wolf)});
 T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
  const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>teamOf(h.owner)===1);for(const o of G.objs)if(o.type==='town'&&teamOf(o.owner)===2)o.owner=-1;const end=checkEnd();await sleep(200);return {end,over:G.over,txt:$('#modal').innerText}})()`);
  ok(r.end&&r.over,'Spiel nicht beendet');ok(/Team|Sieg/.test(r.txt),'kein Sieg-Text');ok(r.txt.includes('Juli'),'Teamname fehlt im Siegtext')});
