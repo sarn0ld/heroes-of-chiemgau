@@ -12,9 +12,9 @@ const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(pro
     const snap={};const t1=Date.now();endTurn();
     while(!G.over&&G.day<70&&Date.now()-t1<(MAP==='hh'?90000:30000)){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1)]}
     const alive=p=>G.objs.some(o=>o.type==='town'&&o.owner===p)||G.heroes.some(h=>h.owner===p);
-    return {d,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',woche3:snap[2]||null,sek:Math.round((Date.now()-t1)/1000)}},[d,MAP]);
+    return {d,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',vorn:str(0)>str(1),woche3:snap[2]||null,sek:Math.round((Date.now()-t1)/1000)}},[d,MAP]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(300);res.push(r);console.log(JSON.stringify(r))}
   if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
  await Promise.all([0,1,2,3].map(worker));
- for(const d of ['easy','normal','hard']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
+ for(const d of ['easy','normal','hard']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'(davon du vorn',a.filter(x=>x.sieger==='offen'&&x.vorn).length+')','Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
  console.log('GESAMT',Math.round((Date.now()-t0)/1000),'s');await b.close()})();

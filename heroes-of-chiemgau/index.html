@@ -988,7 +988,10 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
 function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[pDiff(att)]||15)}
-function AIF(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
+/* Große Karte mit wenigen Spielern: viel freies Land, das der Mensch besser nutzt – KI bekommt mehr Einkommen */
+function bigBoost(){return G&&G.map==='hh'?1+0.05*Math.max(0,6-G.players.length):1}
+function AIF(p){const f=AIF0(p),b=bigBoost();return b>1?{agg:Math.min(f.agg,1.2),inc:f.inc*b,rec:Math.max(f.rec,1)}:f}
+function AIF0(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
@@ -1536,7 +1539,7 @@ function aiTownTurn(t){
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
- if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/10))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
+ if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y)))hireHero(t);
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
 }
