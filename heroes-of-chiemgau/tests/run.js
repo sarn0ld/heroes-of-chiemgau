@@ -280,6 +280,20 @@ T('online: Nachspielen zeigt die Züge aller Gegner, auch gefallener Helden',asy
   removeHero(b);/* b fällt in seinem Zug */const seen=new Set();const od=window.drawHero;window.drawHero=h=>{if(h.ax!==undefined)seen.add(h.id);od(h)};
   await replayMoves();window.drawHero=od;G.online=null;return {a:seen.has(a.id),b:seen.has(b.id),still:G.heroes.includes(b)}});
  ok(r.a,'erster Gegner nicht gezeigt');ok(r.b,'gefallener Held nicht gezeigt');ok(!r.still,'gefallener Held bleibt auf der Karte')},{timeout:30000});
+T('online: „Wiederholen“ beim Warten spielt die letzte Runde noch einmal ab, ohne den Stand zu ändern',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;
+  G.online={id:'rep'};G.mlog=[];G.mseq=0;const a=G.heroes.find(h=>h.owner===1),b=G.heroes.find(h=>h.owner===2);
+  for(const h of [a,b]){const f=idx(h.x,h.y),t=idx(h.x+1,h.y);G.mlog.push({s:++G.mseq,h:h.id,o:h.owner,f,t})}
+  removeHero(b);await replayMoves();G.mlog=[];G.gone=[];/* der gemeinsame Stand ist danach aufgeräumt */
+  G.cur=1;renderSide();const btn=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholen/.test(x.textContent));if(!btn)return {btn:false};const dis=btn.disabled;
+  const before=JSON.stringify(G);const seen=new Set();const od=window.drawHero;window.drawHero=h=>{if(h.ax!==undefined)seen.add(h.id);od(h)};
+  await A.replay();window.drawHero=od;const same=JSON.stringify(G)===before;
+  /* Tippen überspringt */const p=A.replay();await sleep(150);document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const t0=performance.now();await p;const skip=performance.now()-t0;
+  G.online=null;return {btn:true,dis,a:seen.has(a.id),b:seen.has(b.id),same,skip,busy:UI.busy}});
+ ok(r.btn,'Knopf fehlt');ok(!r.dis,'Knopf grau');ok(r.a&&r.b,'nicht alle Züge gezeigt: '+JSON.stringify(r));ok(r.same,'Spielstand verändert');ok(r.skip<900,'Überspringen dauert '+r.skip);ok(!r.busy,'bleibt blockiert')},{timeout:30000});
+T('online: „Wiederholen“ ist grau, solange es nichts zu zeigen gibt',async pg=>{
+ const r=await pg.evaluate(()=>{__start();G.online={id:'leer'};G.cur=1;renderSide();const b=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholen/.test(x.textContent));G.online=null;return b&&b.disabled});
+ ok(r,'Knopf nicht grau')});
 T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});

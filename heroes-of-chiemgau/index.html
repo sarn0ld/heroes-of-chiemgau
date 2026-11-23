@@ -1127,18 +1127,21 @@ async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,of
  else if(off)await panTo(tx,ty,250)}
 async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),P=G.players[me],from=P.seenSeq||0;
  const list=G.mlog.filter(m=>m.s>from&&m.o!==me);P.seenSeq=G.mseq||0;
- const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);const gone=G.gone||[];if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id));
- const fog=G.fog[me];let shown=0;UI.busy=true;
- try{for(let k=0;k<list.length;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
-  let h=heroById(hid),ghost=false;if(!h){h=gone.find(g=>g.id===hid);ghost=!!h}if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast('👀 Das ist seit deinem letzten Zug passiert');shown++;
+ const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);const gone=G.gone||[];saveReplay(list,gone);if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id));
+ await playMoves(list,gone,'👀 Das ist seit deinem letzten Zug passiert')}
+/* Züge abspielen (beim Zugbeginn und erneut über „Wiederholen“); Tippen überspringt */
+async function playMoves(list,gone,intro){if(UI.sim||!list.length)return;
+const me=ME(),fog=G.fog[me];let shown=0;UI.busy=true;UI.repSkip=false;UI.replaying=true;
+ try{for(let k=0;k<list.length&&!UI.repSkip;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
+  let h=heroById(hid),ghost=false;if(!h){h=gone.find(g=>g.id===hid);ghost=!!h}if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast(intro);shown++;
   if(ghost)G.heroes.push(h);/* gefallener Held: nur fürs Nachspielen kurz zurück auf die Karte */
   try{
   const m0=grp.find(m=>fog[m.t]||fog[m.f]),fx=m0.f%G.W,fy=(m0.f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
-  for(const m of grp){if(!fog[m.f]&&!fog[m.t]){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
+  for(const m of grp){if(UI.repSkip||!fog[m.f]&&!fog[m.t]){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
    const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
    await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
-  delete h.ax;delete h.ay;await sleep(300)}finally{if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
- finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false}}
+  await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
+ finally{for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false}}
 // Kamera gleitet mit, sobald der Held aus dem inneren Bereich läuft (statt zu springen)
 function follow(px,py){const mw=MW(),mh=MH(),bx=Math.min(mw*.3,TS*3),by=Math.min(mh*.3,TS*3),vx=px-UI.cam.x,vy=py-UI.cam.y;
  if(vx<bx)UI.cam.x=px-bx;else if(vx>mw-bx-TS)UI.cam.x=px-mw+bx+TS;if(vy<by)UI.cam.y=py-by;else if(vy>mh-by-TS)UI.cam.y=py-mh+by+TS;clampCam()}
@@ -1600,7 +1603,7 @@ function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle(
   act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''}>🤖<br>Auto</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
  hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
  const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
- if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
+ if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.replay()" ${readReplay()&&!UI.busy?'':'disabled'}>👀<br>Wiederholen</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
  act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
 function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
@@ -2425,6 +2428,10 @@ async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null
 async function onlineAfterTurn(){
  if(G.cur===G.online.slot){startTurn();return}
  UI.busy=true;await onlineUpload();UI.busy=false;showWaiting()}
+/* letzte nachgespielte Runde nur auf diesem Gerät merken (nicht im gemeinsamen Spielstand) */
+function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.map(m=>m.h));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
+function readReplay(){try{const r=G&&G.online&&JSON.parse(localStorage.getItem('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
+addEventListener('pointerdown',()=>{if(UI.replaying)UI.repSkip=true},{capture:true});
 function showWaiting(){
  const on=G.online,pl=G.players[G.cur]||{},h=G.heroes.find(x=>x.owner===G.cur);UI.me=on.slot;renderSide();
  const mine=myOnlineGames().find(x=>x.id===on.id&&x.token===on.token)||{};
@@ -2446,6 +2453,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>{if(G&&G.online&&G.cur!==G.online.slot)checkOnline(false)});
 Object.assign(A,{
  onRefresh(){checkOnline(true)},
+ async replay(){const r=readReplay();if(!r||UI.busy)return;closeModal();UI.peek=true;await playMoves(r.list,r.gone||[],'👀 Die letzte Runde noch einmal');renderSide()},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
  onPeek(){closeModal();toast('Nur ansehen – zum Weiterspielen „🔄“ in der Leiste antippen.');UI.peek=true;renderSide()},
  async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
