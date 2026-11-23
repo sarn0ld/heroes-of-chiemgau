@@ -71,6 +71,7 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 .ejoke{margin-top:10px;padding:8px;border-top:1px solid #6b5332;font-size:15px}.endp.won h2{color:#ffd96a}.endp.lost h2{color:#e8a08a}.endp.lost .dlg-img{filter:saturate(.85)}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;background:linear-gradient(#4a3a22,#2b2116);border:2px solid var(--gold);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #000c;color:#f3e3b5;font-size:15px;white-space:nowrap;max-width:94vw}
 #upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
+#upd{flex-direction:column;align-items:stretch}#upd .updrow{display:flex;align-items:center;gap:8px}#upd .updlog{white-space:normal;font-size:14px;max-width:min(520px,90vw)}#upd .updlog summary{cursor:pointer;color:var(--gold);padding:2px 0}#upd .updlog ul{margin:4px 0 2px;padding-left:18px;max-height:40vh;overflow:auto;text-align:left}#upd .updlog li{margin:2px 0}
 .mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
 .msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel .mme{flex:1;align-self:center}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
@@ -1144,12 +1145,14 @@ async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
     if(e.k==='o'){const o=ownAt(e.x,e.y);if(o)o.owner=e.ow0}
     else if(e.k==='r'){if(e.obj&&!G.objs.some(o=>o.x===e.x&&o.y===e.y&&o.type===e.obj.type))G.objs.push(JSON.parse(JSON.stringify(e.obj)))}
     else if(e.k==='n'){const h=heroById(e.h);if(h){hid[e.h]=h;G.heroes=G.heroes.filter(x=>x!==h)}}
-    else if(e.k==='x'){if(!heroById(e.h)){const g=gone.find(g=>g.id===e.h)||hid[e.h];if(g)G.heroes.push(JSON.parse(JSON.stringify(g)))}}}}
+    else if(e.k==='x'){if(!heroById(e.h)){const g=heroAnywhere(e.h,gone)||hid[e.h];if(g)G.heroes.push(JSON.parse(JSON.stringify(g)))}}}
+   /* wer in der Runde läuft, steht zu Beginn an seinem Startpunkt (nicht schon am Ziel) */
+   const first={};for(const m of list)if(!m.k&&first[m.h]==null)first[m.h]=m.f;for(const h of G.heroes)if(first[h.id]!=null){h.x=first[h.id]%G.W;h.y=(first[h.id]/G.W)|0}}
   const hasX=new Set(list.filter(e=>e.k==='x').map(e=>e.h));
   for(let k=0;k<list.length&&(live||!UI.repSkip);){const e=list[k];
    if(e.k){k++;if(!shown&&!UI.repSkip&&evVisible(e,vis)){toast(intro);shown++}await playEvent(e,vis,hid,gone);continue}
    const hid0=e.h;let j=k;while(j<list.length&&!list[j].k&&list[j].h===hid0)j++;const grp=list.slice(k,j);k=j;
-   let h=heroById(hid0),ghost=false;if(!h&&!hasX.has(hid0)){h=gone.find(g=>g.id===hid0);ghost=!!h}if(!h)continue;
+   let h=heroById(hid0),ghost=false;if(!h&&!hasX.has(hid0)&&!live){const g=heroAnywhere(hid0,gone);if(g){h=JSON.parse(JSON.stringify(g));h.x=e.f%G.W;h.y=(e.f/G.W)|0;ghost=true}}if(!h)continue;
    const last=grp[grp.length-1];if(!grp.some(m=>vis(m.t)||vis(m.f))||UI.repSkip){if(live){h.x=last.t%G.W;h.y=(last.t/G.W)|0}continue}
    if(!shown){toast(intro);shown++}
    if(ghost)G.heroes.push(h);/* gefallener Held ohne Ereignis (alte Protokolle): nur fürs Nachspielen kurz zurück auf die Karte */
@@ -1162,6 +1165,8 @@ async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
    h.x=last.t%G.W;h.y=(last.t/G.W)|0;
    await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
  finally{if(keep){G.objs=keep.objs;G.heroes=keep.heroes}for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false}}
+/* Held suchen, wo immer er ist: Karte, Tavernen, gefallene (auch wenn er erst nach der gemerkten Runde fiel) */
+function heroAnywhere(id,gone){return heroById(id)||G.players.flatMap(p=>p.tav||[]).find(h=>h.id===id)||(gone||[]).find(h=>h.id===id)||(G.gone||[]).find(h=>h.id===id)||null}
 function ownAt(x,y){return G.objs.find(o=>o.x===x&&o.y===y&&(o.type==='mine'||o.type==='town'))}
 function evAt(e){if(e.x!=null)return idx(e.x,e.y);if(e.h!=null){const h=heroById(e.h);if(h)return idx(h.x,h.y)}return -1}
 function evVisible(e,vis){return e.k!=='n'&&vis(evAt(e))}
@@ -1504,7 +1509,7 @@ function fateTxt(ev){const nm=(n,o)=>o!=null&&o>=0&&G.players[o]?`<b style="colo
  return ev.ty==='flee'?`🏃 ${nm(ev.n,ev.o)} ist vor ${by} geflohen`:ev.ty==='surrender'?`🏳️ ${nm(ev.n,ev.o)} hat vor ${by} kapituliert`:`⚔️ ${nm(ev.n,ev.o)} wurde von ${by} besiegt`}
 /* Bericht „Während du weg warst“: besiegte/geflohene Helden (mit Beute und Taverne), verlorene Städte und Minen – bleibt stehen, Tipp springt zur Stelle */
 function reportRows(me){const rows=[],P=G.players[me],pn=o=>{const p=G.players[o];return p?`<b style="color:${p.color}">${esc(p.name)}</b>`:'?'};
- const heroAny=id=>G.heroes.find(h=>h.id===id)||G.players.flatMap(p=>p.tav||[]).find(h=>h.id===id)||(G.gone||[]).find(h=>h.id===id);
+ const heroAny=id=>heroAnywhere(id);
  for(const ev of G.evlog||[])if(fateFor(ev,me)){ev.seen.push(me);const h=heroAny(ev.hid);let t=fateTxt(ev);
   if(ev.loot&&ev.loot.length)t+=`<br><span class="small">Beute für ${ev.wn?esc(ev.wn):'den Sieger'}: ${ev.loot.map(a=>artIcon(a,18)+' '+esc(ART[a].n)).join(', ')}</span>`;
   if(ev.o===me&&(P.tav||[]).some(x=>x.id===ev.hid))t+=`<br><span class="small">🍺 ${esc(ev.n)} wartet in der Taverne auf dich.</span>`;
@@ -2414,8 +2419,22 @@ function loop(){
 const DEFAULT_SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 // Update-Hinweis: Die Veröffentlichung ersetzt __BUILD__ durch die Versionsnummer.
 const APP_VER='__BUILD__';let _newVer=null;
-async function checkUpdate(){if(APP_VER.startsWith('__')||_newVer||UI.sim)return;try{const t=await fetch('./?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!m[1].startsWith('__')){_newVer=m[1];showUpdate()}}catch(e){}}
-function showUpdate(){if(!_newVer||$('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML='<span>✨ Neue Version verfügbar</span><button class="btn" onclick="A.doUpdate()">Jetzt aktualisieren</button><button class="btn updx" title="Später" onclick="this.parentNode.remove()">✖</button>';document.body.appendChild(d)}
+/* Änderungen für den Update-Hinweis: je Änderung ein kurzer Halbsatz, Nummer fortlaufend (neueste zuletzt). Der Hinweis zeigt die Einträge der neuen Version, die hier noch fehlen. */
+const CHANGELOG=[
+ [1,"Karte bleibt nach Wechsel von online zu lokal nicht mehr schwarz"],
+ [2,"neutrale Städte je zur Hälfte Königreich und Grabesbund"],
+ [3,"beim Warten die Züge der anderen live zuschauen"],
+ [4,"Wiederholung der letzten Runde, mit Eroberungen, Kämpfen und Anheuern"],
+ [5,"besiegte Helden fliehen in die Taverne, der Sieger erbeutet die Hälfte der Artefakte"],
+ [6,"Bericht „Während du weg warst“ zu Zugbeginn"],
+ [7,"Wiederholung: Helden starten am richtigen Ort, gefallene bleiben sichtbar"],
+ [8,"Update-Hinweis zeigt, was neu ist"]
+];/*CHANGELOG-ENDE*/
+let _newChg=[];
+/* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
+function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-12):[]}catch(e){return []}}
+async function checkUpdate(){if(APP_VER.startsWith('__')||_newVer||UI.sim)return;try{const t=await fetch('./?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!m[1].startsWith('__')){_newVer=m[1];_newChg=newChanges(t);showUpdate()}}catch(e){}}
+function showUpdate(){if(!_newVer||$('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML='<div class="updrow"><span>✨ Neue Version verfügbar</span><button class="btn" onclick="A.doUpdate()">Jetzt aktualisieren</button><button class="btn updx" title="Später" onclick="this.closest(\'#upd\').remove()">✖</button></div>'+(_newChg.length?`<details class="updlog"><summary>Was ist neu? (${_newChg.length})</summary><ul>${_newChg.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'');document.body.appendChild(d)}
 setInterval(checkUpdate,10*60*1000);setTimeout(checkUpdate,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 function okServer(u){u=String(u||'').replace(/\/$/,'');return u===DEFAULT_SERVER||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(u)?u:null}
 function onlineServer(){try{const q=okServer(new URLSearchParams(location.search).get('server'));if(q)localStorage.setItem('kk_server',q);return okServer(localStorage.getItem('kk_server'))||DEFAULT_SERVER}catch(e){return DEFAULT_SERVER}}

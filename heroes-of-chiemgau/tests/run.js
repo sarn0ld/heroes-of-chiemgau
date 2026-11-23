@@ -341,6 +341,14 @@ T('online: Hinweis „Du schaust nur zu“ bleibt beim Karte-Ansehen oben stehen
  const r=await pg.evaluate(async()=>{__start();G.online={id:'pb',slot:0,server:'http://127.0.0.1:9'};G.cur=1;A.onPeek();await sleep(4200);const el=document.getElementById('peekbar');const t=el&&el.innerText;
   G.cur=0;UI.peek=false;renderSide();const gone=!document.getElementById('peekbar');G.online=null;return {t,gone}});
  ok(r.t&&/schaust nur zu/.test(r.t)&&/am Zug/.test(r.t),'Hinweis nach 4 s: '+r.t);ok(r.gone,'Hinweis bleibt nach Zugbeginn stehen')},{timeout:30000});
+T('online: Wiederholung zeigt Helden am Startpunkt und auch, wenn sie inzwischen besiegt in der Taverne sind',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;
+  G.online={id:'pos'+Math.random()};G.mlog=[];G.mseq=0;const a=G.heroes.find(h=>h.owner===1),b=G.heroes.find(h=>h.owner===2);
+  /* a läuft 2 Felder (steht jetzt am Ziel), b läuft danach */const s0=idx(a.x-2,a.y),s1=idx(a.x-1,a.y),s2=idx(a.x,a.y);G.mlog.push({s:++G.mseq,h:b.id,o:2,f:idx(b.x,b.y),t:idx(b.x,b.y)},{s:++G.mseq,h:a.id,o:1,f:s0,t:s1},{s:++G.mseq,h:a.id,o:1,f:s1,t:s2});
+  await replayMoves();/* danach wird a besiegt und flieht in die Taverne */removeHero(a);(G.players[1].tav=G.players[1].tav||[]).push(a);G.cur=1;
+  let atStart=null,seenA=false;const ope=window.playEvent,od=window.drawHero;window.drawHero=h=>{if(h.id===a.id){seenA=true;if(atStart===null)atStart=idx(h.x,h.y)===s0}od(h)};
+  await A.replay();window.drawHero=od;G.online=null;return {seenA,atStart,inMap:G.heroes.includes(a),x:a.x}});
+ ok(r.seenA,'besiegte Heldin nicht sichtbar');ok(r.atStart,'Heldin stand nicht am Startpunkt');ok(!r.inMap,'Heldin wieder auf der Karte')},{timeout:30000});
 T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
@@ -373,6 +381,14 @@ T('menü: offenes Online-Spiel zeigt nicht „du bist dran“, wenn der gemerkte
  const r=await pg.evaluate(async()=>{__start();G.online={id:'aaaaaaaaaaaaaaaa',token:'t',slot:0,server:'http://127.0.0.1:9'};localStorage.setItem('kk_online',JSON.stringify([{id:'aaaaaaaaaaaaaaaa',token:'t',slot:0,turn:true,cur:0,server:'http://127.0.0.1:9',pl:[{n:'Arne',c:'#36f'},{n:'Juli',c:'#f33'}]}]));
   G.cur=1;startScreen(true);await sleep(200);const menu=document.getElementById('modal').innerText;A.onlineList();await sleep(200);const list=document.getElementById('modal').innerText;G.online=null;return {menu:/du bist dran/.test(menu),list:/du bist dran/.test(list),juli:/Juli ist dran/.test(list)}});
  ok(!r.menu,'Menü zeigt „du bist dran“');ok(!r.list&&r.juli,'Liste: '+JSON.stringify(r))});
+T('update: Hinweis zeigt ausklappbar, was sich geändert hat',async pg=>{
+ const r=await pg.evaluate(async()=>{const page=await fetch('./index.html').then(x=>x.text());const mx=Math.max(...CHANGELOG.map(x=>x[0]));
+  const neu=page.replace('/*CHANGELOG-ENDE*/','/*X*/').replace(/\];\/\*X\*\//,`,\n [${mx+1},"neu <b>eins</b>"],\n [${mx+2},"neu zwei"]\n];/*CHANGELOG-ENDE*/`);
+  const l=newChanges(neu),none=newChanges(page).length,broken=newChanges('kaputt').length;_newVer='abc';_newChg=l;showUpdate();await sleep(100);const d=document.querySelector('#upd details');
+  const h0=document.getElementById('upd').getBoundingClientRect().height;d.open=true;await sleep(50);const h1=document.getElementById('upd').getBoundingClientRect().height,w=document.getElementById('upd').getBoundingClientRect().width;
+  return {l,none,broken,sum:d.querySelector('summary').innerText,li:[...d.querySelectorAll('li')].map(x=>x.innerHTML),grow:h1>h0,w}});
+ eq(JSON.stringify(r.l),JSON.stringify(['neu <b>eins</b>','neu zwei']),'Einträge');eq(r.none,0,'gleiche Version');eq(r.broken,0,'kaputt');ok(/Was ist neu\? \(2\)/.test(r.sum),r.sum);
+ ok(r.li[0].includes('&lt;b&gt;'),'nicht entschärft: '+r.li[0]);ok(r.grow,'klappt nicht auf');ok(r.w<=390,'zu breit: '+r.w)});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

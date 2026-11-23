@@ -58,6 +58,7 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 - **Nach Balance-Änderungen Schwierigkeit messen** (`tests/schwierigkeit.js`, mindestens 200/300/200 Partien). Zielwerte Siegquote: leicht ≈ 7/8, normal ≈ 5/8, schwer ≈ 1/8.
 - **Nach Änderungen am Zeichnen Tempo messen** (Richtwert-Test, bei Bedarf mit 4-facher CPU-Drosselung über CDP `Emulation.setCPUThrottlingRate`); die große Chiemgau-Karte weit herausgezoomt ist der schwierigste Fall.
 - **Fehlersuche mit Spielständen des Spielers:** Im Menü „Spielstand zur Fehlersuche senden“ liefert einen Code `id-token`; abrufen mit `curl https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/games/<id>?t=<token>` und den Stand im Browser per `localStorage.setItem('kk_auto',…)` + `A.resume()` nachstellen.
+- **Changelog:** Jede für Spieler sichtbare Änderung bekommt einen Eintrag in `CHANGELOG` (index.html, fortlaufende Nummer, ein kurzer Halbsatz). Der Update-Hinweis zeigt ausklappbar „Was ist neu?“ mit den Einträgen, die die laufende Version noch nicht hat.
 - Keine Spielernamen-Eingabe: Spielernamen sind die Namen der Starthelden.
 - **Einrichtung eines neuen Spiels:** Held → Karte → Mitspieler (Typ, Held, Stufe, Team je Platz). Die Karte bestimmt die Zahl der Plätze (`nSlots()`).
 - **Fairness neuer Karten/Startorte messen** (`tests/fairness-hh.js`, `tests/fairness-ffa.js`): Nord/Süd etwa 50:50, an Tag 15 jeder Startort etwa 100 % des Teamdurchschnitts. Ungleiche Teams (4:2) dürfen unfair sein. Mit kleinen Läufen (12 Partien) Tendenzen prüfen, dann groß bestätigen.
