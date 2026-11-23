@@ -1924,7 +1924,8 @@ function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id=
 function ask(title,text,buttons,img){return new Promise(res=>{
  if(UI.autoplay||UI.sim){res(0);return}
  modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${b}</button>`).join('')}</div></div>`);
- $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{closeModal();res(+b.dataset.i)});
+ const t0=performance.now();/* derselbe Tipp, der den Dialog geöffnet hat, darf keinen Knopf auslösen */
+ $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(performance.now()-t0<400)return;closeModal();res(+b.dataset.i)});
 })}
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
@@ -2030,7 +2031,7 @@ const A={
  nextHero(){if(UI.busy||!G||G.mode!=='map')return;const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
   UI.path=null;await moveHero(h,steps);UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
-  if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&!G.over&&!UI.xch){const P=findPaths(h,!!heroAt(dest));if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
+  if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&h.plan===dest&&!G.over&&!UI.xch){/* nach „Nicht angreifen“ (Plan gelöscht) keinen Weg wiederherstellen */const P=findPaths(h,!!heroAt(dest));if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
  slot(key,i){if(!canAct())return;
   const inTown=!!UI.town;const s=UI.asel;
   if(!s){if(armyArr(key)[i]){UI.asel={key,i}}reArmy();return}

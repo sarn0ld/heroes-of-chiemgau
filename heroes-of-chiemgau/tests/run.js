@@ -141,6 +141,13 @@ T('karte: Schätze an den Insel-Anlegern werden von einem Monster bewacht',async
   for(const n of ['Schloss Herrenchiemsee','Kloster Frauenwörth','Opferstock von St. Bartholomä']){const o=G.objs.find(x=>x.name===n);if(!o){if(map==='hh'||!/Bartholom/.test(n))bad.push(map+': '+n+' fehlt');continue}
    if(!guardAt(idx(o.x,o.y)))bad.push(map+': '+n+' unbewacht')}}return [...new Set(bad)]});
  ok(!r.length,r.join(', '))});
+T('dialog: nach „Nicht angreifen“ bleibt kein Weg stehen, und ein Dialog ignoriert den öffnenden Tipp',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h();h.mp=3000;G.fog[0].fill(1);const t=G.objs.find(o=>o.type==='town'&&o.owner!==0);
+  t.gar=[{t:'skel',n:5},null,null,null,null,null,null];const P=findPaths(h,false);if(P.dist[idx(t.x,t.y)]===Infinity)return {skip:1};
+  UI.path={hid:h.id,dest:idx(t.x,t.y),steps:pathTo(P,idx(t.x,t.y))};h.plan=idx(t.x,t.y);const g=A.go();for(let k=0;k<400&&!$('#modal button[data-i="2"]');k++)await sleep(25);
+  const early=$('#modal button[data-i="2"]');if(!early)return {skip:1};early.click();const stillOpen=$('#modal').style.display==='flex';await sleep(500);$('#modal button[data-i="2"]').click();await g;
+  return {stillOpen,path:UI.path,busy:UI.busy}});
+ if(r.skip)return;ok(r.stillOpen,'Dialog schloss sich durch den öffnenden Tipp');ok(!r.path,'Weg steht nach Abbruch noch');ok(!r.busy,'Spiel hängt (busy)')},{timeout:60000});
 T('bewegung: Held läuft, verbraucht Bewegungspunkte und deckt Nebel auf',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');// Weg ohne Wächter, sonst wartet ein Kampf auf Eingaben
   const h=__h();const P=findPaths(h,false);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&P.dist[i]>300&&P.dist[i]<700&&!objAt(i)){t=i;break}
