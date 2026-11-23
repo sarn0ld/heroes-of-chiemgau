@@ -369,6 +369,10 @@ T('karte: nach Wechsel Online → lokales Spiel auf derselben Karte ist das erku
   startScreen(true);await sleep(100);[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent)).click();await sleep(300);
   const s=chunkSeen();return {seen:s.filter(Boolean).length,all:s.length}});
  ok(r.seen===r.all,'erkannte Kacheln '+r.seen+' von '+r.all)});
+T('menü: offenes Online-Spiel zeigt nicht „du bist dran“, wenn der gemerkte Eintrag veraltet ist',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.online={id:'aaaaaaaaaaaaaaaa',token:'t',slot:0,server:'http://127.0.0.1:9'};localStorage.setItem('kk_online',JSON.stringify([{id:'aaaaaaaaaaaaaaaa',token:'t',slot:0,turn:true,cur:0,server:'http://127.0.0.1:9',pl:[{n:'Arne',c:'#36f'},{n:'Juli',c:'#f33'}]}]));
+  G.cur=1;startScreen(true);await sleep(200);const menu=document.getElementById('modal').innerText;A.onlineList();await sleep(200);const list=document.getElementById('modal').innerText;G.online=null;return {menu:/du bist dran/.test(menu),list:/du bist dran/.test(list),juli:/Juli ist dran/.test(list)}});
+ ok(!r.menu,'Menü zeigt „du bist dran“');ok(!r.list&&r.juli,'Liste: '+JSON.stringify(r))});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
