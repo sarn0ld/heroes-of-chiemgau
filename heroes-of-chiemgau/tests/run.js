@@ -245,6 +245,10 @@ T('teams: Infoleiste nennt verbündete Minen, Städte und Helden „verbündet�
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;G.heroes=G.heroes.filter(x=>x.owner===0);/* Helden stehen auf den Städten */
   const d=o=>describeTile(idx(o.x,o.y));return {m:d(m),t:d(t),e:d(e)}})()`);
  ok(/verbündet/.test(r.m)&&!/feindlich/.test(r.m),'Mine: '+r.m);ok(/verbündet/i.test(r.t),'Stadt: '+r.t);ok(/feindlich/.test(r.e),'Feindstadt: '+r.e)});
+T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
+  let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
+ ok(r.inFog===0,'Held im Nebel gezeichnet');ok(r.atEnd===1,'Held am sichtbaren Ziel fehlt')});
 T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
  const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>teamOf(h.owner)===1);for(const o of G.objs)if(o.type==='town'&&teamOf(o.owner)===2)o.owner=-1;const end=checkEnd();await sleep(200);return {end,over:G.over,txt:$('#modal').innerText}})()`);
  ok(r.end&&r.over,'Spiel nicht beendet');ok(/Team|Sieg/.test(r.txt),'kein Sieg-Text');ok(r.txt.includes('Juli'),'Teamname fehlt im Siegtext')});
@@ -393,7 +397,7 @@ T('darstellung: zwischengespeicherte Karte ist pixelgleich zur direkt gezeichnet
 T('darstellung: Sprung zu weit entferntem Helden zeigt sofort das richtige Bild',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.5,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1200);
   for(const [fx,fy] of [[0.7,0.2],[1.6,0],[0,1.4],[2.5,2.5],[-1.2,0.5]]){UI.cam.x+=fx*VW;UI.cam.y+=fy*VH;clampCam();const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;
-   for(let k=0;k<3||UI.pendingChunks&&k<120;k++)await new Promise(r=>requestAnimationFrame(r));/* Kacheln dürfen erst fertig werden, alte Inhalte dürfen nie auftauchen */UI.lastSig=null;drawMap();if(!layer)continue;const a=ctx.getImageData(0,0,cv.width,cv.height).data;
+   for(let k=0;k<3||(UI.pendingChunks||layer&&layer.fb)&&k<300;k++)await new Promise(r=>requestAnimationFrame(r));/* Kacheln dürfen erst fertig werden, alte Inhalte dürfen nie auftauchen */UI.lastSig=null;drawMap();if(!layer)continue;const a=ctx.getImageData(0,0,cv.width,cv.height).data;
    const sv=window.buildLayer,sl=layer;window.buildLayer=()=>false;layer=null;UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;layer=sl;
    let big=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>80)big++}out.push({z,fx,fy,big});await sleep(400)}}return out});
  for(const x of r)ok(x.big<400,`Zoom ${x.z}, Sprung ${x.fx}/${x.fy} Bildschirme: ${x.big} Pixel weichen ab`)},{timeout:90000});

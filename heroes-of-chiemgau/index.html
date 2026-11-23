@@ -1114,8 +1114,8 @@ async function replayMoves(){if(!G.online||!G.mlog||UI.sim)return;const me=ME(),
  const fog=G.fog[me];let shown=0;UI.busy=true;
  try{for(let k=0;k<list.length;){const hid=list[k].h;let j=k;while(j<list.length&&list[j].h===hid)j++;const grp=list.slice(k,j);k=j;
   const h=heroById(hid);if(!h||!grp.some(m=>fog[m.t]||fog[m.f]))continue;if(!shown)toast('👀 Das ist seit deinem letzten Zug passiert');shown++;
-  const fx=grp[0].f%G.W,fy=(grp[0].f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
-  for(const m of grp){const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
+  const m0=grp.find(m=>fog[m.t]||fog[m.f]),fx=m0.f%G.W,fy=(m0.f/G.W)|0;h.ax=fx*TS;h.ay=fy*TS;await panTo(fx,fy,400);toast(`<b style="color:${G.players[h.owner].color}">${h.name}</b> ist unterwegs …`);await sleep(250);
+  for(const m of grp){if(!fog[m.f]&&!fog[m.t]){h.ax=(m.t%G.W)*TS;h.ay=((m.t/G.W)|0)*TS;continue}/* Schritte im Nebel: nicht zeigen, nicht hinschwenken */const sx=(m.f%G.W)*TS,sy=((m.f/G.W)|0)*TS,ex=(m.t%G.W)*TS,ey=((m.t/G.W)|0)*TS,t0=performance.now();
    const vx=ex-UI.cam.x,vy=ey-UI.cam.y;if(vx<TS||vy<TS||vx>MW()-TS*2||vy>MH()-TS*2)await panTo(m.t%G.W,(m.t/G.W)|0,250);
    await new Promise(res=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/170);h.ax=sx+(ex-sx)*p;h.ay=sy+(ey-sy)*p;if(p<1)requestAnimationFrame(f);else res()};f()})}
   delete h.ax;delete h.ay;await sleep(300)}}
@@ -1714,7 +1714,7 @@ function drawDynamic(){
  if(UI.path&&myTurn()){const h=heroById(UI.path.hid);if(h){let mp=h.mp,prev=idx(h.x,h.y);UI.path.steps.forEach((s,k)=>{mp-=stepCost(prev,s,h);prev=s;const x=(s%G.W)*TS-cam.x+TS/2,y=((s/G.W)|0)*TS-cam.y+TS/2;
   ctx.fillStyle=mp>=0?'#7cff6a':'#ff5a4a';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();
   if(k===UI.path.steps.length-1){ctx.arc(x,y,8,0,7)}else ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke()})}}
- for(const h of G.heroes)if(fog[idx(h.x,h.y)]||(h.ax!==undefined&&fog[idx(Math.round(h.ax/TS),Math.round(h.ay/TS))]))drawHero(h);
+ for(const h of G.heroes)if(h.ax!==undefined?fog[idx(Math.round(h.ax/TS),Math.round(h.ay/TS))]:fog[idx(h.x,h.y)])drawHero(h);/* beim Nachspielen zählt nur die gezeigte Stelle – im Nebel bleibt der Held unsichtbar */
  if(UI.hover>=0&&!UI.busy){const x=(UI.hover%G.W)*TS-cam.x,y=((UI.hover/G.W)|0)*TS-cam.y;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,TS-1,TS-1)}
 }
 let miniBase=null,miniFogv=-1;
