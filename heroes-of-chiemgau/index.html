@@ -2428,11 +2428,12 @@ const CHANGELOG=[
  [5,"besiegte Helden fliehen in die Taverne, der Sieger erbeutet die Hälfte der Artefakte"],
  [6,"Bericht „Während du weg warst“ zu Zugbeginn"],
  [7,"Wiederholung: Helden starten am richtigen Ort, gefallene bleiben sichtbar"],
- [8,"Update-Hinweis zeigt, was neu ist"]
+ [8,"Update-Hinweis zeigt, was neu ist"],
+ [9,"Update-Hinweis listet bis zu 30 Neuerungen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
-function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-12):[]}catch(e){return []}}
+function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
 async function checkUpdate(){if(APP_VER.startsWith('__')||_newVer||UI.sim)return;try{const t=await fetch('./?vcheck='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER&&!m[1].startsWith('__')){_newVer=m[1];_newChg=newChanges(t);showUpdate()}}catch(e){}}
 function showUpdate(){if(!_newVer||$('#upd'))return;const d=document.createElement('div');d.id='upd';d.innerHTML='<div class="updrow"><span>✨ Neue Version verfügbar</span><button class="btn" onclick="A.doUpdate()">Jetzt aktualisieren</button><button class="btn updx" title="Später" onclick="this.closest(\'#upd\').remove()">✖</button></div>'+(_newChg.length?`<details class="updlog"><summary>Was ist neu? (${_newChg.length})</summary><ul>${_newChg.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'');document.body.appendChild(d)}
 setInterval(checkUpdate,10*60*1000);setTimeout(checkUpdate,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
