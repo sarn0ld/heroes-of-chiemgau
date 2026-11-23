@@ -238,6 +238,10 @@ T('teams: Verbündete greifen sich nicht an (Held, Stadt, Mine)',async pg=>{
   const town=G.objs.find(o=>o.type==='town'&&o.owner===1);const res1=await interact(h,town);const m=G.objs.find(o=>o.type==='mine');m.owner=1;await interact(h,m);
   return {fights,townOwner:town.owner,res1,mine:m.owner,label:(()=>{status(describeTile(idx(town.x,town.y)));return $('#status').innerText})()}})()`);
  eq(r.fights,0,'Kampf gegen Verbündeten');eq(r.townOwner,1,'Stadt des Verbündeten erobert');eq(r.mine,1,'Mine des Verbündeten übernommen');ok(/[Vv]erbündet/.test(r.label),'Infoleiste zeigt nicht „verbündet“')});
+T('teams: Infoleiste nennt verbündete Minen, Städte und Helden „verbündet“',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;
+  const d=o=>describeTile(idx(o.x,o.y));return {m:d(m),t:d(t),e:d(e)}})()`);
+ ok(/verbündet/.test(r.m)&&!/feindlich/.test(r.m),'Mine: '+r.m);ok(/verbündet/i.test(r.t),'Stadt: '+r.t);ok(/feindlich/.test(r.e),'Feindstadt: '+r.e)});
 T('teams: Sieg, sobald nur noch ein Team übrig ist – für das ganze Team',async pg=>{
  const r=await pg.evaluate(`(async()=>{__start({players:${TEAM4}});G.heroes=G.heroes.filter(h=>teamOf(h.owner)===1);for(const o of G.objs)if(o.type==='town'&&teamOf(o.owner)===2)o.owner=-1;const end=checkEnd();await sleep(200);return {end,over:G.over,txt:$('#modal').innerText}})()`);
  ok(r.end&&r.over,'Spiel nicht beendet');ok(/Team|Sieg/.test(r.txt),'kein Sieg-Text');ok(r.txt.includes('Juli'),'Teamname fehlt im Siegtext')});
