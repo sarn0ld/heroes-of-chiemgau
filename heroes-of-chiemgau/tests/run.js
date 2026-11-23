@@ -150,6 +150,9 @@ T('nächster-knopf: grau, wenn nichts mehr zu tun ist',async pg=>{
 T('nächster-knopf: bleibt aktiv, wenn man eine Stadt angeschaut, aber nichts gebaut hat',async pg=>{
  const r=await pg.evaluate(async()=>{__start();for(const h of myHeroes())h.mp=0;const t=__myTown();t.built=false;G.players[0].res.gold=50000;A.nextAction();await sleep(200);closeModal&&closeModal();A.closeTown&&A.closeTown();await sleep(100);const n=nextTarget();return n&&n.t?n.t.id===t.id:false});
  ok(r,'nach dem Anschauen kein Ziel mehr')});
+T('nächster-knopf: Held mit Bewegung, aber ohne Ziel zeigt Weiter statt grauem Los',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h();A.selHero(h.id);UI.path=null;renderMobile();await sleep(100);return [...document.querySelectorAll('#mact .btn')].map(b=>b.textContent+(b.disabled?'[aus]':''))});
+ ok(!r.some(t=>/Los/.test(t)),'grauer Los-Knopf: '+r.join(' | '));ok(r.some(t=>/(Nächster|Bauen)$/.test(t)),'kein aktiver Weiter-Knopf: '+r.join(' | '))});
 T('nächster-knopf: führt zur Stadt, wenn dort noch gebaut werden kann',async pg=>{
  const r=await pg.evaluate(()=>{__start();for(const h of myHeroes())h.mp=0;const t=__myTown();t.built=false;const n=nextTarget();return n&&n.t?n.t.id===t.id:false});
  ok(r,'Stadt nicht als Ziel')});
