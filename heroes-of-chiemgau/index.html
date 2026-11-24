@@ -710,7 +710,7 @@ function genWorld(o){
     t.bonus=ffa&&nP>2?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);/* auch 1 gegen 1: der Süden bekommt den Ausgleich */
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}});
    // jeder gegen jeden: das neutrale Walchsee ist eine Festung (sonst schnappt es sich Kufstein sofort)
-   if(ffa){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}
+   if(ffa&&nP>2){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}/* im 1 gegen 1 nicht: Walchsee ist dort Kufsteins einzige Nachbarstadt */
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
  else towns=terrRandom(nP);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
@@ -2532,7 +2532,8 @@ const CHANGELOG=[
  [23,"Rückblick: Helden ziehen über ihre Eroberungen und Kämpfe, Verlierer verschwinden dort"],
  [24,"Anleger Schönau am Königssee nie mehr zugestellt"],
  [25,"Rückblick reagiert schneller"],
- [26,"Große Karte: Zugänge nach Salzburg mit Stufe-4-Wächtern statt Drachen und Seraphim"]
+ [26,"Große Karte: Zugänge nach Salzburg mit Stufe-4-Wächtern statt Drachen und Seraphim"],
+ [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
