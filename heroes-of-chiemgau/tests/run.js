@@ -602,6 +602,23 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
+T('online: Ausgeschiedene sehen ihren eigenen Dialog mit Rückblick, Zuschauen und Verlassen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});
+  G.day=3;histRec();G.online={id:'out1',token:'t',slot:0,server:'http://127.0.0.1:9'};localStorage.setItem('kk_online',JSON.stringify([{id:'out1',token:'t',slot:0,server:'http://127.0.0.1:9',cur:1,pl:[]}]));
+  G.players[1].ai=false;for(const h of G.heroes.filter(h=>h.owner===0))removeHero(h);for(const t of G.objs)if(t.owner===0)t.owner=1;checkEnd();const over=G.over;G.cur=1;
+  showWaiting();const m=document.getElementById('modal'),out=!!m.querySelector('[data-out]'),txt=m.innerText,btns=[...m.querySelectorAll('button')].map(b=>b.textContent.trim());
+  A.rbStart();await sleep(300);const rb=!!UI.rb&&!!document.getElementById('rbbar');A.rbEnd();const back=!!m.querySelector('[data-out]');
+  const p=A.onLeave();await sleep(500);[...m.querySelectorAll('button')].find(b=>/Verlassen/.test(b.textContent)).click();await p;await sleep(100);
+  return {out,over,txt,btns,rb,back,list:localStorage.getItem('kk_online'),g:G}});
+ ok(!r.over,'Partie beendet');ok(r.out,'kein Ausgeschieden-Dialog: '+r.txt);ok(/ausgeschieden/.test(r.txt),'Text: '+r.txt);
+ ok(['Rückblick','Karte ansehen','Partie verlassen','Menü'].every(w=>r.btns.some(b=>b.includes(w))),'Knöpfe: '+r.btns);
+ ok(r.rb,'Rückblick startet nicht');ok(r.back,'nach dem Rückblick nicht zurück im Dialog');ok(r.list==='[]','Partie nicht aus der Liste: '+r.list);ok(r.g===null,'Spiel noch offen')},{timeout:30000});
+T('online: Liste zeigt beendete Partien und Ausgeschiedene',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.setItem('kk_online',JSON.stringify([
+  {id:'e1',token:'t',slot:0,server:'http://127.0.0.1:9',day:30,map:'chiemgau',cur:1,over:true,pl:[{n:'Juli',c:'#36f',t:0},{n:'Stefan',c:'#f33',t:1}]},
+  {id:'e2',token:'t',slot:0,server:'http://127.0.0.1:9',day:12,map:'chiemgau',cur:1,out:true,pl:[{n:'Juli',c:'#36f',t:0},{n:'Stefan',c:'#f33',t:1},{n:'Arne',c:'#3a3',t:2}]}]));
+  A.onlineList();await sleep(300);return [...document.querySelectorAll('.olbtn')].map(b=>b.innerText.replace(/\s+/g,' '))});
+ ok(/Partie beendet/.test(r[0]),'beendet: '+r[0]);ok(/ausgeschieden · Stefan ist dran/.test(r[1]),'ausgeschieden: '+r[1])});
 T('online: Liste der laufenden Spiele zeigt Karte, Tag, Teams und wer dran ist',async pg=>{
  const r=await pg.evaluate(async()=>{const now=Date.now();localStorage.setItem('kk_online',JSON.stringify([
   {id:'a1',token:'t',slot:0,server:'http://127.0.0.1:9',name:'Juli',day:12,turn:true,map:'hh',cur:0,updated:now-3*3600e3,pl:[{n:'Juli',c:'#3a7bd5',t:1},{n:'Arne',c:'#d53a3a',t:1},{n:'Sisi',c:'#3aa55a',t:2},{n:'Andreas Hofer',c:'#e08a2a',t:2}]},

@@ -34,8 +34,10 @@ self.addEventListener('fetch', e => {
 });
 
 self.addEventListener('push', e => {
+  let m = null; try { m = e.data && e.data.json(); } catch (x) {}/* ohne Text: „Du bist dran“ */
+  const end = !!(m && m.t === 'end');
   e.waitUntil(self.registration.showNotification('Heroes of Chiemgau', {
-    body: '⚔️ Du bist dran!', icon: 'icon-192.png', badge: 'badge-96.png' /* Android: nur die Umrisse zählen (weiß auf durchsichtig), sonst weißes Quadrat */, tag: 'turn', renotify: true,
+    body: end ? '🏁 Die Partie ist zu Ende – schau dir das Ergebnis an!' : '⚔️ Du bist dran!', icon: 'icon-192.png', badge: 'badge-96.png' /* Android: nur die Umrisse zählen (weiß auf durchsichtig), sonst weißes Quadrat */, tag: end ? 'end' : 'turn', renotify: true,
   }));
 });
 self.addEventListener('notificationclick', e => {

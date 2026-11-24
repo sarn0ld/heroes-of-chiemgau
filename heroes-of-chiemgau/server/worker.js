@@ -119,6 +119,8 @@ export class GameDO {
       game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }
+      /* Partie gerade zu Ende: alle anderen Menschen benachrichtigen, auch Ausgeschiedene (mit Text, nur an Abos mit Schlüsseln) */
+      if (game.over) { const p = Promise.all(game.slots.map((x, i) => x.human && i !== slot ? this.notify(i, { t: 'end' }).catch(() => {}) : null)); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }
       return json(info());
     }
     // Push-Abo speichern (nur die nötigen Felder, mit Längenlimit)
@@ -126,6 +128,9 @@ export class GameDO {
       const sub = body;
       if (!sub || typeof sub.endpoint !== 'string' || !sub.endpoint.startsWith('https://') || sub.endpoint.length > 1000) return json({ error: 'sub' }, 400);
       const clean = { endpoint: sub.endpoint };
+      /* Schlüssel fürs Verschlüsseln von Nachrichten mit Text (RFC 8291); ohne sie geht nur „Du bist dran“ */
+      const k = sub.keys, b64ok = (v, a, b) => typeof v === 'string' && v.length >= a && v.length <= b && /^[A-Za-z0-9_-]+=*$/.test(v);
+      if (k && b64ok(k.p256dh, 80, 100) && b64ok(k.auth, 16, 30)) clean.keys = { p256dh: k.p256dh, auth: k.auth };
       const s = game.slots[slot];
       s.subs = [clean, ...s.subs.filter(x => x.endpoint !== clean.endpoint)].slice(0, 5);
       await this.ctx.storage.put('game', game);
@@ -158,14 +163,15 @@ export class GameDO {
 
   // Push verschicken; danach nur die abgelaufenen Abos entfernen – frisch gelesen,
   // damit ein inzwischen hochgeladener Zug nicht überschrieben wird.
-  async notify(slotIndex) {
+  async notify(slotIndex, msg) {
     const s = await this.ctx.storage.get('game');
     const target = s && s.slots[slotIndex];
     if (!target || !target.subs.length || !this.env.VAPID_PRIVATE_JWK) return;
     const dead = [];
     for (const sub of target.subs) {
+      if (msg && !sub.keys) continue;/* altes Abo ohne Schlüssel: Text nicht möglich, lieber gar nichts als „Du bist dran“ */
       try {
-        const r = await sendPush(sub.endpoint, this.env);
+        const r = await sendPush(sub, this.env, msg);
         if (r.status === 404 || r.status === 410) dead.push(sub.endpoint);
       } catch (e) {}
     }
@@ -179,12 +185,39 @@ export class GameDO {
 
 // Web Push ohne Inhalt (der Service Worker zeigt „Du bist dran“), nur VAPID-Signatur nötig
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function sendPush(endpoint, env) {
+const b64d = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '') + '==='.slice((s.replace(/=+$/, '').length + 3) % 4)), c => c.charCodeAt(0));
+const cat = (...a) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return r; };
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8));
+}
+// Nachricht verschlüsseln nach RFC 8291 (aes128gcm): nur das Handy mit dem Abo kann sie lesen
+async function encryptPush(text, keys) {
+  const ua = b64d(keys.p256dh), auth = b64d(keys.auth), te = new TextEncoder();
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const as = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(te.encode('WebPush: info\0'), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(te.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, ct);/* Kopf: Salz, Satzgröße 4096, Schlüssel-Id = eigener öffentlicher Schlüssel */
+}
+async function sendPush(sub, env, msg) {
+  const endpoint = sub.endpoint;
   const aud = new URL(endpoint).origin;
   const header = b64u(new TextEncoder().encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
   const claims = b64u(new TextEncoder().encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || 'https://sarn0ld.github.io/heroes-of-chiemgau/' })));
   const key = await crypto.subtle.importKey('jwk', JSON.parse(env.VAPID_PRIVATE_JWK), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(header + '.' + claims));
   const jwt = header + '.' + claims + '.' + b64u(sig);
-  return fetch(endpoint, { method: 'POST', headers: { TTL: '86400', Urgency: 'high', Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`, 'Content-Length': '0' } });
+  const headers = { TTL: '86400', Urgency: 'high', Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}` };
+  if (!msg) return fetch(endpoint, { method: 'POST', headers: { ...headers, 'Content-Length': '0' } });
+  const body = await encryptPush(JSON.stringify(msg), sub.keys);
+  return fetch(endpoint, { method: 'POST', headers: { ...headers, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' }, body });
 }
+
+export { encryptPush };/* für den Test */
