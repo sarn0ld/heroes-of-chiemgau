@@ -452,6 +452,13 @@ T('rückblick: Held zieht über eingenommene Mine und Kampfort, Verlierer versch
    if(mineAt===null&&m.owner===0)mineAt=performance.now()-t0;if(goneAt===null&&!G.heroes.some(x=>x.id===e.id))goneAt=performance.now()-t0;if(UI.rb&&!UI.rb.done)requestAnimationFrame(f)};f();p.then(()=>{UI.rb.done=1;res()})});
   const total=performance.now()-t0;A.rbEnd();return {nearM,nearE,mineAt,goneAt,total,TS}});
  ok(r.nearM<r.TS,'nicht an der Mine vorbei: '+r.nearM);ok(r.nearE<r.TS,'nicht am Kampfort vorbei: '+r.nearE);ok(r.mineAt!==null&&r.mineAt<r.total-50,'Flagge erst am Ende: '+JSON.stringify(r));ok(r.goneAt!==null&&r.goneAt<r.total-50,'Verlierer bis zum Ende sichtbar: '+JSON.stringify(r))},{timeout:30000});
+T('rückblick: Flaggenwechsel zeichnet nur Teilbereiche neu – Bild gleich wie komplett neu gezeichnet',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const ms=G.objs.filter(o=>o.type==='mine').slice(0,6);histRec(0);for(const m of ms)m.owner=0;newDay();for(const m of ms)m.owner=1;newDay();
+  G.players[1].out=true;G.over=true;showEnd(0);await sleep(200);A.rbStart();UI.rb.play=false;await sleep(300);centerOn(ms[0].x,ms[0].y);UI.lastSig=null;for(let k=0;k<80&&!layer;k++)await sleep(100);await sleep(300);
+  const fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let patched=0;const op=window.layerPatch;window.layerPatch=o=>{const v=op(o);if(v)patched++;return v};
+  const info0={layer:!!layer,i:UI.rb.i,own:ms.map(m=>m.owner),rec:G.hist.map(r=>r.d)};A.rbJump(1);await fr();await sleep(300);const a=ctx.getImageData(0,0,cv.width,cv.height).data;layer=null;UI.lastSig=null;await fr();await sleep(800);const b=ctx.getImageData(0,0,cv.width,cv.height).data;
+  window.layerPatch=op;let diff=0;for(let k=0;k<a.length;k+=4)if(Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])>30)diff++;A.rbEnd();return {patched,diff,total:a.length/4,info0}});
+ ok(r.patched>0,'kein Teil-Neuzeichnen '+JSON.stringify(r.info0));ok(r.diff<r.total*0.002,'Bild weicht ab: '+r.diff+' von '+r.total+' Pixeln')},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
