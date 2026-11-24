@@ -428,6 +428,11 @@ T('menü: Seitenmenü nennt Karte und wer gegen wen spielt; Hauptmenü verlässt
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:true,fac:'covenant',team:2}]});A.side(true);await sleep(200);const top=$('#sTop').innerText,sideTxt=$('#side').innerText;
   const day=G.day;A.menu();await sleep(300);const txt=$('#modal').innerText;return {top,sideTxt,bar:$('#mact').innerText.trim(),gone:G===null,back:/Zurück zum Spiel/.test(txt),resume:/Weiterspielen/.test(txt),side:$('#side').classList.contains('open')}});
  ok(/Chiemgau/.test(r.top)&&/Stefan/.test(r.top)&&/gegen/.test(r.top),'Seitenmenü: '+r.top);ok(r.gone,'Spiel noch offen');ok(!r.back,'„Zurück zum Spiel“ noch da');ok(r.resume,'„Weiterspielen“ fehlt');ok(!r.side,'Seitenmenü offen');eq(r.bar,'','Leiste unten noch sichtbar');ok(!/Losgehen|Zug beenden/.test(r.sideTxt),'Seitenmenü hat noch Losgehen/Zug beenden')});
+T('menü: Held im Seitenmenü antippen wählt ihn aus und lässt das Seitenmenü offen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=9999;const h1=__h();h1.x+=1;const h2=hireHero(t);UI.sel=h1.id;A.side(true);await sleep(200);
+  const tiles=[...document.querySelectorAll('#side .ptile')];const b=tiles.find(x=>(x.getAttribute('onclick')||'').includes('selHero('+h2.id));b.click();await sleep(200);
+  return {open:$('#side').classList.contains('open'),sel:UI.sel===h2.id,mobile:UI.mobile}});
+ ok(r.mobile,'kein Handy-Format');ok(r.sel,'Held nicht ausgewählt');ok(r.open,'Seitenmenü geschlossen')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

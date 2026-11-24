@@ -1940,7 +1940,7 @@ function renderSide(){if(UI.sim)return;UI.ver++;peekBanner();
  $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}</div><div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
- const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${hSrc(x)?`<img src="${hSrc(x)}" alt="">`:`<span class="emo">${FAC[x.f].cls[x.cls].i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
+ const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id},true)" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${hSrc(x)?`<img src="${hSrc(x)}" alt="">`:`<span class="emo">${FAC[x.f].cls[x.cls].i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
  html+=`<div class="ptiles">${hs.map(tile).join('')||'<div class="small">Keine Helden – heuere in einer Taverne an.</div>'}</div>`;
  if(h){const xpn=xpFor(h.level),xp0=h.level>1?xpFor(h.level-1):0;
   html+=`<div class="hero-hd" onclick="A.heroInfo()" title="Tippen für Beschreibung">${hSrc(h)?`<img src="${hSrc(h)}" alt="${h.name}">`:`<span class="emo">${FAC[h.f].cls[h.cls].i}</span>`}
@@ -2141,7 +2141,7 @@ function renderExchange(){const a=heroById(UI.xch.a),b=heroById(UI.xch.b);if(!a|
  <div class="choice even" style="margin-top:12px"><button class="btn big" onclick="A.xClose()">Fertig</button></div></div>`)}
 function armyArr(key){if(key==='xa')return heroById(UI.xch.a).army;if(key==='xb')return heroById(UI.xch.b).army;if(key==='g')return objById(UI.town).gar;if(key==='v'){const t=objById(UI.town);return heroAt(idx(t.x,t.y)).army}return heroById(UI.sel).army}
 const A={
- selHero(id){if(UI.mobile)A.side(false);UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h){centerOn(h.x,h.y);restorePlan(h)}renderSide()},
+ selHero(id,keep){if(UI.mobile&&!keep)A.side(false);/* im Seitenmenü offen lassen: dort will man die Werte sehen */UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h){centerOn(h.x,h.y);restorePlan(h)}renderSide()},
  nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=UI.tvc=(UI.tvc||0)+1;A.openTown(na.t.id)}},
  nextHero(){if(UI.busy||!G||G.mode!=='map')return;const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
@@ -2447,7 +2447,7 @@ function handleBack(){
  return false}
 window.addEventListener('popstate',()=>{const open=$('#modal').style.display==='flex',mb=open&&($('#modal .mback')||$('#modal .xbtn'));if(mb){mb.click();backTrap();return}
  if(!G){if(open&&$('#modal [data-ask]')){backTrap();return}if(!open||!$('#modal .startp')){startScreen(false);backTrap();return}
-  const now=Date.now();if(UI.backArm&&now-UI.backArm<3000){UI.backArm=0;history.back();return}UI.backArm=now;toast('Zum Verlassen nochmal „Zurück“ drücken');backTrap();return}
+  history.back();return}/* Hauptmenü ohne Spiel: Zurück verlässt die App sofort */
  if(handleBack()){backTrap();return}
  const now=Date.now();if(UI.backArm&&now-UI.backArm<3000){autoSave();UI.backArm=0;history.back();return}
  UI.backArm=now;toast('Zum Verlassen nochmal „Zurück“ drücken – dein Spiel wird gespeichert');backTrap()});
@@ -2497,7 +2497,8 @@ const CHANGELOG=[
  [15,"Android: Krone statt weißem Quadrat in der Statusleiste bei Benachrichtigungen"],
  [16,"Seitenmenü zeigt Karte und wer gegen wen spielt"],
  [17,"Hauptmenü verlässt das Spiel, Zurück-Taste schließt dann die App"],
- [18,"Seitenmenü am Handy ohne doppelte Knöpfe, Leiste verschwindet im Hauptmenü"]
+ [18,"Seitenmenü am Handy ohne doppelte Knöpfe, Leiste verschwindet im Hauptmenü"],
+ [19,"Zurück im Hauptmenü schließt die App sofort; Held im Seitenmenü antippen lässt es offen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
