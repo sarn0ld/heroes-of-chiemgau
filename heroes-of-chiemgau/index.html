@@ -787,7 +787,7 @@ function genWorld(o){
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
- G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=18;h.army[1].n+=8;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:4}}
+ G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
@@ -1133,7 +1133,7 @@ async function rbShow(i,anim){const R=UI.rb;if(!R)return;i=Math.max(0,Math.min(G
    if(p<1)requestAnimationFrame(f);else res()};f()});
   if(!UI.rb||UI.rb.i!==i)return}
  G.heroes=next;{const ch=[];G.histO.forEach((id,k)=>{const o=objById(id);if(o&&o.owner!==rec.o[k]){o.owner=rec.o[k];ch.push(o)}});layerPatch(ch)}UI.lastSig=null;renderSide();
- if(anim)for(const e of (rec.e||[]).filter(e=>e[7]!==1||(objById(e[4])||{}).type==='town').slice(0,3)){const H=G.histH||{},nm=(id,o)=>`<b style="color:${(G.players[o]||{}).color||'#ccc'}">${esc(id>=0&&H[id]?H[id].n:o>=0?G.players[o].name:'?')}</b>`;
+ if(anim)for(const e of (rec.e||[]).filter((e,k,a)=>(e[7]!==1||(objById(e[4])||{}).type==='town')&&!(e[7]===1&&a.some(b=>b[7]!==1&&b[4]===e[4]&&b[4]>=0))/* Einnahme nach Kampf um dieselbe Stadt nicht doppelt (ältere Aufzeichnungen) */).slice(0,3)){const H=G.histH||{},nm=(id,o)=>`<b style="color:${(G.players[o]||{}).color||'#ccc'}">${esc(id>=0&&H[id]?H[id].n:o>=0?G.players[o].name:'?')}</b>`;
   const tw=e[4]>=0?objById(e[4]):null;toast(tw?`🏰 ${nm(e[2],e[5])} erobert ${esc(tw.name)}`:`⚔️ ${nm(e[2],e[5])} besiegt ${nm(e[3],e[6])}`,2200)}
  rbBar()}
 function rbBar(){const R=UI.rb;if(!R)return;let d=document.getElementById('rbbar');if(!d){d=document.createElement('div');d.id='rbbar';document.body.appendChild(d)}
@@ -1297,8 +1297,9 @@ async function interact(h,o){
  return 'stay';
 }
 async function townAssault(h,o,t){
- if(armyCount(o.gar)>0){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
- const prev=o.owner;if(!armyCount(o.gar))histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
+ const fought=armyCount(o.gar)>0;/* vor dem Kampf merken – danach ist die Garnison leer */
+ if(fought){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
+ const prev=o.owner;if(!fought)histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
  {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`${townIcon(o,20)} ${o.name} wurde erobert!`);else if(prev===ME())toast(`${townIcon(o,20)} Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
@@ -1692,7 +1693,7 @@ function objValue(h,o,P){
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
    if(ally(o.owner,h.owner))return 0;
    if(o.owner<0&&leaveForHuman(o,h.owner))return 0;
-   {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:1.3)?(o.owner<0?12000:25000):0}
+   {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);const br=pDiff(h.owner)==='brutal'&&o.owner<0;/* brutal: neutrale Städte früh und mutig nehmen */return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:br?1.0:1.3)?(o.owner<0?(br?20000:12000):25000):0}
  }return 0}
 /* KI: übermächtige feindliche Helden (über 1,2-fach) und ihre grobe Reichweite im nächsten Zug (Bewegungspunkte/100 Felder) – nicht auf leicht */
 function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,r:Math.ceil(maxMp(e)/100)+1}))}
@@ -2548,7 +2549,9 @@ const CHANGELOG=[
  [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"],
  [28,"Stufenaufstieg erklärt, was Angriff, Verteidigung, Zaubermacht und Wissen bringen"],
  [29,"Neue Stufe „Brutal“ für Computer-Mitspieler"],
- [30,"Städte des Grabesbunds haben eigene, düstere Bilder"]
+ [30,"Städte des Grabesbunds haben eigene, düstere Bilder"],
+ [31,"Brutal: Computer startet mit mehr Truppen und nimmt neutrale Städte früher ein"],
+ [32,"Rückblick: Eroberungen nicht mehr doppelt gemeldet; Stadtbilder kleiner"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
