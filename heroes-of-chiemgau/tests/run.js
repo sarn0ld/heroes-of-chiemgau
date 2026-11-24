@@ -317,9 +317,9 @@ T('online live: Zug wird als kleine Ereignisse gesammelt und beim Zuschauer sich
   const h=__h(),f=idx(h.x,h.y),t=idx(h.x+1,h.y);G.mlog.push({s:++G.mseq,h:h.id,o:0,f,t});const m=G.objs.find(o=>o.type==='mine');m.owner=0;const e=G.heroes.find(x=>x.owner===1);G.heroes=G.heroes.filter(x=>x!==e);
   liveCollect();const ev=LIVE.ev.slice();
   /* Zuschauer: frischer Stand, Spieler 1 sieht zu */
-  __start();G.online={id:'live',slot:1,version:3};G.fog[1].fill(1);G.cur=0;UI.me=1;UI.peek=true;const h2=G.heroes.find(x=>x.owner===0),e2=G.heroes.find(x=>x.owner===1),m2=G.objs.find(o=>o.type==='mine');
+  __start();G.online={id:'live',slot:1,version:3,token:'t',server:'http://127.0.0.1:9'};/* Live-Abfrage im Hintergrund geht ins Leere statt auf eine fehlende Datei */G.fog[1].fill(1);G.cur=0;UI.me=1;UI.peek=true;const h2=G.heroes.find(x=>x.owner===0),e2=G.heroes.find(x=>x.owner===1),m2=G.objs.find(o=>o.type==='mine');
   h2.x=f%G.W;h2.y=(f/G.W)|0;h2.id=h.id;e2.id=e.id;const evil=[[1,m2.x,m2.y,99],[1,-5,3,0],[3,'x'],'quatsch',[0,9,h.id,-1,5]];
-  await liveApply(evil.concat(ev.map(x=>x[0]===11?[11,x[1],m2.x,m2.y,x[4]]:x)));const json=JSON.stringify(G);
+  await liveApply(evil.concat(ev.map(x=>x[0]===11?[11,x[1],m2.x,m2.y,x[4]]:x)));const json=JSON.stringify(G);UI.peek=false;
   return {ev,kinds:ev.map(x=>x[0]),pos:idx(h2.x,h2.y)===t,mine:m2.owner,gone:!G.heroes.includes(e2),seen:liveSeenGet(),size:JSON.stringify(ev).length}});
  ok(r.kinds.includes(0)&&r.kinds.includes(11)&&r.kinds.includes(13),'Ereignisse: '+JSON.stringify(r.ev));ok(r.size<200,'zu groß: '+r.size);
  ok(r.pos,'Held nicht bewegt');eq(r.mine,0,'Mine nicht übernommen');ok(r.gone,'gefallener Held noch da');ok(r.seen>=1,'nicht als gesehen gemerkt: '+r.seen)},{timeout:30000});
