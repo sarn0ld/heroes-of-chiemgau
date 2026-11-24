@@ -533,6 +533,16 @@ T('kampf: besiegter Held flieht in die Taverne, der Sieger erbeutet die Hälfte 
   e.army=emptyArmy();e.army[0]={t:'dragon',n:20};const e0=e.arts.length;G.players[0].ai=true;/* wie in Abwesenheit: niemand steuert */await battle(side('hero',e),side('hero',a));G.players[0].ai=false;
   const P=G.players[0],t=__myTown();t.b.tavern=1;P.res.gold=9999;const c=tavernCands(t,P)[0];return {n0,lv,inTav:(P.tav||[]).includes(a),onMap:G.heroes.includes(a),kept:a.arts.length,won:e.arts.length-e0,army:armyCount(a.army),first:c&&c.hero===a,esc:a.esc,lvNow:a.level}});
  ok(r.inTav&&!r.onMap,'nicht in der Taverne');ok(r.first,'nicht vorne in der Taverne');eq(r.won,Math.ceil(r.n0/2),'Beute');eq(r.kept,r.n0-Math.ceil(r.n0/2),'behalten');eq(r.army,0,'Armee');eq(r.lvNow,r.lv,'Stufe');eq(r.esc,'fall','Grund')},{timeout:30000});
+T('kampf: Sieg-Dialog nennt die Beute, Taverne zeigt mitgebrachte Artefakte statt Eigenschaften',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const a=__h(),e=G.heroes.find(h=>h.owner===1);a.army=emptyArmy();a.army[0]={t:'dragon',n:20};e.army=emptyArmy();e.army[0]={t:'spear',n:1};e.arts=['crown','boots','blade','ring'];UI.autoNext=true;
+  const pr=battle(side('hero',a),side('hero',e));let txt='';for(let i=0;i<200&&!txt;i++){await sleep(100);const m=document.querySelector('#modal [data-ask]');if(m&&G.mode!=='combat')txt=m.innerText}
+  for(let i=0;i<30;i++){const b=document.querySelector('#modal [data-ask] .btn');if(b)b.click();await sleep(80)}await pr;
+  /* Taverne des Verlierers */const P=G.players[1],t=G.objs.find(o=>o.type==='town'&&o.owner===1)||G.objs.find(o=>o.type==='town'&&o.owner!==0);t.owner=1;t.b.tavern=1;G.cur=1;UI.me=1;if(heroAt(idx(t.x,t.y)))heroAt(idx(t.x,t.y)).x++;
+  openTown(t);await sleep(300);const card=document.querySelector('#modal .tcand');const ctxt=card?card.innerText:'';const arts=card?card.querySelectorAll('.tarts .tchip').length:0;const perks=card?card.querySelectorAll('.perk,.perks li').length:-1;
+  const fresh=document.querySelectorAll('#modal .tcand')[1];const ftxt=fresh?fresh.innerText:'';closeModal();UI.town=null;G.cur=0;UI.me=0;
+  return {txt,ctxt,arts,kept:e.arts.length,inTav:(P.tav||[]).includes(e),ftxt}});
+ ok(/erbeutet/.test(r.txt),'Sieg-Dialog ohne Beute: '+r.txt);ok(r.inTav,'Verlierer nicht in der Taverne');
+ eq(r.arts,r.kept,'Artefakte auf der Karte');ok(/bringt 2 Artefakte mit/.test(r.ctxt),'Text: '+r.ctxt);ok(!/: \+\d/.test(r.ctxt),'Eigenschaften noch da: '+r.ctxt);ok(/: \+\d/.test(r.ftxt),'neuer Held ohne Eigenschaften: '+r.ftxt);ok(!/\/\*/.test(r.ctxt+r.ftxt),'Kommentar sichtbar')},{timeout:40000});
 T('ki: holt besiegte Helden aus der Taverne zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p);removeHero(h);h.army=emptyArmy();h.esc='fall';P.tav=[h];
   t.b.tavern=1;P.res.gold=99999;G.day=30;G.heroes=G.heroes.filter(x=>x.owner!==p);if(heroAt(idx(t.x,t.y)))heroAt(idx(t.x,t.y)).x++;aiTownTurn(t);return {back:G.heroes.includes(h),tav:P.tav.length,army:armyCount(h.army)}});
