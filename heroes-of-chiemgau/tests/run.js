@@ -401,6 +401,15 @@ T('rückblick: zeichnet Tage auf, spielt ohne Nebel ab, spult vor und zurück un
  ok(r.btn,'kein Rückblick-Knopf');ok(r.n>=5,'Tage: '+r.n);ok(r.allFog,'Nebel nicht weg');ok(/Start/.test(r.t0)&&/%/.test(r.t0),'Leiste: '+r.t0);
  eq(r.hx0,r.x0,'Start');eq(r.hx1,r.x0,'Tag 1');eq(r.hx3,r.x0+2,'Tag 3');ok(r.mine0<0&&r.mine3===0,'Mine '+r.mine0+'/'+r.mine3);
  ok(r.restored,'Stand nicht wiederhergestellt');ok(r.fogBack,'Nebel nicht zurück');ok(r.end&&r.barGone,'Endbildschirm fehlt');ok(r.h<300,'Leiste zu hoch: '+r.h);ok(r.size<5000,'zu groß: '+r.size)},{timeout:30000});
+T('karte: Tipp auf eigene Stadt fragt „öffnen oder hingehen“',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.objs=G.objs.filter(o=>o.type!=='mon');const t=__myTown(),h=__h();h.x=t.x;h.y=t.y;h.mp=5000;UI.sel=h.id;G.fog[0].fill(1);const P=findPaths(h);let st=-1;for(let i=0;i<G.W*G.H&&st<0;i++)if(P.dist[i]<Infinity&&pathTo(P,i).length===3&&!objAt(i))st=i;h.x=st%G.W;h.y=(st/G.W)|0;const sx=h.x,sy=h.y;
+  const tap=()=>{const om=window.mapTile;window.mapTile=()=>idx(t.x,t.y);try{onClick({preventDefault(){}})}finally{window.mapTile=om}};
+  tap();await sleep(500);const btns=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.trim());
+  [...document.querySelectorAll('#modal button')].find(b=>/Stadt öffnen/.test(b.innerText)).click();await sleep(300);const opened=UI.town===t.id;A.closeTown();await sleep(200);
+  tap();await sleep(500);[...document.querySelectorAll('#modal button')].find(b=>/hingehen/.test(b.innerText)).click();for(let k=0;k<40&&(h.x!==t.x||h.y!==t.y);k++)await sleep(100);const arrived=h.x===t.x&&h.y===t.y;
+  closeModal();/* kein Held ausgewählt: Stadt öffnet direkt */UI.town=null;UI.sel=null;h.x=sx;h.y=sy;tap();await sleep(300);const direct=UI.town===t.id;
+  return {btns,opened,arrived,direct}});
+ ok(r.btns.some(b=>/Stadt öffnen/.test(b))&&r.btns.some(b=>/hingehen/.test(b)),'Knöpfe: '+r.btns.join(' | '));ok(r.opened,'Stadt nicht geöffnet');ok(r.arrived,'Held nicht hingegangen');ok(r.direct,'ohne Held nicht direkt geöffnet')},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
