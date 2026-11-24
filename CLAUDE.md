@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 cd heroes-of-chiemgau
 python3 -m http.server 8000             # Spiel lokal: http://127.0.0.1:8000/index.html (file:// geht auch, aber ohne Service Worker)
-node tests/run.js                       # alle Tests (~2,5 min, Playwright + Chromium nötig)
+node tests/run.js                       # alle Tests (~2,5 min, 4 parallel; JOBS=1 für nacheinander; Playwright + Chromium nötig)
 node tests/run.js stadt kampf           # nur Tests, deren Name einen der Begriffe enthält
 LOG=1 node tests/run.js online         # dazu Browser-Ausgaben (console.log) anzeigen
 node tests/schwierigkeit.js 200 300 200 # Siegquoten messen (Partien je Stufe leicht/normal/schwer), ~2,5 min
@@ -26,7 +26,7 @@ node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 
 cd server && npx --no-install wrangler deploy   # Online-Server veröffentlichen (wrangler muss angemeldet sein)
 ```
 
-`tests/run.js` startet einen eigenen Webserver, öffnet jeden Test in einer frischen Seite (iPhone 13) und lässt einen Test auch bei JavaScript-Fehlern oder 404 fehlschlagen. Neue Tests dort mit `T('bereich: beschreibung', async pg => { ... })` anlegen; im Browser stehen Helfer bereit (`__start()`, `__h()`, `__myTown()`, `__spySfx()`). Der GitHub-Workflow „Spiel testen“ führt die Suite bei jedem Push aus (mit `CI=1`, dann ohne Tempo-Richtwert).
+`tests/run.js` startet einen eigenen Webserver, öffnet jeden Test in einer frischen Seite (iPhone 13) und lässt einen Test auch bei JavaScript-Fehlern oder 404 fehlschlagen. Neue Tests dort mit `T('bereich: beschreibung', async pg => { ... })` anlegen; im Browser stehen Helfer bereit (`__start()`, `__h()`, `__myTown()`, `__spySfx()`). Tests laufen parallel in mehreren Seiten; zeitempfindliche (`tempo:`, `darstellung:`, `zoom:` oder `{serial:true}`) danach einzeln. Bei jedem Push führt der Workflow „Spiel veröffentlichen“ zuerst die ganze Suite aus (mit `CI=1`, dann ohne Tempo-Richtwert) und veröffentlicht nur bei Grün. Lokal reichen deshalb meist die zur Änderung passenden Tests.
 
 ## Architektur (`index.html`, ~2300 Zeilen)
 
@@ -50,7 +50,7 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 
 ## Veröffentlichen
 
-`.github/workflows/spiel-veroeffentlichen.yml` kopiert nur `index.html`, `sw.js`, Manifest, Icons und `img/` nach `_site` (Tests/Server werden nicht veröffentlicht) und stempelt `APP_VER`. Push auf den Entwicklungszweig genügt; nach 1–2 Minuten sieht der Spieler den Update-Hinweis.
+`.github/workflows/spiel-veroeffentlichen.yml` testet zuerst (Job `tests`; schlägt einer fehl, wird nicht veröffentlicht), kopiert dann nur `index.html`, `sw.js`, Manifest, Icons und `img/` nach `_site` (Tests/Server werden nicht veröffentlicht) und stempelt `APP_VER`. Push auf den Entwicklungszweig genügt; nach etwa 4–5 Minuten (Tests + Veröffentlichen) sieht der Spieler den Update-Hinweis. „Spiel testen“ läuft nur noch von Hand.
 
 ## Arbeitsweise und Vorlieben des Projekts
 

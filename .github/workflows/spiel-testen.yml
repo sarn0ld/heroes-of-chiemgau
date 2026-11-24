@@ -1,9 +1,7 @@
 name: Spiel testen
 
+# Bei jedem Push testet schon „Spiel veröffentlichen“ (und veröffentlicht nur bei Grün) – hier nur noch von Hand starten
 on:
-  push:
-    branches: [ccr-d96ac0f2-e5eckb, main]
-    paths: ['heroes-of-chiemgau/**', '.github/workflows/spiel-testen.yml']
   workflow_dispatch:
 
 permissions:

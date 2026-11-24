@@ -659,7 +659,9 @@ T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(p
 (async()=>{const srv=await serve();const base=`http://127.0.0.1:${srv.address().port}/index.html`;
  const sel=tests.filter(t=>!filt.length||filt.some(f=>t.name.toLowerCase().includes(f)));
  const b=sel.some(t=>!t.opt.static)?await chromium.launch():null;let pass=0;const fails=[];const t0=Date.now();
- for(const t of sel){const s=Date.now();let err=null;
+ /* parallel in mehreren Seiten (Kerne ausnutzen); zeitempfindliche Tests (Tempo, Pixelvergleich, Zoom) danach einzeln */
+ const JOBS=+(process.env.JOBS||Math.min(4,require('os').cpus().length));const solo=t=>t.opt.serial||/^(tempo|darstellung|zoom):/.test(t.name);
+ const runOne=async t=>{const s=Date.now();let err=null;
   if(t.opt.static){try{await t.fn()}catch(e){err=e.message}}
   else{const ctx=await b.newContext(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:{...devices['iPhone 13']});const pg=await ctx.newPage();const errs=[],miss=[];
    pg.on('pageerror',e=>errs.push(e.message));if(process.env.LOG){pg.on('console',m=>console.log('    >',m.text()));pg.on('response',r=>{if(r.status()>=400)console.log('    > HTTP',r.status(),r.url())})}pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
@@ -668,6 +670,9 @@ T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(p
     await pg.waitForTimeout(150);if(errs.length)throw new Fail('JS-Fehler: '+errs.slice(0,2).join(' | '));if(miss.length)throw new Fail('fehlende Dateien: '+[...new Set(miss)].slice(0,4).join(', '))}
    catch(e){err=e instanceof Fail?e.message:'Absturz: '+String(e.message||e).split('\n')[0]}
    await ctx.close()}
-  const ms=((Date.now()-s)/1000).toFixed(1);if(err){fails.push(t.name);console.log(`✗ ${t.name}  (${ms}s)\n    → ${err}`)}else{pass++;console.log(`✓ ${t.name}  (${ms}s)`)}}
+  const ms=((Date.now()-s)/1000).toFixed(1);if(err){fails.push(t.name);console.log(`✗ ${t.name}  (${ms}s)\n    → ${err}`)}else{pass++;console.log(`✓ ${t.name}  (${ms}s)`)}};
+ const par=sel.filter(t=>!solo(t)),ser=sel.filter(solo);let next=0;
+ await Promise.all(Array.from({length:Math.max(1,JOBS)},async()=>{while(next<par.length)await runOne(par[next++])}));
+ for(const t of ser)await runOne(t);
  console.log(`\n${pass}/${sel.length} bestanden in ${Math.round((Date.now()-t0)/1000)} s`+(fails.length?`\nFehlgeschlagen:\n - ${fails.join('\n - ')}`:''));
  if(b)await b.close();srv.close();process.exit(fails.length?1:0)})();
