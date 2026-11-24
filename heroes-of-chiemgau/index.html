@@ -777,9 +777,13 @@ function genWorld(o){
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
+ ferryLanding();
  fixReach();
  UI.me=Math.max(0,G.players.findIndex(x=>!x.ai));
 }
+/* jeder Anleger braucht ein freies, begehbares Nachbarfeld zum Aussteigen – sonst ein Wald-/Bergfeld daneben zu Wiese machen */
+function ferryLanding(){for(const o of G.objs.filter(o=>o.type==='ferry')){const nb=D8.map(([dx,dy])=>[o.x+dx,o.y+dy]).filter(([x,y])=>inMap(x,y)).map(([x,y])=>idx(x,y));
+ if(nb.some(j=>TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)))continue;const j=nb.find(j=>G.terr[j]!=='water'&&!TER[G.terr[j]].p&&!objAt(j));if(j!=null)G.terr[j]='grass'}}
 function landmarksCG(K){
  const {at,occ,reach,guard,docks,dm}=K,W=G.W,spk=Object.keys(SP);
  const nearFree=(tx,ty)=>{let best=-1,bd=1e9;for(let y=Math.floor(ty)-7;y<=ty+7;y++)for(let x=Math.floor(tx)-7;x<=tx+7;x++){if(!inMap(x,y))continue;const i=idx(x,y);
@@ -2519,7 +2523,8 @@ const CHANGELOG=[
  [20,"Dialoge mit drei Knöpfen nicht mehr gequetscht"],
  [21,"Leiste unten auch in der Stadt: nächste Stadt, Bauen, Zug beenden"],
  [22,"Eroberte Städte behalten ihre freien Einheiten"],
- [23,"Rückblick: Helden ziehen über ihre Eroberungen und Kämpfe, Verlierer verschwinden dort"]
+ [23,"Rückblick: Helden ziehen über ihre Eroberungen und Kämpfe, Verlierer verschwinden dort"],
+ [24,"Anleger Schönau am Königssee nie mehr zugestellt"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
