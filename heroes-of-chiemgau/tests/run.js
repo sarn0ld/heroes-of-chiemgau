@@ -389,6 +389,18 @@ T('update: Hinweis zeigt ausklappbar, was sich geändert hat',async pg=>{
   return {l,none,broken,sum:d.querySelector('summary').innerText,li:[...d.querySelectorAll('li')].map(x=>x.innerHTML),grow:h1>h0,w}});
  eq(JSON.stringify(r.l),JSON.stringify(['neu <b>eins</b>','neu zwei']),'Einträge');eq(r.none,0,'gleiche Version');eq(r.broken,0,'kaputt');ok(/Was ist neu\? \(2\)/.test(r.sum),r.sum);
  ok(r.li[0].includes('&lt;b&gt;'),'nicht entschärft: '+r.li[0]);ok(r.grow,'klappt nicht auf');ok(r.w<=390,'zu breit: '+r.w)});
+T('rückblick: zeichnet Tage auf, spielt ohne Nebel ab, spult vor und zurück und stellt danach alles wieder her',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1),x0=h.x;const m=G.objs.find(o=>o.type==='mine'&&o.owner<0);
+  for(let d=0;d<4;d++){h.x=x0+d;if(d===2)m.owner=0;newDay()}/* 4 Tage */
+  G.players[1].out=true;G.over=true;showEnd(0);await sleep(300);const btn=[...document.querySelectorAll('#modal button')].find(b=>/Rückblick/.test(b.textContent));if(!btn)return {btn:false};
+  const fog0=G.fog[0].filter(Boolean).length,before=JSON.stringify({h:G.heroes,o:G.objs.map(o=>o.owner)});
+  A.rbStart();await sleep(200);A.rbJump(0);await sleep(100);const bar=document.getElementById('rbbar');const t0=bar.innerText;const hx0=G.heroes.find(x=>x.id===h.id).x,mine0=m.owner;const allFog=G.fog[0].every(Boolean);
+  A.rbStep();await sleep(1100);const hx1=G.heroes.find(x=>x.id===h.id).x;A.rbJump(3);await sleep(100);const hx3=G.heroes.find(x=>x.id===h.id).x,mine3=m.owner,t3=bar.innerText;
+  const big=bar.getBoundingClientRect();A.rbEnd();await sleep(200);const after=JSON.stringify({h:G.heroes,o:G.objs.map(o=>o.owner)});
+  return {btn:true,n:G.hist.length,t0,t3,hx0,hx1,hx3,x0,mine0,mine3,allFog,restored:before===after,fogBack:G.fog[0].filter(Boolean).length===fog0,end:/Rückblick/.test($('#modal').innerText),barGone:!document.getElementById('rbbar'),h:Math.round(big.height),size:JSON.stringify(G.hist).length}});
+ ok(r.btn,'kein Rückblick-Knopf');ok(r.n>=5,'Tage: '+r.n);ok(r.allFog,'Nebel nicht weg');ok(/Start/.test(r.t0)&&/%/.test(r.t0),'Leiste: '+r.t0);
+ eq(r.hx0,r.x0,'Start');eq(r.hx1,r.x0,'Tag 1');eq(r.hx3,r.x0+2,'Tag 3');ok(r.mine0<0&&r.mine3===0,'Mine '+r.mine0+'/'+r.mine3);
+ ok(r.restored,'Stand nicht wiederhergestellt');ok(r.fogBack,'Nebel nicht zurück');ok(r.end&&r.barGone,'Endbildschirm fehlt');ok(r.h<300,'Leiste zu hoch: '+r.h);ok(r.size<5000,'zu groß: '+r.size)},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

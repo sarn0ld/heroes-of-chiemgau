@@ -119,7 +119,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
-.toast.sticky{animation:none}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
+.toast.sticky{animation:none}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -1005,6 +1005,7 @@ function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  if(G.players[p].ai&&pDiff(p)==='hard')inc.gold+=500;
  return inc}
 function newDay(){
+ histRec();
  G.day++;const week=(G.day-1)%7===0;
  G.players.forEach((p,pi)=>{const inc=income(pi);RES.forEach(r=>p.res[r]+=inc[r])});
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
@@ -1012,7 +1013,7 @@ function newDay(){
   if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]+=Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
  if(week){for(const o of G.objs)if(o.type==='mon')o.n=Math.ceil(o.n*1.08);toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
-function dateStr(){const d=G.day-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
+function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
  if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
  {const P=G.players[G.cur];if(P&&!P.ai)P.own=G.objs.filter(x=>(x.type==='town'||x.type==='mine')&&x.owner===G.cur).map(x=>x.id)}/* für den Bericht beim nächsten Zugbeginn */
@@ -1059,7 +1060,7 @@ const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist?
 function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
- UI.busy=false;if(UI.sim)return;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
+ UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
  // Gewonnen hat das ganze Team des Siegers
  const mates=wi!=null?G.players.map((x,i)=>i).filter(i=>ally(i,wi)):[],teamWin=mates.length>1;
@@ -1076,9 +1077,43 @@ function showEnd(wi){
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
  <div class="estats">${box(G.day,'Tage gespielt')}${box(st.won,'Kämpfe gewonnen')}${box(st.lost,'Kämpfe verloren')}${box(st.towns,'Städte erobert')}${box(Math.max(st.maxLv||1,best?best.level:1),'höchste Heldenstufe')}${box(st.joined,'Kreaturen angeschlossen')}</div>
  ${joke?`<div class="ejoke">🦆 <i>${joke}</i></div>`:''}
- <div class="choice even" style="margin-top:12px"><button class="btn big" onclick="A.newGame()">⚔️ Neues Spiel</button><button class="btn big" onclick="G=null;startScreen(false)">☰ Hauptmenü</button></div></div>`);
+ <div class="choice even" style="margin-top:12px">${rbOk()?'<button class="btn big" onclick="A.rbStart()">🎬 Rückblick</button>':''}<button class="btn big" onclick="A.newGame()">⚔️ Neues Spiel</button><button class="btn big" onclick="G=null;startScreen(false)">☰ Hauptmenü</button></div></div>`);
 }
 
+/* ---------------- Rückblick ---------------- */
+// Am Ende jedes Tages: Heldenpositionen, Besitzer von Städten/Minen, Truppenstärke je Spieler und die Kämpfe des Tages (klein, ~0,5 KB/Tag).
+// G.histH merkt sich Name/Besitzer jedes Helden (fürs Zeichnen, auch wenn er später fällt); G.histO die festen Städte/Minen.
+function playerStr(p){if(G.players[p].out)return 0;let s=0;for(const h of G.heroes)if(h.owner===p)s+=armyStr(h.army,h);for(const t of G.objs)if(t.type==='town'&&t.owner===p)s+=armyStr(t.gar);return Math.round(s)}
+function histRec(d){if(UI.sim||!G||!G.objs)return;G.hist=G.hist||[];/* laufende Partien zeichnen ab jetzt auf */const day=d!=null?d:G.day,H=G.histH=G.histH||{};
+ if(!G.histO)G.histO=G.objs.filter(o=>o.type==='town'||o.type==='mine').map(o=>o.id);
+ const h=[];for(const x of G.heroes){if(!H[x.id])H[x.id]={n:x.name,o:x.owner,f:x.f,c:x.cls};h.push(x.id,x.owner,idx(x.x,x.y))}
+ const rec={d:day,h,o:G.histO.map(id=>{const o=objById(id);return o?o.owner:-1}),s:G.players.map((_,p)=>playerStr(p)),e:G.histEv||[]};G.histEv=[];
+ const last=G.hist[G.hist.length-1];if(last&&last.d===day)G.hist[G.hist.length-1]=rec;else G.hist.push(rec)}
+function rbOk(){return !!(G&&G.hist&&G.hist.length>1)}
+// Anzeige eines Tages: Helden (mit Gleiten vom Vortag), Besitzer, Kampfhinweise
+function rbHeroes(rec){const H=G.histH||{},out=[];for(let k=0;k<rec.h.length;k+=3){const id=rec.h[k],i=rec.h[k+2],m=H[id]||{n:'?',o:rec.h[k+1]};out.push({id,name:m.n,owner:rec.h[k+1],f:m.f||'kingdom',cls:m.c||0,x:i%G.W,y:(i/G.W)|0,army:emptyArmy(),arts:[],spells:[],mp:0})}return out}
+async function rbShow(i,anim){const R=UI.rb;if(!R)return;i=Math.max(0,Math.min(G.hist.length-1,i));const rec=G.hist[i],prev=G.heroes,next=rbHeroes(rec);R.i=i;
+ if(anim){const byId=new Map(prev.map(h=>[h.id,h]));const keep=next.filter(h=>byId.has(h.id));for(const h of keep){const p=byId.get(h.id);h.sx=p.x*TS;h.sy=p.y*TS}
+  /* Kamera: zum Kampf des Tages, sonst zur Mitte der bewegten Helden – nur wenn das nicht schon gut im Bild ist */
+  {const m=TS*2,inV=(x,y)=>{const vx=x*TS-UI.cam.x,vy=y*TS-UI.cam.y;return vx>=m&&vy>=m&&vx<=MW()-m&&vy<=MH()-m-200/UI.z/* Leiste unten verdeckt einen Teil */};
+   const e=(rec.e||[])[0];let t=null;if(e){if(!inV(e[0],e[1]))t=[e[0],e[1]]}
+   else if(!next.some(h=>inV(h.x,h.y))){const mv=keep.map(h=>({h,d:Math.hypot(h.x*TS-h.sx,h.y*TS-h.sy)})).sort((a,b)=>b.d-a.d)[0];if(mv)t=[mv.h.x,mv.h.y]}
+   if(t)await panTo(t[0],t[1]+Math.round(90/UI.z/TS),R.fast?150:400)}
+  if(!UI.rb||UI.rb.i!==i)return;
+  G.heroes=keep.concat(prev.filter(h=>!next.some(n=>n.id===h.id)));const t0=performance.now(),dur=R.fast?250:750;
+  await new Promise(res=>{const f=()=>{if(!UI.rb||UI.rb.i!==i){res();return}const p=Math.min(1,(performance.now()-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const h of keep){h.ax=h.sx+(h.x*TS-h.sx)*e;h.ay=h.sy+(h.y*TS-h.sy)*e}if(p<1)requestAnimationFrame(f);else res()};f()});
+  if(!UI.rb||UI.rb.i!==i)return}
+ G.heroes=next;G.histO.forEach((id,k)=>{const o=objById(id);if(o)o.owner=rec.o[k]});UI.lastSig=null;renderSide();
+ if(anim)for(const e of (rec.e||[]).slice(0,3)){const H=G.histH||{},nm=(id,o)=>`<b style="color:${(G.players[o]||{}).color||'#ccc'}">${esc(id>=0&&H[id]?H[id].n:o>=0?G.players[o].name:'?')}</b>`;
+  const tw=e[4]>=0?objById(e[4]):null;toast(tw?`🏰 ${nm(e[2],e[5])} erobert ${esc(tw.name)}`:`⚔️ ${nm(e[2],e[5])} besiegt ${nm(e[3],e[6])}`,2200)}
+ rbBar()}
+function rbBar(){const R=UI.rb;if(!R)return;let d=document.getElementById('rbbar');if(!d){d=document.createElement('div');d.id='rbbar';document.body.appendChild(d)}
+ const rec=G.hist[R.i],tot=rec.s.reduce((a,b)=>a+b,0)||1,n=G.hist.length;
+ const chips=G.players.map((p,k)=>({p,k,v:rec.s[k]})).filter(x=>x.v>0||!x.p.out).map(x=>`<span class="rbchip"><i style="background:${x.p.color}"></i>${esc(x.p.name)} <b>${Math.round(100*x.v/tot)} %</b></span>`).join('');
+ d.innerHTML=`<div class="rbtop"><b>🎬 Rückblick</b><span>${rec.d?'Tag '+rec.d:'Start'} · ${R.i+1}/${n}</span></div><div class="rbchips">${chips}</div>
+  <input type="range" min="0" max="${n-1}" value="${R.i}" oninput="A.rbJump(+this.value)">
+  <div class="rbbtns"><button class="btn" onclick="A.rbJump(0)">⏮<br>Anfang</button><button class="btn" onclick="A.rbJump(UI.rb.i-1)" ${R.i?'':'disabled'}>◀<br>Zurück</button><button class="btn" onclick="A.rbPlay()">${R.play?'⏸<br>Pause':'⏵<br>Abspielen'}</button><button class="btn" onclick="A.rbStep()" ${R.i<n-1?'':'disabled'}>⏩<br>Vor</button><button class="btn" onclick="A.rbEnd()">✖<br>Schließen</button></div>`}
+async function rbLoop(){const R=UI.rb;if(!R||R.loop)return;R.loop=true;try{while(UI.rb===R&&R.play&&R.i<G.hist.length-1){await rbShow(R.i+1,true);await sleep(R.fast?100:350)}}finally{R.loop=false}if(UI.rb===R&&R.i>=G.hist.length-1){R.play=false;rbBar()}}
 /* ---------------- Bewegung & Interaktion ---------------- */
 function canMove(h){if(!h||h.mp<70)return false;const u=idx(h.x,h.y),fog=G.fog[h.owner];for(const [dx,dy] of D8){const nx=h.x+dx,ny=h.y+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(fog&&!fog[v]))continue;const oh=heroAt(v);if(oh&&oh.owner===h.owner)continue;if(stepCost(u,v,h)<=h.mp)return true}return false}
 const _planC=new Map();
@@ -1526,6 +1561,7 @@ async function battle(a,d){
  const sides=[a,d];
  const w=await combat(a,d);
  elogBattle(a,d);elogWin(w);
+ if(!UI.sim&&a.kind!=='mon'&&d.kind!=='mon'){const sd=[a,d],W=sd[w],L=sd[1-w],r=d.ref||{};(G.histEv=G.histEv||[]).push([r.x|0,r.y|0,W.hero?W.hero.id:-1,L.hero?L.hero.id:-1,L.kind==='town'?L.ref.id:-1,W.owner,L.owner])}
  const human=C.human;
  const lossTxt=[];
  sides.forEach((sd,i)=>{const arr=emptyArmy(),lost={};
@@ -1659,7 +1695,7 @@ function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle(
   hud.innerHTML=`<b>⚔️ Runde ${C.round}</b><span style="color:#a8c8ff">${nm(C.sides[0])}</span> gegen <span style="color:#ffb0a0">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${uI(s.t)} ${U[s.t].n} (${s.n})</span>`:''}`;
   const canCast=hum&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
   act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''}>🤖<br>Auto</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
- hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
+ if(UI.rb){const rec=G.hist[UI.rb.i];hud.innerHTML=`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`}else hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
  const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
  act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
@@ -1697,7 +1733,7 @@ function drawHero(h){
  const px=(h.ax!==undefined?h.ax:h.x*TS)-UI.cam.x,py=(h.ay!==undefined?h.ay:h.y*TS)-UI.cam.y,cx=px+TS/2,cy=py+TS/2;
  const inTown=objAt(idx(h.x,h.y));const ox=inTown&&h.ax===undefined?14:0,oy=inTown&&h.ax===undefined?12:0;
  const im=IMG[heroKey(h)];
- if(im){const x=cx+ox,y=cy+oy-2,r=20,col=G.players[h.owner].color;
+ if(im){const x=cx+ox,y=cy+oy-2,r=UI.rb?34:20/* im Rückblick weit herausgezoomt: größer */,col=G.players[h.owner].color;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+r+2,r*.9,5,0,0,7);ctx.fill();
   if(h.id===UI.sel&&myTurn()){ctx.fillStyle='rgba(255,217,106,.85)';ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.fill()}
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r+2.5,0,7);ctx.fill();
@@ -1994,7 +2030,7 @@ function ask(title,text,buttons,img){return new Promise(res=>{
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
+const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
@@ -2202,7 +2238,7 @@ const A={
   modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn olbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">${olItem(g)}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button></div>`).join('')}
   <button class="btn mbtn" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>
   <div class="small" style="margin-top:10px">🔗 kopiert deinen eigenen Link zum Spiel, z. B. um es in der App am Home-Bildschirm zu öffnen.</div></div>`)},
- startWith(o){closeModal();genWorld(o);backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
+ startWith(o){closeModal();genWorld(o);G.hist=[];histRec(0);backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><button class="btn xbtn" title="Schließen" onclick="A.helpBack()">✖</button><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
@@ -2429,7 +2465,8 @@ const CHANGELOG=[
  [6,"Bericht „Während du weg warst“ zu Zugbeginn"],
  [7,"Wiederholung: Helden starten am richtigen Ort, gefallene bleiben sichtbar"],
  [8,"Update-Hinweis zeigt, was neu ist"],
- [9,"Update-Hinweis listet bis zu 30 Neuerungen"]
+ [9,"Update-Hinweis listet bis zu 30 Neuerungen"],
+ [10,"Rückblick auf die ganze Partie nach Sieg oder Niederlage"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
@@ -2588,6 +2625,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>{if(G&&G.online&&G.cur!==G.online.slot)checkOnline(false)});
 Object.assign(A,{
  onRefresh(){checkOnline(true)},
+ rbStart(){if(!rbOk())return;const me=ME();UI.rb={i:0,play:true,endHtml:$('#modal').innerHTML,save:{heroes:G.heroes,own:G.histO.map(id=>(objById(id)||{}).owner),fog:G.fog[me]}};
+  closeModal();G.fog[me]=new Array(G.W*G.H).fill(1);UI.fogv=(UI.fogv||0)+1;layer=null;document.getElementById('mact').style.visibility='hidden';
+  UI.z=0.4;centerOn(G.W>>1,G.H>>1);rbShow(0,false).then(rbLoop)},/* weit heraus, Kartenmitte: möglichst viel überblicken */
+ rbJump(i){if(!UI.rb)return;UI.rb.play=false;rbShow(i,false)},
+ rbStep(){if(!UI.rb)return;UI.rb.play=false;rbShow(UI.rb.i+1,true)},
+ rbPlay(){const R=UI.rb;if(!R)return;R.play=!R.play;if(R.play&&R.i>=G.hist.length-1)R.i=-1;rbBar();if(R.play){if(R.i<0)rbShow(0,false).then(rbLoop);else rbLoop()}},
+ rbEnd(){const R=UI.rb;if(!R)return;UI.rb=null;const me=ME();G.heroes=R.save.heroes;G.histO.forEach((id,k)=>{const o=objById(id);if(o)o.owner=R.save.own[k]});G.fog[me]=R.save.fog;UI.fogv=(UI.fogv||0)+1;layer=null;UI.lastSig=null;
+  const d=document.getElementById('rbbar');if(d)d.remove();document.getElementById('mact').style.visibility='';document.querySelectorAll('.toast').forEach(t=>t.remove());renderSide();modal(R.endHtml)},
  reportGo(i){closeModal();if(i>=0){centerOn(i%G.W,(i/G.W)|0);UI.sel=(heroAt(i)||{}).id||UI.sel;renderSide()}},
  async replay(){const r=replaySource();if(!r||UI.busy)return;closeModal();UI.peek=true;await playMoves(r.list,r.gone||[],'👀 Die letzte Runde noch einmal');renderSide()},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
