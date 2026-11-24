@@ -434,7 +434,9 @@ const TRAITS=[
  {k:/geige/i,x:1,st:{pow:1},d:'Geige: +1 Zaubermacht'},
  {k:/butterfass/i,x:1,st:{def:1},d:'Butterfass: +1 Verteidigung'},
 ];
-function townIcon(t,px){const k=IMGSRC['t_'+slug(t.name)]?'t_'+slug(t.name):'t_'+t.f;return iconHtml(k,FAC[t.f].town,px)}
+/* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
+function townImgKey(t){const s=slug(t.name),g=s+'-grab';return t.f==='covenant'&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}
+function townIcon(t,px){const k=townImgKey(t);return iconHtml(IMGSRC[k]?k:'t_'+t.f,FAC[t.f].town,px)}
 function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
  return {title:main?main.t:'',cls:main?main.cls:null,list:[main?`${main.t}: ${main.d}`:null,...ex.map(t=>t.d)].filter(Boolean)}}
 function heroPerks(h){if(!h.traits||!h.traits.length)return [];return h.title?[`${h.title}: ${h.traits[0]}`,...h.traits.slice(1)]:h.traits}
@@ -458,7 +460,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["burghausen", "prien-am-chiemsee", "rosenheim", "ruhpolding", "traunstein", "trostberg", "wasserburg-am-inn"]);
+const TOWN_IMG=new Set(["burghausen", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
@@ -470,7 +472,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
- for(const o of G.objs)if(o.type==='town'&&TOWN_IMG.has(slug(o.name)))loadImg('t_'+slug(o.name),`img/orte/${slug(o.name)}.webp`)}
+ for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
@@ -1757,7 +1759,7 @@ function drawObj(o){
  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,y+TS-8,18,6,0,0,7);ctx.fill();
  if(o.type==='mon'){ctx.strokeStyle='rgba(220,60,40,.75)';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx,y+TS-8,19,7,0,0,7);ctx.stroke()}
  switch(o.type){
-  case 'town':iconMap(IMG['t_'+slug(o.name)]?'t_'+slug(o.name):'t_'+o.f,FAC[o.f].town,cx,cy-6,46,true);flag(x+4,y-10,ownerCol(o.owner));
+  case 'town':{const k=townImgKey(o);iconMap(IMG[k]?k:'t_'+o.f,FAC[o.f].town,cx,cy-6,46,true)}flag(x+4,y-10,ownerCol(o.owner));
    ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(o.name,cx,y+TS+4);ctx.fillStyle=o.owner<0?'#eee':G.players[o.owner].color;ctx.fillText(o.name,cx,y+TS+4);break;
   case 'res':iconMap(k,RICON[o.kind],cx,cy,26,true);break;
   case 'camp':iconMap(k,o.alm?'🛖':'🔥',cx,cy,26,true);break;
@@ -2545,7 +2547,8 @@ const CHANGELOG=[
  [26,"Große Karte: Zugänge nach Salzburg mit Stufe-4-Wächtern statt Drachen und Seraphim"],
  [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"],
  [28,"Stufenaufstieg erklärt, was Angriff, Verteidigung, Zaubermacht und Wissen bringen"],
- [29,"Neue Stufe „Brutal“ für Computer-Mitspieler"]
+ [29,"Neue Stufe „Brutal“ für Computer-Mitspieler"],
+ [30,"Städte des Grabesbunds haben eigene, düstere Bilder"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
