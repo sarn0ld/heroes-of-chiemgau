@@ -2258,7 +2258,7 @@ const A={
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar,.toast').forEach(e=>e.remove());
-  /* wie beim frischen Start: Leiste unten, Kopfzeile, Infoleiste und Karte leeren */['mact','mhud','status','side'].forEach(id=>{const e=document.getElementById(id);if(e&&id!=='side')e.innerHTML='';});const sd=document.getElementById('sideX');if(sd)sd.innerHTML='';try{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}catch(e){}startScreen(false)},
+  /* wie beim frischen Start: Leiste unten, Kopfzeile, Infoleiste und Karte leeren */['mact','mhud','status','side'].forEach(id=>{const e=document.getElementById(id);if(e&&id!=='side')e.innerHTML='';});try{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}catch(e){}startScreen(false)},
  sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
@@ -2567,7 +2567,8 @@ const CHANGELOG=[
  [31,"Brutal: Computer startet mit mehr Truppen und nimmt neutrale Städte früher ein"],
  [32,"Rückblick: Eroberungen nicht mehr doppelt gemeldet; Stadtbilder kleiner"],
  [33,"Computer (schwer/brutal) schätzt Monster vorsichtiger ein und heuert nicht mehr neben übermächtigen Feinden an"],
- [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"]
+ [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"],
+ [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
