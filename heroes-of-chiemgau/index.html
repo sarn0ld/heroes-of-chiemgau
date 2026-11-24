@@ -119,6 +119,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
+#repskip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--mact,0px) + 14px);z-index:8;min-width:200px;box-shadow:0 4px 14px #000a}
 .toast.sticky{animation:none}.rpchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0;opacity:.85}.rpchk input{width:20px;height:20px;accent-color:var(--gold)}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
@@ -1061,7 +1062,10 @@ function startTurn(){
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
   renderSide()};
- if(G.online&&!UI.sim&&roundLog(G.players[ME()].seenSeq||0,ME()).length){renderSide();replayMoves().then(go)}else{if(G.online)G.players[ME()].seenSeq=G.mseq||0;go()}
+ const again=G.online&&!UI.sim?replayAgain():null;
+ if(G.online&&!UI.sim&&roundLog(G.players[ME()].seenSeq||0,ME()).length){renderSide();replayMoves().then(go)}
+ else if(again){renderSide();playMoves(again.list,again.gone||[],'👀 Das ist seit deinem letzten Zug passiert').then(go)}
+ else{if(G.online)G.players[ME()].seenSeq=G.mseq||0;go()}
 }
 function myHeroes(){return G.heroes.filter(h=>h.owner===ME())}
 function myTowns(){return G.objs.filter(o=>o.type==='town'&&o.owner===ME())}
@@ -1200,12 +1204,15 @@ async function followEnemy(h,tx,ty){const vx=tx*TS-UI.cam.x,vy=ty*TS-UI.cam.y,of
 async function replayMoves(){if(!G.online||!G.mlog&&!G.elog||UI.sim)return;G.mlog=G.mlog||[];const me=ME(),P=G.players[me],from=P.seenSeq||0;
  const list=roundLog(from,me);P.seenSeq=G.mseq||0;
  const humans=G.players.map((p,i)=>i).filter(i=>!G.players[i].ai&&!G.players[i].out);const minSeen=Math.min(...humans.map(i=>G.players[i].seenSeq||0));G.mlog=G.mlog.filter(m=>m.s>minSeen);if(G.elog)G.elog=G.elog.filter(m=>m.s>minSeen);const gone=G.gone||[];saveReplay(list,gone);if(G.gone)G.gone=G.gone.filter(g=>G.mlog.some(m=>m.h===g.id)||(G.elog||[]).some(m=>m.h===g.id||m.a===g.id||m.dk===0&&m.d===g.id));
- const live=liveSeenGet();await playMoves(list.filter(m=>m.s>live),gone,'👀 Das ist seit deinem letzten Zug passiert')}
+ await playMoves(list,gone,'👀 Das ist seit deinem letzten Zug passiert')}
+/* Schon gesehene Runde noch einmal, solange man in diesem Zug selbst noch nichts getan hat (App zu, Handy gesperrt, neu geladen …) */
+function replayAgain(){const on=G.online,me=ME(),P=G.players[me],r=readReplay();if(!r||r.v!==on.version)return null;
+ const acted=[...(G.mlog||[]),...(G.elog||[])].some(m=>m.o===me&&m.s>(P.seenSeq||0));return acted?null:r}
 /* Züge und Ereignisse abspielen (beim Zugbeginn, über „Wiederholen“ und live); Tippen überspringt.
    Nachspielen (nicht live): auf einer Anzeige-Kopie, die erst zum Stand vor der Runde zurückgedreht wird; danach gilt wieder der echte Stand. */
 async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
  const me=ME(),fog=G.fog[me],vis=i=>i>=0&&!!fog[i],live=!!opt.live,keep=live?null:{objs:G.objs,heroes:G.heroes},hid={};let shown=0;
- UI.busy=true;UI.repSkip=false;UI.replaying=true;
+ UI.busy=true;UI.repSkip=false;UI.replaying=true;repSkipBtn(true);
  try{
   if(keep){G.objs=JSON.parse(JSON.stringify(G.objs));G.heroes=JSON.parse(JSON.stringify(G.heroes));
    for(let i=list.length-1;i>=0;i--){const e=list[i];if(!e.k)continue;/* rückwärts zurückdrehen */
@@ -1231,7 +1238,9 @@ async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
    /* Held steht jetzt dort, wo er hingelaufen ist (wichtig, damit folgende Ereignisse an der richtigen Stelle passieren) */
    h.x=last.t%G.W;h.y=(last.t/G.W)|0;
    await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
- finally{if(keep){G.objs=keep.objs;G.heroes=keep.heroes}for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false}}
+ finally{if(keep){G.objs=keep.objs;G.heroes=keep.heroes}for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false;repSkipBtn(false)}}
+function repSkipBtn(on){let b=document.getElementById('repskip');if(!on){if(b)b.remove();return}if(b)return;
+ b=document.createElement('button');b.id='repskip';b.className='btn big';b.innerHTML='⏭ Überspringen';b.onclick=e=>{e.stopPropagation();UI.repSkip=true;b.disabled=true};document.body.appendChild(b)}
 /* Held suchen, wo immer er ist: Karte, Tavernen, gefallene (auch wenn er erst nach der gemerkten Runde fiel) */
 function heroAnywhere(id,gone){return heroById(id)||G.players.flatMap(p=>p.tav||[]).find(h=>h.id===id)||(gone||[]).find(h=>h.id===id)||(G.gone||[]).find(h=>h.id===id)||null}
 function ownAt(x,y){return G.objs.find(o=>o.x===x&&o.y===y&&(o.type==='mine'||o.type==='town'))}
@@ -2569,7 +2578,8 @@ const CHANGELOG=[
  [33,"Computer (schwer/brutal) schätzt Monster vorsichtiger ein und heuert nicht mehr neben übermächtigen Feinden an"],
  [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"],
  [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"],
- [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"]
+ [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"],
+ [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; Überspringen mit eigenem Knopf"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
@@ -2702,11 +2712,11 @@ function peekBanner(){const on=!!(G&&G.online&&UI.peek&&G.cur!==G.online.slot&&!
  if(!on){if(el)el.remove();return}if(!box)return;const t=`👀 Du schaust nur zu – <b style="color:${G.players[G.cur].color}">${esc(G.players[G.cur].name)}</b> ist am Zug`;
  if(!el){el=document.createElement('div');el.id='peekbar';el.className='toast sticky';box.prepend(el)}if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=t}}
 /* letzte nachgespielte Runde nur auf diesem Gerät merken (nicht im gemeinsamen Spielstand) */
-function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.flatMap(m=>[m.h,m.a,m.dk===0?m.d:null]));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
+function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.flatMap(m=>[m.h,m.a,m.dk===0?m.d:null]));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({v:G.online.version,list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
 /* Wiederholung: zuletzt hier nachgespielte Runde – sonst (anderes Gerät, noch nichts nachgespielt) die Züge der anderen aus dem gemeinsamen Protokoll */
 function replaySource(){const r=readReplay();if(r)return r;if(!G||!G.online)return null;const l=roundLog(0,ME());return l.length?{list:l,gone:G.gone||[]}:null}
 function readReplay(){try{const r=G&&G.online&&JSON.parse(localStorage.getItem('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
-addEventListener('pointerdown',()=>{if(UI.replaying)UI.repSkip=true},{capture:true});
+/* Überspringen nur mit dem Knopf (ein Tipp auf die Karte überspringt nichts mehr) */
 function showWaiting(){
  if(G.players[G.online.slot]&&G.players[G.online.slot].out)return showOut();
  const on=G.online,pl=G.players[G.cur]||{},h=G.heroes.find(x=>x.owner===G.cur);UI.me=on.slot;renderSide();

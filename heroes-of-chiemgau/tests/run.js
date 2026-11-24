@@ -288,9 +288,19 @@ T('online: „Wiederholen“ beim Warten spielt die letzte Runde noch einmal ab,
   G.cur=1;renderSide();const btn=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholung/.test(x.textContent));if(!btn)return {btn:false};const dis=btn.disabled;
   const before=JSON.stringify(G);const seen=new Set();const od=window.drawHero;window.drawHero=h=>{if(h.ax!==undefined)seen.add(h.id);od(h)};
   await A.replay();window.drawHero=od;const same=JSON.stringify(G)===before;
-  /* Tippen überspringt */const p=A.replay();await sleep(150);document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const t0=performance.now();await p;const skip=performance.now()-t0;
-  G.online=null;return {btn:true,dis,a:seen.has(a.id),b:seen.has(b.id),same,skip,busy:UI.busy}});
- ok(r.btn,'Knopf fehlt');ok(!r.dis,'Knopf grau');ok(r.a&&r.b,'nicht alle Züge gezeigt: '+JSON.stringify(r));ok(r.same,'Spielstand verändert');ok(r.skip<900,'Überspringen dauert '+r.skip);ok(!r.busy,'bleibt blockiert')},{timeout:30000});
+  /* Tippen auf die Karte überspringt nicht, der Knopf schon */const p=A.replay();await sleep(150);document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const tapSkip=UI.repSkip;const sb=document.getElementById('repskip');if(sb)sb.click();const t0=performance.now();await p;const skip=performance.now()-t0;const btnGone=!document.getElementById('repskip');
+  G.online=null;return {btn:true,dis,a:seen.has(a.id),b:seen.has(b.id),same,skip,busy:UI.busy,tapSkip,sb:!!sb,btnGone}});
+ ok(r.btn,'Knopf fehlt');ok(!r.dis,'Knopf grau');ok(r.a&&r.b,'nicht alle Züge gezeigt: '+JSON.stringify(r));ok(r.same,'Spielstand verändert');ok(r.sb,'kein Knopf „Überspringen“');ok(!r.tapSkip,'Tipp auf die Karte überspringt');ok(r.skip<900,'Überspringen dauert '+r.skip);ok(r.btnGone,'Knopf bleibt stehen');ok(!r.busy,'bleibt blockiert')},{timeout:30000});
+T('online: Nachspielen kommt bei jedem Betreten wieder, bis man sich selbst bewegt hat',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;
+  G.online={id:'wied',slot:0,version:7};G.mlog=[];G.mseq=0;const a=G.heroes.find(h=>h.owner===1);for(let k=0;k<2;k++)G.mlog.push({s:++G.mseq,h:a.id,o:1,f:idx(a.x+k,a.y),t:idx(a.x+k+1,a.y)});
+  const n=[];const o=window.playMoves;window.playMoves=async(l,g,i)=>{n.push(l.map(m=>m.s));return o(l,g,i)};
+  const enter=async()=>{G.cur=0;startTurn();for(let i=0;i<60&&(UI.replaying||UI.busy);i++)await sleep(100);const b=document.getElementById('repskip');if(b)b.click();for(let i=0;i<60&&UI.replaying;i++)await sleep(100)};
+  await enter();await enter();/* zweites Betreten ohne eigenen Zug: wieder */
+  const h=G.heroes.find(h=>h.owner===0);G.mlog.push({s:++G.mseq,h:h.id,o:0,f:idx(h.x,h.y),t:idx(h.x+1,h.y)});await enter();/* nach eigener Bewegung: nicht mehr */
+  G.online={id:'wied',slot:0,version:8};await enter();/* nächste Runde ohne neue Züge: alte Runde nicht */
+  window.playMoves=o;G.online=null;return n});
+ eq(JSON.stringify(r),'[[1,2],[1,2]]','abgespielt')},{timeout:40000});
 T('online: „Wiederholen“ ist grau, solange es nichts zu zeigen gibt',async pg=>{
  const r=await pg.evaluate(()=>{__start();G.online={id:'leer'};G.cur=1;renderSide();const b=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholung/.test(x.textContent));G.online=null;return b&&b.disabled});
  ok(r,'Knopf nicht grau')});
@@ -305,11 +315,11 @@ T('online live: Zug wird als kleine Ereignisse gesammelt und beim Zuschauer sich
   return {ev,kinds:ev.map(x=>x[0]),pos:idx(h2.x,h2.y)===t,mine:m2.owner,gone:!G.heroes.includes(e2),seen:liveSeenGet(),size:JSON.stringify(ev).length}});
  ok(r.kinds.includes(0)&&r.kinds.includes(11)&&r.kinds.includes(13),'Ereignisse: '+JSON.stringify(r.ev));ok(r.size<200,'zu groß: '+r.size);
  ok(r.pos,'Held nicht bewegt');eq(r.mine,0,'Mine nicht übernommen');ok(r.gone,'gefallener Held noch da');ok(r.seen>=1,'nicht als gesehen gemerkt: '+r.seen)},{timeout:30000});
-T('online live: beim Zugbeginn wird live Gesehenes nicht noch einmal abgespielt',async pg=>{
+T('online live: beim Zugbeginn wird die ganze Runde abgespielt, auch live Gesehenes',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);G.online={id:'dopp'};G.mlog=[];G.mseq=0;
   const a=G.heroes.find(h=>h.owner===1);for(let k=0;k<3;k++)G.mlog.push({s:++G.mseq,h:a.id,o:1,f:idx(a.x,a.y),t:idx(a.x+1,a.y)});localStorage.setItem('kk_live_dopp','2');
   const n=[];const o=window.playMoves;window.playMoves=async(l,g,i)=>{n.push(l.map(m=>m.s));return o(l,g,i)};await replayMoves();window.playMoves=o;const rep=readReplay();G.online=null;return {n,rep:rep&&rep.list.length}});
- eq(JSON.stringify(r.n),'[[3]]','abgespielt');eq(r.rep,3,'„Wiederholen“ soll die ganze Runde zeigen')},{timeout:30000});
+ eq(JSON.stringify(r.n),'[[1,2,3]]','abgespielt');eq(r.rep,3,'„Wiederholen“ soll die ganze Runde zeigen')},{timeout:30000});
 T('darstellung: Hinweis mit Symbol mitten im Satz bricht als Fließtext um',async pg=>{
  const r=await pg.evaluate(async()=>{__start();document.querySelectorAll('.toast').forEach(t=>t.remove());toast('Ein ziemlich langer Hinweis mit „🔄“ mitten im Satz, der umbrechen muss.',9999);await sleep(300);
   const e=document.querySelector('.toast .emot');return {d:getComputedStyle(e).display,h:document.querySelector('.toast').getBoundingClientRect().height}});
