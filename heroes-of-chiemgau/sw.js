@@ -1,6 +1,6 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v6';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'hoc-v7';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification('Heroes of Chiemgau', {
-    body: '⚔️ Du bist dran!', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'turn', renotify: true,
+    body: '⚔️ Du bist dran!', icon: 'icon-192.png', badge: 'badge-96.png' /* Android: nur die Umrisse zählen (weiß auf durchsichtig), sonst weißes Quadrat */, tag: 'turn', renotify: true,
   }));
 });
 self.addEventListener('notificationclick', e => {
