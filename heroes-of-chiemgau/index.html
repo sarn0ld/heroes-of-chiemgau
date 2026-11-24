@@ -2569,7 +2569,7 @@ const CHANGELOG=[
  [33,"Computer (schwer/brutal) schätzt Monster vorsichtiger ein und heuert nicht mehr neben übermächtigen Feinden an"],
  [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"],
  [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"],
- [36,"online: wer ausgeschieden ist, kann zuschauen, den Rückblick ansehen oder die Partie verlassen; Nachricht, wenn die Partie zu Ende ist"]
+ [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
@@ -2722,8 +2722,7 @@ function showOut(){const on=G.online,pl=G.players[G.cur]||{},me=G.players[on.slo
  modal(`<div class="panel" data-wait="1" data-out="1" style="text-align:center;min-width:min(360px,94vw);max-width:520px"><div class="dlg-img" style="font-size:96px;line-height:1.2">💀</div>
   <h2>Du bist ausgeschieden</h2><p>${dateStr()}. Du warst <b style="color:${me.color}">${esc(me.name)}</b>, jetzt ist <b style="color:${pl.color||'#fff'}">${esc(pl.name||'?')}</b> am Zug.</p>
   <p class="small">Du kannst weiter zuschauen oder dir im Rückblick ansehen, wie die Partie bisher gelaufen ist. Ist sie zu Ende, siehst du hier das Ergebnis${mine.push?' und bekommst eine Nachricht':''}.</p>
-  <div class="choice even">${rbOk()?'<button class="btn big" onclick="A.rbStart()">🎬 Rückblick</button>':''}<button class="btn big" onclick="A.onPeek()">🗺️ Karte ansehen</button></div>
-  <div class="choice even"><button class="btn" onclick="A.onLeave()">🚪 Partie verlassen</button><button class="btn" onclick="A.menu()">☰ Menü</button></div></div>`)}
+  <div class="choice even endbtns">${rbOk()?'<button class="btn big" onclick="A.rbStart()"><span>🎬</span><span>Rückblick</span></button>':''}<button class="btn big" onclick="A.onPeek()"><span>🗺️</span><span>Karte ansehen</span></button><button class="btn big" onclick="A.menu()"><span>☰</span><span>Menü</span></button></div></div>`)}
 function pollOnline(){clearTimeout(_pollT);_pollT=setTimeout(async()=>{if(!G||!G.online||myTurn()&&G.cur===G.online.slot){return}
   if(document.visibilityState==='visible')await checkOnline(false);pollOnline()},20000)}
 async function checkOnline(manual){const on=G&&G.online;if(!on||UI.rb)return;/* Rückblick läuft: später */
@@ -2746,7 +2745,6 @@ Object.assign(A,{
  reportGo(i){closeModal();if(i>=0){centerOn(i%G.W,(i/G.W)|0);UI.sel=(heroAt(i)||{}).id||UI.sel;renderSide()}},
  async replay(){const r=replaySource();if(!r||UI.busy)return;closeModal();UI.peek=true;await playMoves(r.list,r.gone||[],'👀 Die letzte Runde noch einmal');renderSide()},
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
- async onLeave(){const i=await ask('🚪 Partie verlassen','Die Partie verschwindet aus deiner Liste. Zuschauen und den Rückblick gibt es dann nicht mehr.',['Verlassen','Abbrechen']);if(i!==0)return showOut();forgetOnline(G.online.id);A.menu()},
  onPeek(){closeModal();UI.peek=true;renderSide();liveCatchUp().then(liveWatch)},
  async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
   toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug',human:true},{name:'debug',human:true}]})}).then(x=>x.json());
