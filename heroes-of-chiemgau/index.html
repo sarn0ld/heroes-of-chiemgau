@@ -1937,7 +1937,7 @@ function slotHtml(s,key,i,sel,clickable){
 function renderSide(){if(UI.sim)return;UI.ver++;peekBanner();
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[ME()];
- $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
+ $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}</div><div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
  const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id})" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${hSrc(x)?`<img src="${hSrc(x)}" alt="">`:`<span class="emo">${FAC[x.f].cls[x.cls].i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
@@ -2205,7 +2205,7 @@ const A={
   let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
- menu(){startScreen(true)},
+ menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());startScreen(false)},
  sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
@@ -2241,10 +2241,9 @@ const A={
   const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
-  const olItem=g=>{const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
+  const olItem=g=>{
    const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';
-   if(g.pl&&g.pl.length){const teams=[];g.pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===g.slot?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
-    who=`<span class="msub olwho">${teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}</span>`}
+   if(g.pl&&g.pl.length)who=`<span class="msub olwho">${whoVsWho(g.pl,g.slot)}</span>`
    else who=`<span class="msub">${esc(g.name||'')}</span>`;
    const curN=g.pl&&g.cur!=null&&g.pl[g.cur]?esc(g.pl[g.cur].n):'',ago=agoTxt(g.updated);
    const st=g.turn?'<span class="msub" style="color:#ffd96a">du bist dran</span>':`<span class="msub">${curN?curN+' ist dran':'warten auf Mitspieler'}${ago?' · zuletzt '+ago:''}</span>`;
@@ -2284,6 +2283,10 @@ Object.assign(A,{
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
+const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
+/* „Juli &amp; Arne gegen Stefan“ bzw. „Jeder gegen jeden: …“ – in Spielerfarben, der eigene Name fett */
+function whoVsWho(pl,me){const teams=[];pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===me?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
+ return teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}
 function startScreen(inGame){
  UI.page='start';backTrap();UI.inGame=!!inGame;
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
@@ -2489,7 +2492,9 @@ const CHANGELOG=[
  [12,"Knöpfe im Sieg- und Niederlagenfenster einheitlich"],
  [13,"Computer weicht übermächtigen Helden aus, auf schwer bündelt er seine Truppen"],
  [14,"Schließen-Knopf im Update-Hinweis größer"],
- [15,"Android: Krone statt weißem Quadrat in der Statusleiste bei Benachrichtigungen"]
+ [15,"Android: Krone statt weißem Quadrat in der Statusleiste bei Benachrichtigungen"],
+ [16,"Seitenmenü zeigt Karte und wer gegen wen spielt"],
+ [17,"Hauptmenü verlässt das Spiel, Zurück-Taste schließt dann die App"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

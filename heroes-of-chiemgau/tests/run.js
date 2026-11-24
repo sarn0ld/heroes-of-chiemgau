@@ -424,6 +424,10 @@ T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
   const P=findPaths(b,true);if(P.dist[idx(m.x,m.y)]===Infinity)return {skip:true};G.heroes=G.heroes.filter(x=>x.owner===p);const n0=armyCount(m.army);await aiHeroTurn(b);
   return {main:armyCount(m.army)-n0,left:b.army.filter(Boolean).length}});
  if(r.skip)return;ok(r.main>0,'Hauptheld bekam nichts');eq(r.left,1,'Nebenheld behält eine Truppe')},{timeout:30000});
+T('menü: Seitenmenü nennt Karte und wer gegen wen spielt; Hauptmenü verlässt das Spiel',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:true,fac:'covenant',team:2}]});A.side(true);await sleep(200);const top=$('#sTop').innerText;
+  const day=G.day;A.menu();await sleep(300);const txt=$('#modal').innerText;return {top,gone:G===null,back:/Zurück zum Spiel/.test(txt),resume:/Weiterspielen/.test(txt),side:$('#side').classList.contains('open')}});
+ ok(/Chiemgau/.test(r.top)&&/Stefan/.test(r.top)&&/gegen/.test(r.top),'Seitenmenü: '+r.top);ok(r.gone,'Spiel noch offen');ok(!r.back,'„Zurück zum Spiel“ noch da');ok(r.resume,'„Weiterspielen“ fehlt');ok(!r.side,'Seitenmenü offen')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
