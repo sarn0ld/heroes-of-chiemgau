@@ -1142,7 +1142,7 @@ async function rbShow(i,anim){const R=UI.rb;if(!R)return;i=Math.max(0,Math.min(G
  rbBar()}
 function rbBar(){const R=UI.rb;if(!R)return;let d=document.getElementById('rbbar');if(!d){d=document.createElement('div');d.id='rbbar';document.body.appendChild(d)}
  const rec=G.hist[R.i],tot=rec.s.reduce((a,b)=>a+b,0)||1,n=G.hist.length;
- const chips=G.players.map((p,k)=>({p,k,v:rec.s[k]})).filter(x=>x.v>0||!x.p.out).map(x=>`<span class="rbchip"><i style="background:${x.p.color}"></i>${esc(x.p.name)} <b>${Math.round(100*x.v/tot)} %</b></span>`).join('');
+ const chips=G.players.map((p,k)=>({p,k,v:rec.s[k]})).filter(x=>x.v>0||!x.p.out||rec.o.includes(x.k)||rec.h.some((v,j)=>j%3===1&&v===x.k))/* Ausgeschiedene, solange sie an diesem Tag noch etwas besaßen (auch mit leerer Stadt) */.map(x=>`<span class="rbchip"><i style="background:${x.p.color}"></i>${esc(x.p.name)} <b>${Math.round(100*x.v/tot)} %</b></span>`).join('');
  d.innerHTML=`<div class="rbtop"><b>🎬 Rückblick</b><span>${rec.d?'Tag '+rec.d:'Start'} · ${R.i+1}/${n}</span></div><div class="rbchips">${chips}</div>
   <input type="range" min="0" max="${n-1}" value="${R.i}" oninput="A.rbJump(+this.value)">
   <div class="rbbtns"><button class="btn" onclick="A.rbJump(0)">⏮<br>Anfang</button><button class="btn" onclick="A.rbJump(UI.rb.i-1)" ${R.i?'':'disabled'}>◀<br>Zurück</button><button class="btn" onclick="A.rbPlay()">${R.play?'⏸<br>Pause':'⏵<br>Abspielen'}</button><button class="btn" onclick="A.rbStep()" ${R.i<n-1?'':'disabled'}>⏩<br>Vor</button><button class="btn" onclick="A.rbEnd()">✖<br>Schließen</button></div>`}
@@ -2581,7 +2581,8 @@ const CHANGELOG=[
  [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"],
  [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"],
  [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; „Replay überspringen“ mit eigenem Knopf"],
- [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"]
+ [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"],
+ [39,"Rückblick: Ausgeschiedene stehen in der Leiste, solange sie noch eine Stadt oder einen Helden hatten"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

@@ -460,6 +460,12 @@ T('stadt: Leiste unten bleibt sichtbar – nächste Stadt, Bauen und Zug beenden
   const d0=G.day;[...document.querySelectorAll('#mact .btn')].find(b=>/Zug Ende/.test(b.innerText)).click();for(let k=0;k<50&&G.cur!==0||k<3;k++)await sleep(100);
   return {free,btns,afterStadt,afterBauen,t1:t1.id,t2:t2.id,closed:!UI.town&&$('#modal').style.display!=='flex'||!UI.town,day:G.day>d0}});
  ok(r.free,'Leiste verdeckt');ok(r.btns.some(b=>/Bauen/.test(b)),'Knöpfe: '+r.btns.join(' | '));eq(r.afterStadt,r.t2,'Stadt-Knopf blättert nicht');eq(r.afterBauen,r.t1,'Bauen springt nicht');ok(r.closed&&r.day,'Zug nicht beendet')},{timeout:40000});
+T('rückblick: Ausgeschiedener steht in der Leiste, solange er an dem Tag noch eine Stadt hatte (auch ohne Truppen)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',hero:'Juli',name:'Juli'}]});
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===1);for(const h of G.heroes.filter(h=>h.owner===1))removeHero(h);t.gar=emptyArmy();G.day=2;histRec();
+  t.owner=0;G.players[1].out=true;G.day=3;histRec();G.over=true;
+  A.rbStart();await sleep(200);A.rbJump(1);await sleep(200);const d1=document.getElementById('rbbar').innerText;A.rbJump(G.hist.length-1);await sleep(200);const d2=document.getElementById('rbbar').innerText;A.rbEnd();return {d1,d2}});
+ ok(/Computer/.test(r.d1),'Tag 2 ohne Ausgeschiedenen: '+r.d1);ok(!/Computer/.test(r.d2),'letzter Tag mit Ausgeschiedenem: '+r.d2)},{timeout:30000});
 T('rückblick: Held zieht über eingenommene Mine und Kampfort, Verlierer verschwindet dort',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1),m=G.objs.find(o=>o.type==='mine'&&o.owner<0);const x0=h.x,y0=h.y;
   histRec(0);/* Tag 1: h nimmt Mine, besiegt e an dessen Platz, endet wieder zu Hause */
