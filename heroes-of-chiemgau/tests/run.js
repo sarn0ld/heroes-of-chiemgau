@@ -410,6 +410,20 @@ T('karte: Tipp auf eigene Stadt fragt „öffnen oder hingehen“',async pg=>{
   closeModal();/* kein Held ausgewählt: Stadt öffnet direkt */UI.town=null;UI.sel=null;h.x=sx;h.y=sy;tap();await sleep(300);const direct=UI.town===t.id;
   return {btns,opened,arrived,direct}});
  ok(r.btns.some(b=>/Stadt öffnen/.test(b))&&r.btns.some(b=>/hingehen/.test(b)),'Knöpfe: '+r.btns.join(' | '));ok(r.opened,'Stadt nicht geöffnet');ok(r.arrived,'Held nicht hingegangen');ok(r.direct,'ohne Held nicht direkt geöffnet')},{timeout:30000});
+T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='chest');const p=1,t=G.objs.find(o=>o.type==='town'&&o.owner===p),a=G.heroes.find(x=>x.owner===p),me=__h();
+  G.heroes=G.heroes.filter(x=>x===a||x===me);a.army=emptyArmy();a.army[0]={t:FAC[a.f].units[0],n:10};me.army=emptyArmy();me.army[0]={t:'dragon',n:10};
+  const P=findPaths(a);let spot=-1;for(let i=0;i<G.W*G.H&&spot<0;i++)if(P.dist[i]<Infinity&&pathTo(P,i).length===6&&!objAt(i)&&!heroAt(i))spot=i;a.x=spot%G.W;a.y=(spot/G.W)|0;a.mp=maxMp(a);
+  /* Truhe zwei Felder vom Helden, Feind daneben */const P2=findPaths(a);let ci=-1;for(let i=0;i<G.W*G.H&&ci<0;i++)if(P2.dist[i]<Infinity&&pathTo(P2,i).length===2&&!objAt(i)&&!heroAt(i))ci=i;
+  G.objs.push({id:99999,type:'chest',x:ci%G.W,y:(ci/G.W)|0});me.x=ci%G.W+1;me.y=(ci/G.W)|0;
+  G.players[p].diff='normal';await aiHeroTurn(a);return {chest:G.objs.some(o=>o.id===99999),inTown:a.x===t.x&&a.y===t.y,alive:G.heroes.includes(a)}});
+ ok(r.chest,'Truhe neben dem Feind geholt');ok(r.alive,'Held gefallen');ok(r.inTown,'nicht in die Stadt zurückgezogen')},{timeout:30000});
+T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');const p=1;G.players[p].diff='hard';const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:20};b.army[1]={t:FAC[b.f].units[1],n:10};
+  const P=findPaths(b,true);if(P.dist[idx(m.x,m.y)]===Infinity)return {skip:true};G.heroes=G.heroes.filter(x=>x.owner===p);const n0=armyCount(m.army);await aiHeroTurn(b);
+  return {main:armyCount(m.army)-n0,left:b.army.filter(Boolean).length}});
+ if(r.skip)return;ok(r.main>0,'Hauptheld bekam nichts');eq(r.left,1,'Nebenheld behält eine Truppe')},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

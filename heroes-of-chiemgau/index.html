@@ -1137,7 +1137,7 @@ async function moveHero(h,steps){
   const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t,h);
   if(h.mp<c)break;
   const eh=heroAt(t),o=objAt(t);
-  if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}break}
+  if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}else if(!isHuman(h.owner)&&k===steps.length-1){aiMerge(h,eh);did=true}break}
    if(ally(eh.owner,h.owner)){if(isMe(h.owner)&&!UI.sim)toast(`${heroIcon(eh,20)} ${esc(eh.name)} ist dein Verbündeter.`);UI.path=null;delete h.plan;break}
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
     if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
@@ -1662,19 +1662,33 @@ function objValue(h,o,P){
    if(o.owner<0&&leaveForHuman(o,h.owner))return 0;
    {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:1.3)?(o.owner<0?12000:25000):0}
  }return 0}
+/* KI: übermächtige feindliche Helden (über 1,2-fach) und ihre grobe Reichweite im nächsten Zug (Bewegungspunkte/100 Felder) – nicht auf leicht */
+function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,r:Math.ceil(maxMp(e)/100)+1}))}
+function aiDanger(th,i){const x=i%G.W,y=(i/G.W)|0;return th.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=e.r)}
+function ownTownAt(i,p){const o=objAt(i);return !!(o&&o.type==='town'&&o.owner===p)}
+/* KI auf schwer bündelt: Hauptheld = stärkster Held; Nebenhelden bringen ihm ihre Truppen */
+function aiMain(p){if(pDiff(p)!=='hard')return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
+function aiMerge(a,b){const st=a.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean).sort((x,y)=>x[1]-y[1]);const keep=st.length?st[0][0]:-1;
+ for(let i=0;i<7;i++){const x=a.army[i];if(!x||i===keep)continue;if(addUnits(b.army,x.t,x.n))a.army[i]=null}}
 async function aiHeroTurn(h){
  const tried=new Set();
  for(let it=0;it<14;it++){
   if(!G.heroes.includes(h)||G.over||h.mp<70)return;
-  const P=findPaths(h),z=zocMap(),hs=armyStr(h.army,h),pl=G.players[h.owner];
+  const P=findPaths(h),z=zocMap(),hs=armyStr(h.army,h),pl=G.players[h.owner],th=aiThreats(h),here=idx(h.x,h.y);
+  /* in Gefahr und schon in eigener Stadt: dort bleiben */
+  if(th.length&&aiDanger(th,here)&&ownTownAt(here,h.owner))return;
   let best=null,bs=0;
-  const consider=(i,v,key)=>{if(v<=0||tried.has(key)||P.dist[i]===Infinity)return;
+  const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
+   if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&m.n*U[m.t].aiv*1.6>hs)return}
-   const sc=v/Math.pow(1+P.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key}}};
+   const sc=v/Math.pow(1+PP.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key,P:PP}}};
+  /* in Gefahr: Rückzug in eine eigene Stadt */
+  if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);
+  {const m=aiMain(h.owner);if(m&&m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(m.x,m.y)))consider(idx(m.x,m.y),5000+hs*0.5,'m'+m.id,findPaths(h,true))}
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
   for(const e of G.heroes){if(ally(e.owner,h.owner))continue;const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
   if(!best)return;
-  const steps=pathTo(P,best.i);
+  const steps=pathTo(best.P||P,best.i);
   const did=await moveHero(h,steps);
   if(!did||idx(h.x,h.y)===P.s)tried.add(best.key);
   if(h.mp<=0)return;
@@ -2472,7 +2486,8 @@ const CHANGELOG=[
  [9,"Update-Hinweis listet bis zu 30 Neuerungen"],
  [10,"Rückblick auf die ganze Partie nach Sieg oder Niederlage"],
  [11,"Tipp auf eigene Stadt: öffnen oder Held hinschicken"],
- [12,"Knöpfe im Sieg- und Niederlagenfenster einheitlich"]
+ [12,"Knöpfe im Sieg- und Niederlagenfenster einheitlich"],
+ [13,"Computer weicht übermächtigen Helden aus, auf schwer bündelt er seine Truppen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
