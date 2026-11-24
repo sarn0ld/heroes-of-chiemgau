@@ -447,11 +447,11 @@ T('rückblick: Held zieht über eingenommene Mine und Kampfort, Verlierer versch
   histRec(0);/* Tag 1: h nimmt Mine, besiegt e an dessen Platz, endet wieder zu Hause */
   G.histEv=[[m.x,m.y,h.id,-1,m.id,0,-1,1],[e.x,e.y,h.id,e.id,-1,0,1]];m.owner=0;const ex=e.x,ey=e.y;G.heroes=G.heroes.filter(x=>x!==e);histRec(1);
   G.players[1].out=true;G.over=true;showEnd(0);await sleep(200);A.rbStart();await sleep(100);A.rbJump(0);await sleep(100);
-  let nearM=1e9,nearE=1e9,mineAt=null,goneAt=null;const t0=performance.now();const p=rbShow(1,true);
-  await new Promise(res=>{const f=()=>{const hh=G.heroes.find(x=>x.id===h.id);if(hh&&hh.ax!==undefined){nearM=Math.min(nearM,Math.hypot(hh.ax-m.x*TS,hh.ay-m.y*TS));nearE=Math.min(nearE,Math.hypot(hh.ax-ex*TS,hh.ay-ey*TS))}
+  let mineAt=null,goneAt=null;const t0=performance.now();const p=rbShow(1,true);
+  await new Promise(res=>{const f=()=>{
    if(mineAt===null&&m.owner===0)mineAt=performance.now()-t0;if(goneAt===null&&!G.heroes.some(x=>x.id===e.id))goneAt=performance.now()-t0;if(UI.rb&&!UI.rb.done)requestAnimationFrame(f)};f();p.then(()=>{UI.rb.done=1;res()})});
-  const total=performance.now()-t0;A.rbEnd();return {nearM,nearE,mineAt,goneAt,total,TS}});
- ok(r.nearM<r.TS,'nicht an der Mine vorbei: '+r.nearM);ok(r.nearE<r.TS,'nicht am Kampfort vorbei: '+r.nearE);ok(r.mineAt!==null&&r.mineAt<r.total-50,'Flagge erst am Ende: '+JSON.stringify(r));ok(r.goneAt!==null&&r.goneAt<r.total-50,'Verlierer bis zum Ende sichtbar: '+JSON.stringify(r))},{timeout:30000});
+  const total=performance.now()-t0;/* der berechnete Weg (unabhängig von der Bildrate): Start → Mine → Kampfort → Ziel */const hh=G.heroes.find(x=>x.id===h.id),pts=(hh&&hh.pts||[]).map(p=>p.join(','));const viaM=pts.includes((m.x*TS)+','+(m.y*TS)),viaE=pts.includes((ex*TS)+','+(ey*TS));A.rbEnd();return {viaM,viaE,mineAt,goneAt,total,TS}});
+ ok(r.viaM,'Weg führt nicht über die Mine');ok(r.viaE,'Weg führt nicht über den Kampfort');ok(r.mineAt!==null&&r.mineAt<r.total-50,'Flagge erst am Ende: '+JSON.stringify(r));ok(r.goneAt!==null&&r.goneAt<r.total-50,'Verlierer bis zum Ende sichtbar: '+JSON.stringify(r))},{timeout:30000});
 T('rückblick: Flaggenwechsel zeichnet nur Teilbereiche neu – Bild gleich wie komplett neu gezeichnet',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const ms=G.objs.filter(o=>o.type==='mine').slice(0,6);histRec(0);for(const m of ms)m.owner=0;newDay();for(const m of ms)m.owner=1;newDay();
   G.players[1].out=true;G.over=true;showEnd(0);await sleep(200);A.rbStart();UI.rb.play=false;await sleep(300);centerOn(ms[0].x,ms[0].y);UI.lastSig=null;for(let k=0;k<80&&!layer;k++)await sleep(100);await sleep(300);
