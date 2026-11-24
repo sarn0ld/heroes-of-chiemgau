@@ -1,8 +1,8 @@
 // Schwierigkeit messen: ganze Partien Computer gegen Computer (Spieler 0 spielt mit KI-Logik), 4 Tabs parallel, ohne Zeichnen.
-// Aufruf: node tests/schwierigkeit.js <leicht> <normal> <schwer> [karte]   (Anzahl Partien je Stufe, z. B. 200 300 200; karte: chiemgau (Standard) oder hh)
+// Aufruf: node tests/schwierigkeit.js <leicht> <normal> <schwer> [karte] [brutal]   (Anzahl Partien je Stufe, z. B. 200 300 200; karte: chiemgau (Standard) oder hh)
 // Zielwerte Siegquote: leicht ~7/8, normal ~5/8, schwer ~1/8. Unter 100 Partien je Stufe streut das Ergebnis stark.
 const {chromium}=require('playwright');const MAP=process.argv[5]||'chiemgau';
-const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(process.argv[3]??8)],['hard',+(process.argv[4]??4)]])for(let k=0;k<n;k++)jobs.push(d);
+const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(process.argv[3]??8)],['hard',+(process.argv[4]??4)],['brutal',+(process.argv[6]??0)]])for(let k=0;k<n;k++)jobs.push(d);
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
   await pg.goto(''+require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href+'');await pg.waitForTimeout(300);
@@ -16,5 +16,5 @@ const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(pro
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(300);res.push(r);console.log(JSON.stringify(r))}
   if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
  await Promise.all([0,1,2,3].map(worker));
- for(const d of ['easy','normal','hard']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'(davon du vorn',a.filter(x=>x.sieger==='offen'&&x.vorn).length+')','Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
+ for(const d of ['easy','normal','hard','brutal']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'(davon du vorn',a.filter(x=>x.sieger==='offen'&&x.vorn).length+')','Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
  console.log('GESAMT',Math.round((Date.now()-t0)/1000),'s');await b.close()})();

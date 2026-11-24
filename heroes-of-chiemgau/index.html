@@ -386,6 +386,8 @@ function ally(a,b){return a===b||(a>=0&&b>=0&&!!G.players[a]&&!!G.players[b]&&te
 function hasTeams(){return G.players.some((P,i)=>G.players.some((Q,j)=>i!==j&&ally(i,j)))}
 // Schwierigkeit je Computerspieler (ältere Spielstände: eine für alle)
 function pDiff(p){const P=G.players[p];return (P&&P.diff)||G.diff||'normal'}
+/* „brutal“ spielt wie „schwer“ (Ausweichen, Bündeln …), nur mit mehr Mitteln */
+function hardish(p){const d=pDiff(p);return d==='hard'||d==='brutal'}
 function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
@@ -731,7 +733,7 @@ function genWorld(o){
    while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
    if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
  const reach=reachFrom(i0);
- const dm={easy:0.65,normal:1,hard:1.35}[o.diff];
+ const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff];
  for(const t of towns){const F=FAC[t.f];
   const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
   if(cg&&t.cap)tw.b.hall2=1;
@@ -778,12 +780,12 @@ function genWorld(o){
  for(let k=0;k<Math.round(A/48);k++){const i=take(j=>dT(j)>4);if(i>=0)mkMon(i,0)}
  // Namen für Minen nach dem nächsten Ort
  if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
- const base={easy:[20000,30,30,15],normal:[10000,20,20,8],hard:[7000,15,15,4]}[o.diff];
- const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12]}[o.diff];
+ const base={easy:[20000,30,30,15],normal:[10000,20,20,8],hard:[7000,15,15,4],brutal:[7000,15,15,4]}[o.diff];
+ const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[22000,40,40,18]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
- G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}
+ G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=18;h.army[1].n+=8;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:4}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
@@ -1006,17 +1008,17 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 
 /* ---------------- Rundenablauf ---------------- */
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
-function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8}[pDiff(att)]||15)}
+function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8,brutal:6}[pDiff(att)]||15)}
 /* Große Karte mit wenigen Spielern: viel freies Land, das der Mensch besser nutzt – KI bekommt mehr Einkommen */
 function bigBoost(){return G&&G.map==='hh'?1+0.05*Math.max(0,6-G.players.length):1}
 function AIF(p){const f=AIF0(p),b=bigBoost();return b>1?{agg:Math.min(f.agg,1.2),inc:f.inc*b,rec:Math.max(f.rec,1)}:f}
-function AIF0(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
+function AIF0(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1},brutal:{agg:0.95,inc:1.6,rec:1.1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
   if(o.type==='mine'){if(o.kind==='gold')inc.gold+=1000;else if(o.kind==='crystal')inc.crystal+=1;else inc[o.kind]+=2}}
  for(const h of G.heroes)if(h.owner===p){if(h.inc)for(const k in h.inc)inc[k]+=h.inc[k];inc.gold+=[0,125,250,500][skl(h,'landbesitz')]}
  if(G.players[p].bot)inc.gold=Math.round(inc.gold*AIF(p).inc);
- if(G.players[p].ai&&pDiff(p)==='hard')inc.gold+=500;
+ if(G.players[p].ai&&pDiff(p)==='hard')inc.gold+=500;if(G.players[p].ai&&pDiff(p)==='brutal')inc.gold+=1000;
  return inc}
 function newDay(){
  histRec();
@@ -1669,7 +1671,7 @@ function aiTownTurn(t){
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
- if(t.b.tavern&&nh<Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
+ if(t.b.tavern&&nh<(pDiff(t.owner)==='brutal'?Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7))):Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10))))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
 }
@@ -1695,7 +1697,7 @@ function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.ar
 function aiDanger(th,i){const x=i%G.W,y=(i/G.W)|0;return th.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=e.r)}
 function ownTownAt(i,p){const o=objAt(i);return !!(o&&o.type==='town'&&o.owner===p)}
 /* KI auf schwer bündelt: Hauptheld = stärkster Held; Nebenhelden bringen ihm ihre Truppen */
-function aiMain(p){if(pDiff(p)!=='hard')return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
+function aiMain(p){if(!hardish(p))return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
 function aiMerge(a,b){const st=a.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean).sort((x,y)=>x[1]-y[1]);const keep=st.length?st[0][0]:-1;
  for(let i=0;i<7;i++){const x=a.army[i];if(!x||i===keep)continue;if(addUnits(b.army,x.t,x.n))a.army[i]=null}}
 async function aiHeroTurn(h){
@@ -2272,7 +2274,7 @@ const A={
   for(const k of nSlots()){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
    players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
-  const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['hard','normal','easy'].find(d=>ds.includes(d))||'normal';
+  const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['brutal','hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
@@ -2295,7 +2297,7 @@ const A={
   Die Fähren ⛴️ in Prien-Stock und Gstadt bringen dich nach Herrenchiemsee (dort wartet ein Schatz) und zur Fraueninsel. Gipfelkreuze ✝️ geben Erfahrung, Brauereien 🍺 Gold, Salinen 🧂 Salz.</p>
   <p><b>Haberer &amp; Habsburger:</b> Die große Karte für bis zu 6 Spieler: Bayern im Norden (Wasserburg, Burghausen, Kloster Gars, Trostberg) gegen die untoten Österreicher im Süden (Kufstein, Salzburg, Walchsee, Bad Reichenhall) – angeführt von Sisi, Andreas Hofer, der Sennerin von der Gwirchtalm und Wolferl Mozart.
   Der Süden kommt langsamer durch die Berge, hat dafür Salzbergwerke, Gipfelkreuze und mehr Startgold. Die Talstraße verbindet die österreichischen Städte, das Moor (Schönramer Filz) bremst zwischen Teisendorf und der Salzach, die Königssee-Fähre führt nach St. Bartholomä. Bei „jeder gegen jeden“ starten alle weit verteilt.</p>
-  <p><b>Teams &amp; Mitspieler:</b> Bei „Neues Spiel“ wählst du Held, Karte und dann die Mitspieler: Mensch, Computer oder leer – jeweils mit Team-Nummer, Computer mit eigener Stufe (Leicht, Normal, Schwer) und wählbarem Helden.
+  <p><b>Teams &amp; Mitspieler:</b> Bei „Neues Spiel“ wählst du Held, Karte und dann die Mitspieler: Mensch, Computer oder leer – jeweils mit Team-Nummer, Computer mit eigener Stufe (Leicht, Normal, Schwer, Brutal – für erfahrene Spieler) und wählbarem Helden.
   Gleiche Team-Nummer heißt verbündet: Verbündete greifen sich nicht an, sehen die Karte gemeinsam und gewinnen zusammen, sobald nur noch ihr Team übrig ist. Ungleiche Teams (z. B. 4 gegen 2) sind erlaubt.</p>
   <p><b>Abenteuerkarte:</b> Klicke auf ein Feld, um den Weg anzuzeigen (grün = heute erreichbar). Erneuter Klick oder <kbd>Leertaste</kbd> startet die Bewegung.
   Sammle Rohstoffe 💰🪵🪨💎, öffne Truhen 🧰, erobere Minen ⛏️ für tägliches Einkommen, trinke an Brunnen ⛲, lerne Zauber an Schreinen ⛩️ und Erfahrung an Steinen 🗿.
@@ -2360,7 +2362,7 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  ${hh?'<div class="small" style="margin:4px 0 6px">Dein Team startet als Bayern im Norden, das erste gegnerische Team als Österreicher im Süden.</div>':''}<div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
  ${nSlots().map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
   <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):q.hero)}</select>
-  <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}</select>
+  <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}${o('brutal','Brutal',q.diff==='brutal')}</select>
   <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span></div></div>`}).join('')}
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
@@ -2542,7 +2544,8 @@ const CHANGELOG=[
  [25,"Rückblick reagiert schneller"],
  [26,"Große Karte: Zugänge nach Salzburg mit Stufe-4-Wächtern statt Drachen und Seraphim"],
  [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"],
- [28,"Stufenaufstieg erklärt, was Angriff, Verteidigung, Zaubermacht und Wissen bringen"]
+ [28,"Stufenaufstieg erklärt, was Angriff, Verteidigung, Zaubermacht und Wissen bringen"],
+ [29,"Neue Stufe „Brutal“ für Computer-Mitspieler"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

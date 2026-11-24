@@ -462,6 +462,12 @@ T('rückblick: Flaggenwechsel zeichnet nur Teilbereiche neu – Bild gleich wie 
 T('fähigkeiten: Stufenaufstieg erklärt, was der gewählte Grundwert bringt (mit Zahlen)',async pg=>{
  const r=await pg.evaluate(()=>{__start();const h=__h();h.spells=['bolt'];const before=JSON.stringify([h.att,h.def,h.pow,h.know]);const t={att:statEffect(h,'att'),def:statEffect(h,'def'),pow:statEffect(h,'pow'),know:statEffect(h,'know')};return {t,same:before===JSON.stringify([h.att,h.def,h.pow,h.know])}});
  for(const k of ['att','def','pow','know'])ok(/\d+ statt \d+/.test(r.t[k]),k+': '+r.t[k]);ok(/Blitzschlag/.test(r.t.pow),'Zaubermacht: '+r.t.pow);ok(/Mana/.test(r.t.know),'Wissen: '+r.t.know);ok(r.same,'Werte des Helden verändert')});
+T('teams: Stufe „Brutal“ ist wählbar und gibt dem Computer mehr als „schwer“',async pg=>{
+ const r=await pg.evaluate(()=>{const s=d=>{__start({diff:d,players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant',diff:d}]});const P=G.players[1],h=G.heroes.find(x=>x.owner===1);return {gold:P.res.gold,army:armyStr(h.army),inc:AIF(1).inc,main:!!aiMain(1)}};
+  const hard=s('hard'),brutal=s('brutal');return {hard,brutal}});
+ ok(r.brutal.gold>r.hard.gold,'Startgold '+JSON.stringify(r));ok(r.brutal.army>r.hard.army,'Starttruppe');ok(r.brutal.inc>r.hard.inc,'Einkommen');ok(r.brutal.main,'bündelt nicht wie schwer');
+ const opt=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);const o=[...$('#pd1').options].map(x=>x.textContent);$('#pd1').value='brutal';A.ngPlayersNext();await sleep(500);return {o,d:G.players[1].diff}});
+ ok(opt.o.includes('Brutal'),'Einrichtung bietet kein Brutal: '+opt.o.join(','));eq(opt.d,'brutal','Stufe übernommen')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
