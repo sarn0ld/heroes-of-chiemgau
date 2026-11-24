@@ -1241,7 +1241,7 @@ async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
    await sleep(UI.repSkip?0:300)}finally{delete h.ax;delete h.ay;if(ghost)G.heroes=G.heroes.filter(x=>x!==h)}}}
  finally{if(keep){G.objs=keep.objs;G.heroes=keep.heroes}for(const h of G.heroes){delete h.ax;delete h.ay}UI.busy=false;UI.replaying=false;UI.repSkip=false;repSkipBtn(false)}}
 function repSkipBtn(on){let b=document.getElementById('repskip');if(!on){if(b)b.remove();return}if(b)return;
- b=document.createElement('button');b.id='repskip';b.className='btn big';b.innerHTML='⏭ Überspringen';b.onclick=e=>{e.stopPropagation();UI.repSkip=true;b.disabled=true};document.body.appendChild(b)}
+ b=document.createElement('button');b.id='repskip';b.className='btn big';b.innerHTML='⏭ Replay überspringen';b.onclick=e=>{e.stopPropagation();UI.repSkip=true;b.disabled=true};document.body.appendChild(b)}
 /* Held suchen, wo immer er ist: Karte, Tavernen, gefallene (auch wenn er erst nach der gemerkten Runde fiel) */
 function heroAnywhere(id,gone){return heroById(id)||G.players.flatMap(p=>p.tav||[]).find(h=>h.id===id)||(gone||[]).find(h=>h.id===id)||(G.gone||[]).find(h=>h.id===id)||null}
 function ownAt(x,y){return G.objs.find(o=>o.x===x&&o.y===y&&(o.type==='mine'||o.type==='town'))}
@@ -2580,7 +2580,7 @@ const CHANGELOG=[
  [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"],
  [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"],
  [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"],
- [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; Überspringen mit eigenem Knopf"],
+ [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; „Replay überspringen“ mit eigenem Knopf"],
  [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
