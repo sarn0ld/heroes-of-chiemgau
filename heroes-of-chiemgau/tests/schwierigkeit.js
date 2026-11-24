@@ -10,11 +10,11 @@ const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(pro
    const r=await pg.evaluate(async([d,MAP])=>{UI.sim=true;const f=Math.random()<.5?'kingdom':'covenant',hs=['Juli','Arne','Stefan','David','Julebär'];const hn=hs[Math.floor(Math.random()*5)];A.startWith({map:MAP,diff:d,players:[{ai:false,fac:f,hero:hn,name:hn},{ai:true,fac:f==='kingdom'?'covenant':'kingdom'}]});G.players[0].ai=true;UI.autoplay=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
     const snap={};UI.simMaxDay=70;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
-    while(!fin&&!G.over&&G.day<70&&Date.now()-t1<(MAP==='hh'?90000:30000)){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1)]}
+    while(!fin&&!G.over&&G.day<70&&Date.now()-t1<(MAP==='hh'?90000:30000)){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1),G.objs.filter(o=>o.type==='town'&&o.owner===1).length]}
     const alive=p=>G.objs.some(o=>o.type==='town'&&o.owner===p)||G.heroes.some(h=>h.owner===p);
-    return {d,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',vorn:str(0)>str(1),woche3:snap[2]||null,sek:Math.round((Date.now()-t1)/1000)}},[d,MAP]);
+    return {d,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',vorn:str(0)>str(1),woche3:snap[2]||null,kiStaedte:(snap[2]||snap[1]||[0,0,0])[2],sek:Math.round((Date.now()-t1)/1000)}},[d,MAP]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(300);res.push(r);console.log(JSON.stringify(r))}
   if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
  await Promise.all([0,1,2,3].map(worker));
- for(const d of ['easy','normal','hard','brutal']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'(davon du vorn',a.filter(x=>x.sieger==='offen'&&x.vorn).length+')','Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
+ for(const d of ['easy','normal','hard','brutal']){const a=res.filter(x=>x.d===d);if(!a.length)continue;console.log('ERGEBNIS',d,'KI-Städte an Tag 15–21 Ø',(a.reduce((t,x)=>t+(x.kiStaedte||0),0)/a.length).toFixed(1),'du gewinnst',a.filter(x=>x.sieger==='du').length+'/'+a.length,'offen',a.filter(x=>x.sieger==='offen').length,'(davon du vorn',a.filter(x=>x.sieger==='offen'&&x.vorn).length+')','Ø Tage',Math.round(a.reduce((t,x)=>t+x.tag,0)/a.length))}
  console.log('GESAMT',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
