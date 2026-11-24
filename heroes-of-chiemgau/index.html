@@ -369,11 +369,11 @@ function skOffers(h){const sk=h.sk||(h.sk={}),ks=Object.keys(sk);
  const o=[];if(up.length)o.push(pick(up));const rest=shuffle(nw.concat(up.filter(k=>!o.includes(k))));for(const k of rest){if(o.length>=2)break;if(!o.includes(k))o.push(k)}return o}
 /* was ein Punkt mehr in diesem Grundwert bringt – mit den echten Zahlen des Helden (Stufenaufstieg) */
 function statEffect(h,k){const v=hstat(h,k);
- if(k==='att')return `Angriff ${v} → ${v+1}: alle Truppen treffen härter (ca. +5 % Schaden je Punkt Überlegenheit)`;
- if(k==='def')return `Verteidigung ${v} → ${v+1}: alle Truppen nehmen weniger Schaden (ca. −3 bis −5 %)`;
- if(k==='know'){const m0=maxMana(h);h.know=(h.know||0)+1;const m1=maxMana(h);h.know--;return `Mana ${m0} → ${m1}: mehr Zauber pro Kampf`}
+ if(k==='att')return `Angriff ${v+1} statt ${v}: alle Truppen treffen härter (ca. +5 % Schaden je Punkt Überlegenheit)`;
+ if(k==='def')return `Verteidigung ${v+1} statt ${v}: alle Truppen nehmen weniger Schaden (ca. 3 bis 5 % weniger)`;
+ if(k==='know'){const m0=maxMana(h);h.know=(h.know||0)+1;const m1=maxMana(h);h.know--;return `Mana ${m1} statt ${m0}: mehr Zauber pro Kampf`}
  if(k==='pow'){const sp=['bolt','inferno','arrow','heal'].find(x=>h.spells.includes(x)),p0=spellPower(h),a0=sp?spellAmt(sp,h):0;h.pow=(h.pow||0)+1;const a1=sp?spellAmt(sp,h):0,p1=spellPower(h);h.pow--;
-  return sp?`${SP[sp].n} ${a0} → ${a1} ${sp==='heal'?'Heilung':'Schaden'}, Segen-Zauber wirken ${p0+1} → ${p1+1} Runden`:`stärkere Zauber: Schaden und Heilung wachsen mit jedem Punkt`}
+  return sp?`${SP[sp].n}: ${a1} statt ${a0} ${sp==='heal'?'Heilung':'Schaden'}, Segen-Zauber wirken ${p1+1} statt ${p0+1} Runden`:`stärkere Zauber: Schaden und Heilung wachsen mit jedem Punkt`}
  return ''}
 function maxMana(h){return Math.round(hstat(h,'know')*10*[1,1.25,1.5,2][skl(h,'intelligenz')])}
 function maxMp(h){let a=0;for(const x of h.arts)a+=ART[x].mp||0;return Math.round((1500+a+(h.mpb||0))*(1+0.1*skl(h,'logistik')))}
