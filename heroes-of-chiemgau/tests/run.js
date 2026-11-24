@@ -433,6 +433,15 @@ T('menü: Held im Seitenmenü antippen wählt ihn aus und lässt das Seitenmenü
   const tiles=[...document.querySelectorAll('#side .ptile')];const b=tiles.find(x=>(x.getAttribute('onclick')||'').includes('selHero('+h2.id));b.click();await sleep(200);
   return {open:$('#side').classList.contains('open'),sel:UI.sel===h2.id,mobile:UI.mobile}});
  ok(r.mobile,'kein Handy-Format');ok(r.sel,'Held nicht ausgewählt');ok(r.open,'Seitenmenü geschlossen')});
+T('stadt: Leiste unten bleibt sichtbar – nächste Stadt, Bauen und Zug beenden direkt aus der Stadt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const t1=__myTown(),t2=G.objs.find(o=>o.type==='town'&&o.owner<0);t2.owner=0;G.players[0].res.gold=50000;G.players[0].res.wood=G.players[0].res.ore=50;
+  A.openTown(t1.id);await sleep(300);const m=$('#modal').getBoundingClientRect(),a=$('#mact').getBoundingClientRect(),btns=[...document.querySelectorAll('#mact .btn')].map(b=>b.innerText.replace(/\n/g,' ').trim());
+  const free=m.bottom<=a.top+1&&a.height>30;
+  [...document.querySelectorAll('#mact .btn')].find(b=>/Stadt/.test(b.innerText)).click();await sleep(300);const afterStadt=UI.town;
+  [...document.querySelectorAll('#mact .btn')].find(b=>/Bauen/.test(b.innerText)).click();await sleep(300);const afterBauen=UI.town;
+  const d0=G.day;[...document.querySelectorAll('#mact .btn')].find(b=>/Zug Ende/.test(b.innerText)).click();for(let k=0;k<50&&G.cur!==0||k<3;k++)await sleep(100);
+  return {free,btns,afterStadt,afterBauen,t1:t1.id,t2:t2.id,closed:!UI.town&&$('#modal').style.display!=='flex'||!UI.town,day:G.day>d0}});
+ ok(r.free,'Leiste verdeckt');ok(r.btns.some(b=>/Bauen/.test(b)),'Knöpfe: '+r.btns.join(' | '));eq(r.afterStadt,r.t2,'Stadt-Knopf blättert nicht');eq(r.afterBauen,r.t1,'Bauen springt nicht');ok(r.closed&&r.day,'Zug nicht beendet')},{timeout:40000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

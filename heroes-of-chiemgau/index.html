@@ -119,7 +119,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
-.toast.sticky{animation:none}/* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
+.toast.sticky{animation:none}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -1015,7 +1015,7 @@ function newDay(){
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
+ if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;if(UI.town)A.closeTown();closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
  {const P=G.players[G.cur];if(P&&!P.ai)P.own=G.objs.filter(x=>(x.type==='town'||x.type==='mine')&&x.owner===G.cur).map(x=>x.id)}/* für den Bericht beim nächsten Zugbeginn */
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
@@ -1121,6 +1121,9 @@ const _planC=new Map();
 function canStep(h){if(!h)return false;const pth=UI.path&&UI.path.hid===h.id&&UI.path.steps.length?UI.path:null;if(pth)return h.mp>=stepCost(idx(h.x,h.y),pth.steps[0],h);
  if(h.plan!=null&&idx(h.x,h.y)!==h.plan){const key=[h.x,h.y,h.plan,G.day,G.objs.length,UI.fogv].join(',');let first=_planC.get(h.id);if(!first||first.key!==key){const P=findPaths(h,!!heroAt(h.plan));first={key,c:P.dist[h.plan]<Infinity?stepCost(idx(h.x,h.y),pathTo(P,h.plan)[0],h):null};_planC.set(h.id,first)}if(first.c!=null)return h.mp>=first.c}
  return canMove(h)}
+/* nächste eigene Stadt (nach der offenen) mit etwas Bezahlbarem zum Bauen */
+function nextBuildTown(){if(!G||!myTurn())return null;const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town),order=ts.slice(i+1).concat(ts.slice(0,Math.max(0,i)));
+ return order.find(t=>t.id!==UI.town&&!t.built&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)))||null}
 function nextTarget(){if(!G||!myTurn())return null;const cur=heroById(UI.sel),hs=myHeroes();const i=hs.indexOf(cur);const order=hs.slice(i+1).concat(hs.slice(0,i+1));
  const h=order.find(x=>x!==cur&&canStep(x))||(cur&&canStep(cur)?cur:null);if(h&&h!==cur)return {h};
  const vis=t=>(UI.tvis&&UI.tvis[t.id+':'+G.day])||0,can=myTowns().filter(t=>!t.built&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)));
@@ -1703,7 +1706,7 @@ async function aiTurn(p){
 }
 
 /* ---------------- Darstellung: Karte ---------------- */
-function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle('incombat',G.mode==='combat');const hud=$('#mhud'),act=$('#mact'),P=G.players[ME()];
+function renderMobile(){if(!UI.mobile||!G)return;requestAnimationFrame(()=>{const a=$('#mact');if(a&&a.offsetHeight)document.documentElement.style.setProperty('--mact',a.offsetHeight+'px')});document.body.classList.toggle('incombat',G.mode==='combat');const hud=$('#mhud'),act=$('#mact'),P=G.players[ME()];
  if(G.mode==='combat'&&C&&!C.fast){const s=C.active,sd=s?C.sides[s.side]:null,hum=s&&humanCtrl(s);
   const nm=sd2=>sd2.hero?sd2.hero.name+' ✨'+sd2.hero.mana:sd2.kind==='town'?'Garnison':'Wilde Kreaturen';
   hud.innerHTML=`<b>⚔️ Runde ${C.round}</b><span style="color:#a8c8ff">${nm(C.sides[0])}</span> gegen <span style="color:#ffb0a0">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${uI(s.t)} ${U[s.t].n} (${s.n})</span>`:''}`;
@@ -1712,7 +1715,7 @@ function renderMobile(){if(!UI.mobile||!G)return;document.body.classList.toggle(
  if(UI.rb){const rec=G.hist[UI.rb.i];hud.innerHTML=`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`}else hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
  const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
- act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
+ act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${UI.town?`<button class="btn" onclick="A.nextBuildTown()" ${dis||(nextBuildTown()?'':'disabled')}>⏭<br>Bauen</button>`/* in der Stadt: zur nächsten Stadt mit Bauoption */:!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
 function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
 function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?64:30)/UI.z,rgt=(land?78:0)/UI.z;
@@ -2026,7 +2029,7 @@ function renderTown(){
   <button class="btn" onclick="A.trade('${r}',-1,1)" ${P.res[r]>=1?'':'disabled'}>Verkaufe 1<small>+${rate[r][1]} ${resIcon('gold',14)}</small></button><button class="btn" onclick="A.trade('${r}',-1,5)" ${P.res[r]>=5?'':'disabled'}>Verkaufe 5<small>+${rate[r][1]*5} ${resIcon('gold',14)}</small></button></div></div>`).join('')}</div>`}
  html+=`</div>`;
  const same=UI.townShown===t.id&&$('#modal').style.display==='flex',pn=$('#modal .panel'),st=same&&pn?pn.scrollTop:0,mt=same?$('#modal').scrollTop:0;
- modal(html);UI.townShown=t.id;if(same){const p2=$('#modal .panel');if(p2)p2.scrollTop=st;$('#modal').scrollTop=mt}
+ modal(html);UI.townShown=t.id;renderMobile();if(same){const p2=$('#modal .panel');if(p2)p2.scrollTop=st;$('#modal').scrollTop=mt}
 }
 
 /* ---------------- Dialoge ---------------- */
@@ -2145,7 +2148,7 @@ function armyArr(key){if(key==='xa')return heroById(UI.xch.a).army;if(key==='xb'
 const A={
  selHero(id,keep){if(UI.mobile&&!keep)A.side(false);/* im Seitenmenü offen lassen: dort will man die Werte sehen */UI.sel=id;UI.path=null;UI.asel=null;const h=heroById(id);if(h){centerOn(h.x,h.y);restorePlan(h)}renderSide()},
  nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=UI.tvc=(UI.tvc||0)+1;A.openTown(na.t.id)}},
- nextHero(){if(UI.busy||!G||G.mode!=='map')return;const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
+ nextHero(){if(UI.busy||!G||G.mode!=='map')return;if(UI.town)A.closeTown();/* aus der Stadt: zurück zur Karte */const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
   UI.path=null;await moveHero(h,steps);UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
   if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&h.plan===dest&&!G.over&&!UI.xch){/* nach „Nicht angreifen“ (Plan gelöscht) keinen Weg wiederherstellen */const P=findPaths(h,!!heroAt(dest));if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
@@ -2282,8 +2285,9 @@ const A={
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
 };
 Object.assign(A,{
- side(open){$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
- townBtn(){if(UI.busy||!G||G.mode!=='map')return;const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===ME())return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
+ side(open){if(open&&UI.town)A.closeTown();/* Seitenmenü läge sonst hinter der Stadt */$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
+ nextBuildTown(){const t=nextBuildTown();if(t)A.openTown(t.id)},
+ townBtn(){if(UI.busy||!G||G.mode!=='map')return;if(UI.town){const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town);if(ts.length>1)A.openTown(ts[(i+1)%ts.length].id);return}/* in der Stadt: zur nächsten Stadt blättern */const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===ME())return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
@@ -2501,7 +2505,8 @@ const CHANGELOG=[
  [17,"Hauptmenü verlässt das Spiel, Zurück-Taste schließt dann die App"],
  [18,"Seitenmenü am Handy ohne doppelte Knöpfe, Leiste verschwindet im Hauptmenü"],
  [19,"Zurück im Hauptmenü schließt die App sofort; Held im Seitenmenü antippen lässt es offen"],
- [20,"Dialoge mit drei Knöpfen nicht mehr gequetscht"]
+ [20,"Dialoge mit drei Knöpfen nicht mehr gequetscht"],
+ [21,"Leiste unten auch in der Stadt: nächste Stadt, Bauen, Zug beenden"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
