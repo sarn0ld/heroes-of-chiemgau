@@ -301,6 +301,14 @@ T('online: Nachspielen kommt bei jedem Betreten wieder, bis man sich selbst bewe
   G.online={id:'wied',slot:0,version:8};await enter();/* nächste Runde ohne neue Züge: alte Runde nicht */
   window.playMoves=o;G.online=null;return n});
  eq(JSON.stringify(r),'[[1,2],[1,2]]','abgespielt')},{timeout:40000});
+T('online: Nachspielen startet vom geladenen Stand – live übernommene Eroberung färbt die Stadt nicht vorher',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});G.fog[0].fill(1);UI.fogv++;
+  G.online={id:'farbe',slot:0,version:3};const town=G.objs.find(o=>o.type==='town'&&o.owner!==0&&o.owner!==1),own0=town.owner;const a=G.heroes.find(h=>h.owner===1);
+  UI.repBase={id:'farbe',v:3,objs:JSON.stringify(G.objs),heroes:JSON.stringify(G.heroes)};
+  town.owner=1;/* live gesehen: Arne hat die Stadt schon */
+  const list=[{s:1,h:a.id,o:1,f:idx(a.x,a.y),t:idx(a.x+1,a.y)}];let during=null;const od=window.drawHero;window.drawHero=h=>{if(during==null)during=(G.objs.find(o=>o.x===town.x&&o.y===town.y)||{}).owner;od(h)};
+  await playMoves(list,[],'test');window.drawHero=od;const after=town.owner;G.online=null;UI.repBase=null;return {during,after,own0}});
+ ok(r.during===r.own0,'Stadt beim Nachspielen schon Besitzer '+r.during);eq(r.after,1,'danach')},{timeout:30000});
 T('online: „Wiederholen“ ist grau, solange es nichts zu zeigen gibt',async pg=>{
  const r=await pg.evaluate(()=>{__start();G.online={id:'leer'};G.cur=1;renderSide();const b=[...document.querySelectorAll('#mact button')].find(x=>/Wiederholung/.test(x.textContent));G.online=null;return b&&b.disabled});
  ok(r,'Knopf nicht grau')});

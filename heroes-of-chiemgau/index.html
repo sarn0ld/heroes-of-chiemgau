@@ -1214,7 +1214,8 @@ async function playMoves(list,gone,intro,opt={}){if(UI.sim||!list.length)return;
  const me=ME(),fog=G.fog[me],vis=i=>i>=0&&!!fog[i],live=!!opt.live,keep=live?null:{objs:G.objs,heroes:G.heroes},hid={};let shown=0;
  UI.busy=true;UI.repSkip=false;UI.replaying=true;repSkipBtn(true);
  try{
-  if(keep){G.objs=JSON.parse(JSON.stringify(G.objs));G.heroes=JSON.parse(JSON.stringify(G.heroes));
+  if(keep){const B=UI.repBase,on=G.online,base=B&&on&&B.id===on.id&&B.v===on.version?B:null;/* sonst färbt z. B. eine live gesehene Eroberung die Stadt schon vorher */
+   G.objs=JSON.parse(base?base.objs:JSON.stringify(G.objs));G.heroes=JSON.parse(base?base.heroes:JSON.stringify(G.heroes));
    for(let i=list.length-1;i>=0;i--){const e=list[i];if(!e.k)continue;/* rückwärts zurückdrehen */
     if(e.k==='o'){const o=ownAt(e.x,e.y);if(o)o.owner=e.ow0}
     else if(e.k==='r'){if(e.obj&&!G.objs.some(o=>o.x===e.x&&o.y===e.y&&o.type===e.obj.type))G.objs.push(JSON.parse(JSON.stringify(e.obj)))}
@@ -2579,7 +2580,8 @@ const CHANGELOG=[
  [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"],
  [35,"Schließen-Knopf im Seitenmenü nach dem Hauptmenü wieder da"],
  [36,"online: wer ausgeschieden ist, kann weiter zuschauen und den Rückblick ansehen; Nachricht, wenn die Partie zu Ende ist"],
- [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; Überspringen mit eigenem Knopf"]
+ [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; Überspringen mit eigenem Knopf"],
+ [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
@@ -2632,6 +2634,8 @@ async function loadOnline0(id,token,server){
  let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
  const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
  if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
+ /* Ausgangsstand fürs Nachspielen: der Stand vom Server, ohne live übernommene oder eigene Änderungen */
+ try{const b=st===r.state?G:sanitizeState(JSON.parse(r.state));UI.repBase={id,v:r.version,objs:JSON.stringify(b.objs),heroes:JSON.stringify(b.heroes)}}catch(e){UI.repBase=null}
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot,...onlineMeta(),out:!!G.players[r.slot].out,over:!!(r.over||G.over),updated:r.updated||Date.now()});
  loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;if(!same||G.terr.join(',')!==oldT)renderTerrain();else{UI.lastSig=null;layer=null;UI.fogv=(UI.fogv||0)+1}resize();G.mode='map';backTrap();
  if(r.over||G.over){G.over=true;showEnd(G.players.findIndex(p=>!p.out));return}
