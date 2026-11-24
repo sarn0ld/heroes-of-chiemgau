@@ -16,6 +16,12 @@ export default {
     const url = new URL(req.url);
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] === 'vapid') return json({ publicKey: env.VAPID_PUBLIC_KEY || '' });
+    // Spielberichte (Offline-Partien, automatisch am Spielende): Liste in einem eigenen Durable Object
+    if (parts[0] === 'reports') {
+      const stub = env.GAME.get(env.GAME.idFromName('__reports__'));
+      const fwd = new URL(req.url); fwd.pathname = '/r';
+      return stub.fetch(new Request(fwd, req));
+    }
     if (parts[0] !== 'games') return json({ error: 'not found' }, 404);
     let id = parts[1];
     if (!id) {
@@ -34,8 +40,27 @@ export class GameDO {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
   async fetch(req) {
-    try { return await this.handle(req); }
+    try { if (new URL(req.url).pathname === '/r') return await this.reports(req); return await this.handle(req); }
     catch (e) { return json({ error: 'server' }, 500); }
+  }
+
+  // Spielberichte: POST {id, token, meta} merkt sich eine per POST /games angelegte Partie (die letzten 300);
+  // GET ?k=SCHLÜSSEL liefert die Liste – nur mit dem geheimen REPORT_KEY (wrangler secret).
+  async reports(req) {
+    const url = new URL(req.url);
+    if (req.method === 'GET') {
+      if (!this.env.REPORT_KEY || url.searchParams.get('k') !== this.env.REPORT_KEY) return json({ error: 'forbidden' }, 403);
+      return json({ reports: (await this.ctx.storage.get('list')) || [] });
+    }
+    if (req.method !== 'POST') return json({ error: 'method' }, 405);
+    let b; try { b = await this.body(req); } catch (e) { return json({ error: 'body' }, 400); }
+    if (!b || !/^[0-9a-f]{16}$/.test(b.id || '') || !/^[0-9a-f]{32}$/.test(b.token || '')) return json({ error: 'id' }, 400);
+    const meta = JSON.stringify(b.meta || {});
+    if (meta.length > 3000) return json({ error: 'meta' }, 400);
+    const list = (await this.ctx.storage.get('list')) || [];
+    list.push({ id: b.id, token: b.token, meta: JSON.parse(meta), t: Date.now() });
+    await this.ctx.storage.put('list', list.slice(-300));
+    return json({ ok: true });
   }
 
   // Körper zuerst lesen (mit Größenlimit), danach Spielstand lesen, prüfen und schreiben –

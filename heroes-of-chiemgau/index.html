@@ -119,7 +119,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
-.toast.sticky{animation:none}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
+.toast.sticky{animation:none}.rpchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0;opacity:.85}.rpchk input{width:20px;height:20px;accent-color:var(--gold)}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -1078,7 +1078,7 @@ const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist?
 function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 function showEnd(wi){
- UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
+ UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;autoReport(wi);if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
  // Gewonnen hat das ganze Team des Siegers
  const mates=wi!=null?G.players.map((x,i)=>i).filter(i=>ally(i,wi)):[],teamWin=mates.length>1;
@@ -2328,7 +2328,9 @@ const A={
   <p><b>Tasten:</b> <kbd>Pfeiltasten</kbd>/<kbd>WASD</kbd> scrollen · <kbd>Leertaste</kbd> bewegen · <kbd>H</kbd> nächster Held · <kbd>E</kbd> Zug beenden · <kbd>T</kbd> Stadt · Rechte Maustaste ziehen = Karte verschieben.<br>
   Im Kampf: <kbd>W</kbd> warten · <kbd>D</kbd> verteidigen · <kbd>S</kbd> zaubern · <kbd>A</kbd> Auto-Kampf.</p>
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
+  <label class="rpchk"><input type="checkbox" ${reportOn()?'checked':''} onchange="A.reportSet(this.checked)"> Spielverläufe von Offline-Partien zur Verbesserung des Spiels senden</label>
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
+ reportSet(on){try{localStorage.setItem('kk_report',on?'1':'0')}catch(e){}},
 };
 Object.assign(A,{
  side(open){if(open&&UI.town)A.closeTown();/* Seitenmenü läge sonst hinter der Stadt */$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
@@ -2564,7 +2566,8 @@ const CHANGELOG=[
  [30,"Städte des Grabesbunds haben eigene, düstere Bilder"],
  [31,"Brutal: Computer startet mit mehr Truppen und nimmt neutrale Städte früher ein"],
  [32,"Rückblick: Eroberungen nicht mehr doppelt gemeldet; Stadtbilder kleiner"],
- [33,"Computer (schwer/brutal) schätzt Monster vorsichtiger ein und heuert nicht mehr neben übermächtigen Feinden an"]
+ [33,"Computer (schwer/brutal) schätzt Monster vorsichtiger ein und heuert nicht mehr neben übermächtigen Feinden an"],
+ [34,"Offline-Partien senden am Ende ihren Spielverlauf zur Verbesserung (abschaltbar in der Anleitung)"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
@@ -2769,7 +2772,19 @@ Object.assign(A,{
  install(){const p=UI.installPrompt;if(!p)return;p.prompt();UI.installPrompt=null;startScreen(false)},
 });
 
-function boot(data){loadAssets();resize();loop();
+/* Spielverläufe: am Ende jeder Offline-Partie still an den Server (zur Auswertung), abschaltbar in der Anleitung.
+   Ohne Netz: bis zu 3 Berichte merken und beim nächsten Start nachschicken. Lokal (Tests, Messungen) nur mit UI.reportServer. */
+function reportOn(){try{return localStorage.getItem('kk_report')!=='0'}catch(e){return true}}
+function reportSrv(){if(UI.reportServer)return UI.reportServer;return location.protocol==='file:'||/^(127\.|localhost$)/.test(location.hostname)?null:DEFAULT_SERVER}
+async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(p,b)=>fetch(S+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+ const r=await post('/games',{state:st,cur:0,slots:[{name:'bericht',human:true},{name:'bericht',human:true}]}).then(x=>x.json());if(!r||!r.id)throw new Error('games');
+ const ok=await post('/reports',{id:r.id,token:r.tokens[0],meta}).then(x=>x.ok);if(!ok)throw new Error('reports')}
+function autoReport(wi){if(UI.sim||!G||G.online||!reportOn()||!reportSrv())return;let st;try{st=JSON.stringify(G)}catch(e){return}
+ const meta={map:G.map,day:G.day,win:wi??null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()};
+ sendReport(st,meta).catch(()=>{try{const q=JSON.parse(localStorage.getItem('kk_repq')||'[]');q.push({st,meta});localStorage.setItem('kk_repq',JSON.stringify(q.slice(-3)))}catch(e){}})}
+async function flushReports(){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}if(!q.length||!reportSrv())return;const rest=[];
+ for(const x of q){try{await sendReport(x.st,x.meta)}catch(e){rest.push(x)}}try{localStorage.setItem('kk_repq',JSON.stringify(rest))}catch(e){}}
+function boot(data){setTimeout(()=>flushReports().catch(()=>{}),4000);loadAssets();resize();loop();
  if(data&&data.G){try{G=JSON.parse(data.G);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
  refreshOnlineList();
  const q=new URLSearchParams(location.search);if(q.get('resume')){try{history.replaceState(null,'',location.pathname)}catch(e){}let ro=null;try{ro=JSON.parse(sessionStorage.getItem('kk_reopen')||'null');sessionStorage.removeItem('kk_reopen')}catch(e){}

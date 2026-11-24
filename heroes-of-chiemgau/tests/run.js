@@ -476,6 +476,12 @@ T('kampf: Offline-Spiel protokolliert jeden Kampf zur Fehlersuche (online nicht)
   G.players[0].ai=true;await battle(side('hero',h),side('mon',m));G.players[0].ai=false;const off=JSON.parse(JSON.stringify(G.blog||[]));
   G.online={id:'x'};G.blog=[];const m2=G.objs.find(o=>o.type==='mon');G.players[0].ai=true;await battle(side('hero',h),side('mon',m2));G.players[0].ai=false;const on=G.blog.length;G.online=null;return {off,on}});
  eq(r.off.length,1,'Einträge offline');const e=r.off[0];ok(e.a[0]==='held'&&e.b[0]==='monster','Seiten: '+JSON.stringify(e));eq(e.w,0,'Sieger');ok(e.s[0]>0&&e.s[2]>0&&e.s[3]===0,'Stärke: '+JSON.stringify(e.s));eq(r.on,0,'online protokolliert')},{timeout:30000});
+T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in der Anleitung stellt ab',async pg=>{
+ const got=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();got.push(u.replace('https://bericht.test',''));
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const r=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';G.players[1].out=true;G.over=true;showEnd(0);await sleep(800);const toasts=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|');
+  closeModal();A.help();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
+ ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
