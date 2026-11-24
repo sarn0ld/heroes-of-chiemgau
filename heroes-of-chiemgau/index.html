@@ -1088,7 +1088,8 @@ function histRec(d){if(UI.sim||!G||!G.objs)return;G.hist=G.hist||[];/* laufende 
  if(!G.histO)G.histO=G.objs.filter(o=>o.type==='town'||o.type==='mine').map(o=>o.id);
  const h=[];for(const x of G.heroes){if(!H[x.id])H[x.id]={n:x.name,o:x.owner,f:x.f,c:x.cls};h.push(x.id,x.owner,idx(x.x,x.y))}
  const rec={d:day,h,o:G.histO.map(id=>{const o=objById(id);return o?o.owner:-1}),s:G.players.map((_,p)=>playerStr(p)),e:G.histEv||[]};G.histEv=[];
- const last=G.hist[G.hist.length-1];if(last&&last.d===day)G.hist[G.hist.length-1]=rec;else G.hist.push(rec)}
+ const last=G.hist[G.hist.length-1];if(last&&last.d===day){rec.e=(last.e||[]).concat(rec.e);G.hist[G.hist.length-1]=rec}else G.hist.push(rec)}/* gleicher Tag nochmal (z. B. Spielende): Ereignisse behalten */
+function histTake(h,o){if(!UI.sim&&G)(G.histEv=G.histEv||[]).push([o.x,o.y,h.id,-1,o.id,h.owner,o.owner,1])}
 function rbOk(){return !!(G&&G.hist&&G.hist.length>1)}
 // Anzeige eines Tages: Helden (mit Gleiten vom Vortag), Besitzer, Kampfhinweise
 function rbHeroes(rec){const H=G.histH||{},out=[];for(let k=0;k<rec.h.length;k+=3){const id=rec.h[k],i=rec.h[k+2],m=H[id]||{n:'?',o:rec.h[k+1]};out.push({id,name:m.n,owner:rec.h[k+1],f:m.f||'kingdom',cls:m.c||0,x:i%G.W,y:(i/G.W)|0,army:emptyArmy(),arts:[],spells:[],mp:0})}return out}
@@ -1100,11 +1101,21 @@ async function rbShow(i,anim){const R=UI.rb;if(!R)return;i=Math.max(0,Math.min(G
    else if(!next.some(h=>inV(h.x,h.y))){const mv=keep.map(h=>({h,d:Math.hypot(h.x*TS-h.sx,h.y*TS-h.sy)})).sort((a,b)=>b.d-a.d)[0];if(mv)t=[mv.h.x,mv.h.y]}
    if(t)await panTo(t[0],t[1]+Math.round(90/UI.z/TS),R.fast?150:400)}
   if(!UI.rb||UI.rb.i!==i)return;
-  G.heroes=keep.concat(prev.filter(h=>!next.some(n=>n.id===h.id)));const t0=performance.now(),dur=R.fast?250:750;
-  await new Promise(res=>{const f=()=>{if(!UI.rb||UI.rb.i!==i){res();return}const p=Math.min(1,(performance.now()-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const h of keep){h.ax=h.sx+(h.x*TS-h.sx)*e;h.ay=h.sy+(h.y*TS-h.sy)*e}if(p<1)requestAnimationFrame(f);else res()};f()});
+  /* Wege: Morgen-Standort → Orte, an denen der Held kämpfte oder etwas einnahm → Abend-Standort; Verlierer verschwinden, wenn der Sieger dort ankommt */
+  const evs=rec.e||[],gone=prev.filter(h=>!next.some(n=>n.id===h.id)),sched=[];
+  const len=pts=>{let L=0;for(let k=1;k<pts.length;k++)L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);return L};
+  for(const h of keep){h.pts=[[h.sx,h.sy]];for(const e of evs)if(e[2]===h.id){h.pts.push([e[0]*TS,e[1]*TS]);const at=len(h.pts);h.pts.ev=(h.pts.ev||[]).concat([[e,at]])}h.pts.push([h.x*TS,h.y*TS]);h.L=len(h.pts)||1;
+   for(const [e,at] of h.pts.ev||[])sched.push({f:at/h.L,e})}
+  for(const l of gone){l.pts=[[l.x*TS,l.y*TS]];const s0=sched.find(x=>x.e[3]===l.id);if(s0){l.pts.push([s0.e[0]*TS,s0.e[1]*TS]);l.hideAt=s0.f}else l.hideAt=1;l.L=len(l.pts)||1}
+  const at=(o,p)=>{let d=p*o.L;for(let k=1;k<o.pts.length;k++){const a=o.pts[k-1],b=o.pts[k],sl=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=sl||k===o.pts.length-1){const q=sl?Math.min(1,d/sl):1;return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]}d-=sl}return o.pts[o.pts.length-1]};
+  G.heroes=keep.concat(gone);const t0=performance.now(),dur=(R.fast?250:750)*(1+0.4*Math.min(3,sched.length));
+  await new Promise(res=>{const f=()=>{if(!UI.rb||UI.rb.i!==i){res();return}const p=Math.min(1,(performance.now()-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   for(const h of keep){[h.ax,h.ay]=at(h,e)}for(const l of gone){if(e>=l.hideAt){G.heroes=G.heroes.filter(x=>x!==l)}else{[l.ax,l.ay]=at(l,Math.min(1,e/Math.max(.01,l.hideAt)))}}
+   for(const x of sched)if(!x.done&&e>=x.f){x.done=1;const o=x.e[4]>=0?objById(x.e[4]):null;if(o&&(o.type==='town'||o.type==='mine')){o.owner=x.e[5];UI.lastSig=null}}
+   if(p<1)requestAnimationFrame(f);else res()};f()});
   if(!UI.rb||UI.rb.i!==i)return}
  G.heroes=next;G.histO.forEach((id,k)=>{const o=objById(id);if(o)o.owner=rec.o[k]});UI.lastSig=null;renderSide();
- if(anim)for(const e of (rec.e||[]).slice(0,3)){const H=G.histH||{},nm=(id,o)=>`<b style="color:${(G.players[o]||{}).color||'#ccc'}">${esc(id>=0&&H[id]?H[id].n:o>=0?G.players[o].name:'?')}</b>`;
+ if(anim)for(const e of (rec.e||[]).filter(e=>e[7]!==1||(objById(e[4])||{}).type==='town').slice(0,3)){const H=G.histH||{},nm=(id,o)=>`<b style="color:${(G.players[o]||{}).color||'#ccc'}">${esc(id>=0&&H[id]?H[id].n:o>=0?G.players[o].name:'?')}</b>`;
   const tw=e[4]>=0?objById(e[4]):null;toast(tw?`🏰 ${nm(e[2],e[5])} erobert ${esc(tw.name)}`:`⚔️ ${nm(e[2],e[5])} besiegt ${nm(e[3],e[6])}`,2200)}
  rbBar()}
 function rbBar(){const R=UI.rb;if(!R)return;let d=document.getElementById('rbbar');if(!d){d=document.createElement('div');d.id='rbbar';document.body.appendChild(d)}
@@ -1246,7 +1257,7 @@ async function interact(h,o){
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
-  case 'mine':if(!ally(o.owner,h.owner)){o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
+  case 'mine':if(!ally(o.owner,h.owner)){histTake(h,o);o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
@@ -1269,7 +1280,7 @@ async function interact(h,o){
 }
 async function townAssault(h,o,t){
  if(armyCount(o.gar)>0){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
- const prev=o.owner;o.owner=h.owner;o.gar=emptyArmy();o.av=o.av.map(()=>0);
+ const prev=o.owner;if(!armyCount(o.gar))histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
  {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`${townIcon(o,20)} ${o.name} wurde erobert!`);else if(prev===ME())toast(`${townIcon(o,20)} Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
@@ -2506,7 +2517,9 @@ const CHANGELOG=[
  [18,"Seitenmenü am Handy ohne doppelte Knöpfe, Leiste verschwindet im Hauptmenü"],
  [19,"Zurück im Hauptmenü schließt die App sofort; Held im Seitenmenü antippen lässt es offen"],
  [20,"Dialoge mit drei Knöpfen nicht mehr gequetscht"],
- [21,"Leiste unten auch in der Stadt: nächste Stadt, Bauen, Zug beenden"]
+ [21,"Leiste unten auch in der Stadt: nächste Stadt, Bauen, Zug beenden"],
+ [22,"Eroberte Städte behalten ihre freien Einheiten"],
+ [23,"Rückblick: Helden ziehen über ihre Eroberungen und Kämpfe, Verlierer verschwinden dort"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

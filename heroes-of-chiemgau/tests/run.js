@@ -442,6 +442,16 @@ T('stadt: Leiste unten bleibt sichtbar – nächste Stadt, Bauen und Zug beenden
   const d0=G.day;[...document.querySelectorAll('#mact .btn')].find(b=>/Zug Ende/.test(b.innerText)).click();for(let k=0;k<50&&G.cur!==0||k<3;k++)await sleep(100);
   return {free,btns,afterStadt,afterBauen,t1:t1.id,t2:t2.id,closed:!UI.town&&$('#modal').style.display!=='flex'||!UI.town,day:G.day>d0}});
  ok(r.free,'Leiste verdeckt');ok(r.btns.some(b=>/Bauen/.test(b)),'Knöpfe: '+r.btns.join(' | '));eq(r.afterStadt,r.t2,'Stadt-Knopf blättert nicht');eq(r.afterBauen,r.t1,'Bauen springt nicht');ok(r.closed&&r.day,'Zug nicht beendet')},{timeout:40000});
+T('rückblick: Held zieht über eingenommene Mine und Kampfort, Verlierer verschwindet dort',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1),m=G.objs.find(o=>o.type==='mine'&&o.owner<0);const x0=h.x,y0=h.y;
+  histRec(0);/* Tag 1: h nimmt Mine, besiegt e an dessen Platz, endet wieder zu Hause */
+  G.histEv=[[m.x,m.y,h.id,-1,m.id,0,-1,1],[e.x,e.y,h.id,e.id,-1,0,1]];m.owner=0;const ex=e.x,ey=e.y;G.heroes=G.heroes.filter(x=>x!==e);histRec(1);
+  G.players[1].out=true;G.over=true;showEnd(0);await sleep(200);A.rbStart();await sleep(100);A.rbJump(0);await sleep(100);
+  let nearM=1e9,nearE=1e9,mineAt=null,goneAt=null;const t0=performance.now();const p=rbShow(1,true);
+  await new Promise(res=>{const f=()=>{const hh=G.heroes.find(x=>x.id===h.id);if(hh&&hh.ax!==undefined){nearM=Math.min(nearM,Math.hypot(hh.ax-m.x*TS,hh.ay-m.y*TS));nearE=Math.min(nearE,Math.hypot(hh.ax-ex*TS,hh.ay-ey*TS))}
+   if(mineAt===null&&m.owner===0)mineAt=performance.now()-t0;if(goneAt===null&&!G.heroes.some(x=>x.id===e.id))goneAt=performance.now()-t0;if(UI.rb&&!UI.rb.done)requestAnimationFrame(f)};f();p.then(()=>{UI.rb.done=1;res()})});
+  const total=performance.now()-t0;A.rbEnd();return {nearM,nearE,mineAt,goneAt,total,TS}});
+ ok(r.nearM<r.TS,'nicht an der Mine vorbei: '+r.nearM);ok(r.nearE<r.TS,'nicht am Kampfort vorbei: '+r.nearE);ok(r.mineAt!==null&&r.mineAt<r.total-50,'Flagge erst am Ende: '+JSON.stringify(r));ok(r.goneAt!==null&&r.goneAt<r.total-50,'Verlierer bis zum Ende sichtbar: '+JSON.stringify(r))},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
