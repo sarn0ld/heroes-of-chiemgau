@@ -460,7 +460,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["burghausen", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
+const TOWN_IMG=new Set(["bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);

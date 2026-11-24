@@ -468,6 +468,9 @@ T('teams: Stufe „Brutal“ ist wählbar und gibt dem Computer mehr als „schw
  ok(r.brutal.gold>r.hard.gold,'Startgold '+JSON.stringify(r));ok(r.brutal.army>r.hard.army,'Starttruppe');ok(r.brutal.inc>r.hard.inc,'Einkommen');ok(r.brutal.main,'bündelt nicht wie schwer');
  const opt=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);const o=[...$('#pd1').options].map(x=>x.textContent);$('#pd1').value='brutal';A.ngPlayersNext();await sleep(500);return {o,d:G.players[1].diff}});
  ok(opt.o.includes('Brutal'),'Einrichtung bietet kein Brutal: '+opt.o.join(','));eq(opt.d,'brutal','Stufe übernommen')});
+T('bilder: jede Stadt der großen Karte hat ein Bild für Königreich und Grabesbund',async pg=>{
+ const r=await pg.evaluate(()=>{__start({map:'hh'});const bad=[];for(const t of G.objs.filter(o=>o.type==='town')){const f0=t.f;for(const f of ['kingdom','covenant']){t.f=f;const k=townImgKey(t);if(k==='t_'+f)bad.push(t.name+' '+f);if(f==='covenant'&&!k.endsWith('-grab'))bad.push(t.name+' ohne Grabesbund-Fassung')}t.f=f0}return bad});
+ ok(!r.length,'fehlt: '+r.join(', '))});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

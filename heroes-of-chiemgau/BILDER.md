@@ -106,7 +106,13 @@ Wie oben: Kreaturen blicken nach rechts, transparenter Hintergrund. Jede aufger�
 | `trostberg.png` | Trostberg: Stadt an der Alz mit Burg auf dem Hügel |
 | `ruhpolding.png` | Ruhpolding: Bergdorf mit Barockkirche vor Bergkulisse |
 | `burghausen.png` | Burghausen: die gewaltige, langgestreckte Burg auf dem Bergrücken über der Salzach |
-| `kingdom.png` / `covenant.png` | allgemeine Burg des Königreichs (hell, blau-weiß) bzw. des Grabesbundes (düster, violett) |
+| `kloster-gars.png` | Kloster Gars: barocke Klosterkirche mit zwei Zwiebeltürmen am Inn |
+| `kufstein.png` | Kufstein: Festung mit rundem Kaiserturm auf dem Felsen über dem Inn |
+| `walchsee.png` | Walchsee: Tiroler Dorf mit Kirche am Bergsee |
+| `bad-reichenhall.png` | Bad Reichenhall: Salinenstadt mit Alter Saline vor den Bergen |
+| `salzburg.png` | Salzburg: Festung Hohensalzburg über der Altstadt mit Domkuppeln |
+| `<stadt>-grab.png` | **Grabesbund-Fassung jeder Stadt** (alle 12): gleiche Silhouette wie das Original (als Vorlage mitgeben), aber fahles Mondlicht, violette Banner, Knochenzierrat, Geisterlicht, kahle Bäume. Das Spiel wählt die Fassung nach der Fraktion der Stadt (`townImgKey`). |
+| `kingdom.png` / `covenant.png` | allgemeine Burg des Königreichs (hell, blau-weiß) bzw. des Grabesbundes (düster, violett) – für Städte ohne eigenes Bild (Zufallskarten) |
 
 ## Kartenobjekte → `img/objekte/<datei>.png`
 
