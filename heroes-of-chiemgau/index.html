@@ -1953,8 +1953,9 @@ function renderSide(){if(UI.sim)return;UI.ver++;peekBanner();
   <div class="bgrid c3"><button class="btn" onclick="A.spellbook()" title="Zauberbuch">📘 Zauber (${h.spells.length})</button><button class="btn" onclick="A.split()" title="Ausgewählten Trupp halbieren">✂️ Teilen</button><button class="btn" onclick="A.heroInfo()" title="Beschreibung">📜 Infos</button></div>`}
  const ts=myTowns();
  html+=`<h3>Städte</h3><div class="ptiles">${ts.map(t=>`<button class="ptile" style="width:auto;min-width:62px;padding:0 6px;display:flex;align-items:center;gap:6px" onclick="A.openTown(${t.id})" title="${t.name}">${townIcon(t,46)}<span style="font-size:12px;color:var(--txt);max-width:90px;text-align:left">${t.name.replace(' am Inn','').replace(' am Chiemsee','')}${t.built?'':' 🔨'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
- html+=`<div class="sbot"><div class="bgrid c2"><button class="btn" onclick="A.go()" title="Leertaste">▶ Losgehen</button><button class="btn" onclick="A.nextHero()" title="Taste H">⏭ Nächster Held</button></div>
- <button class="btn big" style="width:100%" onclick="endTurn()" ${!myTurn()||UI.busy?'disabled':''} title="E">⌛ Zug beenden</button>
+ /* am Handy stehen Losgehen/Nächster/Zug beenden in der Leiste unten – im Seitenmenü nur noch das Hauptmenü */
+ html+=`<div class="sbot">${UI.mobile?'':`<div class="bgrid c2"><button class="btn" onclick="A.go()" title="Leertaste">▶ Losgehen</button><button class="btn" onclick="A.nextHero()" title="Taste H">⏭ Nächster Held</button></div>
+ <button class="btn big" style="width:100%" onclick="endTurn()" ${!myTurn()||UI.busy?'disabled':''} title="E">⌛ Zug beenden</button>`}
  <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
  $('#sDyn').innerHTML=html;
 }
@@ -2205,7 +2206,8 @@ const A={
   let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
- menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());startScreen(false)},
+ menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar,.toast').forEach(e=>e.remove());
+  /* wie beim frischen Start: Leiste unten, Kopfzeile, Infoleiste und Karte leeren */['mact','mhud','status','side'].forEach(id=>{const e=document.getElementById(id);if(e&&id!=='side')e.innerHTML='';});const sd=document.getElementById('sideX');if(sd)sd.innerHTML='';try{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}catch(e){}startScreen(false)},
  sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
@@ -2494,7 +2496,8 @@ const CHANGELOG=[
  [14,"Schließen-Knopf im Update-Hinweis größer"],
  [15,"Android: Krone statt weißem Quadrat in der Statusleiste bei Benachrichtigungen"],
  [16,"Seitenmenü zeigt Karte und wer gegen wen spielt"],
- [17,"Hauptmenü verlässt das Spiel, Zurück-Taste schließt dann die App"]
+ [17,"Hauptmenü verlässt das Spiel, Zurück-Taste schließt dann die App"],
+ [18,"Seitenmenü am Handy ohne doppelte Knöpfe, Leiste verschwindet im Hauptmenü"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
