@@ -459,6 +459,9 @@ T('rückblick: Flaggenwechsel zeichnet nur Teilbereiche neu – Bild gleich wie 
   const info0={layer:!!layer,i:UI.rb.i,own:ms.map(m=>m.owner),rec:G.hist.map(r=>r.d)};A.rbJump(1);await fr();await sleep(300);const a=ctx.getImageData(0,0,cv.width,cv.height).data;layer=null;UI.lastSig=null;await fr();await sleep(800);const b=ctx.getImageData(0,0,cv.width,cv.height).data;
   window.layerPatch=op;let diff=0;for(let k=0;k<a.length;k+=4)if(Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])>30)diff++;A.rbEnd();return {patched,diff,total:a.length/4,info0}});
  ok(r.patched>0,'kein Teil-Neuzeichnen '+JSON.stringify(r.info0));ok(r.diff<r.total*0.002,'Bild weicht ab: '+r.diff+' von '+r.total+' Pixeln')},{timeout:30000});
+T('fähigkeiten: Stufenaufstieg erklärt, was der gewählte Grundwert bringt (mit Zahlen)',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();h.spells=['bolt'];const before=JSON.stringify([h.att,h.def,h.pow,h.know]);const t={att:statEffect(h,'att'),def:statEffect(h,'def'),pow:statEffect(h,'pow'),know:statEffect(h,'know')};return {t,same:before===JSON.stringify([h.att,h.def,h.pow,h.know])}});
+ for(const k of ['att','def','pow','know'])ok(/→/.test(r.t[k]),k+': '+r.t[k]);ok(/Blitzschlag/.test(r.t.pow),'Zaubermacht: '+r.t.pow);ok(/Mana/.test(r.t.know),'Wissen: '+r.t.know);ok(r.same,'Werte des Helden verändert')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});

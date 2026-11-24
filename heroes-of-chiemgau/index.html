@@ -119,7 +119,7 @@ body.mobile #status{bottom:calc(60px + env(safe-area-inset-bottom));font-size:13
 body.mobile #toasts{top:44px;width:94vw}
 body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
-.toast.sticky{animation:none}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
+.toast.sticky{animation:none}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
 body.mobile .rec{flex-wrap:wrap}
@@ -367,6 +367,14 @@ function skHtml(h){const ks=Object.keys(h.sk||{});return ks.length?`<ul class="p
 function skOffers(h){const sk=h.sk||(h.sk={}),ks=Object.keys(sk);
  const up=ks.filter(k=>sk[k]<3&&!SK[k].later),nw=ks.length<SKMAX?Object.keys(SK).filter(k=>!sk[k]&&!SK[k].later):[];
  const o=[];if(up.length)o.push(pick(up));const rest=shuffle(nw.concat(up.filter(k=>!o.includes(k))));for(const k of rest){if(o.length>=2)break;if(!o.includes(k))o.push(k)}return o}
+/* was ein Punkt mehr in diesem Grundwert bringt – mit den echten Zahlen des Helden (Stufenaufstieg) */
+function statEffect(h,k){const v=hstat(h,k);
+ if(k==='att')return `Angriff ${v} → ${v+1}: alle Truppen treffen härter (ca. +5 % Schaden je Punkt Überlegenheit)`;
+ if(k==='def')return `Verteidigung ${v} → ${v+1}: alle Truppen nehmen weniger Schaden (ca. −3 bis −5 %)`;
+ if(k==='know'){const m0=maxMana(h);h.know=(h.know||0)+1;const m1=maxMana(h);h.know--;return `Mana ${m0} → ${m1}: mehr Zauber pro Kampf`}
+ if(k==='pow'){const sp=['bolt','inferno','arrow','heal'].find(x=>h.spells.includes(x)),p0=spellPower(h),a0=sp?spellAmt(sp,h):0;h.pow=(h.pow||0)+1;const a1=sp?spellAmt(sp,h):0,p1=spellPower(h);h.pow--;
+  return sp?`${SP[sp].n} ${a0} → ${a1} ${sp==='heal'?'Heilung':'Schaden'}, Segen-Zauber wirken ${p0+1} → ${p1+1} Runden`:`stärkere Zauber: Schaden und Heilung wachsen mit jedem Punkt`}
+ return ''}
 function maxMana(h){return Math.round(hstat(h,'know')*10*[1,1.25,1.5,2][skl(h,'intelligenz')])}
 function maxMp(h){let a=0;for(const x of h.arts)a+=ART[x].mp||0;return Math.round((1500+a+(h.mpb||0))*(1+0.1*skl(h,'logistik')))}
 const XPL=[0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500,20600,24320];
@@ -1310,7 +1318,7 @@ async function gainXp(h,xp){
   const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:15}:{att:15,def:15,pow:35,know:35};
   const rollStat=ex=>{const ks=Object.keys(w).filter(k=>k!==ex);let r=Math.random()*ks.reduce((s,k)=>s+w[k],0);for(const k of ks){r-=w[k];if(r<=0)return k}return ks[0]};
   const a=rollStat(),b=rollStat(a);let c=a;
-  if(isMe(h.owner)&&G.heroes.includes(h)){sfx('levelup');const r=await ask(`${h.name} erreicht Stufe ${h.level}!`,'Wähle eine Verbesserung:',[`${statIcon(a,24)} +1 ${STATN[a]}`,`${statIcon(b,24)} +1 ${STATN[b]}`],heroIcon(h,170));c=r===0?a:b}
+  if(isMe(h.owner)&&G.heroes.includes(h)){sfx('levelup');const r=await ask(`${h.name} erreicht Stufe ${h.level}!`,'Wähle eine Verbesserung:',[`${statIcon(a,24)} +1 ${STATN[a]}<span class="stfx">${statEffect(h,a)}</span>`,`${statIcon(b,24)} +1 ${STATN[b]}<span class="stfx">${statEffect(h,b)}</span>`],heroIcon(h,170));c=r===0?a:b}
   else c=Math.random()<.5?a:b;
   h[c]++;if(c==='know')h.mana+=10;
   const of=skOffers(h);if(of.length){let k=of[0];
@@ -2533,7 +2541,8 @@ const CHANGELOG=[
  [24,"Anleger Schönau am Königssee nie mehr zugestellt"],
  [25,"Rückblick reagiert schneller"],
  [26,"Große Karte: Zugänge nach Salzburg mit Stufe-4-Wächtern statt Drachen und Seraphim"],
- [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"]
+ [27,"1 gegen 1 auf der großen Karte: Walchsee ist keine Festung mehr"],
+ [28,"Stufenaufstieg erklärt, was Angriff, Verteidigung, Zaubermacht und Wissen bringen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
