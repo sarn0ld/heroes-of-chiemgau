@@ -1590,8 +1590,15 @@ function showReport(){const me=ME();if(!isHuman(me))return;const rows=reportRows
  modal(`<div class="panel" data-ask="1" style="min-width:min(360px,94vw);max-width:520px"><h2 style="text-align:center">📜 Während du weg warst</h2>
   <div class="rlist">${rows.map(r=>`<button class="btn rrow" onclick="A.reportGo(${r.i})"><span class="rimg">${r.img}</span><span class="rtxt">${r.t}</span></button>`).join('')}</div>
   <div class="choice even"><button class="btn big" onclick="closeModal()">▶ Weiter</button></div></div>`)}
+/* Kampfprotokoll nur zur Fehlersuche, nur im Offline-Spiel (online wäre es bei jedem Zug mit hochgeladen), nirgends angezeigt:
+   G.blog = [{d:Tag,x,y,a:Seite,b:Seite,w:Sieger 0/1,s:[A vorher,A nachher,B vorher,B nachher]}], Seite = [Art,Besitzer,Id/Einheit,Anzahl] */
+function battleSide(sd){return sd.kind==='hero'?['held',sd.owner,sd.hero.id,sd.hero.name]:sd.kind==='town'?['stadt',sd.owner,sd.ref.id,sd.ref.name]:['monster',-1,sd.ref.t,sd.ref.n]}
+function sideStr(sd){const r=sd.ref;return Math.round(sd.kind==='hero'?armyStr(r.army,r):sd.kind==='town'?armyStr(r.gar):Math.max(0,r.n)*U[r.t].aiv)}
+function battleLogStart(a,d){if(UI.sim||!G||G.online)return null;return {d:G.day,x:(d.ref||{}).x|0,y:(d.ref||{}).y|0,a:battleSide(a),b:battleSide(d),s0:[sideStr(a),sideStr(d)]}}
+function battleLogEnd(e,a,d,w){if(!e)return;const L=G.blog=G.blog||[];L.push({d:e.d,x:e.x,y:e.y,a:e.a,b:e.b,w,s:[e.s0[0],sideStr(a),e.s0[1],sideStr(d)]});if(L.length>3000)L.splice(0,L.length-3000)}
 async function battle(a,d){
  const sides=[a,d];
+ const blog0=battleLogStart(a,d);
  const w=await combat(a,d);
  elogBattle(a,d);elogWin(w);
  if(!UI.sim&&a.kind!=='mon'&&d.kind!=='mon'){const sd=[a,d],W=sd[w],L=sd[1-w],r=d.ref||{};(G.histEv=G.histEv||[]).push([r.x|0,r.y|0,W.hero?W.hero.id:-1,L.hero?L.hero.id:-1,L.kind==='town'?L.ref.id:-1,W.owner,L.owner])}
@@ -1603,6 +1610,7 @@ async function battle(a,d){
   lossTxt[i]=Object.keys(lost).map(t=>`<span class="lchip" title="${U[t].n}">${uI(t,34)}<b>${lost[t]}</b></span>`).join('')||'<span class="small">keine</span>';
   if(sd.kind==='hero')sd.ref.army=arr;else if(sd.kind==='town')sd.ref.gar=arr;else sd.ref.n=arr.reduce((t,x)=>t+(x?x.n:0),0);
  });
+ battleLogEnd(blog0,a,d,w);
  for(const sd of sides)if(sd.hero){delete sd.hero.bm;delete sd.hero.bl}
  {const st=o=>{if(o==null||o<0||!G.players[o])return null;const P=G.players[o];return P.st||(P.st={won:0,lost:0,towns:0,joined:0})};const a1=st(sides[w].owner),b1=st(sides[1-w].owner);if(a1)a1.won++;if(b1)b1.lost++}
  const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;

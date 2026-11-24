@@ -471,6 +471,11 @@ T('teams: Stufe „Brutal“ ist wählbar und gibt dem Computer mehr als „schw
 T('bilder: jede Stadt der großen Karte hat ein Bild für Königreich und Grabesbund',async pg=>{
  const r=await pg.evaluate(()=>{__start({map:'hh'});const bad=[];for(const t of G.objs.filter(o=>o.type==='town')){const f0=t.f;for(const f of ['kingdom','covenant']){t.f=f;const k=townImgKey(t);if(k==='t_'+f)bad.push(t.name+' '+f);if(f==='covenant'&&!k.endsWith('-grab'))bad.push(t.name+' ohne Grabesbund-Fassung')}t.f=f0}return bad});
  ok(!r.length,'fehlt: '+r.join(', '))});
+T('kampf: Offline-Spiel protokolliert jeden Kampf zur Fehlersuche (online nicht)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h();h.army=emptyArmy();h.army[0]={t:'dragon',n:10};const m=G.objs.find(o=>o.type==='mon');m.n=3;
+  G.players[0].ai=true;await battle(side('hero',h),side('mon',m));G.players[0].ai=false;const off=JSON.parse(JSON.stringify(G.blog||[]));
+  G.online={id:'x'};G.blog=[];const m2=G.objs.find(o=>o.type==='mon');G.players[0].ai=true;await battle(side('hero',h),side('mon',m2));G.players[0].ai=false;const on=G.blog.length;G.online=null;return {off,on}});
+ eq(r.off.length,1,'Einträge offline');const e=r.off[0];ok(e.a[0]==='held'&&e.b[0]==='monster','Seiten: '+JSON.stringify(e));eq(e.w,0,'Sieger');ok(e.s[0]>0&&e.s[2]>0&&e.s[3]===0,'Stärke: '+JSON.stringify(e.s));eq(r.on,0,'online protokolliert')},{timeout:30000});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
