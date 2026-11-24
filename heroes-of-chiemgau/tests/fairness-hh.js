@@ -17,8 +17,8 @@ const jobs=[...Array(n11).fill(1),...Array(n33).fill(3)];
     const start=G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i).name),hero=G.players.map((p,i)=>startHeroName(i));
     const snap=()=>G.players.map((p,i)=>({str:Math.round(G.heroes.filter(h=>h.owner===i).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===i).reduce((t,o)=>t+armyStr(o.gar),0)),
      towns:G.objs.filter(o=>o.type==='town'&&o.owner===i).length,out:!!p.out}));
-    const snaps={};const t1=Date.now();endTurn();
-    while(!G.over&&G.day<90&&Date.now()-t1<120000){await new Promise(r=>setTimeout(r,20));for(const d of [15,30])if(G.day>=d&&!snaps[d])snaps[d]=snap()}
+    const snaps={};UI.simMaxDay=90;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
+    while(!fin&&!G.over&&G.day<90&&Date.now()-t1<120000){await new Promise(r=>setTimeout(r,20));for(const d of [15,30])if(G.day>=d&&!snaps[d])snaps[d]=snap()}
     const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out),teams=[...new Set(alive.map(teamOf))];
     return {k,tag:G.day,sieger:G.over?(teams[0]===1?'Bayern':'Österreich'):'offen',start,hero,snaps}},[k,gold]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);res.push(r);process.stdout.write('.')}

@@ -22,7 +22,7 @@ node tests/run.js stadt kampf           # nur Tests, deren Name einen der Begrif
 LOG=1 node tests/run.js online         # dazu Browser-Ausgaben (console.log) anzeigen
 node tests/schwierigkeit.js 200 300 200 # Siegquoten messen (Partien je Stufe leicht/normal/schwer), ~2,5 min
 node tests/fairness-hh.js 12 30        # große Karte: Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30
-node tests/fairness-ffa.js 12 16       # große Karte, jeder gegen jeden (4 und 6 Spieler): Siege je Startort
+node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 6 Spieler) und 1 gegen 1 (Wasserburg–Kufstein): Siege je Startort; 80 Duelle ≈ 1 min
 cd server && npx --no-install wrangler deploy   # Online-Server veröffentlichen (wrangler muss angemeldet sein)
 ```
 
@@ -56,6 +56,7 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 
 - **Bilder statt Emojis überall.** Neue Symbole mit Codex/GPT erzeugen (mehrere Aufträge parallel, `codex exec ... < /dev/null`, Stil-Vorgaben in `heroes-of-chiemgau/BILDER.md` und `tools/codex-bilder-prompt.md`). Codex kann nicht ins Projekt schreiben; die PNGs liegen unter `~/.codex/generated_images/…` und werden mit Pillow in WebP umgewandelt (Symbole 256 px, Figuren/Objekte 512 px, Geländetexturen höchstens 512 px und nahtlos). Danach in `EMOI` bzw. den Ladelisten eintragen und `BILDER.md` ergänzen.
 - **Knöpfe symmetrisch und gleich groß; Gold und Rohstoffe immer sichtbar** (auch in Dialogen: `#rbar`/`.tbar`). Bild und Text in einer Zeile, vertikal mittig.
+- **Messungen:** vorher sagen, wie lange sie dauern; höchstens 5 Minuten am Stück, längere in Etappen und dazwischen auf Nachrichten des Spielers achten. Die Skripte warten auf das Rundenende (`endTurn()`-Promise) statt aufs Zeitlimit – eine Partie auf der großen Karte rechnet sich in etwa 1 s.
 - **Nach Balance-Änderungen Schwierigkeit messen** (`tests/schwierigkeit.js`, mindestens 200/300/200 Partien). Zielwerte Siegquote: leicht ≈ 7/8, normal ≈ 5/8, schwer ≈ 1/8.
 - **Nach Änderungen am Zeichnen Tempo messen** (Richtwert-Test, bei Bedarf mit 4-facher CPU-Drosselung über CDP `Emulation.setCPUThrottlingRate`); die große Chiemgau-Karte weit herausgezoomt ist der schwierigste Fall.
 - **Fehlersuche mit Spielständen des Spielers:** Im Menü „Spielstand zur Fehlersuche senden“ liefert einen Code `id-token`; abrufen mit `curl https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/games/<id>?t=<token>` und den Stand im Browser per `localStorage.setItem('kk_auto',…)` + `A.resume()` nachstellen.
