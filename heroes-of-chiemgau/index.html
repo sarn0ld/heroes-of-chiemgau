@@ -1185,6 +1185,7 @@ async function moveHero(h,steps){
  let did=false;const W=G.W;
  for(let k=0;k<steps.length;k++){
   if(!G.heroes.includes(h)||G.over)break;
+  if(k>0&&UI.walkStop&&UI.walking===h.id)break;/* Tipp während des Laufens: nach dem aktuellen Schritt anhalten, Weg bleibt zum Weitergehen */
   const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t,h);
   if(h.mp<c)break;
   const eh=heroAt(t),o=objAt(t);
@@ -2131,7 +2132,7 @@ function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id=
  b.style.display=show?'flex':'none';m.classList.toggle('withbar',show);if(!show)return;const P=G.players[ME()];
  b.innerHTML=`<span class="tdate">📅 ${dateStr().replace('Monat ','M').replace(', Woche ',' · W').replace(', Tag ',' · T')}</span>${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,16)} ${P.res[r]}</span>`).join('')}`}
 /* ab drei Knöpfen nebeneinander: Bild oben, Text darunter (sonst wird es am Handy zu eng) */
-function stackBtn(b){const m=String(b).match(/^\s*([^\sA-Za-zÄÖÜäöüß0-9<&]+)\s+([\s\S]*)$/);return m?`<span>${m[1]}</span><span>${m[2]}</span>`:`<span>${b}</span>`}
+function stackBtn(b){const m=String(b).match(/^\s*([^\sA-Za-zÄÖÜäöüß0-9<&]+)\s+([\s\S]*)$/);return m?`<span>${m[1]}</span><span>${m[2]}</span>`:`<span></span><span>${b}</span>`/* ohne Symbol: Text trotzdem in der Textzeile, nicht riesig */}
 function ask(title,text,buttons,img,opt){return new Promise(res=>{
  if(UI.autoplay||UI.sim){res(0);return}
  const canX=!!(opt&&opt.cancel);/* abbrechbar: ✖ oben rechts oder Tipp neben das Fenster → -1 */
@@ -2243,7 +2244,7 @@ const A={
  nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=UI.tvc=(UI.tvc||0)+1;A.openTown(na.t.id)}},
  nextHero(){if(UI.busy||!G||G.mode!=='map')return;if(UI.town)A.closeTown();/* aus der Stadt: zurück zur Karte */const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
-  UI.path=null;await moveHero(h,steps);UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
+  UI.path=null;UI.walking=h.id;UI.walkStop=false;try{await moveHero(h,steps)}finally{UI.walking=null;UI.walkStop=false}UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
   if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&h.plan===dest&&!G.over&&!UI.xch){/* nach „Nicht angreifen“ (Plan gelöscht) keinen Weg wiederherstellen */const P=findPaths(h,!!heroAt(dest));if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
  slot(key,i){if(!canAct())return;
   const inTown=!!UI.town;const s=UI.asel;
@@ -2292,7 +2293,7 @@ const A={
   const cost=surrenderCost(si),gold=G.players[me.owner].res.gold,canSur=en.kind==='hero';
   ask('🏳️ Rückzug',`<p><b>🏃 Flucht:</b> ${me.hero.name} entkommt, aber die ganze Armee ist verloren. Danach kannst du ${me.hero.name} in einer Stadt mit Taverne wieder anheuern – mit Stufe und Gegenständen.</p>
    <p><b>🏳️ Kapitulation:</b> ${canSur?`Du zahlst <b>${cost} Gold</b> und behältst die Armee. ${me.hero.name} wartet danach mit allen Truppen in der Taverne.${gold<cost?` <span style="color:#ff8a7a">Du hast nur ${gold} Gold.</span>`:''}`:'Geht nur gegen gegnerische Helden, nicht gegen wilde Kreaturen oder Garnisonen.'}</p>`,
-   ['🏃 Fliehen',canSur&&gold>=cost?`🏳️ Kapitulieren (${cost} Gold)`:'🏳️ Kapitulieren','Weiterkämpfen'],heroIcon(me.hero,120)).then(c=>{
+   ['🏃 Fliehen',canSur&&gold>=cost?`🏳️ Kapitulieren (${cost} Gold)`:'🏳️ Kapitulieren','⚔️ Weiter&shy;kämpfen'],heroIcon(me.hero,120)).then(c=>{
    if(c===0)C.resolve&&C.resolve({type:'flee'});else if(c===1){if(!canSur||gold<cost){toast(canSur?'Nicht genug Gold.':'Kapitulation geht nur gegen Helden.');return}C.resolve&&C.resolve({type:'surrender',cost})}})},
  cSpell(){if(!C||!C.resolve)return;const s=C.active,sd=C.sides[s.side],h=sd.hero;if(!h||sd.cast)return;
   modal(`<div class="panel" style="min-width:420px"><h2>📘 Zauber wirken</h2><div class="small">Mana ${h.mana} · Zaubermacht ${spellPower(h)}</div><div class="spellb" style="margin-top:8px">
@@ -2506,6 +2507,7 @@ cv.addEventListener('mousedown',e=>{if(e.button===2&&G&&G.mode==='map'){UI.drag=
 window.addEventListener('mouseup',()=>{UI.drag=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(C&&C.targeting){C.targeting=null;renderCombatSide()}});
 cv.addEventListener('click',e=>{if(performance.now()-(UI.touchT||0)<800)return;onClick(e)});
+addEventListener('pointerdown',e=>{if(UI.walking!=null&&!(e.target&&e.target.closest&&e.target.closest('#modal')))UI.walkStop=true},{capture:true});/* Held läuft: Tipp irgendwo (außer in einem Dialog) hält ihn an */
 function onClick(e){if(G)sfx('tick');
  if(!G||G.over)return;
  if(G.mode==='combat'){if(!C||!C.resolve)return;const c=C.hover;if(c<0)return;
@@ -2669,7 +2671,8 @@ const CHANGELOG=[
  [51,"Computer flieht vor übermächtigen Helden, statt stehen zu bleiben"],
  [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"],
  [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"],
- [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"]
+ [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"],
+ [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
