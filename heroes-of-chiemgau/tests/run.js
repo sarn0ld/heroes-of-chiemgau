@@ -570,6 +570,13 @@ T('menü: Artefakt im Seitenmenü antippen zeigt Name und Werte, Seitenmenü ble
  const r=await pg.evaluate(async()=>{__start();const h=__h();h.arts=['crown'];UI.sel=h.id;A.side(true);await sleep(300);const c=document.querySelector('#side .artc');if(!c)return {c:false};c.click();await sleep(200);
   const pop=document.getElementById('artpop'),t=pop?pop.innerText:'';if(pop)pop.click();await sleep(100);return {c:true,t,gone:!document.getElementById('artpop'),side:document.getElementById('side').classList.contains('open')||getComputedStyle(document.getElementById('side')).display!=='none'}});
  ok(r.c,'kein antippbares Artefakt');ok(/Krone/.test(r.t)&&/\+3 Angriff/.test(r.t),'Fenster: '+r.t);ok(r.gone,'Fenster geht nicht zu');ok(r.side,'Seitenmenü zu')});
+T('ki: flieht vor übermächtigem Helden, auch wenn keine Stadt und kein Ziel erreichbar ist',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({diff:'normal'});UI.autoplay=true;G.objs=G.objs.filter(o=>o.type==='town');for(const t of G.objs)t.owner=-1;/* nichts Lohnendes, keine eigene Stadt */
+  const me=__h(),e=G.heroes.find(h=>h.owner===1);me.army=emptyArmy();me.army[0]={t:'dragon',n:30};e.army=emptyArmy();e.army[0]={t:'spear',n:5};
+  const P=findPaths(me);let st=-1;for(let i=0;i<G.W*G.H&&st<0;i++){if(P.dist[i]>400&&P.dist[i]<700&&!heroAt(i)&&!objAt(i))st=i}e.x=st%G.W;e.y=(st/G.W)|0;e.mp=maxMp(e);G.day=30;
+  const th=aiThreats(e),before=aiDanger(th,idx(e.x,e.y));const d0=Math.max(Math.abs(e.x-me.x),Math.abs(e.y-me.y));await aiHeroTurn(e);const d1=Math.max(Math.abs(e.x-me.x),Math.abs(e.y-me.y));
+  return {before,d0,d1,alive:G.heroes.includes(e)}});
+ ok(r.before,'Test: Held nicht in Gefahr');ok(r.alive,'Computer-Held hat angegriffen');ok(r.d1>r.d0,'nicht geflohen: '+r.d0+' → '+r.d1)},{timeout:30000});
 T('ki: holt besiegte Helden aus der Taverne zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p);removeHero(h);h.army=emptyArmy();h.esc='fall';P.tav=[h];
   t.b.tavern=1;P.res.gold=99999;G.day=30;G.heroes=G.heroes.filter(x=>x.owner!==p);if(heroAt(idx(t.x,t.y)))heroAt(idx(t.x,t.y)).x++;aiTownTurn(t);return {back:G.heroes.includes(h),tav:P.tav.length,army:armyCount(h.army)}});
