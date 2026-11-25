@@ -1183,6 +1183,7 @@ async function moveHero(h,steps){
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}else if(!isHuman(h.owner)&&k===steps.length-1){aiMerge(h,eh);did=true}break}
    if(ally(eh.owner,h.owner)){if(isMe(h.owner)&&!UI.sim)toast(`${heroIcon(eh,20)} ${esc(eh.name)} ist dein Verbündeter.`);UI.path=null;delete h.plan;break}
+   if(G.players[h.owner].bot&&o&&o.type==='town'&&townGrace(o,h.owner))break;/* Computer: Held in geschützter Stadt nicht angreifen */
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
     if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
    h.mp-=c;did=true;
@@ -1749,7 +1750,7 @@ async function aiHeroTurn(h){
   if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);
   {const m=aiMain(h.owner);if(m&&m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(m.x,m.y)))consider(idx(m.x,m.y),5000+hs*0.5,'m'+m.id,findPaths(h,true))}
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
-  for(const e of G.heroes){if(ally(e.owner,h.owner))continue;const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
+  for(const e of G.heroes){if(ally(e.owner,h.owner))continue;if(G.players[h.owner].bot){const ot=objAt(idx(e.x,e.y));if(ot&&ot.type==='town'&&townGrace(ot,h.owner))continue}/* Schonfrist: auch Helden in der Stadt sind geschützt */const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
   if(!best)return;
   const steps=pathTo(best.P||P,best.i);
   const did=await moveHero(h,steps);
@@ -2595,7 +2596,8 @@ const CHANGELOG=[
  [39,"Rückblick: Ausgeschiedene stehen in der Leiste, solange sie noch eine Stadt oder einen Helden hatten"],
  [40,"Sieg über einen Helden zeigt die erbeuteten Artefakte; Taverne zeigt, welche Artefakte ein zurückkehrender Held mitbringt"],
  [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"],
- [42,"Auswahl „öffnen oder hingehen“ bei Held und Stadt lässt sich mit ✖ oder Tipp daneben abbrechen"]
+ [42,"Auswahl „öffnen oder hingehen“ bei Held und Stadt lässt sich mit ✖ oder Tipp daneben abbrechen"],
+ [43,"Schonfrist: der Computer greift am Anfang auch keine Helden in deinen Städten an"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

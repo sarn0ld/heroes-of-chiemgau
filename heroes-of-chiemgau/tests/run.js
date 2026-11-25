@@ -431,6 +431,13 @@ T('karte: Tipp auf eigene Stadt fragt „öffnen oder hingehen“',async pg=>{
   closeModal();/* kein Held ausgewählt: Stadt öffnet direkt */UI.town=null;UI.sel=null;h.x=sx;h.y=sy;tap();await sleep(300);const direct=UI.town===t.id;
   return {btns,opened,arrived,direct,x1,x2}});
  ok(r.btns.some(b=>/Stadt öffnen/.test(b))&&r.btns.some(b=>/hingehen/.test(b)),'Knöpfe: '+r.btns.join(' | '));ok(r.opened,'Stadt nicht geöffnet');ok(r.arrived,'Held nicht hingegangen');ok(r.direct,'ohne Held nicht direkt geöffnet');ok(r.x1,'✖ bricht nicht ab');ok(r.x2,'Tipp daneben bricht nicht ab')},{timeout:30000});
+T('ki: Schonfrist schützt auch den Helden in der Stadt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({diff:'hard'});UI.autoplay=true;const t=__myTown(),me=__h(),e=G.heroes.find(h=>h.owner===1);
+  me.x=t.x;me.y=t.y;me.army=emptyArmy();me.army[0]={t:'spear',n:1};t.gar=emptyArmy();
+  e.army=emptyArmy();e.army[0]={t:'dragon',n:20};const P=findPaths(e);let st=-1;for(let i=0;i<G.W*G.H&&st<0;i++){const x=i%G.W,y=(i/G.W)|0;if(Math.max(Math.abs(x-t.x),Math.abs(y-t.y))===2&&TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i))st=i}
+  e.x=st%G.W;e.y=(st/G.W)|0;e.mp=2000;const run=async d=>{G.day=d;me.x=t.x;me.y=t.y;e.x=st%G.W;e.y=(st/G.W)|0;e.mp=2000;await aiHeroTurn(e);return G.heroes.includes(me)};
+  G.players[0].ai=true;/* niemand muss den Kampf steuern */const safe=await run(3);const after=await run(9);G.players[0].ai=false;return {safe,after,owner:t.owner}});
+ ok(r.safe,'Held in der Stadt während der Schonfrist angegriffen');ok(!r.after,'nach der Schonfrist nicht angegriffen (Test greift nicht)')},{timeout:30000});
 T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='chest');const p=1,t=G.objs.find(o=>o.type==='town'&&o.owner===p),a=G.heroes.find(x=>x.owner===p),me=__h();
   G.heroes=G.heroes.filter(x=>x===a||x===me);a.army=emptyArmy();a.army[0]={t:FAC[a.f].units[0],n:10};me.army=emptyArmy();me.army[0]={t:'dragon',n:10};
