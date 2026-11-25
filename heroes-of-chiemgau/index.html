@@ -1092,7 +1092,7 @@ function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.leve
 /* Sieger-Team als Gruppenbild: Hauptheld jedes Verbündeten, der Stärkste groß vorne, die anderen kleiner dahinter */
 function endTeamPic(mates){const pts=i=>{const P=G.players[i],st=P.st||{};return playerStr(i)+(st.won||0)*500+(st.towns||0)*1500};/* Punkte: Truppenstärke + Siege + eroberte Städte */
  const L=mates.map(i=>{const n=startHeroName(i),h=G.heroes.find(x=>x.owner===i&&baseName(x.name)===n)||(G.players[i].tav||[]).find(x=>baseName(x.name)===n);return {i,n,h,p:pts(i)}}).sort((a,b)=>b.p-a.p);
- const n=L.length,big=n>=5?118:n===4?135:200,sm=n>=5?88:n===4?102:130,ov=n>=4?-10:-18,/* ab 4 Verbündeten kleiner und weniger überlappend, damit jedes Gesicht zu sehen ist */pic=(e,px)=>e.h?heroIcon(e.h,px):iconHtml('h_'+slug(baseName(e.n)),'🧑',px);
+ const n=L.length,big=n>=5?118:n===4?150:200,sm=n>=5?88:n===4?110:130,ov=n>=4?-10:-18,/* ab 4 Verbündeten kleiner und weniger überlappend, damit jedes Gesicht zu sehen ist */pic=(e,px)=>e.h?heroIcon(e.h,px):iconHtml('h_'+slug(baseName(e.n)),'🧑',px);
  const cell=(e,px,z)=>`<div style="margin:0 ${ov}px;z-index:${z}" title="${esc(e.n)}">${pic(e,px)}</div>`;/* Stärkster groß links vorne, die anderen dahinter nach Punkten */
  return `<div class="endteam" style="display:flex;justify-content:center;align-items:flex-end;overflow:hidden">${L.map((e,k)=>cell(e,k?sm:big,L.length-k)).join('')}</div>`}
 function showEnd(wi){
