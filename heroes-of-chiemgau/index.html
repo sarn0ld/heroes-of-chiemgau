@@ -1766,8 +1766,9 @@ async function aiHeroTurn(h){
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
   for(const e of G.heroes){if(ally(e.owner,h.owner))continue;if(G.players[h.owner].bot){const ot=objAt(idx(e.x,e.y));if(ot&&ot.type==='town'&&townGrace(ot,h.owner))continue}/* Schonfrist: auch Helden in der Stadt sind geschützt */const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3))consider(idx(e.x,e.y),9000+es*0.3,'h'+e.id)}
   /* in Gefahr, keine Stadt und nichts Lohnendes außer Reichweite: einfach weglaufen – aufs sicherste erreichbare Feld, möglichst weit vom Feind */
-  if(!best&&th.length&&aiDanger(th,here)&&!tried.has('flucht')){let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||aiDanger(th,i)||objAt(i)||heroAt(i))continue;const x=i%G.W,y=(i/G.W)|0;const dmin=Math.min(...th.map(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))));if(dmin>bd){bd=dmin;bi=i}}
-   if(bi>=0)best={i:bi,key:'flucht',P}}
+  if(!best&&th.length&&aiDanger(th,here)&&!tried.has('flucht')){const far=i=>{const x=i%G.W,y=(i/G.W)|0;return Math.min(...th.map(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))))};
+   /* sicheres Feld bevorzugt; gibt es keins, wenigstens so weit weg wie möglich */let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||objAt(i)||heroAt(i))continue;const d=far(i)+(aiDanger(th,i)?0:1000);if(d>bd){bd=d;bi=i}}
+   if(bi>=0&&(bd>=1000||bd>far(here)))best={i:bi,key:'flucht',P}}
   if(!best)return;
   const steps=pathTo(best.P||P,best.i);
   const did=await moveHero(h,steps);
