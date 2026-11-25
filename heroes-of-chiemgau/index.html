@@ -1734,8 +1734,15 @@ function objValue(h,o,P){
    {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);const br=pDiff(h.owner)==='brutal'&&o.owner<0;/* brutal: neutrale Städte früh und mutig nehmen */return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:br?1.0:1.3)?(o.owner<0?(br?20000:12000):25000):0}
  }return 0}
 /* KI: übermächtige feindliche Helden (über 1,2-fach) und ihre grobe Reichweite im nächsten Zug (Bewegungspunkte/100 Felder) – nicht auf leicht */
-function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,r:Math.ceil(maxMp(e)/100)+1}))}
-function aiDanger(th,i){const x=i%G.W,y=(i/G.W)|0;return th.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=e.r)}
+function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e)}))}
+function aiDanger(th,i){return th.some(e=>e.m[i])}
+/* Wohin kommt ein Held im nächsten Zug wirklich (echte Geländekosten, volle Bewegung) – und wen kann er von dort angreifen (Nachbarfelder)? Je Tag zwischengespeichert. */
+function aiReachMap(e){const key=e.id+':'+e.x+','+e.y;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
+ const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e);d[s0]=0;hp.push(0,s0);
+ while(hp.size){const [c,u]=hp.pop();if(c>d[u])continue;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p)continue;
+  const nc=c+tcost(e,v)*(dx&&dy?1.414:1);if(nc<=mp&&nc<d[v]){d[v]=nc;hp.push(nc,v)}}}
+ const r=new Uint8Array(N);for(let k=0;k<N;k++)if(d[k]<Infinity){r[k]=1;const x=k%W,y=(k/W)|0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy))r[idx(x+dx,y+dy)]=1}
+ return UI.aiRC[key]=r}
 function ownTownAt(i,p){const o=objAt(i);return !!(o&&o.type==='town'&&o.owner===p)}
 /* KI auf schwer bündelt: Hauptheld = stärkster Held; Nebenhelden bringen ihm ihre Truppen */
 function aiMain(p){if(!hardish(p))return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
@@ -2649,7 +2656,8 @@ const CHANGELOG=[
  [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"],
  [47,"Spielstände: 5 Plätze zum Speichern und Laden (Seitenmenü und Hauptmenü), unabhängig vom automatischen Speichern"],
  [48,"Hauptmenü aufgeräumt: Neues Spiel und Einstellungen (Ton, Berichte, Fehlersuche) als eigene Seiten"],
- [49,"große Karte: das Salzbergwerk Berchtesgaden fehlt nie mehr (fehlte selten)"]
+ [49,"große Karte: das Salzbergwerk Berchtesgaden fehlt nie mehr (fehlte selten)"],
+ [50,"Computer schätzt die Reichweite starker Helden realistisch ein und sitzt nicht mehr untätig in seiner Stadt"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
