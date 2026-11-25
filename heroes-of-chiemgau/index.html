@@ -1824,7 +1824,10 @@ function drawHero(h){
 function drawMap(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
  const sVW=VW,sVH=VH;ctx.save();ctx.scale(UI.z,UI.z);VW=MW();VH=MH();try{drawMapInner()}finally{VW=sVW;VH=sVH;ctx.restore()}
- if(!myTurn()){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-130,VH-(UI.mobile?130:70),260,32);ctx.fillStyle='#f0d890';ctx.font='16px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';{const y=VH-(UI.mobile?114:54),tx=`${G.players[G.cur].name} ist am Zug …`,im=IMG.ui_sanduhr;if(im){const w=ctx.measureText(tx).width;ctx.drawImage(im,VW/2-w/2-14,y-11,22,22);ctx.fillText(tx,VW/2+12,y)}else ctx.fillText('⏳ '+tx,VW/2,y)}}
+ if(!myTurn()){/* Hinweis „X ist am Zug“: Kasten so breit wie der Text, Name in der Spielerfarbe */const y=VH-(UI.mobile?114:54),P=G.players[G.cur],nm=P.name,im=IMG.ui_sanduhr,rest=' ist am Zug …';
+  ctx.font='16px Georgia';ctx.textBaseline='middle';ctx.textAlign='left';const ic=im?28:ctx.measureText('⏳ ').width,wn=ctx.measureText(nm).width,wr=ctx.measureText(rest).width,tw=ic+wn+wr,bw=Math.min(VW-16,tw+32);
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-bw/2,y-16,bw,32);let x=VW/2-tw/2;if(im)ctx.drawImage(im,x,y-11,22,22);else{ctx.fillStyle='#f0d890';ctx.fillText('⏳ ',x,y)}x+=ic;
+  ctx.fillStyle=P.color||'#f0d890';ctx.fillText(nm,x,y);ctx.fillStyle='#f0d890';ctx.fillText(rest,x+wn,y);ctx.textAlign='center'}
 }
 /* Statische Ebene (Gelände, Objekte, Nebel) wird als ein Bild mit Rand zwischengespeichert –
    beim Scrollen und bei Heldenbewegung muss dann nur noch dieses Bild verschoben werden. */
@@ -2597,7 +2600,8 @@ const CHANGELOG=[
  [40,"Sieg über einen Helden zeigt die erbeuteten Artefakte; Taverne zeigt, welche Artefakte ein zurückkehrender Held mitbringt"],
  [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"],
  [42,"Auswahl „öffnen oder hingehen“ bei Held und Stadt lässt sich mit ✖ oder Tipp daneben abbrechen"],
- [43,"Schonfrist: der Computer greift am Anfang auch keine Helden in deinen Städten an"]
+ [43,"Schonfrist: der Computer greift am Anfang auch keine Helden in deinen Städten an"],
+ [44,"Hinweis „… ist am Zug“ unten: Kasten passt zum Namen, Name in Spielerfarbe"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
