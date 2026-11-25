@@ -1597,7 +1597,7 @@ function fateTxt(ev){const nm=(n,o)=>o!=null&&o>=0&&G.players[o]?`<b style="colo
 function reportRows(me){const rows=[],P=G.players[me],pn=o=>{const p=G.players[o];return p?`<b style="color:${p.color}">${esc(p.name)}</b>`:'?'};
  const heroAny=id=>heroAnywhere(id);
  for(const ev of G.evlog||[])if(fateFor(ev,me)){ev.seen.push(me);const h=heroAny(ev.hid);let t=fateTxt(ev);
-  if(ev.loot&&ev.loot.length)t+=`<br><span class="small">Beute für ${ev.wn?esc(ev.wn):'den Sieger'}: ${ev.loot.map(a=>artIcon(a,18)+' '+esc(ART[a].n)).join(', ')}</span>`;
+  if(ev.loot&&ev.loot.length)t+=`<br><span class="small">🎁 Beute für ${ev.wn?esc(ev.wn):'den Sieger'}: ${ev.loot.map(a=>artIcon(a,18)+' '+esc(ART[a].n)).join(', ')}</span>`;
   if(ev.o===me&&(P.tav||[]).some(x=>x.id===ev.hid))t+=`<br><span class="small">🍺 ${esc(ev.n)} wartet in der Taverne auf dich.</span>`;
   rows.push({img:h?heroIcon(h,44):'',t,i:ev.i})}
  if(P.own){const lost=P.own.map(objById).filter(o=>o&&o.owner!==me);
@@ -1650,7 +1650,7 @@ async function battle(a,d){
   const nm=sd=>sd.hero?`${heroIcon(sd.hero,26)} ${sd.hero.name}`:sd.kind==='town'?`${townIcon(sd.ref,26)} Garnison von ${sd.ref.name}`:`${uI((sd.army.find(Boolean)||{t:'wolf'}).t,26)} Wilde Kreaturen`;
   const escTxt=esc?(esc.type==='flee'?`<p>🏃 ${ls.hero.name} ist geflohen – die Armee ist verloren. In der Taverne kannst du ${ls.hero.name} wieder anheuern.</p>`:`<p>🏳️ ${ls.hero.name} hat kapituliert und ${esc.cost} Gold gezahlt. Mit der ganzen Armee wartet ${ls.hero.name} in der Taverne.</p>`):'';
   sfx(youWon?'win':'lose');await ask(esc&&!youWon?(esc.type==='flee'?'🏃 Geflohen':'🏳️ Kapituliert'):youWon?'🏆 Sieg!':'💀 Niederlage',`<div class="lossb"><div class="lname">${nm(a)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[0]}</div></div><div class="lossb"><div class="lname">${nm(d)} <span class="small">· Verluste</span></div><div class="lrow">${lossTxt[1]}</div></div>
-   ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${loot.length?`<p>🎁 ${ws.hero.name} erbeutet: ${loot.map(a=>artIcon(a,22)+' '+ART[a].n).join(', ')}</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
+   ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${loot.length?`<p>🎁 ${ws.hero.name} erbeutet: ${loot.map(a=>`<span class="artc" onclick="artPop('${a}',event)">${artIcon(a,22)} ${ART[a].n}</span>`).join(', ')}</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
  renderSide();checkEnd();
@@ -2105,16 +2105,18 @@ function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id=
  b.innerHTML=`<span class="tdate">📅 ${dateStr().replace('Monat ','M').replace(', Woche ',' · W').replace(', Tag ',' · T')}</span>${RES.map(r=>`<span class="chip" title="${RNAME[r]}">${resIcon(r,16)} ${P.res[r]}</span>`).join('')}`}
 /* ab drei Knöpfen nebeneinander: Bild oben, Text darunter (sonst wird es am Handy zu eng) */
 function stackBtn(b){const m=String(b).match(/^\s*([^\sA-Za-zÄÖÜäöüß0-9<&]+)\s+([\s\S]*)$/);return m?`<span>${m[1]}</span><span>${m[2]}</span>`:`<span>${b}</span>`}
-function ask(title,text,buttons,img){return new Promise(res=>{
+function ask(title,text,buttons,img,opt){return new Promise(res=>{
  if(UI.autoplay||UI.sim){res(0);return}
- modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even${buttons.length>2?' endbtns':''}">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${buttons.length>2?stackBtn(b):b}</button>`).join('')}</div></div>`);
+ const canX=!!(opt&&opt.cancel);/* abbrechbar: ✖ oben rechts oder Tipp neben das Fenster → -1 */
+ modal(`<div class="panel" data-ask="1" style="min-width:min(340px,94vw);max-width:560px;text-align:center">${canX?'<button class="btn xbtn" title="Abbrechen" data-x="1">✖</button>':''}${img?`<div class="dlg-img">${img}</div>`:''}<h2>${title}</h2><div>${text}</div><div class="choice even${buttons.length>2?' endbtns':''}">${buttons.map((b,i)=>`<button class="btn big" data-i="${i}">${buttons.length>2?stackBtn(b):b}</button>`).join('')}</div></div>`);
  const t0=performance.now();/* derselbe Tipp, der den Dialog geöffnet hat, darf keinen Knopf auslösen */
- $('#modal').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(performance.now()-t0<400)return;closeModal();res(+b.dataset.i)});
+ const m=$('#modal'),panel=m.querySelector('[data-ask]');m.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(performance.now()-t0<400)return;closeModal();res(+b.dataset.i)});
+ if(canX){const x=()=>{if(performance.now()-t0<400||!m.contains(panel))return;m.onclick=null;closeModal();res(-1)};const xb=panel.querySelector('[data-x]');if(xb)xb.onclick=e=>{e.stopPropagation();x()};m.onclick=e=>{if(e.target===m)x()}}
 })}
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
+const EMOI={"🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
@@ -2452,15 +2454,15 @@ function onClick(e){if(G)sfx('tick');
  const i=mapTile(e);if(i<0)return;
  const hh=heroAt(i);if(hh&&hh.owner===ME()&&hh.id!==UI.sel){const h0=heroById(UI.sel);
   if(h0&&h0.owner===ME()){const adj=Math.max(Math.abs(h0.x-hh.x),Math.abs(h0.y-hh.y))===1;const P=adj?null:findPaths(h0,true);
-   if(adj||P.dist[i]<Infinity){ask(hh.name,adj?`${h0.name} steht direkt neben ${hh.name}.`:`${h0.name} kann zu ${hh.name} gehen.`,[adj?'🤝 Truppen tauschen':'🤝 Hingehen &amp; tauschen',`${hh.name} auswählen`],heroIcon(hh,120)).then(c=>{
-     if(c===0){if(adj)openExchange(h0,hh);else{UI.path={hid:h0.id,dest:i,steps:pathTo(P,i)};A.go()}}else A.selHero(hh.id)});return}}
+   if(adj||P.dist[i]<Infinity){ask(hh.name,adj?`${h0.name} steht direkt neben ${hh.name}.`:`${h0.name} kann zu ${hh.name} gehen.`,[adj?'🤝 Truppen tauschen':'🤝 Hingehen &amp; tauschen',`${hh.name} auswählen`],heroIcon(hh,120),{cancel:true}).then(c=>{
+     if(c===0){if(adj)openExchange(h0,hh);else{UI.path={hid:h0.id,dest:i,steps:pathTo(P,i)};A.go()}}else if(c===1)A.selHero(hh.id)});return}}
   A.selHero(hh.id);return}
  const o=objAt(i);
  if(hh&&hh.id===UI.sel&&o&&o.type==='town'&&o.owner===ME()){openTown(o);return}
  const h=heroById(UI.sel);
  /* eigene Stadt angetippt: kleine Auswahl wie beim Heldentreffen – öffnen oder den Helden hinschicken */
  if(o&&o.type==='town'&&o.owner===ME()){const P0=h&&!hh?findPaths(h):null;if(!P0||P0.dist[i]===Infinity){UI.path=null;openTown(o);return}
-  ask(o.name,`${esc(h.name)} kann nach ${esc(o.name)} gehen.`,['🏰 Stadt öffnen',`🏇 ${esc(h.name)} hingehen`],townIcon(o,120)).then(c=>{if(c===0){UI.path=null;openTown(o)}else if(c===1){UI.path={hid:h.id,dest:i,steps:pathTo(P0,i)};h.plan=i;A.go()}});return}
+  ask(o.name,`${esc(h.name)} kann nach ${esc(o.name)} gehen.`,['🏰 Stadt öffnen',`🏇 ${esc(h.name)} hingehen`],townIcon(o,120),{cancel:true}).then(c=>{if(c===0){UI.path=null;openTown(o)}else if(c===1){UI.path={hid:h.id,dest:i,steps:pathTo(P0,i)};h.plan=i;A.go()}});return}
  if(!h)return;
  if(UI.path&&UI.path.dest===i){A.go();return}
  const P=findPaths(h);
@@ -2592,7 +2594,8 @@ const CHANGELOG=[
  [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"],
  [39,"Rückblick: Ausgeschiedene stehen in der Leiste, solange sie noch eine Stadt oder einen Helden hatten"],
  [40,"Sieg über einen Helden zeigt die erbeuteten Artefakte; Taverne zeigt, welche Artefakte ein zurückkehrender Held mitbringt"],
- [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"]
+ [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"],
+ [42,"Auswahl „öffnen oder hingehen“ bei Held und Stadt lässt sich mit ✖ oder Tipp daneben abbrechen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

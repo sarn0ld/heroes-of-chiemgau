@@ -422,12 +422,15 @@ T('rückblick: zeichnet Tage auf, spielt ohne Nebel ab, spult vor und zurück un
 T('karte: Tipp auf eigene Stadt fragt „öffnen oder hingehen“',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.objs=G.objs.filter(o=>o.type!=='mon');const t=__myTown(),h=__h();h.x=t.x;h.y=t.y;h.mp=5000;UI.sel=h.id;G.fog[0].fill(1);const P=findPaths(h);let st=-1;for(let i=0;i<G.W*G.H&&st<0;i++)if(P.dist[i]<Infinity&&pathTo(P,i).length===3&&!objAt(i))st=i;h.x=st%G.W;h.y=(st/G.W)|0;const sx=h.x,sy=h.y;
   const tap=()=>{const om=window.mapTile;window.mapTile=()=>idx(t.x,t.y);try{onClick({preventDefault(){}})}finally{window.mapTile=om}};
+  /* abbrechen: ✖ und Tipp neben das Fenster */const vis=()=>$('#modal').style.display==='flex';
+  tap();await sleep(500);document.querySelector('#modal [data-x]').click();await sleep(200);const x1=!vis()&&UI.town==null&&h.x===sx&&h.y===sy;
+  tap();await sleep(500);$('#modal').dispatchEvent(new MouseEvent('click',{bubbles:true}));await sleep(200);const x2=!vis()&&UI.town==null&&h.x===sx&&h.y===sy;
   tap();await sleep(500);const btns=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.trim());
   [...document.querySelectorAll('#modal button')].find(b=>/Stadt öffnen/.test(b.innerText)).click();await sleep(300);const opened=UI.town===t.id;A.closeTown();await sleep(200);
   tap();await sleep(500);[...document.querySelectorAll('#modal button')].find(b=>/hingehen/.test(b.innerText)).click();for(let k=0;k<40&&(h.x!==t.x||h.y!==t.y);k++)await sleep(100);const arrived=h.x===t.x&&h.y===t.y;
   closeModal();/* kein Held ausgewählt: Stadt öffnet direkt */UI.town=null;UI.sel=null;h.x=sx;h.y=sy;tap();await sleep(300);const direct=UI.town===t.id;
-  return {btns,opened,arrived,direct}});
- ok(r.btns.some(b=>/Stadt öffnen/.test(b))&&r.btns.some(b=>/hingehen/.test(b)),'Knöpfe: '+r.btns.join(' | '));ok(r.opened,'Stadt nicht geöffnet');ok(r.arrived,'Held nicht hingegangen');ok(r.direct,'ohne Held nicht direkt geöffnet')},{timeout:30000});
+  return {btns,opened,arrived,direct,x1,x2}});
+ ok(r.btns.some(b=>/Stadt öffnen/.test(b))&&r.btns.some(b=>/hingehen/.test(b)),'Knöpfe: '+r.btns.join(' | '));ok(r.opened,'Stadt nicht geöffnet');ok(r.arrived,'Held nicht hingegangen');ok(r.direct,'ohne Held nicht direkt geöffnet');ok(r.x1,'✖ bricht nicht ab');ok(r.x2,'Tipp daneben bricht nicht ab')},{timeout:30000});
 T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='chest');const p=1,t=G.objs.find(o=>o.type==='town'&&o.owner===p),a=G.heroes.find(x=>x.owner===p),me=__h();
   G.heroes=G.heroes.filter(x=>x===a||x===me);a.army=emptyArmy();a.army[0]={t:FAC[a.f].units[0],n:10};me.army=emptyArmy();me.army[0]={t:'dragon',n:10};
