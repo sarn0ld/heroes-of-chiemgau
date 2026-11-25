@@ -580,7 +580,7 @@ const tl=pts=>pts.map(q=>{const a=[q[0],q[1]];a.tile=1;return a});// Kachel-Koor
 /* „Haberer & Habsburger“: Chiemgau-Karte nach Süden und Osten erweitert (Tirol, Salzburger und Berchtesgadener Land).
    Der Chiemgau-Teil entsteht genau wie auf der kleinen Karte; die neuen Orte sind bewusst nicht maßstabsgetreu (Salzburg unten rechts). */
 const pools1=n=>['Kufstein','Salzburg','Walchsee','Bad Reichenhall'].includes(n);
-const HH={W:86,H:80},HH_SUED={gold:5000,crystal:8,ore:5};
+const HH={W:86,H:80},HH_SUED={gold:2500,crystal:8,ore:5};/* 2500 statt 5000: 3 gegen 3 wieder etwa 50:50 (gemessen 44:42) */
 const HPL={'Kufstein':[7,73],'Ebbs':[8,68],'Niederndorf':[12,69],'Walchsee':[22,68],'Kössen':[31,67],'Waidring':[40,72],'Lofer':[48,74],'Unken':[55,70],'Schneizlreuth':[59,67],
  'Bad Reichenhall':[64,64],'Piding':[70,60],'Freilassing':[77,55],'Laufen':[75,44],'Anger':[71,52],'Salzburg':[79,70],'Berchtesgaden':[74,71],'Grödig':[78,66]};
 const HPEAKS=[['Zahmer Kaiser',13,70],['Wilder Kaiser',16,76],['Loferer Steinberge',44,77],['Reiteralpe',56,74],['Watzmann',69,76],['Untersberg',75,66],['Hoher Göll',79,76],['Heuberg (Wasserwand)',8,56]];
@@ -2668,7 +2668,8 @@ const CHANGELOG=[
  [50,"Computer schätzt die Reichweite starker Helden realistisch ein und sitzt nicht mehr untätig in seiner Stadt"],
  [51,"Computer flieht vor übermächtigen Helden, statt stehen zu bleiben"],
  [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"],
- [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"]
+ [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"],
+ [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
