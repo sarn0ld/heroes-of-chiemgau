@@ -121,6 +121,9 @@ body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 /* Hinweise sind Fließtext: Symbole in der Zeile mitlaufen lassen (inline-flex machte bei Umbruch Spalten daraus) */
 #repskip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--mact,0px) + 14px);z-index:8;min-width:200px;box-shadow:0 4px 14px #000a}
 .tarts{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 2px}
+#artpop{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.artpbox{background:var(--panel,#2a2014);border:2px solid var(--gold,#c9a24a);border-radius:14px;padding:16px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:80vw;text-align:center;box-shadow:0 8px 30px #000c}
+.artpbox b{font-size:20px;color:var(--gold,#e0c070)}.artc{cursor:pointer}
 .toast.sticky{animation:none}.rpchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0;opacity:.85}.rpchk input{width:20px;height:20px;accent-color:var(--gold)}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
@@ -487,6 +490,10 @@ const RKEY={gold:'o_gold',wood:'o_wood',ore:'o_ore',crystal:'o_salz'};
 function resIcon(r,px){const k='s_'+(r==='crystal'?'salz':r);return iconHtml(IMGSRC[k]?k:RKEY[r],RICON[r],px||16)}
 function statIcon(k,px){return iconHtml('s_'+k,STATI[k],px||16)}
 function spellIcon(sp,px){return iconHtml('s_'+sp,SP[sp].i,px||20)}
+/* Antippen eines Artefakts: kleines Fenster mit Bild, Name und Werten – legt sich über Stadt/Seitenmenü, ohne sie zu schließen */
+function artPop(a,ev){if(ev)ev.stopPropagation();if(!ART[a])return;let d=document.getElementById('artpop');if(d)d.remove();
+ d=document.createElement('div');d.id='artpop';d.innerHTML=`<div class="artpbox">${artIcon(a,96)}<b>${ART[a].n}</b><span>${artDesc(a)}</span></div>`;
+ d.onclick=e=>{e.stopPropagation();d.remove()};document.body.appendChild(d)}
 function artIcon(a,px){return iconHtml(IMGSRC['a_'+a]?'a_'+a:'o_artefakt',ART[a].i,px||20)}
 function hSrc(h){const k=heroKey(h);return IMGSRC[k]||(!IMGFAIL[k]&&IMGPATH[k])||''}// Porträt auch während des Ladens zeigen
 function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
@@ -2005,7 +2012,7 @@ function renderSide(){if(UI.sim)return;UI.ver++;peekBanner();
  if(h){const xpn=xpFor(h.level),xp0=h.level>1?xpFor(h.level-1):0;
   html+=`<div class="hero-hd" onclick="A.heroInfo()" title="Tippen für Beschreibung">${hSrc(h)?`<img src="${hSrc(h)}" alt="${h.name}">`:`<span class="emo">${FAC[h.f].cls[h.cls].i}</span>`}
    <span class="lvb">⭐ Stufe ${h.level}</span><div class="nm"><b>${h.name}</b><span class="small">${heroTitle(h)}</span></div></div>
-  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${h.arts.map(a=>`<span class="chip" title="${ART[a].n}: ${artDesc(a)}">${artIcon(a,20)}</span>`).join('')}</div>${perksHtml(heroPerks(h))}<div class="chips" style="margin-top:4px">${Object.keys(h.sk||{}).map(k=>`<span class="chip" title="${SK[k].n} (${SKLV[h.sk[k]]}): ${SK[k].d(h.sk[k])}">${skIcon(k,16)} ${SK[k].n} ${'I'.repeat(h.sk[k])}</span>`).join('')}</div>
+  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}${h.arts.map(a=>`<span class="chip artc" title="${ART[a].n}: ${artDesc(a)}" onclick="artPop('${a}',event)">${artIcon(a,20)}</span>`).join('')}</div>${perksHtml(heroPerks(h))}<div class="chips" style="margin-top:4px">${Object.keys(h.sk||{}).map(k=>`<span class="chip" title="${SK[k].n} (${SKLV[h.sk[k]]}): ${SK[k].d(h.sk[k])}">${skIcon(k,16)} ${SK[k].n} ${'I'.repeat(h.sk[k])}</span>`).join('')}</div>
   <div class="bars"><span title="Bewegung">🐎</span><div class="bar" title="Bewegung ${Math.floor(h.mp)}"><i style="width:${Math.min(100,h.mp/maxMp(h)*100)}%"></i></div>
    <span title="Mana">✨</span><div class="bar mana" title="Mana ${h.mana}/${maxMana(h)}"><i style="width:${h.mana/Math.max(1,maxMana(h))*100}%"></i></div>
    <span title="Erfahrung">⭐</span><div class="bar" title="Erfahrung ${h.xp}/${xpn}"><i style="background:#d8b04a;width:${Math.min(100,(h.xp-xp0)/Math.max(1,xpn-xp0)*100)}%"></i></div></div>
@@ -2076,7 +2083,7 @@ function renderTown(){
    const army=h?(armyCount(h.army)?h.army.filter(Boolean):[{t:FAC[h.f].units[0],n:'5–8'}]):[{t:FAC[t.f].units[0],n:'18–26'},{t:FAC[t.f].units[1],n:'7–10'}];
    return `<div class="ucard tcand"><div class="pic">${h?heroIcon(h,100):iconHtml('h_'+slug(baseName(name)),'🧑',100)}</div><div class="nm">${esc(name)}</div><div class="cost">${base.title||'Held'}${h?', Stufe '+h.level:''}</div>
     <div class="tstats">${stat(base.st)}</div>${h?`<div class="small">${h.esc==='surrender'?'🏳️ Hat kapituliert – kommt mit der ganzen Armee zurück.':h.esc==='fall'?'⚔️ Wurde besiegt – kommt mit einer kleinen Truppe zurück.':'🏃 Ist geflohen – kommt mit einer kleinen Truppe zurück.'}</div>`:''}
-    ${/* zurückkehrende Helden: Artefakte statt Eigenschaften */h?(h.arts.length?`<div class="tarts">${h.arts.map(a=>`<span class="tchip" title="${ART[a].n}">${artIcon(a,26)}</span>`).join('')}</div><div class="small">bringt ${h.arts.length===1?'ein Artefakt':h.arts.length+' Artefakte'} mit</div>`:''):`<div style="text-align:left">${perksHtml(base.list)}</div>`}<div class="tarmy">${army.map(a=>`<span class="tchip">${uI(a.t,26)}<b>${a.n}</b></span>`).join('')}</div>
+    ${/* zurückkehrende Helden: Artefakte statt Eigenschaften */h?(h.arts.length?`<div class="tarts">${h.arts.map(a=>`<span class="tchip artc" title="${ART[a].n}" onclick="artPop('${a}',event)">${artIcon(a,26)}</span>`).join('')}</div>`:''):`<div style="text-align:left">${perksHtml(base.list)}</div>`}<div class="tarmy">${army.map(a=>`<span class="tchip">${uI(a.t,26)}<b>${a.n}</b></span>`).join('')}</div>
     <button class="btn" ${P.res.gold>=2500&&!hh&&n<5?'':'disabled'} onclick="A.hire(${k})">Anheuern 2500 💰</button></div>`};
   const hh=heroAt(idx(t.x,t.y));
   html+=`<div class="tbox tsec${tcl('tav')}">${secH('tav','🍺 Taverne','')}<div class="small" style="margin:-2px 0 8px">🦆 <b>Der Wirt erzählt:</b> <i>${duckJoke(G.day+1)}</i></div><div class="tcands">${cands.map(card).join('')}</div><span class="small">${hh?'Ein Held steht bereits in der Stadt.':n>=5?'Maximal 5 Helden.':''}</span></div>`}
@@ -2584,7 +2591,8 @@ const CHANGELOG=[
  [37,"Nachspielen beim Zugbeginn kommt bei jedem Öffnen wieder, bis du dich bewegst; „Replay überspringen“ mit eigenem Knopf"],
  [38,"Nachspielen: Städte zeigen nicht mehr vorab die Farbe einer live gesehenen Eroberung"],
  [39,"Rückblick: Ausgeschiedene stehen in der Leiste, solange sie noch eine Stadt oder einen Helden hatten"],
- [40,"Sieg über einen Helden zeigt die erbeuteten Artefakte; Taverne zeigt, welche Artefakte ein zurückkehrender Held mitbringt"]
+ [40,"Sieg über einen Helden zeigt die erbeuteten Artefakte; Taverne zeigt, welche Artefakte ein zurückkehrender Held mitbringt"],
+ [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
