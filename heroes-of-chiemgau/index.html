@@ -254,6 +254,9 @@ const TER={
  water:{n:'Wasser',c:'#2a5a8c',p:0},
  mount:{n:'Gebirge',c:'#6f6656',p:0},
  forest:{n:'Wald',c:'#2e5e28',p:0},
+ pflaster:{n:'Pflaster',c:'#cbbd9f',cost:100,p:1},
+ dach:{n:'Häuser',c:'#a84a30',p:0},
+ leite:{n:'Innleite',c:'#d8b878',cost:175,p:1},
 };
 const U={
  spear:{n:'Speerträger',f:'kingdom',tier:1,i:'🛡️',att:4,def:5,min:1,max:3,hp:10,spd:4,grow:14,cost:{gold:60}},
@@ -461,11 +464,11 @@ function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
- im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;UI.imgv++;if(!key.startsWith('h_')&&!['o_tanne','o_laubbaum','o_berg'].includes(key))IMGO[key]=outlined(c);if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg')chunks=new Map();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_laubbaum','o_berg'].includes(key))IMGO[key]=outlined(c);if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)chunks=new Map();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
+const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","caf-central","caf-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
@@ -477,7 +480,12 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
- for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}}
+ for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
+ for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
+ if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
+  for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
+  for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0;BLC.clear()});
+  for(const t of ['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant'])if(!FULL['k_wbg_'+t])loadFull('k_wbg_'+t,`img/kampf/wbg_${t}.webp`)}}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
@@ -499,7 +507,7 @@ function hSrc(h){const k=heroKey(h);return IMGSRC[k]||(!IMGFAIL[k]&&IMGPATH[k])|
 function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
 const BICON={hall2:'🏛️',hall3:'🏛️',citadel:'🏯',tavern:'🍺',market:'⚖️',mage1:'🔮',mage2:'🔮'};
 function oIc(o){return iconHtml(objKey(o),'',24)+' '}
-function objKey(o){switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return IMG['a_'+o.a]?'a_'+o.a:'o_artefakt';
+function objKey(o){if(o.img&&('o_'+o.img) in IMGSRC)return 'o_'+o.img;switch(o.type){case 'res':return 'o_'+(o.kind==='crystal'?'salz':o.kind);case 'camp':return o.alm?'o_almhuette':'o_lagerfeuer';case 'chest':return 'o_truhe';case 'art':return IMG['a_'+o.a]?'a_'+o.a:'o_artefakt';
  case 'mine':return 'o_'+{gold:'brauerei',wood:'saegewerk',ore:'erzmine',crystal:'saline'}[o.kind];case 'well':return 'o_brunnen';case 'chapel':return 'o_kapelle';case 'maypole':return 'o_maibaum';case 'shrine':return 'o_kloster';case 'stone':return 'o_gipfelkreuz';case 'ferry':return 'o_faehre';case 'castle':return 'o_schloss';case 'mon':return 'u_'+o.t}return ''}
 // Grundwerte eines Helden aus seiner Beschreibung (für das Anheuern und die Vorschau in der Taverne)
 function heroBase(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=TRAITS.filter(t=>t.x&&t.k.test(desc));
@@ -695,15 +703,15 @@ function terrRandom(n){n=n||2;
 }
 
 function genWorld(o){
- const big=o.map==='hh',cg=o.map==='chiemgau'||big;
- const W=big?HH.W:cg?CG.W:o.w,H=big?HH.H:cg?CG.H:o.h,nm=getNames();
+ const big=o.map==='hh',cg=o.map==='chiemgau'||big,wb=o.map==='wasserburg';
+ const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
  const listOf=hero=>[nm.ally,nm.austria||[],nm.enemy].find(l=>l.some(x=>parseName(x).n===hero))||nm.ally;
  const allyFor=hero=>{const a=(hero?listOf(hero):nm.ally).slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
  const tOrd=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tOrd.includes(t))tOrd.push(t)});
  const isAT=(x,i)=>big&&(tOrd.length===nP?i%2===1:tOrd.indexOf(x.team!=null?+x.team:i)===1);// spielt auf der österreichischen Seite
- G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':'random',labels:[],online:o.online||null,
+ G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':wb?'wasserburg':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
    const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
@@ -733,13 +741,21 @@ function genWorld(o){
    // jeder gegen jeden: das neutrale Walchsee ist eine Festung (sonst schnappt es sich Kufstein sofort)
    if(ffa&&nP>2){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}/* im 1 gegen 1 nicht: Walchsee ist dort Kufsteins einzige Nachbarstadt */
   else{const caps4=['Wasserburg','Traunstein','Rosenheim','Burghausen'];towns.forEach(t=>{const k=caps4.indexOf(t.key);if(k>=0&&k<nP){t.owner=k;t.cap=1;t.fort=0;t.big=0}else if(k>=0){t.owner=-1;t.cap=0}})}}
+ else if(wb){towns=terrWasserburg(isl);
+  /* Startorte: das Team von Spieler 1 in der Altstadt (allein: Café Central), das erste gegnerische Team (Grabesbund) im Süden */
+  const tm=(x,i)=>x.team!=null?+x.team:i,tl=[];slots.forEach((x,i)=>{if(!tl.includes(tm(x,i)))tl.push(tm(x,i))});
+  const ffa=tl.length===nP,n0=slots.filter((x,i)=>tm(x,i)===tl[0]).length;
+  const pools=[n0===1?['Café Central']:['Roter Turm','Kinowerkstatt','Café Central'],['Universum','Achatz','Queens'],['Huberwirt am Kellerberg','Stechl-Keller']],used={};
+  const keys=ffa?slots.map((_,i)=>(nP===2?['Café Central','Universum']:nP===3?['Café Central','Universum','Huberwirt am Kellerberg']:['Roter Turm','Universum','Kinowerkstatt','Huberwirt am Kellerberg'])[i])
+   :slots.map((x,i)=>{const k=Math.min(tl.indexOf(tm(x,i)),2);used[k]=(used[k]||0)+1;return pools[k][used[k]-1]||pools[2][used[k]]});
+  slots.forEach((x,i)=>{const t=towns.find(t=>t.key===keys[i]&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1})}
  else towns=terrRandom(nP);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>i%2?'covenant':'kingdom');if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
- for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]='grass'}
+ for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb?'pflaster':'grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
- for(let pass=0;pass<2;pass++){let r=reachFrom(i0);const seen=new Uint8Array(W*H);
+ for(let pass=0;pass<(wb?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++){if(r[i]||seen[i]||!TER[G.terr[i]].p)continue;const comp=[i],st=[i];seen[i]=1;let hasIsl=isl[i];
    while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
    if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
@@ -747,7 +763,7 @@ function genWorld(o){
  const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff];
  for(const t of towns){const F=FAC[t.f];
   const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
-  if(cg&&t.cap)tw.b.hall2=1;
+  if((cg||wb)&&t.cap)tw.b.hall2=1;
   if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
    tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
@@ -772,9 +788,10 @@ function genWorld(o){
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm*(sb?1.8:1)))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
  if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big,ffa:big&&tOrd.length===nP});
- for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
+ if(wb)landmarksWB({at,occ,guard});
+ if(!wb)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=free.length*1.4;
- const mines=cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
+ const mines=wb?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
  const artKeys=Object.keys(ART).filter(a=>!cg||a!=='crown');
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
@@ -783,11 +800,11 @@ function genWorld(o){
  for(let k=0;k<Math.round(A/100);k++){const i=take();if(i>=0)at(i,{type:'chest'})}
  for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49?1:0})}
  if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=51);if(i>=0)at(i,{type:'camp',alm:1})}
- if(!cg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
+ if(!cg&&!wb)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
  const spk=Object.keys(SP);
- if(!cg)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
+ if(!cg&&!wb)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
  for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
- if(!cg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
+ if(!cg&&!wb)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
  for(let k=0;k<Math.round(A/48);k++){const i=take(j=>dT(j)>4);if(i>=0)mkMon(i,0)}
  // Namen für Minen nach dem nächsten Ort
  if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
@@ -795,6 +812,7 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[22000,40,40,18]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
+ if(wb)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&['Universum','Achatz'].includes(c.name))for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r]});/* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
@@ -863,6 +881,31 @@ function landmarksCG(K){
  const f3=at(docks.gstadt,{type:'ferry',name:'Anleger Gstadt'}),f4=at(docks.frauen,{type:'ferry',name:'Anleger Fraueninsel'});
  f1.to=f2.id;f2.to=f1.id;f3.to=f4.id;f4.to=f3.id;for(const f of [f1,f2,f3,f4])occ[idx(f.x,f.y)]=1;
 }
+const WBG={rows:["W~~~WWWWWWWWWWWRRRRRRWWWTTTTTTTTTTWWRRRRRRWTTWWWWWWWW", "W~~~WWWW..WWRRRRTTTT.TTTTTT~~~~~~~TTTTTTTRR=.WWWWWWWW", "W~~~==...RRRR=TTTTTTTTT~~~~~~~~~~~~~~~TTTTTRR.=WWWWWW", "W~~.RRRRR==TTTTTTTTT~~~~~~~~~~.===~~~~~~~TTT.RRTTTWWW", "RBBR==TTTTTTTTTTTT~~~~~~~=====.###====~~~~TTT=RRTTTWW", ".~~WWTTTTTTTTTTT~~~~~~.===####...#=#=...~~~~TT=RRTTTW", ".~~.WWWWWWWWWWT~~~~~#======#.....#=#==....~~~TT=R.TTT", ".~~......W...~~~~~##===###==#=####==##.==..~~TT=.RRRT", ".~~.W.......~~~~.#===#####==========####==..~~TT=R.R.", ".W~~..W....~~~~.#==####===============###==..~~T=RRW.", "..~~....=~~~~.##==##======##==#=========##=.#~~~T=RWW", "W.~~....~~~~.====#====#######==####==#===#==#W~~T=RRW", "W.~~~..~~~~.==#====####..####============##=#.~~TT=RW", "W.~~~~~~~~.###===###...###=#==============#==.W~~T=RW", "W..~~~~~~.=##====#.....##====###======###=#==.W~~T=RW", "WW.~~~~~..=R===#=#.....======#===#===###=====..~~TTRW", "WW.~~~~=.=R====#=#.##.#=====#==#======##=====.W~~TTRW", "WW....=.==R#==..=###=#==#####=##=============#W~~TTRW", "W.......=.R===####=======###===========###===#W~~TTR.", "W......==.============#===#=============##===#.~~TTR.", "WW....==.==#====##===##===#====##=======##==#.W~~TTR.", "W.......=====############====###======#======.W~~TTR.", "W.......====#######......#=###====##========#.~~~TTRW", "WW....RRR=========##.....===#====#====#=====#.~~~TTRW", "W..RRR.=RRR=========#....##=====##=======#==#~~~~TTRW", "W.RR.T~~.T.#######===#######==##=======##==#~~~~TT.RW", "WWR..~~~~~~.....#.=#==######==#=======##==#~~~~~TT.R.", "WR..~~~~~~~~~~.....##===####==#=##=####==#~~~~~TTTR..", "RR.~~~~..~~~~~~~....###======##=######==~~~~~~TTT.RWW", "RR~~~~~....~~~~~~~...###==##==#===##===~~~~~~~TTTR.WW", "R~B~~~~~..~~~~~~~~~~~~~##=..====R##==~~~~~~~~TTTRR=WW", "W~B~~~~~~~~~~~~~~~~~~~~~~~~~~~=~B~~~~~~~~~~~TT.RR.=WW", "~~~B~..~~~~~~~~~~~~~~~~~~~~~~~~~B~~~~~~~~~TRRRR...=.W", "~~~BR.....=#...~~~~~~~~~~~~~~~~~B~~~~~~~~RRR=R...==WW", "~~~~.===##=#.....~~~~~~~~~~~~~~~B~~~~~~RRR==RR...=W.W", "~~~....##.....=.....~~~~~~~~~~~~B~~~~.R===T=R..W.=.WW", "~~.........===.=###.##.~~~~~~~~~B~~=.=RRRRR=R.W..=.WW", "~~.........=.=.==..###=.....~~~~R====TTTT.R...W.==.=W", "~~........===#===#####=#####..====.==TTT.RR..WW.=.==W", "~T........=.=#=.=...=.==##RRR====.T=====RR..WWW.===WW", "~W........=...===RRRRRRRRR##R===WWTTT==RR=.WWW..==.WW", "WW.....==.=....=RR=.==T..RRRR=..WTTTW.RR==WWWW.==.WWW", "WW....=====.....R.=....W.R==..WTTTTT..R...WW......WWW", "W....==..W=....R....W..W.R.=.WTTTTTW..R.W.W..==WWWWWW", "W.WW.==WW=====RRWWW.WWWWWWRWWWTTTTWW..=WWWWWW==.WWWWW", "WWWWWWWWWRRRRRR=WWWWWWWWW.RWWWTTTWWW.=WWWWWWWWWWWWWWW"],
+ pl:[["Roter Turm", 32, 12, "1"], ["Café Central", 28, 18, "bar"], ["Stechl-Keller", 34, 23, "bar"], ["Kinowerkstatt", 14, 14, "3"], ["Queens", 32, 38, "bar"], ["Achatz", 29, 41, "4"], ["Huberwirt am Kellerberg", 43, 36, "bar"], ["Universum", 10, 41, "2"], ["Brucktor", 32, 30, "tor"], ["Rathaus", 39, 23, "wz"], ["Burg", 15, 24, "wz"], ["Hungerturm", 24, 9, "wz"], ["St. Jakob", 21, 19, "wz"], ["Fähre Überfuhrstraße", 11, 12, "faehre"], ["Fähre Blaufeld", 8, 10, "faehre"], ["Brauerei (Kellerberg)", 37, 36, "mine"], ["Bäckerei (Hofstatt)", 37, 12, "mine"], ["Bäckerei (Burgerfeld)", 13, 36, "mine"], ["Schmiede", 43, 14, "mine"], ["Stahlbau", 15, 42, "mine"], ["Holzlager (Blaufeld)", 4, 9, "mine"], ["Holzhandel", 41, 42, "mine"], ["Badria – Heil- & Manaquelle", 7, 42, "quelle"], ["Schöne Aussicht", 44, 33, "aussicht"]]};
+/* Wasserburg: Gelände aus dem Raster (~ Inn, B Brücke, R Weg, = Pflaster, # Häuser, T Innleite, W Wald, . Wiese); Städte sind die Bars */
+const WBG_SUED={gold:2500,ore:0,crystal:0};/* gemessen (tests/fairness-wbg.js): 1 gegen 1 und 2 gegen 2 etwa 50:50 */
+function terrWasserburg(isl){const M={'~':'water','B':'bridge','R':'road','=':'pflaster','#':'dach','T':'leite','W':'forest','.':'grass'};
+ WBG.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
+ /* das Blaufeld ist nur per Fähre erreichbar: als Insel markieren, damit dort kein Weg freigeschlagen wird */
+ const fb=WBG.pl.find(p=>p[0]==='Fähre Blaufeld');if(fb){const st=[idx(fb[1],fb[2])];isl[st[0]]=1;while(st.length){const u=st.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!isl[v]&&TER[G.terr[v]].p&&G.terr[v]!=='bridge'){isl[v]=1;st.push(v)}}}}
+ return WBG.pl.filter(p=>['bar','1','2','3','4'].includes(p[3])).map(([n,x,y])=>({x,y,name:n,key:n,owner:-1,cap:0}))}
+/* feste Orte: Minen, Fähre zum Blaufeld, Wahrzeichen. Gebäude in der Altstadt rücken in die Häuserzeile, damit die Gasse frei bleibt */
+function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
+ const WZ={'Burg':{type:'shrine',sp:pick(spk),img:'wbg-burg'},'Rathaus':{type:'stone',img:'wbg-rathaus'},'St. Jakob':{type:'chapel',img:'wbg-st-jakob'},'Hungerturm':{type:'maypole',img:'wbg-hungerturm'}};
+ for(const [n,x0,y0,k] of WBG.pl){let ob=null,x=x0,y=y0;
+  if(k==='mine'){const kind=n.startsWith('Bäck')?'crystal':/^(Schmiede|Stahlbau)/.test(n)?'ore':/^Holz/.test(n)?'wood':'gold';
+   ob={type:'mine',kind,owner:-1,name:n,img:{crystal:'wbg-baeckerei',ore:n.startsWith('Schmiede')?'wbg-schmiede':'wbg-stahlbau',wood:n.startsWith('Holzlager')?'wbg-holzlager':'wbg-holzhandel',gold:'wbg-brauerei-kellerberg'}[kind]}}
+  else if(k==='faehre')ob={type:'ferry',name:'Anleger '+n.replace('Fähre ','')};
+  else if(k==='quelle')ob={type:'well',name:'Badria – Heil- und Manaquelle',img:'wbg-badria'};
+  else if(k==='aussicht')ob={type:'stone',name:n,img:'wbg-schoene-aussicht'};
+  else if(k==='tor')ob={type:'chapel',name:n,img:'wbg-brucktor'};
+  else if(k==='wz'&&WZ[n])ob=Object.assign({name:n},WZ[n]);
+  if(!ob)continue;
+  if(ob.type!=='ferry'&&G.terr[idx(x,y)]!=='dach'){/* in die Häuserzeile daneben (nicht auf die Brücke) */const h=[[1,0],[-1,0],[0,-1],[0,1]].map(([dx,dy])=>[x+dx,y+dy]).find(([a,b])=>inMap(a,b)&&G.terr[idx(a,b)]==='dach'&&!occ[idx(a,b)]);if(h)[x,y]=h}
+  const i=idx(x,y);occ[i]=1;const o=at(i,ob);if(ob.type==='ferry')fe.push(o);
+  if(k==='mine')guard(i,ob.kind==='gold'?1:0)}
+ if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
 /* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
 const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
@@ -931,12 +974,17 @@ function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w
   let src=im,sw=im.width,sh=im.height;while(sw>w*2.5){const t=document.createElement('canvas');t.width=Math.ceil(sw/2);t.height=Math.ceil(sh/2);const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
   g.drawImage(src,0,0,w,h);m.set(k,c)}return c}
 function deco(c,key,emo,x,y,size){const im=IMG[key];if(im){const s=size*1.5,sc=c.getTransform().a||1;c.drawImage(scaled(im,Math.ceil(42*sc*(size>30?size/28:1))),x-s/2,y-s/2,s,s)}else{c.font=size+'px '+EMO;c.fillText(emo,x,y)}}
-const TPR={water:0,sand:1,dirt:2,swamp:3,grass:4,forest:5,snow:6,mount:7};
-function texKey(i){const t=G.terr[i];return t==='road'?'grass':t==='bridge'?'water':t}
+const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5,snow:6,mount:7};
+/* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
+function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.replace('k_','k_wbg_')]?bgB.replace('k_','k_wbg_'):null,wT=wb&&FULL['k_wbg_'+bgT]?'k_wbg_'+bgT:wb&&FULL.k_wbg_grass?'k_wbg_grass':null;
+ return wB||(bgB&&FULL[bgB]?bgB:wT||(FULL['k_'+bgT]?'k_'+bgT:'k_standard'))}
+function texKey(i){const t=G.terr[i];return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
+/* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
+function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
 const BLC=new Map();
-function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW;let t=BLC.get(key);if(t)return t;
- const tex0=FULL['g_'+nk];if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;
+function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t)return t;
+ const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;
  t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
@@ -962,7 +1010,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))},SC=c.getTransform().a||1;
  each((x,y,i)=>{const t=G.terr[i];
   let base=TER[t].c;if(t==='forest')base='#3d7a32';if(t==='mount')base='#7a6e58';
-  const tk=t==='road'?'grass':t==='bridge'?'water':t,tex=FULL['g_'+tk];
+  const tk=t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t,tex=gtex(tk);
   if(tex){const st=scaled(tex,4*TS*SC),sw=st.width/4,sh=st.height/4;c.drawImage(st,(x%4)*sw,(y%4)*sh,sw,sh,x*TS,y*TS,TS+.5,TS+.5)}
   else{c.fillStyle=base;c.fillRect(x*TS,y*TS,TS+.5,TS+.5);
    for(let k=0;k<7;k++){c.fillStyle=shade(base,0.85+hash(i,k)*0.3);const s=3+hash(i,k+20)*5;c.fillRect(x*TS+hash(i,k+40)*(TS-s),y*TS+hash(i,k+60)*(TS-s),s,s)}
@@ -972,7 +1020,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  });
  blendTerrain(c,each);
  const isR=(x,y)=>{const t=G.terr[idx(x,y)];return t==='road'||t==='bridge'};
- const pat=(k,sc)=>{const t0=FULL['g_'+k];if(!t0)return null;const t=scaled(t0,TS*sc*SC),p=c.createPattern(t,'repeat');try{p.setTransform(new DOMMatrix().scale(TS*sc/t.width))}catch(e){}return p};
+ const pat=(k,sc)=>{const t0=gtex(k);if(!t0)return null;const t=scaled(t0,TS*sc*SC),p=c.createPattern(t,'repeat');try{p.setTransform(new DOMMatrix().scale(TS*sc/t.width))}catch(e){}return p};
  const rp=pat('road',2),bp=pat('bridge',1.2);
  const isB=(x,y)=>G.terr[idx(x,y)]==='bridge';
  const passes=rp?[[26,'rgba(35,25,10,.12)',0,0],[22,'rgba(35,25,10,.16)',0,0],[18,'rgba(70,52,25,.3)',0,0],[15,rp,0,0],[22,'#4a3218',0,1],[16,bp||'#8a6a40',0,1]]:[[16,'#8d7347',0,0],[10,'#c4ab78',0,0]];
@@ -985,6 +1033,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  c.textAlign='center';c.textBaseline='middle';
  each((x,y,i)=>{const t=G.terr[i];
   if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8)}}
+  if(t==='dach'){/* Wasserburg: Altstadthäuser als Bild, je zwei Nachbarn gleich (ruhige Häuserzeilen) */const im=IMG['o_dachhaus'+(1+Math.floor(hash(idx(x>>1,y),3)*4))];if(im){const s=TS*1.55;c.drawImage(scaled(im,Math.ceil(s*SC)),x*TS+TS/2-s/2,y*TS+TS-s+6,s,s)}}
   if(t==='mount')deco(c,'o_berg','⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2,40);
   if(t==='bridge'&&!FULL.g_bridge){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
  });
@@ -1022,7 +1071,9 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8,brutal:6}[pDiff(att)]||15)}
 /* Große Karte mit wenigen Spielern: viel freies Land, das der Mensch besser nutzt – KI bekommt mehr Einkommen */
 function bigBoost(){return G&&G.map==='hh'?1+0.05*Math.max(0,6-G.players.length):1}
-function AIF(p){const f=AIF0(p),b=bigBoost();return b>1?{agg:Math.min(f.agg,1.2),inc:f.inc*b,rec:Math.max(f.rec,1)}:f}
+function AIF(p){const f=AIF0(p),b=bigBoost();if(G&&G.map==='wasserburg'){const m=WBG_AI[pDiff(p)];if(m)return {agg:f.agg,inc:f.inc*m,rec:f.rec}}return b>1?{agg:Math.min(f.agg,1.2),inc:f.inc*b,rec:Math.max(f.rec,1)}:f}
+/* Wasserburg (kleine Karte, kurze Wege): Einkommen der KI je Stufe angepasst, gemessen mit tests/schwierigkeit.js … wasserburg */
+const WBG_AI={easy:0.75,normal:1.35,hard:1,brutal:0.75};
 function AIF0(p){return {easy:{agg:1.4,inc:0.8,rec:0.8},normal:{agg:1.5,inc:0.79,rec:0.88},hard:{agg:0.98,inc:1.3,rec:1},brutal:{agg:0.95,inc:1.6,rec:1.1}}[pDiff(p)]||{agg:1.3,inc:1,rec:1}}
 function income(p){const inc={gold:0,wood:0,ore:0,crystal:0};
  for(const o of G.objs){if(o.owner!==p)continue;if(o.type==='town')inc.gold+=o.b.hall3?2000:o.b.hall2?1000:500;
@@ -1446,7 +1497,7 @@ function cpause(ms){return C.fast?Promise.resolve():sleep(ms/cspeed())}
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
  const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+tw2.f:null;
- C={bg:bgB&&FULL[bgB]?bgB:FULL['k_'+bgT]?'k_'+bgT:'k_standard',sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
+ C={bg:battleBg(bgT,bgB),sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
  C.mor=[a,d].map(sd=>armyMorale(sd.army,sd.hero).v);C.luck=[a,d].map(sd=>heroLuck(sd.hero).v);
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
@@ -2347,14 +2398,14 @@ const A={
 
   const other=f=>f==='kingdom'?'covenant':'kingdom',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
   // „Haberer & Habsburger“: Bayern spielen Königreich, Österreicher den untoten Grabesbund
-  if(N.map==='hh')N.fac='kingdom';
+  if(N.map==='hh'||N.map==='wasserburg')N.fac='kingdom';/* Wasserburg: Altstadt gegen den Grabesbund im Süden */
   const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero,team:N.team0}];
   for(const k of nSlots()){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
    players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['brutal','hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
-  const o=N.map==='chiemgau'||N.map==='hh'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
+  const o=N.map==='chiemgau'||N.map==='hh'||N.map==='wasserburg'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
   A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
   const olItem=g=>{
@@ -2459,7 +2510,7 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';
  const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${Array.from({length:nT},(_,t)=>t+1).map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
  modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngMapShow()')}
- ${hh?'<div class="small" style="margin:4px 0 6px">Dein Team startet als Bayern im Norden, das erste gegnerische Team als Österreicher im Süden.</div>':''}<div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
+ ${hh?'<div class="small" style="margin:4px 0 6px">Dein Team startet als Bayern im Norden, das erste gegnerische Team als Österreicher im Süden.</div>':''}${N.map==='wasserburg'?'<div class="small" style="margin:4px 0 6px">Dein Team startet in der Altstadt (allein im Café Central), das erste gegnerische Team als Grabesbund im Süden (Universum, Achatz).</div>':''}<div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
  ${nSlots().map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
   <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):q.hero)}</select>
   <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}${o('brutal','Brutal',q.diff==='brutal')}</select>
@@ -2468,7 +2519,7 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
- <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
+ <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🍺 Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
  <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
  <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
@@ -2672,7 +2723,8 @@ const CHANGELOG=[
  [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"],
  [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"],
  [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"],
- [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"]
+ [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"],
+ [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen und Kampfhintergründe"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

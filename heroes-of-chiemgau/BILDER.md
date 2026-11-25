@@ -154,6 +154,14 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 - `kapelle.png`: kleine weiße bayerische Wallfahrtskirche mit Zwiebelturm (gibt Moral)
 - `maibaum.png`: bayerischer Maibaum, blau-weiß gestreift, mit Kranz und Zunftschildern (gibt Glück)
 
+## Karte „Wasserburg“ (nur dort geladen)
+
+- `img/gelaende/pflaster.webp`, `leite.webp` (Innleite) und die Wasserburger Fassungen `wbg-grass`, `wbg-water`, `wbg-forest`, `wbg-road` (abgestimmt auf die Häuser)
+- `img/objekte/dachhaus1–4.webp`: Altstadthäuser aus der Vogelperspektive; Gelände „Häuser“ (`dach`) zeichnet je Feld eines davon auf Pflaster
+- `img/objekte/wbg-*.webp`: Minen (Bäckerei, Brauerei, Schmiede, Stahlbau, Holzlager, Holzhandel) und Wahrzeichen (Brucktor, Burg, Hungerturm, Rathaus, St. Jakob, Badria, Schöne Aussicht); ein Objekt nutzt sein Bild über `o.img`
+- `img/orte/<bar>.webp` und `-grab.webp`: die acht Bars als Stadtbilder (Codex mit Internetsuche nach der echten Außenansicht, ohne Logos und Schrift)
+- `img/kampf/wbg_<gelände>.webp`: Kampfhintergründe (Pflaster, Wiese, Innleite, Wald, Weg, Brücke, Belagerung Königreich/Grabesbund) ohne Alpen am Horizont
+
 ## Bilder ins Spiel bringen
 
 Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.

@@ -683,6 +683,49 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
+T('wbg: Wasserburg-Karte entsteht mit 8 Bars, Minen aller Rohstoffe und Fähre zum Blaufeld',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({map:'wasserburg',players:${P([[1,0],[2,1]])}});const ms=G.objs.filter(o=>o.type==='mine');const f=G.objs.filter(o=>o.type==='ferry');
+  return {W:G.W,H:G.H,map:G.map,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kinds:[...new Set(ms.map(m=>m.kind))].sort(),ferry:f.length,paired:f.every(o=>f.some(x=>x.id===o.to)),terr:[...new Set(G.terr)].sort()}})()`);
+ eq(r.map,'wasserburg','Karte');eq(r.W,53,'Breite');eq(r.H,46,'Höhe');eq(r.towns.length,8,'Bars');for(const n of ['Café Central','Universum','Roter Turm','Queens','Huberwirt am Kellerberg'])ok(r.towns.includes(n),n+' fehlt');
+ eq(r.kinds.join(),'crystal,gold,ore,wood','Rohstoffe');eq(r.ferry,2,'Fähranleger');ok(r.paired,'Fähre nicht verbunden');for(const t of ['pflaster','dach','leite','bridge'])ok(r.terr.includes(t),t+' fehlt')});
+T('wbg: jede Bar und jede Mine ist erreichbar (Blaufeld über die Fähre), ohne Schneisen durch die Häuser',async pg=>{
+ const r=await pg.evaluate(`(()=>{const out=[];let roads=0;for(let k=0;k<3;k++){__start({map:'wasserburg',players:${P([[1,0],[2,1]])}});const h=__h();
+  const seen=new Uint8Array(G.W*G.H),q=[idx(h.x,h.y)];seen[q[0]]=1;const om=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));
+  while(q.length){const i=q.pop(),x=i%G.W,y=(i/G.W)|0;const o=om.get(i);if(o&&o.type==='ferry'){const to=objById(o.to);if(to){const j=idx(to.x,to.y);if(!seen[j]){seen[j]=1;q.push(j)}}}
+   for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(seen[j])continue;const oj=om.get(j);if(!TER[G.terr[j]].p&&!(oj&&oj.type!=='town'))continue;seen[j]=1;if(!oj||PASS_OBJ[oj.type]||oj.type==='ferry')q.push(j)}}
+  for(const t of G.objs.filter(o=>['town','mine'].includes(o.type)))if(!seen[idx(t.x,t.y)])out.push(t.name);
+  roads=Math.max(roads,G.terr.filter(t=>t==='road').length)}return {out,roads}})()`);
+ ok(!r.out.length,'nicht erreichbar: '+r.out.join(', '));ok(r.roads<220,'zu viele Wege (Schneisen?): '+r.roads)});
+T('wbg: Startorte – 1 gegen 1 Café Central gegen Universum, 2 gegen 2 Altstadt gegen Süden, Grabesbund im Süden',async pg=>{
+ const r=await pg.evaluate(`(()=>{const st=pl=>{__start({map:'wasserburg',players:pl});return G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name+':'+p.f)};
+  return {d11:st(${P([[1,0],[2,1]])}),d22:st(${P([[1,0],[1,1],[2,1],[2,1]])}),ffa:st(${P([[1,0],[2,1],[3,1],[4,1]])})}})()`);
+ eq(r.d11.join(),'Café Central:kingdom,Universum:covenant','1 gegen 1');
+ eq(r.d22.map(x=>x.split(':')[0]).join(),'Roter Turm,Kinowerkstatt,Universum,Achatz','2 gegen 2');
+ eq(new Set(r.ffa.map(x=>x.split(':')[0])).size,4,'jeder gegen jeden: verschiedene Startorte')});
+T('wbg: Einrichtung bietet die Karte an, du spielst Königreich in der Altstadt',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);UI.ng.fac='covenant';A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
+  const hint=document.getElementById('modal').innerText;A.ngPlayersNext();await sleep(600);return {opt,hint,map:G.map,f:G.players.map(p=>p.f),start:G.objs.find(o=>o.type==='town'&&o.owner===0&&o.cap).name}});
+ ok(r.opt,'Karte fehlt in der Auswahl');ok(/Altstadt/.test(r.hint),'Hinweis fehlt');eq(r.map,'wasserburg','Karte');eq(r.f.join(),'kingdom,covenant','Fraktionen');eq(r.start,'Café Central','Startort')});
+T('wbg: Bars, Minen und Wahrzeichen haben eigene Bilder; Häuser, Texturen und Kampfhintergründe laden',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const miss=[];
+  for(const o of G.objs){if(o.type==='town'&&!IMG[townImgKey(o)])miss.push(o.name);if(o.img&&!IMG['o_'+o.img])miss.push(o.img)}
+  for(let n=1;n<=4;n++)if(!IMG['o_dachhaus'+n])miss.push('dachhaus'+n);
+  for(const k of ['g_pflaster','g_leite','g_wbg-grass','g_wbg-water','k_wbg_pflaster','k_wbg_burg_covenant'])if(!FULL[k])miss.push(k);return miss});
+ ok(!r.length,'fehlt: '+r.join(', '))});
+T('wbg: Kampf in der Altstadt nutzt den Wasserburger Hintergrund, auf den anderen Karten bleibt alles beim Alten',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const w=[battleBg('pflaster',null),battleBg('bridge',null),battleBg('grass','k_burg_covenant')];
+  __start();await sleep(300);return {w,c:[battleBg('grass',null),battleBg('grass','k_burg_kingdom')]}});
+ eq(r.w.join(),'k_wbg_pflaster,k_wbg_bridge,k_wbg_burg_covenant','Wasserburg');ok(!r.c.some(k=>k.includes('wbg')),'Chiemgau: '+r.c)});
+T('wbg: komplette 1-gegen-1- und 2-gegen-2-Partie der Computer läuft fehlerfrei',async pg=>{
+ const r=await pg.evaluate(`(async()=>{const out=[];for(const pl of [${P([[1,1],[2,1]])},${P([[1,1],[1,1],[2,1],[2,1]])}]){UI.sim=true;__start({map:'wasserburg',players:pl});UI.autoplay=true;
+  const t0=Date.now();endTurn();while(!G.over&&G.day<60&&Date.now()-t0<60000)await sleep(20);out.push({day:G.day,over:G.over})}return out})()`);
+ for(const x of r)ok(x.over||x.day>=60,'Partie hängt bei Tag '+x.day)},{timeout:150000});
+T('darstellung: Wasserburg – zwischengespeicherte Karte ist pixelgleich zur direkt gezeichneten',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.5,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1500);for(let k=0;k<30;k++){UI.cam.x+=(k<15?31:-19);UI.cam.y+=(k%10<5?23:-13);clampCam();await new Promise(r=>requestAnimationFrame(r))}await sleep(1500);
+  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
+  let big=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>80)big++}out.push({z,big})}return out});
+ for(const x of r)ok(x.big<300,`Zoom ${x.z}: ${x.big} Pixel weichen ab`)},{timeout:90000});
+
 T('online: Ausgeschiedene sehen ihren eigenen Dialog mit Rückblick und Zuschauen',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});
   G.day=3;histRec();G.online={id:'out1',token:'t',slot:0,server:'http://127.0.0.1:9'};localStorage.setItem('kk_online',JSON.stringify([{id:'out1',token:'t',slot:0,server:'http://127.0.0.1:9',cur:1,pl:[]}]));
@@ -760,6 +803,13 @@ T('darstellung: Sprung zu weit entferntem Helden zeigt sofort das richtige Bild'
 T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(process.env.CI)return;
  const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;setZoom(0.4,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();for(let k=0;k<120;k++){UI.cam.x+=(Math.floor(k/30)%2?-35:35)/UI.z;clampCam();await new Promise(r=>requestAnimationFrame(r));const t=performance.now();ft.push(t-last);last=t}ft.shift();ft.sort((a,b)=>a-b);return {avg:ft.reduce((a,b)=>a+b,0)/ft.length,p95:ft[Math.floor(ft.length*.95)]}});
  ok(r.avg<30,`Bildzeit im Schnitt ${r.avg.toFixed(1)} ms`)},{timeout:60000});
+
+T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
+ const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();
+  for(let k=0;k<90;k++){UI.cam.x+=(Math.floor(k/30)%2?-30:30)/UI.z;UI.cam.y+=(k%20<10?12:-12)/UI.z;clampCam();await new Promise(r=>requestAnimationFrame(r));const t=performance.now();ft.push(t-last);last=t}ft.shift();ft.sort((a,b)=>a-b);out[z]={avg:ft.reduce((a,b)=>a+b,0)/ft.length,p95:ft[Math.floor(ft.length*.95)]}}return out});
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   Wasserburg Bildzeit',JSON.stringify(r));
+ for(const z in r)ok(r[z].avg<60,`Zoom ${z}: Bildzeit im Schnitt ${r[z].avg.toFixed(1)} ms`)},{timeout:90000});
 
 // =====================================================================
 // Ablauf
