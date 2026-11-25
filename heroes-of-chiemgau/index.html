@@ -1089,6 +1089,13 @@ function checkEnd(){
 const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!',lose:'Was macht eine Ente nach einer verlorenen Schlacht? – Sie taucht erst mal unter.'};
 function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
 function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
+/* Sieger-Team als Gruppenbild: Hauptheld jedes Verbündeten, der Stärkste groß vorne, die anderen kleiner dahinter */
+function endTeamPic(mates){const pts=i=>{const P=G.players[i],st=P.st||{};return playerStr(i)+(st.won||0)*500+(st.towns||0)*1500};/* Punkte: Truppenstärke + Siege + eroberte Städte */
+ const L=mates.map(i=>{const n=startHeroName(i),h=G.heroes.find(x=>x.owner===i&&baseName(x.name)===n)||(G.players[i].tav||[]).find(x=>baseName(x.name)===n);return {i,n,h,p:pts(i)}}).sort((a,b)=>b.p-a.p);
+ const many=L.length>3,big=many?170:200,sm=many?92:130,ov=many?-26:-18,pic=(e,px)=>e.h?heroIcon(e.h,px):iconHtml('h_'+slug(baseName(e.n)),'🧑',px);
+ const side=L.slice(1),left=side.filter((_,k)=>k%2===1).reverse(),right=side.filter((_,k)=>k%2===0);/* Stärkster in der Mitte, die anderen links und rechts */
+ const cell=(e,px,z)=>`<div style="margin:0 ${ov}px;z-index:${z};${px<big?'filter:brightness(.85)':''}" title="${esc(e.n)}">${pic(e,px)}</div>`;
+ return `<div class="endteam" style="display:flex;justify-content:center;align-items:flex-end;overflow:hidden">${left.map(e=>cell(e,sm,1)).join('')}${cell(L[0],big,2)}${right.map(e=>cell(e,sm,1)).join('')}</div>`}
 function showEnd(wi){
  UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;autoReport(wi);if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
@@ -1098,7 +1105,7 @@ function showEnd(wi){
  const me=G.online?ME():(win?(mates.find(i=>isHuman(i))??wi):firstH),P=G.players[me],st=P.st||{won:0,lost:0,towns:0,joined:0};
  const tNames=mates.map(i=>esc(startHeroName(i))).join(', ').replace(/, ([^,]*)$/,' und $1');
  const wName=wi!=null?startHeroName(wi):'Der Feind',wl=wi!=null?(G.heroes.find(h=>h.owner===wi&&baseName(h.name)===wName)||{name:wName}):null;
- const pic=wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
+ const pic=teamWin?endTeamPic(mates):wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
  const txt=teamWin?(win?`${tNames} haben den Chiemgau gemeinsam erobert!`:`${tNames} haben den Chiemgau erobert.`):win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${esc(wName)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${esc(wName)}!`):(wi!=null?`${esc(wName)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
@@ -1744,7 +1751,7 @@ async function aiHeroTurn(h){
   let best=null,bs=0;
   const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
    if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
-   if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&m.n*U[m.t].aiv*1.6>hs)return}/* Wächter auf dem Weg: wie bisher, sonst bleibt der Computer stecken */
+   if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&monThreat(m)*1.6>hs)return}/* Wächter auf dem Weg: echte Gefahr (Angriff, Verteidigung, Tempo), sonst wie bisher */
    const sc=v/Math.pow(1+PP.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key,P:PP}}};
   /* in Gefahr: Rückzug in eine eigene Stadt */
   if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);
@@ -2601,7 +2608,9 @@ const CHANGELOG=[
  [41,"Artefakte im Seitenmenü und in der Taverne antippen zeigt ihre Werte"],
  [42,"Auswahl „öffnen oder hingehen“ bei Held und Stadt lässt sich mit ✖ oder Tipp daneben abbrechen"],
  [43,"Schonfrist: der Computer greift am Anfang auch keine Helden in deinen Städten an"],
- [44,"Hinweis „… ist am Zug“ unten: Kasten passt zum Namen, Name in Spielerfarbe"]
+ [44,"Hinweis „… ist am Zug“ unten: Kasten passt zum Namen, Name in Spielerfarbe"],
+ [45,"Endbildschirm: bei Team-Sieg ein Gruppenbild aller Verbündeten, der Stärkste groß in der Mitte"],
+ [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
