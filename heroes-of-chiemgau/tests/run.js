@@ -382,10 +382,15 @@ T('nebel: beim Nachspielen fremder Züge bleibt ein Held im Nebel unsichtbar',as
  const r=await pg.evaluate(()=>{__start();const e=G.heroes.find(h=>h.owner!==0),f=G.fog[0];f.fill(0);f[idx(e.x,e.y)]=1;/* Ziel sichtbar, Weg im Nebel */
   let n=0;const od=window.drawHero;window.drawHero=h=>{if(h===e)n++};const fx=(e.x+5)%G.W;e.ax=fx*TS;e.ay=e.y*TS;drawDynamic();const inFog=n;delete e.ax;delete e.ay;n=0;drawDynamic();const atEnd=n;window.drawHero=od;return {inFog,atEnd}});
  ok(r.inFog===0,'Held im Nebel gezeichnet');ok(r.atEnd===1,'Held am sichtbaren Ziel fehlt')});
-T('ki: Verbündete überlassen dem Menschen die neutrale Stadt in seiner Nähe',async pg=>{
- const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const mt=__myTown(),nt=G.objs.filter(o=>o.type==='town'&&o.owner<0);if(!nt.length)return null;
-  const d=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),near=nt.reduce((a,b)=>d(b,mt)<d(a,mt)?b:a);return {near:leaveForHuman(near,1),enemy:leaveForHuman(near,2)}})()`);
- ok(r,'keine neutrale Stadt');ok(r.near,'Verbündeter würde die Stadt neben dem Menschen nehmen');ok(!r.enemy,'Gegner hält sich fälschlich zurück')});
+T('ki: Verbündete lassen neutrale Städte und Minen neben dem menschlichen Helden liegen, außer sie haben weniger davon',async pg=>{
+ const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const me=__h(),nt=G.objs.find(o=>o.type==='town'&&o.owner<0),nm=G.objs.find(o=>o.type==='mine'&&o.owner<0);if(!nt||!nm)return null;
+  const put=o=>{me.x=o.x+1;me.y=o.y;if(!TER[G.terr[idx(me.x,me.y)]].p){me.x=o.x;me.y=o.y+1}UI.aiRC=null};
+  put(nt);const near=leaveForHuman(nt,1),enemy=leaveForHuman(nt,2);
+  /* Computer hat weniger Städte als der Mensch: dann darf er */const extra=G.objs.filter(o=>o.type==='town'&&o.owner<0&&o!==nt).slice(0,2);for(const t of extra)t.owner=0;UI.aiRC=null;const poorer=leaveForHuman(nt,1);for(const t of extra)t.owner=-1;
+  put(nm);const mine=leaveForHuman(nm,1);
+  me.x=5;me.y=5;for(let k=0;k<G.W*G.H;k++){const x=k%G.W,y=(k/G.W)|0;if(TER[G.terr[k]].p&&Math.max(Math.abs(x-nt.x),Math.abs(y-nt.y))>30){me.x=x;me.y=y;break}}UI.aiRC=null;const far=leaveForHuman(nt,1);
+  return {near,enemy,poorer,mine,far}})()`);
+ ok(r,'keine neutrale Stadt/Mine');ok(r.near,'Verbündeter nimmt die Stadt neben dem Menschen');ok(!r.enemy,'Gegner hält sich fälschlich zurück');ok(!r.poorer,'ärmerer Verbündeter darf nicht');ok(r.mine,'Verbündeter nimmt die Mine neben dem Menschen');ok(!r.far,'hält sich auch zurück, wenn der Mensch weit weg ist')});
 T('ki: kauft am Markt fehlende Rohstoffe und lässt eine Garnison zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.market=1;P.res={gold:9000,wood:0,ore:0,crystal:0};aiMarket(P,p,{gold:2000,wood:5,ore:5});const bought=P.res.wood>=5&&P.res.ore>=5;
   const h=G.heroes.find(x=>x.owner===p);t.gar=[{t:FAC[t.f].units[0],n:30},{t:FAC[t.f].units[1],n:10},{t:FAC[t.f].units[2],n:5},null,null,null,null];h.army=[null,null,null,null,null,null,null];aiTakeGar(t,h);return {bought,gar:t.gar.filter(Boolean).length,hero:h.army.filter(Boolean).length}});

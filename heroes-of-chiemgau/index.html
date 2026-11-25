@@ -1697,9 +1697,11 @@ function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
 function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
 /* Neutrale Stadt näher an einer Stadt eines menschlichen Verbündeten als an jeder eigenen: der Mensch soll sie erobern */
-function leaveForHuman(o,p){const d=t=>Math.max(Math.abs(t.x-o.x),Math.abs(t.y-o.y)),T=G.objs.filter(t=>t.type==='town'&&t.owner>=0);
- const hum=T.filter(t=>t.owner!==p&&ally(t.owner,p)&&!G.players[t.owner].ai&&!G.players[t.owner].out);if(!hum.length)return false;
- const mine=T.filter(t=>t.owner===p);return Math.min(...hum.map(d))<(mine.length?Math.min(...mine.map(d)):1e9)}
+/* Verbündeter Computer und neutrale Stadt/Mine: steht ein menschlicher Verbündeter mit einem Helden in der Nähe (halbe Tagesreise),
+   nimmt der Computer sie nur, wenn er davon weniger hat als dieser Mensch. Sonst (niemand in der Nähe) wie bisher. */
+function leaveForHuman(o,p){if(!G.players[p]||G.players[p].ai===false)return false;const i=idx(o.x,o.y),cnt=q=>G.objs.filter(x=>x.type===o.type&&x.owner===q).length,mine=cnt(p);
+ for(const e of G.heroes){if(e.owner===p||!ally(e.owner,p)||G.players[e.owner].ai||G.players[e.owner].out)continue;if(aiReachMap(e,0.5)[i]&&mine>=cnt(e.owner))return true}
+ return false}
 function aiTownTurn(t){
  const P=G.players[t.owner];
  if(!t.built){const pr=pDiff(t.owner)==='easy'?PRIO:PRIO_M;for(const id of pr){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
@@ -1721,7 +1723,7 @@ function objValue(h,o,P){
  switch(o.type){
   case 'res':return o.kind==='gold'?o.amt:o.kind==='crystal'?o.amt*350:o.amt*150;
   case 'camp':return 900;case 'chest':return 1200;case 'art':return 2500;
-  case 'mine':return ally(o.owner,h.owner)?0:o.kind==='gold'?4000:o.kind==='crystal'?2500:1800;
+  case 'mine':return ally(o.owner,h.owner)||(o.owner<0&&leaveForHuman(o,h.owner))?0:o.kind==='gold'?4000:o.kind==='crystal'?2500:1800;
   case 'chapel':return h.bm?0:250;case 'maypole':return h.bl?0:250;
   case 'well':return h.mana<maxMana(h)*0.4&&!h.vis['w'+G.day]&&h.spells.length?300:0;
   case 'shrine':return h.spells.includes(o.sp)?0:700;
@@ -1737,8 +1739,8 @@ function objValue(h,o,P){
 function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e)}))}
 function aiDanger(th,i){return th.some(e=>e.m[i])}
 /* Wohin kommt ein Held im nächsten Zug wirklich (echte Geländekosten, volle Bewegung) – und wen kann er von dort angreifen (Nachbarfelder)? Je Tag zwischengespeichert. */
-function aiReachMap(e){const key=e.id+':'+e.x+','+e.y;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
- const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e);d[s0]=0;hp.push(0,s0);
+function aiReachMap(e,f=1){const key=e.id+':'+e.x+','+e.y+':'+f;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
+ const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e)*f;d[s0]=0;hp.push(0,s0);
  while(hp.size){const [c,u]=hp.pop();if(c>d[u])continue;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p)continue;
   const nc=c+tcost(e,v)*(dx&&dy?1.414:1);if(nc<=mp&&nc<d[v]){d[v]=nc;hp.push(nc,v)}}}
  const r=new Uint8Array(N);for(let k=0;k<N;k++)if(d[k]<Infinity){r[k]=1;const x=k%W,y=(k/W)|0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy))r[idx(x+dx,y+dy)]=1}
@@ -2663,7 +2665,8 @@ const CHANGELOG=[
  [49,"große Karte: das Salzbergwerk Berchtesgaden fehlt nie mehr (fehlte selten)"],
  [50,"Computer schätzt die Reichweite starker Helden realistisch ein und sitzt nicht mehr untätig in seiner Stadt"],
  [51,"Computer flieht vor übermächtigen Helden, statt stehen zu bleiben"],
- [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"]
+ [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"],
+ [53,"Verbündete Computer schnappen dir keine neutralen Städte und Minen mehr weg, wenn du daneben stehst – außer sie haben weniger davon als du"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
