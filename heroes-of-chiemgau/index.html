@@ -809,8 +809,8 @@ function ferryLanding(){for(const o of G.objs.filter(o=>o.type==='ferry')){const
  if(nb.some(j=>TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)))continue;const j=nb.find(j=>G.terr[j]!=='water'&&!TER[G.terr[j]].p&&!objAt(j));if(j!=null)G.terr[j]='grass'}}
 function landmarksCG(K){
  const {at,occ,reach,guard,docks,dm}=K,W=G.W,spk=Object.keys(SP);
- const nearFree=(tx,ty)=>{let best=-1,bd=1e9;for(let y=Math.floor(ty)-7;y<=ty+7;y++)for(let x=Math.floor(tx)-7;x<=tx+7;x++){if(!inMap(x,y))continue;const i=idx(x,y);
-   if(occ[i]||!reach[i]||!TER[G.terr[i]].p||G.terr[i]==='road'||G.terr[i]==='bridge')continue;
+ const nearFree=(tx,ty,rr=7,anyReach)=>{let best=-1,bd=1e9;for(let y=Math.floor(ty)-rr;y<=ty+rr;y++)for(let x=Math.floor(tx)-rr;x<=tx+rr;x++){if(!inMap(x,y))continue;const i=idx(x,y);
+   if(occ[i]||(!reach[i]&&!anyReach)||!TER[G.terr[i]].p||G.terr[i]==='road'||G.terr[i]==='bridge')continue;
    if(D8.some(([dx,dy])=>inMap(x+dx,y+dy)&&occ[idx(x+dx,y+dy)]))continue;
    if(G.objs.some(o=>o.type==='town'&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=2))continue;
    const d=Math.hypot(x+.5-tx,y+.5-ty);if(d<bd){bd=d;best=i}}if(best>=0)occ[best]=1;return best};
@@ -838,7 +838,7 @@ function landmarksCG(K){
   let j=nb(tr).find(k=>tiles.includes(k)&&k!==dock&&!occ[k]&&TER[G.terr[k]].p&&landOk(k));
   if(j===undefined){j=nb(tr).find(k=>k!==dock&&!occ[k]&&G.terr[k]==='water'&&landOk(k));if(j!==undefined)G.terr[j]='grass'}
   if(j===undefined)return null;occ[j]=1;return at(j,ob)};
- if(K.big){const putT=(x,y,ob,gb)=>{const i=nearFree(x+.5,y+.5);if(i<0)return null;const o=at(i,ob);if(gb!==undefined)guard(i,gb);return o};
+ if(K.big){const putT=(x,y,ob,gb)=>{let i=nearFree(x+.5,y+.5);if(i<0)i=nearFree(x+.5,y+.5,12);if(i<0)i=nearFree(x+.5,y+.5,7,true);/* eng (Königssee, Berge) oder Tal noch abgeschnitten: weiter suchen statt weglassen – fixReach macht später den Weg frei */if(i<0)return null;const o=at(i,ob);if(gb!==undefined)guard(i,gb);return o};
   for(const [n,x,y] of HPEAKS)putT(x,y,{type:'stone',name:'Gipfelkreuz '+n},1);
   putT(65,62,{type:'mine',kind:'crystal',owner:-1,name:'Alte Saline Bad Reichenhall'},1);putT(75,72,{type:'mine',kind:'crystal',owner:-1,name:'Salzbergwerk Berchtesgaden'},1);
   putT(10,71,{type:'mine',kind:'ore',owner:-1,name:'Erzbergwerk Kaisertal'},0);
@@ -2648,7 +2648,8 @@ const CHANGELOG=[
  [45,"Endbildschirm: bei Team-Sieg ein Gruppenbild aller Verbündeten, der Stärkste groß in der Mitte"],
  [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"],
  [47,"Spielstände: 5 Plätze zum Speichern und Laden (Seitenmenü und Hauptmenü), unabhängig vom automatischen Speichern"],
- [48,"Hauptmenü aufgeräumt: Neues Spiel und Einstellungen (Ton, Berichte, Fehlersuche) als eigene Seiten"]
+ [48,"Hauptmenü aufgeräumt: Neues Spiel und Einstellungen (Ton, Berichte, Fehlersuche) als eigene Seiten"],
+ [49,"große Karte: das Salzbergwerk Berchtesgaden fehlt nie mehr (fehlte selten)"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
