@@ -389,8 +389,11 @@ T('ki: Verbündete lassen neutrale Städte und Minen neben dem menschlichen Held
   /* Computer hat weniger Städte als der Mensch: dann darf er */const extra=G.objs.filter(o=>o.type==='town'&&o.owner<0&&o!==nt).slice(0,2);for(const t of extra)t.owner=0;UI.aiRC=null;const poorer=leaveForHuman(nt,1);for(const t of extra)t.owner=-1;
   put(nm);const mine=leaveForHuman(nm,1);
   me.x=5;me.y=5;for(let k=0;k<G.W*G.H;k++){const x=k%G.W,y=(k/G.W)|0;if(TER[G.terr[k]].p&&Math.max(Math.abs(x-nt.x),Math.abs(y-nt.y))>30){me.x=x;me.y=y;break}}UI.aiRC=null;const far=leaveForHuman(nt,1);
-  return {near,enemy,poorer,mine,far}})()`);
- ok(r,'keine neutrale Stadt/Mine');ok(r.near,'Verbündeter nimmt die Stadt neben dem Menschen');ok(!r.enemy,'Gegner hält sich fälschlich zurück');ok(!r.poorer,'ärmerer Verbündeter darf nicht');ok(r.mine,'Verbündeter nimmt die Mine neben dem Menschen');ok(!r.far,'hält sich auch zurück, wenn der Mensch weit weg ist')});
+  /* Computer untereinander: Spieler 2 und 3 sind verbündet (Team 2), beide gleich viele Städte */const h2=G.heroes.find(h=>h.owner===2),h3=G.heroes.find(h=>h.owner===3);let aiai=null;
+  if(h2&&h3&&ally(2,3)){me.x=0;me.y=0;const nearT=hh=>{hh.x=nt.x+1;hh.y=nt.y;if(!TER[G.terr[idx(hh.x,hh.y)]].p){hh.x=nt.x;hh.y=nt.y+1}};const far2=[h2.x,h2.y],far3=[h3.x,h3.y];
+   nearT(h3);UI.aiRC=null;const p2=leaveForHuman(nt,2);h3.x=far3[0];h3.y=far3[1];nearT(h2);UI.aiRC=null;const p3=leaveForHuman(nt,3);aiai={p2,p3}}
+  return {near,enemy,poorer,mine,far,aiai}})()`);
+ ok(r,'keine neutrale Stadt/Mine');ok(r.near,'Verbündeter nimmt die Stadt neben dem Menschen');ok(!r.enemy,'Gegner hält sich fälschlich zurück');ok(!r.poorer,'ärmerer Verbündeter darf nicht');ok(r.mine,'Verbündeter nimmt die Mine neben dem Menschen');ok(!r.far,'hält sich auch zurück, wenn der Mensch weit weg ist');ok(r.aiai,'Test: keine verbündeten Computer');if(r.aiai){ok(!r.aiai.p2,'Gleichstand: der vordere Computer muss zugreifen dürfen');ok(r.aiai.p3,'Gleichstand: der hintere Computer muss dem vorderen den Vortritt lassen')}});
 T('ki: kauft am Markt fehlende Rohstoffe und lässt eine Garnison zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.market=1;P.res={gold:9000,wood:0,ore:0,crystal:0};aiMarket(P,p,{gold:2000,wood:5,ore:5});const bought=P.res.wood>=5&&P.res.ore>=5;
   const h=G.heroes.find(x=>x.owner===p);t.gar=[{t:FAC[t.f].units[0],n:30},{t:FAC[t.f].units[1],n:10},{t:FAC[t.f].units[2],n:5},null,null,null,null];h.army=[null,null,null,null,null,null,null];aiTakeGar(t,h);return {bought,gar:t.gar.filter(Boolean).length,hero:h.army.filter(Boolean).length}});

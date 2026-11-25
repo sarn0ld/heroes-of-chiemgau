@@ -1697,10 +1697,12 @@ function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
 function aiTakeGar(t,h){transferAll(t.gar,h.army);if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
 /* Neutrale Stadt näher an einer Stadt eines menschlichen Verbündeten als an jeder eigenen: der Mensch soll sie erobern */
-/* Verbündeter Computer und neutrale Stadt/Mine: steht ein menschlicher Verbündeter mit einem Helden in der Nähe (halbe Tagesreise),
-   nimmt der Computer sie nur, wenn er davon weniger hat als dieser Mensch. Sonst (niemand in der Nähe) wie bisher. */
+/* Verbündeter Computer und neutrale Stadt/Mine: steht ein Verbündeter mit einem Helden in der Nähe (halbe Tagesreise),
+   nimmt der Computer sie nur, wenn er davon weniger hat als dieser. Gleichstand: ein Mensch hat Vortritt, unter Computern der vordere in der Spielerreihenfolge.
+   Niemand in der Nähe: wie bisher. */
 function leaveForHuman(o,p){if(!G.players[p]||G.players[p].ai===false)return false;const i=idx(o.x,o.y),cnt=q=>G.objs.filter(x=>x.type===o.type&&x.owner===q).length,mine=cnt(p);
- for(const e of G.heroes){if(e.owner===p||!ally(e.owner,p)||G.players[e.owner].ai||G.players[e.owner].out)continue;if(aiReachMap(e,0.5)[i]&&mine>=cnt(e.owner))return true}
+ for(const e of G.heroes){const q=e.owner;if(q===p||!ally(q,p)||G.players[q].out)continue;if(!aiReachMap(e,0.5)[i])continue;
+  const theirs=cnt(q);if(mine>theirs||(mine===theirs&&(!G.players[q].ai||q<p)))return true}
  return false}
 function aiTownTurn(t){
  const P=G.players[t.owner];
@@ -2666,7 +2668,7 @@ const CHANGELOG=[
  [50,"Computer schätzt die Reichweite starker Helden realistisch ein und sitzt nicht mehr untätig in seiner Stadt"],
  [51,"Computer flieht vor übermächtigen Helden, statt stehen zu bleiben"],
  [52,"Gruppenbild am Ende: ab 4 Verbündeten kleiner, damit alle Gesichter zu sehen sind"],
- [53,"Verbündete Computer schnappen dir keine neutralen Städte und Minen mehr weg, wenn du daneben stehst – außer sie haben weniger davon als du"]
+ [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
