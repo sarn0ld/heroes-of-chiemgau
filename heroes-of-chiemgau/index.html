@@ -2034,6 +2034,7 @@ function renderSide(){if(UI.sim)return;UI.ver++;peekBanner();
  /* am Handy stehen Losgehen/Nächster/Zug beenden in der Leiste unten – im Seitenmenü nur noch das Hauptmenü */
  html+=`<div class="sbot">${UI.mobile?'':`<div class="bgrid c2"><button class="btn" onclick="A.go()" title="Leertaste">▶ Losgehen</button><button class="btn" onclick="A.nextHero()" title="Taste H">⏭ Nächster Held</button></div>
  <button class="btn big" style="width:100%" onclick="endTurn()" ${!myTurn()||UI.busy?'disabled':''} title="E">⌛ Zug beenden</button>`}
+ ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}
  <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
  $('#sDyn').innerHTML=html;
 }
@@ -2284,10 +2285,25 @@ const A={
    <div class="choice"><button class="btn" onclick="closeModal()">Abbrechen</button></div></div>`)},
  pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
- load(key){key=key||'kk_auto';// gespeichert wird nur noch automatisch
+ load(key){key=key||'kk_auto';// Autosave oder einer der 5 Spielstände (kk_save_<n>)
   let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
   if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
+ saveMenu(){if(!saveOk()){toast('Speichern geht nur im eigenen Zug auf der Karte.');return}UI.saveBack='closeModal()';
+  modal(`<div class="panel mpanel">${mHead('💾 Spiel speichern','closeModal()')}<div class="mlist">${saveSlotsHtml('save')}</div><div class="small" style="margin-top:8px">Unabhängig vom automatischen Speichern. Belegte Plätze werden nach Rückfrage überschrieben.</div></div>`)},
+ loadMenu(fromSide){UI.saveBack=fromSide?'closeModal()':'startScreen(UI.inGame)';
+  modal(`<div class="panel mpanel">${mHead('📂 Spielstand laden',UI.saveBack)}<div class="mlist">${saveSlotsHtml('load')}</div></div>`)},
+ async saveTo(n){if(!saveOk())return;if(saveMeta(n)&&await ask('💾 Platz '+n+' überschreiben?',saveLabel(saveMeta(n)),['Überschreiben','Abbrechen'])!==0)return A.saveMenu();
+  let st;try{st=JSON.stringify(G)}catch(e){return}const hs=G.players.map((p,i)=>i).filter(i=>isHuman(i));
+  const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', ')};
+  try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
+  closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
+  if(reportOn()&&reportSrv())sendReport(st,{kind:'save',slot:n,map:G.map,day:G.day,win:null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()}).catch(()=>{})},
+ async loadFrom(n){if(!saveMeta(n))return;if(G&&!G.over&&UI.busy)return;
+  if(G&&!G.over&&!G.online&&await ask('📂 Spielstand laden?',`${saveLabel(saveMeta(n))}<br><br>Was du seit dem letzten Speichern gespielt hast, geht verloren.`,['Laden','Abbrechen'])!==0)return A.loadMenu(UI.saveBack==='closeModal()');
+  A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.peek=false;UI.rb=null;layer=null;A.load('kk_save_'+n)},
+ async saveDel(n,mode){if(await ask('✖ Platz '+n+' löschen?',saveLabel(saveMeta(n)),['Löschen','Abbrechen'])===0){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(e){}}
+  if(mode==='save')A.saveMenu();else A.loadMenu(UI.saveBack==='closeModal()')},
  menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar,.toast').forEach(e=>e.remove());
   /* wie beim frischen Start: Leiste unten, Kopfzeile, Infoleiste und Karte leeren */['mact','mhud','status','side'].forEach(id=>{const e=document.getElementById(id);if(e&&id!=='side')e.innerHTML='';});try{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}catch(e){}startScreen(false)},
  sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
@@ -2370,6 +2386,16 @@ Object.assign(A,{
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
+/* ---------------- Spielstände (nur offline, 5 Plätze, unabhängig vom Autosave) ----------------
+   kk_save_<n> = Spielstand, kk_savem_<n> = Kurzinfo für die Liste. Jeder Speichervorgang geht still auch an den Server (wie die Berichte, abschaltbar in der Anleitung). */
+const SAVE_N=5;
+function saveMeta(n){try{return JSON.parse(localStorage.getItem('kk_savem_'+n)||'null')}catch(e){return null}}
+function anySave(){for(let n=1;n<=SAVE_N;n++)if(saveMeta(n))return true;return false}
+function saveOk(){return !!(G&&!G.online&&!G.over&&G.mode==='map'&&!UI.busy&&!UI.rb&&myTurn())}
+function saveLabel(m){if(!m)return '<span class="msub">– frei –</span>';const d=new Date(m.t),td=new Date().toDateString()===d.toDateString();
+ return `${MAPN[m.map]||esc(m.map||'')} · Tag ${m.day|0}<span class="msub">${esc(m.hero||'')} · ${td?'heute':d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>`}
+function saveSlotsHtml(mode){let h='';for(let n=1;n<=SAVE_N;n++){const m=saveMeta(n);
+ h+=`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn saveslot" style="flex:1;min-width:0" ${mode==='load'&&!m?'disabled':''} onclick="A.${mode==='save'?'saveTo':'loadFrom'}(${n})">${n}. ${saveLabel(m)}</button>${m?`<button class="btn savedel" style="flex:0 0 52px;min-width:0" title="Löschen" onclick="A.saveDel(${n},'${mode}')">✖</button>`:''}</div>`}return h}
 const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',random:'Zufallskarte'};
 /* „Juli &amp; Arne gegen Stefan“ bzw. „Jeder gegen jeden: …“ – in Spielerfarben, der eigene Name fett */
 function whoVsWho(pl,me){const teams=[];pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===me?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
@@ -2380,7 +2406,7 @@ function startScreen(inGame){
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
  modal(`<div class="panel mpanel startp"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
- <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
+ <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}${anySave()?B('A.loadMenu()','📂 Spielstand laden<span class="msub">Deine gespeicherten Partien</span>'):''}
  ${ol.length?B('A.onlineList()',`🌐 Laufende Online-Spiele<span class="msub">${ol.length} Spiel${ol.length>1?'e':''}${turns?` · <b style="color:#ffd96a">${turns}× du bist dran</b>`:''}</span>`):''}
  ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
  ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
@@ -2610,7 +2636,8 @@ const CHANGELOG=[
  [43,"Schonfrist: der Computer greift am Anfang auch keine Helden in deinen Städten an"],
  [44,"Hinweis „… ist am Zug“ unten: Kasten passt zum Namen, Name in Spielerfarbe"],
  [45,"Endbildschirm: bei Team-Sieg ein Gruppenbild aller Verbündeten, der Stärkste groß in der Mitte"],
- [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"]
+ [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"],
+ [47,"Spielstände: 5 Plätze zum Speichern und Laden (Seitenmenü und Hauptmenü), unabhängig vom automatischen Speichern"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */

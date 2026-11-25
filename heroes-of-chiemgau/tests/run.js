@@ -240,9 +240,19 @@ T('treffen: Helden tauschen alle Truppen',async pg=>{
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
-T('speichern: keine Knöpfe Speichern/Laden mehr (Seitenleiste, Hauptmenü)',async pg=>{
- const r=await pg.evaluate(async()=>{const t=[];A.menu();await sleep(200);t.push($('#modal').innerText);closeModal();__start();resize();renderSide();await sleep(200);t.push(($('#side')||{}).innerText||'');A.menu();await sleep(200);t.push($('#modal').innerText);return t.join(' | ')});
- ok(!/Speichern|Laden|Spielstand laden/.test(r),'Knopf noch da')},{device:'desktop'});
+T('speichern: 5 Spielstände – speichern, überschreiben nach Rückfrage, laden, löschen; Knöpfe nur offline, Stand geht an den Server',async pg=>{
+ const got=[];await pg.route('https://save.test/**',async rt=>{const u=rt.request().url();got.push(u.replace('https://save.test',''));const b=u.endsWith('/games')?{id:'x1',tokens:['t1','t2']}:{ok:true};await rt.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)})});
+ const r=await pg.evaluate(async()=>{UI.reportServer='https://save.test';const clickAsk=async i=>{for(let k=0;k<30;k++){await sleep(100);const b=document.querySelectorAll('#modal [data-ask] button[data-i]')[i];if(b){await sleep(420);b.click();return true}}return false};
+  __start();A.side(true);await sleep(200);const sideTxt=$('#side').innerText;const btnSave=[...document.querySelectorAll('#side button')].some(b=>/Speichern/.test(b.textContent)&&!b.disabled);A.side(false);
+  A.saveMenu();await sleep(100);const slots=document.querySelectorAll('#modal .saveslot').length;await A.saveTo(1);const d1=G.day;const m1=saveMeta(1);
+  G.day=d1+5;const p=A.saveTo(1);await clickAsk(1)/* Abbrechen */;await p;const keep=JSON.parse(localStorage.getItem('kk_save_1')).day;closeModal();
+  const p2=A.loadFrom(1);await clickAsk(0)/* Laden */;await p2;await sleep(300);const loaded=G.day;
+  closeModal();A.menu();await sleep(200);const menuLoad=/Spielstand laden/.test($('#modal').innerText);
+  const p3=A.saveDel(1,'load');await clickAsk(0);await p3;const gone=!saveMeta(1);closeModal();
+  __start();G.online={id:'o',slot:0,server:'http://127.0.0.1:9'};renderSide();A.side(true);await sleep(200);const onl=[...document.querySelectorAll('#side button')].some(b=>/Speichern|Laden/.test(b.textContent));A.side(false);G.online=null;
+  await sleep(300);return {sideTxt,btnSave,slots,m1,keep,d1,loaded,menuLoad,gone,onl}});
+ ok(r.btnSave,'kein Speichern-Knopf im Seitenmenü');eq(r.slots,5,'Plätze');ok(r.m1&&r.m1.day===r.d1,'Platz 1 nicht belegt');eq(r.keep,r.d1,'trotz Abbrechen überschrieben');
+ eq(r.loaded,r.d1,'falscher Stand geladen');ok(r.menuLoad,'kein „Spielstand laden“ im Hauptmenü');ok(r.gone,'nicht gelöscht');ok(!r.onl,'Knöpfe im Online-Spiel');ok(got.includes('/reports'),'nicht hochgeladen: '+got)},{timeout:40000});
 T('runde: Zug beenden – KI zieht, nächster Tag, Autospeicherstand',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const d0=G.day;endTurn();for(let i=0;i<150&&(G.day===d0||G.cur!==0);i++)await sleep(100);UI.autoplay=false;return {d:G.day-d0,cur:G.cur,auto:!!readAuto()}});
  eq(r.d,1,'Tag nicht weitergezählt');eq(r.cur,0,'nicht wieder am Zug');ok(r.auto,'kein Autospeicherstand')});
