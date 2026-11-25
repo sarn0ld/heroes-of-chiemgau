@@ -247,10 +247,11 @@ T('speichern: 5 Spielstände – speichern, überschreiben nach Rückfrage, lade
   A.saveMenu();await sleep(100);const slots=document.querySelectorAll('#modal .saveslot').length;await A.saveTo(1);const d1=G.day;const m1=saveMeta(1);
   G.day=d1+5;const p=A.saveTo(1);await clickAsk(1)/* Abbrechen */;await p;const keep=JSON.parse(localStorage.getItem('kk_save_1')).day;closeModal();
   const p2=A.loadFrom(1);await clickAsk(0)/* Laden */;await p2;await sleep(300);const loaded=G.day;
-  closeModal();A.menu();await sleep(200);const menuLoad=/Spielstand laden/.test($('#modal').innerText);
+  closeModal();A.menu();await sleep(200);const menuLoad=[...document.querySelectorAll('#modal button')].some(b=>/Laden/.test(b.innerText));
   const p3=A.saveDel(1,'load');await clickAsk(0);await p3;const gone=!saveMeta(1);closeModal();
   __start();G.online={id:'o',slot:0,server:'http://127.0.0.1:9'};renderSide();A.side(true);await sleep(200);const onl=[...document.querySelectorAll('#side button')].some(b=>/Speichern|Laden/.test(b.textContent));A.side(false);G.online=null;
   await sleep(300);return {sideTxt,btnSave,slots,m1,keep,d1,loaded,menuLoad,gone,onl}});
+ for(let k=0;k<80&&!got.includes('/reports');k++)await pg.waitForTimeout(100);/* Hochladen läuft im Hintergrund */
  ok(r.btnSave,'kein Speichern-Knopf im Seitenmenü');eq(r.slots,5,'Plätze');ok(r.m1&&r.m1.day===r.d1,'Platz 1 nicht belegt');eq(r.keep,r.d1,'trotz Abbrechen überschrieben');
  eq(r.loaded,r.d1,'falscher Stand geladen');ok(r.menuLoad,'kein „Spielstand laden“ im Hauptmenü');ok(r.gone,'nicht gelöscht');ok(!r.onl,'Knöpfe im Online-Spiel');ok(got.includes('/reports'),'nicht hochgeladen: '+got)},{timeout:40000});
 T('runde: Zug beenden – KI zieht, nächster Tag, Autospeicherstand',async pg=>{
@@ -520,16 +521,16 @@ T('kampf: Offline-Spiel protokolliert jeden Kampf zur Fehlersuche (online nicht)
   G.players[0].ai=true;await battle(side('hero',h),side('mon',m));G.players[0].ai=false;const off=JSON.parse(JSON.stringify(G.blog||[]));
   G.online={id:'x'};G.blog=[];const m2=G.objs.find(o=>o.type==='mon');G.players[0].ai=true;await battle(side('hero',h),side('mon',m2));G.players[0].ai=false;const on=G.blog.length;G.online=null;return {off,on}});
  eq(r.off.length,1,'Einträge offline');const e=r.off[0];ok(e.a[0]==='held'&&e.b[0]==='monster','Seiten: '+JSON.stringify(e));eq(e.w,0,'Sieger');ok(e.s[0]>0&&e.s[2]>0&&e.s[3]===0,'Stärke: '+JSON.stringify(e.s));eq(r.on,0,'online protokolliert')},{timeout:30000});
-T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in der Anleitung stellt ab',async pg=>{
+T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in den Einstellungen stellt ab',async pg=>{
  const got=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();got.push(u.replace('https://bericht.test',''));
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
  const r=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';G.players[1].out=true;G.over=true;showEnd(0);await sleep(800);const toasts=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|');
-  closeModal();A.help();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
+  closeModal();A.settings();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
  ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
- const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);
-  return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Letzten Spielstand senden/.test(document.body.innerText)}});
- ok(r.last,'kk_last fehlt');ok(!r.auto,'kk_auto noch da');ok(r.btn,'Knopf fehlt im Hauptmenü')});
+ const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
+  return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
+ ok(r.last,'kk_last fehlt');ok(!r.auto,'kk_auto noch da');ok(r.btn,'Knopf fehlt in den Einstellungen')});
 T('stärke: Seraphim werden nicht als „sehr schwach“ unterschätzt, Wölfe unverändert',async pg=>{
  const r=await pg.evaluate(()=>{__start();const h=__h();h.army=[{t:'spear',n:100},null,null,null,null,null,null];const k=armyStr(h.army,h)/100;h.army[0].n=Math.round(2*U.seraph.aiv/0.18/k);
   const w=x=>strVs(h,x).replace(/<[^>]+>/g,'');return {ser:w({type:'mon',t:'seraph',n:2}),wolf:w({type:'mon',t:'wolf',n:Math.floor(2*U.seraph.aiv/U.wolf.aiv)})}});
@@ -693,7 +694,7 @@ T('ton: alle Sound-Rezepte laufen ohne Fehler',async pg=>{
  const r=await pg.evaluate(async()=>{const oc=new OfflineAudioContext(1,44100*2,44100);SND.ac=oc;SND.out=oc.createGain();SND.out.connect(oc.destination);const nb=oc.createBuffer(1,44100,44100);SND.noise=nb;const bad=[];for(const k in SFXR){try{SFXR[k](0.01)}catch(e){bad.push(k+': '+e.message)}}await oc.startRendering();return {n:Object.keys(SFXR).length,bad}});
  ok(r.n>=30,'zu wenige Rezepte');ok(!r.bad.length,r.bad.join('; '))});
 T('ton: Schalter im Menü schaltet um und merkt sich die Einstellung',async pg=>{
- const r=await pg.evaluate(async()=>{A.menu();await sleep(200);const b0=$('#sndBtn').innerText;A.sndToggle();const s1=JSON.parse(localStorage.getItem('kk_snd')).on;A.sndVol(30);const v=JSON.parse(localStorage.getItem('kk_snd')).vol;A.sndToggle();await sleep(50);return {b0,s1,v,on:SND.on,img:!!$('#sndBtn img')}});
+ const r=await pg.evaluate(async()=>{A.menu();await sleep(200);A.settings();await sleep(100);const b0=$('#sndBtn').innerText;A.sndToggle();const s1=JSON.parse(localStorage.getItem('kk_snd')).on;A.sndVol(30);const v=JSON.parse(localStorage.getItem('kk_snd')).vol;A.sndToggle();await sleep(50);return {b0,s1,v,on:SND.on,img:!!$('#sndBtn img')}});
  ok(r.b0.includes('Ton: an'),'Ton ist nicht standardmäßig an');eq(r.s1,false,'Aus nicht gespeichert');eq(r.v,0.3,'Lautstärke nicht gespeichert');eq(r.on,true,'nicht wieder an');ok(r.img,'Horn-Symbol fehlt')});
 T('ton: Tippen auf die Karte macht Tick, Simulation bleibt still',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const box=cv.getBoundingClientRect();onClick({clientX:box.left+100,clientY:box.top+200,preventDefault(){}});const tick=__snd.includes('tick');

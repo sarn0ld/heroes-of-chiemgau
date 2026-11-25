@@ -192,7 +192,7 @@ body.mobile .town-hd .pic{width:104px;height:104px}.tsw .small{white-space:nowra
 .cunit .pic{width:96px;height:96px;flex:none;border-radius:10px;background:radial-gradient(circle,#4a3a22,#1a130b 80%);display:flex;align-items:center;justify-content:center}
 details.log2 summary{cursor:pointer;color:var(--gold);margin:6px 0}
 kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-size:12px}
-.sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
+.sndrow{display:flex;gap:10px;align-items:center;margin-top:10px}.sndrow .btn{flex:0 0 auto;min-width:130px;width:auto}.sndrow input{flex:1;accent-color:var(--gold);min-width:0}
 .emot{display:inline}.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;display:inline-block;position:relative;top:-.08em}
 .btn .emot,#status .emot,.title .emot,h3 .emot,.tdate .emot,#mhud .emot{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle}.btn .emot .emo,#status .emot .emo,.title .emot .emo,h3 .emot .emo,.tdate .emot .emo,#mhud .emot .emo{top:0}
 #status{display:flex;align-items:center;flex-wrap:wrap;column-gap:.3em}#status img{vertical-align:middle}
@@ -2128,7 +2128,7 @@ function ask(title,text,buttons,img,opt){return new Promise(res=>{
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
+const EMOI={"⚙": "ui/einstellungen", "🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
@@ -2375,8 +2375,8 @@ const A={
   <p><b>Tasten:</b> <kbd>Pfeiltasten</kbd>/<kbd>WASD</kbd> scrollen · <kbd>Leertaste</kbd> bewegen · <kbd>H</kbd> nächster Held · <kbd>E</kbd> Zug beenden · <kbd>T</kbd> Stadt · Rechte Maustaste ziehen = Karte verschieben.<br>
   Im Kampf: <kbd>W</kbd> warten · <kbd>D</kbd> verteidigen · <kbd>S</kbd> zaubern · <kbd>A</kbd> Auto-Kampf.</p>
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
-  <label class="rpchk"><input type="checkbox" ${reportOn()?'checked':''} onchange="A.reportSet(this.checked)"> Spielverläufe von Offline-Partien zur Verbesserung des Spiels senden</label>
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
+ ngMenu(){ngMenu()},settings(){settingsPage()},
  reportSet(on){try{localStorage.setItem('kk_report',on?'1':'0')}catch(e){}},
 };
 Object.assign(A,{
@@ -2405,23 +2405,33 @@ function startScreen(inGame){
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
+ const sv=[1,2,3,4,5].filter(n=>saveMeta(n)).length;
+ const row=[sv?B('A.loadMenu()',`📂 Laden<span class="msub">${sv} ${sv>1?'Spielstände':'Spielstand'}</span>`):'',ol.length?B('A.onlineList()',`🌐 Online<span class="msub">${turns?`<b style="color:#ffd96a">${turns}× du bist dran</b>`:`${ol.length} Spiel${ol.length>1?'e':''}`}</span>`):''].filter(Boolean);
+ /* Hauptmenü: Weiterspielen – Laden/Online – Neues Spiel – Anleitung/Einstellungen; alle Knöpfe gleiche Schrift */
  modal(`<div class="panel mpanel startp"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>
- <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}${anySave()?B('A.loadMenu()','📂 Spielstand laden<span class="msub">Deine gespeicherten Partien</span>'):''}
- ${ol.length?B('A.onlineList()',`🌐 Laufende Online-Spiele<span class="msub">${ol.length} Spiel${ol.length>1?'e':''}${turns?` · <b style="color:#ffd96a">${turns}× du bist dran</b>`:''}</span>`):''}
- ${B("A.ng('solo')",'⚔️ Neues Spiel<span class="msub">Allein gegen den Computer</span>')}
- ${B("A.ng('friends')",'👥 Neues Spiel mit Freunden<span class="msub">Am selben Handy oder online</span>')}
- ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div>
- <div class="bgrid c${1+(UI.installPrompt?1:0)}" style="margin-top:12px"><button class="btn mbtn2" onclick="A.help()">📜 Anleitung</button>${UI.installPrompt?'<button class="btn mbtn2" onclick="A.install()">📲 Als App installieren</button>':''}</div>${sndRow()}${(inGame&&G&&!G.online)||(!inGame&&hasLocalSave())?'<div class="bgrid c1"><button class="btn mbtn2" style="opacity:.8" onclick="A.sendDebug()">🐞 Letzten Spielstand senden (Fehlersuche)</button></div>':''}</div>`);
+ <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
+ ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
+ ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
+ ${UI.installPrompt?B('A.install()','📲 Als App installieren'):''}
+ <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
 }
 // Ton-Einstellung im Menü: Schalter + Lautstärke
-function sndRow(){return `<div class="sndrow"><button class="btn mbtn2" id="sndBtn" onclick="A.sndToggle()">${SND.on?'🔊 Ton: an':'🔇 Ton: aus'}</button><input type="range" id="sndVol" min="0" max="100" value="${Math.round(SND.vol*100)}" ${SND.on?'':'disabled'} oninput="A.sndVol(this.value)" onchange="sfx('coin')" aria-label="Lautstärke"></div>`}
+function sndRow(){return `<div class="sndrow"><button class="btn mbtn" id="sndBtn" onclick="A.sndToggle()">${SND.on?'🔊 Ton: an':'🔇 Ton: aus'}</button><input type="range" id="sndVol" min="0" max="100" value="${Math.round(SND.vol*100)}" ${SND.on?'':'disabled'} oninput="A.sndVol(this.value)" onchange="sfx('coin')" aria-label="Lautstärke"></div>`}
+function ngMenu(){UI.page='ngm';const B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
+ modal(`<div class="panel mpanel">${mHead('⚔️ Neues Spiel','startScreen(UI.inGame)')}<div class="mlist">
+ ${B("A.ng('solo')",'🤖 Allein<span class="msub">Gegen den Computer</span>')}${B("A.ng('friends')",'👥 Mit Freunden<span class="msub">Am selben Handy oder online</span>')}
+ ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div></div>`)}
+function settingsPage(){UI.page='set';const dbg=(UI.inGame&&G&&!G.online)||(!UI.inGame&&hasLocalSave());
+ modal(`<div class="panel mpanel">${mHead('⚙️ Einstellungen','startScreen(UI.inGame)')}<div class="mlist">${sndRow()}
+ <label class="rpchk"><input type="checkbox" ${reportOn()?'checked':''} onchange="A.reportSet(this.checked)"> Spielverläufe und gespeicherte Stände von Offline-Partien zur Verbesserung des Spiels senden</label>
+ ${dbg?'<button class="btn big mbtn" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button>':''}</div></div>`)}
 function mHead(title,back){backTrap();return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
 function ngHero(){const N=UI.ng;UI.page='ng';
- modal(`<div class="panel mpanel">${mHead(N.kind==='friends'?'Dein Held':'Wähle deinen Helden',N.kind==='friends'?'A.ngMode()':'startScreen(UI.inGame)')}
+ modal(`<div class="panel mpanel">${mHead(N.kind==='friends'?'Dein Held':'Wähle deinen Helden',N.kind==='friends'?'A.ngMode()':'A.ngMenu()')}
  <div class="hpick">${DEF_NAMES.ally.map(parseName).map(e=>{const pk=perksOf(e.d);return `<label class="hp"><input type="radio" name="hero" value="${e.n}" ${e.n===N.hero?'checked':''}><span class="pic"><img src="img/helden/${slug(e.n)}.webp" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${e.n}</b><span class="small">${pk.title}</span><span class="pk">${pk.list.map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`}).join('')}</div>
  <div class="choice"><button class="btn big mbtn" onclick="A.ngHeroNext()">Weiter ›</button></div></div>`)}
 function ngMode(){UI.page='ng';
- modal(`<div class="panel mpanel">${mHead('Wie spielt ihr?','startScreen(UI.inGame)')}<div class="mlist">
+ modal(`<div class="panel mpanel">${mHead('Wie spielt ihr?','A.ngMenu()')}<div class="mlist">
  <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
  <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
  </div></div>`)}
@@ -2637,7 +2647,8 @@ const CHANGELOG=[
  [44,"Hinweis „… ist am Zug“ unten: Kasten passt zum Namen, Name in Spielerfarbe"],
  [45,"Endbildschirm: bei Team-Sieg ein Gruppenbild aller Verbündeten, der Stärkste groß in der Mitte"],
  [46,"Computer schätzt starke Wächter auf dem Weg (z. B. Seraphim) vorsichtiger ein"],
- [47,"Spielstände: 5 Plätze zum Speichern und Laden (Seitenmenü und Hauptmenü), unabhängig vom automatischen Speichern"]
+ [47,"Spielstände: 5 Plätze zum Speichern und Laden (Seitenmenü und Hauptmenü), unabhängig vom automatischen Speichern"],
+ [48,"Hauptmenü aufgeräumt: Neues Spiel und Einstellungen (Ton, Berichte, Fehlersuche) als eigene Seiten"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
