@@ -545,7 +545,7 @@ T('kampf: Sieg-Dialog nennt die Beute, Taverne zeigt mitgebrachte Artefakte stat
   const fresh=document.querySelectorAll('#modal .tcand')[1];const ftxt=fresh?fresh.innerText:'';
   card.querySelector('.artc').click();await sleep(200);const pop=document.getElementById('artpop');const ptxt=pop?pop.innerText:'';const townOpen=!!document.querySelector('#modal .tcand');if(pop)pop.click();closeModal();UI.town=null;G.cur=0;UI.me=0;
   return {txt,ctxt,arts,kept:e.arts.length,inTav:(P.tav||[]).includes(e),ftxt,ptxt,townOpen}});
- ok(/erbeutet/.test(r.txt),'Sieg-Dialog ohne Beute: '+r.txt);ok(r.inTav,'Verlierer nicht in der Taverne');
+ ok(/Beute/.test(r.txt),'Sieg-Dialog ohne Beute: '+r.txt);ok(r.inTav,'Verlierer nicht in der Taverne');
  eq(r.arts,r.kept,'Artefakte auf der Karte');ok(!/bringt/.test(r.ctxt),'überflüssiger Text: '+r.ctxt);ok(/\+\d/.test(r.ptxt),'Antippen zeigt keine Werte: '+r.ptxt);ok(r.townOpen,'Stadt geschlossen');ok(!/: \+\d/.test(r.ctxt),'Eigenschaften noch da: '+r.ctxt);ok(/: \+\d/.test(r.ftxt),'neuer Held ohne Eigenschaften: '+r.ftxt);ok(!/\/\*/.test(r.ctxt+r.ftxt),'Kommentar sichtbar')},{timeout:40000});
 T('menü: Artefakt im Seitenmenü antippen zeigt Name und Werte, Seitenmenü bleibt offen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h();h.arts=['crown'];UI.sel=h.id;A.side(true);await sleep(300);const c=document.querySelector('#side .artc');if(!c)return {c:false};c.click();await sleep(200);
