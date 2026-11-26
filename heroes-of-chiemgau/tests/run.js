@@ -671,6 +671,11 @@ T('hh: Österreicher bekommen ihre untoten Helden passend zum Startort',async pg
   const tav=G.names[2].map(n=>parseName(n).n);const pk=Object.fromEntries(DEF_NAMES.austria.map(parseName).map(e=>[e.n,perksOf(e.d)]));return {out,tav,cls:Object.fromEntries(Object.entries(pk).map(([k,v])=>[k,v.title+':'+v.list.length]))}})()`);
  eq(r.out['Kufstein'],'Andreas Hofer','Kufstein');eq(r.out['Salzburg'],'Sisi','Salzburg');eq(r.out['Walchsee'],'Sennerin von der Gwirchtalm','Walchsee');eq(r.out['Bad Reichenhall'],'Wolferl Mozart','Bad Reichenhall');
  ok(r.tav.includes('Paracelsus')&&r.tav.includes('Sepp der Gamsjäger'),'Zweithelden fehlen in der Liste');for(const [k,v] of Object.entries(r.cls))ok(!v.startsWith(':'),k+' ohne Klasse')});
+T('teams: Österreicher sind auf jeder Karte wählbar und starten dort',async pg=>{
+ const r=await pg.evaluate(async()=>{const out={};for(const map of ['chiemgau','wasserburg']){closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const inp=document.querySelector(`input[name=map][value=${map}]`);if(!inp){out[map]='keine Karte';continue}inp.checked=true;A.ngMapNext();await sleep(150);
+  const opts=[...document.querySelectorAll('#ph1 option')].map(o=>o.value);out[map]={sisi:opts.includes('Sisi'),auto:opts.includes('auto')};
+  closeModal();A.startWith({diff:'normal',map,players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan'},{ai:true,fac:'covenant',hero:'Sisi'}]});out[map].hero=startHeroName(1)}return out});
+ for(const m of ['chiemgau','wasserburg']){ok(r[m]&&r[m].sisi,m+': Sisi nicht wählbar '+JSON.stringify(r[m]));ok(r[m].auto,m+': automatisch fehlt');eq(r[m].hero,'Sisi',m+': Held')}},{timeout:30000});
 T('hh: Menschen können auch österreichische Helden wählen',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('friends');await sleep(100);if(document.querySelector('[onclick*="ngSetMode"]'))A.ngSetMode('local');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
   const opts=[...$('#ph1').options].map(o=>o.value);$('#ph1').value='Sisi';A.ngPlayersNext();await sleep(600);return {opts,name:G.players[1].name,f:G.players[1].f,start:G.objs.find(o=>o.type==='town'&&o.owner===1&&o.cap).name}});

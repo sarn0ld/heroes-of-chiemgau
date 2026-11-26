@@ -2558,7 +2558,7 @@ function ngMode(){UI.page='ng';
  <button class="btn big mbtn" onclick="A.ngSetMode('local')">📱 Am selben Handy<span class="msub">Ihr gebt das Handy nach jedem Zug weiter</span></button>
  <button class="btn big mbtn" onclick="A.ngSetMode('online')">🌐 Online<span class="msub">Jeder spielt am eigenen Handy, du verschickst Einladungslinks</span></button>
  </div></div>`)}
-function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,nm=l=>l.map(parseName).map(e=>e.n),al=nm(DEF_NAMES.ally),en=nm(DEF_NAMES.enemy),at=UI.ng&&UI.ng.map==='hh'?nm(DEF_NAMES.austria):[];
+function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,nm=l=>l.map(parseName).map(e=>e.n),al=nm(DEF_NAMES.ally),en=nm(DEF_NAMES.enemy),at=nm(DEF_NAMES.austria);/* Österreicher auf allen Karten wählbar; „automatisch“ nimmt außerhalb der großen Karte die Chiemgauer Bösewichte */
  const atG=at.length?`<optgroup label="Österreicher (untot)">${at.map(n=>o(n,n)).join('')}</optgroup>`:'';
  return t==='human'?(at.length?`<optgroup label="Bayern">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}`:al.map(n=>o(n,n)).join('')):o('auto','Held: automatisch')+`<optgroup label="${at.length?'Bayern':'Eure Seite'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="${at.length?'Bayerische Bösewichte':'Gegner'}">${en.map(n=>o(n,n)).join('')}</optgroup>`}
 function nSlots(){return UI.ng.map==='hh'?[1,2,3,4,5]:[1,2,3]}
@@ -2791,7 +2791,8 @@ const CHANGELOG=[
  [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"],
  [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"],
  [60,"steht ein verbündeter Held in seiner Stadt, führt ein Knopf in seinem Fenster zur Garnison"],
- [61,"ausgewählten Helden nochmal antippen zeigt seine Info; beim Zuschauen eigene Helden und Städte antippen"]
+ [61,"ausgewählten Helden nochmal antippen zeigt seine Info; beim Zuschauen eigene Helden und Städte antippen"],
+ [62,"untote Österreicher auf allen Karten als Helden wählbar"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
