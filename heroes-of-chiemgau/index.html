@@ -124,6 +124,10 @@ body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 #artpop{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
 .artpbox{background:var(--panel,#2a2014);border:2px solid var(--gold,#c9a24a);border-radius:14px;padding:16px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:80vw;text-align:center;box-shadow:0 8px 30px #000c}
 .artpbox b{font-size:20px;color:var(--gold,#e0c070)}.artc{cursor:pointer}
+#allypop{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.allybox{position:relative;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;width:min(380px,92vw);max-height:85vh;overflow:auto;box-shadow:0 8px 30px #000c}
+.allyhead{display:flex;gap:12px;align-items:center;margin-right:46px}.allyname{font-size:20px;color:var(--gold);font-weight:bold}
+.allyrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.allyhero{width:100%;margin-top:10px}
 .toast.sticky{animation:none}.rpchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0;opacity:.85}.rpchk input{width:20px;height:20px;accent-color:var(--gold)}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
@@ -503,6 +507,20 @@ function spellIcon(sp,px){return iconHtml('s_'+sp,SP[sp].i,px||20)}
 function artPop(a,ev){if(ev)ev.stopPropagation();if(!ART[a])return;let d=document.getElementById('artpop');if(d)d.remove();
  d=document.createElement('div');d.id='artpop';d.innerHTML=`<div class="artpbox">${artIcon(a,96)}<b>${ART[a].n}</b><span>${artDesc(a)}</span></div>`;
  d.onclick=e=>{e.stopPropagation();d.remove()};document.body.appendChild(d)}
+/* Verbündete: kleines Fenster mit Garnison (Stadt) bzw. Werten, Armee und Artefakten (Held) – nur ansehen */
+function allyPop(html){let d=document.getElementById('allypop');if(d)d.remove();d=document.createElement('div');d.id='allypop';
+ d.innerHTML=`<div class="allybox"><button class="btn xbtn" title="Schließen" onclick="document.getElementById('allypop').remove()">✖</button>${html}</div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}
+function allyChips(arr){const a=(arr||[]).filter(Boolean);return a.length?`<div class="allyrow">${a.map(x=>`<span class="lchip" title="${U[x.t].n}">${uI(x.t,34)}<b>${x.n}</b></span>`).join('')}</div>`:'<div class="small">keine Truppen</div>'}
+function allyOwner(o){const P=G.players[o]||{};return `<b style="color:${P.color||'#ccc'}">${esc(startHeroName(o))}</b>`}
+function allyHeroPop(h){allyPop(`<div class="allyhead">${heroIcon(h,84)}<div><div class="allyname">${esc(h.name)}</div><div class="small">${heroTitle(h)}, Stufe ${h.level} · ${baseName(h.name)===baseName(startHeroName(h.owner))?'<b style="color:'+((G.players[h.owner]||{}).color||'#ccc')+'">verbündet</b>':'Held von '+allyOwner(h.owner)}</div>
+ <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}</div></div></div>
+ ${allyChips(h.army)}${h.arts.length?`<div class="allyrow">${h.arts.map(a=>`<span class="lchip artc" title="${ART[a].n}" onclick="artPop('${a}',event)">${artIcon(a,30)}</span>`).join('')}</div>`:''}`)}
+function allyTownPop(t){const vh=heroAt(idx(t.x,t.y));let go='';
+ if(myTurn()&&!UI.busy){const h=heroById(UI.sel);if(h&&h.owner===ME()){const P=findPaths(h);const i=idx(t.x,t.y);if(P.dist[i]<Infinity)go=`<div class="choice even"><button class="btn big" onclick="document.getElementById('allypop').remove();UI.path={hid:${h.id},dest:${i},steps:pathTo(findPaths(heroById(${h.id})),${i})};heroById(${h.id}).plan=${i};A.go()">🏇 ${esc(h.name)} hingehen</button></div>`}}
+ allyPop(`<div class="allyhead">${townIcon(t,84)}<div><div class="allyname">${esc(t.name)}</div><div class="small">Stadt von ${allyOwner(t.owner)}</div></div></div>
+ <div class="small" style="margin:6px 0 2px">Garnison</div>${allyChips(t.gar)}
+ ${vh?`<button class="btn allyhero" onclick="allyHeroPop(heroById(${vh.id}))">${heroIcon(vh,28)} ${esc(vh.name)} steht in der Stadt</button>`:''}${go}`)}
 function artIcon(a,px){return iconHtml(IMGSRC['a_'+a]?'a_'+a:'o_artefakt',ART[a].i,px||20)}
 function hSrc(h){const k=heroKey(h);return IMGSRC[k]||(!IMGFAIL[k]&&IMGPATH[k])||''}// Porträt auch während des Ladens zeigen
 function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
@@ -2602,6 +2620,10 @@ function onClick(e){if(G)sfx('tick');
   if(C.targeting){if(spellTargets(C.active.side,C.targeting,c).length)C.resolve({type:'spell',spell:C.targeting,target:c});else toast('Ungültiges Ziel');return}
   const pl=attackPlan();if(pl){C.resolve(pl);return}
   if(C.reach&&C.reach.has(c))C.resolve({type:'move',to:c});return}
+ /* Verbündete ansehen – auch wenn man nicht am Zug ist */
+ if(!UI.busy&&G.mode==='map'){const i0=mapTile(e);if(i0>=0&&(!G.fog[ME()]||G.fog[ME()][i0])){const me=ME(),ah=heroAt(i0),ot=objAt(i0);
+  if(ah&&ah.owner!==me&&ally(ah.owner,me)){allyHeroPop(ah);return}
+  if(ot&&ot.type==='town'&&ot.owner>=0&&ot.owner!==me&&ally(ot.owner,me)){allyTownPop(ot);return}}}
  if(UI.busy||!myTurn())return;
  const i=mapTile(e);if(i<0)return;
  const hh=heroAt(i);if(hh&&hh.owner===ME()&&hh.id!==UI.sel){const h0=heroById(UI.sel);
@@ -2762,7 +2784,8 @@ const CHANGELOG=[
  [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"],
  [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"],
  [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen, Kampfhintergründe und Stadtkampf mit Fässern, Brunnen und Marktständen"],
- [57,"Wasserburg-Karte verbessert (neues Café Central, Siegtext); auf allen Karten: unterster Kartenrand nicht mehr von der Leiste verdeckt, Computer heuert ohne Helden schneller einen neuen an"]
+ [57,"Wasserburg-Karte verbessert (neues Café Central, Siegtext); auf allen Karten: unterster Kartenrand nicht mehr von der Leiste verdeckt, Computer heuert ohne Helden schneller einen neuen an"],
+ [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
