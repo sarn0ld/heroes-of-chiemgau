@@ -513,13 +513,13 @@ function allyPop(html){let d=document.getElementById('allypop');if(d)d.remove();
  const t0=performance.now();d.onclick=e=>{if(e.target===d&&performance.now()-t0>400)d.remove()};/* der öffnende Tipp darf es nicht gleich wieder schließen */document.body.appendChild(d)}
 function allyChips(arr){const a=(arr||[]).filter(Boolean);return a.length?`<div class="allyrow">${a.map(x=>`<span class="lchip" title="${U[x.t].n}">${uI(x.t,34)}<b>${x.n}</b></span>`).join('')}</div>`:'<div class="small">keine Truppen</div>'}
 function allyOwner(o){const P=G.players[o]||{};return `<b style="color:${P.color||'#ccc'}">${esc(startHeroName(o))}</b>`}
-function allyHeroPop(h){allyPop(`<div class="allyhead">${heroIcon(h,84)}<div><div class="allyname">${esc(h.name)}</div><div class="small">${heroTitle(h)}, Stufe ${h.level} · ${baseName(h.name)===baseName(startHeroName(h.owner))?'<b style="color:'+((G.players[h.owner]||{}).color||'#ccc')+'">verbündet</b>':'Held von '+allyOwner(h.owner)}</div>
+function allyHeroPop(h){allyPop(`<div class="allyhead">${heroIcon(h,84)}<div><div class="allyname">${esc(h.name)}</div><div class="small">${heroTitle(h)}, Stufe ${h.level}${h.owner===ME()?'':' · '+(baseName(h.name)===baseName(startHeroName(h.owner))?'<b style="color:'+((G.players[h.owner]||{}).color||'#ccc')+'">verbündet</b>':'Held von '+allyOwner(h.owner))}</div>
  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}</div></div></div>
  ${allyChips(h.army)}${h.arts.length?`<div class="allyrow">${h.arts.map(a=>`<span class="lchip artc" title="${ART[a].n}" onclick="artPop('${a}',event)">${artIcon(a,30)}</span>`).join('')}</div>`:''}
  ${(()=>{const t=objAt(idx(h.x,h.y));return t&&t.type==='town'&&t.owner>=0&&ally(t.owner,ME())&&t.owner!==ME()?`<button class="btn allyhero" onclick="allyTownPop(objById(${t.id}))">${townIcon(t,28)} Garnison von ${esc(t.name)}</button>`:''})()/* Held steht in einer verbündeten Stadt: Weg zur Garnison */}`)}
 function allyTownPop(t){const vh=heroAt(idx(t.x,t.y));let go='';
  if(myTurn()&&!UI.busy){const h=heroById(UI.sel);if(h&&h.owner===ME()){const P=findPaths(h);const i=idx(t.x,t.y);if(P.dist[i]<Infinity)go=`<div class="choice even"><button class="btn big" onclick="document.getElementById('allypop').remove();UI.path={hid:${h.id},dest:${i},steps:pathTo(findPaths(heroById(${h.id})),${i})};heroById(${h.id}).plan=${i};A.go()">🏇 ${esc(h.name)} hingehen</button></div>`}}
- allyPop(`<div class="allyhead">${townIcon(t,84)}<div><div class="allyname">${esc(t.name)}</div><div class="small">Stadt von ${allyOwner(t.owner)}</div></div></div>
+ allyPop(`<div class="allyhead">${townIcon(t,84)}<div><div class="allyname">${esc(t.name)}</div><div class="small">${t.owner===ME()?'deine Stadt':'Stadt von '+allyOwner(t.owner)}</div></div></div>
  <div class="small" style="margin:6px 0 2px">Garnison</div>${allyChips(t.gar)}
  ${vh?`<button class="btn allyhero" onclick="allyHeroPop(heroById(${vh.id}))">${heroIcon(vh,28)} ${esc(vh.name)} steht in der Stadt</button>`:''}${go}`)}
 function artIcon(a,px){return iconHtml(IMGSRC['a_'+a]?'a_'+a:'o_artefakt',ART[a].i,px||20)}
@@ -2624,7 +2624,8 @@ function onClick(e){if(G)sfx('tick');
  /* Verbündete ansehen – auch wenn man nicht am Zug ist */
  if(!UI.busy&&G.mode==='map'){const i0=mapTile(e);if(i0>=0&&(!G.fog[ME()]||G.fog[ME()][i0])){const me=ME(),ah=heroAt(i0),ot=objAt(i0);
   if(ah&&ah.owner!==me&&ally(ah.owner,me)){allyHeroPop(ah);return}
-  if(ot&&ot.type==='town'&&ot.owner>=0&&ot.owner!==me&&ally(ot.owner,me)){allyTownPop(ot);return}}}
+  if(ot&&ot.type==='town'&&ot.owner>=0&&ot.owner!==me&&ally(ot.owner,me)){allyTownPop(ot);return}
+  if(!myTurn()){/* Zuschauen: auch eigene Helden und Städte ansehen */if(ah&&ah.owner===me){allyHeroPop(ah);return}if(ot&&ot.type==='town'&&ot.owner===me){allyTownPop(ot);return}}}}
  if(UI.busy||!myTurn())return;
  const i=mapTile(e);if(i<0)return;
  const hh=heroAt(i);if(hh&&hh.owner===ME()&&hh.id!==UI.sel){const h0=heroById(UI.sel);
@@ -2634,6 +2635,7 @@ function onClick(e){if(G)sfx('tick');
   A.selHero(hh.id);return}
  const o=objAt(i);
  if(hh&&hh.id===UI.sel&&o&&o.type==='town'&&o.owner===ME()){openTown(o);return}
+ if(hh&&hh.id===UI.sel&&hh.owner===ME()){UI.path=null;allyHeroPop(hh);return}/* ausgewählten Helden nochmal antippen: Info */
  const h=heroById(UI.sel);
  /* eigene Stadt angetippt: kleine Auswahl wie beim Heldentreffen – öffnen oder den Helden hinschicken */
  if(o&&o.type==='town'&&o.owner===ME()){const P0=h&&!hh?findPaths(h):null;if(!P0||P0.dist[i]===Infinity){UI.path=null;openTown(o);return}
@@ -2788,7 +2790,8 @@ const CHANGELOG=[
  [57,"Wasserburg-Karte verbessert (neues Café Central, Siegtext); auf allen Karten: unterster Kartenrand nicht mehr von der Leiste verdeckt, Computer heuert ohne Helden schneller einen neuen an"],
  [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"],
  [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"],
- [60,"steht ein verbündeter Held in seiner Stadt, führt ein Knopf in seinem Fenster zur Garnison"]
+ [60,"steht ein verbündeter Held in seiner Stadt, führt ein Knopf in seinem Fenster zur Garnison"],
+ [61,"ausgewählten Helden nochmal antippen zeigt seine Info; beim Zuschauen eigene Helden und Städte antippen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
