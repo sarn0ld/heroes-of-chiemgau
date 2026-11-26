@@ -1471,6 +1471,11 @@ function hNb(i){const [x,y]=hxy(i),ds=(y&1)?[[1,0],[-1,0],[1,-1],[0,-1],[1,1],[0
  for(const [dx,dy] of ds){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<CW&&ny<CH)o.push(ny*CW+nx)}return o}
 function hDist(a,b){const [ax,ay]=hxy(a),[bx,by]=hxy(b);const aq=ax-((ay-(ay&1))>>1),bq=bx-((by-(by&1))>>1),dq=aq-bq,dr=ay-by;return (Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2}
 const ROWS={1:[3],2:[1,5],3:[1,3,5],4:[0,2,4,6],5:[0,1,3,5,6],6:[0,1,2,4,5,6],7:[0,1,2,3,4,5,6]};
+/* Hindernisse zufällig setzen, aber immer mindestens zwei getrennte Durchgänge von einer Seite zur anderen frei lassen */
+function placeObst(n){let best=new Set();for(let t=0;t<60;t++){const st=new Set();let g=0;while(st.size<n&&g++<300){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))st.add(c)}if(obstPaths(st)>=2)return st;if(st.size<best.size||!best.size)best=new Set()}return best}
+function obstPaths(st){const used=new Set(st);let k=0;for(;k<2;k++){const prev=new Map(),q=[];for(let y=0;y<CH;y++){const c=y*CW;if(!used.has(c)){prev.set(c,-1);q.push(c)}}let end=-1;
+  while(q.length){const u=q.shift();if(u%CW===CW-1){end=u;break}for(const v of hNb(u))if(!used.has(v)&&!prev.has(v)){prev.set(v,u);q.push(v)}}
+  if(end<0)break;for(let u=end;u>=0;u=prev.get(u))used.add(u)}return k}
 function stackAt(c){return C.stacks.find(s=>s.n>0&&s.c===c)}
 function bspd(T){return Math.max(2,Math.round(T.spd*0.55))}
 function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;return v}
@@ -1515,7 +1520,7 @@ async function combat(a,d){
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
   sd.army.forEach((sl,slot)=>{if(!sl||sl.n<=0)return;C.stacks.push({side:si,slot,t:sl.t,n:sl.n,n0:sl.n,hp:U[sl.t].hp,c:rows[k++]*CW+(si?CW-1:0),shots:U[sl.t].shots||0,ret:false,buffs:{},defending:false,waited:false})})});
  const wbO=G.map==='wasserburg'?wbgObstacles(bgT,!!tw2):null;/* Wasserburg: mehr und städtische Hindernisse (Stadtkampf) */
- const no=wbO?ri(2,6):ri(1,4);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))C.obst.add(c)}
+ const no=UI.obstN||(wbO?ri(2,6):ri(1,4));C.obst=placeObst(no);/* UI.obstN nur für Screenshots/Tests */
  C.obstIcon={};for(const o of C.obst)C.obstIcon[o]=pick(wbO||['fels','laubbaum','fels','tanne']);
  if(human){G.mode='combat';closeModal();status('');renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
