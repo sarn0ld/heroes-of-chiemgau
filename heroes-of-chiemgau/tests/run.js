@@ -405,8 +405,9 @@ T('teams: verbündete Helden und Städte antippen zeigt Armee bzw. Garnison – 
   const tap=i=>{const om=window.mapTile;window.mapTile=()=>i;try{onClick({preventDefault(){}})}finally{window.mapTile=om}};const txt=()=>{const d=document.getElementById('allypop');return d?d.innerText:null};const close=()=>{const d=document.getElementById('allypop');if(d)d.remove()};
   if(heroAt(idx(at.x,at.y)))heroAt(idx(at.x,at.y)).x++;
   tap(idx(ah.x,ah.y));const th=txt();close();tap(idx(at.x,at.y));const tt=txt();close();tap(idx(eh.x,eh.y));const te=txt();close();
-  G.cur=2;tap(idx(ah.x,ah.y));const tw=txt();close();G.cur=0;return {th,tt,te,tw}},TEAM4);
- ok(r.th&&/7/.test(r.th)&&/Stufe/.test(r.th),'Held: '+r.th);ok(r.tt&&/Garnison/.test(r.tt)&&/11/.test(r.tt),'Stadt: '+r.tt);ok(r.te==null,'Gegner zeigt Fenster');ok(r.tw,'beim Warten kein Fenster')},{timeout:30000});
+  G.cur=2;tap(idx(ah.x,ah.y));const tw=txt();
+  /* der öffnende Tipp landet danach auf dem Hintergrund: Fenster bleibt */const bg=document.getElementById('allypop');bg.dispatchEvent(new MouseEvent('click',{bubbles:true}));const stays=!!document.getElementById('allypop');await sleep(450);bg.dispatchEvent(new MouseEvent('click',{bubbles:true}));const closes=!document.getElementById('allypop');close();G.cur=0;return {th,tt,te,tw,stays,closes}},TEAM4);
+ ok(r.th&&/7/.test(r.th)&&/Stufe/.test(r.th),'Held: '+r.th);ok(r.tt&&/Garnison/.test(r.tt)&&/11/.test(r.tt),'Stadt: '+r.tt);ok(r.te==null,'Gegner zeigt Fenster');ok(r.tw,'beim Warten kein Fenster');ok(r.stays,'öffnender Tipp schließt das Fenster sofort');ok(r.closes,'Tipp daneben schließt nicht')},{timeout:30000});
 T('ki: kauft am Markt fehlende Rohstoffe und lässt eine Garnison zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.market=1;P.res={gold:9000,wood:0,ore:0,crystal:0};aiMarket(P,p,{gold:2000,wood:5,ore:5});const bought=P.res.wood>=5&&P.res.ore>=5;
   const h=G.heroes.find(x=>x.owner===p);t.gar=[{t:FAC[t.f].units[0],n:30},{t:FAC[t.f].units[1],n:10},{t:FAC[t.f].units[2],n:5},null,null,null,null];h.army=[null,null,null,null,null,null,null];aiTakeGar(t,h);return {bought,gar:t.gar.filter(Boolean).length,hero:h.army.filter(Boolean).length}});
@@ -588,7 +589,7 @@ T('kampf: Sieg-Dialog nennt die Beute, Taverne zeigt mitgebrachte Artefakte stat
  ok(/Beute/.test(r.txt),'Sieg-Dialog ohne Beute: '+r.txt);ok(r.inTav,'Verlierer nicht in der Taverne');
  eq(r.arts,r.kept,'Artefakte auf der Karte');ok(!/bringt/.test(r.ctxt),'überflüssiger Text: '+r.ctxt);ok(/\+\d/.test(r.ptxt),'Antippen zeigt keine Werte: '+r.ptxt);ok(r.townOpen,'Stadt geschlossen');ok(!/: \+\d/.test(r.ctxt),'Eigenschaften noch da: '+r.ctxt);ok(/: \+\d/.test(r.ftxt),'neuer Held ohne Eigenschaften: '+r.ftxt);ok(!/\/\*/.test(r.ctxt+r.ftxt),'Kommentar sichtbar')},{timeout:40000});
 T('menü: Artefakt im Seitenmenü antippen zeigt Name und Werte, Seitenmenü bleibt offen',async pg=>{
- const r=await pg.evaluate(async()=>{__start();const h=__h();h.arts=['crown'];UI.sel=h.id;A.side(true);await sleep(300);const c=document.querySelector('#side .artc');if(!c)return {c:false};c.click();await sleep(200);
+ const r=await pg.evaluate(async()=>{__start();const h=__h();h.arts=['crown'];UI.sel=h.id;A.side(true);await sleep(300);const c=document.querySelector('#side .artc');if(!c)return {c:false};c.click();await sleep(450);
   const pop=document.getElementById('artpop'),t=pop?pop.innerText:'';if(pop)pop.click();await sleep(100);return {c:true,t,gone:!document.getElementById('artpop'),side:document.getElementById('side').classList.contains('open')||getComputedStyle(document.getElementById('side')).display!=='none'}});
  ok(r.c,'kein antippbares Artefakt');ok(/Krone/.test(r.t)&&/\+3 Angriff/.test(r.t),'Fenster: '+r.t);ok(r.gone,'Fenster geht nicht zu');ok(r.side,'Seitenmenü zu')});
 T('ki: flieht vor übermächtigem Helden, auch wenn keine Stadt und kein Ziel erreichbar ist',async pg=>{

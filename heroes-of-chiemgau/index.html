@@ -506,11 +506,11 @@ function spellIcon(sp,px){return iconHtml('s_'+sp,SP[sp].i,px||20)}
 /* Antippen eines Artefakts: kleines Fenster mit Bild, Name und Werten – legt sich über Stadt/Seitenmenü, ohne sie zu schließen */
 function artPop(a,ev){if(ev)ev.stopPropagation();if(!ART[a])return;let d=document.getElementById('artpop');if(d)d.remove();
  d=document.createElement('div');d.id='artpop';d.innerHTML=`<div class="artpbox">${artIcon(a,96)}<b>${ART[a].n}</b><span>${artDesc(a)}</span></div>`;
- d.onclick=e=>{e.stopPropagation();d.remove()};document.body.appendChild(d)}
+ const t0=performance.now();d.onclick=e=>{e.stopPropagation();if(performance.now()-t0>400)d.remove()};document.body.appendChild(d)}
 /* Verbündete: kleines Fenster mit Garnison (Stadt) bzw. Werten, Armee und Artefakten (Held) – nur ansehen */
 function allyPop(html){let d=document.getElementById('allypop');if(d)d.remove();d=document.createElement('div');d.id='allypop';
  d.innerHTML=`<div class="allybox"><button class="btn xbtn" title="Schließen" onclick="document.getElementById('allypop').remove()">✖</button>${html}</div>`;
- d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}
+ const t0=performance.now();d.onclick=e=>{if(e.target===d&&performance.now()-t0>400)d.remove()};/* der öffnende Tipp darf es nicht gleich wieder schließen */document.body.appendChild(d)}
 function allyChips(arr){const a=(arr||[]).filter(Boolean);return a.length?`<div class="allyrow">${a.map(x=>`<span class="lchip" title="${U[x.t].n}">${uI(x.t,34)}<b>${x.n}</b></span>`).join('')}</div>`:'<div class="small">keine Truppen</div>'}
 function allyOwner(o){const P=G.players[o]||{};return `<b style="color:${P.color||'#ccc'}">${esc(startHeroName(o))}</b>`}
 function allyHeroPop(h){allyPop(`<div class="allyhead">${heroIcon(h,84)}<div><div class="allyname">${esc(h.name)}</div><div class="small">${heroTitle(h)}, Stufe ${h.level} · ${baseName(h.name)===baseName(startHeroName(h.owner))?'<b style="color:'+((G.players[h.owner]||{}).color||'#ccc')+'">verbündet</b>':'Held von '+allyOwner(h.owner)}</div>
@@ -2785,7 +2785,8 @@ const CHANGELOG=[
  [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"],
  [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen, Kampfhintergründe und Stadtkampf mit Fässern, Brunnen und Marktständen"],
  [57,"Wasserburg-Karte verbessert (neues Café Central, Siegtext); auf allen Karten: unterster Kartenrand nicht mehr von der Leiste verdeckt, Computer heuert ohne Helden schneller einen neuen an"],
- [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"]
+ [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"],
+ [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
