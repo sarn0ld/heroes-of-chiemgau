@@ -984,6 +984,8 @@ function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w
 function deco(c,key,emo,x,y,size){const im=IMG[key];if(im){const s=size*1.5,sc=c.getTransform().a||1;c.drawImage(scaled(im,Math.ceil(42*sc*(size>30?size/28:1))),x-s/2,y-s/2,s,s)}else{c.font=size+'px '+EMO;c.fillText(emo,x,y)}}
 const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5,snow:6,mount:7};
 /* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
+/* Name des eroberten Landes im Endbildschirm */
+function MAPW(){return G&&G.map==='wasserburg'?'Wasserburg':'den Chiemgau'}
 function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.replace('k_','k_wbg_')]?bgB.replace('k_','k_wbg_'):null,wT=wb&&FULL['k_wbg_'+bgT]?'k_wbg_'+bgT:wb&&FULL.k_wbg_grass?'k_wbg_grass':null;
  return wB||(bgB&&FULL[bgB]?bgB:wT||(FULL['k_'+bgT]?'k_'+bgT:'k_standard'))}
 /* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
@@ -1178,7 +1180,7 @@ function showEnd(wi){
  const pic=teamWin?endTeamPic(mates):wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=teamWin?(win?`${tNames} haben den Chiemgau gemeinsam erobert!`:`${tNames} haben den Chiemgau erobert.`):win?(G.online?'Du hast den Chiemgau erobert – alle anderen sind geschlagen!':humans>1?`${cName(wi)} hat den Chiemgau erobert!`:`Alle feindlichen Helden und Städte sind gefallen. Der Chiemgau gehört ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat den Chiemgau erobert.`:'Du hast alle Helden und Städte verloren.');
+ const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg':'Der Chiemgau'} gehört ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${G.map==='wasserburg'?'Wasserburg':'den Chiemgau'} erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
@@ -1787,6 +1789,8 @@ function aiTownTurn(t){
  if(!t.built){const pr=pDiff(t.owner)==='easy'?PRIO:PRIO_M;for(const id of pr){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
+ /* ganz ohne Helden: zuerst einen anheuern (vor dem Rekrutieren, auch bei Gefahr) – sonst bleibt der Computer tatenlos */
+ if(t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;

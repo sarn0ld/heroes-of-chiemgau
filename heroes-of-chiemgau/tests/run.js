@@ -731,6 +731,9 @@ T('wbg: Schöne Aussicht deckt einen großen Umkreis auf',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(300);const o=G.objs.find(x=>x.name==='Schöne Aussicht'),h=__h();const f=G.fog[0];const before=f.filter(Boolean).length;
   await interact(h,o);const after=f.filter(Boolean).length;return {view:o.view,before,after,far:f[idx(Math.max(0,o.x-10),o.y)]}});
  ok(r.view>=10,'kein Weitblick');ok(r.after-r.before>150,'deckt zu wenig auf: '+(r.after-r.before));ok(r.far,'Feld 10 weit nicht aufgedeckt')});
+T('wbg: Siegbild nennt Wasserburg statt Chiemgau',async pg=>{
+ const r=await pg.evaluate(async()=>{const go=async m=>{__start(m?{map:m}:{});await sleep(300);for(const h of G.heroes.filter(h=>h.owner===1))removeHero(h);for(const o of G.objs)if(o.owner===1)o.owner=0;checkEnd();await sleep(400);return $('#modal').innerText};return {w:await go('wasserburg'),c:await go(null)}});
+ ok(/Wasserburg gehört/.test(r.w)&&!/Chiemgau/.test(r.w),'Wasserburg: '+r.w.slice(0,200));ok(/Chiemgau/.test(r.c),'Chiemgau: '+r.c.slice(0,200))});
 T('wbg: Seitenmenü nennt die Karte „Wasserburg“',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});A.side(true);await sleep(200);const t=$('#sTop').innerText;A.side(false);return t});
  ok(/Wasserburg/.test(r)&&!/undefined/.test(r),'Seitenmenü: '+r)});
