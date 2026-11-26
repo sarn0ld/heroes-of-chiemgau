@@ -2421,7 +2421,7 @@ const A={
   const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', ')};
   try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
   closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
-  if(reportOn()&&reportSrv())sendReport(st,{kind:'save',slot:n,map:G.map,day:G.day,win:null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()}).catch(()=>{})},
+  if(reportOn()&&reportSrv())sendReport(st,{...devInfo(),kind:'save',slot:n,map:G.map,day:G.day,win:null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()}).catch(()=>{})},
  async loadFrom(n){if(!saveMeta(n))return;if(G&&!G.over&&UI.busy)return;
   if(G&&!G.over&&!G.online&&await ask('📂 Spielstand laden?',`${saveLabel(saveMeta(n))}<br><br>Was du seit dem letzten Speichern gespielt hast, geht verloren.`,['Laden','Abbrechen'])!==0)return A.loadMenu(UI.saveBack==='closeModal()');
   A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.peek=false;UI.rb=null;layer=null;A.load('kk_save_'+n)},
@@ -3013,8 +3013,11 @@ function reportSrv(){if(UI.reportServer)return UI.reportServer;return location.p
 async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(p,b)=>fetch(S+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
  const r=await post('/games',{state:st,cur:0,slots:[{name:'bericht',human:true},{name:'bericht',human:true}]}).then(x=>x.json());if(!r||!r.id)throw new Error('games');
  const ok=await post('/reports',{id:r.id,token:r.tokens[0],meta}).then(x=>x.ok);if(!ok)throw new Error('reports')}
+/* Für Berichte: nur grob, ob als App (Home-Bildschirm) oder im Browser und welche Geräteart – kein Modell, keine Kennung */
+function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){}const ua=navigator.userAgent||'';
+ return {app,dev:/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desktop'}}
 function autoReport(wi){if(UI.sim||!G||G.online||!reportOn()||!reportSrv())return;let st;try{st=JSON.stringify(G)}catch(e){return}
- const meta={map:G.map,day:G.day,win:wi??null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()};
+ const meta={map:G.map,day:G.day,win:wi??null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
  sendReport(st,meta).catch(()=>{try{const q=JSON.parse(localStorage.getItem('kk_repq')||'[]');q.push({st,meta});localStorage.setItem('kk_repq',JSON.stringify(q.slice(-3)))}catch(e){}})}
 async function flushReports(){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}if(!q.length||!reportSrv())return;const rest=[];
  for(const x of q){try{await sendReport(x.st,x.meta)}catch(e){rest.push(x)}}try{localStorage.setItem('kk_repq',JSON.stringify(rest))}catch(e){}}
