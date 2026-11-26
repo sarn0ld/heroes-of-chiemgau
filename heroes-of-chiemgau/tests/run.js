@@ -716,6 +716,11 @@ T('wbg: Kampf in der Altstadt nutzt den Wasserburger Hintergrund, auf den andere
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const w=[battleBg('pflaster',null),battleBg('bridge',null),battleBg('grass','k_burg_covenant')];
   __start();await sleep(300);return {w,c:[battleBg('grass',null),battleBg('grass','k_burg_kingdom')]}});
  eq(r.w.join(),'k_wbg_pflaster,k_wbg_bridge,k_wbg_burg_covenant','Wasserburg');ok(!r.c.some(k=>k.includes('wbg')),'Chiemgau: '+r.c)});
+T('wbg: Kämpfe in der Stadt haben 2–6 städtische Hindernisse, auf anderen Karten Felsen und Bäume',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const k=['pflaster','bridge','grass','leite'].map(t=>wbgObstacles(t,false));const sg=wbgObstacles('grass',true);
+  const miss=[...new Set([...k.flat(),...sg].filter(Boolean))].filter(n=>n.startsWith('wbg-h-')&&!IMG['o_'+n]);const src=combat.toString();return {k,sg,miss,cnt:/wbO\?ri\(2,6\):ri\(1,4\)/.test(src)}});
+ ok(r.k[0].every(n=>n.startsWith('wbg-h-')),'Pflaster: '+r.k[0]);ok(r.sg.every(n=>n.startsWith('wbg-h-')),'Belagerung: '+r.sg);ok(r.k[1].every(n=>n.startsWith('wbg-h-')),'Brücke: '+r.k[1]);
+ eq(r.k[3],null,'Innleite behält Felsen und Bäume');ok(!r.miss.length,'Bilder fehlen: '+r.miss);ok(r.cnt,'Anzahl 2–6 fehlt im Kampfaufbau')});
 T('wbg: komplette 1-gegen-1- und 2-gegen-2-Partie der Computer läuft fehlerfrei',async pg=>{
  const r=await pg.evaluate(`(async()=>{const out=[];for(const pl of [${P([[1,1],[2,1]])},${P([[1,1],[1,1],[2,1],[2,1]])}]){UI.sim=true;__start({map:'wasserburg',players:pl});UI.autoplay=true;
   const t0=Date.now();endTurn();while(!G.over&&G.day<60&&Date.now()-t0<60000)await sleep(20);out.push({day:G.day,over:G.over})}return out})()`);

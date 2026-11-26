@@ -160,6 +160,7 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 - `img/objekte/dachhaus1–4.webp`: Altstadthäuser aus der Vogelperspektive; Gelände „Häuser“ (`dach`) zeichnet je Feld eines davon auf Pflaster
 - `img/objekte/wbg-*.webp`: Minen (Bäckerei, Brauerei, Schmiede, Stahlbau, Holzlager, Holzhandel) und Wahrzeichen (Brucktor, Burg, Hungerturm, Rathaus, St. Jakob, Badria, Schöne Aussicht); ein Objekt nutzt sein Bild über `o.img`
 - `img/orte/<bar>.webp` und `-grab.webp`: die acht Bars als Stadtbilder (Codex mit Internetsuche nach der echten Außenansicht, ohne Logos und Schrift)
+- `img/objekte/wbg-h-*.webp`: Hindernisse im Stadtkampf (Bierfässer, Marktstand, Brunnen, Handkarren, Biertisch, Blumenkübel, Litfaßsäule, Holzstapel) im Stil von Fels/Baum
 - `img/kampf/wbg_<gelände>.webp`: Kampfhintergründe (Pflaster, Wiese, Innleite, Wald, Weg, Brücke, Belagerung Königreich/Grabesbund) ohne Alpen am Horizont
 
 ## Bilder ins Spiel bringen

@@ -484,6 +484,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
+  for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
   for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0;BLC.clear()});
   for(const t of ['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant'])if(!FULL['k_wbg_'+t])loadFull('k_wbg_'+t,`img/kampf/wbg_${t}.webp`)}}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
@@ -746,9 +747,10 @@ function genWorld(o){
   const tm=(x,i)=>x.team!=null?+x.team:i,tl=[];slots.forEach((x,i)=>{if(!tl.includes(tm(x,i)))tl.push(tm(x,i))});
   const ffa=tl.length===nP,n0=slots.filter((x,i)=>tm(x,i)===tl[0]).length;
   const pools=[n0===1?['Café Central']:['Roter Turm','Kinowerkstatt','Café Central'],['Universum','Achatz','Queens'],['Huberwirt am Kellerberg','Stechl-Keller']],used={};
-  const keys=ffa?slots.map((_,i)=>(nP===2?['Café Central','Universum']:nP===3?['Café Central','Universum','Huberwirt am Kellerberg']:['Roter Turm','Universum','Kinowerkstatt','Huberwirt am Kellerberg'])[i])
+  const keys=ffa?slots.map((_,i)=>WBG_FFA[nP][i])
    :slots.map((x,i)=>{const k=Math.min(tl.indexOf(tm(x,i)),2);used[k]=(used[k]||0)+1;return pools[k][used[k]-1]||pools[2][used[k]]});
-  slots.forEach((x,i)=>{const t=towns.find(t=>t.key===keys[i]&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1})}
+  slots.forEach((x,i)=>{const t=towns.find(t=>t.key===keys[i]&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1});
+  /* jeder gegen jeden: neutrale Altstadt-Bars sind Festungen, sonst rafft der Altstadt-Start zu schnell zu viele Bars */if(ffa&&nP>2)for(const t of towns)if(t.owner<0&&(WBG_FORT[nP]||[]).includes(t.key))t.fort=1}
  else towns=terrRandom(nP);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>i%2?'covenant':'kingdom');if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
@@ -812,7 +814,7 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[22000,40,40,18]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
- if(wb)G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&['Universum','Achatz'].includes(c.name))for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r]});/* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
+ if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name))for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r]})}/* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
@@ -884,6 +886,10 @@ function landmarksCG(K){
 const WBG={rows:["W~~~WWWWWWWWWWWRRRRRRWWWTTTTTTTTTTWWRRRRRRWTTWWWWWWWW", "W~~~WWWW..WWRRRRTTTT.TTTTTT~~~~~~~TTTTTTTRR=.WWWWWWWW", "W~~~==...RRRR=TTTTTTTTT~~~~~~~~~~~~~~~TTTTTRR.=WWWWWW", "W~~.RRRRR==TTTTTTTTT~~~~~~~~~~.===~~~~~~~TTT.RRTTTWWW", "RBBR==TTTTTTTTTTTT~~~~~~~=====.###====~~~~TTT=RRTTTWW", ".~~WWTTTTTTTTTTT~~~~~~.===####...#=#=...~~~~TT=RRTTTW", ".~~.WWWWWWWWWWT~~~~~#======#.....#=#==....~~~TT=R.TTT", ".~~......W...~~~~~##===###==#=####==##.==..~~TT=.RRRT", ".~~.W.......~~~~.#===#####==========####==..~~TT=R.R.", ".W~~..W....~~~~.#==####===============###==..~~T=RRW.", "..~~....=~~~~.##==##======##==#=========##=.#~~~T=RWW", "W.~~....~~~~.====#====#######==####==#===#==#W~~T=RRW", "W.~~~..~~~~.==#====####..####============##=#.~~TT=RW", "W.~~~~~~~~.###===###...###=#==============#==.W~~T=RW", "W..~~~~~~.=##====#.....##====###======###=#==.W~~T=RW", "WW.~~~~~..=R===#=#.....======#===#===###=====..~~TTRW", "WW.~~~~=.=R====#=#.##.#=====#==#======##=====.W~~TTRW", "WW....=.==R#==..=###=#==#####=##=============#W~~TTRW", "W.......=.R===####=======###===========###===#W~~TTR.", "W......==.============#===#=============##===#.~~TTR.", "WW....==.==#====##===##===#====##=======##==#.W~~TTR.", "W.......=====############====###======#======.W~~TTR.", "W.......====#######......#=###====##========#.~~~TTRW", "WW....RRR=========##.....===#====#====#=====#.~~~TTRW", "W..RRR.=RRR=========#....##=====##=======#==#~~~~TTRW", "W.RR.T~~.T.#######===#######==##=======##==#~~~~TT.RW", "WWR..~~~~~~.....#.=#==######==#=======##==#~~~~~TT.R.", "WR..~~~~~~~~~~.....##===####==#=##=####==#~~~~~TTTR..", "RR.~~~~..~~~~~~~....###======##=######==~~~~~~TTT.RWW", "RR~~~~~....~~~~~~~...###==##==#===##===~~~~~~~TTTR.WW", "R~B~~~~~..~~~~~~~~~~~~~##=..====R##==~~~~~~~~TTTRR=WW", "W~B~~~~~~~~~~~~~~~~~~~~~~~~~~~=~B~~~~~~~~~~~TT.RR.=WW", "~~~B~..~~~~~~~~~~~~~~~~~~~~~~~~~B~~~~~~~~~TRRRR...=.W", "~~~BR.....=#...~~~~~~~~~~~~~~~~~B~~~~~~~~RRR=R...==WW", "~~~~.===##=#.....~~~~~~~~~~~~~~~B~~~~~~RRR==RR...=W.W", "~~~....##.....=.....~~~~~~~~~~~~B~~~~.R===T=R..W.=.WW", "~~.........===.=###.##.~~~~~~~~~B~~=.=RRRRR=R.W..=.WW", "~~.........=.=.==..###=.....~~~~R====TTTT.R...W.==.=W", "~~........===#===#####=#####..====.==TTT.RR..WW.=.==W", "~T........=.=#=.=...=.==##RRR====.T=====RR..WWW.===WW", "~W........=...===RRRRRRRRR##R===WWTTT==RR=.WWW..==.WW", "WW.....==.=....=RR=.==T..RRRR=..WTTTW.RR==WWWW.==.WWW", "WW....=====.....R.=....W.R==..WTTTTT..R...WW......WWW", "W....==..W=....R....W..W.R.=.WTTTTTW..R.W.W..==WWWWWW", "W.WW.==WW=====RRWWW.WWWWWWRWWWTTTTWW..=WWWWWW==.WWWWW", "WWWWWWWWWRRRRRR=WWWWWWWWW.RWWWTTTWWW.=WWWWWWWWWWWWWWW"],
  pl:[["Roter Turm", 32, 12, "1"], ["Café Central", 28, 18, "bar"], ["Stechl-Keller", 34, 23, "bar"], ["Kinowerkstatt", 14, 14, "3"], ["Queens", 32, 38, "bar"], ["Achatz", 29, 41, "4"], ["Huberwirt am Kellerberg", 43, 36, "bar"], ["Universum", 10, 41, "2"], ["Brucktor", 32, 30, "tor"], ["Rathaus", 39, 23, "wz"], ["Burg", 15, 24, "wz"], ["Hungerturm", 24, 9, "wz"], ["St. Jakob", 21, 19, "wz"], ["Fähre Überfuhrstraße", 11, 12, "faehre"], ["Fähre Blaufeld", 8, 10, "faehre"], ["Brauerei (Kellerberg)", 37, 36, "mine"], ["Bäckerei (Hofstatt)", 37, 12, "mine"], ["Bäckerei (Burgerfeld)", 13, 36, "mine"], ["Schmiede", 43, 14, "mine"], ["Stahlbau", 15, 42, "mine"], ["Holzlager (Blaufeld)", 4, 9, "mine"], ["Holzhandel", 41, 42, "mine"], ["Badria – Heil- & Manaquelle", 7, 42, "quelle"], ["Schöne Aussicht", 44, 33, "aussicht"]]};
 /* Wasserburg: Gelände aus dem Raster (~ Inn, B Brücke, R Weg, = Pflaster, # Häuser, T Innleite, W Wald, . Wiese); Städte sind die Bars */
+/* jeder gegen jeden: Startorte je Spielerzahl und Startgold-Ausgleich je Startort (gemessen mit tests/fairness-wbg.js) */
+const WBG_FFA={2:['Café Central','Universum'],3:['Café Central','Universum','Huberwirt am Kellerberg'],4:['Roter Turm','Achatz','Kinowerkstatt','Huberwirt am Kellerberg']},
+ WBG_FFA_GOLD={3:{},4:{'Kinowerkstatt':6000,'Achatz':3000,'Roter Turm':1000,'Huberwirt am Kellerberg':-5000}},/* der Huberwirt liegt allein im Südosten und wird sonst nie angegriffen */
+ WBG_FORT={3:['Roter Turm','Stechl-Keller'],4:['Stechl-Keller','Queens']};
 const WBG_SUED={gold:2500,ore:0,crystal:0};/* gemessen (tests/fairness-wbg.js): 1 gegen 1 und 2 gegen 2 etwa 50:50 */
 function terrWasserburg(isl){const M={'~':'water','B':'bridge','R':'road','=':'pflaster','#':'dach','T':'leite','W':'forest','.':'grass'};
  WBG.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
@@ -978,6 +984,12 @@ const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5
 /* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
 function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.replace('k_','k_wbg_')]?bgB.replace('k_','k_wbg_'):null,wT=wb&&FULL['k_wbg_'+bgT]?'k_wbg_'+bgT:wb&&FULL.k_wbg_grass?'k_wbg_grass':null;
  return wB||(bgB&&FULL[bgB]?bgB:wT||(FULL['k_'+bgT]?'k_'+bgT:'k_standard'))}
+/* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
+function wbgObstacles(t,siege){const H=n=>'wbg-h-'+n;
+ if(siege||t==='pflaster'||t==='dach')return ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','fass'].map(H);
+ if(t==='bridge')return ['fass','karren','biertisch','kuebel'].map(H);
+ if(t==='grass'||t==='road')return [H('holz'),H('karren'),H('fass'),'laubbaum',H('holz')];
+ return null}
 function texKey(i){const t=G.terr[i];return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
 /* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
@@ -1502,8 +1514,9 @@ async function combat(a,d){
  C.mor=[a,d].map(sd=>armyMorale(sd.army,sd.hero).v);C.luck=[a,d].map(sd=>heroLuck(sd.hero).v);
  [a,d].forEach((sd,si)=>{const n=armyCount(sd.army),rows=ROWS[n]||ROWS[7];let k=0;sd.cast=false;
   sd.army.forEach((sl,slot)=>{if(!sl||sl.n<=0)return;C.stacks.push({side:si,slot,t:sl.t,n:sl.n,n0:sl.n,hp:U[sl.t].hp,c:rows[k++]*CW+(si?CW-1:0),shots:U[sl.t].shots||0,ret:false,buffs:{},defending:false,waited:false})})});
- const no=ri(1,4);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))C.obst.add(c)}
- C.obstIcon={};for(const o of C.obst)C.obstIcon[o]=pick(['fels','laubbaum','fels','tanne']);
+ const wbO=G.map==='wasserburg'?wbgObstacles(bgT,!!tw2):null;/* Wasserburg: mehr und städtische Hindernisse (Stadtkampf) */
+ const no=wbO?ri(2,6):ri(1,4);for(let k=0;k<no;k++){const c=ri(1,CH-2)*CW+ri(2,CW-3);if(!stackAt(c))C.obst.add(c)}
+ C.obstIcon={};for(const o of C.obst)C.obstIcon[o]=pick(wbO||['fels','laubbaum','fels','tanne']);
  if(human){G.mode='combat';closeModal();status('');renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
  outer:for(;;){
@@ -2724,7 +2737,7 @@ const CHANGELOG=[
  [53,"Verbündete (auch Computer untereinander) schnappen sich keine neutralen Städte und Minen mehr weg, wenn der andere daneben steht – außer sie haben weniger davon"],
  [54,"große Karte, Teams: Startgold-Ausgleich für den Süden halbiert – Nord und Süd wieder etwa gleich stark"],
  [55,"laufender Held bleibt bei einem Tipp sofort stehen; Rückzug-Dialog: Knopf „Weiterkämpfen“ wieder richtig"],
- [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen und Kampfhintergründe"]
+ [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen, Kampfhintergründe und Stadtkampf mit Fässern, Brunnen und Marktständen"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
