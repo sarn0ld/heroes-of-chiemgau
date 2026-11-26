@@ -515,7 +515,8 @@ function allyChips(arr){const a=(arr||[]).filter(Boolean);return a.length?`<div 
 function allyOwner(o){const P=G.players[o]||{};return `<b style="color:${P.color||'#ccc'}">${esc(startHeroName(o))}</b>`}
 function allyHeroPop(h){allyPop(`<div class="allyhead">${heroIcon(h,84)}<div><div class="allyname">${esc(h.name)}</div><div class="small">${heroTitle(h)}, Stufe ${h.level} · ${baseName(h.name)===baseName(startHeroName(h.owner))?'<b style="color:'+((G.players[h.owner]||{}).color||'#ccc')+'">verbündet</b>':'Held von '+allyOwner(h.owner)}</div>
  <div class="chips">${['att','def','pow','know'].map(k=>`<span class="chip" title="${STATN[k]}">${statIcon(k,16)} ${hstat(h,k)}</span>`).join('')}</div></div></div>
- ${allyChips(h.army)}${h.arts.length?`<div class="allyrow">${h.arts.map(a=>`<span class="lchip artc" title="${ART[a].n}" onclick="artPop('${a}',event)">${artIcon(a,30)}</span>`).join('')}</div>`:''}`)}
+ ${allyChips(h.army)}${h.arts.length?`<div class="allyrow">${h.arts.map(a=>`<span class="lchip artc" title="${ART[a].n}" onclick="artPop('${a}',event)">${artIcon(a,30)}</span>`).join('')}</div>`:''}
+ ${(()=>{const t=objAt(idx(h.x,h.y));return t&&t.type==='town'&&t.owner>=0&&ally(t.owner,ME())&&t.owner!==ME()?`<button class="btn allyhero" onclick="allyTownPop(objById(${t.id}))">${townIcon(t,28)} Garnison von ${esc(t.name)}</button>`:''})()/* Held steht in einer verbündeten Stadt: Weg zur Garnison */}`)}
 function allyTownPop(t){const vh=heroAt(idx(t.x,t.y));let go='';
  if(myTurn()&&!UI.busy){const h=heroById(UI.sel);if(h&&h.owner===ME()){const P=findPaths(h);const i=idx(t.x,t.y);if(P.dist[i]<Infinity)go=`<div class="choice even"><button class="btn big" onclick="document.getElementById('allypop').remove();UI.path={hid:${h.id},dest:${i},steps:pathTo(findPaths(heroById(${h.id})),${i})};heroById(${h.id}).plan=${i};A.go()">🏇 ${esc(h.name)} hingehen</button></div>`}}
  allyPop(`<div class="allyhead">${townIcon(t,84)}<div><div class="allyname">${esc(t.name)}</div><div class="small">Stadt von ${allyOwner(t.owner)}</div></div></div>
@@ -2786,7 +2787,8 @@ const CHANGELOG=[
  [56,"neue Karte „Wasserburg“: Kneipentour durch die Altstadt in der Innschleife – Bars als Städte, eigene Häuser, Texturen, Kampfhintergründe und Stadtkampf mit Fässern, Brunnen und Marktständen"],
  [57,"Wasserburg-Karte verbessert (neues Café Central, Siegtext); auf allen Karten: unterster Kartenrand nicht mehr von der Leiste verdeckt, Computer heuert ohne Helden schneller einen neuen an"],
  [58,"Verbündete antippen: Garnison ihrer Städte und Armee, Werte und Artefakte ihrer Helden ansehen"],
- [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"]
+ [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"],
+ [60,"steht ein verbündeter Held in seiner Stadt, führt ein Knopf in seinem Fenster zur Garnison"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
