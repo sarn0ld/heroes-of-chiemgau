@@ -1789,8 +1789,8 @@ function aiTownTurn(t){
  if(!t.built){const pr=pDiff(t.owner)==='easy'?PRIO:PRIO_M;for(const id of pr){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
- /* ganz ohne Helden: zuerst einen anheuern (vor dem Rekrutieren, auch bei Gefahr) – sonst bleibt der Computer tatenlos */
- if(t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
+ /* ganz ohne Helden und ohne Gefahr: zuerst einen anheuern (vor dem Rekrutieren) – sonst bleibt der Computer tatenlos; bei Gefahr lieber die Garnison verstärken */
+ if(pDiff(t.owner)!=='brutal'/* brutal hat genug Gold und Helden; gemessen sonst zu schwer */&&t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&!aiTownDanger(t)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
@@ -1882,8 +1882,10 @@ function renderMobile(){if(!UI.mobile||!G)return;requestAnimationFrame(()=>{cons
  if(G.online&&!myTurn()){act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;return}
  act.innerHTML=`<button class="btn" onclick="A.side(true)">☰<br>Menü</button><button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${UI.town?`<button class="btn" onclick="A.nextBuildTown()" ${dis||(nextBuildTown()?'':'disabled')}>⏭<br>Bauen</button>`/* in der Stadt: zur nächsten Stadt mit Bauoption */:!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
 function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
+/* Höhe von Bedienleiste + Statuszeile unten (Handy hochkant): so weit darf die Karte über den unteren Rand hinaus geschoben werden, damit nichts darunter verdeckt bleibt */
+function barH(){const m=document.getElementById('mact'),st=document.getElementById('status');const h=(m&&m.offsetHeight||64)+(st&&st.offsetHeight&&getComputedStyle(st).display!=='none'?st.offsetHeight:0);return Math.max(64,h)+6}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
-function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?64:30)/UI.z,rgt=(land?78:0)/UI.z;
+function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?barH():30)/UI.z,rgt=(land?78:0)/UI.z;
  UI.cam.x=mw<vw?(mw-vw)/2:clamp(UI.cam.x,0,mw-vw+rgt);UI.cam.y=mh<vh-top-bot?(mh-vh)/2:clamp(UI.cam.y,-top,mh-vh+bot)}
 function centerOn(x,y){UI.cam.x=x*TS+TS/2-MW()/2;UI.cam.y=y*TS+TS/2-MH()/2;clampCam()}
 function setZoom(z,sx,sy){if(!G)return;z=clamp(z,0.4,1.8);UI.zoomT=performance.now();const wx=UI.cam.x+sx/UI.z,wy=UI.cam.y+sy/UI.z;UI.z=z;UI.cam.x=wx-sx/z;UI.cam.y=wy-sy/z;clampCam()}
