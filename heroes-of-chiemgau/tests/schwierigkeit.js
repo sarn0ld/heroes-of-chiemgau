@@ -5,9 +5,9 @@ const {chromium}=require('playwright');const MAP=process.argv[5]||'chiemgau';
 const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(process.argv[3]??8)],['hard',+(process.argv[4]??4)],['brutal',+(process.argv[6]??0)]])for(let k=0;k<n;k++)jobs.push(d);
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
-  await pg.goto(''+require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href+'');await pg.waitForTimeout(300);
+  if(process.env.BRUTAL_GOLD)await pg.addInitScript(g=>{window.__bg=+g},process.env.BRUTAL_GOLD);await pg.goto(''+require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href+'');await pg.waitForTimeout(300);
   while(next<jobs.length){const d=jobs[next++];
-   const r=await pg.evaluate(async([d,MAP])=>{UI.sim=true;const f=Math.random()<.5?'kingdom':'covenant',hs=['Juli','Arne','Stefan','David','Julebär'];const hn=hs[Math.floor(Math.random()*5)];A.startWith({map:MAP,diff:d,players:[{ai:false,fac:f,hero:hn,name:hn},{ai:true,fac:f==='kingdom'?'covenant':'kingdom'}]});G.players[0].ai=true;UI.autoplay=true;
+   const r=await pg.evaluate(async([d,MAP])=>{UI.sim=true;if(window.__bg)BRUTAL_GOLD=window.__bg;const f=Math.random()<.5?'kingdom':'covenant',hs=['Juli','Arne','Stefan','David','Julebär'];const hn=hs[Math.floor(Math.random()*5)];A.startWith({map:MAP,diff:d,players:[{ai:false,fac:f,hero:hn,name:hn},{ai:true,fac:f==='kingdom'?'covenant':'kingdom'}]});G.players[0].ai=true;UI.autoplay=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
     const snap={};UI.simMaxDay=70;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<70&&Date.now()-t1<(MAP==='hh'?90000:30000)){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1),G.objs.filter(o=>o.type==='town'&&o.owner===1).length]}

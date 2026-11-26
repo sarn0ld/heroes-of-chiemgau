@@ -811,7 +811,7 @@ function genWorld(o){
  // Namen für Minen nach dem nächsten Ort
  if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
  const base={easy:[20000,30,30,15],normal:[10000,20,20,8],hard:[7000,15,15,4],brutal:[7000,15,15,4]}[o.diff];
- const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[22000,40,40,18]}[o.diff];
+ const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[BRUTAL_GOLD,40,40,18]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
  if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name)){for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r];if(G.players.some((q,j)=>(capOf(j)||{}).name==='Achatz'))pl.res.gold+=c.name==='Universum'?WBG_SUED2:-WBG_SUED2}
@@ -892,6 +892,8 @@ const WBG_FFA={2:['Café Central','Universum'],3:['Café Central','Universum','H
  WBG_FFA_GOLD={3:{},4:{'Kinowerkstatt':6000,'Achatz':3000,'Roter Turm':1000,'Huberwirt am Kellerberg':-5000}},/* der Huberwirt liegt allein im Südosten und wird sonst nie angegriffen */
  WBG_FORT={3:['Roter Turm','Stechl-Keller'],4:['Stechl-Keller','Queens']};
 let WBG_SUED2=3500,WBG_NORD2=3500;
+/* Startgold der Computer auf „brutal“ (seit sie ohne Helden zuerst einen anheuern, etwas weniger; gemessen mit tests/schwierigkeit.js) */
+let BRUTAL_GOLD=18000;
 const WBG_SUED={gold:2500,ore:0,crystal:0};/* gemessen (tests/fairness-wbg.js): 1 gegen 1 und 2 gegen 2 etwa 50:50 */
 function terrWasserburg(isl){const M={'~':'water','B':'bridge','R':'road','=':'pflaster','#':'dach','T':'leite','W':'forest','.':'grass'};
  WBG.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
@@ -1790,7 +1792,7 @@ function aiTownTurn(t){
   if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
  const F=FAC[t.f];
  /* ganz ohne Helden und ohne Gefahr: zuerst einen anheuern (vor dem Rekrutieren) – sonst bleibt der Computer tatenlos; bei Gefahr lieber die Garnison verstärken */
- if(pDiff(t.owner)!=='brutal'/* brutal hat genug Gold und Helden; gemessen sonst zu schwer */&&t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&!aiTownDanger(t)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
+ if(t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&!aiTownDanger(t)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
