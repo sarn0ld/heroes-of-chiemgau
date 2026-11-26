@@ -759,7 +759,7 @@ T('wbg: Seitenmenü nennt die Karte „Wasserburg“',async pg=>{
  ok(/Wasserburg/.test(r)&&!/undefined/.test(r),'Seitenmenü: '+r)});
 T('wbg: komplette 1-gegen-1- und 2-gegen-2-Partie der Computer läuft fehlerfrei',async pg=>{
  const r=await pg.evaluate(`(async()=>{const out=[];for(const pl of [${P([[1,1],[2,1]])},${P([[1,1],[1,1],[2,1],[2,1]])}]){UI.sim=true;__start({map:'wasserburg',players:pl});UI.autoplay=true;
-  UI.simMaxDay=60;/* auf das Rundenende warten statt auf die Uhr (CI ist langsamer) */const t0=Date.now();await Promise.race([endTurn(),new Promise(r=>setTimeout(r,140000))]);out.push({day:G.day,over:G.over})}return out})()`);
+  UI.simMaxDay=60;/* auf das Rundenende warten statt auf die Uhr (CI ist langsamer) */const t0=Date.now();await Promise.race([endTurn(),new Promise(r=>setTimeout(r,140000))]);out.push({day:G.day,over:G.over});for(let k=0;k<100&&(UI.busy||C);k++)await sleep(50)/* alter Zug/Kampf ganz fertig, bevor die nächste Partie startet */}return out})()`);
  for(const x of r)ok(x.over||x.day>=60,'Partie hängt bei Tag '+x.day)},{timeout:300000});
 T('darstellung: Wasserburg – zwischengespeicherte Karte ist pixelgleich zur direkt gezeichneten',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.5,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1500);for(let k=0;k<30;k++){UI.cam.x+=(k<15?31:-19);UI.cam.y+=(k%10<5?23:-13);clampCam();await new Promise(r=>requestAnimationFrame(r))}await sleep(1500);

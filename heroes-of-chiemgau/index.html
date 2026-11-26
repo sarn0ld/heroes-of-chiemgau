@@ -1535,11 +1535,11 @@ function geo(){const land=UI.mobile&&UI.land,siege=C&&C.bg&&C.bg.startsWith('k_b
  return rot?{R,hw,rot,tw,th,ox:(VW-rb-th)/2,oy:top+(ah-tw)/2}:{R,hw,rot,tw,th,ox:(VW-rb-tw)/2,oy:top+(ah-th)/2}}
 function hc(i){const g=geo(),[x,y]=hxy(i),lx=x*g.hw+((y&1)?g.hw/2:0)+g.hw/2,ly=y*1.5*g.R+g.R;return g.rot?[g.ox+(g.th-ly),g.oy+(g.tw-lx)]:[g.ox+lx,g.oy+ly]}
 function hexAt(px,py){const g=geo();let best=-1,bd=g.R;for(let i=0;i<CW*CH;i++){const [cx,cy]=hc(i),d=Math.hypot(px-cx,py-cy);if(d<bd){bd=d;best=i}}return best}
-function clog(t){C.log.push(t);if(C.log.length>80)C.log.shift();if(!C.fast)renderCombatSide()}
-function fx(c,text,col,img){if(C.fast)return;const [x,y]=hc(c);C.fx.push({x,y,text,col,img,t0:performance.now()})}
+function clog(t){if(!C)return;/* Kampf schon beendet/abgebrochen (z. B. neues Spiel gestartet) */C.log.push(t);if(C.log.length>80)C.log.shift();if(!C.fast)renderCombatSide()}
+function fx(c,text,col,img){if(!C||C.fast)return;const [x,y]=hc(c);C.fx.push({x,y,text,col,img,t0:performance.now()})}
 function cspeed(){return UI.speed*(C&&C.auto?4:1)}
-function tween(ms,f){if(C.fast){f(1);return Promise.resolve()}ms/=cspeed();const t0=performance.now();return new Promise(res=>{const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else res()};st()})}
-function cpause(ms){return C.fast?Promise.resolve():sleep(ms/cspeed())}
+function tween(ms,f){if(!C||C.fast){f(1);return Promise.resolve()}ms/=cspeed();const t0=performance.now();return new Promise(res=>{const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else res()};st()})}
+function cpause(ms){return !C||C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
@@ -2792,7 +2792,8 @@ const CHANGELOG=[
  [59,"Fenster für Verbündete und Artefakte schließen sich nicht mehr sofort nach dem Antippen"],
  [60,"steht ein verbündeter Held in seiner Stadt, führt ein Knopf in seinem Fenster zur Garnison"],
  [61,"ausgewählten Helden nochmal antippen zeigt seine Info; beim Zuschauen eigene Helden und Städte antippen"],
- [62,"untote Österreicher auf allen Karten als Helden wählbar"]
+ [62,"untote Österreicher auf allen Karten als Helden wählbar"],
+ [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"]
 ];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
