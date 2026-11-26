@@ -460,7 +460,7 @@ function outlined(src){const N=256,P=N+2*OPAD,o=document.createElement('canvas')
  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;og.drawImage(sil,Math.cos(a)*7,Math.sin(a)*7)}og.drawImage(src,0,0);
  g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16;g.shadowOffsetY=8;g.drawImage(ol,OPAD,OPAD);return o}
 function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;if(cb)cb()};im.src=path}
-function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'')/* é → e (Café) */.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
@@ -468,7 +468,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","caf-central","caf-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
+const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
@@ -486,7 +486,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
   for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0;BLC.clear()});
-  for(const t of ['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant'])if(!FULL['k_wbg_'+t])loadFull('k_wbg_'+t,`img/kampf/wbg_${t}.webp`)}}
+  setTimeout(()=>wbgLoadK('k_wbg_pflaster'),3000)/* Kampfhintergründe sonst erst beim Kampf laden (spart beim Start ~1,5 MB) */}}
 function icon(key,emo,x,y,size,flip){const im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
@@ -814,7 +814,8 @@ function genWorld(o){
  const ai={easy:[7000,15,15,4],normal:[10000,20,20,8],hard:[15000,30,30,12],brutal:[22000,40,40,18]}[o.diff];
  G.players.forEach((pl,k)=>RES.forEach((r,j)=>pl.res[r]=(pl.bot?ai:base)[j]));
  // große Karte: Startkapital für die Südseite als Ausgleich für den langen Weg aus den Bergen
- if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name))for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r]})}/* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
+ if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name)){for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r];if(G.players.some((q,j)=>(capOf(j)||{}).name==='Achatz'))pl.res.gold+=c.name==='Universum'?WBG_SUED2:-WBG_SUED2}
+  /* zu zweit in der Altstadt: die Kinowerkstatt liegt am Rand, bekommt mehr, der Rote Turm weniger */if(!ffaW&&['Kinowerkstatt','Roter Turm'].includes(c.name)&&G.players.some((q,j)=>(capOf(j)||{}).name==='Kinowerkstatt')&&G.players.some((q,j)=>(capOf(j)||{}).name==='Roter Turm'))pl.res.gold+=c.name==='Kinowerkstatt'?WBG_NORD2:-WBG_NORD2})}/* zu zweit im Süden: das Universum liegt abseits, bekommt mehr, Achatz weniger *//* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
@@ -890,6 +891,7 @@ const WBG={rows:["W~~~WWWWWWWWWWWRRRRRRWWWTTTTTTTTTTWWRRRRRRWTTWWWWWWWW", "W~~~W
 const WBG_FFA={2:['Café Central','Universum'],3:['Café Central','Universum','Huberwirt am Kellerberg'],4:['Roter Turm','Achatz','Kinowerkstatt','Huberwirt am Kellerberg']},
  WBG_FFA_GOLD={3:{},4:{'Kinowerkstatt':6000,'Achatz':3000,'Roter Turm':1000,'Huberwirt am Kellerberg':-5000}},/* der Huberwirt liegt allein im Südosten und wird sonst nie angegriffen */
  WBG_FORT={3:['Roter Turm','Stechl-Keller'],4:['Stechl-Keller','Queens']};
+let WBG_SUED2=3500,WBG_NORD2=3500;
 const WBG_SUED={gold:2500,ore:0,crystal:0};/* gemessen (tests/fairness-wbg.js): 1 gegen 1 und 2 gegen 2 etwa 50:50 */
 function terrWasserburg(isl){const M={'~':'water','B':'bridge','R':'road','=':'pflaster','#':'dach','T':'leite','W':'forest','.':'grass'};
  WBG.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
@@ -904,7 +906,7 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
    ob={type:'mine',kind,owner:-1,name:n,img:{crystal:'wbg-baeckerei',ore:n.startsWith('Schmiede')?'wbg-schmiede':'wbg-stahlbau',wood:n.startsWith('Holzlager')?'wbg-holzlager':'wbg-holzhandel',gold:'wbg-brauerei-kellerberg'}[kind]}}
   else if(k==='faehre')ob={type:'ferry',name:'Anleger '+n.replace('Fähre ','')};
   else if(k==='quelle')ob={type:'well',name:'Badria – Heil- und Manaquelle',img:'wbg-badria'};
-  else if(k==='aussicht')ob={type:'stone',name:n,img:'wbg-schoene-aussicht'};
+  else if(k==='aussicht')ob={type:'stone',name:n,img:'wbg-schoene-aussicht',view:14};
   else if(k==='tor')ob={type:'chapel',name:n,img:'wbg-brucktor'};
   else if(k==='wz'&&WZ[n])ob=Object.assign({name:n},WZ[n]);
   if(!ob)continue;
@@ -987,6 +989,9 @@ function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.re
 /* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
 /* höchstens so viele gleiche Hindernisse je Kampf: Fässer und Kübel gern mehrfach, Brunnen und Litfaßsäule nur einmal */
 const WBG_OMAX={'wbg-h-brunnen':1,'wbg-h-saeule':1,'wbg-h-marktstand':2,'wbg-h-biertisch':2,'wbg-h-karren':2,'wbg-h-holz':3,'wbg-h-kuebel':3,'wbg-h-fass':4};
+const WBG_K=['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant'];
+/* Kampfhintergrund der Wasserburg-Karte bei Bedarf laden; wartet höchstens 1,5 s, sonst kommt der Ersatz */
+function wbgLoadK(k){return new Promise(r=>{if(FULL[k]||!WBG_K.includes(k.slice(6)))return r();loadFull(k,`img/kampf/${k.slice(2)}.webp`,r);setTimeout(r,1500)})}
 function wbgObstacles(t,siege){const H=n=>'wbg-h-'+n;
  if(siege||t==='pflaster'||t==='dach')return ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','fass'].map(H);
  if(t==='bridge')return ['fass','karren','biertisch','kuebel'].map(H);
@@ -1372,7 +1377,7 @@ async function interact(h,o){
   case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
   case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
-  case 'stone':if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
+  case 'stone':if(o.view){/* Aussichtspunkt: deckt einen großen Umkreis auf */if(hum)sfx('magic');reveal(h.owner,o.x,o.y,o.view);h.vis['s'+o.id]=1;if(hum){UI.fogv++;toast(`${oIc(o)}${o.name}: Weitblick über die ganze Gegend!`)}return 'stay'}if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
   case 'castle':if(o.done){if(hum)toast(oIc(o)+'Das Schloss wurde bereits geplündert.')}else{o.done=1;if(hum)sfx('art');P.res.gold+=5000;h.arts.push('crown');
    if(hum)await ask('Schloss Herrenchiemsee','Im Spiegelsaal findest du die <b>👑 Krone der Könige</b> (+3 ⚔️, +3 🛡️) und <b>5000 💰</b>!',['Prächtig!'],iconHtml('o_schloss','🏛️',180))}return 'stay';
@@ -1516,6 +1521,7 @@ function cpause(ms){return C.fast?Promise.resolve():sleep(ms/cspeed())}
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
  const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+tw2.f:null;
+ if(G.map==='wasserburg'&&!UI.sim){const want=bgB?bgB.replace('k_','k_wbg_'):'k_wbg_'+bgT;await wbgLoadK(want);if(!FULL[want])await wbgLoadK('k_wbg_grass')}
  C={bg:battleBg(bgT,bgB),sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
  C.mor=[a,d].map(sd=>armyMorale(sd.army,sd.hero).v);C.luck=[a,d].map(sd=>heroLuck(sd.hero).v);
@@ -1801,7 +1807,7 @@ function objValue(h,o,P){
   case 'chapel':return h.bm?0:250;case 'maypole':return h.bl?0:250;
   case 'well':return h.mana<maxMana(h)*0.4&&!h.vis['w'+G.day]&&h.spells.length?300:0;
   case 'shrine':return h.spells.includes(o.sp)?0:700;
-  case 'stone':return h.vis['s'+o.id]?0:1600;
+  case 'stone':return h.vis['s'+o.id]?0:o.view?500:1600;
   case 'mon':{const base=o.n*U[o.t].aiv,ok=hardish(h.owner)?hs>monThreat(o)*(UI.aiMainId===h.id?1.9:1.5)/* schwer/brutal: vorsichtig, Hauptheld trägt die ganze Armee */:hs>base*1.6;return ok?base*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
@@ -2218,7 +2224,7 @@ function ask(title,text,buttons,img,opt){return new Promise(res=>{
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"⚙": "ui/einstellungen", "🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
+const EMOI={"🏘": "ui/innschleife", "⚙": "ui/einstellungen", "🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
@@ -2542,7 +2548,7 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
- <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🍺 Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
+ <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🏘️ Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
  <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
  <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
@@ -2558,7 +2564,7 @@ function describeTile(i){
  else if(o){const oi=iconHtml(objKey(o),'',24)+' ';switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':ally(o.owner,ME())?'verbündet':'feindlich'})${!ally(o.owner,ME())&&(armyCount(o.gar)||heroAt(i))?' – Stärke: '+strVs(heroById(UI.sel),o):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=oi+(o.alm?'Almhütte (Gold + Rohstoffe)':'Lagerfeuer');break;case 'chest':s=`${oi}${o.name||'Schatztruhe'}`;break;
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':ally(o.owner,ME())?'verbündet':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`${oi}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf`;break;
-  case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
+  case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=o.view?`${oi}${o.name} (deckt die Umgebung auf)`:`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
   case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
   case 'mon':s=`${uI(o.t)} ${monWord(o.n)} ${U[o.t].n} – Stärke: ${strVs(heroById(UI.sel),o)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}

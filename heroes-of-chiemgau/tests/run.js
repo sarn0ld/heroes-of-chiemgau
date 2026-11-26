@@ -710,10 +710,10 @@ T('wbg: Bars, Minen und Wahrzeichen haben eigene Bilder; Häuser, Texturen und K
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const miss=[];
   for(const o of G.objs){if(o.type==='town'&&!IMG[townImgKey(o)])miss.push(o.name);if(o.img&&!IMG['o_'+o.img])miss.push(o.img)}
   for(let n=1;n<=4;n++)if(!IMG['o_dachhaus'+n])miss.push('dachhaus'+n);
-  for(const k of ['g_pflaster','g_leite','g_wbg-grass','g_wbg-water','k_wbg_pflaster','k_wbg_burg_covenant'])if(!FULL[k])miss.push(k);return miss});
+  await wbgLoadK('k_wbg_burg_covenant');await wbgLoadK('k_wbg_pflaster');for(const k of ['g_pflaster','g_leite','g_wbg-grass','g_wbg-water','k_wbg_pflaster','k_wbg_burg_covenant'])if(!FULL[k])miss.push(k);return miss});
  ok(!r.length,'fehlt: '+r.join(', '))});
 T('wbg: Kampf in der Altstadt nutzt den Wasserburger Hintergrund, auf den anderen Karten bleibt alles beim Alten',async pg=>{
- const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const w=[battleBg('pflaster',null),battleBg('bridge',null),battleBg('grass','k_burg_covenant')];
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(500);for(const k of ['k_wbg_pflaster','k_wbg_bridge','k_wbg_burg_covenant'])await wbgLoadK(k);const w=[battleBg('pflaster',null),battleBg('bridge',null),battleBg('grass','k_burg_covenant')];
   __start();await sleep(300);return {w,c:[battleBg('grass',null),battleBg('grass','k_burg_kingdom')]}});
  eq(r.w.join(),'k_wbg_pflaster,k_wbg_bridge,k_wbg_burg_covenant','Wasserburg');ok(!r.c.some(k=>k.includes('wbg')),'Chiemgau: '+r.c)});
 T('wbg: Kämpfe in der Stadt haben 5–7 städtische Hindernisse, auf anderen Karten Felsen und Bäume',async pg=>{
@@ -727,6 +727,10 @@ T('kampf: Hindernisse lassen immer zwei Durchgänge frei; Brunnen und Litfaßsä
   const pool=wbgObstacles('pflaster',false);for(let k=0;k<300;k++){const cnt={};for(let j=0;j<7;j++){const ok=pool.filter(x=>(cnt[x]||0)<(WBG_OMAX[x]||99)),x=pick(ok.length?ok:pool);cnt[x]=(cnt[x]||0)+1}if((cnt['wbg-h-brunnen']||0)>1||(cnt['wbg-h-saeule']||0)>1)dup++}
   C=null;return {bad,dup,avg:n/300}});
  eq(r.bad,0,'Aufstellungen ohne zwei Durchgänge');eq(r.dup,0,'doppelte Brunnen/Säulen');ok(r.avg>6.5,'zu wenige Hindernisse gesetzt: '+r.avg)});
+T('wbg: Schöne Aussicht deckt einen großen Umkreis auf',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(300);const o=G.objs.find(x=>x.name==='Schöne Aussicht'),h=__h();const f=G.fog[0];const before=f.filter(Boolean).length;
+  await interact(h,o);const after=f.filter(Boolean).length;return {view:o.view,before,after,far:f[idx(Math.max(0,o.x-10),o.y)]}});
+ ok(r.view>=10,'kein Weitblick');ok(r.after-r.before>150,'deckt zu wenig auf: '+(r.after-r.before));ok(r.far,'Feld 10 weit nicht aufgedeckt')});
 T('wbg: Seitenmenü nennt die Karte „Wasserburg“',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});A.side(true);await sleep(200);const t=$('#sTop').innerText;A.side(false);return t});
  ok(/Wasserburg/.test(r)&&!/undefined/.test(r),'Seitenmenü: '+r)});

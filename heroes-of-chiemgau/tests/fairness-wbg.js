@@ -7,9 +7,9 @@ const jobs=[...Array(n2).fill(2),...Array(n4).fill(4),...Array(f3).fill(-3),...A
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
-  if(process.env.FFA)await pg.evaluate(s=>{const o=JSON.parse(s);window.__ffa=o.start;window.__ffaGold=o.gold;window.__fort=o.fort},process.env.FFA);
+  if(process.env.FFA)await pg.evaluate(s=>{const o=JSON.parse(s);window.__ffa=o.start;window.__ffaGold=o.gold;window.__fort=o.fort;window.__sued2=o.sued2},process.env.FFA);
   while(next<jobs.length){const k=jobs[next++];
-   const r=await pg.evaluate(async([k,diff,bonus])=>{UI.sim=true;UI.autoplay=true;if(bonus!=null)WBG_SUED.gold=bonus;if(window.__ffa)Object.assign(WBG_FFA,window.__ffa);if(window.__ffaGold)Object.assign(WBG_FFA_GOLD,window.__ffaGold);if(window.__fort)Object.assign(WBG_FORT,window.__fort);
+   const r=await pg.evaluate(async([k,diff,bonus])=>{UI.sim=true;UI.autoplay=true;if(bonus!=null)WBG_SUED.gold=bonus;if(window.__sued2!=null)WBG_SUED2=window.__sued2;if(window.__ffa)Object.assign(WBG_FFA,window.__ffa);if(window.__ffaGold)Object.assign(WBG_FFA_GOLD,window.__ffaGold);if(window.__fort)Object.assign(WBG_FORT,window.__fort);
     const ffa=k<0,n=Math.abs(k);const pl=[];for(let i=0;i<n;i++){const t=ffa||n===2?i+1:(i<2?1:2);pl.push({ai:true,fac:t===1?'kingdom':'covenant',team:t,diff})}
     closeModal();A.startWith({map:'wasserburg',diff,players:pl});
     const start=G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i).name),str={};
