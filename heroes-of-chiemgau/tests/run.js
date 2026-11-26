@@ -727,6 +727,9 @@ T('kampf: Hindernisse lassen immer zwei Durchgänge frei; Brunnen und Litfaßsä
   const pool=wbgObstacles('pflaster',false);for(let k=0;k<300;k++){const cnt={};for(let j=0;j<7;j++){const ok=pool.filter(x=>(cnt[x]||0)<(WBG_OMAX[x]||99)),x=pick(ok.length?ok:pool);cnt[x]=(cnt[x]||0)+1}if((cnt['wbg-h-brunnen']||0)>1||(cnt['wbg-h-saeule']||0)>1)dup++}
   C=null;return {bad,dup,avg:n/300}});
  eq(r.bad,0,'Aufstellungen ohne zwei Durchgänge');eq(r.dup,0,'doppelte Brunnen/Säulen');ok(r.avg>6.5,'zu wenige Hindernisse gesetzt: '+r.avg)});
+T('wbg: Seitenmenü nennt die Karte „Wasserburg“',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});A.side(true);await sleep(200);const t=$('#sTop').innerText;A.side(false);return t});
+ ok(/Wasserburg/.test(r)&&!/undefined/.test(r),'Seitenmenü: '+r)});
 T('wbg: komplette 1-gegen-1- und 2-gegen-2-Partie der Computer läuft fehlerfrei',async pg=>{
  const r=await pg.evaluate(`(async()=>{const out=[];for(const pl of [${P([[1,1],[2,1]])},${P([[1,1],[1,1],[2,1],[2,1]])}]){UI.sim=true;__start({map:'wasserburg',players:pl});UI.autoplay=true;
   const t0=Date.now();endTurn();while(!G.over&&G.day<60&&Date.now()-t0<60000)await sleep(20);out.push({day:G.day,over:G.over})}return out})()`);
