@@ -129,12 +129,12 @@ body.mobile .toast{white-space:normal;font-size:13px;text-align:center}
 .allyhead{display:flex;gap:12px;align-items:center;margin-right:46px}.allyname{font-size:20px;color:var(--gold);font-weight:bold}
 .allyrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.allyhero{width:100%;margin-top:10px}
 body:not(.mobile).nogame #side{display:none}/* Hauptmenü ohne Spiel: keine Seitenleiste */
-body:not(.mobile) #side{width:340px;font-size:15px}
-body:not(.mobile) #side .btn{font-size:16px;min-height:46px}
-.dact{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}.dact .btn{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;min-height:58px!important}
-.dact .btn:last-child:nth-child(odd){grid-column:1/-1}
-body:not(.mobile) #modal:has(.tpanel){right:343px}/* Stadt offen: Seitenleiste bleibt sichtbar und bedienbar */
-.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.cbtns .btn{margin:0;min-height:46px}.cbtns .btn:last-child{grid-column:1/-1}/* Kampfknöpfe gleich groß */
+body:not(.mobile) #side{width:360px;font-size:16px}
+body:not(.mobile) #side .btn{font-size:18px;min-height:52px;padding:8px 10px}body:not(.mobile) #side .btn .emo{width:1.5em;height:1.5em}
+.dact{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}.dact .btn{margin:0;display:flex;flex-direction:row;align-items:center;justify-content:center;line-height:1.2;min-height:58px!important}
+.dact .btn:last-child:nth-child(odd){grid-column:1/-1}body:not(.mobile) .dact .btn{min-height:60px!important;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}body:not(.mobile) .dact .btn br{display:none}body:not(.mobile) .dact .btn img,body:not(.mobile) .dact .btn .emo{width:32px!important;height:32px!important}
+body:not(.mobile) #modal:has(.tpanel){right:363px}/* Stadt offen: Seitenleiste bleibt sichtbar und bedienbar */
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cbtns .btn{margin:0;min-height:58px}body:not(.mobile) .cbtns .btn{font-size:19px}.ctempo{align-items:center}body:not(.mobile) .ctempo .btn{flex:1;min-height:48px;font-size:18px}body:not(.mobile) .ctempo{font-size:16px}.cbtns .btn:last-child{grid-column:1/-1}/* Kampfknöpfe gleich groß */
 .toast.sticky{animation:none}.rpchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0;opacity:.85}.rpchk input{width:20px;height:20px;accent-color:var(--gold)}#modal .btn .stfx{display:block;font-size:12.5px;line-height:1.25;opacity:.85;margin-top:3px;white-space:normal}body.mobile:not(.land) #modal:has(.tpanel){bottom:var(--mact,62px)}body.mobile.land #modal:has(.tpanel){right:78px}/* Stadtansicht: Leiste unten bleibt sichtbar *//* Endbildschirm: Bild oben, Text darunter, alle drei gleich */.endbtns .btn{flex:1 1 0;min-width:0;padding:8px 4px;white-space:normal;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}.endbtns .btn>span:first-child{font-size:28px;line-height:30px;height:30px;display:flex;align-items:center}.endbtns .btn .emo{width:30px!important;height:30px!important;top:0}#rbbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:linear-gradient(#3a2d1a,#241a10);border:2px solid var(--gold);border-radius:12px;padding:8px 10px;color:#f3e3b5;box-shadow:0 6px 20px #000c;max-width:620px;margin:0 auto}#rbbar .rbtop{display:flex;justify-content:space-between;align-items:center;font-size:15px}#rbbar .rbchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:6px 0}#rbbar .rbchip{display:inline-flex;align-items:center;gap:5px}#rbbar .rbchip i{width:12px;height:12px;border-radius:3px;display:inline-block}#rbbar input{width:100%;accent-color:var(--gold);margin:2px 0 6px}#rbbar .rbbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#rbbar .rbbtns .btn{padding:4px 0;font-size:13px;min-width:0}.rlist{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:60vh;overflow:auto}.rrow{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.rrow .rimg{flex:0 0 44px;display:flex;justify-content:center;font-size:30px}.rrow .rtxt{flex:1;line-height:1.3}.toast .emot{display:inline}.toast .emot .emo{vertical-align:middle;top:0}
 body.mobile .panel{padding:12px;max-width:100vw;max-height:100%;border-width:2px;border-radius:0}
 body.mobile #modal{align-items:flex-start;overflow:auto}
@@ -2196,7 +2196,7 @@ function renderCombatSide(){if(UI.sim)return;
  const canCast=human&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
  html+=`<div class="cbtns"><button class="btn" onclick="A.cAct('wait')" ${human&&!s.waited?'':'disabled'} title="W">⏳ Warten</button><button class="btn" onclick="A.cAct('defend')" ${human?'':'disabled'} title="D">🛡 Verteidigen</button>
   <button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'} title="S">📘 Zauber</button><button class="btn" onclick="A.cAct('auto')" ${C.auto?'disabled':''} title="A">🤖 Auto</button><button class="btn" onclick="A.cRetreat()" ${human&&sd.hero?'':'disabled'}>🏳️ Rückzug</button></div>
-  <div class="row small">Tempo: ${[1,2,4].map(v=>`<button class="btn ${UI.speed===v?'on':''}" onclick="A.speed(${v})">${v}×</button>`).join('')}</div>
+  <div class="row small ctempo">Tempo: ${[1,2,4].map(v=>`<button class="btn ${UI.speed===v?'on':''}" onclick="A.speed(${v})">${v}×</button>`).join('')}</div>
   <details class="log2" ${UI.logOpen?'open':''} ontoggle="UI.logOpen=this.open"><summary>📜 Kampfbericht</summary><div class="log" id="clog">${C.log.slice(-40).map(l=>`<div>${l}</div>`).join('')}</div></details>`;
  $('#sTop').innerHTML='';
  $('#sDyn').innerHTML=html;const lg=$('#clog');if(lg)lg.scrollTop=1e6;
@@ -2816,7 +2816,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
