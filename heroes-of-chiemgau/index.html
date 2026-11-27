@@ -2603,7 +2603,7 @@ function ngMenu(){UI.page='ngm';const B=(on,html)=>`<button class="btn big mbtn"
  ${onlineServer()?B('A.joinLink()','📋 Spiel aus Link öffnen<span class="msub">Einladung von Freunden annehmen</span>'):''}</div></div>`)}
 function settingsPage(){UI.page='set';const dbg=(UI.inGame&&G&&!G.online)||(!UI.inGame&&hasLocalSave());
  modal(`<div class="panel mpanel">${mHead('⚙️ Einstellungen','startScreen(UI.inGame)')}<div class="mlist">${sndRow()}
- <label class="rpchk"><input type="checkbox" ${reportOn()?'checked':''} onchange="A.reportSet(this.checked)"> Spielverläufe und gespeicherte Stände von Offline-Partien zur Verbesserung des Spiels senden</label>
+ <label class="rpchk"><input type="checkbox" ${reportOn()?'checked':''} onchange="A.reportSet(this.checked)"> Spielverläufe und gespeicherte Stände von Offline-Partien zur Verbesserung des Spiels senden <span class="small">(mit Gerätemodell und Browser, ohne persönliche Daten)</span></label>
  ${dbg?'<button class="btn big mbtn" onclick="A.sendDebug()">🐞 Spielstand zur Fehlersuche senden</button>':''}</div></div>`)}
 function mHead(title,back){backTrap();return `<button class="btn mback" onclick="${back}">‹ Zurück</button><p class="title" style="margin-top:4px">${title}</p>`}
 function ngHero(){const N=UI.ng;UI.page='ng';
@@ -3073,7 +3073,16 @@ async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(
  const ok=await post('/reports',{id:r.id,token:r.tokens[0],meta}).then(x=>x.ok);if(!ok)throw new Error('reports')}
 /* Für Berichte: nur grob, ob als App (Home-Bildschirm) oder im Browser und welche Geräteart – kein Modell, keine Kennung */
 function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){}const ua=navigator.userAgent||'';
- return {app,dev:/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desktop'}}
+ const dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desktop';
+ /* zur Unterscheidung der Geräte in den Berichten: Modell (soweit der Browser es verrät), Browser, System, Bildschirm – keine Namen, keine Kennungen */
+ let m='';try{m=localStorage.getItem('kk_devm')||''}catch(e){}
+ const br=(ua.match(/SamsungBrowser\/(\d+)/)&&'Samsung '+RegExp.$1)||(ua.match(/Firefox\/(\d+)/)&&'Firefox '+RegExp.$1)||(ua.match(/EdgA?\/(\d+)/)&&'Edge '+RegExp.$1)||(ua.match(/CriOS\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Chrome\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Version\/([\d.]+).*Safari/)&&'Safari '+RegExp.$1)||'';
+ const os=(ua.match(/Android ([\d.]+)/)&&'Android '+RegExp.$1)||(ua.match(/OS (\d+)_(\d+)/)&&'iOS '+RegExp.$1+'.'+RegExp.$2)||(ua.match(/Windows NT/)&&'Windows')||(ua.match(/Mac OS X/)&&'macOS')||(ua.match(/Linux/)&&'Linux')||'';
+ const scr=`${screen.width}x${screen.height}@${Math.round((devicePixelRatio||1)*100)/100}`;
+ return {app,dev,m,br,os,scr}}
+/* Gerätemodell einmalig abfragen (Chrome/Edge/Samsung auf Android verraten es nur so) und merken */
+function devModelInit(){try{if(localStorage.getItem('kk_devm'))return;const d=navigator.userAgentData;if(d&&d.getHighEntropyValues)d.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v&&v.model)try{localStorage.setItem('kk_devm',String(v.model).slice(0,40))}catch(e){}}).catch(()=>{})}catch(e){}}
+devModelInit();
 function autoReport(wi){if(UI.sim||!G||G.online||!reportOn()||!reportSrv())return;let st;try{st=JSON.stringify(G)}catch(e){return}
  const meta={map:G.map,day:G.day,win:wi??null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
  sendReport(st,meta).catch(()=>{try{const q=JSON.parse(localStorage.getItem('kk_repq')||'[]');q.push({st,meta});localStorage.setItem('kk_repq',JSON.stringify(q.slice(-3)))}catch(e){}})}
