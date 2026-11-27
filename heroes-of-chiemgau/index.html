@@ -417,7 +417,7 @@ function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+
 function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s*=1+0.05*(hstat(h,'att')+hstat(h,'def'))+0.02*hstat(h,'pow')*Math.min(1,h.spells.length);return s}
 
 const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd','Arne – der blonde Paladin mit langen vollen Locken und schwarzer Brille',
-  'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard','Julebär – der drahtige Druide mit weißblonder Halbglatze'],
+  'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard','Julebär – der drahtige Druide mit weißblondem Haar'],
  enemy:['Heinz vom Stein – der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit Eisenhelm, rotem Bart und Streitkolben','Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
   'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Ritter vom Inn mit Eisenhelm'],
  // die untoten Österreicher der Karte „Haberer & Habsburger“
@@ -446,9 +446,9 @@ const TRAITS=[
  {k:/halbglatze|glatze/i,x:1,st:{pow:1},d:'👨‍🦲 Halbglatze: +1 Zaubermacht'},
  {k:/drahtig/i,x:1,mp:150,d:'🏃 Drahtig: +150 Bewegung'},
  {k:/skateboard/i,x:1,mp:300,d:'🛹 Skateboard: +300 Bewegung'},
- {k:/brille/i,x:1,st:{know:1},d:'👓 Brille: +1 Wissen'},
+ {k:/brille/i,x:1,st:{know:2},d:'👓 Brille: +2 Wissen'},
  {k:/kariert/i,x:1,st:{def:1},d:'🧥 Kariertes Hemd: +1 Verteidigung'},
- {k:/schnauzbart|bart/i,x:1,st:{att:1},d:'🧔 Bart: +1 Angriff'},
+ {k:/schnauzbart|bart|b[äa]rtig/i,x:1,st:{att:1},d:'🧔 Bart: +1 Angriff'},
  {k:/salz/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
  {k:/geige/i,x:1,st:{pow:1},d:'Geige: +1 Zaubermacht'},
  {k:/butterfass/i,x:1,st:{def:1},d:'Butterfass: +1 Verteidigung'},
@@ -2833,7 +2833,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
