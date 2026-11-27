@@ -190,3 +190,8 @@ Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchten
 `sisi` (Geisterkaiserin im weißen Sternenkleid), `andreas-hofer` (Tiroler Geisterhauptmann mit Rauschebart und Stutzen),
 `sennerin-von-der-gwirchtalm` (Almhexe mit Butterfass), `wolferl-mozart` (Werwolf mit Perücke und Geige),
 `paracelsus` (untoter Alchemist mit Elixier), `sepp-der-gamsjaeger` (Skelettjäger mit Gamsbart).
+
+## Fraktion „Festung“ (Goblins, Orks, Ungeheuer)
+
+- `img/einheiten/`: `gob`, `gob2` (Goblin, Goblin-Plünderer), `wolfr`, `wolfr2` (Wolfsreiter, Wolfsräuber), `orca`, `orca2` (Ork-Axtwerfer, Ork-Kriegsherr), `ogrk`, `ogrk2` (Ogerkrieger, Ogerschamane), `thund`, `thund2` (Donnervogel, Sturmvogel), `cyc`, `cyc2` (Zyklop, Zyklopenkönig), `behe`, `behe2` (Behemoth, Urbehemoth) – eigene Gestaltung, Blick nach rechts
+- `img/orte/stronghold.webp`: Stadtbild der Festung (Palisaden, Fellzelte, Schädeltürme); `img/ui/kriegsgeschrei.webp` (📯, brüllender Orkkopf mit Kriegshorn)

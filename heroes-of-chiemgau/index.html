@@ -298,6 +298,20 @@ const U={
  lich2:{n:'Erzlich',f:'covenant',tier:5,i:'☠️',att:13,def:10,min:11,max:15,hp:40,spd:7,shots:24,grow:3,cost:{gold:600},undead:1,up:'lich'},
  dread2:{n:'Höllenritter',f:'covenant',tier:6,i:'🐎',att:18,def:18,min:15,max:30,hp:120,spd:9,grow:2,cost:{gold:1500},undead:1,up:'dread'},
  dragon2:{n:'Geisterdrache',f:'covenant',tier:7,i:'🐉',att:19,def:17,min:25,max:50,hp:200,spd:14,fly:1,grow:1,cost:{gold:3000,crystal:2},undead:1,up:'dragon'},
+ gob:{n:'Goblin',f:'stronghold',tier:1,i:'👺',att:5,def:2,min:1,max:2,hp:6,spd:5,grow:15,cost:{gold:40}},
+ wolfr:{n:'Wolfsreiter',f:'stronghold',tier:2,i:'🐺',att:7,def:4,min:2,max:4,hp:14,spd:7,grow:9,cost:{gold:100}},
+ orca:{n:'Ork-Axtwerfer',f:'stronghold',tier:3,i:'🪓',att:8,def:4,min:2,max:5,hp:17,spd:5,shots:12,grow:7,cost:{gold:180}},
+ ogrk:{n:'Ogerkrieger',f:'stronghold',tier:4,i:'👹',att:13,def:7,min:6,max:12,hp:52,spd:4,grow:4,cost:{gold:320}},
+ thund:{n:'Donnervogel',f:'stronghold',tier:5,i:'🦅',att:12,def:9,min:10,max:16,hp:52,spd:7,fly:1,grow:3,cost:{gold:450}},
+ cyc:{n:'Zyklop',f:'stronghold',tier:6,i:'👁️',att:16,def:11,min:16,max:22,hp:80,spd:6,shots:12,splash:1,grow:2,cost:{gold:1000}},
+ behe:{n:'Behemoth',f:'stronghold',tier:7,i:'🦣',att:18,def:12,min:30,max:50,hp:230,spd:6,pierce:0.3,grow:1,cost:{gold:1600,crystal:1}},
+ gob2:{n:'Goblin-Plünderer',f:'stronghold',tier:1,i:'👺',att:6,def:3,min:1,max:3,hp:7,spd:6,grow:15,cost:{gold:55},up:'gob'},
+ wolfr2:{n:'Wolfsräuber',f:'stronghold',tier:2,i:'🐺',att:8,def:5,min:2,max:5,hp:16,spd:8,dbl:1,grow:9,cost:{gold:150},up:'wolfr'},
+ orca2:{n:'Ork-Kriegsherr',f:'stronghold',tier:3,i:'🪓',att:9,def:5,min:3,max:5,hp:23,spd:6,shots:24,grow:7,cost:{gold:240},up:'orca'},
+ ogrk2:{n:'Ogerschamane',f:'stronghold',tier:4,i:'👹',att:14,def:8,min:6,max:12,hp:69,spd:5,rage:1,grow:4,cost:{gold:450},up:'ogrk'},
+ thund2:{n:'Sturmvogel',f:'stronghold',tier:5,i:'🦅',att:13,def:11,min:10,max:16,hp:63,spd:9,fly:1,zap:1,grow:3,cost:{gold:600},up:'thund'},
+ cyc2:{n:'Zyklopenkönig',f:'stronghold',tier:6,i:'👁️',att:18,def:13,min:16,max:22,hp:92,spd:7,shots:24,splash:1,grow:2,cost:{gold:1300},up:'cyc'},
+ behe2:{n:'Urbehemoth',f:'stronghold',tier:7,i:'🦣',att:22,def:14,min:50,max:60,hp:345,spd:8,pierce:0.5,grow:1,cost:{gold:3000,crystal:2},up:'behe'},
  wolpi:{n:'Wolpertinger',f:'neutral',tier:1,i:'🐇',att:4,def:3,min:1,max:3,hp:8,spd:7,grow:12,cost:{gold:60}},
  haber:{n:'Haberfeldtreiber',f:'neutral',tier:3,i:'👺',att:8,def:7,min:3,max:6,hp:22,spd:5,grow:6,cost:{gold:200}},
  tatzel:{n:'Tatzelwurm',f:'neutral',tier:5,i:'🦎',att:14,def:10,min:12,max:18,hp:60,spd:6,grow:3,cost:{gold:550}},
@@ -315,14 +329,19 @@ const FAC={
  covenant:{n:'Grabesbund',town:'🏯',col:'#9a4ad5',units:['skel','ghoul','wraith','vamp','lich','dread','dragon'],
   cls:{warrior:{n:'Schwarzer Ritter',i:'🦹'},mage:{n:'Nekromant',i:'🧙'}},
   names:['Morvak','Sythra','Vaelor','Nyxara','Grimwald','Ossia','Thanor','Velka','Draugr','Mirel'],towns:['Nebelgruft','Schwarzmoor','Aschenthron']},
+ /* Festung: Goblins, Orks und Ungeheuer – Kriegsgeschrei (+2 Angriff in Runde 1), nur Magiergilde I */
+ stronghold:{n:'Festung',town:'🏕️',col:'#c0702a',units:['gob','wolfr','orca','ogrk','thund','cyc','behe'],warcry:1,mageMax:1,
+  cls:{warrior:{n:'Barbar',i:'🪓'},mage:{n:'Schamane',i:'🪶'}},
+  names:['Grishak','Murza','Thrak','Ugla','Brogg','Shaka','Gorm','Yarza','Krull','Nagra'],towns:['Knochenwall','Felsenhort','Schädelkamm']},
 };
+const FACS=Object.keys(FAC);
 const UPG={};for(const k in U)if(U[k].up)UPG[U[k].up]=k;
 const UPC=[{gold:1000,wood:5},{gold:1500,wood:5,ore:5},{gold:2500,ore:5,crystal:2},{gold:3500,wood:5,ore:10},{gold:5000,ore:5,crystal:5},{gold:7500,wood:10,ore:10,crystal:5},{gold:15000,ore:10,crystal:12}];
 function unitInfo(t){if(UI.town){const pn=$('#modal .panel');UI.tsc=[pn?pn.scrollTop:0,$('#modal').scrollTop]}const T=U[t],T0=T.up?U[T.up]:null,T2=UPG[t]?U[UPG[t]]:null,row=(l,v,v0)=>`<tr><td>${l}</td><td><b>${v}</b>${v0!=null&&v0!==false&&v0!==v?` <span class="small">(vorher ${v0})</span>`:''}</td></tr>`;
  ask(T.n,`<div class="small">${T.f==='neutral'?'Neutrale Kreatur':FAC[T.f].n} · Stufe ${T.tier}${T.up?' · aufgerüstete Fassung':''}</div>
   <table class="st" style="margin:8px auto;text-align:left">${row('⚔️ Angriff',T.att,T0&&T0.att)}${row('🛡️ Verteidigung',T.def,T0&&T0.def)}${row('🗡️ Schaden',T.min+'–'+T.max,T0&&T0.min+'–'+T0.max)}${row('❤️ Lebenspunkte',T.hp,T0&&T0.hp)}${row('🏃 Tempo',bspd(T),T0&&bspd(T0))}${T.shots?row('🏹 Schüsse',T.shots,T0&&T0.shots):''}${row('🌱 Zuwachs pro Woche',T.grow)}${row('💰 Kosten',costStr(T.cost))}</table>
   ${abil(T)?`<div><b>Besonderheiten:</b> ${abil(T)}</div>`:''}${T2?`<div class="small" style="margin-top:8px">⬆ Aufrüstbar zu <b>${T2.n}</b>${abil(T2)&&abil(T2)!==abil(T)?' ('+abil(T2)+')':''}</div>`:''}`,['Schließen'],iconHtml('u_'+t,T.i,170)).then(()=>{if(UI.town){const sc=UI.tsc||[0,0];UI.townShown=null;renderTown();const p2=$('#modal .panel');if(p2)p2.scrollTop=sc[0];$('#modal').scrollTop=sc[1]}})}
-function abil(T){const a=[];if(T.fly)a.push('fliegt');if(T.shots)a.push('Fernkampf');if(T.dbl)a.push(T.shots?'schießt zweimal':'schlägt zweimal zu');if(T.noRet)a.push('Gegner schlägt nicht zurück');if(T.noMP)a.push('kein Nahkampf-Abzug');if(T.drain)a.push('Lebensentzug');if(T.undead)a.push('untot');return a.join(', ')}
+function abil(T){const a=[];if(T.fly)a.push('fliegt');if(T.shots)a.push('Fernkampf');if(T.dbl)a.push(T.shots?'schießt zweimal':'schlägt zweimal zu');if(T.noRet)a.push('Gegner schlägt nicht zurück');if(T.noMP)a.push('kein Nahkampf-Abzug');if(T.drain)a.push('Lebensentzug');if(T.rage)a.push('Kampfrausch für Verbündete (+3 Angriff)');if(T.zap)a.push('Blitzschlag (20 %)');if(T.splash)a.push('Felswurf trifft auch Nachbarn');if(T.pierce)a.push(`ignoriert ${Math.round(T.pierce*100)} % Verteidigung`);if(T.undead)a.push('untot');return a.join(', ')}
 function recUnit(t,k){const u=FAC[t.f].units[k];return t.b['u'+(k+1)]&&UPG[u]?UPG[u]:u}
 function upInfo(t,s){if(!s)return null;const T=U[s.t];if(T.up||!UPG[s.t])return null;const k=FAC[t.f].units.indexOf(s.t);if(k<0||!t.b['u'+(k+1)])return null;const T2=U[UPG[s.t]];return {to:UPG[s.t],cost:{gold:(T2.cost.gold-T.cost.gold)*s.n,crystal:((T2.cost.crystal||0)-(T.cost.crystal||0))*s.n}}}
 function upgradeStack(t,arr,i,P){const u=upInfo(t,arr[i]);if(!u||!canAfford(P,u.cost))return false;pay(P,u.cost);arr[i]={t:u.to,n:arr[i].n};return true}
@@ -757,7 +776,7 @@ function genWorld(o){
    if(isAT(x,i))return nm.austria.filter(free);
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
    return nm.enemy.filter(free)}),
-  players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(['kingdom','covenant']),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined})),
+  players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
  const isl=new Uint8Array(W*H);let towns,extra=null;
@@ -790,7 +809,7 @@ function genWorld(o){
   /* jeder gegen jeden: neutrale Altstadt-Bars sind Festungen, sonst rafft der Altstadt-Start zu schnell zu viele Bars */if(ffa&&nP>2)for(const t of towns)if(t.owner<0&&(WBG_FORT[nP]||[]).includes(t.key))t.fort=1}
  else towns=terrRandom(nP);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
- const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>i%2?'covenant':'kingdom');if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
+ const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>FACS[i%3]);if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
  for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb?'pflaster':'grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
@@ -1533,14 +1552,15 @@ function obstPaths(st){const used=new Set(st);let k=0;for(;k<2;k++){const prev=n
 function stackAt(c){return C.stacks.find(s=>s.n>0&&s.c===c)}
 function bspd(T){return Math.max(2,Math.round(T.spd*0.55))}
 function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;return v}
-function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)}
+function sideFac(i){const sd=C.sides[i];return sd.hero?sd.hero.f:sd.town?sd.town.f:null}
+function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)+(s.buffs.rage?3:0)+(C.round===1&&FAC[sideFac(s.side)]&&FAC[sideFac(s.side)].warcry?2:0)/* Kriegsgeschrei der Festung */}
 function sDef(s){const sd=C.sides[s.side],h=sd.hero;let d=U[s.t].def+(h?hstat(h,'def'):0)+(s.buffs.stone?4:0)+(sd.town&&sd.town.b.citadel?3:0);if(s.defending)d=Math.ceil(d*1.25);return d}
 function pool(s){return s.n<=0?0:(s.n-1)*U[s.t].hp+s.hp}
 function setPool(s,p){const hp=U[s.t].hp;if(p<=0){s.n=0;s.hp=0;return}s.n=Math.ceil(p/hp);s.hp=p-(s.n-1)*hp}
 function applyDmg(s,d){const n0=s.n;setPool(s,pool(s)-d);return n0-s.n}
 function baseDmg(a,mode){const T=U[a.t],n=a.n;if(a.buffs.bless||mode==='max')return T.max*n;if(mode==='min')return T.min*n;if(mode==='avg')return (T.min+T.max)/2*n;
  let s=0;const k=Math.min(n,10);for(let i=0;i<k;i++)s+=ri(T.min,T.max);return Math.round(s*n/k)}
-function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a),D=sDef(d);
+function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a),D=Math.round(sDef(d)*(1-(U[a.t].pierce||0)));
  let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);const ha=C.sides[a.side].hero,hd=C.sides[d.side].hero;
  m*=ranged?1+[0,.1,.25,.5][skl(ha,'schiessen')]:1+0.1*skl(ha,'angriff');m*=1-0.05*skl(hd,'ruestung');
  C.lucky=false;if(!mode&&C.luck&&C.luck[a.side]>0&&Math.random()<C.luck[a.side]/16){m*=2;C.lucky=true}
@@ -1567,7 +1587,7 @@ function cpause(ms){return !C||C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
- const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+tw2.f:null;
+ const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+(tw2.f==='stronghold'?'kingdom':tw2.f):null;/* Festung: vorerst Burg-Hintergrund des Königreichs */
  if(G.map==='wasserburg'&&!UI.sim){const want=bgB?bgB.replace('k_','k_wbg_'):'k_wbg_'+bgT;await wbgLoadK(want);if(!FULL[want])await wbgLoadK('k_wbg_grass')}
  C={bg:battleBg(bgT,bgB),sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
@@ -1583,9 +1603,11 @@ async function combat(a,d){
   C.round++;for(const s of C.stacks){s.ret=false;s.waited=false;s.moraled=false}C.sides.forEach(s=>s.cast=false);
   C.queue=C.stacks.filter(s=>s.n>0).sort((x,y)=>spd(y)-spd(x)||x.side-y.side);C.waitQ=[];
   if(human)clog(`— Runde ${C.round} —`);
+  if(human&&C.round===1)[0,1].forEach(i=>{const f=FAC[sideFac(i)];if(f&&f.warcry)clog(`📯 Kriegsgeschrei! Die ${f.n} greift in der ersten Runde mit +2 Angriff an.`)});
   while(C.queue.length||C.waitQ.length){
    const s=C.queue.length?C.queue.shift():C.waitQ.shift();if(s.n<=0)continue;
    C.active=s;s.defending=false;if(human)renderCombatSide();
+   if(U[s.t].rage&&!s.raged){s.raged=true;const al=C.stacks.filter(x=>x.side===s.side&&x.n>0&&!x.buffs.rage).sort((x,y)=>y.n*U[y.t].aiv-x.n*U[x.t].aiv)[0];if(al){al.buffs.rage=99;clog(`💢 ${U[s.t].n} versetzt ${U[al.t].n} in Kampfrausch (+3 Angriff).`);if(human)fx(al.c,'💢','#f66')}}/* Ogerschamane, einmal pro Kampf */
    const mo=U[s.t].undead?0:C.mor[s.side];
    if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){sfx('fear');fx(s.c,'😨','#9cf','ui_angst');await cpause(500)}continue}
    const r=await stackTurn(s);
@@ -1638,9 +1660,12 @@ async function moveStack(s,to){
 }
 async function attack(a,d,ranged){
  const [x0,y0]=hc(a.c),[x1,y1]=hc(d.c);
- if(ranged){a.shots--;if(!C.fast)sfx('shoot');C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
+ if(ranged){a.shots--;if(!C.fast)sfx('shoot');C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':U[a.t].f==='stronghold'?'#c96':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
  else{await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*p;a.ay=y0+(y1-y0)*0.35*p})}
  hit(a,d,ranged);
+ /* Sturmvogel: Blitzschlag; Zyklop: Felswurf trifft auch die Nachbarn (halber Schaden) */
+ if(U[a.t].zap&&d.n>0&&a.n>0&&Math.random()<0.2){const z=Math.max(1,a.n*8),k=applyDmg(d,z);fx(d.c,`⚡-${z}`,'#9cf');if(!C.fast)sfx('impact');clog(`⚡ Blitzschlag! ${U[a.t].n} trifft ${U[d.t].n} für ${z} Schaden${k?`, ${k} fallen`:''}.`)}
+ if(U[a.t].splash&&ranged){for(const c of hNb(d.c)){const e=stackAt(c);if(e&&e.side!==a.side&&e.n>0){const z=Math.max(1,Math.round(calcDmg(a,e,true)*0.5)),k=applyDmg(e,z);fx(e.c,`-${z}`,'#ff9a5a');clog(`🪨 Felsbrocken trifft auch ${U[e.t].n}: ${z} Schaden${k?`, ${k} fallen`:''}.`)}}}
  if(!ranged){await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*(1-p);a.ay=y0+(y1-y0)*0.35*(1-p)});delete a.ax;delete a.ay}
  await cpause(150);
  if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet){d.ret=true;
@@ -1805,7 +1830,7 @@ function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
- for(const id in BLD)list.push({id,...BLD[id]});return list}
+ for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;list.push({id,...BLD[id]})}return list}/* Festung: nur Magiergilde I */
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
  if(id[0]==='d'){const k=+id.slice(1)-1;t.av[k]+=U[FAC[t.f].units[k]].grow}
@@ -2176,7 +2201,7 @@ function drawCombatRest(g){
   const txt=String(s.n);ctx.font=`bold ${Math.round(g.R*0.42)}px Arial`;const w=ctx.measureText(txt).width+8,bx=cx+g.R*0.15,by=cy+g.R*0.38,bh=g.R*0.5;
   ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=4;ctx.fillStyle=cSideCol(s.side);ctx.fillRect(bx,by,w,bh);ctx.shadowBlur=0;ctx.strokeStyle='#e8d08a';ctx.lineWidth=1;ctx.strokeRect(bx,by,w,bh);
   ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(txt,bx+4,cy+g.R*0.64);ctx.fillStyle='#fff';ctx.fillText(txt,bx+4,cy+g.R*0.64);
-  const bl=Object.keys(s.buffs).concat(s.defending?['def']:[]);bl.forEach((k,j)=>icon('s_'+k,k==='def'?'🛡':SP[k].i,cx+(j-(bl.length-1)/2)*g.R*0.42,cy-g.R*0.85,g.R*0.3,true));
+  const bl=Object.keys(s.buffs).concat(s.defending?['def']:[]);bl.forEach((k,j)=>icon('s_'+k,k==='def'?'🛡':k==='rage'?'💢':SP[k].i,cx+(j-(bl.length-1)/2)*g.R*0.42,cy-g.R*0.85,g.R*0.3,true));
  }
  if(C.proj){ctx.fillStyle=C.proj.col;ctx.beginPath();ctx.arc(C.proj.x,C.proj.y,5,0,7);ctx.fill();ctx.shadowBlur=0}
  C.fx=C.fx.filter(f=>t-f.t0<1100);
@@ -2307,7 +2332,7 @@ function ask(title,text,buttons,img,opt){return new Promise(res=>{
 /* ---------------- Emojis → Bilder ----------------
    Jedes bekannte Emoji im sichtbaren Text wird automatisch durch sein Bild ersetzt (Menüs, Dialoge, Knöpfe, Meldungen, Anleitung).
    Fehlt ein Bild, bleibt das Emoji stehen. Neue Zuordnungen einfach in EMOI eintragen. */
-const EMOI={"🏘": "ui/innschleife", "⚙": "ui/einstellungen", "🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "✋": "ui/selbst", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
+const EMOI={"🏘": "ui/innschleife", "⚙": "ui/einstellungen", "🎁": "ui/beute", "💰": "symbole/gold", "🪵": "symbole/wood", "🪨": "symbole/ore", "🧂": "symbole/salz", "💎": "symbole/salz", "⚔": "symbole/att", "🛡": "symbole/def", "✨": "symbole/pow", "📖": "symbole/know", "🧰": "objekte/truhe", "⛏": "objekte/erzmine", "⛲": "objekte/brunnen", "⛩": "objekte/kloster", "⛪": "objekte/kapelle", "🎋": "objekte/maibaum", "⛴": "objekte/faehre", "✝": "objekte/gipfelkreuz", "🍺": "gebaeude/tavern", "🏛": "objekte/schloss", "🛖": "objekte/almhuette", "⛰": "objekte/berg", "🌲": "objekte/tanne", "🌳": "objekte/laubbaum", "🤝": "faehigkeiten/diplomatie", "🎺": "symbole/moral", "🍀": "symbole/glueck", "🩹": "faehigkeiten/feldscher", "🥾": "faehigkeiten/logistik", "🧭": "faehigkeiten/pfadfinder", "🔭": "faehigkeiten/aufklaerung", "🏹": "faehigkeiten/schiessen", "🏡": "faehigkeiten/landbesitz", "🏯": "orte/covenant", "🏕": "orte/stronghold", "📯": "ui/kriegsgeschrei", "🏰": "ui/burg", "⚖": "gebaeude/market", "🔮": "gebaeude/mage1", "🗡": "artefakte/blade", "🔰": "artefakte/aegis", "⛑": "artefakte/helm", "💍": "artefakte/ring", "👢": "artefakte/boots", "📿": "artefakte/amulet", "✴": "symbole/arrow", "💨": "symbole/haste", "🐌": "symbole/slow", "🙏": "symbole/bless", "⚡": "symbole/bolt", "💖": "symbole/heal", "🔥": "symbole/inferno", "🗿": "objekte/gipfelkreuz", "👓": "ui/brille", "🧥": "ui/hemd", "🧔": "ui/bart", "👨‍🦲": "ui/glatze", "🛹": "ui/skateboard", "🏃": "ui/drahtig", "▶": "ui/drahtig", "👑": "ui/krone", "👥": "ui/freunde", "📋": "ui/linkzettel", "📜": "ui/schriftrolle", "📅": "ui/kalender", "⌛": "ui/sanduhr", "⏳": "ui/sanduhr", "⭐": "ui/stern", "🐎": "ui/pferdekopf", "📘": "ui/zauberbuch", "✂": "ui/schere", "🔨": "ui/hammer", "⏭": "ui/weiter", "💾": "ui/speichern", "📂": "ui/laden", "↩": "ui/zurueck", "🐞": "ui/kaefer", "⬆": "ui/ausbau", "⬇": "ui/runter", "✔": "ui/haken", "✅": "ui/haken", "🔒": "ui/schloss", "🌐": "ui/weltkugel", "🔔": "ui/glocke", "🔗": "ui/kette", "🤖": "ui/automat", "✋": "ui/selbst", "🏳": "ui/fahne", "💀": "ui/totenkopf", "❤": "ui/herz", "🏆": "ui/pokal", "🦆": "ui/ente", "🐾": "ui/pfote", "🪽": "ui/fluegel", "🩸": "ui/blutstropfen", "🌱": "ui/spross", "👋": "ui/winken", "👀": "ui/augen", "⏪": "ui/wiederholung", "🎬": "ui/rueckblick", "⏵": "ui/play", "⏸": "ui/pause", "⏮": "ui/anfang", "◀": "ui/schritt-zurueck", "⏩": "ui/schritt-vor", "😨": "ui/angst", "⚠": "ui/warnung", "🔄": "ui/aktualisieren", "📱": "ui/handy", "📲": "ui/installieren", "📤": "ui/teilen", "🗺": "ui/karte", "🏔": "ui/berge", "🎲": "ui/wuerfel", "😊": "ui/leicht", "🌅": "ui/sonnenaufgang", "☰": "ui/menue", "🔊": "ui/ton", "🔇": "ui/stumm"};
 const _emoRe=(()=>{const ks=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\uFE0F?');return ks.length?new RegExp(ks.join('|'),'gu'):null})();
 const EMO_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE']);
 function emoSwap(root){if(!_emoRe||!root)return;const list=[];
@@ -2489,7 +2514,7 @@ const A={
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
  newGame(){startScreen(false)},
- prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):q.hero);ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none'},
+ prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):q.hero);ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none';$('#pf'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
    team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},...[2,3,4,5].map(k=>({t:'none',hero:hs[k%hs.length],team:k+1,diff:'normal'}))]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
@@ -2500,7 +2525,7 @@ const A={
   {for(const k of [1,2,3,4,5])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3,4,5].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngMap()},
  ngMapShow(){ngMap()},
  ngMapNext(){const N=UI.ng,v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;ngPlayers()},
- ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human')N.pl[k].hero=$('#ph'+k).value;else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value}
+ ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human')N.pl[k].hero=$('#ph'+k).value;else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value;N.pl[k].fac=$('#pf'+k).value}
   const act=ks.filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
   if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
   if(new Set([N.team0,...act.map(k=>N.pl[k].team)]).size<2){toast('Alle sind im selben Team – es braucht mindestens zwei Teams.');return}
@@ -2508,13 +2533,15 @@ const A={
   A.start()},
  start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
 
-  const other=f=>f==='kingdom'?'covenant':'kingdom',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
-  // „Haberer & Habsburger“: Bayern spielen Königreich, Österreicher den untoten Grabesbund
-  if(N.map==='hh'||N.map==='wasserburg')N.fac='kingdom';/* Wasserburg: Altstadt gegen den Grabesbund im Süden */
-  const players=[{ai:false,fac:N.fac,hero:N.hero,name:N.hero,team:N.team0}];
+  const themed=N.map==='hh'||N.map==='wasserburg',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
+  /* Fraktion: frei wählbar (auch Zufall); automatisch = Verbündete wie du, Gegner eine andere – auf „Haberer & Habsburger“ und Wasserburg bevorzugt der untote Grabesbund */
+  const myFac=N.fac==='random'?pick(FACS):(N.fac||'kingdom');
+  const other=f=>themed&&f!=='covenant'?'covenant':pick(FACS.filter(x=>x!==f));
+  const facOf=q=>q.fac==='random'?pick(FACS):q.fac&&q.fac!=='auto'?q.fac:q.team===N.team0?myFac:other(myFac);
+  const players=[{ai:false,fac:myFac,hero:N.hero,name:N.hero,team:N.team0}];
   for(const k of nSlots()){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
-   players.push({ai:q.t==='ai',fac:q.team===N.team0?N.fac:other(N.fac),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
+   players.push({ai:q.t==='ai',fac:facOf(q),hero:q.t==='human'?q.hero:(q.aiHero&&q.aiHero!=='auto'?q.aiHero:undefined),name:q.t==='human'?q.hero:undefined,team:q.team,diff:q.t==='ai'?q.diff:undefined})}
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['brutal','hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'||N.map==='hh'||N.map==='wasserburg'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
@@ -2627,16 +2654,16 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  ${nSlots().map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
   <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):q.hero)}</select>
   <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}${o('brutal','Brutal',q.diff==='brutal')}</select>
-  <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span></div></div>`}).join('')}
+  <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span>
+  <select id="pf${k}" ${q.t==='none'?'hidden':''} aria-label="Fraktion">${o('auto','Fraktion: automatisch',!q.fac||q.fac==='auto')}${FACS.map(f=>o(f,FAC[f].town+' '+FAC[f].n,q.fac===f)).join('')}${o('random','🎲 Zufall',q.fac==='random')}</select></div></div>`}).join('')}
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
+const FAC_D={kingdom:'Ritter, Schützen und Engel',covenant:'Untote – erwecken Gefallene als Skelette',stronghold:'Goblins, Orks und Ungeheuer – Kriegsgeschrei, wenig Magie'};
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
  <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🏘️ Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
- <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Mehr Optionen</summary>
- <h3>Deine Fraktion</h3>${r('fac','kingdom','🏰 Königreich',N.fac==='kingdom')}${r('fac','covenant','🏯 Grabesbund',N.fac==='covenant')}
-</details>
+ <h3>Deine Fraktion</h3>${FACS.map(f=>r('fac',f,`${FAC[f].town} ${FAC[f].n} <span class="small">(${FAC_D[f]})</span>`,N.fac===f)).join('')}${r('fac','random','🎲 Zufall',N.fac==='random')}
  <div class="choice"><button class="btn big mbtn" onclick="A.ngMapNext()">Weiter ›</button></div></div>`)}
 
 /* ---------------- Eingabe ---------------- */
@@ -2852,7 +2879,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."],[78,"Fehler behoben: eroberte Städte zeigten manchmal „-1 frei“"],[79,"Meldungen klarer: „Der Held … wurde besiegt“; scheidet ein Spieler aus, gibt es eine eigene Meldung"],[80,"Auch Online-Partien helfen bei der Verbesserung (abschaltbar in den Einstellungen)"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."],[78,"Fehler behoben: eroberte Städte zeigten manchmal „-1 frei“"],[79,"Meldungen klarer: „Der Held … wurde besiegt“; scheidet ein Spieler aus, gibt es eine eigene Meldung"],[80,"Auch Online-Partien helfen bei der Verbesserung (abschaltbar in den Einstellungen)"],[81,"Neue Fraktion „Festung“: Goblins, Orks und Ungeheuer mit Kriegsgeschrei; Fraktion für dich und jeden Mitspieler frei wählbar"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

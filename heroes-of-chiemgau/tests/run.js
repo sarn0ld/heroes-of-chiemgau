@@ -48,7 +48,7 @@ T('quelltext: jeder benutzte Sound hat ein Rezept',()=>{
  const miss=[...used].filter(n=>!rec.has(n));ok(rec.size>=30,'zu wenige Rezepte: '+rec.size);ok(!miss.length,'ohne Rezept: '+miss.join(', '))},{static:true});
 T('quelltext: Liste der Stadtbilder passt zum Ordner img/orte',()=>{
  const m=SRC.match(/const TOWN_IMG=new Set\((\[[^\]]*\])\)/);ok(m,'TOWN_IMG fehlt');const list=JSON.parse(m[1]);
- const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant'].includes(f));
+ const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant','stronghold'].includes(f));
  const miss=files.filter(f=>!list.includes(f)),extra=list.filter(f=>!files.includes(f));ok(!miss.length,'Bild ohne Eintrag: '+miss.join(', '));ok(!extra.length,'Eintrag ohne Bild: '+extra.join(', '))},{static:true});
 T('bilder: Geländetexturen höchstens 512 px (mehr wird nie gezeichnet, kostet nur Speicher)',()=>{
  const big=[];for(const f of fs.readdirSync(path.join(ROOT,'img/gelaende')).filter(f=>f.endsWith('.webp'))){const b=fs.readFileSync(path.join(ROOT,'img/gelaende',f));
@@ -214,7 +214,7 @@ T('stadt: Taverne zeigt zwei Helden mit Bild und Werten, auch wenn die Namen auf
  eq(r.a.length,2,'Kandidaten');ok(r.a.every(c=>c.img&&c.stats===4),'Bild oder Werte fehlen: '+JSON.stringify(r.a));ok(r.hired,'zweiter Kandidat nicht angeheuert');
  eq(r.b.length,2,'Kandidaten nach Verbrauch');ok(r.b.every(c=>c.img)&&/ (II|III)$/.test(r.b[0].nm)&&!/ (II|III)$/.test(r.b[1].nm),'links Nachfahre des Freundes, rechts ein anderer freier Held, alle mit Bild: '+JSON.stringify(r.b))});
 T('stadt: Taverne – links ein Freund, rechts ein anderer Held, zufällig; Truppen wie angezeigt',async pg=>{
- const r=await pg.evaluate(async()=>{const seen=new Set();let ok=true,army=true;for(let i=0;i<8;i++){__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=20000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;const c=tavernCands(t,P);const own=G.names[0].map(n=>parseName(n).n);ok=ok&&own.includes(c[0].n)&&!own.includes(c[1].n);seen.add(c[0].n);UI.town=t.id;A.hire(0);const nh=G.heroes[G.heroes.length-1];army=army&&JSON.stringify(nh.army.filter(Boolean))===JSON.stringify(c[0].army)}return {ok,army,n:seen.size}});
+ const r=await pg.evaluate(async()=>{const seen=new Set();let ok=true,army=true;for(let i=0;i<8;i++){__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=20000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;const c=tavernCands(t,P);const own=G.names[0].map(n=>parseName(n).n);ok=ok&&(own.includes(c[0].n)||c[0].n==='Helge')&&!own.includes(c[1].n);/* Helge (1 %) darf auftauchen */seen.add(c[0].n);UI.town=t.id;A.hire(0);const nh=G.heroes[G.heroes.length-1];army=army&&JSON.stringify(nh.army.filter(Boolean))===JSON.stringify(c[0].army)}return {ok,army,n:seen.size}});
  ok(r.ok,'links Freund, rechts anderer');ok(r.army,'Truppen weichen von der Anzeige ab');ok(r.n>=2,'immer derselbe Freund angeboten')});
 T('taverne: Computer heuern nie einen Freund an (auch als Verbündete)',async pg=>{
  const r=await pg.evaluate(async()=>{const bad=[];const fr=new Set(DEF_NAMES.ally.map(l=>parseName(l).n));
@@ -747,9 +747,25 @@ T('wbg: Startorte – 1 gegen 1 Café Central gegen Universum, 2 gegen 2 Altstad
  eq(r.d22.map(x=>x.split(':')[0]).join(),'Roter Turm,Kinowerkstatt,Universum,Achatz','2 gegen 2');
  eq(new Set(r.ffa.map(x=>x.split(':')[0])).size,4,'jeder gegen jeden: verschiedene Startorte')});
 T('wbg: Einrichtung bietet die Karte an, du spielst Königreich in der Altstadt',async pg=>{
- const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);UI.ng.fac='covenant';A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
   const hint=document.getElementById('modal').innerText;A.ngPlayersNext();await sleep(600);return {opt,hint,map:G.map,f:G.players.map(p=>p.f),start:G.objs.find(o=>o.type==='town'&&o.owner===0&&o.cap).name}});
  ok(r.opt,'Karte fehlt in der Auswahl');ok(/Altstadt/.test(r.hint),'Hinweis fehlt');eq(r.map,'wasserburg','Karte');eq(r.f.join(),'kingdom,covenant','Fraktionen');eq(r.start,'Café Central','Startort')});
+T('einrichtung: Fraktion wählbar (auch Festung und Zufall), je Mitspieler eigene Fraktion',async pg=>{
+ const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opts=[...document.querySelectorAll('input[name=fac]')].map(e=>e.value);
+  document.querySelector('input[name=fac][value=stronghold]').checked=true;document.querySelector('input[name=map][value=chiemgau]').checked=true;A.ngMapNext();await sleep(150);
+  const sel=document.getElementById('pf1');const sopts=[...sel.options].map(o=>o.value);sel.value='covenant';A.ngPlayersNext();await sleep(600);
+  return {opts,sopts,f:G.players.map(p=>p.f),town:G.objs.find(o=>o.type==='town'&&o.owner===0).f}});
+ ok(['kingdom','covenant','stronghold','random'].every(f=>r.opts.includes(f)),'Fraktionen fehlen: '+r.opts);ok(r.sopts.includes('stronghold')&&r.sopts.includes('auto'),'Mitspieler-Auswahl: '+r.sopts);
+ eq(r.f[0],'stronghold','eigene Fraktion');eq(r.f[1],'covenant','Fraktion Mitspieler');eq(r.town,'stronghold','Startstadt')});
+T('kampf: Festung – Kriegsgeschrei, Felswurf, Durchschlag und Kampfrausch wirken',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h();h.f='stronghold';const e=G.heroes.find(x=>x.owner===1);e.f='kingdom';
+  C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'gob',n:10,buffs:{},c:0},{side:1,t:'spear',n:10,buffs:{},c:5}],round:1};
+  const a1=sAtt(C.stacks[0]);C.round=2;const a2=sAtt(C.stacks[0]);C.stacks[0].buffs.rage=99;const a3=sAtt(C.stacks[0]);
+  C.stacks[0].t='behe2';const D=sDef(C.stacks[1]);const full=calcDmg({...C.stacks[0],t:'ogrk'},C.stacks[1],false,'avg'),pier=calcDmg(C.stacks[0],C.stacks[1],false,'avg');C=null;
+  const builds=(()=>{const t=__myTown();t.f='stronghold';return townBuilds(t).map(b=>b.id)})();
+  return {a1,a2,a3,builds,abil:[abil(U.cyc),abil(U.behe2),abil(U.ogrk2),abil(U.thund2)].join('|')}});
+ eq(r.a1-r.a2,2,'Kriegsgeschrei +2 in Runde 1');eq(r.a3-r.a2,3,'Kampfrausch +3');ok(!r.builds.includes('mage2')&&r.builds.includes('mage1'),'nur Magiergilde I');
+ ok(/Nachbarn/.test(r.abil)&&/Verteidigung/.test(r.abil)&&/Kampfrausch/.test(r.abil)&&/Blitz/.test(r.abil),'Beschreibungen: '+r.abil)});
 T('wbg: Bars, Minen und Wahrzeichen haben eigene Bilder; Häuser, Texturen und Kampfhintergründe laden',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const miss=[];
   for(const o of G.objs){if(o.type==='town'&&!IMG[townImgKey(o)])miss.push(o.name);if(o.img&&!IMG['o_'+o.img])miss.push(o.img)}
