@@ -197,3 +197,8 @@ Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchten
 
 - `img/einheiten/`: `gob`, `gob2` (Goblin, Goblin-Plünderer), `wolfr`, `wolfr2` (Wolfsreiter, Wolfsräuber), `orca`, `orca2` (Ork-Axtwerfer, Ork-Kriegsherr), `ogrk`, `ogrk2` (Ogerkrieger, Ogerschamane), `thund`, `thund2` (Donnervogel, Sturmvogel), `cyc`, `cyc2` (Zyklop, Zyklopenkönig), `behe`, `behe2` (Behemoth, Urbehemoth) – eigene Gestaltung, Blick nach rechts
 - `img/orte/stronghold.webp`: Stadtbild der Horde (Palisaden, Fellzelte, Schädeltürme); `img/orte/<stadt>-ork.webp`: jede benannte Stadt als Horde-Fassung (gleiche Ansicht, von Orks übernommen und heruntergekommen: Palisaden, rote Banner, Zelte, kaputte Fenster, fehlende Ziegel); `img/ui/kriegsgeschrei.webp` (📯, brüllender Orkkopf mit Kriegshorn); `img/kampf/burg_stronghold.webp`: Kampfhintergrund vor der Palisade (Banner mit Hörnerschädel wie in den Hordenstädten – bewusst kein bekanntes Logo)
+
+## Stadtgebäude je Fraktion → `img/gebaeude/<id>_<fraktion>.webp`
+
+Grabesbund (`_covenant`): Gruftrat (hall2), Knochenkapitol (hall3), Schattenzitadelle (citadel), Totenschenke (tavern), Nekromantengilde I/II (mage1/mage2), Knochenmarkt (market) – schwarzer Stein, violette Lichter, Knochen.
+Horde (`_stronghold`): Häuptlingshütte, Kriegshäuptlingshalle, Palisadenburg, Grogstube, Schamanenzelt, Tauschplatz – Holz, Fell, Hörnerschädel-Banner. Namen in `BLD_F` (index.html).
