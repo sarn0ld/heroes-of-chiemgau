@@ -542,12 +542,14 @@ function heroBase(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc)),extras=T
  const cls=main?main.cls:'warrior',st=cls==='warrior'?{att:2,def:2,pow:1,know:1}:{att:0,def:1,pow:2,know:2};
  for(const t of [main,...extras].filter(Boolean))for(const k in t.st||{})st[k]+=t.st[k];return {cls,st,title:main?main.t:'',list:perksOf(desc).list}}
 // Die nächsten freien Helden eines Spielers (wie im Original: zwei zur Auswahl); ist die Liste aufgebraucht, kommen Nachfahren („II“, „III“)
-function heroCandidates(owner,f,k){const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:FAC[f].names).map(parseName);
+/* Computer heuern nie einen der Freunde an (Juli, Arne, Stefan, David, Julebär) – nur ihr Startheld darf einer sein */
+function hirePool(owner,f){let pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:FAC[f].names).map(parseName);const P=G.players[owner];if(P&&P.ai){const fr=new Set(DEF_NAMES.ally.map(l=>parseName(l).n));const q=pool.filter(e=>!fr.has(e.n));pool=q.length?q:DEF_NAMES.enemy.map(parseName)}return pool}
+function heroCandidates(owner,f,k){const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=hirePool(owner,f);
  const out=pool.filter(e=>!used.has(e.n)).slice(0,k);
  for(const suf of ['II','III','IV','V'])for(const b of pool){if(out.length>=k)break;const n=b.n+' '+suf;if(!used.has(n)&&!out.some(e=>e.n===n))out.push({n,d:b.d})}
  return out}
 function makeHero(owner,f,x,y,big,want){
- const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName);
+ const F=FAC[f];const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const pool=big?((G.names&&G.names[owner]&&G.names[owner].length)?G.names[owner]:F.names).map(parseName):hirePool(owner,f);
  const avail=pool.filter(e=>!used.has(e.n));let ent=want||(avail.length?avail[0]:null);if(!ent){const b=pick(pool);ent={n:b.n+' '+['II','III','IV'][ri(0,2)],d:b.d}}
  const name=ent.n,desc=ent.d||'';
  loadImg('h_'+slug(baseName(name)),`img/helden/${slug(baseName(name))}.webp`);
@@ -2831,7 +2833,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
