@@ -194,4 +194,4 @@ Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchten
 ## Fraktion „Horde“ (Goblins, Orks, Ungeheuer)
 
 - `img/einheiten/`: `gob`, `gob2` (Goblin, Goblin-Plünderer), `wolfr`, `wolfr2` (Wolfsreiter, Wolfsräuber), `orca`, `orca2` (Ork-Axtwerfer, Ork-Kriegsherr), `ogrk`, `ogrk2` (Ogerkrieger, Ogerschamane), `thund`, `thund2` (Donnervogel, Sturmvogel), `cyc`, `cyc2` (Zyklop, Zyklopenkönig), `behe`, `behe2` (Behemoth, Urbehemoth) – eigene Gestaltung, Blick nach rechts
-- `img/orte/stronghold.webp`: Stadtbild der Horde (Palisaden, Fellzelte, Schädeltürme); `img/orte/<stadt>-ork.webp`: jede benannte Stadt als Horde-Fassung (gleiche Ansicht, von Orks übernommen: Palisaden, rote Banner, Zelte); `img/ui/kriegsgeschrei.webp` (📯, brüllender Orkkopf mit Kriegshorn)
+- `img/orte/stronghold.webp`: Stadtbild der Horde (Palisaden, Fellzelte, Schädeltürme); `img/orte/<stadt>-ork.webp`: jede benannte Stadt als Horde-Fassung (gleiche Ansicht, von Orks übernommen und heruntergekommen: Palisaden, rote Banner, Zelte, kaputte Fenster, fehlende Ziegel); `img/ui/kriegsgeschrei.webp` (📯, brüllender Orkkopf mit Kriegshorn)
