@@ -166,7 +166,7 @@ body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
 .hero-hd .nm b{font-size:21px;display:block;color:#ffe6a8}
 .hero-hd .lvb{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);border:1px solid #c9a55a;border-radius:12px;padding:1px 8px;font-size:12px}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
-.perks{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:#e6d39a}.perks li{padding:1px 0}.perks li::before{content:'✦ ';color:var(--gold)}
+.perks{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:#e6d39a}.perks li{padding:1px 0}.perks li::before{content:'✦ ';color:var(--gold)}.perkmore{font-size:13px;color:#e6d39a;margin-top:2px}.perkmore summary{cursor:pointer;list-style:none;line-height:1.35}.perkmore summary::-webkit-details-marker{display:none}.perkmore[open] summary{display:none}
 .hpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .hp{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:2px solid #5a4422;border-radius:10px;padding:6px 4px;cursor:pointer;background:radial-gradient(circle at 50% 30%,#4a3a22,#1a130b 80%)}
 .hp input{position:absolute;opacity:0;pointer-events:none}
@@ -464,7 +464,9 @@ function townIcon(t,px){const k=townImgKey(t);return iconHtml(IMGSRC[k]?k:'t_'+t
 function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
  return {title:main?main.t:'',cls:main?main.cls:null,list:[main?`${main.t}: ${main.d}`:null,...ex.map(t=>t.d)].filter(Boolean)}}
 function heroPerks(h){if(!h.traits||!h.traits.length)return [];return h.title?[`${h.title}: ${h.traits[0]}`,...h.traits.slice(1)]:h.traits}
-function perksHtml(list){return list.length?`<ul class="perks">${list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+function perksHtml(list){if(!list.length)return '';const ul=l=>`<ul class="perks">${l.map(t=>`<li>${t}</li>`).join('')}</ul>`;if(list.length<=4)return ul(list);
+ /* viele Eigenheiten (Helge): Beruf ausgeschrieben, der Rest kurz als eine Zeile – antippen zeigt alles */
+ const short=list.slice(1).map(t=>t.split(':')[0].replace(/🧂?\s*\+1 Salz pro Tag/,'🧂 Salz')).join(' · ');return ul(list.slice(0,1))+`<details class="perkmore"><summary>✦ ${short}</summary>${ul(list.slice(1))}</details>`}
 function heroTitle(h){return h.title||FAC[h.f].cls[h.cls].n}
 function getNames(){return DEF_NAMES}
 /* ---------------- Eigene Bilder (optional) ---------------- */
@@ -1822,7 +1824,7 @@ function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),u
  const others=[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n));
  const take=(pool,not)=>{const a=pool.filter(e=>!used.has(e.n)&&e.n!==not);return a.length?Object.assign({},pick(a)):null};
  if(!P.tavOff||P.tavOff.w!==wk||P.tavOff.f!==t.f)P.tavOff={w:wk,f:t.f,c:[]};const c=P.tavOff.c;
- for(let k=0;k<2;k++){if(c[k]&&!used.has(c[k].n))continue;let e=null;const hg=parseName(HELGE);if(!G.helge&&!used.has(hg.n)&&!c.some(y=>y&&y.n===hg.n)&&Math.random()<HELGE_P){G.helge=1;e=Object.assign({},hg)}/* einmal pro Partie */if(!e)e=k===0?take(own,c[1]&&c[1].n):take(others,c[0]&&c[0].n);if(!e)e=heroCandidates(p,t.f,2).find(x=>!c.some(y=>y&&y.n===x.n))||null;if(e){e.army=tavArmy(t.f);loadImg('h_'+slug(baseName(e.n)),`img/helden/${slug(baseName(e.n))}.webp`)}c[k]=e}
+ for(let k=0;k<2;k++){if(c[k]&&!used.has(c[k].n))continue;let e=null;const hg=parseName(HELGE);if(!used.has(hg.n)&&!G.players.some(q=>q.tavOff&&q.tavOff.c.some(y=>y&&y.n===hg.n))&&Math.random()<HELGE_P)e=Object.assign({},hg);/* nur einmal pro Partie: angeheuert steht er in usedNames, im Angebot eines Spielers nicht doppelt */if(!e)e=k===0?take(own,c[1]&&c[1].n):take(others,c[0]&&c[0].n);if(!e)e=heroCandidates(p,t.f,2).find(x=>!c.some(y=>y&&y.n===x.n))||null;if(e){e.army=tavArmy(t.f);loadImg('h_'+slug(baseName(e.n)),`img/helden/${slug(baseName(e.n))}.webp`)}c[k]=e}
  return c.filter(Boolean)}
 /* Held aus der Taverne zurückholen (geflohen, kapituliert oder besiegt) */
 function rehireHero(t,h){const P=G.players[t.owner];P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
