@@ -212,7 +212,10 @@ T('stadt: Taverne zeigt zwei Helden mit Bild und Werten, auch wenn die Namen auf
   // alle Namen verbrauchen
   G.usedNames.push(...G.names[0].map(n=>parseName(n).n));closeModal();const hh=heroAt(idx(t.x,t.y));if(hh)hh.x+=2;const b=await look();return {a,hired,b}});
  eq(r.a.length,2,'Kandidaten');ok(r.a.every(c=>c.img&&c.stats===4),'Bild oder Werte fehlen: '+JSON.stringify(r.a));ok(r.hired,'zweiter Kandidat nicht angeheuert');
- eq(r.b.length,2,'Kandidaten nach Verbrauch');ok(r.b.every(c=>c.img&&/ (II|III)$/.test(c.nm)),'Nachfahren ohne Bild: '+JSON.stringify(r.b))});
+ eq(r.b.length,2,'Kandidaten nach Verbrauch');ok(r.b.every(c=>c.img)&&/ (II|III)$/.test(r.b[0].nm)&&!/ (II|III)$/.test(r.b[1].nm),'links Nachfahre des Freundes, rechts ein anderer freier Held, alle mit Bild: '+JSON.stringify(r.b))});
+T('stadt: Taverne – links ein Freund, rechts ein anderer Held, zufällig; Truppen wie angezeigt',async pg=>{
+ const r=await pg.evaluate(async()=>{const seen=new Set();let ok=true,army=true;for(let i=0;i<8;i++){__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=20000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;const c=tavernCands(t,P);const own=G.names[0].map(n=>parseName(n).n);ok=ok&&own.includes(c[0].n)&&!own.includes(c[1].n);seen.add(c[0].n);UI.town=t.id;A.hire(0);const nh=G.heroes[G.heroes.length-1];army=army&&JSON.stringify(nh.army.filter(Boolean))===JSON.stringify(c[0].army)}return {ok,army,n:seen.size}});
+ ok(r.ok,'links Freund, rechts anderer');ok(r.army,'Truppen weichen von der Anzeige ab');ok(r.n>=2,'immer derselbe Freund angeboten')});
 T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
  eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});
