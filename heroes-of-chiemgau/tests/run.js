@@ -771,9 +771,9 @@ T('kampf: Horde – Kriegsgeschrei, Felswurf, Durchschlag; Gilde I mit nur einem
  const r=await pg.evaluate(async()=>{__start();const h=__h();h.f='stronghold';const e=G.heroes.find(x=>x.owner===1);e.f='kingdom';
   C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'gob',n:10,buffs:{},c:0},{side:1,t:'spear',n:10,buffs:{},c:5}],round:1};
   const a1=sAtt(C.stacks[0]);C.round=2;const a2=sAtt(C.stacks[0]);C=null;
-  const t=__myTown();t.f='stronghold';const builds=townBuilds(t).map(b=>b.id);t.gs=[];G.players[t.owner].res.gold=99999;G.players[t.owner].res.wood=99;G.players[t.owner].res.ore=99;t.built=false;doBuild(t,'mage1');
-  return {a1,a2,builds,gs:t.gs.length,abil:[abil(U.cyc),abil(U.behe2),abil(U.behe),abil(U.thund2),abil(U.ogrk2)].join('|')}});
- eq(r.a1-r.a2,2,'Kriegsgeschrei +2 in Runde 1');ok(!r.builds.includes('mage2')&&r.builds.includes('mage1'),'nur Magiergilde I');eq(r.gs,1,'Gilde I der Horde: ein Zauber');
+  const t=__myTown();t.f='stronghold';const builds=townBuilds(t).map(b=>b.id),md=townBuilds(t).find(b=>b.id==='mage1').d;t.gs=[];G.players[t.owner].res.gold=99999;G.players[t.owner].res.wood=99;G.players[t.owner].res.ore=99;t.built=false;doBuild(t,'mage1');
+  return {a1,a2,builds,md,gs:t.gs.length,abil:[abil(U.cyc),abil(U.behe2),abil(U.behe),abil(U.thund2),abil(U.ogrk2)].join('|')}});
+ eq(r.a1-r.a2,2,'Kriegsgeschrei +2 in Runde 1');ok(!r.builds.includes('mage2')&&r.builds.includes('mage1'),'nur Magiergilde I');eq(r.gs,1,'Gilde I der Horde: ein Zauber');ok(/1 Zauber/.test(r.md),'Text: '+r.md);
  ok(/Nachbarn/.test(r.abil)&&/Verteidigung/.test(r.abil),'Beschreibungen: '+r.abil);ok(!/Kampfrausch|Blitz/.test(r.abil),'entfernte Fähigkeiten noch da: '+r.abil)});
 T('wbg: Bars, Minen und Wahrzeichen haben eigene Bilder; Häuser, Texturen und Kampfhintergründe laden',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const miss=[];
