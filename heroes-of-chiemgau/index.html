@@ -2890,6 +2890,13 @@ function okServer(u){u=String(u||'').replace(/\/$/,'');return u===DEFAULT_SERVER
 function onlineServer(){try{const q=okServer(new URLSearchParams(location.search).get('server'));if(q)localStorage.setItem('kk_server',q);return okServer(localStorage.getItem('kk_server'))||DEFAULT_SERVER}catch(e){return DEFAULT_SERVER}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]))}
 // Fremde Spielstände (online) bereinigen: keine HTML-Zeichen in Texten, gültige Farben und Zahlen-IDs
+/* Kennt diese Version alle Einheiten und Fraktionen des Spielstands? (Online: Mitspieler mit neuerer Version) */
+function stateKnown(g){try{const uk=x=>x&&x.t&&!U[x.t],fk=f=>f&&!FAC[f];
+ for(const h of g.heroes||[])if(fk(h.f)||(h.army||[]).some(uk))return false;
+ for(const o of g.objs||[]){if(o.type==='mon'&&o.t&&!U[o.t])return false;if(o.type==='town'&&(fk(o.f)||(o.gar||[]).some(uk)))return false}
+ for(const P of g.players||[]){if(fk(P.f))return false;for(const h of P.tav||[])if((h.army||[]).some(uk))return false}return true}catch(e){return true}}
+function needUpdate(id,token,server){UI.reopenAfter=1;try{sessionStorage.setItem('kk_reopen',JSON.stringify({id,token,server}))}catch(e){}
+ modal(`<div class="panel" style="max-width:420px;text-align:center"><h2>✨ Neue Version nötig</h2><p>Diese Partie nutzt Neuerungen, die deine Version noch nicht kennt (zum Beispiel eine neue Fraktion).</p><div class="choice even"><button class="btn big" onclick="A.doUpdate()">✨ Jetzt aktualisieren</button><button class="btn big" onclick="closeModal();startScreen(false)">Zurück</button></div></div>`)}
 function sanitizeState(g){const walk=v=>{if(typeof v==='string')return v.replace(/[<>"'`]/g,'');if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=walk(v[i]);return v}if(v&&typeof v==='object'){for(const k in v)v[k]=walk(v[k]);return v}return v};
  walk(g);(g.players||[]).forEach((p,i)=>{if(!/^#[0-9a-f]{3,8}$/i.test(p.color||''))p.color=PCOL[i]||'#888';p.name=String(p.name||'').slice(0,40)});
  for(const h of g.heroes||[]){h.id=+h.id|0;h.name=String(h.name||'').slice(0,40)}for(const o of g.objs||[]){o.id=+o.id|0;if(o.to!=null)o.to=+o.to|0}return g}
@@ -2930,6 +2937,7 @@ async function loadOnline0(id,token,server){
  if(r.error){toast(r.error==='forbidden'?'Dieser Link ist ungültig.':'Spiel nicht gefunden');if(r.error!=='forbidden')forgetOnline(id);return startScreen(false)}
  let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
  const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
+ {const g0=JSON.parse(st);if(!stateKnown(g0)){needUpdate(id,token,server);return}}/* Versionsschutz: Stand mit Einheiten/Fraktionen, die diese Version nicht kennt */
  if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
  /* Ausgangsstand fürs Nachspielen: der Stand vom Server, ohne live übernommene oder eigene Änderungen */
  try{const b=st===r.state?G:sanitizeState(JSON.parse(r.state));UI.repBase={id,v:r.version,objs:JSON.stringify(b.objs),heroes:JSON.stringify(b.heroes)}}catch(e){UI.repBase=null}
@@ -3063,7 +3071,7 @@ Object.assign(A,{
    ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
   catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
  async doUpdate(){if(G&&(G.mode==='combat'||UI.busy)){toast('Erst nach dem Kampf bzw. wenn der Held steht – dann nochmal tippen.');return}
-  toast('✨ Neue Version wird geladen …');try{await Promise.all(['./','./index.html','./sw.js','./manifest.webmanifest'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}try{if(G&&!G.online&&!G.over)localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}autoSave();try{if(G&&G.online)sessionStorage.setItem('kk_reopen',JSON.stringify({id:G.online.id,token:G.online.token,server:G.online.server}))}catch(e){}const u=location.pathname+(G&&!G.over?'?resume=1':'');location.replace(u)},
+  toast('✨ Neue Version wird geladen …');try{await Promise.all(['./','./index.html','./sw.js','./manifest.webmanifest'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}try{if(G&&!G.online&&!G.over)localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}autoSave();try{if(G&&G.online)sessionStorage.setItem('kk_reopen',JSON.stringify({id:G.online.id,token:G.online.token,server:G.online.server}))}catch(e){}const u=location.pathname+((G&&!G.over)||UI.reopenAfter?'?resume=1':'');location.replace(u)},
  copyInv(k){const el=$('#inv'+k);try{navigator.clipboard.writeText(el.value).then(()=>toast('📋 Link kopiert'),()=>{el.select()})}catch(e){el.select()}},
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
@@ -3106,7 +3114,7 @@ function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)'
  const br=(ua.match(/SamsungBrowser\/(\d+)/)&&'Samsung '+RegExp.$1)||(ua.match(/Firefox\/(\d+)/)&&'Firefox '+RegExp.$1)||(ua.match(/EdgA?\/(\d+)/)&&'Edge '+RegExp.$1)||(ua.match(/CriOS\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Chrome\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Version\/([\d.]+).*Safari/)&&'Safari '+RegExp.$1)||'';
  const os=(ua.match(/Android ([\d.]+)/)&&'Android '+RegExp.$1)||(ua.match(/OS (\d+)_(\d+)/)&&'iOS '+RegExp.$1+'.'+RegExp.$2)||(ua.match(/Windows NT/)&&'Windows')||(ua.match(/Mac OS X/)&&'macOS')||(ua.match(/Linux/)&&'Linux')||'';
  const scr=`${screen.width}x${screen.height}@${Math.round((devicePixelRatio||1)*100)/100}`;
- return {app,dev,m,br,os,scr}}
+ return {app,dev,m,br,os,scr,v:APP_VER}}
 /* Gerätemodell einmalig abfragen (Chrome/Edge/Samsung auf Android verraten es nur so) und merken */
 function devModelInit(){try{if(localStorage.getItem('kk_devm'))return;const d=navigator.userAgentData;if(d&&d.getHighEntropyValues)d.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v&&v.model)try{localStorage.setItem('kk_devm',String(v.model).slice(0,40))}catch(e){}}).catch(()=>{})}catch(e){}}
 devModelInit();

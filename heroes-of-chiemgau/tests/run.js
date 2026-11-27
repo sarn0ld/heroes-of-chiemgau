@@ -233,6 +233,10 @@ T('stadt: Computer auf brutal rekrutiert nie mehr als verfügbar, alte negative 
  const r=await pg.evaluate(async()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1)||__myTown();t.owner=1;G.players[1].diff='brutal';G.players[1].bot=true;G.players[1].res.gold=99999;G.players[1].res.crystal=999;for(let k=1;k<=7;k++)t.b['d'+k]=1;t.av=[11,9,7,5,4,3,2];t.gar=emptyArmy();aiTownTurn(t);const a=t.av.slice();
   t.av=[-1,-1,0,0,0,0,0];fixReach();return {a,b:t.av.slice()}});
  ok(r.a.every(v=>v>=0),'negativ nach dem Rekrutieren: '+r.a);ok(r.b.every(v=>v>=0),'nicht repariert: '+r.b)});
+T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
+  const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
+ ok(r.ok1,'normaler Stand als unbekannt erkannt');ok(!r.ok2,'unbekannte Einheit nicht erkannt');ok(!r.ok3,'unbekannte Fraktion nicht erkannt');ok(/Neue Version/.test(r.txt),'Hinweis fehlt');ok(r.dv,'Version fehlt in den Geräteinfos')});
 T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
  eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});
