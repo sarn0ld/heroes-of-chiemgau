@@ -161,6 +161,7 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
     - So entstehen neue Posen im gleichen Stil.
   - **Bearbeiten:** Das bisherige Bild mitgeben und nur eine Änderung verlangen, z. B. „die Axt brennt“ oder „keine Ketten/Schädel“.
   - **Vergleich vor dem Einbau:** Erst ein Vergleichsbild (jetzt / neu) zeigen. Eingebaut wird nur, was der Spieler freigibt.
+- **Skripte:** `python3 tools/bild-vergleich.py <aus.png> einheiten NAME=PFAD.png …` erzeugt das Vergleichsbild, `python3 tools/bild-einbau.py einheiten NAME=PFAD.png …` baut die Bilder ein.
 - **Einbauen** (Pillow):
   1. Fast durchsichtige Pixel entfernen.
   2. Auf den Inhalt zuschneiden.
@@ -172,3 +173,13 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
   - Der Workflow schreibt beim Veröffentlichen eine Prüfsumme je Bild in die Seite (`IMG_H`).
   - Die Bildadressen lauten dann `….webp?h=<prüfsumme>`.
   - Geänderte Bilder werden so sofort neu geladen, unveränderte kommen weiter aus dem Speicher.
+
+## 4. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
+
+- **Codex-Anmeldung** (`~/.codex/auth.json`): Neu anmelden wie oben beschrieben.
+- **Cloudflare-Anmeldung** für `npx wrangler deploy` (`~/.config/.wrangler`).
+  - Neu anmelden mit `npx wrangler login`, siehe `server/README.md`.
+  - Die Geheimnisse des Servers (`REPORT_KEY`, VAPID-Schlüssel) liegen bei Cloudflare und bleiben erhalten.
+- **Originale der Codex-Bilder:** Das sind PNGs in 1254 px unter `~/.codex/generated_images/`.
+  - Im Repo liegen nur die verkleinerten WebP (512 px).
+  - Wer ein Bild später neu zuschneiden oder als Vorlage nehmen will, nimmt das WebP aus `img/`. Als Vorlage für Codex reicht das.
