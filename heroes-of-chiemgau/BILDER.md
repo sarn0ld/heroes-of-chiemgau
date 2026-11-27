@@ -184,6 +184,8 @@ pferdekopf, zauberbuch, schere, hammer, weiter, speichern, laden, zurueck, kaefe
 glocke, kette, automat, fahne, flucht, totenkopf, herz, pokal, ente, pfote, fluegel, blutstropfen, spross, winken,
 augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm, wiederholung (⏪, Rückwärtspfeil um Sanduhr), Rückblick-Knöpfe play (⏵), pause (⏸), anfang (⏮), schritt-zurueck (◀), schritt-vor (⏩, gespiegelt), rueckblick (🎬, Chronik-Rolle mit Karte), beute (🎁, Lederbeutel mit Krone, Ring und Münzen – erbeutete Artefakte), einstellungen (⚙️, Messing-Zahnrad mit Schraubenschlüssel), selbst (✋, erhobener Panzerhandschuh – Automatik im Kampf abbrechen).
 
+- `img/helden/unbekannt.webp`: unbekannter Held (Kapuze, goldenes Fragezeichen) – Platzhalter, bis ein Online-Mitspieler seinen Helden wählt
+
 ## Untote Österreicher (Karte „Haberer & Habsburger“) → `img/helden/<name>.webp`
 
 Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchtende Augen, Grabesnebel – mit Witz):

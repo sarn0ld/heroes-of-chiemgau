@@ -73,7 +73,7 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 #upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
 #upd{flex-direction:column;align-items:stretch;width:min(520px,94vw);box-sizing:border-box}#upd .updrow{display:flex;align-items:center;gap:8px}#upd .updrow>span{flex:1 1 auto;min-width:0;white-space:normal}#upd .updrow .btn{flex:0 0 auto}#upd .updrow .updx{width:40px;height:40px;padding:0;font-size:18px}/* ✖ nicht zusammenquetschen, lieber den Text umbrechen */#upd .updlog{white-space:normal;font-size:14px;max-width:min(520px,90vw)}#upd .updlog summary{cursor:pointer;color:var(--gold);padding:2px 0}#upd .updlog ul{margin:4px 0 2px;padding-left:18px;max-height:40vh;overflow:auto;text-align:left}#upd .updlog li{margin:2px 0}
 .mkb small{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;white-space:nowrap}.mkp{color:#7fe07f;font-weight:bold}.mkm{color:#ff7a6a;font-weight:bold}.mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
-.msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel .mme{flex:1;align-self:center}
+.msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel select.wide{flex:1 1 100%}.msel .mme{flex:1;align-self:center}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
 .panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
@@ -516,7 +516,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
-function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
@@ -533,7 +533,7 @@ function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(e
 function uI(t,px){return iconHtml('u_'+t,U[t].i,px||20)}
 function iconHtml(key,emo,px){const src=IMGSRC[key]||(!IMGFAIL[key]&&IMGPATH[key]);return src?`<img src="${src}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle"${IMGSRC[key]?'':` onerror="this.outerHTML='<span style=&quot;font-size:${Math.round(px*0.75)}px;line-height:1&quot;>${emo}</span>'"`}>`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
 function baseName(n){return String(n).replace(/ (II|III|IV|V|\d+)$/,'')}
-function heroKey(h){return 'h_'+slug(baseName(h.name))}
+function heroKey(h){return h.pend?'h_unbekannt':'h_'+slug(baseName(h.name))}/* „wählt selbst“: Fragezeichen bis zur Wahl */
 const RKEY={gold:'o_gold',wood:'o_wood',ore:'o_ore',crystal:'o_salz'};
 function resIcon(r,px){const k='s_'+(r==='crystal'?'salz':r);return iconHtml(IMGSRC[k]?k:RKEY[r],RICON[r],px||16)}
 function statIcon(k,px){return iconHtml('s_'+k,STATI[k],px||16)}
@@ -875,7 +875,7 @@ function genWorld(o){
  if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name)){for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r];if(G.players.some((q,j)=>(capOf(j)||{}).name==='Achatz'))pl.res.gold+=c.name==='Universum'?WBG_SUED2:-WBG_SUED2}
   /* zu zweit in der Altstadt: die Kinowerkstatt liegt am Rand, bekommt mehr, der Rote Turm weniger */if(!ffaW&&['Kinowerkstatt','Roter Turm'].includes(c.name)&&G.players.some((q,j)=>(capOf(j)||{}).name==='Kinowerkstatt')&&G.players.some((q,j)=>(capOf(j)||{}).name==='Roter Turm'))pl.res.gold+=c.name==='Kinowerkstatt'?WBG_NORD2:-WBG_NORD2})}/* zu zweit im Süden: das Universum liegt abseits, bekommt mehr, Achatz weniger *//* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
- G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
+ G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(pl.pick&&pl.pick.h){G.usedNames=G.usedNames.filter(n=>n!==h.name);h.name=`Unbekannt (${PCOLN[k]})`;h.pend=1;h.traits=[];h.title='';pl.name=`${PCOLN[k]} (wählt noch)`;loadImg('h_unbekannt','img/helden/unbekannt.webp')}if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
@@ -1201,19 +1201,22 @@ function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())re
 function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 /* Online „wählt selbst“: Held und Fraktion beim ersten eigenen Zug wählen und übernehmen */
-function pickDialog(){const me=ME(),P=G.players[me],pk=P.pick,o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`;
- const used=new Set(G.heroes.filter(h=>h.owner!==me).map(h=>baseName(h.name))),cur=G.heroes.find(h=>h.owner===me);
- const list=[...DEF_NAMES.ally,...DEF_NAMES.austria].map(parseName).filter(e=>!used.has(e.n));
- return new Promise(res=>{UI.pickRes=res;modal(`<div class="panel mpanel" style="max-width:440px"><h2 style="text-align:center">⚔️ Wähle deinen Start</h2><p class="small" style="text-align:center">Du spielst <b style="color:${P.color}">${PCOLN[me]}</b>. Wähle deinen Helden${pk.f?' und deine Fraktion':''}.</p>
-  ${pk.h?`<h3>Held</h3><select id="pkH" class="tsel" style="width:100%">${list.map(e=>o(e.n,e.n,cur&&e.n===baseName(cur.name))).join('')}</select>`:''}
-  ${pk.f?`<h3>Fraktion</h3><select id="pkF" class="tsel" style="width:100%">${FACS.map(f=>o(f,FAC[f].town+' '+FAC[f].n+' – '+FAC_D[f],f===P.f)).join('')}${o('random','🎲 Zufall',false)}</select>`:''}
-  <div class="choice"><button class="btn big mbtn" onclick="A.pickDone()">⚔️ Los geht’s!</button></div></div>`)})}
+function pickDialog(){const me=ME(),P=G.players[me],pk=P.pick,cur=G.heroes.find(h=>h.owner===me);
+ const used=new Set(G.heroes.filter(h=>h.owner!==me).map(h=>baseName(h.name)));
+ const card=e=>{const pq=perksOf(e.d);return `<label class="hp"><input type="radio" name="pkh" value="${esc(e.n)}"><span class="pic"><img src="img/helden/${slug(e.n)}.webp" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${esc(e.n)}</b><span class="small">${pq.title}</span><span class="pk">${pq.list.slice(0,4).map(t=>t.replace(/^[^:]*: /,'')).join('<br>')}</span></label>`};
+ const grp=(t,l)=>{const a=l.map(parseName).filter(e=>!used.has(e.n));return a.length?`<h3>${t}</h3><div class="hpick">${a.map(card).join('')}</div>`:''};
+ const fcard=(v,img,t,d)=>`<label class="hp"><input type="radio" name="pkf" value="${v}" ${v===P.f?'checked':''}><span class="pic">${img}</span><b>${t}</b><span class="pk">${d}</span></label>`;
+ return new Promise(res=>{UI.pickRes=res;modal(`<div class="panel mpanel"><h2 style="text-align:center">⚔️ Wähle deinen Start</h2><p class="small" style="text-align:center">Du spielst <b style="color:${P.color}">${PCOLN[me]}</b>.</p>
+  ${pk.h?`${grp('Freunde',DEF_NAMES.ally)}${grp('Österreicher (untot)',DEF_NAMES.austria)}${grp('Bösewichte',DEF_NAMES.enemy)}`:''}
+  ${pk.f?`<h3>Fraktion</h3><div class="hpick">${FACS.map(f=>fcard(f,`<img src="img/orte/${f}.webp" alt="" width="84" height="84" style="object-fit:contain">`,FAC[f].n,FAC_D[f])).join('')}${fcard('random','<span style="font-size:60px">🎲</span>','Zufall','eine der drei')}</div>`:''}
+  <div class="choice"><button class="btn big mbtn" onclick="A.pickDone()">⚔️ Los geht’s!</button></div></div>`);
+  if(pk.h){const f=document.querySelector('input[name=pkh]');if(f)f.checked=true}})}
 function applyPick(p,hn,fac){const P=G.players[p],old=G.heroes.find(h=>h.owner===p);if(!old)return;
  if(fac&&fac!==P.f){P.f=fac;for(const t of G.objs)if(t.type==='town'&&t.owner===p){t.f=fac;t.gar=t.gar.map(x=>x?{t:FAC[fac].units[U[x.t].tier-1],n:x.n}:null)}}
- const name=hn||old.name;G.usedNames=G.usedNames.filter(n=>n!==old.name);
+ const name=hn||(old.pend?DEF_NAMES.ally.map(l=>parseName(l).n).find(n=>!G.heroes.some(h=>baseName(h.name)===n))||'Juli':old.name);G.usedNames=G.usedNames.filter(n=>n!==old.name);
  const all=[...DEF_NAMES.ally,...DEF_NAMES.austria,...DEF_NAMES.enemy],ent=all.map(parseName).find(e=>e.n===name)||{n:name,d:old.desc};
  if(G.names&&G.names[p]){const lst=[DEF_NAMES.ally,DEF_NAMES.austria,DEF_NAMES.enemy].find(l=>l.some(x=>parseName(x).n===name))||DEF_NAMES.ally;const rest=lst.filter(x=>parseName(x).n!==name);G.names[p]=[lst.find(x=>parseName(x).n===name)||name,...rest]}
- const nh=makeHero(p,P.f,old.x,old.y,true,ent);G.heroes=G.heroes.filter(h=>h!==old);if(P.name===old.name)P.name=nh.name;if(G.histH&&G.histH[old.id])delete G.histH[old.id];
+ const nh=makeHero(p,P.f,old.x,old.y,true,ent);G.heroes=G.heroes.filter(h=>h!==old);if(P.name===old.name||old.pend)P.name=nh.name;if(G.histH&&G.histH[old.id])delete G.histH[old.id];
  delete P.pick;return nh}
 function startTurn(){
  if(G.online&&G.cur===G.online.slot&&!UI.sim){liveInit();elogInit()}
@@ -2474,7 +2477,7 @@ const A={
  allToHero(){if(!canAct())return;const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){if(UI.busy||!G||G.mode!=='map')return;A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
  townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
- pickDone(){const me=ME(),P=G.players[me];if(!P.pick)return;const hs=$('#pkH'),fs=$('#pkF');let f=fs?fs.value:null;if(f==='random')f=pick(FACS);const nh=applyPick(me,hs?hs.value:null,f);if(nh)UI.sel=nh.id;closeModal();toast(`${nh?esc(nh.name):''} zieht in den Kampf!`);autoSave();const r=UI.pickRes;UI.pickRes=null;if(r)r()},
+ pickDone(){const me=ME(),P=G.players[me];if(!P.pick)return;const v=n=>{const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:null};let f=v('pkf');if(f==='random')f=pick(FACS);const nh=applyPick(me,v('pkh'),f);if(nh)UI.sel=nh.id;closeModal();toast(`${nh?esc(nh.name):''} zieht in den Kampf!`);autoSave();const r=UI.pickRes;UI.pickRes=null;if(r)r()},
  closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(!b||t.b[id]||!b.req.every(r=>t.b[r])||t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);sfx('build');toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){if(!canAct())return;A.recruit(k,n)},
@@ -2668,7 +2671,7 @@ function ngMode(){UI.page='ng';
 function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`,nm=l=>l.map(parseName).map(e=>e.n),al=nm(DEF_NAMES.ally),en=nm(DEF_NAMES.enemy),at=nm(DEF_NAMES.austria);/* Österreicher auf allen Karten wählbar; „automatisch“ nimmt außerhalb der großen Karte die Chiemgauer Bösewichte */
  const atG=at.length?`<optgroup label="Österreicher (untot)">${at.map(n=>o(n,n)).join('')}</optgroup>`:'';
  const self=t==='human'&&UI.ng&&UI.ng.mode==='online'&&UI.ng.kind==='friends'?o('self','Held: wählt selbst'):'';/* online: jeder wählt beim ersten Zug selbst */
- return t==='human'?self+(at.length?`<optgroup label="Bayern">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}`:al.map(n=>o(n,n)).join('')):o('auto','Held: automatisch')+`<optgroup label="${at.length?'Bayern':'Eure Seite'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="${at.length?'Bayerische Bösewichte':'Gegner'}">${en.map(n=>o(n,n)).join('')}</optgroup>`}
+ return t==='human'?self+`<optgroup label="${at.length?'Bayern':'Freunde'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="Bösewichte">${en.map(n=>o(n,n)).join('')}</optgroup>`:o('auto','Held: automatisch')+`<optgroup label="${at.length?'Bayern':'Eure Seite'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="${at.length?'Bayerische Bösewichte':'Gegner'}">${en.map(n=>o(n,n)).join('')}</optgroup>`}
 function nSlots(){return UI.ng.map==='hh'?[1,2,3,4,5]:[1,2,3]}
 function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=hh?6:4;
  const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';
@@ -2676,10 +2679,10 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngMapShow()')}
  ${hh?'<div class="small" style="margin:4px 0 6px">Dein Team startet als Bayern im Norden, das erste gegnerische Team als Österreicher im Süden.</div>':''}${N.map==='wasserburg'?'<div class="small" style="margin:4px 0 6px">Dein Team startet in der Altstadt (allein im Café Central), das erste gegnerische Team als Grabesbund im Süden (Universum, Achatz).</div>':''}<div class="mrow"><div><b style="color:${PCOL[0]}">● Spieler 1</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>
  ${nSlots().map(k=>{const q=N.pl[k];return `<div class="mrow"><div><b style="color:${PCOL[k]}">● Spieler ${k+1}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
-  <select id="ph${k}" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):(N.mode==='online'&&N.kind==='friends'&&!q.heroSet?'self':q.hero))}</select>
-  <select id="pd${k}" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}${o('brutal','Brutal',q.diff==='brutal')}</select>
   <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span>
-  <select id="pf${k}" ${q.t==='none'?'hidden':''} aria-label="Fraktion">${N.mode==='online'&&N.kind==='friends'?o('self','Fraktion: wählt selbst',(!q.fac&&q.t==='human')||q.fac==='self'):''}${o('auto','Fraktion: automatisch',(!q.fac&&q.t!=='human')||q.fac==='auto'||(!q.fac&&!(N.mode==='online'&&N.kind==='friends')))}${FACS.map(f=>o(f,FAC[f].town+' '+FAC[f].n,q.fac===f)).join('')}${o('random','🎲 Zufall',q.fac==='random')}</select></div></div>`}).join('')}
+  <select id="ph${k}" class="wide" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):(N.mode==='online'&&N.kind==='friends'&&!q.heroSet?'self':q.hero))}</select>
+  <select id="pd${k}" class="wide" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Stufe: Leicht',q.diff==='easy')}${o('normal','Stufe: Normal',q.diff==='normal')}${o('hard','Stufe: Schwer',q.diff==='hard')}${o('brutal','Stufe: Brutal',q.diff==='brutal')}</select>
+  <select id="pf${k}" class="wide" ${q.t==='none'?'hidden':''} aria-label="Fraktion">${N.mode==='online'&&N.kind==='friends'?o('self','Fraktion: wählt selbst',(!q.fac&&q.t==='human')||q.fac==='self'):''}${o('auto','Fraktion: automatisch',(!q.fac&&q.t!=='human')||q.fac==='auto'||(!q.fac&&!(N.mode==='online'&&N.kind==='friends')))}${FACS.map(f=>o(f,FAC[f].town+' '+FAC[f].n,q.fac===f)).join('')}${o('random','🎲 Zufall',q.fac==='random')}</select></div></div>`}).join('')}
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
 const FAC_D={kingdom:'Ritter, Schützen und Engel',covenant:'Untote – erwecken Gefallene als Skelette',stronghold:'Goblins, Orks und Ungeheuer – Kriegsgeschrei, kaum Magie'};
