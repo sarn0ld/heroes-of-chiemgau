@@ -459,9 +459,9 @@ T('menü: aus einem Online-Spiel zurück zum lokalen Spiel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.day=7;autoSave();__start();G.online={id:'x',token:'y'};startScreen(true);await sleep(100);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Lokales Spiel weiterspielen/.test(b.textContent));if(!btn)return {btn:false};btn.click();await sleep(300);return {btn:true,day:G.day,online:!!G.online}});
  ok(r.btn,'Knopf fehlt');ok(r.day===7&&!r.online,'lokales Spiel nicht geladen')});
-T('karte: neutrale Städte sind hälftig Königreich und Grabesbund',async pg=>{
- const r=await pg.evaluate(()=>{const out=[];for(const map of ['chiemgau','hh','random'])for(let k=0;k<4;k++){__start(map==='random'?{map,w:48,h:48}:{map});const n=G.objs.filter(o=>o.type==='town'&&o.owner<0),a=n.filter(o=>o.f==='kingdom').length;out.push([map,a,n.length-a])}return out});
- ok(r.every(([m,a,b])=>Math.abs(a-b)<=1),JSON.stringify(r))});
+T('karte: neutrale Städte sind gleichmäßig auf die drei Fraktionen verteilt',async pg=>{
+ const r=await pg.evaluate(()=>{const out=[];for(const map of ['chiemgau','hh','random'])for(let k=0;k<4;k++){__start(map==='random'?{map,w:48,h:48}:{map});const n=G.objs.filter(o=>o.type==='town'&&o.owner<0);out.push([map,...FACS.map(f=>n.filter(o=>o.f===f).length)])}return out});
+ ok(r.every(([m,...c])=>Math.max(...c)-Math.min(...c)<=2),JSON.stringify(r))});
 T('karte: nach Wechsel Online → lokales Spiel auf derselben Karte ist das erkundete Gelände sichtbar',async pg=>{
  const r=await pg.evaluate(async()=>{const hh={map:'hh',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]};
   __start(hh);G.fog[ME()].fill(1);autoSave();__start(hh);G.online={id:'x',token:'y'};await sleep(300);chunkSeen();
@@ -574,7 +574,7 @@ T('teams: Stufe „Brutal“ ist wählbar und gibt dem Computer mehr als „schw
   const hard=s('hard'),brutal=s('brutal');return {hard,brutal}});
  ok(r.brutal.gold>r.hard.gold,'Startgold '+JSON.stringify(r));ok(r.brutal.army>r.hard.army,'Starttruppe');ok(r.brutal.inc>r.hard.inc,'Einkommen');ok(r.brutal.main,'bündelt nicht wie schwer');
  const opt=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);const o=[...$('#pd1').options].map(x=>x.textContent);$('#pd1').value='brutal';A.ngPlayersNext();await sleep(500);return {o,d:G.players[1].diff}});
- ok(opt.o.includes('Brutal'),'Einrichtung bietet kein Brutal: '+opt.o.join(','));eq(opt.d,'brutal','Stufe übernommen')});
+ ok(opt.o.some(x=>/Brutal/.test(x)),'Einrichtung bietet kein Brutal: '+opt.o.join(','));eq(opt.d,'brutal','Stufe übernommen')});
 T('bilder: jede Stadt der großen Karte hat ein Bild für Königreich, Grabesbund und Horde',async pg=>{
  const r=await pg.evaluate(()=>{const bad=[];for(const map of ['hh','wasserburg']){__start({map});for(const t of G.objs.filter(o=>o.type==='town')){const f0=t.f;for(const f of ['kingdom','covenant','stronghold']){t.f=f;const k=townImgKey(t);if(k==='t_'+f)bad.push(t.name+' '+f);if(f==='covenant'&&!k.endsWith('-grab'))bad.push(t.name+' ohne Grabesbund-Fassung');if(f==='stronghold'&&!k.endsWith('-ork'))bad.push(t.name+' ohne Horde-Fassung')}t.f=f0}}return bad});
  ok(!r.length,'fehlt: '+r.join(', '))});

@@ -2482,7 +2482,7 @@ const A={
  allToHero(){if(!canAct())return;const t=objById(UI.town),h=heroAt(idx(t.x,t.y));transferAll(t.gar,h.army);UI.asel=null;renderTown()},
  openTown(id){if(UI.busy||!G||G.mode!=='map')return;A.side(false);const t=objById(id);centerOn(t.x,t.y);openTown(t)},
  townStep(d){const ts=myTowns(),k=ts.findIndex(x=>x.id===UI.town);if(ts.length<2)return;const t=ts[(k+d+ts.length)%ts.length];centerOn(t.x,t.y);openTown(t)},
- pickDone(){const me=ME(),P=G.players[me];if(!P.pick)return;const v=n=>{const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:null};let f=v('pkf');if(f==='random')f=pick(FACS);const nh=applyPick(me,v('pkh'),f);if(nh)UI.sel=nh.id;closeModal();toast(`${nh?esc(nh.name):''} zieht in den Kampf!`);autoSave();const r=UI.pickRes;UI.pickRes=null;if(r)r()},
+ pickDone(){if(!G)return;const me=ME(),P=G.players[me];if(!P||!P.pick)return;const v=n=>{const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:null};let f=v('pkf');if(f==='random')f=pick(FACS);const nh=applyPick(me,v('pkh'),f);if(nh)UI.sel=nh.id;closeModal();toast(`${nh?esc(nh.name):''} zieht in den Kampf!`);autoSave();const r=UI.pickRes;UI.pickRes=null;if(r)r()},
  closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
  build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(!b||t.b[id]||!b.req.every(r=>t.b[r])||t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);sfx('build');toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){if(!canAct())return;A.recruit(k,n)},
@@ -2541,7 +2541,7 @@ const A={
  sndVol(v){sndSet(null,v/100)},
  helpBack(){startScreen(!!(G&&!G.over))},
  newGame(){startScreen(false)},
- prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):(q.hero||'self'));ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none';$('#pf'+k).hidden=t==='none'},
+ prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);const onl=UI.ng.mode==='online'&&UI.ng.kind==='friends';ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):(onl&&!q.heroSet?'self':q.hero));const pf=$('#pf'+k);if(pf&&onl&&t==='human'&&!q.facSet&&[...pf.options].some(o=>o.value==='self'))pf.value='self';ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none';$('#pf'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
    team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},...[2,3,4,5].map(k=>({t:'none',hero:hs[k%hs.length],team:k+1,diff:'normal'}))]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
@@ -2552,7 +2552,7 @@ const A={
   {for(const k of [1,2,3,4,5])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3,4,5].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngMap()},
  ngMapShow(){ngMap()},
  ngMapNext(){const N=UI.ng,v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;ngPlayers()},
- ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human'){N.pl[k].hero=$('#ph'+k).value;N.pl[k].heroSet=1}else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value;N.pl[k].fac=$('#pf'+k).value}
+ ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human'){N.pl[k].hero=$('#ph'+k).value;N.pl[k].heroSet=1}else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value;N.pl[k].fac=$('#pf'+k).value;if(N.pl[k].fac!=='self')N.pl[k].facSet=1}
   const act=ks.filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
   if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
   if(new Set([N.team0,...act.map(k=>N.pl[k].team)]).size<2){toast('Alle sind im selben Team – es braucht mindestens zwei Teams.');return}
