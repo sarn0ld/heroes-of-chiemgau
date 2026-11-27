@@ -565,8 +565,8 @@ T('teams: Stufe „Brutal“ ist wählbar und gibt dem Computer mehr als „schw
  ok(r.brutal.gold>r.hard.gold,'Startgold '+JSON.stringify(r));ok(r.brutal.army>r.hard.army,'Starttruppe');ok(r.brutal.inc>r.hard.inc,'Einkommen');ok(r.brutal.main,'bündelt nicht wie schwer');
  const opt=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);A.ngMapNext();await sleep(150);const o=[...$('#pd1').options].map(x=>x.textContent);$('#pd1').value='brutal';A.ngPlayersNext();await sleep(500);return {o,d:G.players[1].diff}});
  ok(opt.o.includes('Brutal'),'Einrichtung bietet kein Brutal: '+opt.o.join(','));eq(opt.d,'brutal','Stufe übernommen')});
-T('bilder: jede Stadt der großen Karte hat ein Bild für Königreich und Grabesbund',async pg=>{
- const r=await pg.evaluate(()=>{__start({map:'hh'});const bad=[];for(const t of G.objs.filter(o=>o.type==='town')){const f0=t.f;for(const f of ['kingdom','covenant']){t.f=f;const k=townImgKey(t);if(k==='t_'+f)bad.push(t.name+' '+f);if(f==='covenant'&&!k.endsWith('-grab'))bad.push(t.name+' ohne Grabesbund-Fassung')}t.f=f0}return bad});
+T('bilder: jede Stadt der großen Karte hat ein Bild für Königreich, Grabesbund und Horde',async pg=>{
+ const r=await pg.evaluate(()=>{const bad=[];for(const map of ['hh','wasserburg']){__start({map});for(const t of G.objs.filter(o=>o.type==='town')){const f0=t.f;for(const f of ['kingdom','covenant','stronghold']){t.f=f;const k=townImgKey(t);if(k==='t_'+f)bad.push(t.name+' '+f);if(f==='covenant'&&!k.endsWith('-grab'))bad.push(t.name+' ohne Grabesbund-Fassung');if(f==='stronghold'&&!k.endsWith('-ork'))bad.push(t.name+' ohne Horde-Fassung')}t.f=f0}}return bad});
  ok(!r.length,'fehlt: '+r.join(', '))});
 T('kampf: Offline-Spiel protokolliert jeden Kampf zur Fehlersuche (online nicht)',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const h=__h();h.army=emptyArmy();h.army[0]={t:'dragon',n:10};const m=G.objs.find(o=>o.type==='mon');m.n=3;
@@ -750,14 +750,14 @@ T('wbg: Einrichtung bietet die Karte an, du spielst Königreich in der Altstadt'
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
   const hint=document.getElementById('modal').innerText;A.ngPlayersNext();await sleep(600);return {opt,hint,map:G.map,f:G.players.map(p=>p.f),start:G.objs.find(o=>o.type==='town'&&o.owner===0&&o.cap).name}});
  ok(r.opt,'Karte fehlt in der Auswahl');ok(/Altstadt/.test(r.hint),'Hinweis fehlt');eq(r.map,'wasserburg','Karte');eq(r.f.join(),'kingdom,covenant','Fraktionen');eq(r.start,'Café Central','Startort')});
-T('einrichtung: Fraktion wählbar (auch Festung und Zufall), je Mitspieler eigene Fraktion',async pg=>{
+T('einrichtung: Fraktion wählbar (auch Horde und Zufall), je Mitspieler eigene Fraktion',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opts=[...document.querySelectorAll('input[name=fac]')].map(e=>e.value);
   document.querySelector('input[name=fac][value=stronghold]').checked=true;document.querySelector('input[name=map][value=chiemgau]').checked=true;A.ngMapNext();await sleep(150);
   const sel=document.getElementById('pf1');const sopts=[...sel.options].map(o=>o.value);sel.value='covenant';A.ngPlayersNext();await sleep(600);
   return {opts,sopts,f:G.players.map(p=>p.f),town:G.objs.find(o=>o.type==='town'&&o.owner===0).f}});
  ok(['kingdom','covenant','stronghold','random'].every(f=>r.opts.includes(f)),'Fraktionen fehlen: '+r.opts);ok(r.sopts.includes('stronghold')&&r.sopts.includes('auto'),'Mitspieler-Auswahl: '+r.sopts);
  eq(r.f[0],'stronghold','eigene Fraktion');eq(r.f[1],'covenant','Fraktion Mitspieler');eq(r.town,'stronghold','Startstadt')});
-T('kampf: Festung – Kriegsgeschrei, Felswurf, Durchschlag und Kampfrausch wirken',async pg=>{
+T('kampf: Horde – Kriegsgeschrei, Felswurf, Durchschlag und Kampfrausch wirken',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h();h.f='stronghold';const e=G.heroes.find(x=>x.owner===1);e.f='kingdom';
   C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'gob',n:10,buffs:{},c:0},{side:1,t:'spear',n:10,buffs:{},c:5}],round:1};
   const a1=sAtt(C.stacks[0]);C.round=2;const a2=sAtt(C.stacks[0]);C.stacks[0].buffs.rage=99;const a3=sAtt(C.stacks[0]);

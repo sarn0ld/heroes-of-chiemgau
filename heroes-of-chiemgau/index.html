@@ -329,8 +329,8 @@ const FAC={
  covenant:{n:'Grabesbund',town:'🏯',col:'#9a4ad5',units:['skel','ghoul','wraith','vamp','lich','dread','dragon'],
   cls:{warrior:{n:'Schwarzer Ritter',i:'🦹'},mage:{n:'Nekromant',i:'🧙'}},
   names:['Morvak','Sythra','Vaelor','Nyxara','Grimwald','Ossia','Thanor','Velka','Draugr','Mirel'],towns:['Nebelgruft','Schwarzmoor','Aschenthron']},
- /* Festung: Goblins, Orks und Ungeheuer – Kriegsgeschrei (+2 Angriff in Runde 1), nur Magiergilde I */
- stronghold:{n:'Festung',town:'🏕️',col:'#c0702a',units:['gob','wolfr','orca','ogrk','thund','cyc','behe'],warcry:1,mageMax:1,
+ /* Horde: Goblins, Orks und Ungeheuer – Kriegsgeschrei (+2 Angriff in Runde 1), nur Magiergilde I */
+ stronghold:{n:'Horde',town:'🏕️',col:'#c0702a',units:['gob','wolfr','orca','ogrk','thund','cyc','behe'],warcry:1,mageMax:1,
   cls:{warrior:{n:'Barbar',i:'🪓'},mage:{n:'Schamane',i:'🪶'}},
   names:['Grishak','Murza','Thrak','Ugla','Brogg','Shaka','Gorm','Yarza','Krull','Nagra'],towns:['Knochenwall','Felsenhort','Schädelkamm']},
 };
@@ -479,7 +479,7 @@ const TRAITS=[
  {k:/kutte/i,x:1,st:{pow:1},d:'Schwarze Kutte: +1 Zaubermacht'},
 ];
 /* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
-function townImgKey(t){const s=slug(t.name),g=s+'-grab';return t.f==='covenant'&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}
+function townImgKey(t){const s=slug(t.name),g=s+(t.f==='covenant'?'-grab':t.f==='stronghold'?'-ork':'');return g!==s&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}/* Grabesbund und Horde: eigene Fassung je Stadt */
 function townIcon(t,px){const k=townImgKey(t);return iconHtml(IMGSRC[k]?k:'t_'+t.f,FAC[t.f].town,px)}
 function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
  return {title:main?main.t:'',cls:main?main.cls:null,list:[main?`${main.t}: ${main.d}`:null,...ex.map(t=>t.d)].filter(Boolean)}}
@@ -506,7 +506,7 @@ function loadImg(key,path){if(key in IMGSRC)return;IMGSRC[key]=null;IMGPATH[key]
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=path}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall", "bad-reichenhall-grab", "burghausen", "burghausen-grab", "kloster-gars", "kloster-gars-grab", "kufstein", "kufstein-grab", "prien-am-chiemsee", "prien-am-chiemsee-grab", "rosenheim", "rosenheim-grab", "ruhpolding", "ruhpolding-grab", "salzburg", "salzburg-grab", "traunstein", "traunstein-grab", "trostberg", "trostberg-grab", "walchsee", "walchsee-grab", "wasserburg-am-inn", "wasserburg-am-inn-grab"]);
+const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);
@@ -1553,7 +1553,7 @@ function stackAt(c){return C.stacks.find(s=>s.n>0&&s.c===c)}
 function bspd(T){return Math.max(2,Math.round(T.spd*0.55))}
 function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;return v}
 function sideFac(i){const sd=C.sides[i];return sd.hero?sd.hero.f:sd.town?sd.town.f:null}
-function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)+(s.buffs.rage?3:0)+(C.round===1&&FAC[sideFac(s.side)]&&FAC[sideFac(s.side)].warcry?2:0)/* Kriegsgeschrei der Festung */}
+function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)+(s.buffs.rage?3:0)+(C.round===1&&FAC[sideFac(s.side)]&&FAC[sideFac(s.side)].warcry?2:0)/* Kriegsgeschrei der Horde */}
 function sDef(s){const sd=C.sides[s.side],h=sd.hero;let d=U[s.t].def+(h?hstat(h,'def'):0)+(s.buffs.stone?4:0)+(sd.town&&sd.town.b.citadel?3:0);if(s.defending)d=Math.ceil(d*1.25);return d}
 function pool(s){return s.n<=0?0:(s.n-1)*U[s.t].hp+s.hp}
 function setPool(s,p){const hp=U[s.t].hp;if(p<=0){s.n=0;s.hp=0;return}s.n=Math.ceil(p/hp);s.hp=p-(s.n-1)*hp}
@@ -1587,7 +1587,7 @@ function cpause(ms){return !C||C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
- const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+(tw2.f==='stronghold'?'kingdom':tw2.f):null;/* Festung: vorerst Burg-Hintergrund des Königreichs */
+ const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+(tw2.f==='stronghold'?'kingdom':tw2.f):null;/* Horde: vorerst Burg-Hintergrund des Königreichs */
  if(G.map==='wasserburg'&&!UI.sim){const want=bgB?bgB.replace('k_','k_wbg_'):'k_wbg_'+bgT;await wbgLoadK(want);if(!FULL[want])await wbgLoadK('k_wbg_grass')}
  C={bg:battleBg(bgT,bgB),sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
@@ -1830,7 +1830,7 @@ function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
- for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;list.push({id,...BLD[id]})}return list}/* Festung: nur Magiergilde I */
+ for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;list.push({id,...BLD[id]})}return list}/* Horde: nur Magiergilde I */
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
  if(id[0]==='d'){const k=+id.slice(1)-1;t.av[k]+=U[FAC[t.f].units[k]].grow}
@@ -2879,7 +2879,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."],[78,"Fehler behoben: eroberte Städte zeigten manchmal „-1 frei“"],[79,"Meldungen klarer: „Der Held … wurde besiegt“; scheidet ein Spieler aus, gibt es eine eigene Meldung"],[80,"Auch Online-Partien helfen bei der Verbesserung (abschaltbar in den Einstellungen)"],[81,"Neue Fraktion „Festung“: Goblins, Orks und Ungeheuer mit Kriegsgeschrei; Fraktion für dich und jeden Mitspieler frei wählbar"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."],[78,"Fehler behoben: eroberte Städte zeigten manchmal „-1 frei“"],[79,"Meldungen klarer: „Der Held … wurde besiegt“; scheidet ein Spieler aus, gibt es eine eigene Meldung"],[80,"Auch Online-Partien helfen bei der Verbesserung (abschaltbar in den Einstellungen)"],[81,"Neue Fraktion „Horde“: Goblins, Orks und Ungeheuer mit Kriegsgeschrei; Fraktion für dich und jeden Mitspieler frei wählbar"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
