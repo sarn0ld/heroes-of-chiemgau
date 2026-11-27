@@ -40,7 +40,7 @@ export class GameDO {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
   async fetch(req) {
-    try { if (new URL(req.url).pathname === '/r') return await this.reports(req); return await this.handle(req); }
+    try { const pn = new URL(req.url).pathname; if (pn === '/r') return await this.reports(req); if (pn === '/r/online') return await this.registerOnline(req); return await this.handle(req); }
     catch (e) { return json({ error: 'server' }, 500); }
   }
 
@@ -59,6 +59,17 @@ export class GameDO {
     if (meta.length > 3000) return json({ error: 'meta' }, 400);
     const list = (await this.ctx.storage.get('list')) || [];
     list.push({ id: b.id, token: b.token, meta: JSON.parse(meta), t: Date.now() });
+    await this.ctx.storage.put('list', list.slice(-300));
+    return json({ ok: true });
+  }
+
+  // Online-Partie in die Berichtsliste eintragen (nur intern vom GameDO beim Anlegen erreichbar, nicht von außen):
+  // ohne Spieler-Schlüssel – gelesen wird mit GET /games/:id?k=REPORT_KEY
+  async registerOnline(req) {
+    let b; try { b = await req.json(); } catch (e) { return json({ error: 'body' }, 400); }
+    if (!b || !/^[0-9a-f]{16}$/.test(b.id || '')) return json({ error: 'id' }, 400);
+    const list = (await this.ctx.storage.get('list')) || [];
+    list.push({ id: b.id, token: null, meta: { kind: 'online', online: b.id, pl: (b.pl || []).slice(0, 6) }, t: Date.now() });
     await this.ctx.storage.put('list', list.slice(-300));
     return json({ ok: true });
   }
@@ -94,9 +105,21 @@ export class GameDO {
       if (!slots[cur] || !slots[cur].human) return json({ error: 'cur' }, 400);
       game = { id, state: body.state, version: 1, cur, over: false, slots, created: Date.now(), updated: Date.now() };
       await this.ctx.storage.put('game', game);
+      /* echte Online-Partien (nicht die Kopien für Berichte) in die Berichtsliste eintragen */
+      if (!slots.every(s => s.name === 'bericht') && this.env.GAME) {
+        const rep = this.env.GAME.get(this.env.GAME.idFromName('__reports__'));
+        const p = rep.fetch(new Request('https://intern/r/online', { method: 'POST', body: JSON.stringify({ id, pl: slots.map(s => ({ n: s.name, human: s.human })) }) })).catch(() => {});
+        if (this.ctx.waitUntil) this.ctx.waitUntil(p);
+      }
       return json({ id, version: 1, tokens: slots.map(s => s.token) });
     }
     if (!game) return json({ error: 'not found' }, 404);
+    /* Auswertung: mit dem geheimen REPORT_KEY lesen (nur lesen, ohne Spieler-Schlüssel) */
+    const k = url.searchParams.get('k');
+    if (req.method === 'GET' && !action && k) {
+      if (!this.env.REPORT_KEY || k !== this.env.REPORT_KEY) return json({ error: 'forbidden' }, 403);
+      return json({ id, version: game.version, cur: game.cur, over: game.over, created: game.created, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })), devs: game.devs || {}, state: game.state });
+    }
     const slot = game.slots.findIndex(s => s.token && s.token === token);
     if (slot < 0) return json({ error: 'forbidden' }, 403);
     const info = () => ({ id, version: game.version, cur: game.cur, over: game.over, slot, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })) });
@@ -116,6 +139,8 @@ export class GameDO {
       const over = !!body.over, cur = body.cur | 0;
       if (!over && (!game.slots[cur] || !game.slots[cur].human)) return json({ error: 'cur' }, 400);
       this.live = null;
+      /* Gerät des Spielers (nur wenn er Berichte erlaubt): Modell, Browser, System, Bildschirm */
+      if (body.dev && typeof body.dev === 'object') { const d = {}; for (const [kk, v] of Object.entries(body.dev).slice(0, 8)) if (/^[a-z]{1,4}$/.test(kk) && ['string', 'boolean'].includes(typeof v)) d[kk] = typeof v === 'string' ? v.replace(/[<>"'`&]/g, '').slice(0, 40) : v; game.devs = game.devs || {}; game.devs[slot] = { ...d, t: Date.now() }; }
       game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }

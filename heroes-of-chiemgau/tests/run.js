@@ -580,13 +580,6 @@ T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in
   closeModal();A.settings();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
  for(let k=0;k<80&&got.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(400);/* Senden läuft im Hintergrund */
  ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)});
-T('bericht: Online-Partie meldet sich am Ende einmal, ohne Zugangsschlüssel, mit Spiel-ID',async pg=>{
- const got=[],bodies=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();got.push(u.replace('https://bericht.test',''));try{bodies.push(JSON.parse(rt.request().postData()))}catch(e){}
-  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
- await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';G.online={id:'feedfeedfeedfeed',token:'geheim-token-123',slot:0,version:1,server:'https://x.test'};autoReport(0);autoReport(0);await sleep(600)});
- for(let k=0;k<40&&got.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
- eq(got.length,2,'nicht genau einmal gesendet: '+got.join(','));const st=bodies[0]&&bodies[0].state||'',meta=(bodies[1]||{}).meta||{};
- ok(!/geheim-token-123/.test(st),'Zugangsschlüssel im Bericht');eq(meta.online,'feedfeedfeedfeed','Spiel-ID fehlt');ok('br' in meta&&'os' in meta,'Geräteinfos fehlen')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
