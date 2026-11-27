@@ -515,7 +515,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const k of ['sanduhr','angst'])loadImg('ui_'+k,`img/ui/${k}.webp`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
- for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
+ for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>ns.add(h.name));for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
@@ -1052,7 +1052,7 @@ function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.re
 /* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
 /* höchstens so viele gleiche Hindernisse je Kampf: Fässer und Kübel gern mehrfach, Brunnen und Litfaßsäule nur einmal */
 const WBG_OMAX={'wbg-h-brunnen':1,'wbg-h-saeule':1,'wbg-h-marktstand':2,'wbg-h-biertisch':2,'wbg-h-karren':2,'wbg-h-holz':3,'wbg-h-kuebel':3,'wbg-h-fass':4};
-const WBG_K=['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant'];
+const WBG_K=['pflaster','grass','leite','forest','road','bridge','burg_kingdom','burg_covenant','burg_stronghold'];
 /* Kampfhintergrund der Wasserburg-Karte bei Bedarf laden; wartet höchstens 1,5 s, sonst kommt der Ersatz */
 function wbgLoadK(k){return new Promise(r=>{if(FULL[k]||!WBG_K.includes(k.slice(6)))return r();loadFull(k,`img/kampf/${k.slice(2)}.webp`,r);setTimeout(r,1500)})}
 function wbgObstacles(t,siege){const H=n=>'wbg-h-'+n;
@@ -1587,7 +1587,7 @@ function cpause(ms){return !C||C.fast?Promise.resolve():sleep(ms/cspeed())}
 
 async function combat(a,d){
  const human=isMe(a.owner)||isMe(d.owner);
- const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+(tw2.f==='stronghold'?'kingdom':tw2.f):null;/* Horde: vorerst Burg-Hintergrund des Königreichs */
+ const bgT=a.hero?G.terr[idx(a.hero.x,a.hero.y)]:'grass',twn=[a,d].find(x=>x.kind==='town'),dto=d.hero?objAt(idx(d.hero.x,d.hero.y)):null,tw2=twn?twn.ref:dto&&dto.type==='town'?dto:null,bgB=tw2?'k_burg_'+tw2.f:null;
  if(G.map==='wasserburg'&&!UI.sim){const want=bgB?bgB.replace('k_','k_wbg_'):'k_wbg_'+bgT;await wbgLoadK(want);if(!FULL[want])await wbgLoadK('k_wbg_grass')}
  C={bg:battleBg(bgT,bgB),sides:[a,d],stacks:[],round:0,obst:new Set(),log:[],fast:!human,fx:[],human,auto:!!UI.autoNext,active:null,reach:null,resolve:null,targeting:null,hover:-1,queue:[],waitQ:[]};
  UI.autoNext=false;
