@@ -55,6 +55,16 @@ jobs:
           # Versionsnummer für den Update-Hinweis im Spiel
           sed -i "s/const APP_VER='__BUILD__'/const APP_VER='${GITHUB_SHA::7}'/" _site/index.html
           grep -q "const APP_VER='${GITHUB_SHA::7}'" _site/index.html
+          # Prüfsumme je Bild in die Seite schreiben: geänderte Bilder bekommen eine neue Adresse (…webp?h=…) und werden sofort neu geladen
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          h = {str(f.relative_to('_site/img'))[:-5]: hashlib.md5(f.read_bytes()).hexdigest()[:8] for f in sorted(pathlib.Path('_site/img').rglob('*.webp'))}
+          p = pathlib.Path('_site/index.html'); s = p.read_text()
+          m = '/*IMGHASH*/{}/*IMGHASH-ENDE*/'
+          assert s.count(m) == 1, 'IMGHASH-Platzhalter fehlt'
+          p.write_text(s.replace(m, '/*IMGHASH*/' + json.dumps(h, separators=(',', ':')) + '/*IMGHASH-ENDE*/'))
+          print(len(h), 'Bilder mit Prüfsumme')
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

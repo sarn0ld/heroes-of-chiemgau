@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v7';
+const CACHE = 'hoc-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -25,7 +25,11 @@ self.addEventListener('fetch', e => {
   // Bilder & Co.: sofort aus dem Speicher, im Hintergrund aktualisieren
   e.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(r => {
-      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(async x => {
+        // ältere Fassungen desselben Bildes (andere ?h=-Prüfsumme) entfernen
+        if (url.search) for (const k of await x.keys()) { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) await x.delete(k); }
+        await x.put(req, c);
+      }); }
       return r;
     });
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
