@@ -418,7 +418,7 @@ function armyStr(arr,h){let s=0;for(const x of arr)if(x)s+=x.n*U[x.t].aiv;if(h)s
 
 const DEF_NAMES={ally:['Juli – der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd','Arne – der blonde Paladin mit langen vollen Locken und schwarzer Brille',
   'Stefan – der braunhaarige Barbar mit Schnauzbart','David – der Magier mit kurzem aschblondem/grauem Haar und Skateboard','Julebär – der drahtige Druide mit weißblondem Haar'],
- enemy:['Heinz vom Stein – der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit Eisenhelm, rotem Bart und Streitkolben','Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
+ enemy:['Heinz vom Stein – der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit rotem Bart und Streitkolben','Herzog Tassilo – der stolze Ritter-Herzog in Kettenhemd und Krone','Der Abt von Seeon – der finstere Totenbeschwörer in schwarzer Kutte','Wildschütz Jennerwein – der verwegene Wilderer mit Gamsbart und Stutzen',
   'Die Salzgräfin – die kühle Zauberin der Salinen in dunklem Samtkleid','Märchenkönig Ludwig – der schwärmerische König im Hermelinmantel','Graf vom Inn – der Ritter vom Inn mit Eisenhelm'],
  // die untoten Österreicher der Karte „Haberer & Habsburger“
  austria:['Sisi – die bleiche Geisterkaiserin im weißen Sternenkleid','Andreas Hofer – der Tiroler Geisterhauptmann der Schützen mit Rauschebart',
@@ -439,9 +439,9 @@ const TRAITS=[
  {k:/magier|zauber|hexe/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
  {k:/wilderer|j[äa]ger|sch[üu]tze/i,t:'Jäger',cls:'warrior',st:{att:1},mp:150,d:'+1 Angriff, +150 Bewegung'},
  {k:/raubritter/i,t:'Raubritter',cls:'warrior',st:{att:1},inc:{gold:200},d:'+1 Angriff, Wegzoll: +200 Gold pro Tag'},
- {k:/kaiserin/i,t:'Kaiserin',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
+ {k:/kaiserin/i,t:'Kaiserin',cls:'mage',inc:{gold:350},d:'+350 Gold pro Tag'},
  {k:/werwolf/i,t:'Werwolf',cls:'warrior',st:{att:1,def:1},d:'+1 Angriff, +1 Verteidigung'},
- {k:/k[öo]nig/i,t:'König',cls:'mage',inc:{gold:250},d:'+250 Gold pro Tag'},
+ {k:/k[öo]nig/i,t:'König',cls:'mage',inc:{gold:350},d:'+350 Gold pro Tag'},
  {k:/ritter|herzog|graf/i,t:'Ritter',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
  {k:/halbglatze|glatze/i,x:1,st:{pow:1},d:'👨‍🦲 Halbglatze: +1 Zaubermacht'},
  {k:/drahtig/i,x:1,mp:150,d:'🏃 Drahtig: +150 Bewegung'},
@@ -449,9 +449,14 @@ const TRAITS=[
  {k:/brille/i,x:1,st:{know:2},d:'👓 Brille: +2 Wissen'},
  {k:/kariert/i,x:1,st:{def:1},d:'🧥 Kariertes Hemd: +1 Verteidigung'},
  {k:/schnauzbart|bart|b[äa]rtig/i,x:1,st:{att:1},d:'🧔 Bart: +1 Angriff'},
- {k:/salz/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
+ {k:/salz|saline/i,x:1,inc:{crystal:1},d:'🧂 +1 Salz pro Tag'},
  {k:/geige/i,x:1,st:{pow:1},d:'Geige: +1 Zaubermacht'},
  {k:/butterfass/i,x:1,st:{def:1},d:'Butterfass: +1 Verteidigung'},
+ {k:/krone/i,x:1,st:{att:1},d:'👑 Krone: +1 Angriff'},
+ {k:/kettenhemd/i,x:1,st:{def:1},d:'Kettenhemd: +1 Verteidigung'},
+ {k:/eisenhelm/i,x:1,st:{def:1},d:'Eisenhelm: +1 Verteidigung'},
+ {k:/vom inn/i,x:1,mp:150,d:'Flussritter vom Inn: +150 Bewegung'},
+ {k:/kutte/i,x:1,st:{pow:1},d:'Schwarze Kutte: +1 Zaubermacht'},
 ];
 /* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
 function townImgKey(t){const s=slug(t.name),g=s+'-grab';return t.f==='covenant'&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}
@@ -2833,7 +2838,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
