@@ -3105,7 +3105,7 @@ Object.assign(A,{
  onInvites(){const m=myOnlineGames().find(x=>x.id===G.online.id);showInvites(m.invites||[]);const b=document.querySelector('#modal .choice.even .btn');if(b){b.textContent='Zurück';b.onclick=()=>showWaiting()}},
  onPeek(){closeModal();UI.peek=true;renderSide();liveCatchUp().then(liveWatch)},
  async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
-  toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug',human:true},{name:'debug',human:true}]})}).then(x=>x.json());
+  toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug '+APP_VER,human:true},{name:'debug',human:true}]/* Version im Namen: so sieht man, mit welcher Fassung gesendet wurde */})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
   catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
