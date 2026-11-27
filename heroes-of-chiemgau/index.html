@@ -1205,7 +1205,7 @@ function pickDialog(){const me=ME(),P=G.players[me],pk=P.pick,cur=G.heroes.find(
  const used=new Set(G.heroes.filter(h=>h.owner!==me).map(h=>baseName(h.name)));
  const card=e=>{const pq=perksOf(e.d);return `<label class="hp"><input type="radio" name="pkh" value="${esc(e.n)}"><span class="pic"><img src="img/helden/${slug(e.n)}.webp" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${esc(e.n)}</b><span class="small">${pq.title}</span><span class="pk">${pq.list.slice(0,4).join('<br>')}</span></label>`};
  const grp=(t,l)=>{const a=l.map(parseName).filter(e=>!used.has(e.n));return a.length?`<h3>${t}</h3><div class="hpick">${a.map(card).join('')}</div>`:''};
- const fcard=(v,img,t,d)=>`<label class="hp"><input type="radio" name="pkf" value="${v}" ${v===P.f?'checked':''}><span class="pic">${img}</span><b>${t}</b><span class="pk">${d}</span></label>`;
+ const fcard=(v,img,t,d)=>facCard('pkf',v,img,t,d,v===P.f);
  return new Promise(res=>{UI.pickRes=res;modal(`<div class="panel mpanel"><h2 style="text-align:center">⚔️ Wähle deinen Start</h2><p class="small" style="text-align:center">Du spielst <b style="color:${P.color}">${PCOLN[me]}</b>.</p>
   ${pk.h?`${grp('Freunde',DEF_NAMES.ally)}${grp('Österreicher (untot)',DEF_NAMES.austria)}${grp('Bösewichte',DEF_NAMES.enemy)}`:''}
   ${pk.f?`<h3>Fraktion</h3><div class="hpick">${FACS.map(f=>fcard(f,`<img src="img/orte/${f}.webp" alt="" width="84" height="84" style="object-fit:contain">`,FAC[f].n,FAC_D[f])).join('')}${fcard('random','<span style="font-size:60px">🎲</span>','Zufall','eine der drei')}</div>`:''}
@@ -2686,11 +2686,13 @@ function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option valu
  <div class="small" style="margin-top:6px">Gleiche Team-Nummer = Verbündete: sie greifen sich nicht an und sehen die Karte gemeinsam.${solo?'':N.mode==='online'?' Für jeden Menschen bekommst du nach dem Start einen Einladungslink.':' Ihr spielt abwechselnd an diesem Handy.'}</div>
  <div class="choice"><button class="btn big mbtn" style="font-size:21px" onclick="A.ngPlayersNext()">⚔️ Los geht’s!</button></div></div>`)}
 const FAC_D={kingdom:'Ritter, Schützen und Engel',covenant:'Untote – erwecken Gefallene als Skelette',stronghold:'Goblins, Orks und Ungeheuer – Kriegsgeschrei, kaum Magie'};
+/* Fraktion als Bildkarte (Solo-Einrichtung und „wählt selbst“) */
+function facCard(nm,v,img,t,d,on){return `<label class="hp"><input type="radio" name="${nm}" value="${v}" ${on?'checked':''}><span class="pic">${img}</span><b>${t}</b><span class="pk">${d}</span></label>`}
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
  <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🏘️ Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
  <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
- <h3>Deine Fraktion</h3>${FACS.map(f=>r('fac',f,`${FAC[f].town} ${FAC[f].n} <span class="small">(${FAC_D[f]})</span>`,N.fac===f)).join('')}${r('fac','random','🎲 Zufall',N.fac==='random')}
+ <h3>Deine Fraktion</h3><div class="hpick">${FACS.map(f=>facCard('fac',f,`<img src="img/orte/${f}.webp" alt="" width="84" height="84" style="object-fit:contain">`,FAC[f].n,FAC_D[f],N.fac===f)).join('')}${facCard('fac','random','<span style="font-size:60px">🎲</span>','Zufall','eine der drei',N.fac==='random')}</div>
  <div class="choice"><button class="btn big mbtn" onclick="A.ngMapNext()">Weiter ›</button></div></div>`)}
 
 /* ---------------- Eingabe ---------------- */
