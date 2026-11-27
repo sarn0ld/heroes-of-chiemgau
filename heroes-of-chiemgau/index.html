@@ -433,6 +433,7 @@ function parseName(l){if(typeof l!=='string')return l;l=cleanName(l);const m=l.m
 const TRAITS=[
  {k:/holzf[äa]ller/i,t:'Holzfäller',cls:'warrior',inc:{wood:2},d:'+2 Holz pro Tag'},
  {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
+ {k:/echsenwesen/i,t:'Echsenwesen',cls:'warrior',st:{att:2},d:'+2 Angriff'},/* Helge: wie Barbar, eigener Titel */
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
  {k:/druide/i,t:'Druide',cls:'mage',st:{def:1,know:1},inc:{wood:1},d:'+1 Verteidigung, +1 Wissen, +1 Holz pro Tag'},
