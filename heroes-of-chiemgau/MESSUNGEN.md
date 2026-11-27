@@ -1,0 +1,174 @@
+# Messungen, Analysen und Bilder mit Codex
+
+Diese Datei beschreibt, wie wir am Spiel messen, wie wir Spielverläufe und Fehler auswerten und wie Codex (ChatGPT) Bilder für das Spiel erzeugt.
+Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit Chromium.
+
+## 1. Messungen
+
+### Grundprinzip
+
+- Die Skripte öffnen das Spiel in einem Browser ohne Fenster (Playwright).
+  - Sie lassen ganze Partien **Computer gegen Computer** spielen, mit `UI.sim = true`: ohne Zeichnen, Dialoge und Ton.
+  - Spieler 0 spielt dabei mit derselben KI-Logik wie die Gegner.
+- Gerechnet wird in 4 Browser-Tabs gleichzeitig.
+  - Die Skripte warten auf das Rundenende (Promise von `endTurn()`), nicht auf ein Zeitlimit.
+  - Eine Partie auf der großen Karte dauert etwa 1 s.
+- **Höchstens 5 Minuten am Stück** messen. Längere Messungen laufen in Etappen, dazwischen auf Nachrichten des Spielers achten.
+  - Vorher sagen, wie lange es dauert.
+- Unter etwa 100 Partien je Stufe streuen die Ergebnisse stark.
+  - Mit kleinen Läufen (12–24 Partien) Tendenzen suchen, dann groß bestätigen.
+
+### Die Skripte
+
+| Skript | Misst | Dauer |
+|---|---|---|
+| `node tests/schwierigkeit.js 200 300 200` | Siegquote je Stufe (leicht/normal/schwer), Fraktionen zufällig | ≈ 2,5 min |
+| `node tests/schwierigkeit.js 0 0 0 chiemgau 100` | Stufe „brutal“ (fünfte Zahl) | ≈ 1 min |
+| `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
+| `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
+| `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
+| `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
+| `node tools/kampf-groessen.js <ordner>` | Bild: Größen aller Einheiten einer Fraktion im Kampf neben anderen Fraktionen | wenige s |
+| Test „tempo: …“ in `tests/run.js` | Bildrate beim Scrollen/Zoomen, auch mit 4-facher CPU-Drosselung (CDP `Emulation.setCPUThrottlingRate`) | Teil der Tests |
+
+### Zielwerte
+
+- **Siegquote** (Spieler gegen Computer, `tests/schwierigkeit.js`):
+
+  | Stufe | Ziel |
+  |---|---|
+  | leicht | ≈ 7/8 |
+  | normal | ≈ 5/8 |
+  | schwer | ≈ 1/8 |
+  | brutal | ≈ 1/20 |
+
+- **Fairness:**
+  - Nord gegen Süd etwa 50:50.
+  - An Tag 15 hat jeder Startort etwa 100 % des Teamdurchschnitts.
+  - Ungleiche Teams (z. B. 4:2) dürfen unfair sein.
+- **Anschluss von Kreaturen** (`tests/anschluss.js`, Stand Nr. 94):
+  - etwa 6 % der Begegnungen enden mit Anschluss, etwa 19 % mit Flucht.
+  - Vorher waren es 19 % bzw. 31 %. Der Spieler fand das zu häufig.
+- **Nach jeder Balance-Änderung** die Schwierigkeit messen (mindestens 200/300/200 Partien).
+  - Bei Abweichungen über das KI-Einkommen nachsteuern: `AIF(p)`, `WBG_AI`, `BRUTAL_GOLD`.
+
+### Wie ein Mess-Skript gebaut ist
+
+Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
+
+1. **Partie starten**
+   - `A.startWith({diff, map, players:[{ai:true, fac, hero, name}, …]})` legt die Partie an.
+   - Danach `UI.sim = true` und `UI.autoplay = true` setzen.
+2. **Mitschreiben**
+   - Die interessante Funktion umhüllen, z. B. `window.monMood = function(h, m){ const o = orig(h, m); rec.push(…); return o }`.
+   - Alle Funktionen sind global, deshalb ersetzt die Zuweisung sie für alle Aufrufer.
+   - Am Ende die alte Funktion zurücksetzen.
+3. **Laufen lassen**
+   - `endTurn()` anstoßen.
+   - Warten, bis `G.over` gesetzt ist, ein Tageslimit erreicht ist oder 30 s vergangen sind.
+4. **Auswerten**
+   - Die Ergebnisse als JSON aus dem Browser holen.
+   - In Node zusammenfassen (Anteile, Gruppen nach Woche/Stärke).
+
+## 2. Analysen
+
+### Spielverläufe der Spieler (Berichte)
+
+- **Offline-Partien:** Sie melden sich am Ende still beim Server (`autoReport`).
+  - Mitgeschickt werden der Spielstand, die Spieler und Geräteangaben (`m`, `br`, `os`, `scr`).
+  - Jedes Speichern im Spiel schickt zusätzlich einen Bericht mit `kind:'save'`.
+- **Online-Partien:** Der Server trägt sie beim Anlegen selbst ein (`kind:'online'`).
+  - Mit jedem Zug kommt das Gerät je Platz mit (`devs`).
+- Abschaltbar ist das in den Einstellungen („Spielverläufe senden“).
+- Liste und einzelne Partie abrufen:
+  ```bash
+  curl "https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/reports?k=$REPORT_KEY"
+  curl "https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/games/<id>?k=$REPORT_KEY"
+  ```
+- **Schlüssel:** `REPORT_KEY` liegt nur als Umgebungsvariable in den Einstellungen der Cloud-Umgebung.
+  - Er steht nie im Repo, in Commits oder Dateien.
+  - Fehlt er, den Spieler bitten, ihn dort einzutragen.
+- **Datenschutz:** Spielstände von Freunden bleiben auf unserem Server. Sie werden nicht an andere Dienste oder KIs weitergegeben (auch nicht an Codex).
+
+### Fehlersuche mit einem Spielstand
+
+1. **Code holen:** Der Spieler wählt im Menü „Spielstand zur Fehlersuche senden“ und bekommt einen Code `id-token`.
+   - Der Spielername enthält die App-Version (`debug <version>`).
+   - Die Version lässt sich in den Einstellungen antippen, dann wird sie kopiert.
+2. **Stand abrufen:**
+   ```bash
+   curl "https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/games/<id>?t=<token>"
+   ```
+3. **Stand nachstellen:** Im Browser (Playwright) `localStorage.setItem('kk_auto', <stand>)` setzen, dann `A.resume()`.
+   - Danach lässt sich die Situation Schritt für Schritt nachspielen.
+4. **Kampfprotokoll lesen:** `G.blog` (nur offline).
+   - Pro Kampf stehen dort Tag, Ort, Seiten, Sieger und die Stärke beider Seiten vorher und nachher.
+   - Damit lässt sich jede Niederlage nachvollziehen.
+5. **Rückblick ansehen:** `G.hist` enthält Positionen, Besitzer und Stärke je Tag.
+
+### Bildschirmfotos zum Prüfen
+
+- Das Spiel wird **zuerst im Handy-Format** geprüft, in Playwright mit `devices['iPhone 13']` oder `devices['Pixel 7']`.
+- Lokaler Webserver: `python3 -m http.server 8000` im Ordner `heroes-of-chiemgau/`.
+- Für Vergleichsbilder (jetzt / neu je Einheit) setzt ein kleines Pillow-Skript die Bilder nebeneinander, mit Beschriftung darunter.
+
+## 3. Bilder mit Codex (ChatGPT)
+
+### Wie der Zugriff eingerichtet wurde
+
+Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Konto des Spielers**, Bilder verbrauchen dessen Kontingent.
+
+1. **Installieren** (im Cloud-Container):
+   ```bash
+   npm install -g @openai/codex
+   ```
+2. **Gerätecode freischalten:** Der Spieler aktiviert in seinem ChatGPT-Konto unter **Einstellungen → Sicherheit** die Anmeldung per Gerätecode.
+   - Die normale Browser-Anmeldung funktioniert im Cloud-Container nicht.
+3. **Anmelden:**
+   ```bash
+   codex login --device-auth
+   ```
+   - Codex zeigt einen Link und einen Code.
+   - Der Spieler öffnet den Link auf Handy oder PC, meldet sich bei ChatGPT an und gibt den Code ein.
+   - Passwort und Token gehen dabei nie über Claude.
+4. **Wo die Anmeldung liegt:** Die Anmeldedaten liegen danach nur im Container unter `~/.codex/auth.json`.
+   - Sie kommen nie ins Repo.
+   - Wird der Container neu aufgesetzt (neue Sitzung), müssen Schritt 1 und 3 wiederholt werden.
+5. **Kontingent:** Bilder verbrauchen das Codex-Kontingent etwa 3- bis 5-mal schneller als Textanfragen.
+   - Bei sehr vielen Bildern kann ein Plus-Abo an sein Limit kommen.
+
+### Wie Bilder erzeugt werden
+
+- **Aufruf:**
+  ```bash
+  codex exec --skip-git-repo-check --image vorlage1.png --image vorlage2.png -- "Auftrag …" < /dev/null > auftrag.log 2>&1 &
+  ```
+  - Mehrere Aufträge laufen parallel im Hintergrund.
+  - `< /dev/null` verhindert, dass Codex auf Eingaben wartet.
+  - Fertig ist ein Auftrag, wenn kein `codex exec` mehr läuft (`pgrep -fc "codex exec"`).
+- **Ausgabe:**
+  - Codex läuft schreibgeschützt und kann nicht ins Projekt schreiben.
+  - Die PNGs landen unter `~/.codex/generated_images/<sitzung>/exec-….png`.
+  - Codex nennt die Pfade am Ende des Logs. Darum im Auftrag immer verlangen: „Nenne am Ende die PNG-Pfade im Format NAME: PFAD“.
+- **Stil:** Die Vorgaben stehen in `BILDER.md` und `tools/codex-bilder-prompt.md`.
+  - Figuren blicken nach rechts.
+  - Hintergrund transparent, quadratisch, keine Schrift.
+  - „anatomisch korrekt“ ausdrücklich verlangen (sonst verdrehte Arme).
+- **Bewährte Techniken:**
+  - **Stil + Form:** Zwei Vorlagen mitgeben.
+    - Das erste Bild liefert Malstil, Farben und Ausrüstung (das bisherige Bild).
+    - Das zweite liefert Haltung und Umriss (z. B. ein Entwurf oder eine andere Einheit wie der Armbrustschütze).
+    - So entstehen neue Posen im gleichen Stil.
+  - **Bearbeiten:** Das bisherige Bild mitgeben und nur eine Änderung verlangen, z. B. „die Axt brennt“ oder „keine Ketten/Schädel“.
+  - **Vergleich vor dem Einbau:** Erst ein Vergleichsbild (jetzt / neu) zeigen. Eingebaut wird nur, was der Spieler freigibt.
+- **Einbauen** (Pillow):
+  1. Fast durchsichtige Pixel entfernen.
+  2. Auf den Inhalt zuschneiden.
+  3. In 512×512 einpassen, mittig, Füße 6 px über dem Rand.
+  4. Als WebP speichern: Symbole 256 px, Stadtbilder Qualität 72.
+  - Danach bei Bedarf die Kampfgröße `sz` in `U` anpassen und mit `tools/kampf-groessen.js` prüfen.
+  - Die Behausungen in der Stadt staffeln die Bilder automatisch nach `sz`.
+- **Aktualisieren auf den Geräten:**
+  - Der Workflow schreibt beim Veröffentlichen eine Prüfsumme je Bild in die Seite (`IMG_H`).
+  - Die Bildadressen lauten dann `….webp?h=<prüfsumme>`.
+  - Geänderte Bilder werden so sofort neu geladen, unveränderte kommen weiter aus dem Speicher.

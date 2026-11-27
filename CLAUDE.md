@@ -24,6 +24,8 @@ node tests/schwierigkeit.js 200 300 200 # Siegquoten messen (Partien je Stufe le
 node tests/fairness-hh.js 12 30        # große Karte: Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30
 node tests/fairness-wbg.js 400 200      # Wasserburg: Altstadt gegen Süden (1:1, 2:2), Siege und Stärke je Startort an Tag 15/30; ~1,5 min
 node tests/fairness-wbg.js 0 0 normal "" 200 200   # Wasserburg jeder gegen jeden zu dritt und zu viert; ~1 min
+node tests/anschluss.js 24             # wie oft sich Kreaturen anschließen/fliehen, ~1–2 min
+node tools/kampf-groessen.js <ordner>  # Bild: Einheitengrößen im Kampf (eine Fraktion neben anderen)
 node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 6 Spieler) und 1 gegen 1 (Wasserburg–Kufstein): Siege je Startort; 80 Duelle ≈ 1 min
 cd server && npx --no-install wrangler deploy   # Online-Server veröffentlichen (wrangler muss angemeldet sein)
 ```
@@ -57,6 +59,8 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 `.github/workflows/spiel-veroeffentlichen.yml` testet zuerst (Job `tests`; schlägt einer fehl, wird nicht veröffentlicht), kopiert dann nur `index.html`, `sw.js`, Manifest, Icons und `img/` nach `_site` (Tests/Server werden nicht veröffentlicht) und stempelt `APP_VER`. Push auf den Entwicklungszweig genügt; nach etwa 4–5 Minuten (Tests + Veröffentlichen) sieht der Spieler den Update-Hinweis. „Spiel testen“ läuft nur noch von Hand.
 
 ## Arbeitsweise und Vorlieben des Projekts
+
+- **Wie gemessen, analysiert und mit Codex gemalt wird** (Skripte, Zielwerte, Berichte, Fehlersuche, Codex-Anmeldung per Gerätecode): `heroes-of-chiemgau/MESSUNGEN.md`.
 
 - **Bilder statt Emojis überall.** Neue Symbole mit Codex/GPT erzeugen (mehrere Aufträge parallel, `codex exec ... < /dev/null`, Stil-Vorgaben in `heroes-of-chiemgau/BILDER.md` und `tools/codex-bilder-prompt.md`). Codex kann nicht ins Projekt schreiben; die PNGs liegen unter `~/.codex/generated_images/…` und werden mit Pillow in WebP umgewandelt (Symbole 256 px, Figuren/Objekte 512 px, Stadtbilder 512 px mit WebP-Qualität 72, Geländetexturen höchstens 512 px und nahtlos). Danach in `EMOI` bzw. den Ladelisten eintragen und `BILDER.md` ergänzen.
 - **Knöpfe symmetrisch und gleich groß; Gold und Rohstoffe immer sichtbar** (auch in Dialogen: `#rbar`/`.tbar`). Bild und Text in einer Zeile, vertikal mittig.
