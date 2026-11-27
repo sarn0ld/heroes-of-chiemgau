@@ -229,6 +229,10 @@ T('taverne: Helge erscheint selten, wieder wenn nicht genommen, aber nie zweimal
   UI.town=t.id;A.hire(b.indexOf('Helge'));const nh=G.heroes[G.heroes.length-1];nh.x+=2;G.day+=7;const c=tavernCands(t,P).map(c=>c.n);Math.random=r0;
   const n=(G.names[0]||[]).map(l=>parseName(l).n);return {both,again:b.includes('Helge'),hired:nh.name,c,start:n.includes('Helge')||DEF_NAMES.ally.concat(DEF_NAMES.enemy,DEF_NAMES.austria).some(l=>parseName(l).n==='Helge')}});
  eq(r.both,1,'Helge doppelt angeboten');ok(r.again,'Helge kommt nach einer Woche nicht wieder');eq(r.hired,'Helge','nicht angeheuert');ok(!r.c.includes('Helge'),'Helge zweimal');ok(!r.start,'Helge am Anfang wählbar')});
+T('stadt: Computer auf brutal rekrutiert nie mehr als verfügbar, alte negative Werte werden repariert',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1)||__myTown();t.owner=1;G.players[1].diff='brutal';G.players[1].bot=true;G.players[1].res.gold=99999;G.players[1].res.crystal=999;for(let k=1;k<=7;k++)t.b['d'+k]=1;t.av=[11,9,7,5,4,3,2];t.gar=emptyArmy();aiTownTurn(t);const a=t.av.slice();
+  t.av=[-1,-1,0,0,0,0,0];fixReach();return {a,b:t.av.slice()}});
+ ok(r.a.every(v=>v>=0),'negativ nach dem Rekrutieren: '+r.a);ok(r.b.every(v=>v>=0),'nicht repariert: '+r.b)});
 T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
  eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});

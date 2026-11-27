@@ -960,7 +960,7 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
 const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
 function fixReach(){
- if(!G||!G.terr)return 0;for(const h of G.heroes)if(!h.sk)h.sk=starterSk(h);for(const P of G.players)for(const h of (P.tav||[]))if(!h.sk)h.sk=starterSk(h);const W=G.W,N=W*G.H;let changed=0;
+ if(!G||!G.terr)return 0;for(const o of G.objs)if(o.type==='town'&&o.av)o.av=o.av.map(v=>Math.max(0,v||0));/* alte Stände: negative Verfügbarkeit reparieren */for(const h of G.heroes)if(!h.sk)h.sk=starterSk(h);for(const P of G.players)for(const h of (P.tav||[]))if(!h.sk)h.sk=starterSk(h);const W=G.W,N=W*G.H;let changed=0;
  const landFor=i=>{const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const t=G.terr[idx(nx,ny)];if(TER[t].p&&t!=='road'&&t!=='bridge')c[t]=(c[t]||0)+1}let b='grass',m=0;for(const k in c)if(c[k]>m){m=c[k];b=k}return b};
  const om=new Map();for(const o of G.objs)if(o.type!=='deco')/* Zierbäume bleiben im Wald */om.set(idx(o.x,o.y),o);
  for(const [i,o] of om)if(!TER[G.terr[i]].p){G.terr[i]=landFor(i);changed++}
@@ -1152,7 +1152,7 @@ function newDay(){
  G.players.forEach((p,pi)=>{const inc=income(pi);RES.forEach(r=>p.res[r]+=inc[r])});
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
  for(const t of G.objs){if(t.type!=='town')continue;t.built=false;
-  if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]+=Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
+  if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
  if(week){for(const o of G.objs)if(o.type==='mon')o.n=Math.ceil(o.n*1.08);toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
@@ -1847,7 +1847,7 @@ function aiTownTurn(t){
  const F=FAC[t.f];
  /* ganz ohne Helden und ohne Gefahr: zuerst einen anheuern (vor dem Rekrutieren) – sonst bleibt der Computer tatenlos; bei Gefahr lieber die Garnison verstärken */
  if(t.b.tavern&&!G.heroes.some(h=>h.owner===t.owner)&&!aiTownDanger(t)&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
- for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1));if(n<=0)continue;
+ for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.min(t.av[k],Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1)));if(n<=0)continue;/* nie mehr als verfügbar (brutal hat rec>1) */
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
  if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<(pDiff(t.owner)==='brutal'?Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7))):Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10))))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
@@ -2846,7 +2846,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"],[69,"Taverne: links ein Freund, rechts ein noch freier anderer Held, zufällig und jede Woche neu; die mitgebrachten Truppen sind unterschiedlich"],[70,"Wasserburg: Computer auf „normal“ etwas stärker"],[71,"Computer heuern keine Freunde mehr an"],[72,"Freunde ausgeglichen: Juli bekommt seinen Bart (+1 Angriff), Arnes Brille gibt +2 Wissen, Julebär ohne Halbglatze"],[73,"Gegnerhelden ausgeglichen: Tassilo, Graf vom Inn, Abt, Salzgräfin, Ludwig und Sisi stärker"],[74,"Kampf: Zahlen und Reihenfolge in der Farbe des Spielers, Wildtiere grau – kein Verwechseln mehr"],[76,"Kampf: Spielerfarben kräftiger, nicht mehr abgedunkelt"],[75,"Kampf: Automatik lässt sich mit „Selbst“ wieder abbrechen – eingreifen oder fliehen"],[77,"Ein Wirt schwört, er habe ein geigendes Echsenwesen mit Krone und Skateboard gesehen. Keiner glaubt ihm."],[78,"Fehler behoben: eroberte Städte zeigten manchmal „-1 frei“"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
