@@ -60,7 +60,7 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 
 ## Arbeitsweise und Vorlieben des Projekts
 
-- **Wie gemessen, analysiert und mit Codex gemalt wird** (Skripte, Zielwerte, Berichte, Fehlersuche, Codex-Anmeldung per Gerätecode): `heroes-of-chiemgau/MESSUNGEN.md`.
+- **Wie gemessen, analysiert und mit Codex gemalt wird** (Skripte, Zielwerte, Berichte, Fehlersuche, Codex-Anmeldung über Anmelde- und Callback-URL): `heroes-of-chiemgau/MESSUNGEN.md`.
 
 - **Bilder statt Emojis überall.** Neue Symbole mit Codex/GPT erzeugen (mehrere Aufträge parallel, `codex exec ... < /dev/null`, Stil-Vorgaben in `heroes-of-chiemgau/BILDER.md` und `tools/codex-bilder-prompt.md`). Codex kann nicht ins Projekt schreiben; die PNGs liegen unter `~/.codex/generated_images/…` und werden mit Pillow in WebP umgewandelt (Symbole 256 px, Figuren/Objekte 512 px, Stadtbilder 512 px mit WebP-Qualität 72, Geländetexturen höchstens 512 px und nahtlos). Danach in `EMOI` bzw. den Ladelisten eintragen und `BILDER.md` ergänzen.
 - **Knöpfe symmetrisch und gleich groß; Gold und Rohstoffe immer sichtbar** (auch in Dialogen: `#rbar`/`.tbar`). Bild und Text in einer Zeile, vertikal mittig.

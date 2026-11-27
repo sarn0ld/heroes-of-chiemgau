@@ -122,18 +122,23 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
    ```bash
    npm install -g @openai/codex
    ```
-2. **Gerätecode freischalten:** Der Spieler aktiviert in seinem ChatGPT-Konto unter **Einstellungen → Sicherheit** die Anmeldung per Gerätecode.
-   - Die normale Browser-Anmeldung funktioniert im Cloud-Container nicht.
-3. **Anmelden:**
+2. **Anmeldung starten** (Claude, im Hintergrund, damit der Befehl weiterläuft):
    ```bash
-   codex login --device-auth
+   codex login > codex-login.log 2>&1 &
    ```
-   - Codex zeigt einen Link und einen Code.
-   - Der Spieler öffnet den Link auf Handy oder PC, meldet sich bei ChatGPT an und gibt den Code ein.
-   - Passwort und Token gehen dabei nie über Claude.
+   - Codex startet im Container einen kleinen Empfangs-Server auf `localhost:1455`.
+   - Ins Log schreibt Codex eine Anmelde-URL (`https://auth.openai.com/…`).
+   - Claude gibt diese URL an den Spieler weiter.
+3. **Spieler meldet sich an und schickt die Callback-URL zurück:**
+   - Der Spieler öffnet die URL auf Handy oder PC und meldet sich bei ChatGPT an.
+   - Danach leitet der Browser auf `http://localhost:1455/auth/callback?code=…` weiter. Die Seite lädt dort nicht, weil `localhost` auf dem Gerät des Spielers liegt, nicht im Container. Das ist gewollt.
+   - Der Spieler kopiert diese komplette Adresse aus der Adresszeile und schickt sie Claude.
+   - Claude ruft sie im Container auf: `curl "<callback-url>"`. Damit kommt sie beim wartenden `codex login` an, und Codex holt sich selbst das Token.
+   - Die Callback-URL gilt nur einmal und nur kurz. Sie wird nirgends gespeichert. Das Passwort geht nie über Claude.
+   - Ist die Zeit abgelaufen, `codex login` neu starten und mit einer frischen URL wiederholen.
 4. **Wo die Anmeldung liegt:** Die Anmeldedaten liegen danach nur im Container unter `~/.codex/auth.json`.
    - Sie kommen nie ins Repo.
-   - Wird der Container neu aufgesetzt (neue Sitzung), müssen Schritt 1 und 3 wiederholt werden.
+   - Wird der Container neu aufgesetzt (neue Sitzung), müssen Schritt 1 bis 3 wiederholt werden.
 5. **Kontingent:** Bilder verbrauchen das Codex-Kontingent etwa 3- bis 5-mal schneller als Textanfragen.
    - Bei sehr vielen Bildern kann ein Plus-Abo an sein Limit kommen.
 
@@ -176,9 +181,9 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
 
 ## 4. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
 
-- **Codex-Anmeldung** (`~/.codex/auth.json`): Neu anmelden wie oben beschrieben.
+- **Codex-Anmeldung** (`~/.codex/auth.json`): Neu anmelden wie oben beschrieben (Anmelde-URL hin, Callback-URL zurück).
 - **Cloudflare-Anmeldung** für `npx wrangler deploy` (`~/.config/.wrangler`).
-  - Neu anmelden mit `npx wrangler login`, siehe `server/README.md`.
+  - Neu anmelden mit `npx wrangler login`, genauso wie bei Codex: Anmelde-URL an den Spieler geben, er schickt die Callback-URL (`http://localhost:8976/…`) zurück, Claude ruft sie mit `curl` im Container auf. Siehe auch `server/README.md`.
   - Die Geheimnisse des Servers (`REPORT_KEY`, VAPID-Schlüssel) liegen bei Cloudflare und bleiben erhalten.
 - **Originale der Codex-Bilder:** Das sind PNGs in 1254 px unter `~/.codex/generated_images/`.
   - Im Repo liegen nur die verkleinerten WebP (512 px).
