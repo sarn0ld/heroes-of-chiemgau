@@ -234,6 +234,14 @@ T('kampf: Auto-Kampf gegen schwache Kreaturen wird gewonnen, mit Sound',async pg
   const pr=battle(side('hero',h),side('mon',m));for(let i=0;i<200&&G.mode==='combat';i++){await sleep(100);const b=document.querySelector('#modal [data-ask] .btn');if(b&&G.mode!=='combat')b.click()}
   for(let i=0;i<30;i++){const b=document.querySelector('#modal [data-ask] .btn');if(b)b.click();await sleep(80)}await pr;return {mode:G.mode,won:(G.players[0].st||{}).won||0,alive:G.heroes.includes(h),snd:[...new Set(__snd)]}});
  eq(r.mode,'map','Kampf nicht beendet');ok(r.alive,'Held verloren');ok(r.won>=1,'Sieg nicht gezählt');ok(r.snd.includes('hit')||r.snd.includes('shoot'),'kein Kampfsound: '+r.snd);ok(r.snd.includes('win'),'kein Siegsound')});
+T('kampf: Automatik lässt sich abbrechen – danach wartet die eigene Einheit wieder auf Eingabe',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h();h.army=[{t:'spear',n:40},{t:'bow',n:20},null,null,null,null,null];const m={type:'mon',t:'skel',n:60,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
+  const pr=battle(side('hero',h),side('mon',m));for(let i=0;i<50&&!(C&&C.resolve);i++)await sleep(100);const t0=!!(C&&C.resolve);
+  A.cAct('auto');await sleep(150);const on=!!(C&&C.auto);const lab1=(document.querySelector('[onclick*="cAct(\'auto\')"]')||{}).innerText||'';A.cAct('auto');const off=C&&!C.auto;
+  let waiting=false;for(let i=0;i<100;i++){await sleep(100);if(!C)break;const s=C.stacks&&C.cur!=null?null:null;if(C.resolve&&!C.auto){waiting=true;break}}
+  const lab2=(document.querySelector('[onclick*="cAct(\'auto\')"]')||{}).innerText||'';if(C){C.auto=true;if(C.resolve)C.resolve({type:'auto'})}for(let i=0;i<300&&G.mode==='combat';i++){await sleep(100);const b=document.querySelector('#modal [data-ask] .btn');if(b)b.click()}
+  return {t0,on,off,waiting,lab1,lab2}});
+ ok(r.t0,'Kampf wartet nicht auf Eingabe');ok(r.on,'Automatik nicht an');ok(/Selbst/.test(r.lab1),'Knopf zeigt nicht „Selbst“: '+r.lab1);ok(r.off,'Automatik nicht aus');ok(r.waiting,'eigene Einheit wartet nicht wieder auf Eingabe');ok(/Auto/.test(r.lab2),'Knopf zeigt nicht wieder „Auto“: '+r.lab2)});
 T('kampf: Kapitulationspreis ist positiv und Diplomatie macht sie billiger',async pg=>{
  const r=await pg.evaluate(()=>{__start();const h=__h();h.army[0]={t:'spear',n:20};const e=G.heroes.find(x=>x.owner===1);C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'spear',n:20},{side:1,t:'skel',n:5}]};const a=surrenderCost(0);h.sk=h.sk||{};h.sk.diplomatie=2;const b=surrenderCost(0);C=null;return {a,b}});
  ok(r.a>0,'Preis 0');ok(r.b<r.a,'Diplomatie wirkt nicht')});
