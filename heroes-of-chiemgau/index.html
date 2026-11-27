@@ -943,7 +943,8 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
   if(ob.type!=='ferry'&&G.terr[idx(x,y)]!=='dach'){/* in die Häuserzeile daneben (nicht auf die Brücke) */const h=[[1,0],[-1,0],[0,-1],[0,1]].map(([dx,dy])=>[x+dx,y+dy]).find(([a,b])=>inMap(a,b)&&G.terr[idx(a,b)]==='dach'&&!occ[idx(a,b)]);if(h)[x,y]=h}
   const i=idx(x,y);occ[i]=1;const o=at(i,ob);if(ob.type==='ferry')fe.push(o);
   if(k==='mine')guard(i,ob.kind==='gold'||n.startsWith('Säge')?1:0);
-  if(k==='schatz'){const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[G.diff]||1;const gj=[[-1,1],[0,1],[-1,0],[1,1],[-1,-1]].map(([dx,dy])=>idx(x+dx,y+dy)).find(j=>inMap(j%G.W,(j/G.W)|0)&&TER[G.terr[j]].p&&!occ[j]);if(gj!==undefined){occ[gj]=1;at(gj,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))})}}}
+  if(k==='schatz'){const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[G.diff]||1;const gj=[[-1,1],[0,1],[-1,0],[1,1],[-1,-1]].map(([dx,dy])=>idx(x+dx,y+dy)).find(j=>inMap(j%G.W,(j/G.W)|0)&&TER[G.terr[j]].p&&!occ[j]);if(gj!==undefined){occ[gj]=1;at(gj,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))})}
+   for(const [dx,dy,sc] of [[-1,-1,1.15],[1,-1,1.3],[1,1,1.1]]){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!TER[G.terr[j]].p&&!occ[j]){occ[j]=1;at(j,{type:'deco',name:sc>1.2?'Kosaklinde (Naturdenkmal)':'Alte Eiche',img:'wbg-baum',sc})}}/* drei große Bäume, nur Zierde (stehen im Wald, unbetretbar) */}}
  if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
 /* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
@@ -951,7 +952,7 @@ const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
 function fixReach(){
  if(!G||!G.terr)return 0;for(const h of G.heroes)if(!h.sk)h.sk=starterSk(h);for(const P of G.players)for(const h of (P.tav||[]))if(!h.sk)h.sk=starterSk(h);const W=G.W,N=W*G.H;let changed=0;
  const landFor=i=>{const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const t=G.terr[idx(nx,ny)];if(TER[t].p&&t!=='road'&&t!=='bridge')c[t]=(c[t]||0)+1}let b='grass',m=0;for(const k in c)if(c[k]>m){m=c[k];b=k}return b};
- const om=new Map();for(const o of G.objs)om.set(idx(o.x,o.y),o);
+ const om=new Map();for(const o of G.objs)if(o.type!=='deco')/* Zierbäume bleiben im Wald */om.set(idx(o.x,o.y),o);
  for(const [i,o] of om)if(!TER[G.terr[i]].p){G.terr[i]=landFor(i);changed++}
  const starts=[];for(const o of G.objs)if(o.type==='town')starts.push(idx(o.x,o.y));for(const h of G.heroes)starts.push(idx(h.x,h.y));
  if(!starts.length)return changed;
@@ -1838,7 +1839,7 @@ function objValue(h,o,P){
  const hs=armyStr(h.army,h);
  switch(o.type){
   case 'res':return o.kind==='gold'?o.amt:o.kind==='crystal'?o.amt*350:o.amt*150;
-  case 'camp':return 900;case 'chest':return 1200;case 'castle':return o.done?0:3500;case 'art':return 2500;
+  case 'camp':return 900;case 'deco':return 0;case 'chest':return 1200;case 'castle':return o.done?0:3500;case 'art':return 2500;
   case 'mine':return ally(o.owner,h.owner)||(o.owner<0&&leaveForHuman(o,h.owner))?0:o.kind==='gold'?4000:o.kind==='crystal'?2500:1800;
   case 'chapel':return h.bm?0:250;case 'maypole':return h.bl?0:250;
   case 'well':return h.mana<maxMana(h)*0.4&&!h.vis['w'+G.day]&&h.spells.length?300:0;
@@ -1937,6 +1938,7 @@ function drawObj(o){
   case 'res':iconMap(k,RICON[o.kind],cx,cy,26,true);break;
   case 'camp':iconMap(k,o.alm?'🛖':'🔥',cx,cy,26,true);break;
   case 'chest':iconMap(k,'🧰',cx,cy,26,true);break;
+  case 'deco':iconMap(k,'🌳',cx,cy-14,Math.round(44*(o.sc||1)),true);break;
   case 'art':iconMap(k,ART[o.a].i,cx,cy,26,true);ctx.strokeStyle='rgba(255,230,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,18,0,7);ctx.stroke();break;
   case 'mine':iconMap(k,{gold:'🍺',wood:'🪚',ore:'⛏️',crystal:'🏭'}[o.kind],cx-3,cy+2,28,true);if(!IMG[k])emoji(RICON[o.kind],cx+13,cy-12,15);flag(x+3,y+2,ownerCol(o.owner));break;
   case 'chapel':iconMap(k,'⛪',cx,cy,30,true);break;case 'maypole':iconMap(k,'🎋',cx,cy,30,true);break;
@@ -2615,7 +2617,7 @@ function describeTile(i){
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':ally(o.owner,ME())?'verbündet':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`${oi}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf`;break;
   case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=o.view?`${oi}${o.name} (deckt die Umgebung auf)`:`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
-  case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;
+  case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;case 'deco':s=`${oi}${o.name}`;break;
   case 'mon':s=`${uI(o.t)} ${monWord(o.n)} ${U[o.t].n} – Stärke: ${strVs(heroById(UI.sel),o)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
@@ -2818,7 +2820,7 @@ const CHANGELOG=[
  [62,"untote Österreicher auf allen Karten als Helden wählbar"],
  [63,"kein Absturz mehr, wenn während eines Computerkampfs eine neue Partie gestartet wird"],
  [64,"Browser: Seitenleiste mit denselben Knöpfen wie am Handy, größer, bleibt neben der Stadt stehen, nicht im Hauptmenü; Kampf läuft auf großen Bildschirmen flüssig; Karte lässt sich über die Ränder hinaus zoomen und schieben"]
-,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk"]];/*CHANGELOG-ENDE*/
+,[65,"Browser: größere Knöpfe im Kampf und in der Seitenleiste, Bild und Text in einer Zeile"],[66,"Marktplatz: Knöpfe zeigen grün, was man bekommt, und rot, was man abgibt – Kaufen und Verkaufen so leicht zu unterscheiden"],[67,"Computer greifen bei etwa gleich starken Helden ab und zu (4 %) doch an, statt sich ewig zu belauern"],[68,"Wasserburg: oben rechts der Burgstallhof – ein Schatz wie auf der Herreninsel, bewacht von Einhörnern – und ein bewachtes Sägewerk; dazu die Kosaklinde und zwei alte Eichen"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

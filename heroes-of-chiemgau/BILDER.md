@@ -159,7 +159,7 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 - `img/gelaende/pflaster.webp`, `leite.webp` (Innleite) und die Wasserburger Fassungen `wbg-grass`, `wbg-water`, `wbg-forest`, `wbg-road` (abgestimmt auf die Häuser)
 - `img/objekte/dachhaus1–4.webp`: Altstadthäuser aus der Vogelperspektive; Gelände „Häuser“ (`dach`) zeichnet je Feld eines davon auf Pflaster
 - Objektbilder dieser Karte liegen mit 256 px vor (das Spiel verkleinert ohnehin auf 256 px); Kampfhintergründe werden erst beim Kampf geladen (`wbgLoadK`)
-- `img/objekte/wbg-*.webp`: Minen (Bäckerei, Brauerei, Schmiede, Stahlbau, Holzlager, Holzhandel, Sägewerk), Schatz Burgstallhof (drei Weiden, nach Fotos recherchiert) und Wahrzeichen (Brucktor, Burg, Hungerturm, Rathaus, St. Jakob, Badria, Schöne Aussicht); ein Objekt nutzt sein Bild über `o.img`
+- `img/objekte/wbg-*.webp`: Minen (Bäckerei, Brauerei, Schmiede, Stahlbau, Holzlager, Holzhandel, Sägewerk), Schatz Burgstallhof (drei Weiden, nach Fotos recherchiert), `wbg-baum` (Kosaklinde und Eichen am Burgstallhof, Zierde) und Wahrzeichen (Brucktor, Burg, Hungerturm, Rathaus, St. Jakob, Badria, Schöne Aussicht); ein Objekt nutzt sein Bild über `o.img`
 - `img/orte/<bar>.webp` und `-grab.webp`: die acht Bars als Stadtbilder (Codex mit Internetsuche nach der echten Außenansicht, ohne Logos und Schrift)
 - `img/objekte/wbg-h-*.webp`: Hindernisse im Stadtkampf (Bierfässer, Marktstand, Brunnen, Handkarren, Biertisch, Blumenkübel, Litfaßsäule, Holzstapel) im Stil von Fels/Baum
 - `img/ui/innschleife.webp`: Symbol der Karte in der Kartenauswahl (Emoji 🏘)
