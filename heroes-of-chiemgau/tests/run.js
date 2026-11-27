@@ -237,6 +237,12 @@ T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fr
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
  ok(r.ok1,'normaler Stand als unbekannt erkannt');ok(!r.ok2,'unbekannte Einheit nicht erkannt');ok(!r.ok3,'unbekannte Fraktion nicht erkannt');ok(/Neue Version/.test(r.txt),'Hinweis fehlt');ok(r.dv,'Version fehlt in den Geräteinfos')});
+T('online: „wählt selbst“ – Held und Fraktion beim ersten Zug wählen',async pg=>{
+ const r=await pg.evaluate(async()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:2,pick:{h:1,f:1}}]});await sleep(300);
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===1);t.gar[0]={t:'spear',n:5};G.cur=1;UI.me=1;const before=G.heroes.find(h=>h.owner===1).name;
+  const pr=pickDialog();await sleep(200);const opts=[...document.querySelectorAll('#pkH option')].map(o=>o.value);document.getElementById('pkH').value='Arne';document.getElementById('pkF').value='stronghold';A.pickDone();await pr;
+  const h=G.heroes.find(x=>x.owner===1);return {before,opts,name:h.name,hf:h.f,pf:G.players[1].f,pn:G.players[1].name,tf:t.f,gar:t.gar[0]&&t.gar[0].t,pick:!!G.players[1].pick,stefan:opts.includes('Stefan'),juli:G.usedNames.includes('Juli')}});
+ eq(r.before,'Juli','Platzhalter');ok(r.opts.includes('Arne')&&!r.stefan,'Auswahl: '+r.opts);eq(r.name,'Arne','Held');eq(r.pf,'stronghold','Fraktion');eq(r.hf,'stronghold','Fraktion des Helden');eq(r.tf,'stronghold','Startstadt');eq(r.gar,'gob','Garnison umgewandelt');eq(r.pn,'Arne','Spielername');ok(!r.pick,'Auswahl bleibt offen');ok(!r.juli,'Platzhalter bleibt belegt')});
 T('stadt: nicht am Zug – nichts ausführbar',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=50000;A.openTown(t.id);G.cur=1;const g0=P.res.gold;A.build('tavern');A.recruit(0,1);return {gold:P.res.gold-g0,tav:!!t.b.tavern}});
  eq(r.gold,0,'Gold verändert');ok(!r.tav,'gebaut obwohl nicht dran')});
