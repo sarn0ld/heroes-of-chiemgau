@@ -24,6 +24,7 @@ node tests/schwierigkeit.js 200 300 200 # Siegquoten messen (Partien je Stufe le
 node tests/fairness-hh.js 12 30        # große Karte: Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30
 node tests/fairness-wbg.js 400 200      # Wasserburg: Altstadt gegen Süden (1:1, 2:2), Siege und Stärke je Startort an Tag 15/30; ~1,5 min
 node tests/fairness-wbg.js 0 0 normal "" 200 200   # Wasserburg jeder gegen jeden zu dritt und zu viert; ~1 min
+node tests/duell.js 150                # Fraktionen gegeneinander (Siegquote je Paarung, Stärke), ~4 min
 node tests/anschluss.js 24             # wie oft sich Kreaturen anschließen/fliehen, ~1–2 min
 node tools/kampf-groessen.js <ordner>  # Bild: Einheitengrößen im Kampf (eine Fraktion neben anderen)
 node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 6 Spieler) und 1 gegen 1 (Wasserburg–Kufstein): Siege je Startort; 80 Duelle ≈ 1 min
