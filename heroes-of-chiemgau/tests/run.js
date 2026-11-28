@@ -11,7 +11,10 @@ const filt=process.argv.slice(2).map(s=>s.toLowerCase());
 
 // ---------- Mini-Webserver ----------
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.json':'application/json','.webmanifest':'application/manifest+json','.m4a':'audio/mp4'};
-function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);
+function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{
+ /* Ausfall der Spielseite nachstellen (wie „There isn't a GitHub Pages site here“), ohne andere Tests zu stören */
+ const af=/[?&]ausfall=(\d{3})/.exec(q.url);if(af){r.writeHead(+af[1],{'content-type':'text/html; charset=utf-8'});r.end('<!doctype html><title>Site not found</title><h1>AUSFALL '+af[1]+'</h1>');return}
+ let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);
  if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
  s.listen(0,'127.0.0.1',()=>res(s))})}
 
@@ -904,6 +907,18 @@ T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig 
   for(let k=0;k<90;k++){UI.cam.x+=(Math.floor(k/30)%2?-30:30)/UI.z;UI.cam.y+=(k%20<10?12:-12)/UI.z;clampCam();await new Promise(r=>requestAnimationFrame(r));const t=performance.now();ft.push(t-last);last=t}ft.shift();ft.sort((a,b)=>a-b);out[z]={avg:ft.reduce((a,b)=>a+b,0)/ft.length,p95:ft[Math.floor(ft.length*.95)]}}return out});
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   Wasserburg Bildzeit',JSON.stringify(r));
  for(const z in r)ok(r[z].avg<60,`Zoom ${z}: Bildzeit im Schnitt ${r[z].avg.toFixed(1)} ms`)},{timeout:90000});
+
+T('pwa: fällt die Spielseite aus (404/503), zeigt der Service Worker die gespeicherte Fassung statt der Fehlerseite',async pg=>{
+ /* warten, bis der Service Worker die Seite steuert und das Spiel gespeichert hat */
+ await pg.evaluate(async()=>{await navigator.serviceWorker.ready;for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,100))});
+ ok(await pg.evaluate(()=>!!navigator.serviceWorker.controller),'Service Worker steuert die Seite nicht');
+ ok(await pg.evaluate(async()=>!!(await caches.match('./index.html'))),'Spiel nicht im Speicher');
+ const u=pg.url().split('?')[0];
+ for(const code of [404,503]){const resp=await pg.goto(u+'?ausfall='+code);await pg.waitForTimeout(500);
+  const t=await pg.evaluate(()=>({h1:(document.querySelector('h1')||{}).textContent||'',game:typeof A==='object'&&typeof G!=='undefined'}));
+  ok(!t.h1.includes('AUSFALL'),code+': Fehlerseite wird angezeigt');ok(t.game,code+': Spiel nicht geladen');eq(resp&&resp.status(),200,code+': Status der angezeigten Seite')}
+ /* Fehlerseite darf die gespeicherte Fassung nicht überschreiben */
+ ok(await pg.evaluate(async()=>{const r=await caches.match('./index.html');return !!r&&!(await r.text()).includes('AUSFALL')}),'Speicher enthält die Fehlerseite')});
 
 // =====================================================================
 // Ablauf

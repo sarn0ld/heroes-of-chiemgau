@@ -1,5 +1,5 @@
 // Heroes of Chiemgau – Service Worker: offline spielbar + Push „Du bist dran“
-const CACHE = 'hoc-v8';
+const CACHE = 'hoc-v9';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
@@ -18,8 +18,11 @@ self.addEventListener('fetch', e => {
     // immer beim Server nachfragen (der Browser-Zwischenspeicher hält die Seite sonst bis zu 10 Minuten)
     const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; });
     const cached = () => caches.match(key).then(r => r || caches.match('./index.html'));
+    // Fehlerseite (404/5xx, z. B. „There isn't a GitHub Pages site here“) nie statt des Spiels zeigen:
+    // dann die gespeicherte Fassung, nur ohne gespeicherte Fassung die Fehlerseite
+    const good = net.then(r => r.ok ? r : cached().then(c => c || r));
     const slow = new Promise(res => setTimeout(res, 5000)).then(cached);
-    e.respondWith(Promise.race([net.catch(cached), slow.then(r => r || net)]).then(r => r || net));
+    e.respondWith(Promise.race([good.catch(cached), slow.then(r => r || good)]).then(r => r || good));
     return;
   }
   // Bilder & Co.: sofort aus dem Speicher, im Hintergrund aktualisieren
