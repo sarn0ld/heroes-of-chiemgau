@@ -1,0 +1,83 @@
+# Heroes of Chiemgau – testen und auf Cloudflare Pages veröffentlichen
+#
+# Push auf main (mit Änderungen am Spiel): erst die ganze Testsuite, nur bei Grün veröffentlichen.
+# Andere Zweige: Tests nur von Hand (Knopf in der Pipeline), es wird nichts veröffentlicht.
+# „Run pipeline“ in GitLab (Build → Pipelines): testet und veröffentlicht main sofort.
+#
+# Benötigte CI/CD-Variablen (Settings → CI/CD → Variables):
+#   CLOUDFLARE_API_TOKEN   geheim: Masked + Protected (Rechte: Account → Cloudflare Pages → Edit;
+#                          für den Job „server“ zusätzlich Workers Scripts → Edit)
+#   CLOUDFLARE_ACCOUNT_ID  Kennung des Cloudflare-Kontos (nicht geheim)
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+stages: [test, deploy]
+
+.spiel-geaendert: &spiel-geaendert
+  - heroes-of-chiemgau/**/*
+  - .gitlab-ci.yml
+
+tests:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.63.0-noble   # Chromium ist im Image schon drin
+  timeout: 20m
+  interruptible: true          # ein neuerer Push ersetzt einen laufenden Testlauf
+  variables:
+    CI: "1"                    # Tempo-Richtwerte überspringen (gemeinsame Runner sind unterschiedlich schnell)
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  script:
+    - cd heroes-of-chiemgau
+    - npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+    - node tests/run.js
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+      changes: *spiel-geaendert
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH != "main"
+      when: manual
+      allow_failure: true
+
+veroeffentlichen:
+  stage: deploy
+  image: node:22
+  needs: [tests]
+  resource_group: cloudflare-pages   # nie zwei Veröffentlichungen gleichzeitig; neuere warten
+  environment:
+    name: production
+    url: https://heroes-of-chiemgau.pages.dev
+  script:
+    - test -n "$CLOUDFLARE_API_TOKEN" || { echo "CI/CD-Variable CLOUDFLARE_API_TOKEN fehlt (Settings → CI/CD → Variables)"; exit 1; }
+    - VER=$(echo "$CI_COMMIT_SHA" | cut -c1-7)
+    - bash heroes-of-chiemgau/tools/seite-bauen.sh "$CI_PROJECT_DIR/_site" "$VER"
+    - cd heroes-of-chiemgau/server && npm ci --no-audit --no-fund
+    - npx --no-install wrangler pages deploy "$CI_PROJECT_DIR/_site" --project-name heroes-of-chiemgau --branch main --commit-hash "$CI_COMMIT_SHA" --commit-message "$CI_COMMIT_TITLE" --commit-dirty=true
+    # Kontrolle: liefert die Seite die neue Version? (Cloudflare braucht manchmal ein paar Sekunden)
+    - |
+      for i in $(seq 1 12); do
+        if curl -s "https://heroes-of-chiemgau.pages.dev/?v=$RANDOM" | grep -q "const APP_VER='$VER'"; then echo "Live: APP_VER=$VER"; exit 0; fi
+        sleep 5
+      done
+      echo "Achtung: https://heroes-of-chiemgau.pages.dev liefert nach 60 s noch nicht APP_VER=$VER"; exit 1
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+      changes: *spiel-geaendert
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "web"
+
+# Online-Server (Cloudflare Worker) nur von Hand veröffentlichen – er ändert sich selten,
+# und ein Fehler träfe laufende Online-Partien.
+server:
+  stage: deploy
+  image: node:22
+  needs: []
+  resource_group: cloudflare-worker
+  script:
+    - test -n "$CLOUDFLARE_API_TOKEN" || { echo "CI/CD-Variable CLOUDFLARE_API_TOKEN fehlt"; exit 1; }
+    - cd heroes-of-chiemgau/server && npm ci --no-audit --no-fund
+    - npx --no-install wrangler deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
+      allow_failure: true

@@ -175,28 +175,27 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
   - Danach bei Bedarf die Kampfgröße `sz` in `U` anpassen und mit `tools/kampf-groessen.js` prüfen.
   - Die Behausungen in der Stadt staffeln die Bilder automatisch nach `sz`.
 - **Aktualisieren auf den Geräten:**
-  - Der Workflow schreibt beim Veröffentlichen eine Prüfsumme je Bild in die Seite (`IMG_H`).
+  - `tools/seite-bauen.sh` schreibt beim Veröffentlichen eine Prüfsumme je Bild in die Seite (`IMG_H`).
   - Die Bildadressen lauten dann `….webp?h=<prüfsumme>`.
   - Geänderte Bilder werden so sofort neu geladen, unveränderte kommen weiter aus dem Speicher.
 
 ## 4. Nach jedem Push: Veröffentlichung überwachen
 
-Die Regel steht in `CLAUDE.md` („Nach jedem Push den Workflow prüfen“). So läuft es praktisch ab:
+Die Regel steht in `CLAUDE.md` („Nach jedem Push die Pipeline prüfen“). So läuft es praktisch ab (Projekt-ID `89600642`, `API=https://gitlab.com/api/v4/projects/89600642`, Kopfzeile `PRIVATE-TOKEN: $GITLAB_PAT`):
 
-1. **Vor dem Push:** `git fetch origin ccr-d96ac0f2-e5eckb && git merge --no-edit FETCH_HEAD`, dann `git push -u origin ccr-d96ac0f2-e5eckb`.
-   - Das Repo heißt inzwischen `sarn0ld/heroes-of-chiemgau`. Git leitet automatisch um, der Hinweis „This repository moved“ ist harmlos.
-   - Der GitHub-MCP läuft weiter über `sarn0ld/claude-playground-`.
+1. **Vor dem Push:** `git fetch origin main && git merge --no-edit FETCH_HEAD`, dann `git push "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" main` (Token in der Ausgabe mit `sed` maskieren).
+   - Die Meldung „push negotiation failed; proceeding anyway“ ist harmlos.
 2. **Warten, ohne zu blockieren:** Claude startet einen Hintergrund-Wecker, etwa 5 Minuten (Monitor mit `sleep 330; echo …` oder ein Bash-Befehl im Hintergrund).
    - Ein `sleep` im Vordergrund ist gesperrt.
    - Während des Wartens kann der Spieler weiter schreiben.
-3. **Status abfragen:** GitHub-MCP `actions_list` mit `method: list_workflow_runs`, owner `sarn0ld`, repo `claude-playground-`, `perPage: 1–3`.
-   - Läuft er noch (`in_progress`), noch einmal 1–2 Minuten warten.
-4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden.
-5. **Rot (`failure`):** Protokoll holen mit `get_job_logs` (`run_id`, `failed_only: true`, `return_content: true`, `tail_lines: 40`). Unten steht, welcher Test fehlgeschlagen ist.
+3. **Status abfragen:** `curl -s -H "PRIVATE-TOKEN: $GITLAB_PAT" "$API/pipelines?ref=main&per_page=3"` (Felder `id`, `sha`, `status`).
+   - Läuft sie noch (`running`/`pending`), noch einmal 1–2 Minuten warten.
+4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden. Der Job `veroeffentlichen` prüft selbst, dass `heroes-of-chiemgau.pages.dev` die neue `APP_VER` liefert.
+5. **Rot (`failed`):** Jobs mit `$API/pipelines/<id>/jobs`, Protokoll des fehlgeschlagenen Jobs mit `$API/jobs/<job-id>/trace | tail -40`. Unten steht, welcher Test fehlgeschlagen ist.
    - Den Test lokal wiederholen: `node tests/run.js "<teil des namens>"`.
    - Bei echtem Fehler beheben und neu pushen, dem Spieler Bescheid geben.
-   - Bekannt wackelig unter Last ist „speichern: 5 Spielstände …“: Lokal ist er grün, beim nächsten Lauf meist auch. Dann reicht der nächste grüne Lauf.
-6. **Zurücknehmen:** Soll eine gepushte Änderung doch nicht live gehen (z. B. „erst pushen, wenn fertig“), den laufenden Lauf abbrechen: `actions_run_trigger` mit `method: cancel_workflow_run`, `run_id`.
+   - Bekannt wackelig unter Last ist „speichern: 5 Spielstände …“: Lokal ist er grün, beim nächsten Lauf meist auch. Dann den Job neu starten (`POST $API/jobs/<job-id>/retry`).
+6. **Zurücknehmen:** Soll eine gepushte Änderung doch nicht live gehen, die laufende Pipeline abbrechen: `POST $API/pipelines/<id>/cancel`.
 
 ## 5. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
 
