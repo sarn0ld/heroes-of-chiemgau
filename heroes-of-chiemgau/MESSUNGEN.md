@@ -206,4 +206,4 @@ Die Regel steht in `CLAUDE.md` („Nach jedem Push den Workflow prüfen“). So 
   - Die Geheimnisse des Servers (`REPORT_KEY`, VAPID-Schlüssel) liegen bei Cloudflare und bleiben erhalten.
 - **Originale der Codex-Bilder:** Das sind PNGs in 1254 px unter `~/.codex/generated_images/`.
   - Im Repo liegen nur die verkleinerten WebP (512 px).
-  - Wer ein Bild später neu zuschneiden oder als Vorlage nehmen will, nimmt das WebP aus `img/`. Als Vorlage für Codex reicht das.
+  - Die Originale werden bewusst nicht gesichert (Entscheidung des Spielers). Wer ein Bild später neu zuschneiden oder als Vorlage nehmen will, nimmt das WebP aus `img/`. Als Vorlage für Codex reicht das.
