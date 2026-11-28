@@ -2,7 +2,7 @@
 #
 # Push auf main (mit Änderungen am Spiel): erst die ganze Testsuite, nur bei Grün veröffentlichen.
 # Andere Zweige: Tests nur von Hand (Knopf in der Pipeline), es wird nichts veröffentlicht.
-# „Run pipeline“ in GitLab (Build → Pipelines): testet und veröffentlicht main sofort.
+# „Run pipeline“ in GitLab (Build → Pipelines) oder per API: testet und veröffentlicht main sofort.
 #
 # Benötigte CI/CD-Variablen (Settings → CI/CD → Variables):
 #   CLOUDFLARE_API_TOKEN   geheim: Masked + Protected (Rechte: Account → Cloudflare Pages → Edit;
@@ -12,7 +12,7 @@
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
 
 stages: [test, deploy]
 
@@ -35,7 +35,7 @@ tests:
   rules:
     - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
       changes: *spiel-geaendert
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
     - if: $CI_COMMIT_BRANCH != "main"
       when: manual
       allow_failure: true
@@ -64,7 +64,7 @@ veroeffentlichen:
   rules:
     - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
       changes: *spiel-geaendert
-    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")
 
 # Online-Server (Cloudflare Worker) nur von Hand veröffentlichen – er ändert sich selten,
 # und ein Fehler träfe laufende Online-Partien.
