@@ -518,7 +518,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
-function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
+function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});(G.players||[]).forEach(P=>{(P.tav||[]).forEach(h=>h&&ns.add(h.name));((P.tavOff||{}).c||[]).forEach(e=>e&&ns.add(e.n))});/* auch Taverne: geflohene Helden und gespeicherte Angebote */if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
