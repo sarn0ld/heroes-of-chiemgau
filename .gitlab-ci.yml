@@ -1,6 +1,8 @@
 # Heroes of Chiemgau – testen und auf Cloudflare Pages veröffentlichen
 #
 # Push auf main (mit Änderungen am Spiel): erst die ganze Testsuite, nur bei Grün veröffentlichen.
+# Freiminuten sparen: Änderungen nur an Doku, Messskripten oder Server lösen nichts aus.
+# Ganz ohne Pipeline pushen: git push -o ci.skip …
 # Andere Zweige: Tests nur von Hand (Knopf in der Pipeline), es wird nichts veröffentlicht.
 # „Run pipeline“ in GitLab (Build → Pipelines) oder per API: testet und veröffentlicht main sofort.
 #
@@ -16,8 +18,14 @@ workflow:
 
 stages: [test, deploy]
 
-.spiel-geaendert: &spiel-geaendert
-  - heroes-of-chiemgau/**/*
+.spiel-geaendert: &spiel-geaendert     # nur was die Spieler bekommen oder was die Tests prüfen
+  - heroes-of-chiemgau/index.html
+  - heroes-of-chiemgau/sw.js
+  - heroes-of-chiemgau/manifest.webmanifest
+  - heroes-of-chiemgau/*.png
+  - heroes-of-chiemgau/img/**/*
+  - heroes-of-chiemgau/tests/run.js
+  - heroes-of-chiemgau/tools/seite-bauen.sh
   - .gitlab-ci.yml
 
 tests:
@@ -27,11 +35,15 @@ tests:
   interruptible: true          # ein neuerer Push ersetzt einen laufenden Testlauf
   variables:
     CI: "1"                    # Tempo-Richtwerte überspringen (gemeinsame Runner sind unterschiedlich schnell)
+    JOBS: "4"                  # 4 Seiten parallel, auch wenn der Runner nur 2 Kerne hat
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
   script:
     - cd heroes-of-chiemgau
-    - npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+    - npm install --no-save --no-package-lock --no-audit --no-fund --prefer-offline --cache "$CI_PROJECT_DIR/.npm" playwright@1.63.0
     - node tests/run.js
+  cache:
+    key: npm-playwright-1.63.0
+    paths: [.npm/]
   rules:
     - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
       changes: *spiel-geaendert
@@ -54,13 +66,13 @@ veroeffentlichen:
     - bash heroes-of-chiemgau/tools/seite-bauen.sh "$CI_PROJECT_DIR/_site" "$VER"
     - cd heroes-of-chiemgau/server && npm ci --no-audit --no-fund
     - npx --no-install wrangler pages deploy "$CI_PROJECT_DIR/_site" --project-name heroes-of-chiemgau --branch main --commit-hash "$CI_COMMIT_SHA" --commit-message "$CI_COMMIT_TITLE" --commit-dirty=true
-    # Kontrolle: liefert die Seite die neue Version? (Cloudflare braucht manchmal ein paar Sekunden)
+    # Kontrolle: liefert die Seite die neue Version? (Cloudflare braucht manchmal über eine Minute)
     - |
-      for i in $(seq 1 12); do
-        if curl -s "https://heroes-of-chiemgau.pages.dev/?v=$RANDOM" | grep -q "const APP_VER='$VER'"; then echo "Live: APP_VER=$VER"; exit 0; fi
+      for i in $(seq 1 36); do
+        if curl -s -H 'Cache-Control: no-cache' "https://heroes-of-chiemgau.pages.dev/?v=$i$$" | grep -q "const APP_VER='$VER'"; then echo "Live nach $((i*5)) s: APP_VER=$VER"; exit 0; fi
         sleep 5
       done
-      echo "Achtung: https://heroes-of-chiemgau.pages.dev liefert nach 60 s noch nicht APP_VER=$VER"; exit 1
+      echo "Achtung: https://heroes-of-chiemgau.pages.dev liefert nach 3 min noch nicht APP_VER=$VER"; exit 1
   rules:
     - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
       changes: *spiel-geaendert
