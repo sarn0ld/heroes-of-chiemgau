@@ -12,7 +12,8 @@ for arg in sys.argv[2:]:
   a=im.split()[3];w,h=a.size  # Warnung, wenn die Figur im Original am Bildrand abgeschnitten ist
   rand=[n for n,pts in (('links',[(0,y) for y in range(0,h,2)]),('rechts',[(w-1,y) for y in range(0,h,2)]),('oben',[(x,0) for x in range(0,w,2)])) if sum(a.getpixel(q)>40 for q in pts)>3]
   if rand:print('WARNUNG',k,'berührt den Bildrand:',', '.join(rand),'– wahrscheinlich abgeschnitten, neu malen lassen')
-  im=im.crop(im.getbbox());s=min(512/im.width,506/im.height)
+  im=im.crop(a.point(lambda v:255 if v>40 else 0).getbbox())  # Zuschnitt ohne feinen Schleier am Rand
+  s=min(512/im.width,506/im.height)
   im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
   c=Image.new('RGBA',(512,512),(0,0,0,0));c.paste(im,((512-im.width)//2,506-im.height),im)
   out='img/%s/%s.webp'%(ordner,k);c.save(out,'WEBP',quality=85,method=6);print(out,c.getbbox())
