@@ -179,7 +179,26 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
   - Die Bildadressen lauten dann `….webp?h=<prüfsumme>`.
   - Geänderte Bilder werden so sofort neu geladen, unveränderte kommen weiter aus dem Speicher.
 
-## 4. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
+## 4. Nach jedem Push: Veröffentlichung überwachen
+
+Die Regel steht in `CLAUDE.md` („Nach jedem Push den Workflow prüfen“). So läuft es praktisch ab:
+
+1. **Vor dem Push:** `git fetch origin ccr-d96ac0f2-e5eckb && git merge --no-edit FETCH_HEAD`, dann `git push -u origin ccr-d96ac0f2-e5eckb`.
+   - Das Repo heißt inzwischen `sarn0ld/heroes-of-chiemgau`. Git leitet automatisch um, der Hinweis „This repository moved“ ist harmlos.
+   - Der GitHub-MCP läuft weiter über `sarn0ld/claude-playground-`.
+2. **Warten, ohne zu blockieren:** Claude startet einen Hintergrund-Wecker, etwa 5 Minuten (Monitor mit `sleep 330; echo …` oder ein Bash-Befehl im Hintergrund).
+   - Ein `sleep` im Vordergrund ist gesperrt.
+   - Während des Wartens kann der Spieler weiter schreiben.
+3. **Status abfragen:** GitHub-MCP `actions_list` mit `method: list_workflow_runs`, owner `sarn0ld`, repo `claude-playground-`, `perPage: 1–3`.
+   - Läuft er noch (`in_progress`), noch einmal 1–2 Minuten warten.
+4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden.
+5. **Rot (`failure`):** Protokoll holen mit `get_job_logs` (`run_id`, `failed_only: true`, `return_content: true`, `tail_lines: 40`). Unten steht, welcher Test fehlgeschlagen ist.
+   - Den Test lokal wiederholen: `node tests/run.js "<teil des namens>"`.
+   - Bei echtem Fehler beheben und neu pushen, dem Spieler Bescheid geben.
+   - Bekannt wackelig unter Last ist „speichern: 5 Spielstände …“: Lokal ist er grün, beim nächsten Lauf meist auch. Dann reicht der nächste grüne Lauf.
+6. **Zurücknehmen:** Soll eine gepushte Änderung doch nicht live gehen (z. B. „erst pushen, wenn fertig“), den laufenden Lauf abbrechen: `actions_run_trigger` mit `method: cancel_workflow_run`, `run_id`.
+
+## 5. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
 
 - **Codex-Anmeldung** (`~/.codex/auth.json`): Neu anmelden wie oben beschrieben (Anmelde-URL hin, Callback-URL zurück).
 - **Cloudflare-Anmeldung** für `npx wrangler deploy` (`~/.config/.wrangler`).
