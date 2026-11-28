@@ -42,6 +42,14 @@ T('quelltext: keine doppelten globalen Funktionsnamen (Namenskonflikt wie bei no
 T('quelltext: keine doppelten globalen const/let-Namen',()=>{
  const names=[...SRC.matchAll(/^(?:const|let) ([A-Za-z_$][\w$]*)\s*=/gm)].map(m=>m[1]);const seen=new Set(),dup=[];for(const n of names){if(seen.has(n))dup.push(n);seen.add(n)}
  ok(!dup.length,'doppelt: '+dup.join(', '))},{static:true});
+T('bilder: verkleinerte Fassungen (img/klein) vollständig und aktuell – sonst python3 tools/bilder-klein.py ausführen',async()=>{
+ const crypto=require('crypto'),K=path.join(ROOT,'img','klein'),liste=JSON.parse(fs.readFileSync(path.join(K,'quellen.json'),'utf8'));
+ const ord=/const KLEIN=new Set\(\[([^\]]*)\]\)/.exec(SRC);ok(ord,'KLEIN fehlt in index.html');const fehl=[];const soll=new Set();
+ for(const o of ord[1].match(/[a-z0-9_-]+/g))for(const f of fs.readdirSync(path.join(ROOT,'img',o)).filter(f=>f.endsWith('.webp'))){const rel=o+'/'+f;soll.add(rel);
+  const md5=crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT,'img',o,f))).digest('hex').slice(0,12);
+  if(liste[rel]!==md5||!fs.existsSync(path.join(K,o,f)))fehl.push(rel)}
+ ok(!fehl.length,'fehlt oder veraltet: '+fehl.slice(0,6).join(', '));
+ const zuviel=Object.keys(liste).filter(r=>!soll.has(r));ok(!zuviel.length,'Fassung ohne Original: '+zuviel.slice(0,6).join(', '))},{static:true});
 T('quelltext: jedes Emoji-Bild (EMOI) existiert als Datei',()=>{
  const m=SRC.match(/const EMOI=(\{.*?\});/);ok(m,'EMOI nicht gefunden');const map=JSON.parse(m[1]);
  const miss=Object.values(map).filter(p=>!fs.existsSync(path.join(ROOT,'img',p+'.webp')));ok(Object.keys(map).length>80,'zu wenige Zuordnungen');ok(!miss.length,'fehlt: '+miss.join(', '))},{static:true});
@@ -932,7 +940,7 @@ T('pwa: fällt die Spielseite aus (404/503), zeigt der Service Worker die gespei
   if(t.opt.static){try{await t.fn()}catch(e){err=e.message}}
   else{const ctx=await b.newContext(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:{...devices['iPhone 13']});const pg=await ctx.newPage();const errs=[],miss=[];
    pg.on('pageerror',e=>errs.push(e.message));if(process.env.LOG){pg.on('console',m=>console.log('    >',m.text()));pg.on('response',r=>{if(r.status()>=400)console.log('    > HTTP',r.status(),r.url())})}pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
-   try{await pg.goto(base);await pg.waitForTimeout(700);await pg.evaluate(START);
+   try{await pg.goto(base);/* statt fester Pause: warten, bis alle beim Start geladenen Bilder bereit sind */await pg.waitForFunction(()=>typeof IMGSRC==='object'&&Object.keys(IMGSRC).every(k=>IMGSRC[k]!==null||IMGFAIL[k]),null,{timeout:15000});await pg.waitForTimeout(150);await pg.evaluate(START);
     await Promise.race([t.fn(pg),new Promise((_,rej)=>setTimeout(()=>rej(new Fail('Zeitüberschreitung')),t.opt.timeout||45000))]);
     await pg.waitForTimeout(150);if(errs.length)throw new Fail('JS-Fehler: '+errs.slice(0,2).join(' | '));if(miss.length)throw new Fail('fehlende Dateien: '+[...new Set(miss)].slice(0,4).join(', '))}
    catch(e){err=e instanceof Fail?e.message:'Absturz: '+String(e.message||e).split('\n')[0]}

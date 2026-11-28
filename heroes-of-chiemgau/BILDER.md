@@ -202,3 +202,13 @@ Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchten
 
 Grabesbund (`_covenant`): Gruftrat (hall2), Knochenkapitol (hall3), Schattenzitadelle (citadel), Totenschenke (tavern), Nekromantengilde I/II (mage1/mage2), Knochenmarkt (market) – schwarzer Stein, violette Lichter, Knochen.
 Horde (`_stronghold`): Häuptlingshütte, Kriegshäuptlingshalle, Palisadenburg, Grogstube, Schamanenzelt, Tauschplatz – Holz, Fell, Hörnerschädel-Banner. Namen in `BLD_F` (index.html).
+
+## Verkleinerte Fassungen
+
+Das Spiel lädt Symbole und Kartenbilder aus `img/klein/` (höchstens 256 px, schneller beim Start). Nach jedem neuen oder geänderten Bild:
+
+```bash
+python3 tools/bilder-klein.py
+```
+
+`tools/bild-einbau.py` ruft das automatisch auf. Der Test „bilder: verkleinerte Fassungen …“ schlägt fehl, wenn eine Fassung fehlt oder veraltet ist.

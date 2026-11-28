@@ -17,3 +17,6 @@ for arg in sys.argv[2:]:
   im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
   c=Image.new('RGBA',(512,512),(0,0,0,0));c.paste(im,((512-im.width)//2,506-im.height),im)
   out='img/%s/%s.webp'%(ordner,k);c.save(out,'WEBP',quality=85,method=6);print(out,c.getbbox())
+# verkleinerte Fassung (img/klein) gleich mit erzeugen, sonst schlägt der Test „bilder: verkleinerte Fassungen …“ fehl
+import subprocess, pathlib
+subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('bilder-klein.py'))], check=True)
