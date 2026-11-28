@@ -1,10 +1,13 @@
 # Heroes of Chiemgau – testen und auf Cloudflare Pages veröffentlichen
 #
-# Push auf main (mit Änderungen am Spiel): erst die ganze Testsuite, nur bei Grün veröffentlichen.
-# Freiminuten sparen: Änderungen nur an Doku, Messskripten oder Server lösen nichts aus.
-# Ganz ohne Pipeline pushen: git push -o ci.skip …
+# Push auf main (mit Änderungen am Spiel): ein einziger Job testet und veröffentlicht nur bei Grün.
 # Andere Zweige: Tests nur von Hand (Knopf in der Pipeline), es wird nichts veröffentlicht.
 # „Run pipeline“ in GitLab (Build → Pipelines) oder per API: testet und veröffentlicht main sofort.
+#
+# Freiminuten sparen (kostenlos 400 min/Monat):
+# - Änderungen nur an Doku, Messskripten oder Server lösen nichts aus.
+# - Ganz ohne Pipeline pushen: git push -o ci.skip …
+# - Testen und Veröffentlichen in EINEM Job: kein zweites Image, kein zweiter Klon.
 #
 # Benötigte CI/CD-Variablen (Settings → CI/CD → Variables):
 #   CLOUDFLARE_API_TOKEN   geheim: Masked + Protected (Rechte: Account → Cloudflare Pages → Edit;
@@ -18,6 +21,9 @@ workflow:
 
 stages: [test, deploy]
 
+variables:
+  GIT_DEPTH: "1"               # nur der aktuelle Stand, keine Geschichte
+
 .spiel-geaendert: &spiel-geaendert     # nur was die Spieler bekommen oder was die Tests prüfen
   - heroes-of-chiemgau/index.html
   - heroes-of-chiemgau/sw.js
@@ -26,36 +32,38 @@ stages: [test, deploy]
   - heroes-of-chiemgau/img/**/*
   - heroes-of-chiemgau/tests/run.js
   - heroes-of-chiemgau/tools/seite-bauen.sh
+  - heroes-of-chiemgau/tools/live-pruefen.js
   - .gitlab-ci.yml
 
-tests:
-  stage: test
-  image: mcr.microsoft.com/playwright:v1.63.0-noble   # Chromium ist im Image schon drin
+.testen: &testen
+  image: mcr.microsoft.com/playwright:v1.63.0-noble   # Node und Chromium sind im Image schon drin
   timeout: 20m
-  interruptible: true          # ein neuerer Push ersetzt einen laufenden Testlauf
+  interruptible: true          # ein neuerer Push ersetzt einen laufenden Lauf
   variables:
     CI: "1"                    # Tempo-Richtwerte überspringen (gemeinsame Runner sind unterschiedlich schnell)
-    JOBS: "4"                  # 4 Seiten parallel, auch wenn der Runner nur 2 Kerne hat
+    JOBS: "4"
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-v1
+    paths: [.npm/]
+
+tests:
+  <<: *testen
+  stage: test
   script:
     - cd heroes-of-chiemgau
-    - npm install --no-save --no-package-lock --no-audit --no-fund --prefer-offline --cache "$CI_PROJECT_DIR/.npm" playwright@1.63.0
+    - npm install --no-save --no-package-lock --no-audit --no-fund --prefer-offline playwright@1.63.0
     - node tests/run.js
-  cache:
-    key: npm-playwright-1.63.0
-    paths: [.npm/]
   rules:
-    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
-      changes: *spiel-geaendert
-    - if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"
+    - if: $CI_COMMIT_BRANCH != "main" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")
     - if: $CI_COMMIT_BRANCH != "main"
       when: manual
       allow_failure: true
 
 veroeffentlichen:
+  <<: *testen
   stage: deploy
-  image: node:22
-  needs: [tests]
   resource_group: cloudflare-pages   # nie zwei Veröffentlichungen gleichzeitig; neuere warten
   environment:
     name: production
@@ -63,16 +71,16 @@ veroeffentlichen:
   script:
     - test -n "$CLOUDFLARE_API_TOKEN" || { echo "CI/CD-Variable CLOUDFLARE_API_TOKEN fehlt (Settings → CI/CD → Variables)"; exit 1; }
     - VER=$(echo "$CI_COMMIT_SHA" | cut -c1-7)
-    - bash heroes-of-chiemgau/tools/seite-bauen.sh "$CI_PROJECT_DIR/_site" "$VER"
-    - cd heroes-of-chiemgau/server && npm ci --no-audit --no-fund
-    - npx --no-install wrangler pages deploy "$CI_PROJECT_DIR/_site" --project-name heroes-of-chiemgau --branch main --commit-hash "$CI_COMMIT_SHA" --commit-message "$CI_COMMIT_TITLE" --commit-dirty=true
-    # Kontrolle: liefert die Seite die neue Version? (Cloudflare braucht manchmal über eine Minute)
-    - |
-      for i in $(seq 1 36); do
-        if curl -s -H 'Cache-Control: no-cache' "https://heroes-of-chiemgau.pages.dev/?v=$i$$" | grep -q "const APP_VER='$VER'"; then echo "Live nach $((i*5)) s: APP_VER=$VER"; exit 0; fi
-        sleep 5
-      done
-      echo "Achtung: https://heroes-of-chiemgau.pages.dev liefert nach 3 min noch nicht APP_VER=$VER"; exit 1
+    - (cd heroes-of-chiemgau/server && npm ci --no-audit --no-fund --prefer-offline)
+    - cd heroes-of-chiemgau
+    - npm install --no-save --no-package-lock --no-audit --no-fund --prefer-offline playwright@1.63.0
+    - node tests/run.js
+    - bash tools/seite-bauen.sh "$CI_PROJECT_DIR/_site" "$VER"
+    - cd server
+    - set -o pipefail; npx --no-install wrangler pages deploy "$CI_PROJECT_DIR/_site" --project-name heroes-of-chiemgau --branch main --commit-hash "$CI_COMMIT_SHA" --commit-message "$CI_COMMIT_TITLE" --commit-dirty=true | tee "$CI_PROJECT_DIR/deploy.log"
+    # Kontrolle ohne teures Warten: die eindeutige Adresse dieser Veröffentlichung muss die neue Version liefern.
+    # Die Hauptadresse zieht bei Cloudflare manchmal erst nach 1–2 Minuten nach; dafür keine Minuten verbrennen.
+    - node ../tools/live-pruefen.js "$CI_PROJECT_DIR/deploy.log" "$VER"
   rules:
     - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
       changes: *spiel-geaendert
@@ -82,7 +90,7 @@ veroeffentlichen:
 # und ein Fehler träfe laufende Online-Partien.
 server:
   stage: deploy
-  image: node:22
+  image: node:22-slim
   needs: []
   resource_group: cloudflare-worker
   script:

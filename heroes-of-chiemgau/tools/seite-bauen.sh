@@ -20,14 +20,17 @@ sed -i "s/const APP_VER='__BUILD__'/const APP_VER='${VER}'/" "$ZIEL/index.html"
 grep -q "const APP_VER='${VER}'" "$ZIEL/index.html"
 
 # Prüfsumme je Bild in die Seite schreiben: geänderte Bilder bekommen eine neue Adresse (…webp?h=…) und werden sofort neu geladen
-python3 - "$ZIEL" <<'PY'
-import hashlib, json, pathlib, sys
-z = pathlib.Path(sys.argv[1])
-h = {str(f.relative_to(z / 'img'))[:-5]: hashlib.md5(f.read_bytes()).hexdigest()[:8] for f in sorted((z / 'img').rglob('*.webp'))}
-p = z / 'index.html'; s = p.read_text()
-m = '/*IMGHASH*/{}/*IMGHASH-ENDE*/'
-assert s.count(m) == 1, 'IMGHASH-Platzhalter fehlt'
-p.write_text(s.replace(m, '/*IMGHASH*/' + json.dumps(h, separators=(',', ':')) + '/*IMGHASH-ENDE*/'))
-print(len(h), 'Bilder mit Prüfsumme')
-PY
+node - "$ZIEL" <<'JS'
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const z=process.argv[2],root=path.join(z,'img'),h={};
+const walk=d=>fs.readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0).forEach(e=>{const f=path.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.webp'))h[path.relative(root,f).split(path.sep).join('/').slice(0,-5)]=crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0,8)});
+walk(root);
+const p=path.join(z,'index.html'),s=fs.readFileSync(p,'utf8'),m='/*IMGHASH*/{}/*IMGHASH-ENDE*/';
+if(s.split(m).length!==2)throw new Error('IMGHASH-Platzhalter fehlt');
+/* Reihenfolge wie früher in Python: Dateipfade samt Endung, Teil für Teil verglichen */
+const cmp=(a,b)=>{const x=(a+'.webp').split('/'),y=(b+'.webp').split('/');for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return x.length-y.length};
+const o={};Object.keys(h).sort(cmp).forEach(k=>o[k]=h[k]);
+fs.writeFileSync(p,s.replace(m,()=>'/*IMGHASH*/'+JSON.stringify(o)+'/*IMGHASH-ENDE*/'));
+console.log(Object.keys(o).length,'Bilder mit Prüfsumme');
+JS
 echo "Seite in $ZIEL, APP_VER=$VER"

@@ -190,7 +190,7 @@ Die Regel steht in `CLAUDE.md` („Nach jedem Push die Pipeline prüfen“). So 
    - Während des Wartens kann der Spieler weiter schreiben.
 3. **Status abfragen:** `curl -s -H "PRIVATE-TOKEN: $GITLAB_PAT" "$API/pipelines?ref=main&per_page=3"` (Felder `id`, `sha`, `status`).
    - Läuft sie noch (`running`/`pending`), noch einmal 1–2 Minuten warten.
-4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden. Der Job `veroeffentlichen` prüft selbst, dass `heroes-of-chiemgau.pages.dev` die neue `APP_VER` liefert.
+4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden. Der Job `veroeffentlichen` prüft selbst (`tools/live-pruefen.js`), dass die eindeutige Adresse der Veröffentlichung die neue `APP_VER` liefert. Die Hauptadresse `heroes-of-chiemgau.pages.dev` zieht bei Cloudflare manchmal erst nach einigen Minuten nach.
 5. **Rot (`failed`):** Jobs mit `$API/pipelines/<id>/jobs`, Protokoll des fehlgeschlagenen Jobs mit `$API/jobs/<job-id>/trace | tail -40`. Unten steht, welcher Test fehlgeschlagen ist.
    - Den Test lokal wiederholen: `node tests/run.js "<teil des namens>"`.
    - Bei echtem Fehler beheben und neu pushen, dem Spieler Bescheid geben.
