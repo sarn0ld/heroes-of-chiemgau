@@ -233,6 +233,16 @@ T('taverne: Computer heuern nie einen Freund an (auch als Verbündete)',async pg
    for(let p=1;p<4;p++){const t=G.objs.find(o=>o.type==='town'&&o.owner===p)||G.objs.find(o=>o.type==='town');const own=t.owner;t.owner=p;for(let i=0;i<12;i++){const h=hireHero(t);if(fr.has(baseName(h.name)))bad.push(map+':'+p+':'+h.name);removeHero(h)}t.owner=own}}
   return bad});
  eq(r.length,0,'Computer hat Freunde angeheuert: '+r.join(', '))});
+T('taverne: Angebot bleibt beim Wechsel zwischen Städten verschiedener Fraktionen gleich, nur die Truppe passt sich an (auch alte Spielstände)',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const P=G.players[0],t1=__myTown(),t2=G.objs.find(o=>o.type==='town'&&o!==t1);t1.b.tavern=1;t2.b.tavern=1;t2.f=t1.f==='covenant'?'kingdom':'covenant';
+  const fa=t=>FAC[t.f].units;const show=t=>tavernCands(t,P).map(c=>({n:c.n,a:JSON.stringify(c.army),own:c.army.filter(Boolean).every(x=>fa(t).includes(x.t))}));
+  P.tavOff=null;const a1=show(t1),b=show(t2),a2=show(t1),b2=show(t2);
+  /* alter Spielstand: Angebot mit f und army */
+  P.tavOff={w:Math.floor((G.day-1)/7),f:t1.f,c:[{n:'Altheld',d:'x',army:[{t:fa(t1)[0],n:9}]},null]};const o=show(t1),o2=show(t2);
+  return {same:a1.map(x=>x.n).join()===b.map(x=>x.n).join(),stable:a1.map(x=>x.a).join()===a2.map(x=>x.a).join()&&b.map(x=>x.a).join()===b2.map(x=>x.a).join(),
+   own:a1.concat(b).every(x=>x.own),old:o[0]&&o[0].n==='Altheld'&&o[0].a===JSON.stringify([{t:fa(t1)[0],n:9}]),old2:o2[0]&&o2[0].n==='Altheld'&&o2[0].own,f:P.tavOff.f}});
+ ok(r.same,'andere Helden in der Stadt einer anderen Fraktion');ok(r.stable,'Truppe ändert sich beim Hin- und Herwechseln');ok(r.own,'Truppe passt nicht zur Fraktion der Stadt');
+ ok(r.old,'alter Spielstand: Angebot verloren');ok(r.old2,'alter Spielstand: andere Fraktion');eq(r.f,undefined,'alte Kennung f nicht entfernt')});
 T('taverne: Helge erscheint selten, wieder wenn nicht genommen, aber nie zweimal',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=50000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;
   const r0=Math.random;Math.random=()=>0.001;P.tavOff=null;const a=tavernCands(t,P).map(c=>c.n);const both=a.filter(n=>n==='Helge').length;
