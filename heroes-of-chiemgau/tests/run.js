@@ -317,7 +317,7 @@ T('speichern: 5 Spielstände – speichern, überschreiben nach Rückfrage, lade
   await sleep(300);return {sideTxt,btnSave,slots,m1,keep,d1,loaded,menuLoad,gone,onl}});
  for(let k=0;k<80&&!got.includes('/reports');k++)await pg.waitForTimeout(100);/* Hochladen läuft im Hintergrund */
  ok(r.btnSave,'kein Speichern-Knopf im Seitenmenü');eq(r.slots,5,'Plätze');ok(r.m1&&r.m1.day===r.d1,'Platz 1 nicht belegt');eq(r.keep,r.d1,'trotz Abbrechen überschrieben');
- eq(r.loaded,r.d1,'falscher Stand geladen');ok(r.menuLoad,'kein „Spielstand laden“ im Hauptmenü');ok(r.gone,'nicht gelöscht');ok(!r.onl,'Knöpfe im Online-Spiel');ok(got.includes('/reports'),'nicht hochgeladen: '+got)},{timeout:40000});
+ eq(r.loaded,r.d1,'falscher Stand geladen');ok(r.menuLoad,'kein „Spielstand laden“ im Hauptmenü');ok(r.gone,'nicht gelöscht');ok(!r.onl,'Knöpfe im Online-Spiel');ok(got.includes('/reports'),'nicht hochgeladen: '+got)},{timeout:40000,nosw:true});
 T('runde: Zug beenden – KI zieht, nächster Tag, Autospeicherstand',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const d0=G.day;endTurn();for(let i=0;i<150&&(G.day===d0||G.cur!==0);i++)await sleep(100);UI.autoplay=false;return {d:G.day-d0,cur:G.cur,auto:!!readAuto()}});
  eq(r.d,1,'Tag nicht weitergezählt');eq(r.cur,0,'nicht wieder am Zug');ok(r.auto,'kein Autospeicherstand')});
@@ -610,7 +610,7 @@ T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in
  const r=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';G.players[1].out=true;G.over=true;showEnd(0);await sleep(800);const toasts=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|');
   closeModal();A.settings();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
  for(let k=0;k<80&&got.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(400);/* Senden läuft im Hintergrund */
- ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)});
+ ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
@@ -979,7 +979,7 @@ T('pwa: fällt die Spielseite aus (404/503), zeigt der Service Worker die gespei
  const JOBS=+(process.env.JOBS||Math.min(4,require('os').cpus().length));const solo=t=>t.opt.serial||/^(tempo|darstellung|zoom):/.test(t.name);
  const runOne=async t=>{const s=Date.now();let err=null;
   if(t.opt.static){try{await t.fn()}catch(e){err=e.message}}
-  else{const ctx=await b.newContext(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:{...devices['iPhone 13']});const pg=await ctx.newPage();const errs=[],miss=[];
+  else{const ctx=await b.newContext({...(t.opt.device==='desktop'?{viewport:{width:1280,height:800}}:devices['iPhone 13']),...(t.opt.nosw?{serviceWorkers:'block'}:{})});/* nosw: Service Worker aus – übernimmt er die Seite mitten im Test, sieht pg.route() die Anfragen nicht mehr */const pg=await ctx.newPage();const errs=[],miss=[];
    pg.on('pageerror',e=>errs.push(e.message));if(process.env.LOG){pg.on('console',m=>console.log('    >',m.text()));pg.on('response',r=>{if(r.status()>=400)console.log('    > HTTP',r.status(),r.url())})}pg.on('response',r=>{if(r.status()===404)miss.push(r.url().replace(/^.*?\/\/[^/]+\//,''))});
    try{await pg.goto(base);/* statt fester Pause: warten, bis alle beim Start geladenen Bilder bereit sind */await pg.waitForFunction(()=>typeof IMGSRC==='object'&&Object.keys(IMGSRC).every(k=>IMGSRC[k]!==null||IMGFAIL[k]),null,{timeout:15000});await pg.waitForTimeout(150);await pg.evaluate(START);
     await Promise.race([t.fn(pg),new Promise((_,rej)=>setTimeout(()=>rej(new Fail('Zeitüberschreitung')),t.opt.timeout||45000))]);
