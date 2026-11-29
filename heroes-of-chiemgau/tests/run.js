@@ -254,6 +254,25 @@ T('stadt: Computer auf brutal rekrutiert nie mehr als verfügbar, alte negative 
  const r=await pg.evaluate(async()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1)||__myTown();t.owner=1;G.players[1].diff='brutal';G.players[1].bot=true;G.players[1].res.gold=99999;G.players[1].res.crystal=999;for(let k=1;k<=7;k++)t.b['d'+k]=1;t.av=[11,9,7,5,4,3,2];t.gar=emptyArmy();aiTownTurn(t);const a=t.av.slice();
   t.av=[-1,-1,0,0,0,0,0];fixReach();return {a,b:t.av.slice()}});
  ok(r.a.every(v=>v>=0),'negativ nach dem Rekrutieren: '+r.a);ok(r.b.every(v=>v>=0),'nicht repariert: '+r.b)});
+T('online: Link eines Mitspielers auf dem eigenen Gerät – Rückfrage statt still übernehmen; Eintrag lässt sich aus der Liste entfernen',async pg=>{
+ const SRV=await pg.evaluate(()=>DEFAULT_SERVER);let st=null;
+ await pg.route(SRV+'/**',async rt=>{const u=new URL(rt.request().url());const t=u.searchParams.get('t');const m=/\/games\/(\w+)$/.exec(u.pathname);
+  const body=m&&rt.request().method()==='GET'?{id:m[1],version:1,cur:1,slot:t==='tB'?1:0,state:st,updated:Date.now(),players:[{name:'Stefan',human:true},{name:'Rot',human:true}]}:{ok:true};
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)})});
+ const r=await pg.evaluate(async SRV=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'kingdom',hero:'Juli',name:'Rot',team:2}]});await sleep(200);const S=stateForUpload();
+  const own={id:'g1g1g1g1g1g1g1g1',token:'tA',slot:0,server:SRV,pl:[{n:'Stefan'},{n:'Rot'}]};const wait=async sel=>{for(let k=0;k<50;k++){const e=document.querySelector(sel);if(e)return e;await sleep(100)}return null};
+  const click=async (txt,i)=>{for(let k=0;k<50;k++){const pn=document.querySelector('[data-ask]');if(pn&&pn.innerText.includes(txt)){await sleep(450);pn.querySelector(`button[data-i="${i}"]`).click();return true}await sleep(100)}return false};
+  return {S,own}},SRV);
+ st=r.S;
+ const res=await pg.evaluate(async([SRV,own])=>{const click=async (txt,i)=>{for(let k=0;k<50;k++){const pn=document.querySelector('[data-ask]');if(pn&&pn.innerText.includes(txt)){await sleep(450);pn.querySelector(`button[data-i="${i}"]`).click();return true}await sleep(100)}return false};
+  const toks=()=>myOnlineGames().filter(x=>x.id===own.id).map(x=>x.token).sort().join(',');const out={};
+  localStorage.setItem('kk_online',JSON.stringify([own]));G=null;let p=loadOnline(own.id,'tB',SRV);out.ask1=await click('Anderer Platz',0);await p;out.tok1=G&&G.online&&G.online.token;out.list1=toks();
+  p=loadOnline(own.id,'tB',SRV);out.ask2=await click('Anderer Platz',1);await p;out.tok2=G&&G.online&&G.online.token;out.list2=toks();
+  /* schon beide gespeichert: keine erneute Rückfrage */p=loadOnline(own.id,'tB',SRV);await p;out.noAsk=!document.querySelector('[data-ask]');
+  closeModal();A.onlineList();const i=myOnlineGames().findIndex(x=>x.token==='tB');p=A.olForget(i);out.ask3=await click('Aus der Liste entfernen',0);await p;out.list3=toks();return out},[SRV,r.own]);
+ ok(res.ask1,'keine Rückfrage');eq(res.tok1,'tA','„Als ich weiterspielen“ öffnet nicht den eigenen Platz');eq(res.list1,'tA','fremder Link trotzdem gespeichert');
+ ok(res.ask2,'keine Rückfrage beim zweiten Mal');eq(res.tok2,'tB','„Als Rot öffnen“ öffnet nicht den anderen Platz');eq(res.list2,'tA,tB','beide Plätze sollten gespeichert sein');ok(res.noAsk,'fragt erneut, obwohl beide gespeichert');
+ ok(res.ask3,'Entfernen ohne Rückfrage');eq(res.list3,'tA','Eintrag nicht entfernt')},{nosw:true,timeout:40000});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
