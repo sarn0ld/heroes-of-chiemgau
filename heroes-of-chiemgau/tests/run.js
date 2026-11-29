@@ -278,6 +278,15 @@ T('online: „wählt selbst“ – Zurück schließt die Wahl nicht, man muss w�
   G.cur=1;UI.me=1;const pr=pickDialog();await sleep(200);const open=()=>$('#modal').style.display==='flex'&&/Wähle deinen Start/.test($('#modal').innerText);const a=open();
   const hb=handleBack();window.dispatchEvent(new PopStateEvent('popstate'));await sleep(200);const b=open();A.pickDone();await pr;return {a,hb,b,c:open(),pend:!!G.players[1].pick}});
  ok(r.a,'Wahl nicht offen');ok(r.b,'„Zurück“ hat die Wahl geschlossen');ok(!r.c,'Wahl bleibt nach „Los geht’s“ offen');ok(!r.pend,'Wahl nicht übernommen')});
+T('online: Spielliste zieht die Namen der Mitspieler nach, wenn sich der Stand geändert hat (z. B. nach „wählt noch“)',async pg=>{
+ const SRV=await pg.evaluate(()=>DEFAULT_SERVER);let st=null;
+ await pg.route(SRV+'/**',async rt=>{const u=new URL(rt.request().url());const since=u.searchParams.get('since');
+  const b={id:'g2g2g2g2g2g2g2g2',version:3,cur:0,slot:0,updated:222,players:[{name:'Stefan',human:true},{name:'Rot (wählt noch)',human:true}]};if(!since)b.state=st;
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(b)})});
+ st=await pg.evaluate(()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'stronghold',hero:'Juli',name:'Märchenkönig Ludwig',team:2}]});return stateForUpload()});
+ const r=await pg.evaluate(async SRV=>{G=null;localStorage.setItem('kk_online',JSON.stringify([{id:'g2g2g2g2g2g2g2g2',token:'tA',slot:0,server:SRV,updated:111,cur:1,pl:[{n:'Stefan'},{n:'Rot (wählt noch)'}]}]));
+  await refreshOnlineList();const g=myOnlineGames()[0];return {n:g.pl[1].n,turn:g.turn}},SRV);
+ eq(r.n,'Märchenkönig Ludwig','Name nicht nachgezogen');ok(r.turn,'„du bist dran“ fehlt')},{nosw:true});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
