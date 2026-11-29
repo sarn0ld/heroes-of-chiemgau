@@ -1922,10 +1922,16 @@ function aiTownTurn(t){
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  P.res.gold+=keep;
  const nh=G.heroes.filter(h=>h.owner===t.owner).length;
- if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<(pDiff(t.owner)==='brutal'?Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7))):Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10))))&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
+ if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<aiHeroCap(t.owner)&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
+ aiStock(P,t.owner);
 }
+/* Höchstzahl Helden der KI: brutal sofort bis 5; schwer bis 3 – bei viel Gold (ab 10 000) auch vor Tag 20; sonst langsam mehr */
+function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)));if(d==='brutal')return 5;if(d==='hard'&&G.players[p].res.gold>=10000)return 3;return slow}
+/* schwer/brutal: überschüssiges Gold am Markt in Holz, Erz und Kristall tauschen, damit teure Gebäude nicht am Rohstoff scheitern */
+function aiStock(P,p){const d=pDiff(p);if((d!=='hard'&&d!=='brutal')||!G.objs.some(o=>o.type==='town'&&o.owner===p&&o.b.market))return;
+ const want={wood:25,ore:25,crystal:20};for(const r in want){while(P.res[r]<want[r]&&P.res.gold-MKT[r][0]>=6000){P.res[r]++;P.res.gold-=MKT[r][0]}}}
 /* Monster vorsichtig einschätzen: wie die Stärkeanzeige (Angriff, Verteidigung, Tempo), nicht nur der Grundwert */
 function monThreat(o){return o.n*U[o.t].aiv*thrF(o.t)}
 /* feindlicher Held in Reichweite, stärker als die Stadtwache: dort nicht anheuern (der Neue fiele sofort), lieber Wachen rekrutieren */

@@ -676,6 +676,15 @@ T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und
   t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;
   h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
  ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
+T('ki: Heldengrenze – brutal sofort bis 5, schwer bei viel Gold schon vor Tag 20 bis 3; schwer/brutal tauschen überschüssiges Gold am Markt',async pg=>{
+ const r=await pg.evaluate(()=>{__start({diff:'hard'});const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);G.day=3;const c={};
+  P.diff='brutal';c.brutal=aiHeroCap(p);P.diff='hard';P.res.gold=5000;c.hart=aiHeroCap(p);P.res.gold=12000;c.hartReich=aiHeroCap(p);P.diff='normal';c.normal=aiHeroCap(p);
+  t.b.market=1;P.diff='hard';P.res={gold:40000,wood:2,ore:2,crystal:1};aiStock(P,p);c.hartRes=Object.assign({},P.res);
+  P.diff='normal';P.res={gold:20000,wood:2,ore:2,crystal:1};aiStock(P,p);c.normalRes=Object.assign({},P.res);
+  P.diff='brutal';P.res={gold:6100,wood:2,ore:2,crystal:1};aiStock(P,p);c.knapp=Object.assign({},P.res);return c});
+ eq(r.brutal,5,'brutal');eq(r.hart,1,'schwer an Tag 3 ohne viel Gold');eq(r.hartReich,3,'schwer mit 12 000 Gold');eq(r.normal,1,'normal');
+ ok(r.hartRes.wood>=25&&r.hartRes.ore>=25&&r.hartRes.crystal>=20&&r.hartRes.gold>=6000,'schwer kauft nicht ein: '+JSON.stringify(r.hartRes));
+ eq(r.normalRes.wood,2,'normal kauft auf Vorrat');ok(r.knapp.gold>=6000,'Goldreserve unterschritten: '+JSON.stringify(r.knapp))});
 T('hinweis: Bericht „Während du weg warst“ nennt verlorene Helden, Städte und Minen und springt zur Stelle',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});UI.autoplay=true;
   const t2=G.objs.find(o=>o.type==='town'&&o.owner<0),m=G.objs.find(o=>o.type==='mine');t2.owner=0;m.owner=0;
