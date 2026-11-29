@@ -273,6 +273,11 @@ T('online: Link eines Mitspielers auf dem eigenen Gerät – Rückfrage statt st
  ok(res.ask1,'keine Rückfrage');eq(res.tok1,'tA','„Als ich weiterspielen“ öffnet nicht den eigenen Platz');eq(res.list1,'tA','fremder Link trotzdem gespeichert');
  ok(res.ask2,'keine Rückfrage beim zweiten Mal');eq(res.tok2,'tB','„Als Rot öffnen“ öffnet nicht den anderen Platz');eq(res.list2,'tA,tB','beide Plätze sollten gespeichert sein');ok(res.noAsk,'fragt erneut, obwohl beide gespeichert');
  ok(res.ask3,'Entfernen ohne Rückfrage');eq(res.list3,'tA','Eintrag nicht entfernt')},{nosw:true,timeout:40000});
+T('online: „wählt selbst“ – Zurück schließt die Wahl nicht, man muss wählen',async pg=>{
+ const r=await pg.evaluate(async()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:2,pick:{h:1,f:1}}]});await sleep(300);
+  G.cur=1;UI.me=1;const pr=pickDialog();await sleep(200);const open=()=>$('#modal').style.display==='flex'&&/Wähle deinen Start/.test($('#modal').innerText);const a=open();
+  const hb=handleBack();window.dispatchEvent(new PopStateEvent('popstate'));await sleep(200);const b=open();A.pickDone();await pr;return {a,hb,b,c:open(),pend:!!G.players[1].pick}});
+ ok(r.a,'Wahl nicht offen');ok(r.b,'„Zurück“ hat die Wahl geschlossen');ok(!r.c,'Wahl bleibt nach „Los geht’s“ offen');ok(!r.pend,'Wahl nicht übernommen')});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
