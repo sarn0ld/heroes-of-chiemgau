@@ -40,9 +40,10 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   | leicht | ≈ 7/8 |
   | normal | ≈ 5/8 |
   | schwer | ≈ 1/8 |
-  | brutal | ≈ 1/20 |
+  | brutal | 1–3 % (mind. 400 Partien) |
 
-- **Letzte Messung (Nr. 102, Chiemgau):** normal 119/200, schwer 42/300 (14 %), brutal 3/120. Getestet: dritter Held auf „schwer“ schon ab 10 000 Gold → nur 4 % Siege (zu stark), ab 20 000 Gold → 14 %.
+- **Letzte Messung brutal (Nr. 104/105, Bündeln und fünfter Held nur bei Nutzen):** Chiemgau 14/700 (2,0 %), Haberer & Habsburger 4/60.
+- **Messung Nr. 102 (Chiemgau):** normal 119/200, schwer 42/300 (14 %), brutal 3/120. Getestet: dritter Held auf „schwer“ schon ab 10 000 Gold → nur 4 % Siege (zu stark), ab 20 000 Gold → 14 %.
 
 - **Fairness:**
   - Nord gegen Süd etwa 50:50.

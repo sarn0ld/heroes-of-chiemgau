@@ -540,15 +540,16 @@ T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',as
   G.objs.push({id:99999,type:'chest',x:ci%G.W,y:(ci/G.W)|0});me.x=ci%G.W+1;me.y=(ci/G.W)|0;
   G.players[p].diff='normal';await aiHeroTurn(a);return {chest:G.objs.some(o=>o.id===99999),inTown:a.x===t.x&&a.y===t.y,alive:G.heroes.includes(a)}});
  ok(r.chest,'Truhe neben dem Feind geholt');ok(r.alive,'Held gefallen');ok(r.inTown,'nicht in die Stadt zurückgezogen')},{timeout:30000});
-T('ki: auf brutal bündeln Nebenhelden nur, wenn der Hauptheld damit eine Garnison schlagen kann',async pg=>{
+T('ki: auf brutal bündeln Nebenhelden nur, wenn der Hauptheld damit eine Garnison oder einen feindlichen Helden schlagen kann',async pg=>{
  const r=await pg.evaluate(async()=>{const run=async gar=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='res'&&o.type!=='chest'&&o.type!=='mine'&&o.type!=='camp');const p=1;G.players[p].diff='brutal';G.day=20;const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
   const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:40};b.army[1]={t:FAC[b.f].units[1],n:20};
-  G.heroes=G.heroes.filter(x=>x.owner===p);const ms=armyStr(m.army,m),bs=armyStr(b.army,b);
+  const me=G.heroes.find(x=>x.owner===0);G.heroes=G.heroes.filter(x=>x.owner===p);const ms=armyStr(m.army,m),bs=armyStr(b.army,b);
   for(const o of G.objs)if(o.type==='town'&&o.owner!==p){o.owner=-1;o.gar=emptyArmy()}const z=G.objs.find(o=>o.type==='town'&&o.owner===-1);z.gar=emptyArmy();z.gar[0]={t:'dragon',n:1};const per=armyStr(z.gar);z.gar[0].n=Math.max(1,Math.round((gar==='mittel'?(ms+bs*0.6):(ms+bs)*3)/1.15/per));
-  for(const o of G.objs)if(o.type==='town'&&o.owner===-1&&o!==z){o.gar=emptyArmy();o.gar[0]={t:'dragon',n:500}}
+  for(const o of G.objs)if(o.type==='town'&&o.owner===-1&&(o!==z||gar==='held')){o.gar=emptyArmy();o.gar[0]={t:'dragon',n:500}}
+  if(gar==='held'){me.army=emptyArmy();me.army[0]={t:'dragon',n:1};const pe=armyStr(me.army,me);me.army[0].n=Math.max(1,Math.round((ms+bs*0.6)/AIF(p).agg/pe));G.heroes.push(me)}
   const P=findPaths(b,true);if(P.dist[idx(m.x,m.y)]===Infinity)return {skip:true};const goal=aiBundleGoal(p);const n0=armyCount(m.army);await aiHeroTurn(b);return {goal,main:armyCount(m.army)-n0}};
-  return {mittel:await run('mittel'),stark:await run('stark')}});
- ok(!(r.mittel.skip||r.stark.skip),'SKIP');ok(r.mittel.goal,'kein Bündelziel, obwohl gemeinsam schlagbar');ok(r.mittel.main>0,'Nebenheld bündelt nicht');ok(!r.stark.goal,'Bündelziel, obwohl auch gemeinsam zu stark');eq(r.stark.main,0,'bündelt ohne Nutzen')},{timeout:40000});
+  return {mittel:await run('mittel'),stark:await run('stark'),held:await run('held')}});
+ ok(!(r.mittel.skip||r.stark.skip||r.held.skip),'SKIP');ok(r.held.goal&&String(r.held.goal).startsWith('h'),'kein Bündelziel gegen schlagbaren Helden: '+r.held.goal);ok(r.held.main>0,'bündelt nicht gegen schlagbaren Helden');ok(r.mittel.goal,'kein Bündelziel, obwohl gemeinsam schlagbar');ok(r.mittel.main>0,'Nebenheld bündelt nicht');ok(!r.stark.goal,'Bündelziel, obwohl auch gemeinsam zu stark');eq(r.stark.main,0,'bündelt ohne Nutzen')},{timeout:40000});
 T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');const p=1;G.players[p].diff='hard';const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
   const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:20};b.army[1]={t:FAC[b.f].units[1],n:10};
