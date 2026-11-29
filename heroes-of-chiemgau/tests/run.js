@@ -671,6 +671,11 @@ T('karte: feindlicher Held in seiner Stadt – Statuszeile nennt Stadt, Verteidi
  const r=await pg.evaluate(()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),e=G.heroes.find(h=>h.owner===1);e.x=t.x;e.y=t.y;t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};
   for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;return {s:describeTile(idx(t.x,t.y)).replace(/<[^>]+>/g,''),n:t.name,h:e.name}});
  ok(r.s.includes(r.n)&&r.s.includes(r.h)&&/verteidigt/.test(r.s)&&/Stärke: tödlich/.test(r.s),r.s)});
+T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und Stärke unten an',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const h=__h();G.heroes=G.heroes.filter(x=>x.owner===ME());for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;const P=findPaths(h);const t=G.objs.filter(o=>o.type==='town'&&o.owner!==ME()&&P.dist[idx(o.x,o.y)]<Infinity).sort((a,b)=>P.dist[idx(a.x,a.y)]-P.dist[idx(b.x,b.y)])[0];
+  t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;
+  h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
+ ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
 T('hinweis: Bericht „Während du weg warst“ nennt verlorene Helden, Städte und Minen und springt zur Stelle',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});UI.autoplay=true;
   const t2=G.objs.find(o=>o.type==='town'&&o.owner<0),m=G.objs.find(o=>o.type==='mine');t2.owner=0;m.owner=0;
