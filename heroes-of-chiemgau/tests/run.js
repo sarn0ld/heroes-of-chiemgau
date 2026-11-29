@@ -654,6 +654,23 @@ T('ki: holt besiegte Helden aus der Taverne zurück',async pg=>{
  const r=await pg.evaluate(()=>{__start();const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p);removeHero(h);h.army=emptyArmy();h.esc='fall';P.tav=[h];
   t.b.tavern=1;P.res.gold=99999;G.day=30;G.heroes=G.heroes.filter(x=>x.owner!==p);if(heroAt(idx(t.x,t.y)))heroAt(idx(t.x,t.y)).x++;aiTownTurn(t);return {back:G.heroes.includes(h),tav:P.tav.length,army:armyCount(h.army)}});
  ok(r.back,'nicht zurückgeholt');eq(r.tav,0,'Taverne');ok(r.army>0,'ohne Truppe')});
+T('ki: ohne Helden – Gefahr nur bis 10 Felder, spätestens nach 3 Tagen trotzdem anheuern (Geld wird dafür zurückgehalten)',async pg=>{
+ const r=await pg.evaluate(()=>{__start({diff:'normal'});const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),me=__h();
+  G.heroes=G.heroes.filter(x=>x.owner!==p);P.tav=[];t.b.tavern=1;t.built=false;t.gar=emptyArmy();me.army=emptyArmy();me.army[0]={t:'dragon',n:40};me.mp=0;
+  const put=d=>{me.x=Math.max(0,Math.min(G.W-1,t.x+d));me.y=t.y;if(Math.abs(me.x-t.x)<Math.min(d,G.W-1-t.x))me.x=Math.max(0,t.x-d)};
+  const res={};
+  put(15);G.day=5;aiNoHero(p);P.res.gold=3000;aiTownTurn(t);res.fern=G.heroes.some(h=>h.owner===p);res.dist=Math.max(Math.abs(me.x-t.x),Math.abs(me.y-t.y));
+  G.heroes=G.heroes.filter(x=>x.owner!==p);delete P.noHero;put(4);
+  G.day=5;aiNoHero(p);P.res.gold=99999;aiTownTurn(t);res.nah=G.heroes.some(h=>h.owner===p);res.rest=P.res.gold;
+  G.day=7;aiNoHero(p);P.res.gold=3000;aiTownTurn(t);res.tag2=G.heroes.some(h=>h.owner===p);res.behalten=P.res.gold;
+  G.day=8;aiNoHero(p);aiTownTurn(t);res.tag3=G.heroes.some(h=>h.owner===p);aiNoHero(p);res.reset=P.noHero===undefined;return res});
+ ok(r.dist>10,'Test: Held nicht weit genug weg ('+r.dist+')');ok(r.fern,'Held 15 Felder weg verhindert das Anheuern');
+ ok(!r.nah,'heuert sofort an, obwohl ein starker Held 4 Felder weg steht');ok(r.rest>=2500,'kein Geld fürs Anheuern zurückgehalten: '+r.rest);
+ ok(!r.tag2,'heuert schon nach 2 Tagen an');ok(r.behalten>=2500,'Geld nicht zurückgehalten: '+r.behalten);ok(r.tag3,'nach 3 Tagen ohne Helden nicht angeheuert');ok(r.reset,'Merker nicht zurückgesetzt')});
+T('karte: feindlicher Held in seiner Stadt – Statuszeile nennt Stadt, Verteidiger und Stärke mit Garnison',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),e=G.heroes.find(h=>h.owner===1);e.x=t.x;e.y=t.y;t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};
+  for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;return {s:describeTile(idx(t.x,t.y)).replace(/<[^>]+>/g,''),n:t.name,h:e.name}});
+ ok(r.s.includes(r.n)&&r.s.includes(r.h)&&/verteidigt/.test(r.s)&&/Stärke: tödlich/.test(r.s),r.s)});
 T('hinweis: Bericht „Während du weg warst“ nennt verlorene Helden, Städte und Minen und springt zur Stelle',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:false,fac:'covenant',hero:'Arne',name:'Arne'}]});UI.autoplay=true;
   const t2=G.objs.find(o=>o.type==='town'&&o.owner<0),m=G.objs.find(o=>o.type==='mine');t2.owner=0;m.owner=0;
