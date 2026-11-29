@@ -42,6 +42,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   | schwer | ≈ 1/8 |
   | brutal | 1–3 % (mind. 400 Partien) |
 
+- **Wasserburg schwer (Nr. 109, `WBG_AI.hard`):** Faktor 1,00 → 17 %, 1,12 → 15,3 % (300), 1,18 → 10,9 % (1.400; Horde 11,2 %, Grabesbund 10,8 %, Königreich 10,8 %), 1,25 → 9,4 % (1.800). Gewählt 1,15. Gemessen mit Haiku-Subagenten parallel, je 100 Partien, `FAC=<fraktion> TABS=1 node tests/schwierigkeit.js 0 0 100 wasserburg`.
 - **Messung Nr. 108 (alle drei Fraktionen, Schonfrist brutal 7 Tage):** Chiemgau normal 191/300 (64 %), schwer 35/300 (12 %), brutal 8/400 (2,0 %); Wasserburg schwer 78/450 (17 %), brutal 12/600 (2,0 %). Bis Nr. 107 hat `schwierigkeit.js` die Horde nie gespielt (Fraktionsliste nicht gefunden) – ältere Werte gelten nur für Königreich und Grabesbund. Das Skript zeigt jetzt die Siege je Fraktion (`DEINE FRAKTION`, `NACH FRAKTION`).
 - **Letzte Messung brutal (Nr. 104/105, Bündeln und fünfter Held nur bei Nutzen):** Chiemgau 14/700 (2,0 %), Haberer & Habsburger 4/60.
 - **Messung Nr. 102 (Chiemgau):** normal 119/200, schwer 42/300 (14 %), brutal 3/120. Getestet: dritter Held auf „schwer“ schon ab 10 000 Gold → nur 4 % Siege (zu stark), ab 20 000 Gold → 14 %.
