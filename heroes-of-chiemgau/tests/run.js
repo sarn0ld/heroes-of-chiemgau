@@ -540,6 +540,15 @@ T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',as
   G.objs.push({id:99999,type:'chest',x:ci%G.W,y:(ci/G.W)|0});me.x=ci%G.W+1;me.y=(ci/G.W)|0;
   G.players[p].diff='normal';await aiHeroTurn(a);return {chest:G.objs.some(o=>o.id===99999),inTown:a.x===t.x&&a.y===t.y,alive:G.heroes.includes(a)}});
  ok(r.chest,'Truhe neben dem Feind geholt');ok(r.alive,'Held gefallen');ok(r.inTown,'nicht in die Stadt zurückgezogen')},{timeout:30000});
+T('ki: auf brutal bündeln Nebenhelden nur, wenn der Hauptheld damit eine Garnison schlagen kann',async pg=>{
+ const r=await pg.evaluate(async()=>{const run=async gar=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='res'&&o.type!=='chest'&&o.type!=='mine'&&o.type!=='camp');const p=1;G.players[p].diff='brutal';G.day=20;const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:40};b.army[1]={t:FAC[b.f].units[1],n:20};
+  G.heroes=G.heroes.filter(x=>x.owner===p);const ms=armyStr(m.army,m),bs=armyStr(b.army,b);
+  for(const o of G.objs)if(o.type==='town'&&o.owner!==p){o.owner=-1;o.gar=emptyArmy()}const z=G.objs.find(o=>o.type==='town'&&o.owner===-1);z.gar=emptyArmy();z.gar[0]={t:'dragon',n:1};const per=armyStr(z.gar);z.gar[0].n=Math.max(1,Math.round((gar==='mittel'?(ms+bs*0.6):(ms+bs)*3)/1.15/per));
+  for(const o of G.objs)if(o.type==='town'&&o.owner===-1&&o!==z){o.gar=emptyArmy();o.gar[0]={t:'dragon',n:500}}
+  const P=findPaths(b,true);if(P.dist[idx(m.x,m.y)]===Infinity)return {skip:true};const goal=aiBundleGoal(p);const n0=armyCount(m.army);await aiHeroTurn(b);return {goal,main:armyCount(m.army)-n0}};
+  return {mittel:await run('mittel'),stark:await run('stark')}});
+ ok(!(r.mittel.skip||r.stark.skip),'SKIP');ok(r.mittel.goal,'kein Bündelziel, obwohl gemeinsam schlagbar');ok(r.mittel.main>0,'Nebenheld bündelt nicht');ok(!r.stark.goal,'Bündelziel, obwohl auch gemeinsam zu stark');eq(r.stark.main,0,'bündelt ohne Nutzen')},{timeout:40000});
 T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');const p=1;G.players[p].diff='hard';const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
   const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:20};b.army[1]={t:FAC[b.f].units[1],n:10};
@@ -686,13 +695,13 @@ T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und
   t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;
   h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
  ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
-T('ki: Heldengrenze – brutal sofort bis 5, schwer ab 20 000 Gold schon vor Tag 20 bis 3; schwer/brutal tauschen überschüssiges Gold am Markt',async pg=>{
+T('ki: Heldengrenze – brutal bis 5 nur, wenn es genug zu holen gibt, schwer ab 20 000 Gold schon vor Tag 20 bis 3; schwer/brutal tauschen überschüssiges Gold am Markt',async pg=>{
  const r=await pg.evaluate(()=>{__start({diff:'hard'});const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);G.day=3;const c={};
-  P.diff='brutal';c.brutal=aiHeroCap(p);P.diff='hard';P.res.gold=5000;c.hart=aiHeroCap(p);P.res.gold=12000;c.hartMittel=aiHeroCap(p);P.res.gold=22000;c.hartReich=aiHeroCap(p);P.diff='normal';c.normal=aiHeroCap(p);
+  P.diff='brutal';c.brutalViel=aiHeroCap(p);const keep=G.objs;G.objs=G.objs.filter(o=>!['mine','res','chest'].includes(o.type)&&!(o.type==='town'&&o.owner<0));c.brutalLeer=aiHeroCap(p);G.objs=keep;P.diff='hard';P.res.gold=5000;c.hart=aiHeroCap(p);P.res.gold=12000;c.hartMittel=aiHeroCap(p);P.res.gold=22000;c.hartReich=aiHeroCap(p);P.diff='normal';c.normal=aiHeroCap(p);
   t.b.market=1;P.diff='hard';P.res={gold:40000,wood:2,ore:2,crystal:1};aiStock(P,p);c.hartRes=Object.assign({},P.res);
   P.diff='normal';P.res={gold:20000,wood:2,ore:2,crystal:1};aiStock(P,p);c.normalRes=Object.assign({},P.res);
   P.diff='brutal';P.res={gold:6100,wood:2,ore:2,crystal:1};aiStock(P,p);c.knapp=Object.assign({},P.res);return c});
- eq(r.brutal,5,'brutal');eq(r.hart,1,'schwer an Tag 3 ohne viel Gold');eq(r.hartMittel,1,'schwer mit 12 000 Gold');eq(r.hartReich,3,'schwer mit 22 000 Gold');eq(r.normal,1,'normal');
+ eq(r.brutalViel,5,'brutal mit viel zu holen');eq(r.brutalLeer,1,'brutal ohne Ziele an Tag 3');eq(r.hart,1,'schwer an Tag 3 ohne viel Gold');eq(r.hartMittel,1,'schwer mit 12 000 Gold');eq(r.hartReich,3,'schwer mit 22 000 Gold');eq(r.normal,1,'normal');
  ok(r.hartRes.wood>=25&&r.hartRes.ore>=25&&r.hartRes.crystal>=20&&r.hartRes.gold>=6000,'schwer kauft nicht ein: '+JSON.stringify(r.hartRes));
  eq(r.normalRes.wood,2,'normal kauft auf Vorrat');ok(r.knapp.gold>=6000,'Goldreserve unterschritten: '+JSON.stringify(r.knapp))});
 T('hinweis: Bericht „Während du weg warst“ nennt verlorene Helden, Städte und Minen und springt zur Stelle',async pg=>{
