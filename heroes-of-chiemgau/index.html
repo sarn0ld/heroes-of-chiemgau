@@ -1883,7 +1883,7 @@ function tavArmy(f){const u=FAC[f].units,v=i=>U[u[i]].aiv,tot=(ri(18,26)*v(0)+ri
  return set.map((i,k)=>({t:u[i],n:Math.max(1,Math.round(tot*w[k]/ws/v(i)))}))}
 /* Angebot der Taverne für Menschen: links ein Freund (eigene Heldenliste), rechts ein noch nicht vergebener anderer Held; zufällig, neu jede Woche und nach dem Anheuern */
 /* Geheimer Gast: Helge, das Echsenwesen – nicht wählbar, erscheint mit 0,5 % je Tavernenplatz, höchstens einmal pro Partie */
-const HELGE='Helge – drahtiges Echsenwesen, Barbar mit Halbglatze, Bart, Brille, kariertem Hemd, Kettenhemd, Kutte, Krone auf dem Eisenhelm, Geige, Butterfass, Skateboard und Salz – Flussritter vom Inn',HELGE_P=0.005;
+const HELGE='Helge – drahtiges Echsenwesen, Barbar mit Halbglatze, Bart, Brille, kariertem Hemd, Kettenhemd, Kutte, Krone auf dem Eisenhelm, Geige, Butterfass, Skateboard und Salz – Flussritter vom Inn';let HELGE_P=0.005;/* let: Tests schalten den Zufallsgast ab */
 function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const nm=getNames();
  const own=((G.names&&G.names[p]&&G.names[p].length)?G.names[p]:FAC[P.f||t.f].names).map(parseName),ownN=new Set(own.map(e=>e.n));
  const others=[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n));

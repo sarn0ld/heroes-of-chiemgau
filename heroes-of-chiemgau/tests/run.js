@@ -25,7 +25,7 @@ const eq=(a,b,msg)=>{if(a!==b)throw new Fail(`${msg}: erwartet ${JSON.stringify(
 const tests=[];const T=(name,fn,opt={})=>tests.push({name,fn,opt});
 // im Browser: neues Spiel starten (Standard: Chiemgau, normal, Arne gegen KI)
 const START=`window.__start=(o={})=>{closeModal();A.startWith(Object.assign({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]},o));document.querySelectorAll('.toast').forEach(t=>t.remove());return true};
-window.__myTown=()=>G.objs.find(o=>o.type==='town'&&o.owner===ME());window.__h=()=>myHeroes()[0];
+window.__myTown=()=>G.objs.find(o=>o.type==='town'&&o.owner===ME());window.__h=()=>myHeroes()[0];HELGE_P=0;/* Zufallsgast Helge in Tests aus – sonst taucht er selten unerwartet in der Taverne auf */
 window.__realSfx=window.sfx;window.__spySfx=()=>{window.__snd=[];window.sfx=(n)=>{window.__snd.push(n)}};
 window.__visEmoji=()=>{const out=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const el=n.parentElement;if(!el||el.closest('script,style,option,select,textarea'))continue;if(el.offsetParent===null&&getComputedStyle(el).position!=='fixed')continue;const m=n.nodeValue.match(/\\p{Extended_Pictographic}/gu);if(m)m.forEach(x=>out.add(x))}out.delete('✖');return [...out]};`;
 
@@ -245,7 +245,7 @@ T('taverne: Angebot bleibt beim Wechsel zwischen Städten verschiedener Fraktion
  ok(r.old,'alter Spielstand: Angebot verloren');ok(r.old2,'alter Spielstand: andere Fraktion');eq(r.f,undefined,'alte Kennung f nicht entfernt')});
 T('taverne: Helge erscheint selten, wieder wenn nicht genommen, aber nie zweimal',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;P.res.gold=50000;const h=heroAt(idx(t.x,t.y));if(h)h.x+=1;
-  const r0=Math.random;Math.random=()=>0.001;P.tavOff=null;const a=tavernCands(t,P).map(c=>c.n);const both=a.filter(n=>n==='Helge').length;
+  HELGE_P=0.005;const r0=Math.random;Math.random=()=>0.001;P.tavOff=null;const a=tavernCands(t,P).map(c=>c.n);const both=a.filter(n=>n==='Helge').length;
   G.day+=7;const b=tavernCands(t,P).map(c=>c.n);/* neue Woche, nicht genommen: darf wieder kommen */
   UI.town=t.id;A.hire(b.indexOf('Helge'));const nh=G.heroes[G.heroes.length-1];nh.x+=2;G.day+=7;const c=tavernCands(t,P).map(c=>c.n);Math.random=r0;
   const n=(G.names[0]||[]).map(l=>parseName(l).n);return {both,again:b.includes('Helge'),hired:nh.name,c,start:n.includes('Helge')||DEF_NAMES.ally.concat(DEF_NAMES.enemy,DEF_NAMES.austria).some(l=>parseName(l).n==='Helge')}});
