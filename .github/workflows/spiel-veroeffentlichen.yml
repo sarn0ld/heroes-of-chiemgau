@@ -1,0 +1,90 @@
+name: Spiel veröffentlichen
+
+on:
+  push:
+    branches: [ccr-d96ac0f2-e5eckb, main]
+    paths: ['heroes-of-chiemgau/**', '.github/workflows/spiel-veroeffentlichen.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Ein laufendes Veröffentlichen nicht abbrechen, neuere Läufe warten (Empfehlung von GitHub für Pages)
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Erst testen – veröffentlicht wird nur, wenn alle Tests grün sind
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser installieren
+        working-directory: heroes-of-chiemgau
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Tests ausführen
+        working-directory: heroes-of-chiemgau
+        env:
+          CI: '1'
+        run: node tests/run.js
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Ein Syntaxfehler würde das Spiel für alle lahmlegen – dann lieber nicht veröffentlichen
+      - name: Spielcode prüfen
+        run: |
+          node -e "const s=require('fs').readFileSync('heroes-of-chiemgau/index.html','utf8');const vm=require('vm');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new vm.Script(m[1]);console.log('Spielcode ok')"
+      - name: Seite zusammenstellen
+        run: |
+          mkdir _site
+          cp heroes-of-chiemgau/index.html heroes-of-chiemgau/sw.js heroes-of-chiemgau/manifest.webmanifest heroes-of-chiemgau/*.png _site/
+          cp -r heroes-of-chiemgau/img _site/
+          touch _site/.nojekyll
+          # Versionsnummer für den Update-Hinweis im Spiel
+          sed -i "s/const APP_VER='__BUILD__'/const APP_VER='${GITHUB_SHA::7}'/" _site/index.html
+          grep -q "const APP_VER='${GITHUB_SHA::7}'" _site/index.html
+          # Prüfsumme je Bild in die Seite schreiben: geänderte Bilder bekommen eine neue Adresse (…webp?h=…) und werden sofort neu geladen
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          h = {str(f.relative_to('_site/img'))[:-5]: hashlib.md5(f.read_bytes()).hexdigest()[:8] for f in sorted(pathlib.Path('_site/img').rglob('*.webp'))}
+          p = pathlib.Path('_site/index.html'); s = p.read_text()
+          m = '/*IMGHASH*/{}/*IMGHASH-ENDE*/'
+          assert s.count(m) == 1, 'IMGHASH-Platzhalter fehlt'
+          p.write_text(s.replace(m, '/*IMGHASH*/' + json.dumps(h, separators=(',', ':')) + '/*IMGHASH-ENDE*/'))
+          print(len(h), 'Bilder mit Prüfsumme')
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      # GitHub findet das eben hochgeladene Paket manchmal erst nach ein paar Sekunden –
+      # deshalb bei einem Fehlschlag kurz warten und noch einmal versuchen.
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Kurz warten
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4

@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Heroes of Chiemgau – Brezen, Burgen & Barbaren**: rundenbasiertes Fantasy-Strategiespiel (Helden-Strategie-Genre, eigenes Design) als **eine einzige HTML-Datei** ohne Build-Schritt und ohne Abhängigkeiten. Alles liegt in `heroes-of-chiemgau/`.
 
-- Live: https://heroes-of-chiemgau.pages.dev (Cloudflare Pages, automatisch bei jedem Push auf `main`)
-- Repository: https://gitlab.com/sarn0ld/heroes-of-chiemgau (GitLab; GitHub wird nicht mehr genutzt). Pushen mit `GITLAB_PAT` aus der Cloud-Umgebung: `git push "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" main` (Token in Ausgaben maskieren)
+- Live: https://heroes-of-chiemgau.pages.dev (Cloudflare Pages, über die GitLab-Pipeline) und **zweite Adresse** https://sarn0ld.github.io/heroes-of-chiemgau/ (GitHub Pages; ältere Installationen, z. B. das Pixel 8, und ihre Spielstände hängen daran – nicht abschalten)
+- Repository: https://gitlab.com/sarn0ld/heroes-of-chiemgau (GitLab, Hauptrepo). Spiegel für GitHub Pages: https://github.com/sarn0ld/heroes-of-chiemgau, Zweig `ccr-d96ac0f2-e5eckb` (Standardzweig dort), Push über die Session-Verknüpfung: `git push https://github.com/sarn0ld/heroes-of-chiemgau.git main:ccr-d96ac0f2-e5eckb`. Pushen mit `GITLAB_PAT` aus der Cloud-Umgebung: `git push "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" main` (Token in Ausgaben maskieren)
 - Online-Server: https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev (Cloudflare Worker, siehe `server/README.md`)
 - Entwicklungszweig: `main` (die Pipeline veröffentlicht nur von dort)
 - **Sprache der Oberfläche und der Kommunikation: Deutsch.** Code-Kommentare ebenfalls deutsch.
@@ -59,6 +59,8 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 ## Veröffentlichen
 
 `.gitlab-ci.yml`: Auf `main` testet der Job `veroeffentlichen` zuerst (schlägt ein Test fehl, wird nicht veröffentlicht), baut dann im selben Job mit `tools/seite-bauen.sh` die Seite (nur `index.html`, `sw.js`, Manifest, Icons und `img/`; stempelt `APP_VER` und die Bild-Prüfsummen), lädt sie mit `wrangler pages deploy` nach Cloudflare Pages (Projekt `heroes-of-chiemgau`, Zweig `main`) und prüft mit `tools/live-pruefen.js`, ob die neue `APP_VER` ausgeliefert wird. Push auf `main` genügt; nach etwa 4–5 Minuten sieht der Spieler den Update-Hinweis. Auf anderen Zweigen laufen Tests nur von Hand. Der Online-Server wird über den Job `server` nur von Hand veröffentlicht. CI/CD-Variablen in GitLab: `CLOUDFLARE_API_TOKEN` (masked, protected) und `CLOUDFLARE_ACCOUNT_ID`.
+
+**Beide Adressen gleich halten:** Beim Veröffentlichen (und nur dann) denselben Stand auch nach GitHub pushen (siehe oben). Dort testet `.github/workflows/spiel-veroeffentlichen.yml` (GitHub-Minuten sind für das öffentliche Repo unbegrenzt) und veröffentlicht auf github.io. Zwischenstände nur zu GitLab mit `ci.skip`, nicht zu GitHub. GitLab beachtet `.github/` nicht.
 
 Von Hand (z. B. wenn die Pipeline nicht läuft): `heroes-of-chiemgau/tools/seite-bauen.sh /tmp/_site`, dann `cd heroes-of-chiemgau/server && npm ci && npx --no-install wrangler pages deploy /tmp/_site --project-name heroes-of-chiemgau --branch main --commit-dirty=true`.
 
