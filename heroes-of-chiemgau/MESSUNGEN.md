@@ -42,6 +42,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   | schwer | ≈ 1/8 |
   | brutal | ≈ 1/20 |
 
+- **Letzte Messung (Nr. 102, Chiemgau):** normal 119/200, schwer 42/300 (14 %), brutal 3/120. Getestet: dritter Held auf „schwer“ schon ab 10 000 Gold → nur 4 % Siege (zu stark), ab 20 000 Gold → 14 %.
+
 - **Fairness:**
   - Nord gegen Süd etwa 50:50.
   - An Tag 15 hat jeder Startort etwa 100 % des Teamdurchschnitts.
