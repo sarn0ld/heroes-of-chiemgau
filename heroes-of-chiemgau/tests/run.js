@@ -381,6 +381,12 @@ T('teams: Infoleiste nennt verbündete Minen, Städte und Helden „verbündet�
  const r=await pg.evaluate(`(()=>{__start({players:${TEAM4}});const m=G.objs.find(o=>o.type==='mine'),t=G.objs.find(o=>o.type==='town'&&o.owner===1),a=G.heroes.find(x=>x.owner===1),e=G.objs.find(o=>o.type==='town'&&o.owner===2);G.fog[0].fill(1);m.owner=1;G.heroes=G.heroes.filter(x=>x.owner===0);/* Helden stehen auf den Städten */
   const d=o=>describeTile(idx(o.x,o.y));return {m:d(m),t:d(t),e:d(e)}})()`);
  ok(/verbündet/.test(r.m)&&!/feindlich/.test(r.m),'Mine: '+r.m);ok(/verbündet/i.test(r.t),'Stadt: '+r.t);ok(/feindlich/.test(r.e),'Feindstadt: '+r.e)});
+T('online: Zuschauen – ein laufender Verbündeter deckt den Nebel schon während des Zugs auf',async pg=>{
+ const r=await pg.evaluate(async()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'stronghold',hero:'Juli',name:'Juli',team:1}]});await sleep(200);
+  UI.me=0;G.cur=1;const a=G.heroes.find(h=>h.owner===1),f=G.fog[0];for(let i=0;i<f.length;i++)f[i]=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(a.x+dx,a.y+dy))f[idx(a.x+dx,a.y+dy)]=1;
+  const steps=[];let x=a.x,y=a.y;for(let k=0;k<8;k++){const nx=Math.min(G.W-1,x+1);steps.push({h:a.id,f:idx(x,y),t:idx(nx,y)});x=nx}
+  const goal=idx(Math.min(G.W-1,x+3),y),before=f[goal];await playMoves(steps,[],'Live',{live:true});return {before,after:f[goal],x:a.x,end:x}});
+ eq(r.before,0,'Test: Ziel schon aufgedeckt');eq(r.after,1,'Nebel um den laufenden Verbündeten nicht aufgedeckt');eq(r.x,r.end,'Held steht nicht am Ziel')},{timeout:30000});
 T('online: Nachspielen zeigt die Züge aller Gegner, auch gefallener Helden',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;
   G.online={id:'test'};G.mlog=[];G.mseq=0;const a=G.heroes.find(h=>h.owner===1),b=G.heroes.find(h=>h.owner===2);
