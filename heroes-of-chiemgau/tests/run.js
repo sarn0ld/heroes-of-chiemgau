@@ -287,6 +287,9 @@ T('online: Spielliste zieht die Namen der Mitspieler nach, wenn sich der Stand g
  const r=await pg.evaluate(async SRV=>{G=null;localStorage.setItem('kk_online',JSON.stringify([{id:'g2g2g2g2g2g2g2g2',token:'tA',slot:0,server:SRV,updated:111,cur:1,pl:[{n:'Stefan'},{n:'Rot (wählt noch)'}]}]));
   await refreshOnlineList();const g=myOnlineGames()[0];return {n:g.pl[1].n,turn:g.turn}},SRV);
  eq(r.n,'Märchenkönig Ludwig','Name nicht nachgezogen');ok(r.turn,'„du bist dran“ fehlt')},{nosw:true});
+T('meldungen: gleiche Meldung zweimal – nur einmal sichtbar, aber länger',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const t='<b>Test</b> ist unterwegs …';toast(t,600);await sleep(400);toast(t,600);const n=[...document.querySelectorAll('#toasts .toast')].filter(x=>x._t===t).length;await sleep(400);const still=[...document.querySelectorAll('#toasts .toast')].some(x=>x._t===t);toast('andere Meldung',600);const two=document.querySelectorAll('#toasts .toast').length;await sleep(500);return {n,still,two,gone:![...document.querySelectorAll('#toasts .toast')].some(x=>x._t===t)}});
+ eq(r.n,1,'doppelt angezeigt');ok(r.still,'nicht verlängert');ok(r.two>=2,'andere Meldung fehlt');ok(r.gone,'verschwindet nicht')});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
