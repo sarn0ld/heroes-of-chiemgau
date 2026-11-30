@@ -1,4 +1,332 @@
 # Kampagnen – Ideen und Plan
 
-<!-- Hier Ideen einfach reinkopieren. Ordnen machen wir später zusammen. -->
+Die drei Maibäume des Schicksals
+Kampagnenkonzept
+Fünf chronologische Missionen auf der bestehenden Karte Haberer & Habsburger. Kapitel I–IV verwenden rechteckige Ausschnitte, Kapitel V die gesamte Karte. Humor: bayerisch, trocken, derb, aber freundschaftlich. Originalgrafiken und Porträts aus dem Repository verwenden.
 
+Dialogregie
+Jeder Sprecher erhält einen eigenen Dialogschritt mit Name, Porträt und Text. Bei spielbaren Sprechern springt die Kamera auf den jeweiligen Helden. Bei Briefen, Erzählern und NPCs bleibt sie stehen, sofern kein explizites Kameraziel angegeben ist. Spiel pausiert, Weiter-Schaltfläche. Keine Animationen erforderlich.
+
+Prolog
+Kampagnenbeginn/-auswahl – Erzähler: Seit Menschengedenken stehen im Chiemgau drei besondere Maibäume. Einer in Amerang, einer in Eggstätt und einer in Chieming.
+
+Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.
+
+Doch wer ihre magischen Wipfel vereint, so heißt es, dem wird das Schicksal niemals mehr widersprechen.
+
+Die meisten halten diese Geschichte für ein Märchen. Einer jedoch nicht.
+
+I – Holz vor der Hüttn
+Juli startet in Wasserburg. Gegner Heinz vom Stein. Kartenausschnitt mit Amerang und Holzquellen. Alter Maibaum. Vorgeschlagene Levelgrenze 6.
+
+I.1 – Der Auftrag (Missionsbeginn, Kamera Juli)
+Julebär, Brief: Servus Juli,
+
+der Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.
+
+Wir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.
+
+Den alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.
+
+Dein Julebär
+
+Ziel: Besuche den Maibaum in Amerang mit mindestens 70 Holz.
+
+I.2 – Die Bekanntmachung (Tag 2)
+Heinz vom Stein, Bekanntmachung: Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.
+
+Nachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener Anteil am Freibier zugestanden wurde, sehe ich mich zu dieser Maßnahme gezwungen.
+
+Zuwiderhandlungen werden mit der gebotenen Härte geahndet.
+
+Hochachtungsvoll, Heinz vom Stein
+
+I.3 – Julis Reaktion (anschließend, Kamera Juli)
+Juli: Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.
+
+I.4 – Das Maibaumfest (Ziel erfüllt, Kamera Amerang)
+Erzähler: Unter dem Jubel der Ameranger wird der neue Maibaum aufgestellt. Der alte geschnitzte Wipfel wird, wie es der Brauch verlangt, auf den neuen Baum gesetzt.
+
+Das Bier schmeckt besser als sonst, die Musik spielt fehlerfrei und selbst der Bürgermeister gewinnt mal beim Schafkopfen.
+
+Unter den Ehrengästen befindet sich auch der Abt von Seeon.
+
+Abt: Ein bemerkenswerter Baum, mein lieber Juli. Wirklich bemerkenswert. Sagt, steht in Chieming nicht ein ganz ähnlicher?
+
+Abschluss: Heinz muss nicht besiegt werden. Ressourcenprüfung am POI. Neuer Maibaum statisch darstellen. (bisherige Grafik) Vorher wird der alte Baum an der Stelle gezeigt(neue Grafik) 
+Julis Entwicklung speichern.
+
+II – Der Frevel von Chieming
+Arne startet in Burghausen, Gegner Stefan in Kloster Gars. Ausschnitt mit Burghausen, Chieming und Gars. Ameranger Baum neu, Chieminger Baum Ständer leer. (weitere neue Grafik) Levelgrenze vorgeschlagen: 8.
+
+II.1 – Der Hilferuf (Missionsbeginn, Kamera Arne)
+Nachricht aus Chieming (Habertreiber oder Speerträger): Edler Arne,
+
+in der vergangenen Nacht wurde unser Maibaum gestohlen.
+
+Seither ist das Unglück bei uns eingezogen. Der Müller hat sich die Hand gebrochen, drei Kühe sind entlaufen und der Wirt hat versehentlich Wasser statt Bier ausgeschenkt.
+
+Wir bitten Euch, den Frevel aufzuklären und uns unseren Maibaum zurückzubringen.
+
+Ziel: Untersuche den Tatort in Chieming.
+
+II.2 – Das Banner der Horde (Besuch des Ständers, Kamera Tatort)
+Erzähler: Am Fuße des leeren Maibaumständers liegt ein zerfetztes Banner. Arne erkennt das Zeichen sofort. Es gehört zu Stefans Horde, die sich in Gars niedergelassen hat.
+
+Arne: Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen Maibaum zu stehlen? Das geht zu weit.
+
+Neues Ziel: Erobere Kloster Gars.
+
+II.3 – Eine Warnung (einige Tage nach Bannerfund, sofern Mission läuft)
+David, Brief: Arne,
+
+ich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.
+
+Dass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.
+
+Vielleicht solltest du erst mit ihm reden.
+
+David
+
+II.4 – Der falsche Sieg (Gars erobert nach Tatortbesuch, Kamera Gars)
+Erzähler: Stefans Horde ist geschlagen. Die wenigen Überlebenden haben sich in die umliegenden Wälder zurückgezogen. Stefan selbst ist entkommen.
+
+Arnes Männer durchsuchen die Festung, die Lagerhäuser und sämtliche Keller. Doch vom gestohlenen Maibaum fehlt jede Spur.
+
+Arne: Wo zum Teufel versteckt man einen zwanzig Meter langen Baum?
+
+Abschluss: Flucht nur erzählerisch. Arnes Entwicklung speichern. Stefan startet nächste Mission mit vorgegebener Armee.
+
+III – Auf Spurensuche mit der Axt
+Stefan startet nahe Gars mit kleiner Armee. Kompakter Ausschnitt Gars–Trostberg, bewachtes Artefaktversteck. David erzählerisch in Trostberg. Kurze Mission ohne Wiederaufbau. Levelgrenze vorgeschlagen: 8.
+
+III.1 – Ein Barbar auf der Flucht (Missionsbeginn, Kamera Stefan)
+Stefan: Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.
+
+Ich klau doch keinen beschissenen Maibaum! Was soll ich denn damit? Soll ich mir den Riesenhobel etwa in den Garten stellen!?
+
+Goblin-Kundschafter: Chef, ich hab gesehen, wie die unser Banner geklaut haben. Einer hatte ein goldenes Amulett um den Hals. Ich weiß, wo die sich verstecken. (Versteck TBD)
+
+Stefan: Und das erzählst du mir jetzt erst, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.
+
+Ziel: Untersuche das bewachte Versteck und finde das Amulett.
+
+III.2 – Ein verdächtiger Fund (Amulett aufgenommen, Kamera Stefan)
+Erzähler: Die Wächter des Verstecks waren keine gewöhnlichen Räuber, sondern Untote. Zwischen ihren Habseligkeiten findet Stefan das beschriebene Amulett. Auf seiner Rückseite ist ein seltsames Siegel eingraviert.
+
+Stefan: Mit dem magischen Geraffel kenn ich mich nicht aus. Aber David schuldet mir sowieso noch einen Gefallen.
+
+Neues Ziel: Bringe das Amulett nach Trostberg.
+
+III.3 – Die Wahrheit (Trostberg mit Amulett erreicht, Kamera Trostberg)
+David: Interessant. Das ist kein gewöhnliches Amulett. Siehst du dieses Siegel? Das gehört zum Kloster Seeon.
+
+Stefan: Der Abt? Dieser alte Weihrauchschwenker?
+
+David: Genau der. Und wenn seine Leute dein Banner gestohlen haben, dann vermutlich auch den Maibaum.
+
+Stefan: Dann marschieren wir jetzt nach Seeon.
+
+David: Nein. Erst schreiben wir Arne. Wir sollten herausfinden, was der Abt mit dem Baum vorhat.
+
+Stefan: Schreib ihm, dass er ein Depp ist.
+
+David: Das schreibst du ihm schön selber.
+
+Abschluss: Stefans Entwicklung speichern. Amulett verbleibt erzählerisch bei David. David nicht spielbar. Keine zusätzliche Eroberungsaufgabe.
+
+IV – Des Abtes Segen
+Spielbarer Abt, vorgeschlagene Startstadt Traunstein. Juli als KI-Gegner in Wasserburg mit gespeicherter Entwicklung. Julebär stationärer Wächter in Amerang; Wächter Eggstätt offen. Ausschnitt mit drei Maibäumen, Seeon und Hochfelln. Abt besitzt Chieminger Glückswipfel und fortgeschrittenes Glück. Zeitlimit 21 Tage, Levelgrenze für den Abt: 13?
+
+IV.1 – Der Plan des Abts (Missionsbeginn, Kamera Abt)
+Abt: Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen.
+
+Ein einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.
+
+Nun gut. Der Chieminger Wipfel ist bereits in meinem Besitz. Zwei fehlen noch.
+
+Sobald ich alle drei auf dem Hochfelln vereine, wird mir das Schicksal Untertan sein.
+
+Bis dahin sollen sie ruhig versuchen, mich aufzuhalten.
+
+IV.2 – Die Warnung (anschließend)
+Kundschafter: Herr Abt, Juli hat seine Truppen mobilisiert. Der Druide Julebär bewacht persönlich den Ameranger Maibaum. Auch in Eggstätt wurden die Wachen verstärkt.
+
+Aus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, dass Arnes Truppen in spätestens drei Wochen eintreffen.
+
+Abt: Dann haben wir drei Wochen.
+
+Ziele: Erbeute Ameranger und Eggstätter Glückswipfel. Erreiche mit allen drei Wipfeln den Hochfelln innerhalb von 21 Tagen.
+
+IV.3 – Julis Widerstand (Tag 3)
+Juli, Brief: Herr Abt,
+
+David hat mir geschrieben, was Ihr vorhabt.
+
+Den Ameranger Maibaum habe ich gerade erst aufgestellt. Den bekommt Ihr nicht.
+
+Falls Ihr anderer Meinung seid, könnt ihr das mit meiner Axt verhandeln!
+
+IV.4 – Der Wächter von Amerang (vor Kampf, Kamera Amerang)
+Julebär: Ich hätte wissen müssen, dass Ihr beim Maibaumfest nicht bloß wegen des Freibiers aufgetaucht seid.
+
+Abt: Ein guter Geistlicher interessiert sich für die Bräuche seiner Gemeinde.
+
+Julebär: Und ein guter Druide schützt seine Bäume. Keinen Schritt weiter.
+
+IV.5 – Der Wächter von Eggstätt (vor Kampf, Kamera Eggstätt)
+Wächter (noch festzulegen): Ihr habt schon genug Unglück über den Chiemgau gebracht. Diesen Baum bekommt Ihr nicht.
+
+Abt: Das Glück ist bei Euch ohnehin verschwendet. Gebt es lieber jemandem, der etwas damit anfangen kann.
+
+IV.6 – Der zweite Wipfel (erster zusätzlicher Wipfel, Kamera Abt)
+Erzähler: Der Abt spürt, wie sich die Macht der beiden Glückswipfel vereint. Ein Pfeil, der für sein Herz bestimmt war, verfehlt ihn um Haaresbreite. Ein morscher Ast fällt genau in dem Augenblick herab, als sich ein feindlicher Kundschafter darunter befindet.
+
+Abt: Es funktioniert.
+
+IV.7 – Alle drei Wipfel (alle Wipfel im Besitz, Kamera Abt)
+Abt: Amerang, Eggstätt und Chieming. Endlich vereint. Jetzt noch auf den Hochfelln, bevor dieser übereifrige Blechritter hier auftaucht.
+
+IV.8 – Die Zeit wird knapp (Tag 19)
+Kundschafter: Herr Abt, Arnes Vorhut wurde gesichtet. Uns bleiben höchstens noch drei Tage.
+
+Abt: Dann hört auf zu reden und macht den Weg frei!
+
+IV.9 – Das Ritual (Hochfelln rechtzeitig mit drei Wipfeln erreicht, Kamera Gipfelkreuz)
+Erzähler: Der Abt legt die drei geschnitzten Wipfel nebeneinander auf den Fels. Während er die Worte aus der alten Klosterchronik spricht, beginnt das Holz zu glühen.
+
+Ein gewaltiger Donner erschüttert den Hochfelln. Die Macht der drei Maibäume geht auf den Abt über. Er blickt hinab auf das Land, das ihm zu Füßen liegt.
+
+Abt: Der Herr gibt, der Herr nimmt. Nun bin ich der Herr. und ich gedenke zu nehmen!
+
+IV.10 – Zu spät (Zeitlimit abgelaufen)
+Erzähler: Arnes Truppen haben den Hochfelln erreicht. Sämtliche Wege zum Gipfel sind versperrt. Der Plan des Abts ist gescheitert.
+
+Abt: Ausgerechnet jetzt verlässt mich das Glück.
+
+Abschluss: Wipfel als Quest-Artefakte, stationäre Wächter, Juli regulärer KI-Gegner. Keine tatsächlich eintreffende Armee oder Ritualanimation. Entwicklung des Abts speichern, im Finale meisterhaftes Glück.
+
+V – Fünf gegen das Schicksal
+Vollständige Karte. Ein Spieler kontrolliert Juli (Wasserburg), Arne (Burghausen), Stefan (Kloster Gars), David (Trostberg), Julebär (Prien oder Rosenheim ). Abt kontrolliert übrige sieben Städte und mehrere Untotenarmeen. Keine zusätzliche österreichische Partei, kein Heinz. Juli, Arne, Stefan und Abt übernehmen ihre Entwicklung; David und Julebär erhalten feste Startwerte.
+
+V.1 – Der letzte Feldzug (Missionsbeginn)
+Erzähler: Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.
+
+V.2 – Die fünf Freunde (anschließend, Kamera jeweils auf Sprecher)
+Arne (Burghausen): Stefan, ich schulde dir eine Entschuldigung.
+
+Stefan (Gars): Und eine neue Festung!
+
+David (Trostberg): Könnt ihr das später klären? Der Abt hat mittlerweile mehr Städte als wir alle zusammen. Und seit dem Ritual hat er keine einzige Schlacht verloren.
+
+Juli (Wasserburg): Herrschaftszeiten. Vor ein paar Wochen wollte ich bloß einen Maibaum aufstellen. Und jetzt ist hier totale Eskalation.
+
+Julebär (Prien): Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Feind. Wenn wir zusammenhalten, braucht's kein Glück.
+
+Stefan (Gars): Na dann. Schauen wir mal, wie viel Glück der Pfaffe verträgt.
+
+Ziel: Besiege den Abt und seine Armeen.
+
+V.3 – Die Drohung des Abts (Tag 7)
+Abt: Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!
+
+V.4 – Das Ende des Abts (vollständiger Sieg, Kamera letzter entscheidender Sieg)
+Abt: Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!
+
+Stefan: Hättest halt auch ein bisschen kämpfen lernen sollen.
+
+Erzähler: Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.
+
+Abschluss: Regulärer Sieg über die feindliche Partei. Kein anschließender Transport der Wipfel. 
+Hinweis: Keine neue Spielmechanik, sondern Meisterhaftes Glück als  Fähigkeit für den Abt.
+
+Epilog – Ein Hoch auf das Glück
+Erzähler: Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.
+
+Arne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.
+
+Heinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.
+
+Stefan gewinnt beim Würfeln. Und Juli?
+
+Juli: Nächstes Jahr kann sich wer anders um den Baum kümmern!
+
+Einblendung: Kampagne erfolgreich abgeschlossen.
+
+Feature-Anforderungen
+Vor Implementierung vorhandene Funktionen prüfen und wiederverwenden.
+
+F01 – Kampagnenverwaltung
+Kampagnenauswahl im Hauptmenü mit Name, Beschreibung, Grafik; geordnete Missionen, Freischaltung nach Sieg, Fortschritt speichern, fortsetzen, Mission oder Kampagne neu starten, abgeschlossene Missionen und Kampagnenabschluss anzeigen.
+
+F02 – Kartenausschnitte
+Rechteckige Ausschnitte der bestehenden großen Karte; nur enthaltene Felder, Städte, POIs und Ressourcen verfügbar. Keine unsichtbaren Mauern oder dynamische Erweiterung. Finale vollständige Karte.
+
+F03 – Missionsausgangslage
+Pro Mission konfigurierbar: spielbare und KI-Helden, Startpositionen, Stadtbesitzer und Fraktionen, Armeen, Ressourcen, Level, Attribute, Fähigkeiten, Zauber, Artefakte, neutrale Kreaturen und Stärke, stationäre Helden, POI-Zustände, Parteien und Beziehungen.
+
+F04 – Missionsziele
+POI-Besuch (optional bestimmter Held), Ressourcenbestand beim Besuch, Stadt erobern, Held besiegen, Artefakt aufnehmen/besitzen, mehrere Artefakte gleichzeitig besitzen, Zielort mit Artefakten erreichen, Partei vollständig besiegen, Zeitlimit. Bedingungen kombinierbar und sequenziell (z. B. erst Tatort, dann Gars).
+
+F05 – Zielanzeige
+Aktuelle Ziele, erfüllte Teilziele, neue Ziele nach Ereignissen, verbleibende Tage und nachvollziehbare Siegbedingungen.
+
+F06 – Niederlagebedingungen
+Reguläre Niederlage, Verlust zwingend benötigter Helden sofern keine Wiederanwerbung vorgesehen, Zeitlimit, individueller Niederlagedialog, Neustart ohne Verlust vorheriger Fortschritte.
+
+F07 – Dialogsystem
+Beliebig viele Schritte, Originalporträt, Name, Text, Erzähler ohne Porträt, Briefe, Weiter-Schaltfläche, Spielpause, einheitliche Darstellung, optionale vorhandene Objekt- und Artefaktgrafiken. Keine Ersatzporträts für vorhandene Figuren.
+
+F08 – Kamera
+Automatisch auf sprechenden spielbaren Helden zentrieren; optional explizites Ziel pro Schritt (Held, Stadt, POI, Kartenposition). Bei Briefen und NPCs ohne Ziel unverändert. Direkter Wechsel genügt. Vorhandene Heldenzentrierung wiederverwenden. Dialog verdeckt relevanten Kartenausschnitt nicht unnötig.
+
+F09 – Ereignisauslöser
+Kampagnen- und Missionsbeginn, bestimmter Tag, POI-Besuch, Artefaktaufnahme oder Kombination, Begegnung mit stationärem Held vor Kampf, Stadteroberung, Teilziel, Sieg, Niederlage, Kampagnenabschluss. Standardmäßig einmalig, zusätzliche Bedingungen möglich.
+
+F10 – Heldenentwicklung
+Bei Sieg Erfahrung, Level, Hauptattribute, Sekundärfähigkeiten samt Stufen und Zauber speichern. Übernahme auch als KI-Gegner. Keine automatische Übernahme von Armeen, Gold, Ressourcen, Position oder normalen Artefakten; explizite Artefaktübernahme möglich.
+
+F11 – Levelgrenzen
+Individuelle Grenze je Mission, verständliche Anzeige, später wieder regulärer Aufstieg möglich.
+
+F12 – Stationäre NPC-Helden
+Vorhandener Held an fester Position, vorgegebene Armee, keine Bewegung, Dialog vor Kampf, regulärer Kampf, Weg oder Artefakt nach Sieg zugänglich, keine eigene Stadt erforderlich.
+
+F13 – Quest-Artefakte
+Glückswipfel von Amerang, Eggstätt und Chieming: geschnitzte hölzerne Aufsätze, eigene Namen, Inventargrafiken und Beschreibungen, keine Attributsboni, aufnehmbar und transportierbar, Besitz prüfbar, alle drei gleichzeitig tragbar, keine zufälligen Funde außerhalb der Kampagne. Vorhandenes Amulett des Magus in Kapitel III verwenden.
+
+F14 – Zeitlimit
+Individuelles Limit, verbleibende Tage, Warnereignisse, automatische Niederlage nach Ablauf. Keine simulierte Verstärkungsarmee.
+
+F15 – POI-Zustände
+Alter morscher Maibaum, normaler/neuer Maibaum (Originalgrafik), leerer Ständer. Beim Missionsstart festlegen; statischer Austausch bei Abschluss wünschenswert. Leerer Ständer gewährt keinen regulären Glücksbonus.
+
+F16 – Vorgegebene Fähigkeiten
+Missionsabhängige Fähigkeiten und Stufen. Abt IV fortgeschrittenes Glück, V meisterhaftes Glück. Übrige Entwicklung erhalten. Keine extra globale Glücksmechanik.
+
+F17 – Mehrere spielbare Helden
+Ein Spieler kontrolliert im Finale alle fünf Freunde und ihre Städte; unabhängige Bewegung und Entwicklung, vorhandene Mechaniken wiederverwenden, kein Parteienwechsel.
+
+F18 – Speichern und Laden
+Reguläre Spielstände in Kampagnenmissionen, Ziele, ausgelöste Dialoge, Artefakte, Zeitlimit und frühere Heldenentwicklung erhalten. Neustart verwendet Stand vor Missionsbeginn. Keine mehrfach aufaddierten Vorteile bei Wiederholung.
+
+F19 – Abschluss und Übergang
+Sieg-/Niederlagedialog vor Verlassen der Mission, Entwicklung speichern, nächste Mission freischalten, Übergang zur Missionsbeschreibung, Epilog nach Finale.
+
+Grafiken
+Erforderlich: alter morscher Maibaum, leerer Maibaumständer, drei Glückswipfel (gemeinsame Grundgrafik mit unterschiedlichen Verzierungen möglich). Vorhandene Originalporträts und Grafiken wiederverwenden. Optional: Kampagnentitelbild, Maibaumfest- und Ritualillustration.
+
+Nicht benötigt
+Animiertes Aufstellen, Fällen oder Stehlen; Transport ganzer Bäume; globale Glücksmechanik; animierte Rituale oder aufwendige Zwischensequenzen; dynamische Bündniswechsel; österreichische Gegnerpartei; neue Fraktionen oder Kreaturen; Fluchtmechanik; tatsächliche Verstärkungsarmee; dynamische Kartenerweiterungen; separate Kapitel für David oder Julebär.
+
+Offene Punkte
+Exakte Kartenausschnitte anhand der Weltkarte
+Startarmeen und Ressourcen
+Stärke und Position von Heinz
+Position des Amulettverstecks
+Wächter in Eggstätt und Stärke beider Wächter
+Startwerte David und Julebär im Finale
+Balance der sieben Städte des Abts
+Endgültige Levelgrenzen und Spielbarkeit des Zeitlimits
+Gegebenenfalls individuelle Dialoge für reguläre Niederlagen
+Die tatsächliche Implementierung und Kartenbalance sind noch nicht geprüft.
