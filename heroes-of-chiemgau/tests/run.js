@@ -269,10 +269,10 @@ T('online: Link eines Mitspielers auf dem eigenen Gerät – Rückfrage statt st
   localStorage.setItem('kk_online',JSON.stringify([own]));G=null;let p=loadOnline(own.id,'tB',SRV);out.ask1=await click('Anderer Platz',0);await p;out.tok1=G&&G.online&&G.online.token;out.list1=toks();
   p=loadOnline(own.id,'tB',SRV);out.ask2=await click('Anderer Platz',1);await p;out.tok2=G&&G.online&&G.online.token;out.list2=toks();
   /* schon beide gespeichert: keine erneute Rückfrage */p=loadOnline(own.id,'tB',SRV);await p;out.noAsk=!document.querySelector('[data-ask]');
-  closeModal();A.onlineList();const i=myOnlineGames().findIndex(x=>x.token==='tB');p=A.olForget(i);out.ask3=await click('Aus der Liste entfernen',0);await p;out.list3=toks();return out},[SRV,r.own]);
+  closeModal();A.onlineList();const i=myOnlineGames().findIndex(x=>x.token==='tB');p=A.olForget(i);out.askK=await click('Aus der Liste entfernen',1);await p;out.keep=/Laufende Online-Spiele/.test($('#modal').innerText)&&$('#modal').style.display==='flex';out.listK=toks();p=A.olForget(i);out.ask3=await click('Aus der Liste entfernen',0);await p;out.list3=toks();return out},[SRV,r.own]);
  ok(res.ask1,'keine Rückfrage');eq(res.tok1,'tA','„Als ich weiterspielen“ öffnet nicht den eigenen Platz');eq(res.list1,'tA','fremder Link trotzdem gespeichert');
  ok(res.ask2,'keine Rückfrage beim zweiten Mal');eq(res.tok2,'tB','„Als Rot öffnen“ öffnet nicht den anderen Platz');eq(res.list2,'tA,tB','beide Plätze sollten gespeichert sein');ok(res.noAsk,'fragt erneut, obwohl beide gespeichert');
- ok(res.ask3,'Entfernen ohne Rückfrage');eq(res.list3,'tA','Eintrag nicht entfernt')},{nosw:true,timeout:40000});
+ ok(res.askK,'keine Rückfrage (Behalten)');ok(res.keep,'nach „Behalten“ ist die Spielliste nicht wieder offen');eq(res.listK,'tA,tB','„Behalten“ hat entfernt');ok(res.ask3,'Entfernen ohne Rückfrage');eq(res.list3,'tA','Eintrag nicht entfernt')},{nosw:true,timeout:40000});
 T('online: „wählt selbst“ – Zurück schließt die Wahl nicht, man muss wählen',async pg=>{
  const r=await pg.evaluate(async()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:2,pick:{h:1,f:1}}]});await sleep(300);
   G.cur=1;UI.me=1;const pr=pickDialog();await sleep(200);const open=()=>$('#modal').style.display==='flex'&&/Wähle deinen Start/.test($('#modal').innerText);const a=open();
