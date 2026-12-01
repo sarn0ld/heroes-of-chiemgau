@@ -58,6 +58,14 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 
 ## Veröffentlichen
 
+**Andere Sitzungen arbeiten oft gleichzeitig am Projekt.** Deshalb vor jeder Arbeit und vor jedem Push **immer zuerst beide Remotes holen** und auf den neuesten Stand aufsetzen:
+```bash
+git fetch "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" +main:refs/remotes/gitlab/main
+git fetch https://github.com/sarn0ld/heroes-of-chiemgau.git +ccr-d96ac0f2-e5eckb:refs/remotes/gh/ccr-d96ac0f2-e5eckb
+git rebase gitlab/main        # bzw. eigene Commits per cherry-pick obenauf setzen
+```
+Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git ls-remote … refs/heads/main` muss den eigenen Commit zeigen; ein abgelehnter Push meldet nur einen „fast-forward“-Hinweis). Changelog-Nummern können schon vergeben sein – beim Zusammenführen weiterzählen. Der Remote `origin` zeigt auf GitHub; dort gibt es keinen Zweig `main`.
+
 `.gitlab-ci.yml`: Auf `main` testet der Job `veroeffentlichen` zuerst (schlägt ein Test fehl, wird nicht veröffentlicht), baut dann im selben Job mit `tools/seite-bauen.sh` die Seite (nur `index.html`, `sw.js`, Manifest, Icons und `img/`; stempelt `APP_VER` und die Bild-Prüfsummen), lädt sie mit `wrangler pages deploy` nach Cloudflare Pages (Projekt `heroes-of-chiemgau`, Zweig `main`) und prüft mit `tools/live-pruefen.js`, ob die neue `APP_VER` ausgeliefert wird. Push auf `main` genügt; nach etwa 4–5 Minuten sieht der Spieler den Update-Hinweis. Auf anderen Zweigen laufen Tests nur von Hand. Der Online-Server wird über den Job `server` nur von Hand veröffentlicht. CI/CD-Variablen in GitLab: `CLOUDFLARE_API_TOKEN` (masked, protected) und `CLOUDFLARE_ACCOUNT_ID`.
 
 **Beide Adressen gleich halten:** Beim Veröffentlichen (und nur dann) denselben Stand auch nach GitHub pushen (siehe oben). Dort testet `.github/workflows/spiel-veroeffentlichen.yml` (GitHub-Minuten sind für das öffentliche Repo unbegrenzt) und veröffentlicht auf github.io. Zwischenstände nur zu GitLab mit `ci.skip`, nicht zu GitHub. GitLab beachtet `.github/` nicht.
