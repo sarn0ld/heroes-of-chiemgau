@@ -290,6 +290,16 @@ T('online: Spielliste zieht die Namen der Mitspieler nach, wenn sich der Stand g
 T('meldungen: gleiche Meldung zweimal – nur einmal sichtbar, aber länger',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const t='<b>Test</b> ist unterwegs …';toast(t,600);await sleep(400);toast(t,600);const n=[...document.querySelectorAll('#toasts .toast')].filter(x=>x._t===t).length;await sleep(400);const still=[...document.querySelectorAll('#toasts .toast')].some(x=>x._t===t);toast('andere Meldung',600);const two=document.querySelectorAll('#toasts .toast').length;await sleep(500);return {n,still,two,gone:![...document.querySelectorAll('#toasts .toast')].some(x=>x._t===t)}});
  eq(r.n,1,'doppelt angezeigt');ok(r.still,'nicht verlängert');ok(r.two>=2,'andere Meldung fehlt');ok(r.gone,'verschwindet nicht')});
+T('ki: brutal lässt bei Feind in Reichweite genug Garnison zurück, ohne Feind nimmt er alles mit',async pg=>{
+ const r=await pg.evaluate(()=>{__start({diff:'brutal'});const p=1,P=G.players[p];P.diff='brutal';const t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p),me=__h();
+  const setup=()=>{h.x=t.x;h.y=t.y;t.gar=emptyArmy();h.army=emptyArmy();const u=FAC[h.f].units;h.army[0]={t:u[0],n:60};h.army[1]={t:u[1],n:30};h.army[2]={t:u[2],n:15};h.army[3]={t:u[3],n:10}};
+  setup();me.x=Math.max(0,t.x-4);me.y=t.y;me.army=emptyArmy();me.army[0]={t:'spear',n:40};const thr=armyStr(me.army,me);aiTakeGar(t,h);const a={gar:armyStr(t.gar)*1.15,thr,hero:h.army.filter(Boolean).length};
+  setup();me.x=Math.max(0,t.x-40);aiTakeGar(t,h);const b={gar:armyStr(t.gar)};
+  return {a,b}});
+ ok(r.a.gar>=r.a.thr,'Garnison zu schwach: '+JSON.stringify(r.a));ok(r.a.hero>=1,'Held ohne Truppen');ok(r.b.gar<r.a.gar,'ohne Feind trotzdem viel Garnison: '+JSON.stringify(r.b))});
+T('karte: feindliche oder neutrale Stadt ohne Garnison zeigt „unbewacht“',async pg=>{
+ const r=await pg.evaluate(()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner<0);t.gar=emptyArmy();for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;const e=heroAt(idx(t.x,t.y));if(e)e.x++;return describeTile(idx(t.x,t.y)).replace(/<[^>]+>/g,'')});
+ ok(/unbewacht/.test(r),r)});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
