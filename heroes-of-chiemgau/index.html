@@ -2011,12 +2011,24 @@ async function aiHeroTurn(h){
    /* sicheres Feld bevorzugt; gibt es keins, wenigstens so weit weg wie möglich */let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||objAt(i)||heroAt(i))continue;const d=far(i)+(aiDanger(th,i)?0:1000);if(d>bd){bd=d;bi=i}}
    if(bi>=0&&(bd>=1000||bd>far(here)))best={i:bi,key:'flucht',P}}
   if(!best)return;
-  const steps=pathTo(best.P||P,best.i);
+  let steps=pathTo(best.P||P,best.i);
+  {const cut=aiSafeStop(h,steps,th,best.key);if(!cut){tried.add(best.key);continue}steps=cut}/* schwer/brutal: nicht unterwegs in Reichweite eines übermächtigen Feindes stehen bleiben */
   const did=await moveHero(h,steps);
   if(!did||idx(h.x,h.y)===P.s)tried.add(best.key);
   if(h.mp<=0)return;
  }
 }
+/* Computer auf schwer/brutal: Das Ziel selbst ist sicher (consider), aber reichen die Bewegungspunkte nicht bis dorthin, bliebe der Held irgendwo unterwegs stehen –
+   oft mitten in der Reichweite eines übermächtigen Feindes (so fielen in den Partien der Spieler die meisten Computer-Helden).
+   Darum den Weg bis zum letzten sicheren Feld (oder einer eigenen Stadt) kürzen. Gibt es unterwegs keins, lohnt der Zug zu diesem Ziel heute nicht: null,
+   dann nimmt der Held ein anderes Ziel, bleibt stehen (sein Feld ist sicher) oder flieht (wie bisher). Rückzug und Flucht selbst werden nicht gekürzt –
+   da ist jedes Feld weiter weg besser als stehen zu bleiben. Ein Umweg in die Gegenrichtung entsteht so nie: gekürzt wird nur entlang des Weges zum Ziel. */
+function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.owner].bot||!hardish(h.owner)||key==='flucht'||key[0]==='r')return steps;
+ let mp=h.mp,from=idx(h.x,h.y),j=-1;for(let k=0;k<steps.length;k++){const c=stepCost(from,steps[k],h);if(mp<c)break;mp-=c;from=steps[k];j=k}
+ if(j<0||j===steps.length-1)return steps;/* kommt keinen Schritt weit (moveHero meldet das) oder erreicht das geprüfte Ziel */
+ const safe=i=>ownTownAt(i,h.owner)||(!aiDanger(th,i)&&!objAt(i)&&!heroAt(i));
+ for(let k=j;k>=0;k--)if(safe(steps[k]))return steps.slice(0,k+1);
+ return null}
 /* merkt sich den Tag, seit dem die KI keinen Helden mehr hat (für das Anheuern nach spätestens 3 Tagen) */
 function aiNoHero(p){const P=G.players[p];if(G.heroes.some(h=>h.owner===p))delete P.noHero;else if(P.noHero==null)P.noHero=G.day}
 async function aiTurn(p){
