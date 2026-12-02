@@ -39,6 +39,15 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 ### Zielwerte
 
 - **Sicherer Haltepunkt (`aiSafeStop`, 12/2026, je 150 Partien, ohne → mit):** normal 64 % → 59 %, schwer 13,1 % → 14,7 % (ohne: 350 Partien), brutal 3,1 % → 0,7 % (ohne: 350 Partien). In der Simulation kaum Wirkung, gedacht gegen Menschen (Computer-Helden fielen dort meist, weil sie unterwegs in Reichweite stehen blieben).
+  - **Stand 12/2026 (Spieler):** normal fühlt sich gut an, schwer ist „schwer genug“ – dort nichts mehr verbessern. Erst ein paar Partien abwarten.
+  - **Falls brutal noch stärker werden soll (offene Ideen, nur für brutal einschalten):**
+    - **Rückzug kürzen:** `aiSafeStop` nimmt Rückzüge in die eigene Stadt (`key` beginnt mit `r`) bisher aus. Der Rückzugsweg kann aber auf den Feind zuführen (Chiemgau: von Prien nach Traunstein um den See herum an Wasserburg vorbei; so fiel Heinz vom Stein in einer Partie auf schwer). Ohne die Ausnahme bliebe der Held am letzten sicheren Feld stehen bzw. flöhe. Eigener Schalter je Stufe wie `AI_SAFE_D`.
+    - **Kampf-KI** (`aiStack`): Computer verliert bei gleicher Überlegenheit etwa doppelt so viel wie ein Mensch (Nahkämpfer laufen sofort los, Schützen ungeschützt, kein „Warten“). Größter Hebel, wirkt aber auf allen Stufen – also nur für brutal schalten.
+    - **Menschen vorsichtiger einschätzen:** gegen Menschen erst ab etwa 1,3–1,5-facher Stärke angreifen, Patt-Angriff (`AI_PATT`) gegen Menschen aus.
+    - **Garnison halten** (`aiGarGuard`) mit der Reichweite des Menschen über 2 Tage; **keine schwachen Helden** in diese Reichweite schicken, nach einem Fall lieber Garnison rekrutieren statt neu anheuern.
+    - **Hinter den Linien:** Nebenhelden nehmen Minen und schwach besetzte Städte des Menschen, wenn dessen Hauptheld weit weg ist.
+    - **Rückzug/Kapitulation im Kampf**, damit Held und Artefakte nicht beim Menschen landen.
+    - Grundlage: Auswertung aller Spielverläufe 12/2026 (Menschen greifen Monster erst bei etwa 9-facher, Helden bei 4-facher Stärke an; Computer bei 3–5- bzw. 1,4–2-facher).
 
 - **Siegquote** (Spieler gegen Computer, `tests/schwierigkeit.js`):
 
