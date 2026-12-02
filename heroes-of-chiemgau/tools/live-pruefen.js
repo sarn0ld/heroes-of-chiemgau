@@ -3,7 +3,7 @@
 // Die eindeutige Adresse der Veröffentlichung (https://<id>.heroes-of-chiemgau.pages.dev) muss die Version liefern,
 // sonst Fehler. Die Hauptadresse wird nur kurz geprüft und meldet höchstens eine Warnung (Cloudflare zieht dort verzögert nach).
 const fs = require('fs');
-const [log, ver, haupt = 'https://heroes-of-chiemgau.pages.dev'] = process.argv.slice(2);/* dritter Wert: feste Adresse (Vorschau: development.…) */
+const [log, ver, haupt = 'https://heroes-of-chiemgau.pages.dev'] = process.argv.slice(2);/* dritter Wert: feste Adresse (Vorschau: develop.…) */
 const soll = `const APP_VER='${ver}'`;
 const m = /https:\/\/[a-z0-9-]+\.heroes-of-chiemgau\.pages\.dev/.exec(fs.readFileSync(log, 'utf8'));
 const warte = ms => new Promise(r => setTimeout(r, ms));

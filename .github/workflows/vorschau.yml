@@ -1,11 +1,11 @@
-name: Vorschau (development)
+name: Vorschau (develop)
 
-# Push auf development (Änderungen am Spiel): testen und als Vorschau veröffentlichen – nur zum Ausprobieren:
-#   https://development.heroes-of-chiemgau.pages.dev
+# Push auf develop (Änderungen am Spiel): testen und als Vorschau veröffentlichen – nur zum Ausprobieren:
+#   https://develop.heroes-of-chiemgau.pages.dev
 # Eigene Adresse, daher eigene Spielstände (getrennt von der echten Seite). Die echten Adressen bleiben unberührt.
 on:
   push:
-    branches: [development]
+    branches: [develop]
     paths: ['heroes-of-chiemgau/**', '.github/workflows/vorschau.yml']
   workflow_dispatch:
 
@@ -41,13 +41,13 @@ jobs:
       - name: wrangler installieren
         working-directory: heroes-of-chiemgau/server
         run: npm ci --no-audit --no-fund
-      - name: Als Vorschau hochladen (Zweig development)
+      - name: Als Vorschau hochladen (Zweig develop)
         working-directory: heroes-of-chiemgau/server
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          npx --no-install wrangler pages deploy "$GITHUB_WORKSPACE/_site" --project-name heroes-of-chiemgau --branch development --commit-hash "$GITHUB_SHA" --commit-dirty=true | tee "$GITHUB_WORKSPACE/deploy.log"
+          npx --no-install wrangler pages deploy "$GITHUB_WORKSPACE/_site" --project-name heroes-of-chiemgau --branch develop --commit-hash "$GITHUB_SHA" --commit-dirty=true | tee "$GITHUB_WORKSPACE/deploy.log"
       - name: Live prüfen
-        run: node heroes-of-chiemgau/tools/live-pruefen.js "$GITHUB_WORKSPACE/deploy.log" "${GITHUB_SHA::7}" https://development.heroes-of-chiemgau.pages.dev
+        run: node heroes-of-chiemgau/tools/live-pruefen.js "$GITHUB_WORKSPACE/deploy.log" "${GITHUB_SHA::7}" https://develop.heroes-of-chiemgau.pages.dev

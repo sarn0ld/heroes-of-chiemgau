@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Heroes of Chiemgau – Brezen, Burgen & Barbaren**: rundenbasiertes Fantasy-Strategiespiel (Helden-Strategie-Genre, eigenes Design) als **eine einzige HTML-Datei** ohne Build-Schritt und ohne Abhängigkeiten. Alles liegt in `heroes-of-chiemgau/`.
 
-- Live: https://heroes-of-chiemgau.pages.dev (Cloudflare Pages, Hauptadresse) und https://sarn0ld.github.io/heroes-of-chiemgau/ (GitHub Pages; ältere Installationen, z. B. das Pixel 8, und ihre Spielstände hängen daran – nicht abschalten). **Beide werden von GitHub Actions veröffentlicht** (seit 12/2026).
-- Repository: https://github.com/sarn0ld/heroes-of-chiemgau (**Hauptrepo**, öffentlich), Zweig `ccr-d96ac0f2-e5eckb` (Standardzweig dort, es gibt keinen `main`), Push über die Session-Verknüpfung: `git push https://github.com/sarn0ld/heroes-of-chiemgau.git main:ccr-d96ac0f2-e5eckb`. **Sicherung:** https://gitlab.com/sarn0ld/heroes-of-chiemgau (`main`, ohne Pipeline), Push mit `GITLAB_PAT` aus der Cloud-Umgebung: `git push "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" main` (Token in Ausgaben maskieren)
+- Live: https://heroes-of-chiemgau.pages.dev (Cloudflare Pages, Hauptadresse) und https://sarn0ld.github.io/heroes-of-chiemgau/ (GitHub Pages; ältere Installationen, z. B. das Pixel 8, und ihre Spielstände hängen daran – nicht abschalten). Beide werden von GitHub Actions aus `main` veröffentlicht. **Vorschau** zum Ausprobieren (nur für den Spieler, eigene Spielstände): https://develop.heroes-of-chiemgau.pages.dev aus `develop`.
+- Repository: https://github.com/sarn0ld/heroes-of-chiemgau (**Hauptrepo**, öffentlich), Zweige **`main`** (veröffentlicht) und **`develop`** (Vorschau). Push über die Session-Verknüpfung: `git push https://github.com/sarn0ld/heroes-of-chiemgau.git <zweig>`. **Sicherung:** https://gitlab.com/sarn0ld/heroes-of-chiemgau – wird vom Workflow `gitlab-sicherung.yml` automatisch gespiegelt (gleiche Zweignamen), nicht mehr von Hand pushen. Lesen von GitLab geht weiter mit `GITLAB_PAT` (Token in Ausgaben maskieren).
 - Online-Server: https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev (Cloudflare Worker, siehe `server/README.md`)
-- Lokaler Entwicklungszweig: `main` (wird nach GitHub als `ccr-d96ac0f2-e5eckb` und nach GitLab als `main` gepusht)
+- Arbeitsablauf: auf `develop` arbeiten und pushen (Vorschau + Sicherung), **veröffentlichen = `develop` nach `main` übernehmen** (fast-forward) und `main` pushen – nur wenn der Spieler es will.
 - **Sprache der Oberfläche und der Kommunikation: Deutsch.** Code-Kommentare ebenfalls deutsch.
 - **Wird hauptsächlich am Handy gespielt** (iPhone, hochkant). Jede Änderung zuerst im Handy-Format prüfen.
 
@@ -32,7 +32,7 @@ node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 
 cd server && npx --no-install wrangler deploy   # Online-Server veröffentlichen (wrangler muss angemeldet sein)
 ```
 
-`tests/run.js` startet einen eigenen Webserver, öffnet jeden Test in einer frischen Seite (iPhone 13) und lässt einen Test auch bei JavaScript-Fehlern oder 404 fehlschlagen. Neue Tests dort mit `T('bereich: beschreibung', async pg => { ... })` anlegen; im Browser stehen Helfer bereit (`__start()`, `__h()`, `__myTown()`, `__spySfx()`). Tests laufen parallel in mehreren Seiten; zeitempfindliche (`tempo:`, `darstellung:`, `zoom:` oder `{serial:true}`) danach einzeln. Bei jedem Push auf den GitHub-Zweig führt der Workflow zuerst die ganze Suite aus (mit `CI=1`, dann ohne Tempo-Richtwert) und veröffentlicht nur bei Grün. Lokal reichen deshalb meist die zur Änderung passenden Tests.
+`tests/run.js` startet einen eigenen Webserver, öffnet jeden Test in einer frischen Seite (iPhone 13) und lässt einen Test auch bei JavaScript-Fehlern oder 404 fehlschlagen. Neue Tests dort mit `T('bereich: beschreibung', async pg => { ... })` anlegen; im Browser stehen Helfer bereit (`__start()`, `__h()`, `__myTown()`, `__spySfx()`). Tests laufen parallel in mehreren Seiten; zeitempfindliche (`tempo:`, `darstellung:`, `zoom:` oder `{serial:true}`) danach einzeln. Bei jedem Push auf `develop` oder `main` führt der Workflow zuerst die ganze Suite aus (mit `CI=1`, dann ohne Tempo-Richtwert) und veröffentlicht nur bei Grün. Lokal reichen deshalb meist die zur Änderung passenden Tests.
 
 ## Architektur (`index.html`, ~2300 Zeilen)
 
@@ -58,19 +58,24 @@ Vanilla JS, ein `<canvas>` für Karte und Kampf, HTML-Overlays (`#modal`, `#side
 
 ## Veröffentlichen
 
-**Andere Sitzungen arbeiten oft gleichzeitig am Projekt.** Deshalb vor jeder Arbeit und vor jedem Push **immer zuerst beide Remotes holen** und auf den neuesten Stand aufsetzen:
+**Andere Sitzungen arbeiten oft gleichzeitig am Projekt.** Deshalb vor jeder Arbeit und vor jedem Push **immer zuerst holen** und auf den neuesten Stand aufsetzen:
 ```bash
-git fetch "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" +main:refs/remotes/gitlab/main
-git fetch https://github.com/sarn0ld/heroes-of-chiemgau.git +ccr-d96ac0f2-e5eckb:refs/remotes/gh/ccr-d96ac0f2-e5eckb
-git rebase gitlab/main        # bzw. eigene Commits per cherry-pick obenauf setzen
+git fetch https://github.com/sarn0ld/heroes-of-chiemgau.git +main:refs/remotes/gh/main +develop:refs/remotes/gh/develop
+git rebase gh/develop          # bzw. eigene Commits per cherry-pick obenauf setzen
 ```
-Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git ls-remote … refs/heads/main` muss den eigenen Commit zeigen; ein abgelehnter Push meldet nur einen „fast-forward“-Hinweis). Changelog-Nummern können schon vergeben sein – beim Zusammenführen weiterzählen. Der Remote `origin` zeigt auf GitHub; dort gibt es keinen Zweig `main`.
+Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git ls-remote https://github.com/sarn0ld/heroes-of-chiemgau.git` muss den eigenen Commit zeigen; ein abgelehnter Push meldet nur einen „fast-forward“-Hinweis). Changelog-Nummern können schon vergeben sein – beim Zusammenführen weiterzählen.
 
-`.github/workflows/spiel-veroeffentlichen.yml` (GitHub Actions): Ein Push auf `ccr-d96ac0f2-e5eckb` mit Änderungen unter `heroes-of-chiemgau/` testet zuerst (schlägt ein Test fehl, wird nicht veröffentlicht), baut dann mit `tools/seite-bauen.sh` die Seite (nur `index.html`, `sw.js`, Manifest, Icons und `img/`; stempelt `APP_VER` und die Bild-Prüfsummen) und veröffentlicht **auf beide Adressen**: Job `deploy` nach GitHub Pages, Job `cloudflare` per `wrangler pages deploy` nach Cloudflare Pages (Projekt `heroes-of-chiemgau`, Zweig `main`, danach `tools/live-pruefen.js`). Nach etwa 4–5 Minuten sieht der Spieler den Update-Hinweis. Secrets im GitHub-Repo: `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID`. Der Online-Server wird nur von Hand veröffentlicht (`cd heroes-of-chiemgau/server && npx --no-install wrangler deploy`). GitLab hat keine Pipeline mehr (nur Sicherung).
+**Workflows (GitHub Actions, `.github/workflows/`):**
+- `vorschau.yml`: Push auf **`develop`** (Änderungen unter `heroes-of-chiemgau/`) → ganze Testreihe, dann `wrangler pages deploy --branch develop` → https://develop.heroes-of-chiemgau.pages.dev. Zwischenstände dürfen hierher (keine Spieler betroffen).
+- `spiel-veroeffentlichen.yml`: Push auf **`main`** → Tests, dann **beide Adressen**: Job `deploy` (GitHub Pages) und Job `cloudflare` (Cloudflare Pages, Projekt `heroes-of-chiemgau`, Zweig `main`, danach `tools/live-pruefen.js`). Baut mit `tools/seite-bauen.sh` (stempelt `APP_VER` und Bild-Prüfsummen). Nach etwa 4–5 Minuten sieht der Spieler den Update-Hinweis.
+- `gitlab-sicherung.yml`: jeder Push auf `main`/`develop` wird nach GitLab gespiegelt (ohne force).
+- `spiel-testen.yml`: Tests nur von Hand.
+- Secrets im GitHub-Repo: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITLAB_TOKEN`. GitHub-Minuten sind für das öffentliche Repo unbegrenzt. GitLab hat keine Pipeline.
+- Der Online-Server wird nur von Hand veröffentlicht (`cd heroes-of-chiemgau/server && npx --no-install wrangler deploy`).
 
-**Veröffentlichen heißt: nach GitHub pushen** – und das nur, wenn der Spieler es will (vorher fragen). Zwischenstände und Sicherungen gehen nur nach GitLab. Status der Läufe: `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 3`, Protokoll eines roten Laufs: `gh run view <id> --repo sarn0ld/heroes-of-chiemgau --log-failed`, nur die fehlgeschlagenen Jobs neu: `gh run rerun <id> --failed`. Erst „live“ melden, wenn beide Adressen die neue `APP_VER` ausliefern.
+**Veröffentlichen** (nur wenn der Spieler es will): `git push https://github.com/sarn0ld/heroes-of-chiemgau.git develop:main` (fast-forward). Status: `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 3`, Protokoll eines roten Laufs: `gh run view <id> --repo sarn0ld/heroes-of-chiemgau --log-failed`, nur die fehlgeschlagenen Jobs neu: `gh run rerun <id> --failed`. Erst „live“ melden, wenn beide Adressen die neue `APP_VER` ausliefern.
 
-Von Hand (z. B. wenn die Pipeline nicht läuft): `heroes-of-chiemgau/tools/seite-bauen.sh /tmp/_site`, dann `cd heroes-of-chiemgau/server && npm ci && npx --no-install wrangler pages deploy /tmp/_site --project-name heroes-of-chiemgau --branch main --commit-dirty=true`.
+Von Hand (z. B. wenn GitHub Actions nicht läuft): `heroes-of-chiemgau/tools/seite-bauen.sh /tmp/_site`, dann `cd heroes-of-chiemgau/server && npm ci && npx --no-install wrangler pages deploy /tmp/_site --project-name heroes-of-chiemgau --branch main --commit-dirty=true`.
 
 ## Arbeitsweise und Vorlieben des Projekts
 
@@ -84,7 +89,7 @@ Von Hand (z. B. wenn die Pipeline nicht läuft): `heroes-of-chiemgau/tools/seite
 - **Fehlersuche mit Spielständen des Spielers:** Im Menü „Spielstand zur Fehlersuche senden“ liefert einen Code `id-token`; abrufen mit `curl https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/games/<id>?t=<token>` und den Stand im Browser per `localStorage.setItem('kk_auto',…)` + `A.resume()` nachstellen.
 - **Spielverläufe auswerten:** Offline-Partien melden sich am Ende still beim Server (`autoReport`, Meta mit Gerät `m`/`br`/`os`/`scr`; Online-Partien trägt der Server beim Anlegen selbst in die Liste ein (`kind:'online'`, ohne Token) – lesen mit `curl ".../games/<id>?k=$REPORT_KEY"` (Stand, Spieler, `devs` = Gerät je Platz, mitgeschickt bei jedem Zug, wenn Berichte erlaubt), abschaltbar in der Anleitung; lokal/Tests nur mit `UI.reportServer`). Liste: `curl "https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/reports?k=$REPORT_KEY"` – der Schlüssel liegt als Umgebungsvariable `REPORT_KEY` in den Einstellungen der Cloud-Umgebung (steht nicht im Repo; fehlt er, den Spieler bitten, ihn dort einzutragen); jeder Eintrag hat `id`/`token` wie ein gesendeter Spielstand.
   - **Achtung:** `meta.win` ist der Index des Siegers in `meta.pl` (`win:0` = Spieler 0 hat gewonnen), nicht „Mensch gewonnen“. In Auswertungen immer die Fraktionen aller Spieler (`pl[i].f`) nennen. Details: `heroes-of-chiemgau/MESSUNGEN.md` → „Spielverläufe der Spieler“.
-- **Veröffentlichen nur auf Wunsch:** Zwischenstände nach GitLab sichern; nach GitHub erst pushen, wenn der Spieler veröffentlichen will. Änderungen nur an Doku oder Messskripten außerhalb von `heroes-of-chiemgau/` lösen auf GitHub nichts aus; alles unter `heroes-of-chiemgau/` (auch Tests) veröffentlicht neu.
+- **Veröffentlichen nur auf Wunsch:** Zwischenstände gehen auf `develop` (Vorschau + automatische GitLab-Sicherung); nach `main` erst, wenn der Spieler veröffentlichen will. Änderungen nur außerhalb von `heroes-of-chiemgau/` (Doku) lösen keine Veröffentlichung aus; alles unter `heroes-of-chiemgau/` (auch Tests) veröffentlicht neu.
 - **Nach jedem Veröffentlichen die Läufe prüfen** (`gh run watch <id> --repo sarn0ld/heroes-of-chiemgau --exit-status`, danach `APP_VER` auf beiden Adressen). Ist ein Lauf rot: Ursache beheben, neu pushen und dem Spieler kurz Bescheid geben. Wird eine gerade gepushte Änderung zurückgenommen, den laufenden Lauf abbrechen (`gh run cancel <id>`).
 - **Changelog:** Jede für Spieler sichtbare Änderung bekommt einen Eintrag in `CHANGELOG` (index.html, fortlaufende Nummer, ein kurzer Halbsatz). Der Update-Hinweis zeigt ausklappbar „Was ist neu?“ mit den Einträgen, die die laufende Version noch nicht hat.
 - Keine Spielernamen-Eingabe: Spielernamen sind die Namen der Starthelden.

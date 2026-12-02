@@ -1,12 +1,12 @@
 name: GitLab-Sicherung
 
-# Jeder Push auf main oder development wird nach GitLab gespiegelt (gleicher Zweigname):
+# Jeder Push auf main oder develop wird nach GitLab gespiegelt (gleicher Zweigname):
 #   https://gitlab.com/sarn0ld/heroes-of-chiemgau
 # Kein force-push: weicht GitLab ab, schlägt der Job fehl, statt dort etwas zu überschreiben.
 # Secret: GITLAB_TOKEN (Projekt-Token mit write_repository)
 on:
   push:
-    branches: [main, development]
+    branches: [main, develop]
 
 permissions:
   contents: read

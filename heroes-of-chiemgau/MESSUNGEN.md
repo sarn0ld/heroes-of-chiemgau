@@ -195,7 +195,7 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
 Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeffentlichen.yml`): Tests, dann GitHub Pages **und** Cloudflare Pages. GitLab ist nur noch Sicherung ohne Pipeline. Die Regeln stehen in `CLAUDE.md` („Veröffentlichen“).
 
 1. **Vor dem Push:** beide Remotes holen und auf den neuesten Stand setzen (Befehle in `CLAUDE.md`).
-2. **Veröffentlichen:** `git push https://github.com/sarn0ld/heroes-of-chiemgau.git main:ccr-d96ac0f2-e5eckb`, dazu die Sicherung nach GitLab. Danach mit `git ls-remote` prüfen, dass der Commit angekommen ist.
+2. **Veröffentlichen:** `git push https://github.com/sarn0ld/heroes-of-chiemgau.git develop:main` (Zwischenstände vorher auf `develop`, Vorschau unter https://develop.heroes-of-chiemgau.pages.dev). Die Sicherung nach GitLab macht der Workflow `gitlab-sicherung.yml` selbst. Danach mit `git ls-remote` prüfen, dass der Commit angekommen ist.
    - Die Meldung „push negotiation failed; proceeding anyway“ ist harmlos.
 3. **Warten, ohne zu blockieren:** `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 1` liefert die Lauf-ID, `gh run watch <id> --repo … --exit-status` im Hintergrund wartet auf das Ende.
 4. **Grün:** Erst „live“ melden, wenn beide Adressen die neue `APP_VER` liefern (`curl -s "<adresse>?v=$(date +%s)" | grep -o "const APP_VER='[0-9a-f]*'"`). Der Job `cloudflare` prüft selbst (`tools/live-pruefen.js`) die eindeutige Adresse der Veröffentlichung; die Hauptadresse zieht manchmal 1–2 Minuten nach.
