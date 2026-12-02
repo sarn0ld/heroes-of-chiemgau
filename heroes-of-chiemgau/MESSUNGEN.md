@@ -17,8 +17,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   - Vorher sagen, wie lange es dauert.
 - Unter etwa 100 Partien je Stufe streuen die Ergebnisse stark.
   - Mit kleinen Läufen (12–24 Partien) Tendenzen suchen, dann groß bestätigen.
-- **Größere Messreihen laufen über Haiku-Subagenten**, je Subagent 100–150 Partien (in Läufen zu höchstens 100), mehrere parallel im Hintergrund.
-  - So bleibt Claude ansprechbar. Die Subagenten führen nur die Befehle aus und melden die `ERGEBNIS`-Zeilen; Claude zählt zusammen.
+- **Gemessen wird immer über Haiku-Subagenten im Hintergrund**, nie im eigenen Vordergrund – egal wie klein die Messung ist. Je Subagent 100–150 Partien (in Läufen zu höchstens 100), mehrere parallel.
+  - Grund: Claude bleibt für den Spieler jederzeit ansprechbar. Nur Kurzprüfungen unter etwa 10 Sekunden (z. B. ob ein Skript überhaupt startet) dürfen direkt laufen. Die Subagenten führen nur die Befehle aus und melden die `ERGEBNIS`-Zeilen; Claude zählt zusammen.
   - Die Maschine hat 4 Kerne: Parallele Subagenten teilen sie sich, schneller wird es dadurch insgesamt nicht.
 - **Vorher/Nachher-Vergleich:** Den alten Stand als eigenen Arbeitsbaum ablegen (`git worktree add --detach <ordner> <commit>`) und dort messen, nicht dieselbe `index.html` während der Messung ändern (jede neue Messung lädt die Datei neu).
 - **Schalter für Messungen:** `SET="<javascript>" node tests/schwierigkeit.js …` führt den Code vor den Partien im Spiel aus, z. B. `SET="AI_SAFE_D.push('normal')"`. Dafür veränderliche Werte im Spiel mit `let` statt `const` anlegen.
