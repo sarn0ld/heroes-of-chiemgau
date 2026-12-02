@@ -180,7 +180,7 @@ Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.
 Emojis im Text werden automatisch durch Bilder ersetzt (Tabelle `EMOI` in der index.html: Emoji → Bildpfad).
 Fehlt ein Bild, bleibt das Emoji stehen. Neue Symbole: Bild nach `img/ui/` legen und in `EMOI` eintragen.
 Vorhanden u. a.: brille, hemd, bart, glatze, skateboard, drahtig, krone, freunde, linkzettel, schriftrolle, kalender, burg, sanduhr, stern,
-pferdekopf, zauberbuch, schere, hammer, weiter, speichern, laden, zurueck, kaefer, ausbau, runter, haken, schloss, weltkugel,
+pferdekopf, zauberbuch, teilen (✂, Spielfiguren mit goldener Trennlinie: Trupp halbieren), hammer, weiter, speichern, laden, zurueck, kaefer, ausbau, runter, haken, schloss, weltkugel,
 glocke, kette, automat, fahne, flucht, totenkopf, herz, pokal, ente, pfote, fluegel, blutstropfen, spross, winken,
 augen, angst, warnung, aktualisieren, handy, installieren, teilen, karte, berge, wuerfel, leicht, schwer, sonnenaufgang, menue, ton, stumm, muelleimer (🗑, Eisen-Mülleimer mit Deckel: aus der Liste entfernen), verteilen (🔀, Haufen Spielfiguren → Reihe einzelner Figuren: Trupp verteilen), wiederholung (⏪, Rückwärtspfeil um Sanduhr), Rückblick-Knöpfe play (⏵), pause (⏸), anfang (⏮), schritt-zurueck (◀), schritt-vor (⏩, gespiegelt), rueckblick (🎬, Chronik-Rolle mit Karte), beute (🎁, Lederbeutel mit Krone, Ring und Münzen – erbeutete Artefakte), einstellungen (⚙️, Messing-Zahnrad mit Schraubenschlüssel), selbst (✋, erhobener Panzerhandschuh – Automatik im Kampf abbrechen).
 
