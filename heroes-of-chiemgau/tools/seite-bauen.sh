@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stellt die Website zum Veröffentlichen zusammen (genutzt von .gitlab-ci.yml und beim Veröffentlichen von Hand).
+# Stellt die Website zum Veröffentlichen zusammen (genutzt vom GitHub-Workflow und beim Veröffentlichen von Hand).
 #   tools/seite-bauen.sh <zielordner> [version]
 # Version: kurzer Commit-Hash für den Update-Hinweis im Spiel (Standard: aktueller HEAD, 7 Zeichen).
 # Kopiert nur, was die Spieler brauchen (keine Tests, kein Server).

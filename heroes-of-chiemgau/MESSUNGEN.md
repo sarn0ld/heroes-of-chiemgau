@@ -190,23 +190,17 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
   - Die Bildadressen lauten dann `….webp?h=<prüfsumme>`.
   - Geänderte Bilder werden so sofort neu geladen, unveränderte kommen weiter aus dem Speicher.
 
-## 4. Nach jedem Push: Veröffentlichung überwachen
+## 4. Veröffentlichen und überwachen (GitHub Actions)
 
-Die Regel steht in `CLAUDE.md` („Nach jedem Push die Pipeline prüfen“). So läuft es praktisch ab (Projekt-ID `89600642`, `API=https://gitlab.com/api/v4/projects/89600642`, Kopfzeile `PRIVATE-TOKEN: $GITLAB_PAT`):
+Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeffentlichen.yml`): Tests, dann GitHub Pages **und** Cloudflare Pages. GitLab ist nur noch Sicherung ohne Pipeline. Die Regeln stehen in `CLAUDE.md` („Veröffentlichen“).
 
-1. **Vor dem Push:** `git fetch origin main && git merge --no-edit FETCH_HEAD`, dann `git push "https://oauth2:${GITLAB_PAT}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" main` (Token in der Ausgabe mit `sed` maskieren).
+1. **Vor dem Push:** beide Remotes holen und auf den neuesten Stand setzen (Befehle in `CLAUDE.md`).
+2. **Veröffentlichen:** `git push https://github.com/sarn0ld/heroes-of-chiemgau.git main:ccr-d96ac0f2-e5eckb`, dazu die Sicherung nach GitLab. Danach mit `git ls-remote` prüfen, dass der Commit angekommen ist.
    - Die Meldung „push negotiation failed; proceeding anyway“ ist harmlos.
-2. **Warten, ohne zu blockieren:** Claude startet einen Hintergrund-Wecker, etwa 5 Minuten (Monitor mit `sleep 330; echo …` oder ein Bash-Befehl im Hintergrund).
-   - Ein `sleep` im Vordergrund ist gesperrt.
-   - Während des Wartens kann der Spieler weiter schreiben.
-3. **Status abfragen:** `curl -s -H "PRIVATE-TOKEN: $GITLAB_PAT" "$API/pipelines?ref=main&per_page=3"` (Felder `id`, `sha`, `status`).
-   - Läuft sie noch (`running`/`pending`), noch einmal 1–2 Minuten warten.
-4. **Grün (`success`):** Erst jetzt dem Spieler „live“ melden. Der Job `veroeffentlichen` prüft selbst (`tools/live-pruefen.js`), dass die eindeutige Adresse der Veröffentlichung die neue `APP_VER` liefert. Die Hauptadresse `heroes-of-chiemgau.pages.dev` zieht bei Cloudflare manchmal erst nach einigen Minuten nach.
-5. **Rot (`failed`):** Jobs mit `$API/pipelines/<id>/jobs`, Protokoll des fehlgeschlagenen Jobs mit `$API/jobs/<job-id>/trace | tail -40`. Unten steht, welcher Test fehlgeschlagen ist.
-   - Den Test lokal wiederholen: `node tests/run.js "<teil des namens>"`.
-   - Bei echtem Fehler beheben und neu pushen, dem Spieler Bescheid geben.
-   - Bekannt wackelig unter Last ist „speichern: 5 Spielstände …“: Lokal ist er grün, beim nächsten Lauf meist auch. Dann den Job neu starten (`POST $API/jobs/<job-id>/retry`).
-6. **Zurücknehmen:** Soll eine gepushte Änderung doch nicht live gehen, die laufende Pipeline abbrechen: `POST $API/pipelines/<id>/cancel`.
+3. **Warten, ohne zu blockieren:** `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 1` liefert die Lauf-ID, `gh run watch <id> --repo … --exit-status` im Hintergrund wartet auf das Ende.
+4. **Grün:** Erst „live“ melden, wenn beide Adressen die neue `APP_VER` liefern (`curl -s "<adresse>?v=$(date +%s)" | grep -o "const APP_VER='[0-9a-f]*'"`). Der Job `cloudflare` prüft selbst (`tools/live-pruefen.js`) die eindeutige Adresse der Veröffentlichung; die Hauptadresse zieht manchmal 1–2 Minuten nach.
+5. **Rot:** `gh run view <id> --repo … --log-failed` zeigt, welcher Test fehlgeschlagen ist. Test lokal wiederholen (`node tests/run.js "<teil des namens>"`), bei echtem Fehler beheben und neu pushen, sonst nur die fehlgeschlagenen Jobs neu starten (`gh run rerun <id> --failed`).
+6. **Zurücknehmen:** laufenden Lauf abbrechen: `gh run cancel <id> --repo …`.
 
 ## 5. Was nur im Container liegt (geht bei einer neuen Sitzung verloren)
 

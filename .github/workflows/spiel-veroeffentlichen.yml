@@ -1,5 +1,13 @@
 name: Spiel veröffentlichen
 
+# Push auf den Standardzweig (Änderungen am Spiel): erst testen, dann auf BEIDE Adressen veröffentlichen
+#   https://heroes-of-chiemgau.pages.dev            (Cloudflare Pages, Hauptadresse)
+#   https://sarn0ld.github.io/heroes-of-chiemgau/   (GitHub Pages, ältere Installationen hängen daran)
+# Beide bekommen denselben Stand (gleiche APP_VER). GitHub-Minuten sind für das öffentliche Repo unbegrenzt.
+#
+# Benötigte Secrets (Settings → Secrets and variables → Actions → Repository secrets):
+#   CLOUDFLARE_API_TOKEN   Rechte: Account → Cloudflare Pages → Edit
+#   CLOUDFLARE_ACCOUNT_ID  Kennung des Cloudflare-Kontos
 on:
   push:
     branches: [ccr-d96ac0f2-e5eckb, main]
@@ -37,34 +45,19 @@ jobs:
           CI: '1'
         run: node tests/run.js
 
+  # GitHub Pages
   build:
     needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Ein Syntaxfehler würde das Spiel für alle lahmlegen – dann lieber nicht veröffentlichen
-      - name: Spielcode prüfen
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Seite zusammenstellen (prüft auch den Spielcode)
         run: |
-          node -e "const s=require('fs').readFileSync('heroes-of-chiemgau/index.html','utf8');const vm=require('vm');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new vm.Script(m[1]);console.log('Spielcode ok')"
-      - name: Seite zusammenstellen
-        run: |
-          mkdir _site
-          cp heroes-of-chiemgau/index.html heroes-of-chiemgau/sw.js heroes-of-chiemgau/manifest.webmanifest heroes-of-chiemgau/*.png _site/
-          cp -r heroes-of-chiemgau/img _site/
+          bash heroes-of-chiemgau/tools/seite-bauen.sh "$GITHUB_WORKSPACE/_site" "${GITHUB_SHA::7}"
           touch _site/.nojekyll
-          # Versionsnummer für den Update-Hinweis im Spiel
-          sed -i "s/const APP_VER='__BUILD__'/const APP_VER='${GITHUB_SHA::7}'/" _site/index.html
-          grep -q "const APP_VER='${GITHUB_SHA::7}'" _site/index.html
-          # Prüfsumme je Bild in die Seite schreiben: geänderte Bilder bekommen eine neue Adresse (…webp?h=…) und werden sofort neu geladen
-          python3 - <<'PY'
-          import hashlib, json, pathlib
-          h = {str(f.relative_to('_site/img'))[:-5]: hashlib.md5(f.read_bytes()).hexdigest()[:8] for f in sorted(pathlib.Path('_site/img').rglob('*.webp'))}
-          p = pathlib.Path('_site/index.html'); s = p.read_text()
-          m = '/*IMGHASH*/{}/*IMGHASH-ENDE*/'
-          assert s.count(m) == 1, 'IMGHASH-Platzhalter fehlt'
-          p.write_text(s.replace(m, '/*IMGHASH*/' + json.dumps(h, separators=(',', ':')) + '/*IMGHASH-ENDE*/'))
-          print(len(h), 'Bilder mit Prüfsumme')
-          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -88,3 +81,36 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  # Cloudflare Pages (Hauptadresse) – unabhängig von GitHub Pages, damit ein Fehler dort die andere Adresse nicht aufhält
+  cloudflare:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Secrets vorhanden?
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Secret CLOUDFLARE_API_TOKEN fehlt (Settings → Secrets and variables → Actions)"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Secret CLOUDFLARE_ACCOUNT_ID fehlt"; exit 1; }
+      - name: Seite zusammenstellen
+        run: bash heroes-of-chiemgau/tools/seite-bauen.sh "$GITHUB_WORKSPACE/_site" "${GITHUB_SHA::7}"
+      - name: wrangler installieren
+        working-directory: heroes-of-chiemgau/server
+        run: npm ci --no-audit --no-fund
+      - name: Nach Cloudflare Pages hochladen
+        working-directory: heroes-of-chiemgau/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          npx --no-install wrangler pages deploy "$GITHUB_WORKSPACE/_site" --project-name heroes-of-chiemgau --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true | tee "$GITHUB_WORKSPACE/deploy.log"
+      # Die eindeutige Adresse dieser Veröffentlichung muss die neue Version liefern (die Hauptadresse zieht manchmal 1–2 Minuten nach)
+      - name: Live prüfen
+        run: node heroes-of-chiemgau/tools/live-pruefen.js "$GITHUB_WORKSPACE/deploy.log" "${GITHUB_SHA::7}"

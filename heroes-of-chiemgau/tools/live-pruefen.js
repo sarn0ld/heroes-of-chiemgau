@@ -1,4 +1,4 @@
-// Prüft nach `wrangler pages deploy`, ob die neue Version ausgeliefert wird (genutzt von .gitlab-ci.yml).
+// Prüft nach `wrangler pages deploy`, ob die neue Version ausgeliefert wird (genutzt vom GitHub-Workflow spiel-veroeffentlichen.yml).
 //   node tools/live-pruefen.js <wrangler-ausgabe> <version>
 // Die eindeutige Adresse der Veröffentlichung (https://<id>.heroes-of-chiemgau.pages.dev) muss die Version liefern,
 // sonst Fehler. Die Hauptadresse wird nur kurz geprüft und meldet höchstens eine Warnung (Cloudflare zieht dort verzögert nach).
