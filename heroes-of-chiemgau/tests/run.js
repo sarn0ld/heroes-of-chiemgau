@@ -300,6 +300,10 @@ T('ki: brutal lässt bei Feind in Reichweite genug Garnison zurück, ohne Feind 
 T('karte: feindliche oder neutrale Stadt ohne Garnison zeigt „unbewacht“',async pg=>{
  const r=await pg.evaluate(()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner<0);t.gar=emptyArmy();for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;const e=heroAt(idx(t.x,t.y));if(e)e.x++;return describeTile(idx(t.x,t.y)).replace(/<[^>]+>/g,'')});
  ok(/unbewacht/.test(r),r)});
+T('rückblick: unbekannter Held in der Aufzeichnung (z. B. nach „wählt selbst“) bricht nicht ab; „Zurück“ schließt den Rückblick und zeigt das Ende',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.day=3;histRec();{const rec=G.hist[0];for(let k=0;k<rec.h.length;k+=3)if(rec.h[k+1]===ME())delete G.histH[rec.h[k]]}G.players[1].out=true;G.over=true;showEnd(0);await sleep(300);
+  A.rbStart();await sleep(800);let side=true;try{renderSide()}catch(e){side=false}const bar=!!document.getElementById('rbbar')&&side;const hb=handleBack();await sleep(200);return {bar,hb,rb:!!UI.rb,end:$('#modal').style.display==='flex'&&!!$('#modal .endp,#modal h2,#modal .title'),barGone:!document.getElementById('rbbar')}});
+ ok(r.bar,'Leiste fehlt (Rückblick abgebrochen)');ok(r.hb&&!r.rb,'„Zurück“ beendet den Rückblick nicht');ok(r.barGone,'Leiste bleibt stehen');ok(r.end,'Endansicht nicht wieder da')});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
