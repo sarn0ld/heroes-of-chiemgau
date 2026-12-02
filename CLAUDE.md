@@ -75,6 +75,15 @@ Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git
 
 **Veröffentlichen** (nur wenn der Spieler es will): `git push https://github.com/sarn0ld/heroes-of-chiemgau.git develop:main` (fast-forward). Status: `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 3`, Protokoll eines roten Laufs: `gh run view <id> --repo sarn0ld/heroes-of-chiemgau --log-failed`, nur die fehlgeschlagenen Jobs neu: `gh run rerun <id> --failed`. Erst „live“ melden, wenn beide Adressen die neue `APP_VER` ausliefern.
 
+**Einrichtung (Stand 12/2026), falls etwas neu aufgesetzt werden muss:**
+- **Geschichte:** Bis 11/2026 lag das Repo auf GitHub, dann kurz auf GitLab (Pipeline mit 400 Freiminuten/Monat). Seit 12/2026 wieder GitHub als Hauptrepo (unbegrenzte Minuten); GitLab ist nur Spiegel. Der frühere Standardzweig `ccr-d96ac0f2-e5eckb` wurde in `main` umbenannt.
+- **Secrets** (GitHub → Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` (Cloudflare-Token mit *Account · Cloudflare Pages · Edit*), `CLOUDFLARE_ACCOUNT_ID` (`189faca5cb137e722341fbb177f0b08e`, nicht geheim), `GITLAB_TOKEN` (GitLab-Projekt-Token, Rolle Maintainer, `write_repository`). Werte trägt nur der Spieler ein, nie in den Chat.
+- **Cloudflare Pages:** Projekt `heroes-of-chiemgau` ist ein Upload-Projekt (keine Git-Anbindung, lässt sich auch nicht umstellen). Veröffentlicht wird per `wrangler pages deploy` aus GitHub Actions; `--branch main` = Hauptadresse, `--branch develop` = Vorschau-Adresse `develop.heroes-of-chiemgau.pages.dev`. Kein neues Projekt anlegen – neue Adresse hieße verlorene Spielstände.
+- **GitHub Pages:** Quelle „GitHub Actions“, Umgebung `github-pages`. Falls ein Deploy mit „branch not allowed“ scheitert: Settings → Environments → github-pages → Deployment branches → `main` erlauben.
+- **Vorschau:** eigene Adresse = eigene Spielstände (localStorage je Adresse), der Online-Server ist derselbe. Die Adresse ist nicht verlinkt, aber nicht geschützt.
+- **GitLab-Spiegel:** `gitlab-sicherung.yml` pusht ohne force; scheitert er („rejected“), wurde auf GitLab direkt etwas geändert – dort nichts mehr direkt pushen, Abweichung von Hand klären.
+- **Grenzen dieser Sitzung:** Der Proxy erlaubt Git-Push/-Fetch zu GitHub und lesende API-Aufrufe (`gh run …`), aber keine Änderungen an Einstellungen, Secrets, Umgebungen oder Zweig-Umbenennungen/-Löschungen – das macht der Spieler in der GitHub-Oberfläche.
+
 Von Hand (z. B. wenn GitHub Actions nicht läuft): `heroes-of-chiemgau/tools/seite-bauen.sh /tmp/_site`, dann `cd heroes-of-chiemgau/server && npm ci && npx --no-install wrangler pages deploy /tmp/_site --project-name heroes-of-chiemgau --branch main --commit-dirty=true`.
 
 ## Arbeitsweise und Vorlieben des Projekts
