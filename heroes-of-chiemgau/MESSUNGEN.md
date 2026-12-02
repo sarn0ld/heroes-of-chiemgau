@@ -21,7 +21,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   - Grund: Claude bleibt für den Spieler jederzeit ansprechbar. Nur Kurzprüfungen unter etwa 10 Sekunden (z. B. ob ein Skript überhaupt startet) dürfen direkt laufen. Die Subagenten führen nur die Befehle aus und melden die `ERGEBNIS`-Zeilen; Claude zählt zusammen.
   - Die Maschine hat 4 Kerne: Parallele Subagenten teilen sie sich, schneller wird es dadurch insgesamt nicht.
 - **Vorher/Nachher-Vergleich:** Den alten Stand als eigenen Arbeitsbaum ablegen (`git worktree add --detach <ordner> <commit>`) und dort messen, nicht dieselbe `index.html` während der Messung ändern (jede neue Messung lädt die Datei neu).
-- **Schalter für Messungen:** `SET="<javascript>" node tests/schwierigkeit.js …` führt den Code vor den Partien im Spiel aus, z. B. `SET="AI_SAFE_D.push('normal')"`. Dafür veränderliche Werte im Spiel mit `let` statt `const` anlegen.
+- **Schalter für Messungen:** `SET="<javascript>" node tests/schwierigkeit.js …` führt den Code vor den Partien im Spiel aus, z. B. `SET="AI_SAFE_D=['hard','brutal']"` (sicherer Haltepunkt nur auf schwer/brutal). Dafür veränderliche Werte im Spiel mit `let` statt `const` anlegen.
 
 ### Die Skripte
 
@@ -37,6 +37,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | Test „tempo: …“ in `tests/run.js` | Bildrate beim Scrollen/Zoomen, auch mit 4-facher CPU-Drosselung (CDP `Emulation.setCPUThrottlingRate`) | Teil der Tests |
 
 ### Zielwerte
+
+- **Sicherer Haltepunkt (`aiSafeStop`, 12/2026, je 150 Partien, ohne → mit):** normal 64 % → 59 %, schwer 13,1 % → 14,7 % (ohne: 350 Partien), brutal 3,1 % → 0,7 % (ohne: 350 Partien). In der Simulation kaum Wirkung, gedacht gegen Menschen (Computer-Helden fielen dort meist, weil sie unterwegs in Reichweite stehen blieben).
 
 - **Siegquote** (Spieler gegen Computer, `tests/schwierigkeit.js`):
 
