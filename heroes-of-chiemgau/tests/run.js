@@ -311,6 +311,13 @@ T('armee: „Verteilen“ legt je eine Einheit in jedes freie Feld, mindestens e
   const t=__myTown();t.gar=emptyArmy();t.gar[1]={t:'spear',n:7};UI.town=t.id;UI.asel={key:'g',i:1};A.spread();const c=t.gar.map(x=>x?x.t+':'+x.n:'-').join(' ');UI.town=null;
   return {a,b,c}});
  eq(r.a,'spear:5 spear:1 bow:4 spear:1 spear:1 spear:1 spear:1','Held');eq(r.b,'spear:1 spear:1 spear:1 - - - -','zu wenige Einheiten');eq(r.c,'spear:1 spear:1 spear:1 spear:1 spear:1 spear:1 spear:1','Garnison')});
+T('rückblick: online mit „wählt selbst“ auf allen Menschen-Plätzen – alle Platzhalter fehlen in der Aufzeichnung, Rückblick läuft trotzdem durch',async pg=>{
+ const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const r=await pg.evaluate(async()=>{closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1,pick:{h:1,f:1}},{ai:false,fac:'kingdom',hero:'Juli',name:'Juli',team:1,pick:{h:1,f:1}},{ai:true,fac:'covenant',team:2}]});await sleep(200);
+  const pend=G.heroes.filter(h=>h.pend).map(h=>h.id);applyPick(0,'Arne','stronghold');applyPick(1,'David','covenant');G.day=2;histRec();G.day=3;histRec();
+  const missing=pend.filter(id=>!G.histH[id]).length;G.players[2].out=true;G.over=true;showEnd(0);await sleep(300);A.rbStart();await sleep(600);const bar=!!document.getElementById('rbbar');
+  for(let i=0;i<G.hist.length;i++){A.rbJump(i);await sleep(120)}const end=UI.rb&&UI.rb.i;A.rbEnd();await sleep(100);return {pend:pend.length,missing,bar,end,n:G.hist.length}});
+ eq(r.pend,2,'Test: zwei Platzhalter erwartet');eq(r.missing,2,'Test: Platzhalter sollten in der Aufzeichnung fehlen');ok(r.bar,'Leiste fehlt');eq(r.end,r.n-1,'nicht bis zum Ende gesprungen');eq(errs.length,0,'JS-Fehler: '+errs.join(' | '))});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
