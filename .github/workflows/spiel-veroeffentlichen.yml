@@ -1,6 +1,6 @@
 name: Spiel veröffentlichen
 
-# Push auf den Standardzweig (Änderungen am Spiel): erst testen, dann auf BEIDE Adressen veröffentlichen
+# Push auf main (Änderungen am Spiel): erst testen, dann auf BEIDE Adressen veröffentlichen
 #   https://heroes-of-chiemgau.pages.dev            (Cloudflare Pages, Hauptadresse)
 #   https://sarn0ld.github.io/heroes-of-chiemgau/   (GitHub Pages, ältere Installationen hängen daran)
 # Beide bekommen denselben Stand (gleiche APP_VER). GitHub-Minuten sind für das öffentliche Repo unbegrenzt.
@@ -10,7 +10,7 @@ name: Spiel veröffentlichen
 #   CLOUDFLARE_ACCOUNT_ID  Kennung des Cloudflare-Kontos
 on:
   push:
-    branches: [ccr-d96ac0f2-e5eckb, main]
+    branches: [main]
     paths: ['heroes-of-chiemgau/**', '.github/workflows/spiel-veroeffentlichen.yml']
   workflow_dispatch:
 

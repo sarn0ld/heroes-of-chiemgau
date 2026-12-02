@@ -1,0 +1,30 @@
+name: GitLab-Sicherung
+
+# Jeder Push auf main oder development wird nach GitLab gespiegelt (gleicher Zweigname):
+#   https://gitlab.com/sarn0ld/heroes-of-chiemgau
+# Kein force-push: weicht GitLab ab, schlägt der Job fehl, statt dort etwas zu überschreiben.
+# Secret: GITLAB_TOKEN (Projekt-Token mit write_repository)
+on:
+  push:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  spiegeln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Nach GitLab pushen
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          test -n "$GITLAB_TOKEN" || { echo "::error::Secret GITLAB_TOKEN fehlt"; exit 1; }
+          git push "https://oauth2:${GITLAB_TOKEN}@gitlab.com/sarn0ld/heroes-of-chiemgau.git" "HEAD:refs/heads/${GITHUB_REF_NAME}"
