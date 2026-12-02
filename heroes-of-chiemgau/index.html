@@ -2023,7 +2023,8 @@ async function aiHeroTurn(h){
    Darum den Weg bis zum letzten sicheren Feld (oder einer eigenen Stadt) kürzen. Gibt es unterwegs keins, lohnt der Zug zu diesem Ziel heute nicht: null,
    dann nimmt der Held ein anderes Ziel, bleibt stehen (sein Feld ist sicher) oder flieht (wie bisher). Rückzug und Flucht selbst werden nicht gekürzt –
    da ist jedes Feld weiter weg besser als stehen zu bleiben. Ein Umweg in die Gegenrichtung entsteht so nie: gekürzt wird nur entlang des Weges zum Ziel. */
-function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.owner].bot||!hardish(h.owner)||key==='flucht'||key[0]==='r')return steps;
+let AI_SAFE_D=['hard','brutal'];/* Stufen mit sicherem Haltepunkt; let: Messungen schalten weitere zu */
+function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.owner].bot||!AI_SAFE_D.includes(pDiff(h.owner))||key==='flucht'||key[0]==='r')return steps;
  let mp=h.mp,from=idx(h.x,h.y),j=-1;for(let k=0;k<steps.length;k++){const c=stepCost(from,steps[k],h);if(mp<c)break;mp-=c;from=steps[k];j=k}
  if(j<0||j===steps.length-1)return steps;/* kommt keinen Schritt weit (moveHero meldet das) oder erreicht das geprüfte Ziel */
  const safe=i=>ownTownAt(i,h.owner)||(!aiDanger(th,i)&&!objAt(i)&&!heroAt(i));
