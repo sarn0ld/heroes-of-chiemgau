@@ -702,6 +702,14 @@ T('bericht: Offline-Partie meldet Start und Ende still (gleiche gid), ein neues 
  eq(kinds.join(','),['start:'+r.g1+':1','abort:'+r.g1+':4','start:'+r.g2+':1','ende:'+r.g2+':1'].join(','),'Berichte');
  ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));
  ok(!r.box,'Schalter noch da');ok(r.note,'Hinweis fehlt');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
+T('bericht: ohne Netz bleibt alles spielbar; wartende Berichte höchstens 3 (Startberichte zuerst verworfen) und werden später nachgeschickt',async pg=>{
+ const got=[];let netz=false;await pg.route('https://bericht.test/**',async rt=>{if(!netz)return rt.abort();const u=rt.request().url();if(u.endsWith('/reports'))got.push(JSON.parse(rt.request().postData()).meta.kind||'ende');
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const r=await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';__start();await sleep(300);G.day=3;autoSave();__start();await sleep(300);G.day=2;autoSave();__start();await sleep(300);
+  const h=__h();const vor=h.x;await endTurn();await sleep(300);const auto=!!localStorage.getItem('kk_auto');G.players[1].out=true;G.over=true;showEnd(0);await sleep(500);
+  return {q:JSON.parse(localStorage.getItem('kk_repq')||'[]').map(x=>x.meta.kind||'ende'),auto,tag:G.day}});
+ eq(r.q.join(','),'abort,abort,ende','Warteschlange');ok(r.auto,'Autosave fehlt');
+ netz=true;await pg.evaluate(()=>flushReports());eq(got.join(','),'abort,abort,ende','nachgeschickt');eq(await pg.evaluate(()=>localStorage.getItem('kk_repq')),'[]','Warteschlange leer')},{nosw:true});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
