@@ -52,9 +52,16 @@ Hochgerechnet (nicht gemessen) sind das an Tag 90 etwa 240 KB. Drei Viertel eine
 
 | Was | Schlüssel | Größe |
 |---|---|---|
-| Fortschritt: erledigte Missionen + Entwicklung von Juli, Arne, Stefan, Abt | `kk_camp` | unter 3 KB (je Held etwa 250 Zeichen) |
-| Laufende Mission | `kk_auto` und die 5 Plätze wie bisher, mit `G.camp` | Kapitel I–IV kleiner als heute (Ausschnitt 1200–1900 statt 6880 Felder, 2 statt 6 Nebelschichten: geschätzt 40–70 KB), Finale wie heute |
+| Fortschritt je Kampagne: erledigte Missionen + Entwicklung der Helden | `kk_camp` (ein Eintrag, je Kampagne ein Unterobjekt) | unter 3 KB je Kampagne (je Held etwa 250 Zeichen) |
+| Laufende Mission, eine je Kampagne | `kk_cs_<kampagne>`, kompakt (siehe unten); dazu wie bisher `kk_auto` und die 5 Plätze | kompakt geschätzt 15–25 KB (Kapitel I–IV) bzw. etwa 60 KB (Finale) statt 40–70 bzw. 190 KB |
 | „Mission neu starten“ | nichts | Mission wird aus Seed + gespeicherter Entwicklung neu aufgebaut, kein Abbild nötig (ein Abbild würde 190 KB kosten) |
+
+**Mehrere Kampagnen (Wunsch des Spielers, 03.12.2026):** Später wird es mehrere Kampagnen geben. Je Kampagne müssen mindestens der Fortschritt und ein Spielstand der laufenden Mission sicher erhalten bleiben – unabhängig vom Autosave, der beim nächsten freien Spiel überschrieben wird. Bei Safari (Emojis im Stand, 2 Bytes je Zeichen) kostet heute ein Stand der großen Karte etwa 0,4 MB; zu den bis zu 10 Ständen, die heute schon liegen können, wären drei Kampagnen-Stände in voller Größe zu viel. Deshalb wird der Kampagnen-Stand kompakt gespeichert, was nur die Kampagne betrifft und die bestehenden Ladewege nicht anfasst:
+- **Gelände nicht speichern:** Es entsteht aus Saat und Ausschnitt jedes Mal gleich und ändert sich im Spiel nicht – beim Laden neu erzeugen (spart etwa 30 %; der Fingerabdruck-Test sichert ab, dass es gleich bleibt). Ebenso `labels`.
+- **Nebel als Bitfolge** (ein Zeichen je 6 Felder statt „0,“/„1,“ je Feld; spart den größten Brocken, 81 von 176 KB auf der großen Karte).
+- **Nur Latin-1-Zeichen schreiben** (andere als `\uXXXX`), damit Safari 1 Byte je Zeichen zählt.
+- **Vorrang beim Platz:** Ist der Speicher voll, werden zuerst `kk_repq`, dann `kk_last` geopfert; Fortschritt und Kampagnen-Stände nie stillschweigend.
+- Reicht das eines Tages nicht (viele Kampagnen, mehr Plätze), ist der nächste Schritt IndexedDB für die großen Stände – mehr Platz, aber nicht sofort lesbar (Hauptmenü, Autosave beim Verlassen der App müssten umgebaut werden).
 
 **Entscheidungen dazu:**
 
