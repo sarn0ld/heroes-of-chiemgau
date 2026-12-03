@@ -774,8 +774,8 @@ T('ki: schwer – liegt der Computer ab Tag 5 weit zurück (Gegner mehr als 1,75
   const set=f=>{h.army=JSON.parse(base);let i=0;while(playerStr(0)<=f*playerStr(1)&&i++<400)for(const a of h.army)if(a)a.n+=Math.max(1,Math.ceil(a.n*0.05))};
   set(2.2);G.day=4;c.tag4=aiHeroCap(p);G.day=5;c.weit=aiHeroCap(p);c.q=playerStr(0)/playerStr(1);
   h.army=JSON.parse(base);for(const a of h.army)if(a)a.n=1;c.gleich=aiHeroCap(p);set(1.5);c.knapp=aiHeroCap(p);
-  set(2.2);P.diff='normal';c.normal=aiHeroCap(p);P.diff='hard';G.day=12;c.tag12=aiHeroCap(p);G.day=25;c.tag25=aiHeroCap(p);return c});
- ok(r.q>1.75,'Gegner nicht 1,75-mal so stark: '+r.q);eq(r.tag4,1,'vor Tag 5');eq(r.weit,2,'weit zurück an Tag 5');eq(r.gleich,1,'gleichauf/vorn');eq(r.knapp,1,'nur gut 1,5-mal so stark');eq(r.normal,1,'normal unverändert');eq(r.tag12,3,'ab Tag 10 einer mehr');eq(r.tag25,3,'nie über 3')});
+  set(2.2);G.players[0].bot=true;c.gegenKI=aiHeroCap(p);G.players[0].bot=false;P.diff='normal';c.normal=aiHeroCap(p);P.diff='hard';G.day=12;c.tag12=aiHeroCap(p);G.day=25;c.tag25=aiHeroCap(p);return c});
+ ok(r.q>1.75,'Gegner nicht 1,75-mal so stark: '+r.q);eq(r.tag4,1,'vor Tag 5');eq(r.weit,2,'weit zurück an Tag 5');eq(r.gleich,1,'gleichauf/vorn');eq(r.knapp,1,'nur gut 1,5-mal so stark');eq(r.normal,1,'normal unverändert');eq(r.tag12,3,'ab Tag 10 einer mehr');eq(r.tag25,3,'nie über 3');eq(r.gegenKI,1,'zählt nur Menschen')});
 T('ki: Heldengrenze – brutal bis 5 nur, wenn es genug zu holen gibt, schwer ab 20 000 Gold schon vor Tag 20 bis 3; schwer/brutal tauschen überschüssiges Gold am Markt',async pg=>{
  const r=await pg.evaluate(()=>{__start({diff:'hard'});const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);G.day=3;const c={};
   P.diff='brutal';c.brutalViel=aiHeroCap(p);const keep=G.objs;G.objs=G.objs.filter(o=>!['mine','res','chest'].includes(o.type)&&!(o.type==='town'&&o.owner<0));c.brutalLeer=aiHeroCap(p);G.objs=keep;P.diff='hard';P.res.gold=5000;c.hart=aiHeroCap(p);P.res.gold=12000;c.hartMittel=aiHeroCap(p);P.res.gold=22000;c.hartReich=aiHeroCap(p);P.diff='normal';c.normal=aiHeroCap(p);
