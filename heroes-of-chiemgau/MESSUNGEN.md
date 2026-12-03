@@ -39,6 +39,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 
 ### Zielwerte
 
+- **Raubzug (`aiRaid`, `AI_RAID`, 12/2026, Wunsch des Spielers):** Ein Computer-Held, der vor einem Stärkeren in der eigenen Stadt ausharrt, nimmt eine unbewachte fremde Mine, die er hin und zurück im selben Zug schafft, und kehrt zurück (ab normal). Menschen-Modell (`MENSCH=6,0.7`), je 200 Partien Chiemgau, ohne → mit: normal 88,0 % → 91,0 %, schwer 41,0 % → 47,5 % – kein messbarer Vorteil für den Computer (Unterschiede im Rauschen, eher leichter); bleibt wegen des Spielgefühls an. Kampagne Kapitel I: Heinz zieht in etwa jeder fünften Partie los, nimmt die Mine und ist wieder in Trostberg.
 - **Sicherer Haltepunkt (`aiSafeStop`, 12/2026, je 150 Partien, ohne → mit):** normal 64 % → 59 %, schwer 13,1 % → 14,7 % (ohne: 350 Partien), brutal 3,1 % → 0,7 % (ohne: 350 Partien). In der Simulation kaum Wirkung, gedacht gegen Menschen (Computer-Helden fielen dort meist, weil sie unterwegs in Reichweite stehen blieben).
   - **Stand 12/2026 (Spieler):** normal fühlt sich gut an, schwer ist „schwer genug“ – dort nichts mehr verbessern. Erst ein paar Partien abwarten.
   - **Falls brutal noch stärker werden soll (offene Ideen, nur für brutal einschalten):**
