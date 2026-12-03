@@ -97,12 +97,12 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 
   | Stufe | Menschen-Modell: Mensch gewinnt | echte Partien: Mensch gewinnt | bisheriges Ziel (KI gegen KI) |
   |---|---|---|---|
-  | leicht | 96 % (100 Partien) | 1 von 1 | ≈ 7/8 |
-  | normal | 92 % (100) | 9 von 10 | ≈ 5/8 |
-  | schwer | 44–46 % (1 200) | 4 von 6 | ≈ 1/8 |
-  | brutal | 5 % (100) | 2 von 4 | 1–3 % |
+  | leicht | 96 % (100 Partien) | 100 % (1 Partie) | ≈ 88 % |
+  | normal | 92 % (100) | 90 % (10) | ≈ 63 % |
+  | schwer | 44–46 % (1 200) | 67 % (6) | ≈ 13 % |
+  | brutal | 5 % (100) | 50 % (4) | 1–3 % |
 
-  Die bisherigen Zielwerte gelten für KI gegen KI und sind weiter gültig, um Änderungen zu vergleichen. **Für Menschen sind alle Stufen deutlich leichter.** Ob die Zielwerte für das Menschen-Modell neu festgelegt werden (z. B. schwer ≈ 1/3, brutal ≈ 10 %), entscheidet der Spieler.
+  Die bisherigen Zielwerte gelten für KI gegen KI und sind weiter gültig, um Änderungen zu vergleichen. **Für Menschen sind alle Stufen deutlich leichter.** **Vorläufige Richtwerte für das Menschen-Modell** (12/2026, wegen der wenigen echten Partien noch nicht festgelegt): normal ≈ 85 %, schwer wie jetzt (≈ 45 %), brutal ≈ 10 %. Siegquoten immer einheitlich in Prozent angeben, keine Brüche.
 - **Gleichmäßigkeit:** Neben der Siegquote die **Spaziergänge** zählen (Mensch gewinnt bis Tag 12; Skript gibt sie aus). Auf schwer: ohne Aufholhilfe 10,2 %, mit Aufholhilfe (Garnison + Stadt) 7,8 % (je 600 Partien; 1,4 Standardfehler, also nur eine Tendenz).
 
 ### Wie ein Mess-Skript gebaut ist
@@ -127,9 +127,15 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
 
 ### Spielverläufe der Spieler (Berichte)
 
-- **Offline-Partien:** Sie melden sich am Ende still beim Server (`autoReport`).
+- **Immer an:** Seit 12/2026 gibt es keinen Schalter mehr (keine personenbezogenen Daten); die Einstellungen zeigen nur einen Hinweis. Alte Einträge `kk_report` in localStorage werden ignoriert.
+- **Offline-Partien:** Sie melden sich still beim Server (`autoReport(win, kind, stand)`).
   - Mitgeschickt werden der Spielstand, die Spieler und Geräteangaben (`m`, `br`, `os`, `scr`).
-  - Jedes Speichern im Spiel schickt zusätzlich einen Bericht mit `kind:'save'`.
+  - `kind:'start'`: beim Spielbeginn (Tag 1).
+  - ohne `kind`: am Spielende (`win` gesetzt).
+  - `kind:'save'`: bei jedem Speichern in einen Speicherplatz.
+  - `kind:'abort'`: Wird ein neues Spiel begonnen, während im Autosave (`kk_auto`) noch ein unbeendetes Offline-Spiel liegt, geht dessen letzter Stand vorher als Abbruch an den Server. So sieht man aufgegebene Partien (Tag, Lage).
+  - `meta.gid` (8 Hex-Zeichen, `G.gid`, beim Spielbeginn vergeben) verbindet alle Berichte einer Partie. Ältere Partien haben `gid:null`. Ein `start` ohne späteres Ende/`abort` heißt: Partie läuft noch oder die App wurde einfach nicht mehr geöffnet.
+  - Der Server behält nur die letzten 300 Einträge der Liste (`server/worker.js`, `reports()`); mit den Startberichten füllt sie sich schneller. Mehr behalten heißt, den Server von Hand neu zu veröffentlichen.
 - **Online-Partien:** Der Server trägt sie beim Anlegen selbst ein (`kind:'online'`).
   - Mit jedem Zug kommt das Gerät je Platz mit (`devs`).
 - **Gold richtig einordnen:** Ein paar tausend Gold sind nicht viel. Ein Gebäude und einmal Anheuern kosten zusammen schon etwa 10 000. Hat der Computer 3 000–10 000 Gold übrig, ist das kein „Horten“ und kein Fehler; erst deutlich darüber lohnt es sich, nach ungenutztem Geld zu fragen.

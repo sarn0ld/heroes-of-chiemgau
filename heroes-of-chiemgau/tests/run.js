@@ -690,13 +690,18 @@ T('kampf: Offline-Spiel protokolliert jeden Kampf zur Fehlersuche (online nicht)
   G.players[0].ai=true;await battle(side('hero',h),side('mon',m));G.players[0].ai=false;const off=JSON.parse(JSON.stringify(G.blog||[]));
   G.online={id:'x'};G.blog=[];const m2=G.objs.find(o=>o.type==='mon');G.players[0].ai=true;await battle(side('hero',h),side('mon',m2));G.players[0].ai=false;const on=G.blog.length;G.online=null;return {off,on}});
  eq(r.off.length,1,'Einträge offline');const e=r.off[0];ok(e.a[0]==='held'&&e.b[0]==='monster','Seiten: '+JSON.stringify(e));eq(e.w,0,'Sieger');ok(e.s[0]>0&&e.s[2]>0&&e.s[3]===0,'Stärke: '+JSON.stringify(e.s));eq(r.on,0,'online protokolliert')},{timeout:30000});
-T('bericht: Offline-Partie schickt am Ende still einen Spielverlauf, Schalter in den Einstellungen stellt ab',async pg=>{
+T('bericht: Offline-Partie meldet Start und Ende still (gleiche gid), ein neues Spiel meldet das unbeendete als Abbruch; kein Schalter, nur Hinweis',async pg=>{
  const got=[],metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();got.push(u.replace('https://bericht.test',''));if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
- const r=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';G.players[1].out=true;G.over=true;showEnd(0);await sleep(800);const toasts=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|');
-  closeModal();A.settings();await sleep(100);const box=document.querySelector('.rpchk input');const shown=!!box&&box.checked;box.checked=false;box.dispatchEvent(new Event('change'));closeModal();showEnd(0);await sleep(500);return {toasts,shown,off:localStorage.getItem('kk_report')}});
- for(let k=0;k<80&&got.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(400);/* Senden läuft im Hintergrund */
- ok(got.includes('/games')&&got.includes('/reports'),'nicht gesendet: '+got.join(','));ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));eq(got.length,2,'nach Abschalten trotzdem gesendet');ok(r.shown,'Schalter fehlt oder aus');eq(r.off,'0','Schalter');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
+ const r=await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';__start();const g1=G.gid;await sleep(300);G.day=4;autoSave();__start();const g2=G.gid;await sleep(300);
+  G.players[1].out=true;G.over=true;showEnd(0);await sleep(800);const toasts=[...document.querySelectorAll('.toast')].map(t=>t.innerText).join('|');
+  closeModal();A.settings();await sleep(100);return {g1,g2,toasts,box:!!document.querySelector('#modal input[type=checkbox]'),note:/Spielverläufe und Gerätetyp werden/.test(document.getElementById('modal').innerText)}});
+ for(let k=0;k<80&&metas.length<4;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(400);/* Senden läuft im Hintergrund */
+ const kinds=metas.map(m=>(m.kind||'ende')+':'+m.gid+':'+m.day);
+ ok(/^[0-9a-f]{8}$/.test(r.g1)&&r.g1!==r.g2,'gid: '+r.g1+' '+r.g2);
+ eq(kinds.join(','),['start:'+r.g1+':1','abort:'+r.g1+':4','start:'+r.g2+':1','ende:'+r.g2+':1'].join(','),'Berichte');
+ ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));
+ ok(!r.box,'Schalter noch da');ok(r.note,'Hinweis fehlt');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
