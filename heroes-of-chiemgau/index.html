@@ -1939,8 +1939,8 @@ function aiTownTurn(t){
 }
 /* Höchstzahl Helden der KI: brutal sofort bis 5; schwer bis 3 – bei viel Gold (ab 20 000) auch vor Tag 20 (10 000 war in der Simulation zu stark: 4 % statt 1/8 Siege); sonst langsam mehr */
 function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)));if(d==='brutal'){const base=Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7)));return aiMoreHeroesUseful(p)?5:base}if(d==='hard'&&G.players[p].res.gold>=20000)return 3;return slow+(d==='hard'&&slow<3&&aiBehind(p)?1:0)}
-/* schwer: liegt der Computer ab Tag 5 weit zurück (stärkster Gegner mehr als doppelt so stark, Helden + Garnisonen), darf er einen Helden mehr haben – er nimmt dann früher eine zweite Stadt und fliegt nicht nach einer Niederlage sofort raus. Gleichauf oder vorn ändert sich nichts (gegen „Spaziergänge“, damit schwer gleichmäßig schwer ist) */
-let AI_BEHIND_F=2,AI_BEHIND_DAY=5;/* let: Messungen schalten per SET ab */
+/* schwer: liegt der Computer ab Tag 5 weit zurück (stärkster Gegner mehr als 1,75-mal so stark, Helden + Garnisonen), darf er einen Helden mehr haben – er nimmt dann früher eine zweite Stadt und fliegt nicht nach einer Niederlage sofort raus. Gleichauf oder vorn ändert sich nichts (gegen „Spaziergänge“, damit schwer gleichmäßig schwer ist) */
+let AI_BEHIND_F=1.75,AI_BEHIND_DAY=5;/* let: Messungen schalten per SET ab */
 function aiBehind(p){if(G.day<AI_BEHIND_DAY)return false;const me=playerStr(p);let mx=0;for(let i=0;i<G.players.length;i++)if(!G.players[i].out&&!ally(i,p))mx=Math.max(mx,playerStr(i));return mx>AI_BEHIND_F*Math.max(1,me)}
 /* brutal: Gibt es eine nicht verbündete Stadt oder einen feindlichen Helden, die der Haupt-Held allein nicht schlägt, alle Helden zusammen aber schon? (je Tag einmal berechnet) */
 function aiBundleGoal(p){const P=G.players[p],key=G.day+':'+G.heroes.length;if(P._bg&&P._bg.k===key)return P._bg.v;const m=aiMain(p);let v=null;
