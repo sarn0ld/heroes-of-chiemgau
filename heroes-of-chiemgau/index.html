@@ -2987,7 +2987,7 @@ function loop(){
    wird zugeschnitten (campCrop) und nach den Missionsdaten eingerichtet (campSetup). Fortschritt und Heldenentwicklung in kk_camp,
    laufende Mission je Kampagne kompakt in kk_cs_<kampagne> (ohne Gelände, Nebel als Lauflängen, nur Latin-1 – Safari zählt dann 1 Byte je Zeichen).
    Koordinaten in den Missionsdaten sind Felder der ganzen großen Karte (wie im Kartenbild), Städte über ihren Schlüssel (key). */
-const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein gestohlener Maibaum und ein Abt, der das Glück für sich allein will.',
+const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',diff:'hard',/* ganze Kampagne auf „schwer“ (Wunsch des Spielers, 12/2026; später vielleicht „brutal“) */d:'Fünf Freunde, ein gestohlener Maibaum und ein Abt, der das Glück für sich allein will.',
  /* Figuren der Geschichte: tauchen in keinem Tavernen-Angebot auf */
  cast:['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon','Graf vom Inn','Paracelsus','Sepp der Gamsjäger'],
  pro:[{img:'prolog-maibaeume',t:'Seit Menschengedenken stehen im Chiemgau drei besondere Maibäume. Einer in Amerang, einer in Eggstätt und einer in Chieming.'},
@@ -3122,8 +3122,8 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
   for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
  for(const t of G.objs)if(t.type==='town'&&t.owner>=0)reveal(t.owner,t.x,t.y,7)}
 /* Mission aufbauen (setzt G); in: übernommene Entwicklung { Heldenname: campDevOf(...) } */
-function campBuild(c,m,inDev){const M=CAMP[c].ms[m];inDev=inDev||{};
- campSeeded(M.seed,()=>{genWorld({map:'hh',diff:M.diff||'normal',camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||M.diff||'normal'):undefined,town:q.town}))});
+function campBuild(c,m,inDev){const M=CAMP[c].ms[m],D=M.diff||CAMP[c].diff||'normal';inDev=inDev||{};/* Schwierigkeit: je Mission, sonst die der Kampagne */
+ campSeeded(M.seed,()=>{genWorld({map:'hh',diff:D,camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||D):undefined,town:q.town}))});
   if(M.rect)campCrop(...M.rect);campSetup(M,inDev,c);fixReach()});
  G.camp={c,m,in:inDev,fired:[],done:[],goal:[],vars:{}};UI.me=Math.max(0,G.players.findIndex(x=>!x.ai))}
 /* Fortschritt: {v:1,c:{<kampagne>:{done:[Missionen],dev:{Held:Entwicklung}}}} */
