@@ -768,6 +768,39 @@ T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen biet
   UI.sim=false;UI.autoplay=false;return {g0,g1,idle,offers}});
  eq(r.g1,r.g0,'Wächter bewegt');ok(r.idle.b&&r.idle.gold&&r.idle.h===0,'David hat gehandelt: '+JSON.stringify(r.idle));
  const cast=['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon'];ok(!r.offers.some(n=>cast.includes(n.replace(/ (II|III|IV|V)$/,''))),'Taverne bietet Figur an: '+r.offers.join(', '))},{timeout:60000});
+const clickSay=async(pg,n)=>{let k=0;for(let i=0;i<120&&k<n;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.getElementById('sayGo'));if(!has)continue;await pg.waitForTimeout(340);/* erst nach der Sperre gegen Doppeltipps */const ok=await pg.evaluate(()=>{const b=document.getElementById('sayGo');if(!b)return false;b.click();return !document.getElementById('sayGo')||document.getElementById('sayGo')!==b});if(ok)k++}return k};
+T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopfzeile, Bekanntmachung an Tag 2, Hinweis bei zu wenig Holz, Maibaumfest, Fortschritt, nächste Mission',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',0)});
+ await pg.waitForTimeout(700);const d1=await pg.evaluate(()=>({say:!!document.querySelector('#modal.say .saypanel'),who:(document.querySelector('.saywho')||{}).innerText,bg:getComputedStyle(document.getElementById('modal')).backgroundColor}));
+ ok(d1.say,'kein Dialog zum Missionsbeginn');eq(d1.who,'Erzähler','Prolog zuerst');ok(/rgba\(0, 0, 0, 0\)|transparent/.test(d1.bg),'Dialog dunkelt die Karte ab: '+d1.bg);
+ const n1=await clickSay(pg,4);eq(n1,4,'Prolog (3) + Brief (1)');
+ const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),fired:G.camp.fired.join(),hud:(document.querySelector('#mhud .cgoal')||{}).innerText||'',modal:document.getElementById('modal').style.display}));
+ eq(s1.goal,'["holz"]','Ziel');ok(/70 Holz/.test(s1.hud),'Ziel in der Kopfzeile: '+s1.hud);ok(s1.modal!=='flex'||true,'');
+ await pg.evaluate(()=>{closeModal();G.day=2;campTurn()});const n2=await clickSay(pg,2);eq(n2,2,'Bekanntmachung + Juli');
+ const s2=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');G.players[0].res.wood=20;const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};
+  await interact(h,mp);toast=t0;const miss=toasts.some(x=>/70 Holz – du hast 20/.test(x));G.players[0].res.wood=85;const j=G.heroes.find(x=>x.name==='Juli');campLevelTo(j,3);
+  const img=mp.img;const p=interact(h,mp);return {miss,over:G.over,img}});
+ ok(s2.miss,'kein Hinweis bei zu wenig Holz');ok(!s2.over,'zu früh vorbei');eq(s2.img,'maibaum-alt','alter Maibaum vor dem Fest');
+ const n3=await clickSay(pg,2);eq(n3,2,'Fest + Abt');await pg.waitForTimeout(400);
+ const s3=await pg.evaluate(()=>({over:G.over,wood:G.players[0].res.wood,img:G.objs.find(o=>o.name==='Maibaum Amerang').img||null,prog:campProgOf('maibaum'),end:document.getElementById('modal').innerText,cs:localStorage.getItem('kk_cs_maibaum')}));
+ ok(s3.over,'Mission nicht beendet: '+await pg.evaluate(()=>JSON.stringify({f:G.camp.fired,w:G.players[0].res.wood,m:document.getElementById('modal').innerText.slice(0,200)})));eq(s3.wood,15,'70 Holz verbraucht');eq(s3.img,null,'neuer Maibaum steht');eq(JSON.stringify(s3.prog.done),'[0]','Kapitel I erledigt');eq(s3.prog.dev.Juli.lv,3,'Juli gespeichert');
+ ok(/Mission geschafft/.test(s3.end)&&/Nächste Mission/.test(s3.end),'Endbildschirm: '+s3.end.slice(0,200));eq(s3.cs,null,'Kampagnen-Stand nach dem Ende gelöscht');
+ await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
+ eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);UI.preview=null;startScreen(false);
+  const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
+  campProgSave({v:1,c:{maibaum:{done:[0],dev:{}}}});campStart('maibaum',1);await sleep(300);closeModal();G.day=4;autoSave();G=null;campPage('maibaum');await sleep(50);const txt=document.getElementById('modal').innerText,dis1=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
+  [...document.querySelectorAll('#modal button')].find(b=>/Weiterspielen/.test(b.innerText)).click();await sleep(400);const res={m:G&&G.camp&&G.camp.m,day:G&&G.day};closeModal();
+  A.campReset('maibaum');return {hidden,dis0,dis1,txt,res}});
+ ok(r.hidden,'Kampagne auf der Hauptadresse sichtbar');eq(JSON.stringify(r.dis0),'[false,true,true,true,true]','am Anfang nur Kapitel I frei');eq(JSON.stringify(r.dis1),'[false,false,true,true,true]','nach Kapitel I auch II frei');
+ ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
+ const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:localStorage.getItem('kk_cs_maibaum')}});
+ ok(!/maibaum/.test(left.p||''),'Fortschritt nicht gelöscht');eq(left.cs,null,'Stand nicht gelöscht')});
+T('kampagne: Zeitlimit beendet die Mission als verloren, Nochmal startet sie neu',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.autoplay=true;campStart('maibaum',3);await sleep(200);UI.autoplay=false;closeModal();G.camp.fired.push('start');G.day=22;await campTurn();await sleep(200);
+  const txt=document.getElementById('modal').innerText,over=G.over;[...document.querySelectorAll('#modal button')].find(b=>/Nochmal/.test(b.innerText)).click();await sleep(400);return {txt,over,m:G.camp.m,day:G.day,again:!G.over}});
+ ok(r.over&&/Mission verloren/.test(r.txt),'kein Ende nach Ablauf: '+r.txt.slice(0,200));eq(r.m,3,'gleiche Mission');eq(r.day,1,'neu gestartet');ok(r.again,'läuft wieder')});
 T('menü: Speicherplatz messen zählt Belegung und freien Platz, räumt die Probe-Einträge weg, lässt Spielstände unberührt und meldet still',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});

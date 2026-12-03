@@ -61,6 +61,12 @@ body.mobile .bgrid.c4{grid-template-columns:repeat(2,1fr)}
 .mbtn{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center}.mbtn2{min-height:46px;font-size:16px}
 #rbar{display:none;position:fixed;top:0;left:0;right:0;z-index:30;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));background:rgba(20,14,8,.95);border-bottom:1px solid #8a6d3b;box-shadow:0 3px 10px #000a}
 #rbar .chip{padding:2px 7px;font-size:14px}#modal.withbar{padding-top:46px;box-sizing:border-box}
+/* Kampagnen-Dialog: unten, Karte bleibt sichtbar (Tipps daneben sind gesperrt) */
+html body #modal.say{background:transparent;align-items:flex-end;justify-content:center;overflow:hidden}/* stärker als body.mobile #modal */
+#modal.say .panel.saypanel{display:flex;gap:12px;align-items:flex-start;text-align:left;width:min(600px,96vw);max-height:60vh;margin-bottom:calc(var(--mact,0px) + 10px);border-radius:8px;border-width:3px}
+.saypic{flex:0 0 auto}.saytxt{flex:1;min-width:0;font-size:16px;line-height:1.4}.saywho{display:block;color:var(--gold);margin-bottom:4px;font-size:17px}
+.panel.saypanel.brief{background:linear-gradient(#f1e4c2,#dcc795);color:#3b2a12;border-color:#8a6a3a;font-family:Georgia,serif}.panel.saypanel.brief .saywho{color:#6a4210}
+#mhud .cgoal{flex-basis:100%;font-size:12px;color:#ffd96a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpanel{padding-top:0!important}.tbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;background:linear-gradient(#3a2d1e,#2b2116);margin:0 -20px 10px;padding:8px 12px;border-bottom:1px solid #8a6d3b;box-shadow:0 4px 10px #0008}
 body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap:nowrap;min-width:0;overflow:hidden}.tbar .chip{padding:1px 5px;font-size:13px;gap:2px;white-space:nowrap}.tdate{font-size:13px;color:#f3e3b5;white-space:nowrap}
 .tbar .xbtn{position:static;float:none;margin:0 0 0 auto;width:36px;height:36px;flex:0 0 36px;font-size:18px}
@@ -1232,7 +1238,7 @@ function applyPick(p,hn,fac){const P=G.players[p],old=G.heroes.find(h=>h.owner==
  delete P.pick;return nh}
 function startTurn(){
  if(G.online&&G.cur===G.online.slot&&!UI.sim){liveInit();elogInit()}
- const go=()=>{toast('📅 '+dateStr());showReport();sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
+ const go=()=>{toast('📅 '+dateStr());showReport();if(G.camp)setTimeout(()=>campTurn(),350);/* Kampagne: Missionsbeginn, Tagesereignisse, Zeitlimit */sfx(G.day>1&&(G.day-1)%7===0?'week':'day');setTimeout(autoSave,0);
   const hs=myHeroes();if(!hs.find(h=>h.id===UI.sel))UI.sel=hs.length?hs[0].id:null;
   const h=heroById(UI.sel);if(h){centerOn(h.x,h.y);UI.path=null;restorePlan(h)}else{const t=myTowns()[0];if(t)centerOn(t.x,t.y)}
   renderSide()};
@@ -1464,6 +1470,7 @@ function removeObj(o){G.objs=G.objs.filter(x=>x!==o)}
 function removeHero(h){G.heroes=G.heroes.filter(x=>x!==h);if(G.online&&!UI.sim){const g=JSON.parse(JSON.stringify(h));delete g.ax;delete g.ay;(G.gone=G.gone||[]).push(g)}/* für das Nachspielen: auch gefallene Helden zeigen */if(UI.sel===h.id){const hs=myHeroes();UI.sel=hs.length?hs[0].id:null}}
 async function interact(h,o){
  const P=G.players[h.owner],hum=isMe(h.owner);
+ if(G.camp&&hum&&!UI.sim){const r=await campEv('visit',{h,o});if(r==='stop'||G.over)return 'stay'}/* Kampagne: Ort besucht */
  switch(o.type){
   case 'res':if(hum)sfx(o.kind==='gold'?'coin':'res');P.res[o.kind]+=o.amt;if(hum)toast(`${resIcon(o.kind,20)} +${o.amt} ${RNAME[o.kind]}`);removeObj(o);return 'enter';
   case 'camp':{if(hum)sfx('coin');const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`${oIc(o)}Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
@@ -1471,7 +1478,7 @@ async function interact(h,o){
    let c;if(hum)c=await ask((o.name||'Schatztruhe'),big?'In den Felsengängen der Höhlenburg Stein liegt der Schatz des Raubritters Heinz! Was nimmst du?':'Du findest eine Schatztruhe. Was möchtest du nehmen?',[`💰 ${g} Gold`,`⭐ ${xp} Erfahrung`],iconHtml('o_truhe','🧰',150));else c=P.res.gold<6000?0:1;
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
-   if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
+   if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));if(G.camp&&hum)await campEv('take',{h,a:o.a});return 'enter'}
   case 'mine':if(!ally(o.owner,h.owner)){histTake(h,o);o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'maypole':if(o.off){if(hum)toast(oIc(o)+o.name+': Der Ständer ist leer – hier ist kein Glück zu holen.');return 'stay'}if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
@@ -1499,6 +1506,7 @@ async function townAssault(h,o,t){
  const prev=o.owner;if(prev<0&&G.players[h.owner])G.players[h.owner].ntDay=G.day;/* brutal bündelt für neutrale Städte nur mit Abstand (aiBundleGoal) */if(!fought)histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
  {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`${townIcon(o,20)} ${o.name} wurde erobert!`);else if(prev===ME())toast(`${townIcon(o,20)} Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
+ if(G.camp&&isMe(h.owner)){await campEv('town',{h,o});if(G.over)return false}/* Kampagne: Stadt erobert */
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
  checkEnd();return false;
 }
@@ -2081,7 +2089,7 @@ function renderMobile(){if(!UI.mobile||!G)return;requestAnimationFrame(()=>{cons
   hud.innerHTML=`<b>⚔️ Runde ${C.round}</b><span style="color:${cSideCol(0,1.5)}">${nm(C.sides[0])}</span> gegen <span style="color:${cSideCol(1,1.5)}">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${uI(s.t)} ${U[s.t].n} (${s.n})</span>`:''}`;
   const canCast=hum&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
   act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')">${C.auto?'✋<br>Selbst':'🤖<br>Auto'}</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
- if(UI.rb){const rec=G.hist[UI.rb.i];hud.innerHTML=`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`}else hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('');
+ if(UI.rb){const rec=G.hist[UI.rb.i];hud.innerHTML=`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`}else hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')+(G.camp&&campGoalTxt()?`<span class="cgoal">📜 ${campGoalTxt()}</span>`:'');
  act.innerHTML=actBtns(true)}
 /* Bedienknöpfe der Karte: Handy-Leiste unten (mit Menü) und Seitenleiste im Browser (ohne) – dieselbe Logik */
 function actBtns(menu){const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
@@ -2338,7 +2346,7 @@ function slotHtml(s,key,i,sel,clickable){
 function renderSide(){if(UI.sim)return;if(G&&$('#modal').style.display!=='flex')setNoGame(false);UI.ver++;peekBanner();
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[ME()];
- $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}</div><div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
+ $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`:`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">📜 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
  const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id},true)" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${hSrc(x)?`<img src="${hSrc(x)}" alt="">`:`<span class="emo">${((FAC[x.f]||FAC.kingdom).cls[x.cls]||(FAC[x.f]||FAC.kingdom).cls.warrior).i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
@@ -2356,7 +2364,7 @@ function renderSide(){if(UI.sim)return;if(G&&$('#modal').style.display!=='flex')
  html+=`<h3>Städte</h3><div class="ptiles">${ts.map(t=>`<button class="ptile" style="width:auto;min-width:62px;padding:0 6px;display:flex;align-items:center;gap:6px" onclick="A.openTown(${t.id})" title="${t.name}">${townIcon(t,46)}<span style="font-size:12px;color:var(--txt);max-width:90px;text-align:left">${t.name.replace(' am Inn','').replace(' am Chiemsee','')}${t.built?'':' 🔨'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
  /* am Handy stehen Losgehen/Nächster/Zug beenden in der Leiste unten – im Seitenmenü nur noch das Hauptmenü */
  html+=`<div class="sbot">${UI.mobile||G.mode==='combat'?'':`<div class="dact">${actBtns(false)}</div>`/* Browser: dieselben Knöpfe wie unten am Handy */}
- ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}
+ ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}${G&&G.camp&&!G.over?`<div class="bgrid c1"><button class="btn" onclick="A.campRestart()">↩ Mission neu starten</button></div>`:''}
  <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
  $('#sDyn').innerHTML=html;
 }
@@ -2431,7 +2439,7 @@ function renderTown(){
 
 /* ---------------- Dialoge ---------------- */
 function modal(html){const m=$('#modal');if(m.style.display!=='flex')sfx('open');if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
-function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
+function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';m.classList.remove('say');updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
  const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,.endp,#hoGo,[data-wait]'));
  b.style.display=show?'flex':'none';m.classList.toggle('withbar',show);if(!show)return;const P=G.players[ME()];
@@ -2592,7 +2600,7 @@ const A={
  trade(r,dir,n){if(!canAct()||![1,5].includes(n)||![1,-1].includes(dir))return;const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
   if(dir>0){if(P.res.gold<rate[0]*n)return;P.res.gold-=rate[0]*n;P.res[r]+=n}else{if(P.res[r]<n)return;P.res[r]-=n;P.res.gold+=rate[1]*n}renderTown()},
  heroInfo(){const h=heroById(UI.sel);if(!h)return;
-  ask(h.name,`<div class="small" style="margin-bottom:8px">${heroTitle(h)} · Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung</div>
+  ask(h.name,`<div class="small" style="margin-bottom:8px">${heroTitle(h)} · Stufe ${h.level} · ${h.xp} / ${xpFor(h.level)} Erfahrung${G.camp&&campLvCap()?`<br>⭐ Höchststufe in dieser Mission: ${campLvCap()}${h.level>=campLvCap()?' (erreicht)':''}`:''}</div>
    <div class="chips" style="justify-content:center">${['att','def','pow','know'].map(k=>`<span class="chip">${statIcon(k,20)} ${STATN[k]} ${hstat(h,k)}</span>`).join('')}</div>
    <div style="text-align:left;display:inline-block;margin-top:8px">${perksHtml(heroPerks(h))}${(()=>{const m=armyMorale(h.army,h),l=heroLuck(h);return `<div style="margin:6px 0">${morIc(20)} <b>Moral ${moraleTxt(m.v)}</b> <span class="small">${m.why.join(', ')||'neutral'}${m.undeadOnly?' (Untote kennen keine Moral)':''}</span><br>${luckIc(20)} <b>Glück ${moraleTxt(l.v)}</b> <span class="small">${l.why.join(', ')||'neutral'}</span></div>`})()}<b>Fähigkeiten</b> <span class="small">(${Object.keys(h.sk||{}).length}/${SKMAX} Plätze)</span>${skHtml(h)}${h.arts.length?`<ul class="perks">${h.arts.map(a=>`<li>${artIcon(a,18)} ${ART[a].n}: ${artDesc(a)}</li>`).join('')}</ul>`:''}</div>`,['Schließen'],heroIcon(h,260))},
  spellbook(){const h=heroById(UI.sel);if(!h)return;
@@ -2710,6 +2718,11 @@ const A={
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
  ngMenu(){ngMenu()},settings(){settingsPage()},
+ campMenu(){if(isPreview())campPage('maibaum')},campMission(c,i){campMissionPage(c,i)},
+ async campGo(c,i){const cs=campSavedInfo(c);if(cs&&!(G&&G.camp&&G.over)&&await ask('⚔️ Mission starten?',`Der laufende Stand von Kapitel ${CAMP_ROM[cs.m]} (Tag ${cs.day}) wird ersetzt.`,['Starten','Abbrechen'])!==0)return campPage(c);A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;campStart(c,i)},
+ campResume(c){A.side(false);layer=null;A.load('kk_cs_'+c)},
+ async campReset(c){if(await ask('🗑 Kampagne neu beginnen?','Alle geschafften Kapitel und die gespeicherte Entwicklung der Helden gehen verloren.',['Neu beginnen','Abbrechen'])!==0)return campPage(c);const p=campProg();delete p.c[c];campProgSave(p);try{localStorage.removeItem('kk_cs_'+c)}catch(e){}campPage(c)},
+ async campRestart(){if(!G||!G.camp||UI.busy)return;if(await ask('↩ Mission neu starten?','Die Mission beginnt von vorn. Geschaffte Kapitel und die Entwicklung aus früheren Kapiteln bleiben erhalten.',['Neu starten','Abbrechen'])!==0)return;A.side(false);layer=null;campStart(G.camp.c,G.camp.m)},
 };
 Object.assign(A,{
  side(open){if(open&&UI.town)A.closeTown();/* Seitenmenü läge sonst hinter der Stadt */$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(open){if(G&&G.mode==='combat')renderCombatSide();else renderSide()}},
@@ -2747,6 +2760,7 @@ function startScreen(inGame){
  <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
  ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
  ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
+ ${isPreview()?B('A.campMenu()',`🎋 Kampagne<span class="msub">${CAMP.maibaum.n}</span>`):''}
  ${UI.installPrompt?B('A.install()','📲 Als App installieren'):''}
  <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
 }
@@ -2951,27 +2965,38 @@ function loop(){
 const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein gestohlener Maibaum und ein Abt, der das Glück für sich allein will.',
  /* Figuren der Geschichte: tauchen in keinem Tavernen-Angebot auf */
  cast:['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon','Graf vom Inn','Paracelsus','Sepp der Gamsjäger'],
+ pro:[{t:'Seit Menschengedenken stehen im Chiemgau drei besondere Maibäume. Einer in Amerang, einer in Eggstätt und einer in Chieming.'},
+  {t:'Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.\n\nDoch wer ihre magischen Wipfel vereint, so heißt es, dem wird das Schicksal niemals mehr widersprechen.'},
+  {t:'Die meisten halten diese Geschichte für ein Märchen. Einer jedoch nicht.'}],
  ms:[
   {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],
+   d:'Juli soll in Amerang einen neuen Maibaum aufstellen. Dummerweise sperrt Heinz vom Stein alle Holztransporte durch sein Gebiet.',
+   goals:{holz:'Bring mindestens 70 Holz zum Maibaum in Amerang'},
+   ev:[{id:'start',on:'start',goal:['holz'],pro:1,say:[{s:'Julebär',brief:1,cam:'Juli',t:'Servus Juli,\n\nder Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.\n\nWir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.\n\nDen alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.\n\nDein Julebär'}]},
+    {id:'heinz',on:'day',day:2,say:[{s:'Heinz vom Stein',as:'Heinz vom Stein – Bekanntmachung',brief:1,t:'Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.\n\nNachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener Anteil am Freibier zugestanden wurde, sehe ich mich zu dieser Maßnahme gezwungen.\n\nZuwiderhandlungen werden mit der gebotenen Härte geahndet.\n\nHochachtungsvoll, Heinz vom Stein'},
+     {s:'Juli',t:'Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.'}]},
+    {id:'fest',on:'visit',obj:'Maibaum Amerang',res:{wood:70},pay:{wood:70},miss:'Für den neuen Maibaum brauchst du 70 Holz – du hast {wood}.',set:[{name:'Maibaum Amerang',img:null}],done:['holz'],win:1,
+     say:[{cam:'Maibaum Amerang',t:'Unter dem Jubel der Ameranger wird der neue Maibaum aufgestellt. Der alte geschnitzte Wipfel wird, wie es der Brauch verlangt, auf den neuen Baum gesetzt.\n\nDas Bier schmeckt besser als sonst, die Musik spielt fehlerfrei und selbst der Bürgermeister gewinnt mal beim Schafkopfen.\n\nUnter den Ehrengästen befindet sich auch der Abt von Seeon.'},
+      {s:'Der Abt von Seeon',as:'Abt',t:'Ein bemerkenswerter Baum, mein lieber Juli. Wirklich bemerkenswert. Sagt, steht in Chieming nicht ein ganz ähnlicher?'}]}],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Heinz vom Stein',fac:'kingdom',town:'Trostberg',ai:1}],
    clear:[{type:'mine',kind:'wood'}],/* Holzquellen setzt die Mission selbst: eine bei Juli, eine umkämpft in der Mitte, eine bei Heinz */
    add:[{type:'mine',kind:'wood',owner:-1,at:[20,16]},{type:'mine',kind:'wood',owner:-1,at:[30,20]},{type:'mine',kind:'wood',owner:-1,at:[37,27]}],
    set:[{name:'Maibaum Amerang',img:'maibaum-alt'}]},
-  {n:'Der Frevel von Chieming',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
+  {n:'Der Frevel von Chieming',d:'In Chieming wurde der Maibaum gestohlen. Arne soll den Frevel aufklären – und am Tatort liegt ein verdächtiges Banner.',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
    pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1}],
    set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}]},
-  {n:'Auf Spurensuche mit der Axt',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+  {n:'Auf Spurensuche mit der Axt',d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
    add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}}]},/* Versteck: Lage noch offen */
-  {n:'Des Abtes Segen',seed:1401,rect:[11,14,54,55],lv:13,days:21,dev:['Der Abt von Seeon'],use:['Juli'],
+  {n:'Des Abtes Segen',d:'Der Abt hat den Chieminger Wipfel. Zwei fehlen noch – und in drei Wochen steht Arnes Armee vor der Tür.',seed:1401,rect:[11,14,54,55],lv:13,days:21,dev:['Der Abt von Seeon'],use:['Juli'],
    pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
    h:[{n:'Der Abt von Seeon',sk:{glueck:2}},
     {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
     {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}]},/* Wächter in Eggstätt: Figur noch offen */
-  {n:'Fünf gegen das Schicksal',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
+  {n:'Fünf gegen das Schicksal',d:'Seit dem Ritual verliert der Abt keine Schlacht mehr. Die letzten fünf freien Städte schließen sich zusammen.',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1}],
    towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
     'Rosenheim':{owner:1},'Ruhpolding':{owner:1},'Kufstein':{owner:1},'Walchsee':{owner:1},'Bad Reichenhall':{owner:1},'Salzburg':{owner:1}},
@@ -3025,7 +3050,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
 function campBuild(c,m,inDev){const M=CAMP[c].ms[m];inDev=inDev||{};
  campSeeded(M.seed,()=>{genWorld({map:'hh',diff:M.diff||'normal',camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||M.diff||'normal'):undefined,town:q.town}))});
   if(M.rect)campCrop(...M.rect);campSetup(M,inDev,c);fixReach()});
- G.camp={c,m,in:inDev,fired:[],done:[],goal:0,vars:{}};UI.me=Math.max(0,G.players.findIndex(x=>!x.ai))}
+ G.camp={c,m,in:inDev,fired:[],done:[],goal:[],vars:{}};UI.me=Math.max(0,G.players.findIndex(x=>!x.ai))}
 /* Fortschritt: {v:1,c:{<kampagne>:{done:[Missionen],dev:{Held:Entwicklung}}}} */
 function campProg(){let p=null;try{p=JSON.parse(localStorage.getItem('kk_camp')||'null')}catch(e){}return p&&p.c?p:{v:1,c:{}}}
 function campProgOf(c){return campProg().c[c]||{done:[],dev:{}}}
@@ -3040,7 +3065,7 @@ function campStart(c,m){closeModal();{const old=readAuto();if(old&&!old.over&&!o
 function campFinish(win){const g=G.camp;if(!g)return;try{localStorage.removeItem('kk_cs_'+g.c)}catch(e){}if(!win)return;const M=campM(),p=campProg(),e=p.c[g.c]||(p.c[g.c]={done:[],dev:{}});
  for(const n of M.dev||[]){const h=G.heroes.find(x=>baseName(x.name)===n&&isHuman(x.owner))||G.players.flatMap(P=>P.tav||[]).find(x=>baseName(x.name)===n);if(h)e.dev[n]=campDevOf(h)}
  if(!e.done.includes(g.m))e.done.push(g.m);campProgSave(p)}
-function campEnd(win){G.over=true;campFinish(win);const hm=G.players.findIndex(x=>!x.ai),foe=G.players.findIndex((x,i)=>!x.out&&!ally(i,hm));showEnd(win?hm:foe>=0?foe:null)}
+function campEnd(win){G.over=true;campFinish(win);campEndScreen(win)}
 /* Spielende in der Kampagne: verloren, wenn kein menschlicher Spieler mehr Helden oder Städte hat; gewonnen durch Vernichtung nur, wenn die Mission das will (elim) */
 function campCheckEnd(){const alive=p=>G.heroes.some(h=>h.owner===p)||G.objs.some(o=>o.type==='town'&&o.owner===p);G.players.forEach((P,i)=>{if(!P.out&&!alive(i))P.out=true});
  const hum=G.players.map((P,i)=>i).filter(i=>!G.players[i].ai);if(hum.length&&hum.every(i=>G.players[i].out)){campEnd(false);return true}
@@ -3056,6 +3081,57 @@ function campUnpack(g){const old=G;let base;try{campBuild(g.camp.c,g.camp.m,g.ca
 /* Spielstand als Text: Kampagne kompakt, sonst wie immer */
 function stateStr(){return G.camp?campPack(G):JSON.stringify(G)}
 function parseState(s){const g=JSON.parse(s);return g&&g.cz?campUnpack(g):g}
+
+/* --- Kampagne: Dialoge, Auslöser, Ziele, Ende, Menü (Etappe 2) ---
+   Dialogschritt: {s:Sprecher (Heldenname → Porträt), as:angezeigter Name, u:Einheit als Bild, brief:1 (Brief), t:Text (\n\n = Absatz), cam:Ziel (Held, Stadt-Schlüssel oder Objektname)}.
+   Ohne s: Erzähler. Ohne cam springt die Kamera nur auf sprechende eigene Helden.
+   Ereignis: {id,on:'start'|'day'|'visit'|'town'|'take', day, obj (Objektname), town (Schlüssel), hero, res:{…} (Bestand beim Besuch), pay:{…}, arts:[…], after:id,
+   miss:Hinweis, wenn der Ort stimmt, aber Bestand/Artefakte fehlen ({wood} usw. = Bestand), say:[…], set:[{name,…}], goal:[ids], done:[ids], win, lose, stop} */
+const CAMP_ROM=['I','II','III','IV','V'];
+function campCam(st){const g=st.cam||(st.s&&G.heroes.some(h=>baseName(h.name)===st.s&&isMe(h.owner))?st.s:null);if(!g||!G)return;
+ const t=G.heroes.find(h=>baseName(h.name)===g)||campTown(g)||G.objs.find(o=>o.name===g);if(!t)return;
+ if(!G.fog[ME()][idx(t.x,t.y)])reveal(ME(),t.x,t.y,2);centerOn(t.x,t.y);UI.cam.y+=Math.round(MH()*0.18);/* Ziel ins obere Drittel, der Dialog liegt unten */clampCam()}
+function campPic(st,px){if(st.u)return iconHtml('u_'+st.u,'🙂',px);if(!st.s)return '';const k='h_'+slug(st.s);loadImg(k,`img/helden/${slug(st.s)}.webp`);return iconHtml(k,'🧑',px)}
+function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;for(const st of steps){campCam(st);
+ await new Promise(res=>{const pic=campPic(st,st.brief?72:96),txt=String(st.t).split('\n\n').map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
+  modal(`<div class="panel saypanel${st.brief?' brief':''}" data-wait="1">${pic?`<div class="saypic">${pic}</div>`:''}<div class="saytxt">${st.s||st.as?`<b class="saywho">${st.brief?'✉️ ':''}${st.as||st.s}</b>`:'<b class="saywho">Erzähler</b>'}${txt}<div class="choice" style="justify-content:flex-end;margin-top:4px"><button class="btn big" id="sayGo">Weiter ▶</button></div></div></div>`);
+  const m=$('#modal');m.classList.add('say');const t0=performance.now();$('#sayGo').onclick=()=>{if(performance.now()-t0<300)return;closeModal();res()}})}})()}
+function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean);
+ const left=M.days?M.days-G.day+1:null;return gs.join(' · ')+(left!=null?` · noch ${Math.max(0,left)} ${left===1?'Tag':'Tage'}`:'')}
+function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))return false;
+ if(e.on==='day')return G.day>=e.day;
+ if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero)return false;
+  const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
+  if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
+ if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);return true}
+/* Auslöser prüfen und ausführen; 'stop', wenn ein Ereignis das normale Verhalten ersetzt (Sieg, stop) */
+async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return false;let r=false;
+ for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);r=r||true;
+  if(e.pay&&d&&d.h){const P=G.players[d.h.owner];for(const k in e.pay)P.res[k]-=e.pay[k]}
+  for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
+  await campSay([...(e.pro?CAMP[g.c].pro:[]),...(e.say||[])]);
+  if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
+  if(e.goal){for(const k of e.goal)if(!g.goal.includes(k))g.goal.push(k);if(!UI.sim)toast('📜 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
+  if(e.win||e.lose){await campSay(e.win?null:M.loseSay);campEnd(!!e.win);return 'stop'}if(e.stop)r='stop'}
+ if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
+/* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');const M=campM();
+ if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);campEnd(false)}}
+function campEndScreen(win){const g=G.camp,M=campM(),C0=CAMP[g.c],last=g.m===C0.ms.length-1;UI.busy=false;if(UI.sim)return;histRec();autoReport(win?ME():null);
+ try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}sfx(win?'win':'lose');
+ const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.sort((a,b)=>b.level-a.level)[0];
+ modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${best?heroIcon(best,200):iconHtml('o_maibaum','🎋',160)}</div>
+  <h2 style="margin:4px 0">${win?(last?'🏆 Kampagne abgeschlossen!':'🏆 Mission geschafft!'):'💀 Mission verloren'}</h2><p style="margin:4px 0 10px">Kapitel ${CAMP_ROM[g.m]} – ${M.n}${win&&M.dev&&M.dev.length?`<br><span class="small">Die Entwicklung von ${M.dev.join(', ')} ist gespeichert.</span>`:''}</p>
+  <div class="choice even endbtns" style="margin-top:12px">${win&&!last?B(`A.campGo('${g.c}',${g.m+1})`,'<span>▶</span><span>Nächste Mission</span>'):''}${!win?B(`A.campGo('${g.c}',${g.m})`,'<span>↩</span><span>Nochmal</span>'):''}${rbOk()?B('A.rbStart()','<span>🎬</span><span>Rückblick</span>'):''}${B(`G=null;campPage('${g.c}')`,'<span>🎋</span><span>Kampagne</span>')}</div></div>`)}
+function campSavedInfo(c){try{const s=localStorage.getItem('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
+function campPage(c){UI.page='camp';const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
+ modal(`<div class="panel mpanel">${mHead('🎋 Kampagne','startScreen(false)')}<div class="hcard" style="margin:6px 0 10px;text-align:center"><b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
+  ${cs?B(`A.campResume('${c}')`,`▶ Weiterspielen<span class="msub">Kapitel ${CAMP_ROM[cs.m]} · Tag ${cs.day}</span>`):''}
+  ${C0.ms.map((M,i)=>{const done=pr.done.includes(i),open=i===0||done||pr.done.includes(i-1);return B(`A.campMission('${c}',${i})`,`${done?'✅':open?'⚔️':'🔒'} ${CAMP_ROM[i]} – ${M.n}<span class="msub">${done?'geschafft':open?'bereit':'erst das vorige Kapitel schaffen'}</span>`,!open)}).join('')}
+  ${pr.done.length||cs?B(`A.campReset('${c}')`,'🗑 Kampagne neu beginnen'):''}</div></div>`)}
+function campMissionPage(c,i){const M=CAMP[c].ms[i],B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
+ modal(`<div class="panel mpanel">${mHead(`Kapitel ${CAMP_ROM[i]}`,`campPage('${c}')`)}<div class="hcard" style="margin:6px 0 10px"><b>${M.n}</b><div style="margin-top:6px">${M.d||''}</div>
+  <div class="small" style="margin-top:8px">${M.lv?`⭐ Höchststufe in dieser Mission: ${M.lv}`:''}${M.days?`<br>⏳ Zeitlimit: ${M.days} Tage`:''}</div></div><div class="mlist">${B(`A.campGo('${c}',${i})`,'⚔️ Mission starten')}</div></div>`)}
 
 /* ---------------- Online-Spiel ---------------- */
 const DEFAULT_SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';

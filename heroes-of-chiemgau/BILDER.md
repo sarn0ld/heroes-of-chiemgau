@@ -153,6 +153,8 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 
 - `kapelle.png`: kleine weiße bayerische Wallfahrtskirche mit Zwiebelturm (gibt Moral)
 - `maibaum.png`: bayerischer Maibaum, blau-weiß gestreift, mit Kranz und Zunftschildern (gibt Glück)
+- `maibaum-alt.webp` (Kampagne, Kapitel I): derselbe Maibaum alt und morsch, abgeblätterte Streifen, vertrockneter Kranz (Codex, Vorlage `maibaum`)
+- `maibaum-leer.webp` (Kampagne, Kapitel II): leerer Maibaumständer nach dem Diebstahl, Sockel wie beim Maibaum (Codex, Vorlage `maibaum`); ein Objekt nutzt beide über `o.img`
 
 ## Karte „Wasserburg“ (nur dort geladen)
 
