@@ -1991,6 +1991,27 @@ function aiReachMap(e,f=1){const key=e.id+':'+e.x+','+e.y+':'+f;if(UI.aiRCd!==G.
 function ownTownAt(i,p){const o=objAt(i);return !!(o&&o.type==='town'&&o.owner===p)}
 /* KI auf schwer bündelt: Hauptheld = stärkster Held; Nebenhelden bringen ihm ihre Truppen */
 function aiMain(p){if(!hardish(p))return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
+/* Flucht: sicheres erreichbares Feld bevorzugt; gibt es keins, wenigstens so weit weg vom Feind wie möglich (-1: nichts Besseres als stehen bleiben) */
+function aiFleeTile(h,th,P){const here=idx(h.x,h.y),far=i=>{const x=i%G.W,y=(i/G.W)|0;return Math.min(...th.map(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))))};
+ let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||objAt(i)||heroAt(i))continue;const d=far(i)+(aiDanger(th,i)?0:1000);if(d>bd){bd=d;bi=i}}
+ return bi>=0&&(bd>=1000||bd>far(here))?bi:-1}
+/* brutal: zwei eigene Helden in Gefahr, die einzige erreichbare Zuflucht (eigene Stadt) ist schon von einem eigenen Helden besetzt.
+   Der stärkere – oder der, der nicht mehr weglaufen kann – bleibt in der Stadt, nimmt die Garnison auf und wartet auf den Angriff;
+   der andere lässt seine Truppen dort (bis auf den schwächsten Trupp) und flieht so weit wie möglich. Liefert true, wenn getauscht wurde. */
+let AI_SHELTER=true;/* let: Messungen schalten die Regel ab */
+async function aiShelterSwap(h,th){if(!AI_SHELTER||pDiff(h.owner)!=='brutal'||!G.players[h.owner].bot)return false;
+ const PM=findPaths(h,true);let t=null,o=null,td=Infinity;
+ for(const x of G.objs){if(x.type!=='town'||x.owner!==h.owner)continue;const i=idx(x.x,x.y),q=heroAt(i);if(!q||q===h||q.owner!==h.owner||PM.dist[i]>h.mp)continue;if(PM.dist[i]<td){td=PM.dist[i];t=x;o=q}}
+ if(!t)return false;
+ const canRun=x=>{if(x.mp<70)return false;const tx=aiThreats(x);return !tx.length||aiFleeTile(x,tx,findPaths(x))>=0};
+ if(armyStr(o.army,o)>=armyStr(h.army,h)||!canRun(o)){/* der in der Stadt bleibt: h bringt seine Truppen hin (aiMerge beim Treffen), o nimmt die Garnison */
+  await moveHero(h,pathTo(PM,idx(t.x,t.y)));transferAll(t.gar,o.army);return true}
+ /* h ist stärker und o kann noch laufen: o lässt seine Truppen in der Garnison, flieht, h zieht ein und nimmt alles */
+ const st=o.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean).sort((a,b)=>a[1]-b[1]);const keep=st.length?st[0][0]:-1;
+ for(let i=0;i<7;i++){const x=o.army[i];if(!x||i===keep)continue;if(addUnits(t.gar,x.t,x.n))o.army[i]=null}
+ {const to=aiThreats(o),P2=findPaths(o),fi=to.length?aiFleeTile(o,to,P2):-1;if(fi>=0)await moveHero(o,pathTo(P2,fi))}
+ if(heroAt(idx(t.x,t.y)))return true;/* o konnte doch nicht weg */
+ const P=findPaths(h);if(P.dist[idx(t.x,t.y)]<=h.mp){await moveHero(h,pathTo(P,idx(t.x,t.y)));if(h.x===t.x&&h.y===t.y)transferAll(t.gar,h.army)}return true}
 function aiMerge(a,b){const st=a.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean).sort((x,y)=>x[1]-y[1]);const keep=st.length?st[0][0]:-1;
  for(let i=0;i<7;i++){const x=a.army[i];if(!x||i===keep)continue;if(addUnits(b.army,x.t,x.n))a.army[i]=null}}
 async function aiHeroTurn(h){
@@ -2000,6 +2021,7 @@ async function aiHeroTurn(h){
   const P=findPaths(h),z=zocMap(),hs=armyStr(h.army,h),pl=G.players[h.owner],th=aiThreats(h),here=idx(h.x,h.y);UI.aiMainId=(aiMain(h.owner)||{}).id;
   /* in Gefahr und schon in eigener Stadt: dort bleiben */
   if(th.length&&aiDanger(th,here)&&ownTownAt(here,h.owner))return;
+  if(th.length&&aiDanger(th,here)&&!tried.has('tausch')){tried.add('tausch');if(await aiShelterSwap(h,th))continue}
   let best=null,bs=0;
   const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
    if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
@@ -2015,9 +2037,7 @@ async function aiHeroTurn(h){
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
   for(const e of G.heroes){if(ally(e.owner,h.owner))continue;if(G.players[h.owner].bot){const ot=objAt(idx(e.x,e.y));if(ot&&ot.type==='town'&&townGrace(ot,h.owner))continue}/* Schonfrist: auch Helden in der Stadt sind geschützt */const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3)||(G.players[h.owner].bot&&hs>=es*0.9&&Math.random()<AI_PATT))/* Patt: selten greift er trotzdem an */consider(idx(e.x,e.y),pDiff(h.owner)==='brutal'&&hs>es*3?30000:9000+es*0.3,'h'+e.id)}/* brutal: schwache Helden jagen hat Vorrang */
   /* in Gefahr, keine Stadt und nichts Lohnendes außer Reichweite: einfach weglaufen – aufs sicherste erreichbare Feld, möglichst weit vom Feind */
-  if(!best&&th.length&&aiDanger(th,here)&&!tried.has('flucht')){const far=i=>{const x=i%G.W,y=(i/G.W)|0;return Math.min(...th.map(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))))};
-   /* sicheres Feld bevorzugt; gibt es keins, wenigstens so weit weg wie möglich */let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||objAt(i)||heroAt(i))continue;const d=far(i)+(aiDanger(th,i)?0:1000);if(d>bd){bd=d;bi=i}}
-   if(bi>=0&&(bd>=1000||bd>far(here)))best={i:bi,key:'flucht',P}}
+  if(!best&&th.length&&aiDanger(th,here)&&!tried.has('flucht')){const bi=aiFleeTile(h,th,P);if(bi>=0)best={i:bi,key:'flucht',P}}
   if(!best)return;
   let steps=pathTo(best.P||P,best.i);
   {const cut=aiSafeStop(h,steps,th,best.key);if(!cut){tried.add(best.key);continue}steps=cut}/* normal/schwer/brutal: nicht unterwegs in Reichweite eines übermächtigen Feindes stehen bleiben */
