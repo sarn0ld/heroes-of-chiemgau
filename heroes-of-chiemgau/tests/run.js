@@ -773,7 +773,7 @@ T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und
   h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
  ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
 T('ki: schwer – weit zurück (menschlicher Gegner mehr als 1,75-mal so stark, ab Tag 5): Haupt-Held holt die ganze Garnison und nimmt die nächste neutrale Stadt',async pg=>{
- const r=await pg.evaluate(async()=>{__start({diff:'hard'});UI.autoplay=true;const p=1,P=G.players[p];P.res.gold=5000;const h=G.heroes.find(x=>x.owner===0),k=G.heroes.find(x=>x.owner===p),t=G.objs.find(o=>o.type==='town'&&o.owner===p),c={};const base=JSON.stringify(h.army);
+ const r=await pg.evaluate(async()=>{__start({diff:'hard'});AI_BEHIND_MODE=2;UI.autoplay=true;const p=1,P=G.players[p];P.res.gold=5000;const h=G.heroes.find(x=>x.owner===0),k=G.heroes.find(x=>x.owner===p),t=G.objs.find(o=>o.type==='town'&&o.owner===p),c={};const base=JSON.stringify(h.army);
   const set=f=>{h.army=JSON.parse(base);let i=0;while(playerStr(0)<=f*playerStr(1)&&i++<400)for(const a of h.army)if(a)a.n+=Math.max(1,Math.ceil(a.n*0.05))};
   set(2.2);G.day=4;c.tag4=!!aiBehindGoal(k);G.day=5;c.weit=!!aiBehindGoal(k);c.cap=aiHeroCap(p);
   set(1.5);c.knapp=!!aiBehindGoal(k);

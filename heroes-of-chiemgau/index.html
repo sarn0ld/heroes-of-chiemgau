@@ -1185,7 +1185,7 @@ function newDay(){
  G.players.forEach((p,pi)=>{const inc=income(pi);RES.forEach(r=>p.res[r]+=inc[r])});
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
  for(const t of G.objs){if(t.type!=='town')continue;t.built=false;
-  if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
+  if(week){const bon=AI_BEHIND_MODE===4&&t.owner>=0&&G.players[t.owner].bot&&pDiff(t.owner)==='hard'&&aiBehind(t.owner)?AI_BEHIND_BONUS:1;/* Versuch: weit zurück mehr neue Truppen */FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1)*bon)})}}
  if(week){for(const o of G.objs)if(o.type==='mon')o.n=Math.ceil(o.n*1.08);toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
@@ -1938,11 +1938,11 @@ function aiTownTurn(t){
  aiStock(P,t.owner);
 }
 /* Höchstzahl Helden der KI: brutal sofort bis 5; schwer bis 3 – bei viel Gold (ab 20 000) auch vor Tag 20 (10 000 war in der Simulation zu stark: 4 % statt 1/8 Siege); sonst langsam mehr */
-function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)));if(d==='brutal'){const base=Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7)));return aiMoreHeroesUseful(p)?5:base}if(d==='hard'&&G.players[p].res.gold>=20000)return 3;return slow}
+function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)));if(d==='brutal'){const base=Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7)));return aiMoreHeroesUseful(p)?5:base}if(d==='hard'&&G.players[p].res.gold>=20000)return 3;return slow+(AI_BEHIND_MODE===1&&d==='hard'&&slow<3&&G.players[p].bot&&aiBehind(p)?1:0)}
 /* schwer: liegt der Computer ab Tag 5 weit zurück (stärkster menschlicher Gegner mehr als 1,75-mal so stark, Helden + Garnisonen; andere Computer zählen nicht), holt sein Haupt-Held zuerst die ganze Garnison und nimmt dann die nächste schlagbare neutrale Stadt (aiBehindGoal) – damit er nach einer Niederlage nicht sofort rausfliegt. Gleichauf oder vorn ändert sich nichts (gegen „Spaziergänge“, damit schwer gleichmäßig schwer ist). Ein früherer zweiter Held half nicht (MESSUNGEN.md) */
-let AI_BEHIND_F=1.75,AI_BEHIND_DAY=5,AI_BEHIND_MUT=1.0;/* let: Messungen schalten per SET ab */
+let AI_BEHIND_F=1.75,AI_BEHIND_DAY=5,AI_BEHIND_MODE=0,AI_BEHIND_BONUS=1.5;/* MODE (Versuch, wird nach der Messung festgelegt): 0 nichts, 1 ein Held mehr, 2 Garnison holen + nächste neutrale Stadt (ab 1,5-facher Wache), 3 wie 2, aber mutig (ab 1,15-facher), 4 mehr neue Truppen zum Wochenbeginn (BONUS) *//* let: Messungen schalten per SET ab */
 /* Haupt-Held eines weit zurückliegenden Computers (schwer) mit nur einer Stadt: liefert diese Stadt, sonst null */
-function aiBehindGoal(h){const p=h.owner;if(pDiff(p)!=='hard'||!G.players[p].bot||aiMain(p)!==h||!aiBehind(p))return null;const own=G.objs.filter(o=>o.type==='town'&&o.owner===p);return own.length===1?own[0]:null}
+function aiBehindGoal(h){const p=h.owner;if((AI_BEHIND_MODE!==2&&AI_BEHIND_MODE!==3)||pDiff(p)!=='hard'||!G.players[p].bot||aiMain(p)!==h||!aiBehind(p))return null;const own=G.objs.filter(o=>o.type==='town'&&o.owner===p);return own.length===1?own[0]:null}
 function aiBehind(p){if(G.day<AI_BEHIND_DAY)return false;const me=playerStr(p);let mx=0;for(let i=0;i<G.players.length;i++)if(!G.players[i].out&&!G.players[i].bot&&!ally(i,p))mx=Math.max(mx,playerStr(i));return mx>AI_BEHIND_F*Math.max(1,me)}
 /* brutal: Gibt es eine nicht verbündete Stadt oder einen feindlichen Helden, die der Haupt-Held allein nicht schlägt, alle Helden zusammen aber schon? (je Tag einmal berechnet) */
 function aiBundleGoal(p){const P=G.players[p],key=G.day+':'+G.heroes.length;if(P._bg&&P._bg.k===key)return P._bg.v;const m=aiMain(p);let v=null;
@@ -2011,7 +2011,7 @@ async function aiHeroTurn(h){
    if(m&&m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(m.x,m.y))&&(!br||bg))consider(idx(m.x,m.y),br?12000+hs:5000+hs*0.5,'m'+m.id,findPaths(h,true))}
   {const home=aiBehindGoal(h);if(home){/* weit zurück: oberste Priorität – erst die Garnison holen, dann die nächste schlagbare neutrale Stadt */
    const gs=armyStr(home.gar);if(gs>300&&gs>hs*0.1&&idx(home.x,home.y)!==here)consider(idx(home.x,home.y),50000,'o'+home.id);
-   else for(const o of G.objs){if(o.type!=='town'||o.owner>=0||townGrace(o,h.owner)||leaveForHuman(o,h.owner))continue;if(hs>armyStr(o.gar)*1.15*AI_BEHIND_MUT)consider(idx(o.x,o.y),50000,'o'+o.id)}}}/* mutiger als sonst (1,3), wie brutal */
+   else for(const o of G.objs){if(o.type!=='town'||o.owner>=0||townGrace(o,h.owner)||leaveForHuman(o,h.owner))continue;if(hs>armyStr(o.gar)*1.15*(AI_BEHIND_MODE===3?1.0:1.3))consider(idx(o.x,o.y),50000,'o'+o.id)}}}/* mutiger als sonst (1,3), wie brutal */
   for(const o of G.objs){const v=objValue(h,o,pl);if(v>0)consider(idx(o.x,o.y),v,'o'+o.id)}
   for(const e of G.heroes){if(ally(e.owner,h.owner))continue;if(G.players[h.owner].bot){const ot=objAt(idx(e.x,e.y));if(ot&&ot.type==='town'&&townGrace(ot,h.owner))continue}/* Schonfrist: auch Helden in der Stadt sind geschützt */const es=armyStr(e.army,e);if(hs>es*(G.players[h.owner].bot?AIF(h.owner).agg:1.3)||(G.players[h.owner].bot&&hs>=es*0.9&&Math.random()<AI_PATT))/* Patt: selten greift er trotzdem an */consider(idx(e.x,e.y),pDiff(h.owner)==='brutal'&&hs>es*3?30000:9000+es*0.3,'h'+e.id)}/* brutal: schwache Helden jagen hat Vorrang */
   /* in Gefahr, keine Stadt und nichts Lohnendes außer Reichweite: einfach weglaufen – aufs sicherste erreichbare Feld, möglichst weit vom Feind */
