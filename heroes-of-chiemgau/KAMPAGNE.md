@@ -37,7 +37,7 @@ Nachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener 
 
 Zuwiderhandlungen werden mit der gebotenen Härte geahndet.
 
-Hochachtungsvoll, Heinz vom Stein
+Gezeichnet: Heinz vom Stein, Herr der Höhlenburg zu Stein an der Traun
 
 I.3 – Julis Reaktion (anschließend, Kamera Juli)
 Juli: Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.
