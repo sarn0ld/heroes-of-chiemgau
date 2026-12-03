@@ -100,7 +100,7 @@ Wie oben: Kreaturen blicken nach rechts, transparenter Hintergrund. Jede aufger�
 | Datei | Motiv |
 |---|---|
 | `wasserburg-am-inn.png` | Wasserburg am Inn: Altstadt auf der Innschleife mit Burg, Brucktor und bunten Inn-Stadt-Fassaden |
-| `traunstein.png` | Traunstein: Stadtplatz mit Brunnen und Kirchturm, als dunkle Feindesfestung |
+| `traunstein.png` | Traunstein: Festungsstadt mit Zwiebelturm, Burg und Fluss; Fahnen und Banner weiß-blaue Rauten wie bei den anderen Städten (12/2026 mit Codex aus dem alten Bild umgefärbt) |
 | `rosenheim.png` | Rosenheim: Mittertor und Stadtplatz mit Laubengängen |
 | `prien-am-chiemsee.png` | Prien: Marktort am See mit Zwiebelturm-Kirche und Dampfer-Anleger |
 | `trostberg.png` | Trostberg: Stadt an der Alz mit Burg auf dem Hügel |
