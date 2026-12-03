@@ -574,6 +574,9 @@ T('update: Hinweis zeigt ausklappbar, was sich geändert hat',async pg=>{
   return {l,none,broken,sum:d.querySelector('summary').innerText,li:[...d.querySelectorAll('li')].map(x=>x.innerHTML),grow:h1>h0,w}});
  eq(JSON.stringify(r.l),JSON.stringify(['neu <b>eins</b>','neu zwei']),'Einträge');eq(r.none,0,'gleiche Version');eq(r.broken,0,'kaputt');ok(/Was ist neu\? \(2\)/.test(r.sum),r.sum);
  ok(r.li[0].includes('&lt;b&gt;'),'nicht entschärft: '+r.li[0]);ok(r.grow,'klappt nicht auf');ok(r.w<=390,'zu breit: '+r.w)});
+T('rückblick: zeichnet je Tag auch das Gold jedes Spielers auf (Auswertung)',async pg=>{
+ const r=await pg.evaluate(()=>{__start();G.players[0].res.gold=1234;G.players[1].res.gold=5678;histRec();return G.hist[G.hist.length-1].g});
+ eq(JSON.stringify(r),JSON.stringify([1234,5678]),'Gold je Spieler')});
 T('rückblick: zeichnet Tage auf, spielt ohne Nebel ab, spult vor und zurück und stellt danach alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1),x0=h.x;const m=G.objs.find(o=>o.type==='mine'&&o.owner<0);
   for(let d=0;d<4;d++){h.x=x0+d;if(d===2)m.owner=0;newDay()}/* 4 Tage */
@@ -769,13 +772,21 @@ T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und
   t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;
   h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
  ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
-T('ki: schwer – liegt der Computer ab Tag 5 weit zurück (Gegner mehr als 1,75-mal so stark), darf er einen Helden mehr haben',async pg=>{
- const r=await pg.evaluate(()=>{__start({diff:'hard'});const p=1,P=G.players[p];P.res.gold=5000;const h=G.heroes.find(x=>x.owner===0),c={};const base=JSON.stringify(h.army);
+T('ki: schwer – weit zurück (menschlicher Gegner mehr als 1,75-mal so stark, ab Tag 5): Haupt-Held holt die ganze Garnison und nimmt die nächste neutrale Stadt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({diff:'hard'});UI.autoplay=true;const p=1,P=G.players[p];P.res.gold=5000;const h=G.heroes.find(x=>x.owner===0),k=G.heroes.find(x=>x.owner===p),t=G.objs.find(o=>o.type==='town'&&o.owner===p),c={};const base=JSON.stringify(h.army);
   const set=f=>{h.army=JSON.parse(base);let i=0;while(playerStr(0)<=f*playerStr(1)&&i++<400)for(const a of h.army)if(a)a.n+=Math.max(1,Math.ceil(a.n*0.05))};
-  set(2.2);G.day=4;c.tag4=aiHeroCap(p);G.day=5;c.weit=aiHeroCap(p);c.q=playerStr(0)/playerStr(1);
-  h.army=JSON.parse(base);for(const a of h.army)if(a)a.n=1;c.gleich=aiHeroCap(p);set(1.5);c.knapp=aiHeroCap(p);
-  set(2.2);P.diff='normal';c.normal=aiHeroCap(p);P.diff='hard';G.day=12;c.tag12=aiHeroCap(p);G.day=25;c.tag25=aiHeroCap(p);return c});
- ok(r.q>1.75,'Gegner nicht 1,75-mal so stark: '+r.q);eq(r.tag4,1,'vor Tag 5');eq(r.weit,2,'weit zurück an Tag 5');eq(r.gleich,1,'gleichauf/vorn');eq(r.knapp,1,'nur gut 1,5-mal so stark');eq(r.normal,1,'normal unverändert');eq(r.tag12,3,'ab Tag 10 einer mehr');eq(r.tag25,3,'nie über 3')});
+  set(2.2);G.day=4;c.tag4=!!aiBehindGoal(k);G.day=5;c.weit=!!aiBehindGoal(k);c.cap=aiHeroCap(p);
+  set(1.5);c.knapp=!!aiBehindGoal(k);
+  set(2.2);G.players[0].bot=true;c.gegenKI=!!aiBehindGoal(k);G.players[0].bot=false;P.diff='normal';c.normal=!!aiBehindGoal(k);P.diff='hard';
+  /* ganze Garnison: Held in der Stadt, drei Trupps in der Garnison */
+  const kx=k.x,ky=k.y;k.x=t.x;k.y=t.y;t.gar=[{t:k.army.find(Boolean).t,n:5},null,null,null,null,null,null];const before=k.army.filter(Boolean).length;aiTakeGar(t,k);c.garLeer=!t.gar.some(Boolean);
+  /* Ziel: nächste neutrale Stadt, die er schlagen kann */
+  const neu=G.objs.filter(o=>o.type==='town'&&o.owner<0).sort((a,b)=>Math.max(Math.abs(a.x-t.x),Math.abs(a.y-t.y))-Math.max(Math.abs(b.x-t.x),Math.abs(b.y-t.y)));
+  for(const a of k.army)if(a)a.n*=40;for(const o of G.objs)if(o.type!=='town')o.dead=true;const ziel=neu[0];G.objs=G.objs.filter(o=>!o.dead);
+  k.mp=3000;G.heroes=G.heroes.filter(x=>x===k||x.owner!==p);h.x=0;h.y=0;await aiHeroTurn(k);const nt=G.objs.find(o=>o.id===ziel.id);c.genommen=nt.owner===p;c.ziel=ziel.name;
+  return c});
+ eq(r.tag4,false,'vor Tag 5');eq(r.weit,true,'weit zurück an Tag 5');eq(r.cap,1,'keine zusätzlichen Helden');eq(r.knapp,false,'nur gut 1,5-mal so stark');eq(r.gegenKI,false,'zählt nur Menschen');eq(r.normal,false,'normal unverändert');
+ ok(r.garLeer,'Garnison nicht ganz mitgenommen');ok(r.genommen,'nächste neutrale Stadt nicht genommen: '+r.ziel)});
 T('ki: Heldengrenze – brutal bis 5 nur, wenn es genug zu holen gibt, schwer ab 20 000 Gold schon vor Tag 20 bis 3; schwer/brutal tauschen überschüssiges Gold am Markt',async pg=>{
  const r=await pg.evaluate(()=>{__start({diff:'hard'});const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p);G.day=3;const c={};
   P.diff='brutal';c.brutalViel=aiHeroCap(p);const keep=G.objs;G.objs=G.objs.filter(o=>!['mine','res','chest'].includes(o.type)&&!(o.type==='town'&&o.owner<0));c.brutalLeer=aiHeroCap(p);G.objs=keep;P.diff='hard';P.res.gold=5000;c.hart=aiHeroCap(p);P.res.gold=12000;c.hartMittel=aiHeroCap(p);P.res.gold=22000;c.hartReich=aiHeroCap(p);P.diff='normal';c.normal=aiHeroCap(p);
