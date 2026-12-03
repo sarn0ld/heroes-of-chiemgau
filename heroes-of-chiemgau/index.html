@@ -2647,7 +2647,7 @@ const A={
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['brutal','hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'||N.map==='hh'||N.map==='wasserburg'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
-  A.startWith(o);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
+  A.startWith(o,online);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
   const olItem=g=>{
    const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';
@@ -2659,7 +2659,7 @@ const A={
   modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn olbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">${olItem(g)}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Aus der Liste entfernen" onclick="A.olForget(${i})">🗑️</button></div>`).join('')}
   <button class="btn mbtn" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>
   <div class="small" style="margin-top:10px">🔗 kopiert deinen eigenen Link zum Spiel, z. B. um es in der App am Home-Bildschirm zu öffnen. 🗑️ entfernt ein Spiel nur von diesem Gerät.</div></div>`)},
- startWith(o){closeModal();{const old=readAuto();if(old&&!old.over&&!old.online&&old.players&&!UI.sim)autoReport(null,'abort',old)}/* unbeendetes Spiel wird ersetzt: letzten Stand melden */genWorld(o);G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
+ startWith(o,online){closeModal();{const old=readAuto();if(old&&!old.over&&!old.online&&old.players&&!UI.sim)autoReport(null,'abort',old)}/* unbeendetes Spiel wird ersetzt: letzten Stand melden */genWorld(o);G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);if(!online)autoReport(null,'start');/* online trägt der Server die Partie selbst ein */backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><button class="btn xbtn" title="Schließen" onclick="A.helpBack()">✖</button><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>

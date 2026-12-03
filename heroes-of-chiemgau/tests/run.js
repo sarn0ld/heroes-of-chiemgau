@@ -710,6 +710,10 @@ T('bericht: ohne Netz bleibt alles spielbar; wartende Berichte höchstens 3 (Sta
   return {q:JSON.parse(localStorage.getItem('kk_repq')||'[]').map(x=>x.meta.kind||'ende'),auto,tag:G.day}});
  eq(r.q.join(','),'abort,abort,ende','Warteschlange');ok(r.auto,'Autosave fehlt');
  netz=true;await pg.evaluate(()=>flushReports());eq(got.join(','),'abort,abort,ende','nachgeschickt');eq(await pg.evaluate(()=>localStorage.getItem('kk_repq')),'[]','Warteschlange leer')},{nosw:true});
+T('bericht: Online-Spiel schickt keinen Startbericht (der Server trägt es selbst ein)',async pg=>{
+ const got=[];await pg.route('https://bericht.test/**',async rt=>{got.push(rt.request().url());await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'})});
+ await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';closeModal();A.startWith({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:false,fac:'covenant',hero:'Stefan',name:'Stefan'}]},true);await sleep(500)});
+ await pg.waitForTimeout(300);eq(got.length,0,'gesendet: '+got.join(','))},{nosw:true});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
