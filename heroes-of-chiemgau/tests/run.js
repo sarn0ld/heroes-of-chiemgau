@@ -714,6 +714,11 @@ T('bericht: Online-Spiel schickt keinen Startbericht (der Server trägt es selbs
  const got=[];await pg.route('https://bericht.test/**',async rt=>{got.push(rt.request().url());await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"ok":true}'})});
  await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';closeModal();A.startWith({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:false,fac:'covenant',hero:'Stefan',name:'Stefan'}]},true);await sleep(500)});
  await pg.waitForTimeout(300);eq(got.length,0,'gesendet: '+got.join(','))},{nosw:true});
+T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um und bleiben in der Karte',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'stronghold',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'}]});const t=G.objs.find(o=>o.type==='town'&&o.owner===0);t.b.tavern=1;
+  const h=JSON.parse(JSON.stringify(G.heroes.find(x=>x.owner===0)));h.id=777;h.esc='surrender';h.army=['gob','wolfr','orca','ogrk','thund','cyc','behe'].map(u=>({t:u,n:8}));G.players[0].tav=[h];G.heroes=G.heroes.filter(x=>x.owner!==0);
+  A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
+ eq(r,0,'Einheiten ragen aus der Karte')});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
