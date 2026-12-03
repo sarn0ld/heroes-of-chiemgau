@@ -3002,13 +3002,33 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
    set:[{name:'Maibaum Amerang',img:'maibaum-alt'}]},
   {n:'Der Frevel von Chieming',d:'In Chieming wurde der Maibaum gestohlen. Arne soll den Frevel aufklären – und am Tatort liegt ein verdächtiges Banner.',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
    pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1}],
-   set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}]},
-  {n:'Auf Spurensuche mit der Axt',d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+   set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}],
+   goals:{tatort:'Untersuche den Tatort in Chieming',gars:'Erobere Kloster Gars'},
+   says:{GARS:[{cam:'Gars am Inn',img:'gars-durchsucht',t:'Stefans Horde ist geschlagen. Die wenigen Überlebenden haben sich in die umliegenden Wälder zurückgezogen. Stefan selbst ist entkommen.\n\nArnes Männer durchsuchen die Festung, die Lagerhäuser und sämtliche Keller. Doch vom gestohlenen Maibaum fehlt jede Spur.'},{s:'Arne',t:'Wo zum Teufel versteckt man einen zwanzig Meter langen Baum?'}]},
+   ev:[{id:'start',on:'start',goal:['tatort'],say:[{u:'haber',as:'Nachricht aus Chieming',brief:1,cam:'Arne',t:'Edler Arne,\n\nin der vergangenen Nacht wurde unser Maibaum gestohlen.\n\nSeither ist das Unglück bei uns eingezogen. Der Müller hat sich die Hand gebrochen, drei Kühe sind entlaufen und der Wirt hat versehentlich Wasser statt Bier ausgeschenkt.\n\nWir bitten Euch, den Frevel aufzuklären und uns unseren Maibaum zurückzubringen.'}]},
+    {id:'tatort',on:'visit',obj:'Maibaum Chieming',done:['tatort'],goal:['gars'],stop:1,
+     say:[{cam:'Maibaum Chieming',img:'tatort',t:'Am Fuße des leeren Maibaumständers liegt ein zerfetztes Banner. Arne erkennt das Zeichen sofort. Es gehört zu Stefans Horde, die sich in Gars niedergelassen hat.'},
+      {s:'Arne',t:'Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen Maibaum zu stehlen? Das geht zu weit.'}]},
+    {id:'david',on:'day',after:'tatort',afterDays:['tatort',3],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
+    {id:'gars',on:'town',town:'Gars am Inn',after:'tatort',done:['gars'],win:1,say:'GARS'},
+    {id:'gars2',on:'day',after:'tatort',own:'Gars am Inn',done:['gars'],win:1,say:'GARS'}/* Gars schon vor dem Tatort erobert: am nächsten Zugbeginn */]},
+  {n:'Auf Spurensuche mit der Axt',uniqArts:1,d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
-   add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}}]},/* Versteck: Lage noch offen */
+   clear:[{type:'art',a:'amulet'}],add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}}],/* Versteck: Lage noch offen; nur dieses eine Amulett */
+   goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},
+   ev:[{id:'start',on:'start',goal:['versteck'],say:[{s:'Stefan',t:'Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.\n\nIch klau doch keinen beschissenen Maibaum! Was soll ich denn damit? Soll ich mir den Riesenhobel etwa in den Garten stellen!?'},
+      {u:'gob',as:'Goblin-Kundschafter',t:'Chef, ich hab gesehen, wie die unser Banner geklaut haben. Einer hatte ein goldenes Amulett um den Hals. Ich weiß, wo die sich verstecken.'},
+      {s:'Stefan',t:'Und das erzählst du mir jetzt erst, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.'}]},
+    {id:'amulett',on:'take',a:'amulet',done:['versteck'],goal:['trostberg'],
+     say:[{img:'amulett-versteck',t:'Die Wächter des Verstecks waren keine gewöhnlichen Räuber, sondern Untote. Zwischen ihren Habseligkeiten findet Stefan das beschriebene Amulett. Auf seiner Rückseite ist ein seltsames Siegel eingraviert.'},
+      {s:'Stefan',t:'Mit dem magischen Geraffel kenn ich mich nicht aus. Aber David schuldet mir sowieso noch einen Gefallen.'}]},
+    {id:'wahrheit',on:'visit',town:'Trostberg',arts:['amulet'],done:['trostberg'],win:1,miss:'Ohne das Amulett hat David nichts zu untersuchen.',
+     say:[{s:'David',cam:'Trostberg',t:'Interessant. Das ist kein gewöhnliches Amulett. Siehst du dieses Siegel? Das gehört zum Kloster Seeon.'},{s:'Stefan',t:'Der Abt? Dieser alte Weihrauchschwenker?'},
+      {s:'David',t:'Genau der. Und wenn seine Leute dein Banner gestohlen haben, dann vermutlich auch den Maibaum.'},{s:'Stefan',t:'Dann marschieren wir jetzt nach Seeon.'},
+      {s:'David',t:'Nein. Erst schreiben wir Arne. Wir sollten herausfinden, was der Abt mit dem Baum vorhat.'},{s:'Stefan',t:'Schreib ihm, dass er ein Depp ist.'},{s:'David',t:'Das schreibst du ihm schön selber.'}]}]},
   {n:'Des Abtes Segen',d:'Der Abt hat den Chieminger Wipfel. Zwei fehlen noch – und in drei Wochen steht Arnes Armee vor der Tür.',seed:1401,rect:[11,14,54,55],lv:13,days:21,dev:['Der Abt von Seeon'],use:['Juli'],
    pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
    h:[{n:'Der Abt von Seeon',sk:{glueck:2}},
@@ -3120,17 +3140,20 @@ function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;
 function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean);
  const left=M.days?M.days-G.day+1:null;return gs.join(' · ')+(left!=null?` · noch ${Math.max(0,left)} ${left===1?'Tag':'Tage'}`:'')}
 function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))return false;
- if(e.on==='day')return G.day>=e.day;
+ if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
+ if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
+ if(e.on==='day')return e.day==null||G.day>=e.day;
  if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero)return false;
   const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
   if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
  if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);return true}
 /* Auslöser prüfen und ausführen; 'stop', wenn ein Ereignis das normale Verhalten ersetzt (Sieg, stop) */
 async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return false;let r=false;
- for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);r=r||true;
+ for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);(g.vars=g.vars||{})['d_'+id]=G.day;r=r||true;
   if(e.pay&&d&&d.h){const P=G.players[d.h.owner];for(const k in e.pay)P.res[k]-=e.pay[k]}
   for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
-  await campSay([...(e.pro?CAMP[g.c].pro:[]),...(e.say||[])]);
+  const says=typeof e.say==='string'?(M.says||{})[e.say]:e.say;/* gemeinsame Dialoge mehrerer Ereignisse */
+  await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
   if(e.goal){for(const k of e.goal)if(!g.goal.includes(k))g.goal.push(k);if(!UI.sim)toast('🎯 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
   if(e.win||e.lose){await campSay(e.win?null:M.loseSay);campEnd(!!e.win);return 'stop'}if(e.stop)r='stop'}

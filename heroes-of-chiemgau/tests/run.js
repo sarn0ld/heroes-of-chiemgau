@@ -803,6 +803,29 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  ok(/Mission geschafft/.test(s3.end)&&/Nächste Mission/.test(s3.end),'Endbildschirm: '+s3.end.slice(0,200));eq(s3.cs,null,'Kampagnen-Stand nach dem Ende gelöscht');
  await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
  eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+const clickAsk=async pg=>{for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(()=>document.querySelector('#modal [data-ask] button[data-i]').click());return true}return false};
+T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Davids Brief nach 3 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,1),1,'Hilferuf');
+ const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),may:G.objs.find(o=>o.name==='Maibaum Chieming').img}));eq(s1.goal,'["tatort"]','Ziel Tatort');eq(s1.may,'maibaum-leer','leerer Ständer');
+ await pg.evaluate(()=>{closeModal();const h=myHeroes()[0];interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'))});eq(await clickSay(pg,2),2,'Tatort + Arne');
+ const s2=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),pic:true}));eq(s2.goal,'["gars"]','Ziel Gars');
+ await pg.evaluate(()=>{closeModal();G.day+=2;campTurn()});await pg.waitForTimeout(600);eq(await pg.evaluate(()=>!!document.getElementById('sayGo')),false,'David zu früh');
+ await pg.evaluate(()=>{G.day+=1;campTurn()});eq(await clickSay(pg,1),1,'Davids Brief');
+ await pg.evaluate(()=>{closeModal();const h=myHeroes()[0],t=campTown('Gars am Inn');t.gar=emptyArmy();G.heroes=G.heroes.filter(x=>!(x.x===t.x&&x.y===t.y));townAssault(h,t,idx(t.x,t.y))});eq(await clickSay(pg,2),2,'Gars durchsucht + Arne');
+ await pg.waitForTimeout(400);const s3=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum'),end:document.getElementById('modal').innerText}));
+ ok(s3.over&&/Mission geschafft/.test(s3.end),'kein Sieg: '+s3.end.slice(0,120));ok(s3.prog.done.includes(1)&&s3.prog.dev.Arne,'Arne nicht gespeichert');
+ /* Gars zuerst erobert, Tatort danach: Sieg am nächsten Zugbeginn */
+ await pg.evaluate(()=>{closeModal();UI.autoplay=true;campStart('maibaum',1);UI.autoplay=false;closeModal();const t=campTown('Gars am Inn');t.owner=0;G.camp.fired.push('start');const h=myHeroes()[0];UI.autoplay=true;interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'));UI.autoplay=false;G.day+=1;campTurn()});
+ eq(await clickSay(pg,2),2,'Gars-Dialog');await pg.waitForTimeout(300);ok(await pg.evaluate(()=>G.over),'kein Sieg mit früh erobertem Gars');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passiert in Trostberg nichts, mit Amulett Gespräch mit David und Sieg',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,3),3,'Stefan, Goblin, Stefan');
+ const s1=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],t=campTown('Trostberg');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};const r=await interact(h,t);toast=t0;
+  return {n:G.objs.filter(o=>o.type==='art'&&o.a==='amulet').length,over:G.over,miss:toasts.some(x=>/Ohne das Amulett/.test(x)),goal:JSON.stringify(G.camp.goal)}});
+ eq(s1.n,1,'genau ein Amulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
+ await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='amulet'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,2),2,'Fund + Stefan');
+ eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
+ await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,7),7,'Gespräch mit David');await pg.waitForTimeout(400);
+ const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);UI.preview=null;startScreen(false);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);

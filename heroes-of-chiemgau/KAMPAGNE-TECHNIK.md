@@ -163,7 +163,7 @@ Jede Etappe wird auf dem Sitzungs-Zweig gebaut und getestet und geht erst fertig
 | 0 | Speichergrenze am iPhone messen; Ausschnitte mit Kartenbild festlegen; Entscheidungen aus Abschnitt 6 | klein | Zahlen und Antworten liegen vor |
 | 1 ✔ | Seed, Ausschnitt, Missionsaufbau, `kk_camp`, Entwicklung übernehmen, kompakter Stand, Stufengrenze – noch ohne Oberfläche (erledigt 03.12.2026, siehe unten) | groß | Tests: gleiche Saat = gleiche Karte, alle Missionsorte erreichbar, Fortschritt übersteht Laden und Wiederholen ohne Aufaddieren |
 | 2 ✔ | Dialog, Kamera, Auslöser, Ziele, Sieg/Niederlage, Stufengrenze, Menü; **Kapitel I spielbar** (Bilder alter Maibaum und leerer Ständer) – erledigt 03.12.2026, auf der Vorschau | groß | Kapitel I von Start bis Abschlussbild auf dem Handy durchgespielt; erste Vorschau |
-| 3 | Kapitel II und III: Ziele nacheinander, leerer Ständer, ruhende Partei, Amulett | mittel | beide Kapitel durchspielbar |
+| 3 ✔ | Kapitel II und III: Ziele nacheinander, leerer Ständer, ruhende Partei, Amulett – alle Texte, Erzählerbilder `tatort`, `gars-durchsucht`, `amulett-versteck`; neue Auslöser-Bedingungen `afterDays` (Tage nach einem Ereignis) und `own` (Stadt gehört dem Spieler), gemeinsame Dialoge über `says` (erledigt 12/2026, noch nicht probegespielt) | mittel | beide Kapitel durchspielbar |
 | 4 | Kapitel IV: Abt spielbar, drei Wipfel, Wächter, Zeitlimit, Juli als KI mit Entwicklung | groß | Zeitlimit nachweislich schaffbar (Wegezeit gemessen) |
 | 5 | Kapitel V und Epilog: fünf Helden, Abt mit sieben Städten | mittel, vor allem Balance | Siegquote gemessen |
 | 6 | Feinschliff, Changelog, Berichte der ersten Spieler auswerten, veröffentlichen | klein | Spieler gibt frei |
