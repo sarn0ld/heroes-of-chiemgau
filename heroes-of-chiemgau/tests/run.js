@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['6f8c716','ff59e9f4','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','ff59e9f4','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -729,11 +729,11 @@ T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unv
 T('kampagne: Ausschnitte, Städte und Orte je Mission; alles erreichbar',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const tw=k=>{const t=campTown(k);return t?t.owner:'-'};
   out.push({W:G.W,H:G.H,fix:fixReach(),towns:G.objs.filter(o=>o.type==='town').map(o=>o.key).sort().join(','),own:Object.fromEntries(G.objs.filter(o=>o.type==='town').map(o=>[o.key,o.owner])),
-   names:G.objs.map(o=>o.name).filter(Boolean),heroes:G.heroes.map(h=>({n:h.name,o:h.owner,lv:h.level,stay:!!h.stay,sk:h.sk})),idle:G.players.map(P=>!!P.idle),pn:G.players.map(P=>P.name).join('|'),inMap:G.objs.concat(G.heroes).every(o=>inMap(o.x,o.y)),
+   names:G.objs.map(o=>o.name).filter(Boolean),heroes:G.heroes.map(h=>({n:h.name,o:h.owner,lv:h.level,stay:!!h.stay,sk:h.sk})),idle:G.players.map(P=>!!P.idle),arts:G.objs.filter(o=>o.type==='art').map(o=>o.a),pn:G.players.map(P=>P.name).join('|'),inMap:G.objs.concat(G.heroes).every(o=>inMap(o.x,o.y)),
    wood:G.objs.filter(o=>o.type==='mine'&&o.kind==='wood').length,may:G.objs.filter(o=>o.type==='maypole').map(o=>o.name+':'+(o.img||'')+':'+(o.off?1:0)),amulet:G.objs.some(o=>o.type==='art'&&o.a==='amulet'&&G.objs.some(q=>q.type==='mon'&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))<=2))})}
   UI.sim=false;return out});
  const [a,b,c,d,e]=r;r.forEach((x,m)=>{eq(x.fix,0,`Mission ${m}: nicht alles erreichbar`);ok(x.inMap,`Mission ${m}: Objekt außerhalb`)});
- eq(a.W+'x'+a.H,'38x21','Kapitel I Größe');eq(a.pn,'Juli|Heinz vom Stein','Spielernamen');eq(a.towns,'Trostberg,Wasserburg','Kapitel I Städte');eq(a.wood,3,'Kapitel I Sägewerke');ok(a.may.includes('Maibaum Amerang:maibaum-alt:0'),'alter Maibaum: '+a.may);
+ eq(a.W+'x'+a.H,'38x21','Kapitel I Größe');eq(a.arts.length,new Set(a.arts).size,'Kapitel I: Artefakt doppelt '+a.arts);eq(a.pn,'Juli|Heinz vom Stein','Spielernamen');eq(a.towns,'Trostberg,Wasserburg','Kapitel I Städte');eq(a.wood,3,'Kapitel I Sägewerke');ok(a.may.includes('Maibaum Amerang:maibaum-alt:0'),'alter Maibaum: '+a.may);
  eq(b.W+'x'+b.H,'51x38','Kapitel II Größe');eq(b.towns,'Burghausen,Gars am Inn,Trostberg','Kapitel II Städte');ok(b.may.includes('Maibaum Chieming:maibaum-leer:1'),'leerer Ständer: '+b.may);
  eq(c.W+'x'+c.H,'37x27','Kapitel III Größe');eq(c.towns,'Gars am Inn,Trostberg,Wasserburg','Kapitel III Städte');eq(c.own['Gars am Inn'],-1,'Gars neutral');eq(c.own['Wasserburg'],-1,'Wasserburg neutral');eq(c.own['Trostberg'],1,'Trostberg bei David');
  eq(c.heroes.length,1,'Kapitel III nur Stefan auf der Karte');eq(c.heroes[0].o,0,'Stefan gehört dem Spieler');ok(c.idle[1]&&!c.idle[0],'David untätig');ok(c.amulet,'bewachtes Amulett');

@@ -2985,7 +2985,7 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
   {img:'prolog-sage',t:'Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.'},
   {img:'prolog-abt',t:'Die meisten halten diese Geschichte für ein Märchen. Einer jedoch nicht.'}],
  ms:[
-  {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],
+  {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],uniqArts:1,/* jedes Artefakt nur einmal (Wunsch des Spielers) */
    d:'Juli soll in Amerang einen neuen Maibaum aufstellen. Dummerweise sperrt Heinz vom Stein alle Holztransporte durch sein Gebiet.',
    goals:{holz:'Bring mindestens 100 Holz zum Maibaum in Amerang'},
    ev:[{id:'start',on:'start',goal:['holz'],pro:1,say:[{s:'Julebär',brief:1,cam:'Juli',t:'Servus Juli,\n\nder Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.\n\nWir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.\n\nDen alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.\n\nDein Julebär'}]},
@@ -3052,6 +3052,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
  for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t)}
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
+ if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
  for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy);if(i<0)continue;const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
   if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
   if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}}
