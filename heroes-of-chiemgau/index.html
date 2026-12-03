@@ -3273,8 +3273,9 @@ function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.on
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
 function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}
  while(q.length){try{localStorage.setItem('kk_repq',JSON.stringify(q));return}catch(e){q.shift()}}try{localStorage.removeItem('kk_repq')}catch(e){}}
-async function flushReports(){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}if(!q.length||!reportSrv())return;const rest=[];
- for(const x of q){try{await sendReport(x.st,x.meta)}catch(e){rest.push(x)}}try{localStorage.setItem('kk_repq',JSON.stringify(rest))}catch(e){}}
+/* nur ein Nachschicken gleichzeitig (sonst gingen Berichte doppelt raus); jeder gesendete Bericht verlässt sofort die Warteschlange */
+async function flushReports(){if(UI.repFlush||!reportSrv())return;UI.repFlush=true;try{for(let k=0;k<10;k++){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}if(!q.length)return;
+ const x=q[0];try{await sendReport(x.st,x.meta)}catch(e){return}let q2=[];try{q2=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}const i=q2.findIndex(y=>y.meta&&y.meta.at===x.meta.at&&y.meta.kind===x.meta.kind);if(i>=0)q2.splice(i,1);try{localStorage.setItem('kk_repq',JSON.stringify(q2))}catch(e){}}}finally{UI.repFlush=false}}
 function boot(data){setTimeout(()=>flushReports().catch(()=>{}),4000);loadAssets();resize();loop();
  if(data&&data.G){try{G=JSON.parse(data.G);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();renderTerrain();resize();G.mode='map';startTurn();return}catch(e){G=null}}
  refreshOnlineList();
