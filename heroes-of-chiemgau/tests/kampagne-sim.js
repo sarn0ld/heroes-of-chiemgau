@@ -2,6 +2,7 @@
 // Aufruf: node tests/kampagne-sim.js <Partien> [Mission=0] [Variante]   (höchstens 100 Partien je Lauf)
 // Varianten (nur für Messungen, ändern die Missionsdaten im Browser): normal = wie in CAMP, hart = Gegner „schwer“,
 //   brutal = Gegner „brutal“, hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
+// SET="…": JavaScript, das vor jeder Partie läuft (Missionsdaten probeweise ändern, z. B. SET="CAMP.maibaum.ms[4].towns.Rosenheim.b.d4=1")
 // Misst je Partie: Tag, an dem Spieler 0 insgesamt 70 Holz eingenommen hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
 //   ob der Gegner ausscheidet, Stärke beider Seiten an Tag 7 und 14.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
@@ -10,7 +11,7 @@ const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.a
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   await pg.evaluate(c=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(c)},code);
-  while(next<N){next++;const r=await pg.evaluate(async([M,V])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));const C=CAMP.maibaum.ms[M];
+  while(next<N){next++;const r=await pg.evaluate(async([M,V,SET])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));const C=CAMP.maibaum.ms[M];if(SET)(0,eval)(SET);
     if(V!=='normal'&&V!=='wie')C.pl[1].diff=V==='brutal'?'brutal':'hard';if(V==='hartholz'||V==='hartfest'){C.clear=[...(C.clear||[]),{type:'res',kind:'wood'}];C.pl[0].res={wood:5}}if(V==='hartfest')C.towns={...(C.towns||{}),[C.pl[1].town]:{fort:1}};
     campBuild('maibaum',M,{});CAMP.maibaum.ms[M]=Ms;G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
@@ -20,7 +21,7 @@ const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.a
      if(out.wood70==null&&out.gain>=70)out.wood70=d;if(out.lostTown==null&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
-    newDay=_nd;interact=_ia;return out},[M,V]);
+    newDay=_nd;interact=_ia;return out},[M,V,process.env.SET||'']);
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,2));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
