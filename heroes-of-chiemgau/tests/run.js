@@ -769,14 +769,14 @@ T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen biet
  eq(r.g1,r.g0,'Wächter bewegt');ok(r.idle.b&&r.idle.gold&&r.idle.h===0,'David hat gehandelt: '+JSON.stringify(r.idle));
  const cast=['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon'];ok(!r.offers.some(n=>cast.includes(n.replace(/ (II|III|IV|V)$/,''))),'Taverne bietet Figur an: '+r.offers.join(', '))},{timeout:60000});
 const clickSay=async(pg,n)=>{let k=0;for(let i=0;i<120&&k<n;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.getElementById('sayGo'));if(!has)continue;await pg.waitForTimeout(340);/* erst nach der Sperre gegen Doppeltipps */const ok=await pg.evaluate(()=>{const b=document.getElementById('sayGo');if(!b)return false;b.click();return !document.getElementById('sayGo')||document.getElementById('sayGo')!==b});if(ok)k++}return k};
-T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopfzeile, Bekanntmachung an Tag 2, Hinweis bei zu wenig Holz, Maibaumfest, Fortschritt, nächste Mission',async pg=>{
+T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopfzeile, Bekanntmachung an Tag 3, Hinweis bei zu wenig Holz, Maibaumfest, Fortschritt, nächste Mission',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',0)});
- await pg.waitForTimeout(700);const d1=await pg.evaluate(()=>({say:!!document.querySelector('#modal.say .saypanel'),who:(document.querySelector('.saywho')||{}).innerText,bg:getComputedStyle(document.getElementById('modal')).backgroundColor}));
- ok(d1.say,'kein Dialog zum Missionsbeginn');eq(d1.who,'Erzähler','Prolog zuerst');ok(/rgba\(0, 0, 0, 0\)|transparent/.test(d1.bg),'Dialog dunkelt die Karte ab: '+d1.bg);
+ await pg.waitForTimeout(700);const d1=await pg.evaluate(()=>({say:!!document.querySelector('#modal.say .saypanel'),who:(document.querySelector('.saywho')||{}).innerText||'',pic:!!document.querySelector('.saypic img'),bg:getComputedStyle(document.getElementById('modal')).backgroundColor}));
+ ok(d1.say,'kein Dialog zum Missionsbeginn');eq(d1.who,'','Prolog ohne Namen');ok(d1.pic,'Prolog ohne Bild');ok(/rgba\(0, 0, 0, 0\)|transparent/.test(d1.bg),'Dialog dunkelt die Karte ab: '+d1.bg);
  const n1=await clickSay(pg,4);eq(n1,4,'Prolog (3) + Brief (1)');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),fired:G.camp.fired.join(),hud:(document.querySelector('#mhud .cgoal')||{}).innerText||'',modal:document.getElementById('modal').style.display}));
  eq(s1.goal,'["holz"]','Ziel');ok(/70 Holz/.test(s1.hud),'Ziel in der Kopfzeile: '+s1.hud);ok(s1.modal!=='flex'||true,'');
- await pg.evaluate(()=>{closeModal();G.day=2;campTurn()});const n2=await clickSay(pg,2);eq(n2,2,'Bekanntmachung + Juli');
+ await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});const n2=await clickSay(pg,2);eq(n2,2,'Bekanntmachung + Juli');
  const s2=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');G.players[0].res.wood=20;const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};
   await interact(h,mp);toast=t0;const miss=toasts.some(x=>/70 Holz – du hast 20/.test(x));G.players[0].res.wood=85;const j=G.heroes.find(x=>x.name==='Juli');campLevelTo(j,3);
   const img=mp.img;const p=interact(h,mp);return {miss,over:G.over,img}});

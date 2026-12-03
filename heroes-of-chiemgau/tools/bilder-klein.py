@@ -7,7 +7,7 @@
 import hashlib, io, json, pathlib
 from PIL import Image
 
-ORDNER = ['artefakte', 'einheiten', 'faehigkeiten', 'gebaeude', 'helden', 'objekte', 'orte', 'symbole', 'ui']  # wie KLEIN in index.html
+ORDNER = ['artefakte', 'einheiten', 'faehigkeiten', 'gebaeude', 'helden', 'kampagne', 'objekte', 'orte', 'symbole', 'ui']  # wie KLEIN in index.html
 IMG = pathlib.Path(__file__).resolve().parent.parent / 'img'
 ZIEL = IMG / 'klein'
 LISTE = ZIEL / 'quellen.json'   # Prüfsumme des Originals je Fassung
