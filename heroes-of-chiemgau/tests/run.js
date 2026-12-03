@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','ff59e9f4','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','c145675e','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -804,12 +804,17 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
  eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 const clickAsk=async pg=>{for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(()=>document.querySelector('#modal [data-ask] button[data-i]').click());return true}return false};
-T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Davids Brief nach 3 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
+T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Davids Brief nach 2 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,1),1,'Hilferuf');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),may:G.objs.find(o=>o.name==='Maibaum Chieming').img}));eq(s1.goal,'["tatort"]','Ziel Tatort');eq(s1.may,'maibaum-leer','leerer Ständer');
+ const s1b=await pg.evaluate(async()=>{closeModal();const mp=G.objs.find(o=>o.name==='Maibaum Chieming'),seen=!!G.fog[0][idx(mp.x,mp.y)],st=G.heroes.find(h=>h.name==='Stefan'),p0=st.x+','+st.y;
+  G.cur=1;UI.autoplay=true;await aiTurn(1);await aiTurn(1);UI.autoplay=false;G.cur=0;const p1=st.x+','+st.y;
+  const other=makeHero(0,'kingdom',0,0,false,{n:'Sisi',d:''});const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(other,mp);toast=t0;G.heroes=G.heroes.filter(h=>h!==other);
+  const gars=campTown('Gars am Inn');return {seen,still:p0===p1,who:toasts.some(x=>/Nur Arne/.test(x)),fired:G.camp.fired.includes('tatort'),fort:!!gars.b.citadel&&armyCount(gars.gar)>0,gfac:gars.f,tfac:campTown('Trostberg').f,arts:G.objs.filter(o=>o.type==='art').map(o=>o.a)}});
+ ok(s1b.seen,'Tatort nicht aufgedeckt');ok(s1b.still,'Stefan zieht vor dem Bannerfund los');ok(s1b.who&&!s1b.fired,'anderer Held untersucht den Tatort');ok(s1b.fort,'Gars nicht befestigt');eq(s1b.gfac+'/'+s1b.tfac,'stronghold/kingdom','Fraktionen');eq(s1b.arts.length,new Set(s1b.arts).size,'Artefakt doppelt');
  await pg.evaluate(()=>{closeModal();const h=myHeroes()[0];interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'))});eq(await clickSay(pg,2),2,'Tatort + Arne');
  const s2=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),pic:true}));eq(s2.goal,'["gars"]','Ziel Gars');
- await pg.evaluate(()=>{closeModal();G.day+=2;campTurn()});await pg.waitForTimeout(600);eq(await pg.evaluate(()=>!!document.getElementById('sayGo')),false,'David zu früh');
+ await pg.evaluate(()=>{closeModal();G.day+=1;campTurn()});await pg.waitForTimeout(600);eq(await pg.evaluate(()=>!!document.getElementById('sayGo')),false,'David zu früh');
  await pg.evaluate(()=>{G.day+=1;campTurn()});eq(await clickSay(pg,1),1,'Davids Brief');
  await pg.evaluate(()=>{closeModal();const h=myHeroes()[0],t=campTown('Gars am Inn');t.gar=emptyArmy();G.heroes=G.heroes.filter(x=>!(x.x===t.x&&x.y===t.y));townAssault(h,t,idx(t.x,t.y))});eq(await clickSay(pg,2),2,'Gars durchsucht + Arne');
  await pg.waitForTimeout(400);const s3=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum'),end:document.getElementById('modal').innerText}));

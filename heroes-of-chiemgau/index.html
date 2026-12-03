@@ -2097,9 +2097,10 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
 function aiNoHero(p){const P=G.players[p];if(G.heroes.some(h=>h.owner===p))delete P.noHero;else if(P.noHero==null)P.noHero=G.day}
 async function aiTurn(p){
  if(G.players[p].idle){checkEnd();return}/* Kampagne: Partei tut nichts (David in Trostberg) */
+ const hold=!!G.players[p].hold;/* Kampagne: Helden bleiben daheim, bis ein Ereignis sie weckt (Stefan bis zum Bannerfund) */
  if(!UI.sim&&G.players.some(x=>!x.ai))sfx('enemy');
  aiNoHero(p);for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
- for(const h of G.heroes.filter(h=>h.owner===p&&!h.stay)){await aiHeroTurn(h);if(G.over)return}/* Wächter bleiben stehen */
+ for(const h of G.heroes.filter(h=>h.owner===p&&!h.stay&&!hold)){await aiHeroTurn(h);if(G.over)return}/* Wächter bleiben stehen */
  aiNoHero(p);
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)aiTakeGar(t,h)}
  checkEnd();
@@ -2995,7 +2996,7 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
  ms:[
   {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],uniqArts:1,/* jedes Artefakt nur einmal (Wunsch des Spielers) */
    d:'Juli soll in Amerang einen neuen Maibaum aufstellen. Dummerweise sperrt Heinz vom Stein alle Holztransporte durch sein Gebiet.',
-   goals:{holz:'Bring mindestens 99 Holz zum Maibaum in Amerang'},
+   goals:{holz:'Bring mindestens 99 Holz zum Maibaum in Amerang'},goalAt:{holz:'Maibaum Amerang'},
    ev:[{id:'start',on:'start',goal:['holz'],pro:1,say:[{s:'Julebär',brief:1,cam:'Juli',t:'Servus Juli,\n\nder Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.\n\nWir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.\n\nDen alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.\n\nDein Julebär'}]},
     {id:'heinz',on:'day',day:3,say:[{s:'Heinz vom Stein',as:'Heinz vom Stein – Bekanntmachung',brief:1,t:'Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.\n\nNachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener Anteil am Freibier zugestanden wurde, sehe ich mich zu dieser Maßnahme gezwungen.\n\nZuwiderhandlungen werden mit der gebotenen Härte geahndet.\n\nGezeichnet: Heinz vom Stein, Herr der Höhlenburg zu Stein an der Traun'},
      {s:'Juli',t:'Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.'}]},
@@ -3007,15 +3008,17 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
    add:[{type:'mine',kind:'wood',owner:-1,at:[20,16]},{type:'mine',kind:'wood',owner:-1,at:[30,20]},{type:'mine',kind:'wood',owner:-1,at:[37,27]}],
    set:[{name:'Maibaum Amerang',img:'maibaum-alt'}]},
   {n:'Der Frevel von Chieming',d:'In Chieming wurde der Maibaum gestohlen. Arne soll den Frevel aufklären – und am Tatort liegt ein verdächtiges Banner.',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
-   pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1}],
+   pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1,hold:1}],/* Stefan bleibt in Gars, bis Arne das Banner findet */
+   uniqArts:1,towns:{'Trostberg':{fac:'kingdom'},'Gars am Inn':{fort:1}},/* nur Gars ist Horde; Gars befestigt (Wunsch des Spielers) */
+   add:[{type:'mon',t:'ogre',n:45,at:[51,8]}],/* Oger sperren den Nordweg nach Gars (Engstelle, Umweg über Trostberg), anfangs nicht zu schaffen */
    set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}],
-   goals:{tatort:'Untersuche den Tatort in Chieming',gars:'Erobere Kloster Gars'},
+   goals:{tatort:'Untersuche den Tatort in Chieming (nur Arne)',gars:'Erobere Kloster Gars'},goalAt:{tatort:'Maibaum Chieming',gars:'Gars am Inn'},
    says:{GARS:[{cam:'Gars am Inn',img:'gars-durchsucht',t:'Stefans Horde ist geschlagen. Die wenigen Überlebenden haben sich in die umliegenden Wälder zurückgezogen. Stefan selbst ist entkommen.\n\nArnes Männer durchsuchen die Festung, die Lagerhäuser und sämtliche Keller. Doch vom gestohlenen Maibaum fehlt jede Spur.'},{s:'Arne',t:'Wo zum Teufel versteckt man einen zwanzig Meter langen Baum?'}]},
    ev:[{id:'start',on:'start',goal:['tatort'],say:[{u:'haber',as:'Nachricht aus Chieming',brief:1,cam:'Arne',t:'Edler Arne,\n\nin der vergangenen Nacht wurde unser Maibaum gestohlen.\n\nSeither ist das Unglück bei uns eingezogen. Der Müller hat sich die Hand gebrochen, drei Kühe sind entlaufen und der Wirt hat versehentlich Wasser statt Bier ausgeschenkt.\n\nWir bitten Euch, den Frevel aufzuklären und uns unseren Maibaum zurückzubringen.'}]},
-    {id:'tatort',on:'visit',obj:'Maibaum Chieming',done:['tatort'],goal:['gars'],stop:1,
+    {id:'tatort',on:'visit',obj:'Maibaum Chieming',hero:'Arne',missWho:'Nur Arne kann den Tatort untersuchen.',wake:[1],done:['tatort'],goal:['gars'],stop:1,
      say:[{cam:'Maibaum Chieming',img:'tatort',t:'Am Fuße des leeren Maibaumständers liegt ein zerfetztes Banner. Arne erkennt das Zeichen sofort. Es gehört zu Stefans Horde, die sich in Gars niedergelassen hat.'},
       {s:'Arne',t:'Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen Maibaum zu stehlen? Das geht zu weit.'}]},
-    {id:'david',on:'day',after:'tatort',afterDays:['tatort',3],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
+    {id:'david',on:'day',after:'tatort',afterDays:['tatort',2],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
     {id:'gars',on:'town',town:'Gars am Inn',after:'tatort',done:['gars'],win:1,say:'GARS'},
     {id:'gars2',on:'day',after:'tatort',own:'Gars am Inn',done:['gars'],win:1,say:'GARS'}/* Gars schon vor dem Tatort erobert: am nächsten Zugbeginn */]},
   {n:'Auf Spurensuche mit der Axt',uniqArts:1,d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
@@ -3024,7 +3027,7 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
    clear:[{type:'art',a:'amulet'}],add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}}],/* Versteck: Lage noch offen; nur dieses eine Amulett */
-   goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},
+   goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},goalAt:{versteck:'art:amulet',trostberg:'Trostberg'},
    ev:[{id:'start',on:'start',goal:['versteck'],say:[{s:'Stefan',t:'Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.\n\nIch klau doch keinen beschissenen Maibaum! Was soll ich denn damit? Soll ich mir den Riesenhobel etwa in den Garten stellen!?'},
       {u:'gob',as:'Goblin-Kundschafter',t:'Chef, ich hab gesehen, wie die unser Banner geklaut haben. Einer hatte ein goldenes Amulett um den Hals. Ich weiß, wo die sich verstecken.'},
       {s:'Stefan',t:'Und das erzählst du mir jetzt erst, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.'}]},
@@ -3040,7 +3043,7 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
    h:[{n:'Der Abt von Seeon',sk:{glueck:2},lv:7,arts:['wipfel_c']},
     {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
     {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}],/* Wächter in Eggstätt: Figur noch offen */
-   goals:{wipfel:'Erbeute den Ameranger und den Eggstätter Glückswipfel ({wipfel})',felln:'Bring alle drei Wipfel auf den Hochfelln'},
+   goals:{wipfel:'Erbeute den Ameranger und den Eggstätter Glückswipfel ({wipfel})',felln:'Bring alle drei Wipfel auf den Hochfelln'},goalAt:{wipfel:['Maibaum Amerang','Maibaum Eggstätt'],felln:'Gipfelkreuz Hochfelln'},
    lateSay:[{img:'zu-spaet',cam:'Gipfelkreuz Hochfelln',t:'Arnes Truppen haben den Hochfelln erreicht. Sämtliche Wege zum Gipfel sind versperrt. Der Plan des Abts ist gescheitert.'},{s:'Der Abt von Seeon',as:'Abt',t:'Ausgerechnet jetzt verlässt mich das Glück.'}],
    ev:[{id:'start',on:'start',goal:['wipfel','felln'],say:[{s:'Der Abt von Seeon',as:'Abt',t:'Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen.\n\nEin einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.\n\nNun gut. Der Chieminger Wipfel ist bereits in meinem Besitz. Zwei fehlen noch.\n\nSobald ich alle drei auf dem Hochfelln vereine, wird mir das Schicksal untertan sein.\n\nBis dahin sollen sie ruhig versuchen, mich aufzuhalten.'},
       {u:'wraith',as:'Kundschafter',t:'Herr Abt, Juli hat seine Truppen mobilisiert. Der Druide Julebär bewacht persönlich den Ameranger Maibaum. Auch in Eggstätt wurden die Wachen verstärkt.\n\nAus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, dass Arnes Truppen in spätestens drei Wochen eintreffen.'},
@@ -3061,7 +3064,7 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
     'Traunstein':{b:{hall2:1}},'Rosenheim':{owner:1,b:{hall2:1}},'Ruhpolding':{owner:1,b:{hall2:1}},'Kufstein':{owner:1,b:{hall2:1}},'Walchsee':{owner:1,b:{hall2:1}},'Bad Reichenhall':{owner:1,b:{hall2:1}},'Salzburg':{owner:1,b:{hall2:1}}},
    h:[{n:'Arne',owner:0,at:'Burghausen'},{n:'Stefan',owner:0,fac:'stronghold',at:'Gars am Inn'},{n:'David',owner:0,at:'Trostberg',lv:8},{n:'Julebär',owner:0,at:'Prien',lv:8},
     {n:'Der Abt von Seeon',sk:{glueck:3},lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Paracelsus',owner:1,at:'Salzburg',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]}],
-   goals:{abt:'Besiege den Abt und seine Armeen'},
+   goals:{abt:'Besiege den Abt und seine Armeen'},goalAt:{abt:'Traunstein'},
    ev:[{id:'start',on:'start',goal:['abt'],say:[{img:'feldzug',t:'Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.'},
       {s:'Arne',t:'Stefan, ich schulde dir eine Entschuldigung.'},{s:'Stefan',t:'Und eine neue Festung!'},
       {s:'David',t:'Könnt ihr das später klären? Der Abt hat mittlerweile mehr Städte als wir alle zusammen. Und seit dem Ritual hat er keine einzige Schlacht verloren.'},
@@ -3103,7 +3106,7 @@ function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:
  while(h.level<lv){h.level++;let r=Math.random()*100;let c='att';for(const k in w){r-=w[k];if(r<=0){c=k;break}}h[c]++;const of=skOffers(h);if(of.length){const k=of.find(x=>pref.includes(x))||of[0];h.sk[k]=(h.sk[k]||0)+1}}
  h.xp=Math.max(h.xp,xpFor(h.level-1));h.mana=maxMana(h);h.mp=maxMp(h)}
 function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
- G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.res)Object.assign(P.res,q.res)});
+ G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.hold)P.hold=1;if(q.res)Object.assign(P.res,q.res)});
  for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b)}/* b: vorgegebene Gebäude */
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
@@ -3172,6 +3175,8 @@ function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;
  await new Promise(res=>{const big=!!st.img&&!st.s,pic=campPic(st,big?512:st.brief?72:96),txt=String(st.t).split('\n\n').map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
   modal(`<div class="panel saypanel${st.brief?' brief':''}${big?' sayimg':''}" data-wait="1">${pic?`<div class="${big?'saybig':'saypic'}">${pic}</div>`:''}<div class="saytxt">${st.s||st.as?`<b class="saywho">${st.brief?'✉️ ':''}${st.as||st.s}</b>`:''/* Erzähler: ohne Namen, mit Bild */}${txt}<div class="choice" style="justify-content:flex-end;margin-top:4px"><button class="btn big" id="sayGo">Weiter ▶</button></div></div></div>`);
   const m=$('#modal');m.classList.add('say');m.classList.toggle('saytop',!!st.brief);/* Briefe brauchen viel Platz: oben */const t0=performance.now();$('#sayGo').onclick=()=>{if(performance.now()-t0<300)return;closeModal();res()}})}})()}
+/* Zielorte gleich aufdecken (Wunsch des Spielers): goalAt {ziel: Ort oder [Orte]}; Ort = Objektname, Stadt-Schlüssel, Heldenname oder 'art:<artefakt>' */
+function campRevealGoal(M,k){const at=(M.goalAt||{})[k];if(!at)return;for(const a of [].concat(at)){const t=a.startsWith('art:')?G.objs.find(o=>o.type==='art'&&o.a===a.slice(4)):campTown(a)||G.objs.find(o=>o.name===a)||G.heroes.find(h=>baseName(h.name)===a);if(t)reveal(ME(),t.x,t.y,3)}layer=null}
 function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
  const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>t.replace('{wipfel}',`${mine.size}/3`));
  for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */
@@ -3180,7 +3185,7 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))re
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
  if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
  if(e.on==='day')return e.day==null||G.day>=e.day;
- if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero)return false;
+ if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero){if(e.missWho&&!UI.sim)toast(oIc(o)+e.missWho);return false}
   if(e.noHero&&G.heroes.some(x=>baseName(x.name)===e.noHero)){if(e.missHero&&!UI.sim)toast(oIc(o)+e.missHero);return false}/* erst den Wächter besiegen */
   const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
   if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
@@ -3193,11 +3198,12 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);(g.vars=g.vars||{})['d_'+id]=G.day;r=r||true;
   if(e.pay&&d&&d.h){const P=G.players[d.h.owner];for(const k in e.pay)P.res[k]-=e.pay[k]}
   if(e.give&&d&&d.h)d.h.arts.push(...e.give);/* Artefakte schenken (Glückswipfel) */
+  for(const i of e.wake||[])if(G.players[i])delete G.players[i].hold;/* Partei aufwecken */
   for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
   const says=typeof e.say==='string'?(M.says||{})[e.say]:e.say;/* gemeinsame Dialoge mehrerer Ereignisse */
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
-  if(e.goal){for(const k of e.goal)if(!g.goal.includes(k))g.goal.push(k);if(!UI.sim)toast('🎯 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
+  if(e.goal){for(const k of e.goal){if(!g.goal.includes(k))g.goal.push(k);campRevealGoal(M,k)}if(!UI.sim)toast('🎯 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
   if(e.win||e.lose){await campEnd(!!e.win,!!says);return 'stop'}if(e.stop)r='stop'}/* says: der Abschlussdialog dieses Ereignisses lief schon */
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
