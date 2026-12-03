@@ -719,6 +719,18 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   const h=JSON.parse(JSON.stringify(G.heroes.find(x=>x.owner===0)));h.id=777;h.esc='surrender';h.army=['gob','wolfr','orca','ogrk','thund','cyc','behe'].map(u=>({t:u,n:8}));G.players[0].tav=[h];G.heroes=G.heroes.filter(x=>x.owner!==0);
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
+T('menü: Speicherplatz messen zählt Belegung und freien Platz, räumt die Probe-Einträge weg, lässt Spielstände unberührt und meldet still',async pg=>{
+ const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const r=await pg.evaluate(async()=>{__start();autoSave();await sleep(100);UI.reportServer='https://bericht.test';const auto=localStorage.getItem('kk_auto');localStorage.setItem('kk_qt_9','rest');/* Rest einer abgebrochenen Messung */
+  const u0=storeUsage(),p=storeProbe(),left=Object.keys(localStorage).filter(k=>k.startsWith('kk_qt_')).length,same=localStorage.getItem('kk_auto')===auto;
+  let ok2=true;try{localStorage.setItem('kk_probe_danach','x'.repeat(50000));localStorage.removeItem('kk_probe_danach')}catch(e){ok2=false}
+  closeModal();A.settings();await sleep(100);const btn=[...document.querySelectorAll('#modal button')].find(b=>/Speicherplatz messen/.test(b.innerText));btn.click();await sleep(300);const txt=document.getElementById('modal').innerText;
+  return {u0,p,left,same,ok2,btn:!!btn,txt,autoLen:auto.length}});
+ ok(r.u0.g.auto>=r.autoLen&&r.u0.used>=r.u0.g.auto,'Belegung zählt den Autosave: '+JSON.stringify(r.u0));
+ ok(r.p.free>1e6&&r.p.free8>=r.p.free&&r.p.total===r.p.used+r.p.free&&!r.p.open,'Messung: '+JSON.stringify(r.p));ok(r.p.wide,'Spielstand enthält Zeichen außerhalb von Latin-1 (zählt in Safari doppelt) – falls nicht mehr, Kommentar bei storeProbe anpassen');eq(r.left,0,'Probe-Einträge übrig');ok(r.same,'Autosave verändert');ok(r.ok2,'nach der Messung lässt sich nicht mehr speichern');
+ ok(/Platz für/.test(r.txt)&&/Belegt/.test(r.txt)&&/Automatischer Spielstand/.test(r.txt),'Anzeige: '+r.txt.slice(0,200));
+ for(let k=0;k<40&&!metas.length;k++)await pg.waitForTimeout(100);const m=metas.find(x=>x.kind==='quota');ok(m&&m.ls&&m.ls.t>1e6&&m.ls.f8>=m.ls.f&&m.ls.u>0&&m.dev,'Bericht: '+JSON.stringify(metas).slice(0,300))},{nosw:true});
 T('menü: letzter Spielstand bleibt nach dem Sieg zum Senden erhalten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();autoSave();for(const p of G.players.slice(1))p.out=true;G.objs.forEach(o=>{if(o.type==='town'&&o.owner>0)o.owner=0});G.heroes=G.heroes.filter(h=>h.owner===0);checkEnd();await sleep(300);closeModal();startScreen(false);await sleep(200);A.settings();await sleep(100);
   return {last:!!localStorage.getItem('kk_last'),auto:!!localStorage.getItem('kk_auto'),btn:/Spielstand zur Fehlersuche senden/.test(document.body.innerText)}});
