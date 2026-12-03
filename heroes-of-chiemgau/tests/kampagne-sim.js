@@ -1,7 +1,7 @@
 // Kampagne simulieren: Spieler 0 spielt wie ein Mensch (tests/mensch-modell.js), der Computer nach den Missionsdaten.
 // Aufruf: node tests/kampagne-sim.js <Partien> [Mission=0] [Variante]   (höchstens 100 Partien je Lauf)
 // Varianten (nur für Messungen, ändern die Missionsdaten im Browser): normal = wie in CAMP, hart = Gegner „schwer“,
-//   hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
+//   brutal = Gegner „brutal“, hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
 // Misst je Partie: Tag, an dem Spieler 0 insgesamt 70 Holz eingenommen hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
 //   ob der Gegner ausscheidet, Stärke beider Seiten an Tag 7 und 14.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
@@ -11,7 +11,7 @@ const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.a
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   await pg.evaluate(c=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(c)},code);
   while(next<N){next++;const r=await pg.evaluate(async([M,V])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));const C=CAMP.maibaum.ms[M];
-    if(V!=='normal')C.pl[1].diff='hard';if(V==='hartholz'||V==='hartfest'){C.clear=[...(C.clear||[]),{type:'res',kind:'wood'}];C.pl[0].res={wood:5}}if(V==='hartfest')C.towns={...(C.towns||{}),[C.pl[1].town]:{fort:1}};
+    if(V!=='normal'&&V!=='wie')C.pl[1].diff=V==='brutal'?'brutal':'hard';if(V==='hartholz'||V==='hartfest'){C.clear=[...(C.clear||[]),{type:'res',kind:'wood'}];C.pl[0].res={wood:5}}if(V==='hartfest')C.towns={...(C.towns||{}),[C.pl[1].town]:{fort:1}};
     campBuild('maibaum',M,{});CAMP.maibaum.ms[M]=Ms;G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
     const home=G.objs.find(o=>o.type==='town'&&o.owner===0),out={gain:0,wood70:null,lostTown:null,heroDown:null,foeOut:null,s7:null,s14:null};

@@ -2995,11 +2995,11 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
  ms:[
   {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],uniqArts:1,/* jedes Artefakt nur einmal (Wunsch des Spielers) */
    d:'Juli soll in Amerang einen neuen Maibaum aufstellen. Dummerweise sperrt Heinz vom Stein alle Holztransporte durch sein Gebiet.',
-   goals:{holz:'Bring mindestens 100 Holz zum Maibaum in Amerang'},
+   goals:{holz:'Bring mindestens 99 Holz zum Maibaum in Amerang'},
    ev:[{id:'start',on:'start',goal:['holz'],pro:1,say:[{s:'Julebär',brief:1,cam:'Juli',t:'Servus Juli,\n\nder Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.\n\nWir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.\n\nDen alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.\n\nDein Julebär'}]},
     {id:'heinz',on:'day',day:3,say:[{s:'Heinz vom Stein',as:'Heinz vom Stein – Bekanntmachung',brief:1,t:'Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.\n\nNachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener Anteil am Freibier zugestanden wurde, sehe ich mich zu dieser Maßnahme gezwungen.\n\nZuwiderhandlungen werden mit der gebotenen Härte geahndet.\n\nGezeichnet: Heinz vom Stein, Herr der Höhlenburg zu Stein an der Traun'},
      {s:'Juli',t:'Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.'}]},
-    {id:'fest',on:'visit',obj:'Maibaum Amerang',res:{wood:100},pay:{wood:100},miss:'Für den neuen Maibaum brauchst du 100 Holz – du hast {wood}.'/* 100 statt 70: sicher Streit mit Heinz (Spieler 12/2026) */,set:[{name:'Maibaum Amerang',img:null}],done:['holz'],win:1,
+    {id:'fest',on:'visit',obj:'Maibaum Amerang',res:{wood:99},pay:{wood:99},miss:'Für den neuen Maibaum brauchst du 99 Holz – du hast {wood}.'/* 99 (statt 70): sicher Streit mit Heinz, „99“ sieht weniger glatt aus (Spieler 12/2026) */,set:[{name:'Maibaum Amerang',img:null}],done:['holz'],win:1,
      say:[{cam:'Maibaum Amerang',img:'maibaumfest',t:'Unter dem Jubel der Ameranger wird der neue Maibaum aufgestellt. Der alte geschnitzte Wipfel wird, wie es der Brauch verlangt, auf den neuen Baum gesetzt.\n\nDas Bier schmeckt besser als sonst, die Musik spielt fehlerfrei und selbst der Bürgermeister gewinnt mal beim Schafkopfen.\n\nUnter den Ehrengästen befindet sich auch der Abt von Seeon.'},
       {s:'Der Abt von Seeon',as:'Abt',t:'Ein bemerkenswerter Baum, mein lieber Juli. Wirklich bemerkenswert. Sagt, steht in Chieming nicht ein ganz ähnlicher?'}]}],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Heinz vom Stein',fac:'kingdom',town:'Trostberg',ai:1,diff:'hard'}/* „schwer“ (Wunsch des Spielers); befestigtes Trostberg wäre unschaffbar (tests/kampagne-sim.js, 12/2026) */],
@@ -3056,11 +3056,23 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
     {id:'ritual',on:'visit',obj:'Gipfelkreuz Hochfelln',arts:['wipfel_a','wipfel_e','wipfel_c'],miss:'Ohne alle drei Wipfel ist das Ritual sinnlos.',done:['wipfel','felln'],win:1,
      say:[{img:'ritual',cam:'Gipfelkreuz Hochfelln',t:'Der Abt legt die drei geschnitzten Wipfel nebeneinander auf den Fels. Während er die Worte aus der alten Klosterchronik spricht, beginnt das Holz zu glühen.\n\nEin gewaltiger Donner erschüttert den Hochfelln. Die Macht der drei Maibäume geht auf den Abt über. Er blickt hinab auf das Land, das ihm zu Füßen liegt.'},{s:'Der Abt von Seeon',as:'Abt',t:'Der Herr gibt, der Herr nimmt. Nun bin ich der Herr. Und ich gedenke zu nehmen!'}]}]},
   {n:'Fünf gegen das Schicksal',d:'Seit dem Ritual verliert der Abt keine Schlacht mehr. Die letzten fünf freien Städte schließen sich zusammen.',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
-   pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1}],
+   pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1,diff:'brutal'}],/* der Abt ist übermächtig: „brutal“, alle sieben Städte mit Rathaus (Messung 12/2026 vorläufig) */
    towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
-    'Rosenheim':{owner:1},'Ruhpolding':{owner:1},'Kufstein':{owner:1},'Walchsee':{owner:1},'Bad Reichenhall':{owner:1},'Salzburg':{owner:1}},
+    'Traunstein':{b:{hall2:1}},'Rosenheim':{owner:1,b:{hall2:1}},'Ruhpolding':{owner:1,b:{hall2:1}},'Kufstein':{owner:1,b:{hall2:1}},'Walchsee':{owner:1,b:{hall2:1}},'Bad Reichenhall':{owner:1,b:{hall2:1}},'Salzburg':{owner:1,b:{hall2:1}}},
    h:[{n:'Arne',owner:0,at:'Burghausen'},{n:'Stefan',owner:0,fac:'stronghold',at:'Gars am Inn'},{n:'David',owner:0,at:'Trostberg',lv:8},{n:'Julebär',owner:0,at:'Prien',lv:8},
-    {n:'Der Abt von Seeon',sk:{glueck:3}},{n:'Paracelsus',owner:1,at:'Salzburg'},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein'}]}]}};
+    {n:'Der Abt von Seeon',sk:{glueck:3}},{n:'Paracelsus',owner:1,at:'Salzburg'},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein'}],
+   goals:{abt:'Besiege den Abt und seine Armeen'},
+   ev:[{id:'start',on:'start',goal:['abt'],say:[{img:'feldzug',t:'Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.'},
+      {s:'Arne',t:'Stefan, ich schulde dir eine Entschuldigung.'},{s:'Stefan',t:'Und eine neue Festung!'},
+      {s:'David',t:'Könnt ihr das später klären? Der Abt hat mittlerweile mehr Städte als wir alle zusammen. Und seit dem Ritual hat er keine einzige Schlacht verloren.'},
+      {s:'Juli',t:'Herrschaftszeiten. Vor ein paar Wochen wollte ich bloß einen Maibaum aufstellen. Und jetzt ist hier totale Eskalation.'},
+      {s:'Julebär',t:'Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Feind. Wenn wir zusammenhalten, braucht\'s kein Glück.'},
+      {s:'Stefan',t:'Na dann. Schauen wir mal, wie viel Glück der Pfaffe verträgt.'}]},
+    {id:'drohung',on:'day',day:7,say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]}],
+   winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
+    {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
+ epi:[{img:'epilog',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
+  {s:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
 /* Math.random für die Dauer von fn durch einen Zufallsgenerator mit Saat ersetzen (mulberry32) – gleiche Saat, gleiche Karte */
@@ -3092,7 +3104,7 @@ function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:
  h.xp=Math.max(h.xp,xpFor(h.level-1));h.mana=maxMana(h);h.mp=maxMp(h)}
 function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
  G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.res)Object.assign(P.res,q.res)});
- for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t)}
+ for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b)}/* b: vorgegebene Gebäude */
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
  if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
@@ -3125,7 +3137,9 @@ function campStart(c,m){closeModal();{const old=readAuto();if(old&&!old.over&&!o
 function campFinish(win){const g=G.camp;if(!g)return;try{localStorage.removeItem('kk_cs_'+g.c)}catch(e){}if(!win)return;const M=campM(),p=campProg(),e=p.c[g.c]||(p.c[g.c]={done:[],dev:{}});
  for(const n of M.dev||[]){const h=G.heroes.find(x=>baseName(x.name)===n&&isHuman(x.owner))||G.players.flatMap(P=>P.tav||[]).find(x=>baseName(x.name)===n);if(h)e.dev[n]=campDevOf(h)}
  if(!e.done.includes(g.m))e.done.push(g.m);campProgSave(p)}
-function campEnd(win){G.over=true;campFinish(win);campEndScreen(win)}
+/* Missionsende: Fortschritt sichern, dann Abschlussdialoge (Sieg/Niederlage der Mission, nach dem letzten Kapitel der Epilog), dann der Endbildschirm */
+async function campEnd(win,said){G.over=true;campFinish(win);const g=G.camp,M=campM(),last=g.m===CAMP[g.c].ms.length-1;
+ if(!said)await campSay(win?M.winSay:M.loseSay);if(win&&last)await campSay(CAMP[g.c].epi);campEndScreen(win)}
 /* Spielende in der Kampagne: verloren, wenn kein menschlicher Spieler mehr Helden oder Städte hat; gewonnen durch Vernichtung nur, wenn die Mission das will (elim) */
 function campCheckEnd(){const alive=p=>G.heroes.some(h=>h.owner===p)||G.objs.some(o=>o.type==='town'&&o.owner===p);G.players.forEach((P,i)=>{if(!P.out&&!alive(i))P.out=true});
  const hum=G.players.map((P,i)=>i).filter(i=>!G.players[i].ai);if(hum.length&&hum.every(i=>G.players[i].out)){campEnd(false);return true}
@@ -3184,12 +3198,12 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
   if(e.goal){for(const k of e.goal)if(!g.goal.includes(k))g.goal.push(k);if(!UI.sim)toast('🎯 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
-  if(e.win||e.lose){await campSay(e.win?null:M.loseSay);campEnd(!!e.win);return 'stop'}if(e.stop)r='stop'}
+  if(e.win||e.lose){await campEnd(!!e.win,!!says);return 'stop'}if(e.stop)r='stop'}/* says: der Abschlussdialog dieses Ereignisses lief schon */
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
 async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');const M=campM();
- if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);campEnd(false)}}
+ if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay)}}
 function campEndScreen(win){const g=G.camp,M=campM(),C0=CAMP[g.c],last=g.m===C0.ms.length-1;UI.busy=false;if(UI.sim)return;histRec();autoReport(win?ME():null);
  try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}sfx(win?'win':'lose');
  const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.sort((a,b)=>b.level-a.level)[0];
