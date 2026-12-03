@@ -1293,7 +1293,7 @@ function playerStr(p){if(G.players[p].out)return 0;let s=0;for(const h of G.hero
 function histRec(d){if(UI.sim||!G||!G.objs)return;G.hist=G.hist||[];/* laufende Partien zeichnen ab jetzt auf */const day=d!=null?d:G.day,H=G.histH=G.histH||{};
  if(!G.histO)G.histO=G.objs.filter(o=>o.type==='town'||o.type==='mine').map(o=>o.id);
  const h=[];for(const x of G.heroes){if(!H[x.id])H[x.id]={n:x.name,o:x.owner,f:x.f,c:x.cls};h.push(x.id,x.owner,idx(x.x,x.y))}
- const rec={d:day,h,o:G.histO.map(id=>{const o=objById(id);return o?o.owner:-1}),s:G.players.map((_,p)=>playerStr(p)),e:G.histEv||[]};G.histEv=[];
+ const rec={d:day,h,o:G.histO.map(id=>{const o=objById(id);return o?o.owner:-1}),s:G.players.map((_,p)=>playerStr(p)),g:G.players.map(p=>p.res.gold|0),e:G.histEv||[]};/* g: Gold je Spieler (Auswertung der Spielverläufe) */G.histEv=[];
  const last=G.hist[G.hist.length-1];if(last&&last.d===day){rec.e=(last.e||[]).concat(rec.e);G.hist[G.hist.length-1]=rec}else G.hist.push(rec)}/* gleicher Tag nochmal (z. B. Spielende): Ereignisse behalten */
 function histTake(h,o){if(!UI.sim&&G)(G.histEv=G.histEv||[]).push([o.x,o.y,h.id,-1,o.id,h.owner,o.owner,1])}
 function rbOk(){return !!(G&&G.hist&&G.hist.length>1)}

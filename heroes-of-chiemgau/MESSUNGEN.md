@@ -112,7 +112,7 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
   - Gegenprobe im Stand: `players[i].out===true` für die Verlierer.
   - Fraktion je Spieler: `meta.pl[i].f` (bzw. `players[i].f` im Stand): `kingdom`, `covenant`, `stronghold`. **In jeder Auswertung für den Spieler die Fraktionen aller Teilnehmer mit angeben.**
   - Gerät: `meta.m` (Modell), `br`, `os`, `scr`. Chrome meldet als System immer „Android 10“ – das sagt nichts.
-  - Im Stand: `hist[d].h` = je Held `[id, besitzer, feld]` (Feld = y*W+x), `hist[d].s` = Stärke je Spieler, `hist[d].o` = Besitzer der Objekte aus `histO` (zuerst die Städte), `blog` = Kämpfe (`w:0` = Angreifer gewinnt), `evlog` = gefallene Helden und ausgeschiedene Spieler.
+  - Im Stand: `hist[d].h` = je Held `[id, besitzer, feld]` (Feld = y*W+x), `hist[d].s` = Stärke je Spieler, `hist[d].g` = Gold je Spieler am Tagesende (ab 12/2026), `hist[d].o` = Besitzer der Objekte aus `histO` (zuerst die Städte), `blog` = Kämpfe (`w:0` = Angreifer gewinnt), `evlog` = gefallene Helden und ausgeschiedene Spieler.
 - Abschaltbar ist das in den Einstellungen („Spielverläufe senden“).
 - Liste und einzelne Partie abrufen:
   ```bash

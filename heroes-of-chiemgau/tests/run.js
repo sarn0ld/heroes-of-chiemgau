@@ -574,6 +574,9 @@ T('update: Hinweis zeigt ausklappbar, was sich geändert hat',async pg=>{
   return {l,none,broken,sum:d.querySelector('summary').innerText,li:[...d.querySelectorAll('li')].map(x=>x.innerHTML),grow:h1>h0,w}});
  eq(JSON.stringify(r.l),JSON.stringify(['neu <b>eins</b>','neu zwei']),'Einträge');eq(r.none,0,'gleiche Version');eq(r.broken,0,'kaputt');ok(/Was ist neu\? \(2\)/.test(r.sum),r.sum);
  ok(r.li[0].includes('&lt;b&gt;'),'nicht entschärft: '+r.li[0]);ok(r.grow,'klappt nicht auf');ok(r.w<=390,'zu breit: '+r.w)});
+T('rückblick: zeichnet je Tag auch das Gold jedes Spielers auf (Auswertung)',async pg=>{
+ const r=await pg.evaluate(()=>{__start();G.players[0].res.gold=1234;G.players[1].res.gold=5678;histRec();return G.hist[G.hist.length-1].g});
+ eq(JSON.stringify(r),JSON.stringify([1234,5678]),'Gold je Spieler')});
 T('rückblick: zeichnet Tage auf, spielt ohne Nebel ab, spult vor und zurück und stellt danach alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1),x0=h.x;const m=G.objs.find(o=>o.type==='mine'&&o.owner<0);
   for(let d=0;d<4;d++){h.x=x0+d;if(d===2)m.owner=0;newDay()}/* 4 Tage */
