@@ -12,8 +12,6 @@ Kampagnenbeginn/-auswahl – Erzähler: Seit Menschengedenken stehen im Chiemgau
 
 Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.
 
-Doch wer ihre magischen Wipfel vereint, so heißt es, dem wird das Schicksal niemals mehr widersprechen.
-
 Die meisten halten diese Geschichte für ein Märchen. Einer jedoch nicht.
 
 I – Holz vor der Hüttn
@@ -314,6 +312,7 @@ F19 – Abschluss und Übergang
 Sieg-/Niederlagedialog vor Verlassen der Mission, Entwicklung speichern, nächste Mission freischalten, Übergang zur Missionsbeschreibung, Epilog nach Finale.
 
 Grafiken
+Alle Maibäume in Bildern tragen oben den geschnitzten Wipfel, unten mit hohler Glocke, die über die Stammspitze gestülpt wird (Vorlage `img/kampagne/prolog-wipfel.webp`).
 Erforderlich: alter morscher Maibaum, leerer Maibaumständer, drei Glückswipfel (gemeinsame Grundgrafik mit unterschiedlichen Verzierungen möglich). Vorhandene Originalporträts und Grafiken wiederverwenden. Optional: Kampagnentitelbild, Maibaumfest- und Ritualillustration.
 
 Nicht benötigt

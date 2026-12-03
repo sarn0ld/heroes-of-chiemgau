@@ -154,7 +154,7 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 - `kapelle.png`: kleine weiße bayerische Wallfahrtskirche mit Zwiebelturm (gibt Moral)
 - `maibaum.png`: bayerischer Maibaum, blau-weiß gestreift, mit Kranz und Zunftschildern (gibt Glück)
 - `maibaum-alt.webp` (Kampagne, Kapitel I): derselbe Maibaum alt und morsch, abgeblätterte Streifen, vertrockneter Kranz (Codex, Vorlage `maibaum`)
-- `img/kampagne/<name>.webp` (Kampagne): Bilder der Erzähler-Dialoge, vollflächige gemalte Szenen 512 px (Codex, Vorlagen `orte/kloster-gars` + Motiv): `prolog-maibaeume`, `prolog-wipfel`, `prolog-abt`, `maibaumfest`; ein Dialogschritt nutzt sein Bild über `img`
+- `img/kampagne/<name>.webp` (Kampagne): Bilder der Erzähler-Dialoge, vollflächige gemalte Szenen 512 px (Codex, Vorlagen `orte/kloster-gars` + Motiv): `prolog-maibaeume`, `prolog-sage`, `prolog-abt`, `maibaumfest`, `prolog-wipfel` (Vorlage für die Wipfel); ein Dialogschritt nutzt sein Bild über `img`. **Jeder Maibaum trägt oben den geschnitzten Wipfel, unten mit hohler Glocke über der Stammspitze** (Wunsch des Spielers; Vorlage `prolog-wipfel` mitgeben)
 - `img/ui/brief.webp`: versiegelter Brief (Codex, Vorlage `ui/schriftrolle`), Emoji ✉ in Brief-Dialogen
 - `maibaum-leer.webp` (Kampagne, Kapitel II): leerer Maibaumständer nach dem Diebstahl, Sockel wie beim Maibaum (Codex, Vorlage `maibaum`); ein Objekt nutzt beide über `o.img`
 
