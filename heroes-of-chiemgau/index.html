@@ -803,11 +803,11 @@ function genWorld(o){
    const poolOf=(x,i)=>ffa?(nP===2?['Wasserburg','Kufstein']:['Wasserburg','Salzburg','Burghausen','Kufstein','Traunstein','Rosenheim']):pools[Math.min(tl.indexOf(x.team!=null?+x.team:i),2)];
    const homeOf=(x,i)=>HH_HOME[x.hero||parseName(G.names[i][0]).n];
    // zuerst die Heimatstädte vergeben (nicht bei jeder gegen jeden), dann der Reihe nach
-   const pick=slots.map(()=>null);if(!ffa)slots.forEach((x,i)=>{const h=homeOf(x,i);if(h&&poolOf(x,i).includes(h)&&!used.has(h)){pick[i]=h;used.add(h)}});
+   const pick=slots.map(()=>null);if(o.camp)slots.forEach((x,i)=>{if(x.town){pick[i]=x.town;used.add(x.town)}});/* Kampagne: Startstadt steht in der Mission */if(!ffa&&!o.camp)slots.forEach((x,i)=>{const h=homeOf(x,i);if(h&&poolOf(x,i).includes(h)&&!used.has(h)){pick[i]=h;used.add(h)}});
    slots.forEach((x,i)=>{const pool=poolOf(x,i);
     let key=pick[i]||pool.find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k));used.add(key);const t=towns.find(t=>t.key===key);t.owner=i;t.cap=1;t.fort=0;t.big=0;
     // Ausgleich: im Team-Modus die ganze Südseite (langer Weg aus den Bergen), bei jeder gegen jeden die umkämpfte Mitte
-    t.bonus=ffa&&nP>2?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);/* auch 1 gegen 1: der Süden bekommt den Ausgleich */
+    t.bonus=o.camp?false:ffa&&nP>2?['Traunstein','Rosenheim'].includes(key):pools[1].includes(key);/* auch 1 gegen 1: der Süden bekommt den Ausgleich */
     const want=AT_START[key];if(x.ai&&!x.hero&&want){const l=G.names[i],j=l.findIndex(n=>parseName(n).n===want);if(j>0)l.unshift(l.splice(j,1)[0])}});
    // jeder gegen jeden: das neutrale Walchsee ist eine Festung (sonst schnappt es sich Kufstein sofort)
    if(ffa&&nP>2){const w=towns.find(t=>t.key==='Walchsee');if(w&&w.owner<0)w.fort=1}}/* im 1 gegen 1 nicht: Walchsee ist dort Kufsteins einzige Nachbarstadt */
@@ -834,7 +834,7 @@ function genWorld(o){
  const reach=reachFrom(i0);
  const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff];
  for(const t of towns){const F=FAC[t.f];
-  const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
+  const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),...(o.camp?{key:t.key}:{}),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
   if((cg||wb)&&t.cap)tw.b.hall2=1;
   if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
@@ -1166,7 +1166,7 @@ function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push
 // Schwierigkeit: wie vorsichtig, reich und rekrutierfreudig der Gegner ist
 function townGrace(o,att){return o.owner>=0&&G.day<({easy:22,normal:15,hard:8,brutal:8}[pDiff(att)]||15)}
 /* Große Karte mit wenigen Spielern: viel freies Land, das der Mensch besser nutzt – KI bekommt mehr Einkommen */
-function bigBoost(){return G&&G.map==='hh'?1+0.05*Math.max(0,6-G.players.length):1}
+function bigBoost(){return G&&G.map==='hh'&&!G.camp?1+0.05*Math.max(0,6-G.players.length):1}
 function AIF(p){const f=AIF0(p),b=bigBoost();if(G&&G.map==='wasserburg'){const m=WBG_AI[pDiff(p)];if(m)return {agg:f.agg,inc:f.inc*m,rec:f.rec}}return b>1?{agg:Math.min(f.agg,1.2),inc:f.inc*b,rec:Math.max(f.rec,1)}:f}
 /* Wasserburg (kleine Karte, kurze Wege): Einkommen der KI je Stufe angepasst, gemessen mit tests/schwierigkeit.js … wasserburg */
 const WBG_AI={easy:0.81,normal:1.5,hard:1.15,brutal:0.6};
@@ -1209,7 +1209,7 @@ async function beginHumanTurn(){
   await new Promise(res=>{modal(`<div class="panel" data-ask="1" style="text-align:center;min-width:min(340px,94vw)"><div class="dlg-img">${h?heroIcon(h,170):''}</div><h2 style="color:${pl.color}">${pl.name} ist dran</h2><p>Gib das Gerät an <b>${pl.name}</b> weiter.</p><div class="choice even"><button class="btn big" id="hoGo">▶ Los geht’s</button></div></div>`);
    document.getElementById('modal').style.background='#120d08';$('#hoGo').onclick=()=>{document.getElementById('modal').style.background='';closeModal();res()}})}
  startTurn()}
-function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=JSON.stringify(G);try{localStorage.setItem('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_auto',st)}catch(e2){}}}
+function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=stateStr();if(G.camp)try{localStorage.setItem('kk_cs_'+G.camp.c,st)}catch(e){}/* je Kampagne ein eigener Stand */try{localStorage.setItem('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_auto',st)}catch(e2){}}}
 function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 /* Online „wählt selbst“: Held und Fraktion beim ersten eigenen Zug wählen und übernehmen */
@@ -1245,7 +1245,7 @@ function startTurn(){
 function myHeroes(){return G.heroes.filter(h=>h.owner===ME())}
 function myTowns(){return G.objs.filter(o=>o.type==='town'&&o.owner===ME())}
 function checkEnd(){
- if(G.over)return true;
+ if(G.over)return true;if(G.camp)return campCheckEnd();
  const alive=p=>G.heroes.some(h=>h.owner===p)||G.objs.some(o=>o.type==='town'&&o.owner===p);
  const newOut=[];G.players.forEach((pl,i)=>{if(!pl.out&&!alive(i)){pl.out=true;newOut.push(i);if(!UI.sim){const ev={s:G.evseq=(G.evseq||0)+1,ty:'out',o:i,wo:G.cur!==i?G.cur:-1,i:-1,day:G.day,seen:[]};(G.evlog=G.evlog||[]).push(ev);if(G.evlog.length>40)G.evlog.shift()}}});
  const left=G.players.map((x,i)=>i).filter(i=>!G.players[i].out),humansLeft=left.filter(i=>!G.players[i].ai);
@@ -1474,7 +1474,7 @@ async function interact(h,o){
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));return 'enter'}
   case 'mine':if(!ally(o.owner,h.owner)){histTake(h,o);o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
-  case 'maypole':if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
+  case 'maypole':if(o.off){if(hum)toast(oIc(o)+o.name+': Der Ständer ist leer – hier ist kein Glück zu holen.');return 'stay'}if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
   case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
   case 'stone':if(o.view){/* Aussichtspunkt: deckt einen großen Umkreis auf */if(hum)sfx('magic');reveal(h.owner,o.x,o.y,o.view);h.vis['s'+o.id]=1;if(hum){UI.fogv++;toast(`${oIc(o)}${o.name}: Weitblick über die ganze Gegend!`)}return 'stay'}if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
@@ -1516,7 +1516,7 @@ function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?
 
 async function gainXp(h,xp){
  h.xp+=Math.round(xp);
- while(h.xp>=xpFor(h.level)){h.level++;{const P=G.players[h.owner];if(P){const st=P.st||(P.st={won:0,lost:0,towns:0,joined:0});st.maxLv=Math.max(st.maxLv||1,h.level)}}
+ while(h.xp>=xpFor(h.level)){if(G.camp&&campLvCap()&&h.level>=campLvCap()){h.xp=xpFor(h.level)-1;break}/* Stufengrenze der Mission: Erfahrung darüber verfällt */h.level++;{const P=G.players[h.owner];if(P){const st=P.st||(P.st={won:0,lost:0,towns:0,joined:0});st.maxLv=Math.max(st.maxLv||1,h.level)}}
   const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:15}:{att:15,def:15,pow:35,know:35};
   const rollStat=ex=>{const ks=Object.keys(w).filter(k=>k!==ex);let r=Math.random()*ks.reduce((s,k)=>s+w[k],0);for(const k of ks){r-=w[k];if(r<=0)return k}return ks[0]};
   const a=rollStat(),b=rollStat(a);let c=a;
@@ -1887,7 +1887,7 @@ function tavArmy(f){const u=FAC[f].units,v=i=>U[u[i]].aiv,tot=(ri(18,26)*v(0)+ri
 const HELGE='Helge – drahtiges Echsenwesen, Barbar mit Halbglatze, Bart, Brille, kariertem Hemd, Kettenhemd, Kutte, Krone auf dem Eisenhelm, Geige, Butterfass, Skateboard und Salz – Flussritter vom Inn';let HELGE_P=0.005;/* let: Tests schalten den Zufallsgast ab */
 function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const nm=getNames();
  const own=((G.names&&G.names[p]&&G.names[p].length)?G.names[p]:FAC[P.f||t.f].names).map(parseName),ownN=new Set(own.map(e=>e.n));
- const others=[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n));
+ const others=[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n)&&!campCastHas(e.n));
  const take=(pool,not)=>{const a=pool.filter(e=>!used.has(e.n)&&e.n!==not);return a.length?Object.assign({},pick(a)):null};
  /* Angebot gilt eine Woche für alle Städte; nur die mitgebrachte Truppe richtet sich nach der Fraktion der Stadt (je Fraktion einmal ausgewürfelt) */
  if(!P.tavOff||P.tavOff.w!==wk)P.tavOff={w:wk,c:[]};const c=P.tavOff.c;
@@ -2065,9 +2065,10 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
 /* merkt sich den Tag, seit dem die KI keinen Helden mehr hat (für das Anheuern nach spätestens 3 Tagen) */
 function aiNoHero(p){const P=G.players[p];if(G.heroes.some(h=>h.owner===p))delete P.noHero;else if(P.noHero==null)P.noHero=G.day}
 async function aiTurn(p){
+ if(G.players[p].idle){checkEnd();return}/* Kampagne: Partei tut nichts (David in Trostberg) */
  if(!UI.sim&&G.players.some(x=>!x.ai))sfx('enemy');
  aiNoHero(p);for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
- for(const h of G.heroes.filter(h=>h.owner===p)){await aiHeroTurn(h);if(G.over)return}
+ for(const h of G.heroes.filter(h=>h.owner===p&&!h.stay)){await aiHeroTurn(h);if(G.over)return}/* Wächter bleiben stehen */
  aiNoHero(p);
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)aiTakeGar(t,h)}
  checkEnd();
@@ -2613,14 +2614,14 @@ const A={
  speed(v){UI.speed=v;renderCombatSide()},
  load(key){key=key||'kk_auto';// Autosave oder einer der 5 Spielstände (kk_save_<n>)
   let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
-  if(UI.busy&&G&&!G.over)return;G=JSON.parse(s);try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
+  if(UI.busy&&G&&!G.over)return;try{G=parseState(s)}catch(e){toast('Spielstand kaputt: '+esc(e.message));G=null;return}try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  saveMenu(){if(!saveOk()){toast('Speichern geht nur im eigenen Zug auf der Karte.');return}UI.saveBack='closeModal()';
   modal(`<div class="panel mpanel">${mHead('💾 Spiel speichern','closeModal()')}<div class="mlist">${saveSlotsHtml('save')}</div><div class="small" style="margin-top:8px">Unabhängig vom automatischen Speichern. Belegte Plätze werden nach Rückfrage überschrieben.</div></div>`)},
  loadMenu(fromSide){UI.saveBack=fromSide?'closeModal()':'startScreen(UI.inGame)';
   modal(`<div class="panel mpanel">${mHead('📂 Spielstand laden',UI.saveBack)}<div class="mlist">${saveSlotsHtml('load')}</div></div>`)},
  async saveTo(n){if(!saveOk())return;if(saveMeta(n)&&await ask('💾 Platz '+n+' überschreiben?',saveLabel(saveMeta(n)),['Überschreiben','Abbrechen'])!==0)return A.saveMenu();
-  let st;try{st=JSON.stringify(G)}catch(e){return}const hs=G.players.map((p,i)=>i).filter(i=>isHuman(i));
+  let st;try{st=stateStr()}catch(e){return}const hs=G.players.map((p,i)=>i).filter(i=>isHuman(i));
   const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', ')};
   try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
   closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
@@ -2942,6 +2943,120 @@ function loop(){
  if(sig!==UI.lastSig||UI.pendingChunks){UI.lastSig=sig;UI.pendingChunks=false;if(combat)drawCombat();else{drawMap();drawMini()}
   if(!combat&&!UI.idleSched){UI.idleSched=true;setTimeout(()=>{UI.idleSched=false;scheduleIdle()},120)}}
 }
+/* ---------------- Kampagne ----------------
+   Missionen auf festen Ausschnitten der großen Karte (Plan: KAMPAGNE-TECHNIK.md). Die Karte entsteht mit fester Zufallssaat (campSeeded),
+   wird zugeschnitten (campCrop) und nach den Missionsdaten eingerichtet (campSetup). Fortschritt und Heldenentwicklung in kk_camp,
+   laufende Mission je Kampagne kompakt in kk_cs_<kampagne> (ohne Gelände, Nebel als Lauflängen, nur Latin-1 – Safari zählt dann 1 Byte je Zeichen).
+   Koordinaten in den Missionsdaten sind Felder der ganzen großen Karte (wie im Kartenbild), Städte über ihren Schlüssel (key). */
+const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein gestohlener Maibaum und ein Abt, der das Glück für sich allein will.',
+ /* Figuren der Geschichte: tauchen in keinem Tavernen-Angebot auf */
+ cast:['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon','Graf vom Inn','Paracelsus','Sepp der Gamsjäger'],
+ ms:[
+  {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],
+   pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Heinz vom Stein',fac:'kingdom',town:'Trostberg',ai:1}],
+   clear:[{type:'mine',kind:'wood'}],/* Holzquellen setzt die Mission selbst: eine bei Juli, eine umkämpft in der Mitte, eine bei Heinz */
+   add:[{type:'mine',kind:'wood',owner:-1,at:[20,16]},{type:'mine',kind:'wood',owner:-1,at:[30,20]},{type:'mine',kind:'wood',owner:-1,at:[37,27]}],
+   set:[{name:'Maibaum Amerang',img:'maibaum-alt'}]},
+  {n:'Der Frevel von Chieming',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
+   pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1}],
+   set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}]},
+  {n:'Auf Spurensuche mit der Axt',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+   pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
+   /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
+   towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
+   h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
+   add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}}]},/* Versteck: Lage noch offen */
+  {n:'Des Abtes Segen',seed:1401,rect:[11,14,54,55],lv:13,days:21,dev:['Der Abt von Seeon'],use:['Juli'],
+   pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
+   h:[{n:'Der Abt von Seeon',sk:{glueck:2}},
+    {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
+    {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}]},/* Wächter in Eggstätt: Figur noch offen */
+  {n:'Fünf gegen das Schicksal',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
+   pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1}],
+   towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
+    'Rosenheim':{owner:1},'Ruhpolding':{owner:1},'Kufstein':{owner:1},'Walchsee':{owner:1},'Bad Reichenhall':{owner:1},'Salzburg':{owner:1}},
+   h:[{n:'Arne',owner:0,at:'Burghausen'},{n:'Stefan',owner:0,fac:'stronghold',at:'Gars am Inn'},{n:'David',owner:0,at:'Trostberg',lv:8},{n:'Julebär',owner:0,at:'Prien',lv:8},
+    {n:'Der Abt von Seeon',sk:{glueck:3}},{n:'Paracelsus',owner:1,at:'Salzburg'},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein'}]}]}};
+function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
+function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
+/* Math.random für die Dauer von fn durch einen Zufallsgenerator mit Saat ersetzen (mulberry32) – gleiche Saat, gleiche Karte */
+function campSeeded(seed,fn){const R=Math.random;let a=seed>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};try{return fn()}finally{Math.random=R}}
+/* Rechteck x0..x1, y0..y1 (einschließlich) ausschneiden: Gelände, Nebel, Objekte, Helden, Beschriftungen; Fähren ohne Gegenstück fallen weg */
+function campCrop(x0,y0,x1,y1){const W0=G.W,W=x1-x0+1,H=y1-y0+1,inR=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1,cut=a=>{const b=new Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)b[y*W+x]=a[(y+y0)*W0+x+x0];return b};
+ G.terr=cut(G.terr);G.fog=G.fog.map(cut);
+ const keep=G.objs.filter(o=>inR(o.x,o.y)),ids=new Set(keep.map(o=>o.id));G.objs=keep.filter(o=>o.type!=='ferry'||ids.has(o.to));
+ G.heroes=G.heroes.filter(h=>inR(h.x,h.y));for(const o of [...G.objs,...G.heroes]){o.x-=x0;o.y-=y0}
+ G.labels=(G.labels||[]).filter(l=>l.x>=x0&&l.x<x1+1&&l.y>=y0&&l.y<y1+1).map(l=>Object.assign({},l,{x:l.x-x0,y:l.y-y0}));G.W=W;G.H=H}
+/* nächstes freies, begehbares Feld (ohne Objekt und Held) um x,y */
+function campFree(x,y,r){r=r||8;let best=-1,bd=1e9;x=Math.round(x);y=Math.round(y);
+ for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(!inMap(xx,yy))continue;const i=idx(xx,yy);if(!TER[G.terr[i]].p||objAt(i)||heroAt(i))continue;const d=Math.hypot(xx-x,yy-y);if(d<bd){bd=d;best=i}}return best}
+function campTown(k){return G.objs.find(o=>o.type==='town'&&o.key===k)}
+function campAt(at,ox,oy){if(typeof at==='string'){const t=campTown(at);return t?idx(t.x,t.y):-1}if(Array.isArray(at))return campFree(at[0]-ox,at[1]-oy);
+ const o=G.objs.find(x=>x.name===at.near);return o?campFree(o.x,o.y,3):-1}
+function campTownFac(t,f){t.f=f;t.gar=t.gar.map(x=>x?{t:FAC[f].units[U[x.t].tier-1],n:x.n}:null)}
+/* befestigte neutrale Stadt (wie neutrale Festungen der freien Karte) */
+function campFortify(t){const F=FAC[t.f],u=F.units;Object.assign(t.b,{d3:1,d4:1,tavern:1,citadel:1});t.av[2]=t.av[2]||U[u[2]].grow;t.av[3]=U[u[3]].grow;
+ if(!armyCount(t.gar)){t.gar[0]={t:u[0],n:ri(15,25)};t.gar[1]={t:u[1],n:ri(8,14)};t.gar[2]={t:u[2],n:ri(4,7)}}
+ t.gar[3]={t:u[3],n:ri(5,8)};t.gar[4]={t:u[4],n:ri(3,5)};t.gar[0].n*=2;t.gar[1].n*=2}
+function campEntry(n){return [...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].map(parseName).find(e=>e.n===n)||{n,d:''}}
+/* Entwicklung eines Helden: Stufe, Erfahrung, Grundwerte, Fähigkeiten, Zauber (keine Armee, kein Gold, keine Artefakte) */
+function campDevOf(h){return {lv:h.level,xp:h.xp,att:h.att,def:h.def,pow:h.pow,know:h.know,sk:Object.assign({},h.sk||{}),sp:h.spells.slice()}}
+function campDevApply(h,d){h.level=d.lv;h.xp=d.xp;for(const k of ['att','def','pow','know'])h[k]=d[k];h.sk=Object.assign({},d.sk);h.spells=d.sp.slice();h.mana=maxMana(h);h.mp=maxMp(h)}
+/* still aufsteigen bis Stufe lv (ohne Auswahlfenster; Zufall kommt aus der Saat der Mission) */
+function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:15}:{att:15,def:15,pow:35,know:35},pref=['angriff','ruestung','logistik','schiessen','zauberei','intelligenz'];
+ while(h.level<lv){h.level++;let r=Math.random()*100;let c='att';for(const k in w){r-=w[k];if(r<=0){c=k;break}}h[c]++;const of=skOffers(h);if(of.length){const k=of.find(x=>pref.includes(x))||of[0];h.sk[k]=(h.sk[k]||0)+1}}
+ h.xp=Math.max(h.xp,xpFor(h.level-1));h.mana=maxMana(h);h.mp=maxMp(h)}
+function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
+ G.players.forEach((P,i)=>{const q=M.pl[i]||{};G.names[i]=[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n));/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte */if(q.idle)P.idle=1;if(q.res)Object.assign(P.res,q.res)});
+ for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t)}
+ for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
+ for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
+ for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy);if(i<0)continue;const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
+  if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
+  if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}}
+ for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
+  if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
+  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1}
+ for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
+  if((M.use||[]).includes(n)&&dev[n])campDevApply(h,dev[n]);else if(s.lv)campLevelTo(h,s.lv);
+  for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
+ for(const t of G.objs)if(t.type==='town'&&t.owner>=0)reveal(t.owner,t.x,t.y,7)}
+/* Mission aufbauen (setzt G); in: übernommene Entwicklung { Heldenname: campDevOf(...) } */
+function campBuild(c,m,inDev){const M=CAMP[c].ms[m];inDev=inDev||{};
+ campSeeded(M.seed,()=>{genWorld({map:'hh',diff:M.diff||'normal',camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||M.diff||'normal'):undefined,town:q.town}))});
+  if(M.rect)campCrop(...M.rect);campSetup(M,inDev,c);fixReach()});
+ G.camp={c,m,in:inDev,fired:[],done:[],goal:0,vars:{}};UI.me=Math.max(0,G.players.findIndex(x=>!x.ai))}
+/* Fortschritt: {v:1,c:{<kampagne>:{done:[Missionen],dev:{Held:Entwicklung}}}} */
+function campProg(){let p=null;try{p=JSON.parse(localStorage.getItem('kk_camp')||'null')}catch(e){}return p&&p.c?p:{v:1,c:{}}}
+function campProgOf(c){return campProg().c[c]||{done:[],dev:{}}}
+/* der wertvollste Eintrag: bei vollem Speicher erst wartende Berichte, dann den letzten beendeten Spielstand opfern */
+function campProgSave(p){const s=JSON.stringify(p);for(const k of [null,'kk_repq','kk_last']){try{if(k)localStorage.removeItem(k);localStorage.setItem('kk_camp',s);return true}catch(e){}}return false}
+/* übernommene Entwicklung für Mission m: was die Mission nutzt (use), aus dem Fortschritt */
+function campDevFor(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev,o={};for(const n of M.use||[])if(d[n])o[n]=d[n];return o}
+function campStart(c,m){closeModal();{const old=readAuto();if(old&&!old.over&&!old.online&&old.players&&!UI.sim)autoReport(null,'abort',old)}
+ campBuild(c,m,campDevFor(c,m));G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');
+ backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn()}
+/* Mission beendet: bei Sieg Entwicklung der Helden aus dev speichern (überschreibt, addiert nie) und Mission als erledigt merken */
+function campFinish(win){const g=G.camp;if(!g)return;try{localStorage.removeItem('kk_cs_'+g.c)}catch(e){}if(!win)return;const M=campM(),p=campProg(),e=p.c[g.c]||(p.c[g.c]={done:[],dev:{}});
+ for(const n of M.dev||[]){const h=G.heroes.find(x=>baseName(x.name)===n&&isHuman(x.owner))||G.players.flatMap(P=>P.tav||[]).find(x=>baseName(x.name)===n);if(h)e.dev[n]=campDevOf(h)}
+ if(!e.done.includes(g.m))e.done.push(g.m);campProgSave(p)}
+function campEnd(win){G.over=true;campFinish(win);const hm=G.players.findIndex(x=>!x.ai),foe=G.players.findIndex((x,i)=>!x.out&&!ally(i,hm));showEnd(win?hm:foe>=0?foe:null)}
+/* Spielende in der Kampagne: verloren, wenn kein menschlicher Spieler mehr Helden oder Städte hat; gewonnen durch Vernichtung nur, wenn die Mission das will (elim) */
+function campCheckEnd(){const alive=p=>G.heroes.some(h=>h.owner===p)||G.objs.some(o=>o.type==='town'&&o.owner===p);G.players.forEach((P,i)=>{if(!P.out&&!alive(i))P.out=true});
+ const hum=G.players.map((P,i)=>i).filter(i=>!G.players[i].ai);if(hum.length&&hum.every(i=>G.players[i].out)){campEnd(false);return true}
+ if(campM().elim){const left=G.players.map((P,i)=>i).filter(i=>!G.players[i].out);if(new Set(left.map(teamOf)).size<=1){campEnd(true);return true}}return false}
+/* Stufengrenze der Mission (0 = keine) */
+function campLvCap(){const M=campM();return M&&M.lv||0}
+/* kompakter Spielstand: Gelände und Beschriftungen entstehen beim Laden neu aus der Saat, Nebel als Lauflängen, Zeichen außerhalb Latin-1 als \uXXXX */
+function campRle(a){const out=[];let i=0;while(i<a.length){const v=a[i];let j=i;while(j<a.length&&a[j]===v)j++;out.push(v+':'+(j-i).toString(36));i=j}return out.join(',')}
+function campUnrle(s,n){const a=new Array(n).fill(0);let i=0;for(const p of s?s.split(','):[]){const [v,c]=p.split(':'),k=parseInt(c,36),val=+v;for(const e=i+k;i<e;i++)a[i]=val}return a}
+function campPack(g){const o=Object.assign({},g,{terr:null,labels:null,fog:g.fog.map(campRle),cz:1});return JSON.stringify(o).replace(/[^\x00-\xff]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'))}
+function campUnpack(g){const old=G;let base;try{campBuild(g.camp.c,g.camp.m,g.camp.in);base={terr:G.terr,labels:G.labels,W:G.W,H:G.H}}finally{G=old}
+ if(base.W!==g.W||base.H!==g.H)throw new Error('Kampagnenkarte passt nicht zum Spielstand');g.terr=base.terr;g.labels=base.labels;g.fog=g.fog.map(f=>campUnrle(f,g.W*g.H));delete g.cz;return g}
+/* Spielstand als Text: Kampagne kompakt, sonst wie immer */
+function stateStr(){return G.camp?campPack(G):JSON.stringify(G)}
+function parseState(s){const g=JSON.parse(s);return g&&g.cz?campUnpack(g):g}
+
 /* ---------------- Online-Spiel ---------------- */
 const DEFAULT_SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 // Update-Hinweis: Die Veröffentlichung ersetzt __BUILD__ durch die Versionsnummer.
@@ -3289,7 +3404,7 @@ function devModelInit(){try{if(localStorage.getItem('kk_devm'))return;const d=na
 devModelInit();
 /* Spielverläufe gehen immer an den Server (kein Schalter mehr; Hinweis in den Einstellungen). kind: 'start' (neues Spiel), 'save' (Spielstand), 'abort' (unbeendetes Spiel durch neues ersetzt), ohne = Spielende; gid verbindet die Berichte einer Partie */
 function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
- const meta={...(kind?{kind}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
+ const meta={...(kind?{kind}:{}),...(g.camp?{camp:g.camp.c+':'+g.camp.m,...(g.over?{prog:campProgOf(g.camp.c)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
 function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}

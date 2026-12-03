@@ -719,6 +719,55 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   const h=JSON.parse(JSON.stringify(G.heroes.find(x=>x.owner===0)));h.id=777;h.esc='surrender';h.army=['gob','wolfr','orca','ogrk','thund','cyc','behe'].map(u=>({t:u,n:8}));G.players[0].tav=[h];G.heroes=G.heroes.filter(x=>x.owner!==0);
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
+/* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
+const CAMP_FP=['6f8c716','ff59e9f4','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+  const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
+ r.forEach((x,m)=>ok(x.same,`Mission ${m}: zweimal gebaut, verschieden`));
+ const fps=r.map(x=>x.f);ok(CAMP_FP.every((f,m)=>f===null||f===fps[m]),'Fingerabdruck geändert – Kampagnenkarten verschoben: '+JSON.stringify(fps))});
+T('kampagne: Ausschnitte, Städte und Orte je Mission; alles erreichbar',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const tw=k=>{const t=campTown(k);return t?t.owner:'-'};
+  out.push({W:G.W,H:G.H,fix:fixReach(),towns:G.objs.filter(o=>o.type==='town').map(o=>o.key).sort().join(','),own:Object.fromEntries(G.objs.filter(o=>o.type==='town').map(o=>[o.key,o.owner])),
+   names:G.objs.map(o=>o.name).filter(Boolean),heroes:G.heroes.map(h=>({n:h.name,o:h.owner,lv:h.level,stay:!!h.stay,sk:h.sk})),idle:G.players.map(P=>!!P.idle),inMap:G.objs.concat(G.heroes).every(o=>inMap(o.x,o.y)),
+   wood:G.objs.filter(o=>o.type==='mine'&&o.kind==='wood').length,may:G.objs.filter(o=>o.type==='maypole').map(o=>o.name+':'+(o.img||'')+':'+(o.off?1:0)),amulet:G.objs.some(o=>o.type==='art'&&o.a==='amulet'&&G.objs.some(q=>q.type==='mon'&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))<=2))})}
+  UI.sim=false;return out});
+ const [a,b,c,d,e]=r;r.forEach((x,m)=>{eq(x.fix,0,`Mission ${m}: nicht alles erreichbar`);ok(x.inMap,`Mission ${m}: Objekt außerhalb`)});
+ eq(a.W+'x'+a.H,'38x21','Kapitel I Größe');eq(a.towns,'Trostberg,Wasserburg','Kapitel I Städte');eq(a.wood,3,'Kapitel I Sägewerke');ok(a.may.includes('Maibaum Amerang:maibaum-alt:0'),'alter Maibaum: '+a.may);
+ eq(b.W+'x'+b.H,'51x38','Kapitel II Größe');eq(b.towns,'Burghausen,Gars am Inn,Trostberg','Kapitel II Städte');ok(b.may.includes('Maibaum Chieming:maibaum-leer:1'),'leerer Ständer: '+b.may);
+ eq(c.W+'x'+c.H,'37x27','Kapitel III Größe');eq(c.towns,'Gars am Inn,Trostberg,Wasserburg','Kapitel III Städte');eq(c.own['Gars am Inn'],-1,'Gars neutral');eq(c.own['Wasserburg'],-1,'Wasserburg neutral');eq(c.own['Trostberg'],1,'Trostberg bei David');
+ eq(c.heroes.length,1,'Kapitel III nur Stefan auf der Karte');eq(c.heroes[0].o,0,'Stefan gehört dem Spieler');ok(c.idle[1]&&!c.idle[0],'David untätig');ok(c.amulet,'bewachtes Amulett');
+ eq(d.W+'x'+d.H,'44x42','Kapitel IV Größe');ok(['Maibaum Amerang','Maibaum Eggstätt','Maibaum Chieming','Kloster Seeon','Gipfelkreuz Hochfelln'].every(n=>d.names.includes(n)),'Kapitel IV Orte: '+d.names.filter(n=>/Maibaum|Kloster|Gipfel/.test(n)));
+ const ab=d.heroes.find(h=>h.n==='Der Abt von Seeon');eq(ab.o,0,'Abt spielbar');ok(ab.sk.glueck>=2,'Abt Glück');eq(d.heroes.filter(h=>h.stay).length,2,'zwei Wächter');
+ eq(e.W+'x'+e.H,'86x80','Finale ganze Karte');eq(Object.values(e.own).filter(o=>o===0).length,5,'fünf Städte für die Freunde');eq(Object.values(e.own).filter(o=>o===1).length,7,'sieben Städte für den Abt');
+ eq(e.heroes.filter(h=>h.o===0).map(h=>h.n).sort().join(','),'Arne,David,Julebär,Juli,Stefan','fünf Freunde');eq(e.heroes.find(h=>h.n==='Der Abt von Seeon').sk.glueck,3,'Abt meisterhaftes Glück')});
+T('kampagne: Entwicklung wird gespeichert, übernommen (auch als Computer-Gegner) und beim Wiederholen überschrieben statt addiert; Stufengrenze',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;localStorage.removeItem('kk_camp');campBuild('maibaum',0,{});let j=G.heroes.find(h=>h.name==='Juli');campLevelTo(j,5);const d5=campDevOf(j);campFinish(true);const p1=campProgOf('maibaum');
+  const inIV=campDevFor('maibaum',3);campBuild('maibaum',3,inIV);const jIV=G.heroes.find(h=>h.name==='Juli');const asAI={o:jIV.owner,lv:jIV.level,att:jIV.att,sk:JSON.stringify(jIV.sk)};
+  campBuild('maibaum',0,{});j=G.heroes.find(h=>h.name==='Juli');campLevelTo(j,3);campFinish(true);const p2=campProgOf('maibaum');
+  campBuild('maibaum',0,{});j=G.heroes.find(h=>h.name==='Juli');await gainXp(j,999999);const capLv=j.level,capXp=j.xp<xpFor(j.level);
+  campBuild('maibaum',1,{});const ar=G.heroes.find(h=>h.name==='Arne');campFinish(false);const p3=campProgOf('maibaum');UI.sim=false;localStorage.removeItem('kk_camp');
+  return {d5,p1,asAI,p2,capLv,capXp,p3}});
+ eq(r.p1.dev.Juli.lv,5,'Juli Stufe gespeichert');eq(JSON.stringify(r.p1.done),'[0]','Kapitel I erledigt');
+ eq(r.asAI.o,1,'Juli in Kapitel IV Computer');eq(r.asAI.lv,5,'übernommene Stufe');eq(r.asAI.att,r.d5.att,'übernommener Angriff');eq(r.asAI.sk,JSON.stringify(r.d5.sk),'übernommene Fähigkeiten');
+ eq(r.p2.dev.Juli.lv,3,'Wiederholung überschreibt (nicht addiert)');eq(JSON.stringify(r.p2.done),'[0]','erledigt nur einmal');
+ eq(r.capLv,6,'Stufengrenze Kapitel I');ok(r.capXp,'Erfahrung über der Grenze verfällt');eq(r.p3.dev.Arne,undefined,'Niederlage speichert nichts')});
+T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigener Stand je Kampagne; freies Spiel unverändert',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',4);await sleep(200);const h=myHeroes()[0];reveal(0,h.x+6,h.y+6,5);G.day=3;
+  const ref=JSON.stringify({terr:G.terr,fog:G.fog,objs:G.objs,heroes:G.heroes,players:G.players,camp:G.camp,labels:G.labels,day:G.day});const full=JSON.stringify(G).length;
+  autoSave();const auto=localStorage.getItem('kk_auto'),cs=localStorage.getItem('kk_cs_maibaum');G=null;A.load('kk_auto');await sleep(200);
+  const back=JSON.stringify({terr:G.terr,fog:G.fog,objs:G.objs,heroes:G.heroes,players:G.players,camp:G.camp,labels:G.labels,day:G.day});
+  __start();autoSave();const free=localStorage.getItem('kk_auto');
+  return {full,auto:auto.length,cz:/"cz":1/.test(auto),latin:!/[^\x00-\xff]/.test(auto),same:ref===back,cs:cs===auto,free:!/"cz"/.test(free)&&!/"camp":\{/.test(free)}});
+ ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.auto<r.full/2,`nicht kleiner: ${r.auto} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.cs,'eigener Kampagnen-Stand fehlt');ok(r.free,'freies Spiel betroffen')});
+T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
+  for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const g1=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
+  campBuild('maibaum',2,{});const t=campTown('Trostberg'),b0=JSON.stringify(t.b),r0=G.players[1].res.gold;for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const idle={b:JSON.stringify(t.b)===b0,h:G.heroes.filter(h=>h.owner===1).length,gold:G.players[1].res.gold===r0};
+  campBuild('maibaum',4,{});const offers=[];for(let w=0;w<8;w++){G.day=1+w*7;const P=G.players[0];delete P.tavOff;offers.push(...tavOffer(campTown('Wasserburg'),P).map(e=>e.n))}
+  UI.sim=false;UI.autoplay=false;return {g0,g1,idle,offers}});
+ eq(r.g1,r.g0,'Wächter bewegt');ok(r.idle.b&&r.idle.gold&&r.idle.h===0,'David hat gehandelt: '+JSON.stringify(r.idle));
+ const cast=['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon'];ok(!r.offers.some(n=>cast.includes(n.replace(/ (II|III|IV|V)$/,''))),'Taverne bietet Figur an: '+r.offers.join(', '))},{timeout:60000});
 T('menü: Speicherplatz messen zählt Belegung und freien Platz, räumt die Probe-Einträge weg, lässt Spielstände unberührt und meldet still',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
