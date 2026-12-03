@@ -312,7 +312,7 @@ F19 – Abschluss und Übergang
 Sieg-/Niederlagedialog vor Verlassen der Mission, Entwicklung speichern, nächste Mission freischalten, Übergang zur Missionsbeschreibung, Epilog nach Finale.
 
 Grafiken
-Alle Maibäume in Bildern tragen oben den geschnitzten Wipfel, unten mit hohler Glocke, die über die Stammspitze gestülpt wird (Vorlage `img/kampagne/prolog-wipfel.webp`).
+Alle Maibäume in Bildern tragen oben den geschnitzten Wipfel – klein, kaum breiter als der Stamm –, unten mit hohler Glocke, die über die Stammspitze gestülpt wird (Vorlage `img/kampagne/prolog-wipfel.webp`).
 Erforderlich: alter morscher Maibaum, leerer Maibaumständer, drei Glückswipfel (gemeinsame Grundgrafik mit unterschiedlichen Verzierungen möglich). Vorhandene Originalporträts und Grafiken wiederverwenden. Optional: Kampagnentitelbild, Maibaumfest- und Ritualillustration.
 
 Nicht benötigt
