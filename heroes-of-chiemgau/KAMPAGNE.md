@@ -330,3 +330,5 @@ Balance der sieben Städte des Abts
 Endgültige Levelgrenzen und Spielbarkeit des Zeitlimits
 Gegebenenfalls individuelle Dialoge für reguläre Niederlagen
 Die tatsächliche Implementierung und Kartenbalance sind noch nicht geprüft.
+
+Technischer Umsetzungsplan (Speicherplatz, feste Karte, Bauweise, Reihenfolge): siehe `KAMPAGNE-TECHNIK.md`.
