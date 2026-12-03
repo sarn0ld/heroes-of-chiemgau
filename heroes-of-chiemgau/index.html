@@ -1496,7 +1496,7 @@ async function interact(h,o){
 async function townAssault(h,o,t){
  const fought=armyCount(o.gar)>0;/* vor dem Kampf merken – danach ist die Garnison leer */
  if(fought){const w=await battle(side('hero',h),side('town',o));if(w!==0||!G.heroes.includes(h))return false}
- const prev=o.owner;if(!fought)histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
+ const prev=o.owner;if(prev<0&&G.players[h.owner])G.players[h.owner].ntDay=G.day;/* brutal bündelt für neutrale Städte nur mit Abstand (aiBundleGoal) */if(!fought)histTake(h,o);/* ohne Kampf: Einnahme für den Rückblick */o.owner=h.owner;o.gar=emptyArmy();/* freie Einheiten bleiben – der Eroberer kann sie sofort anheuern */
  {const P=G.players[h.owner];(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).towns++}if(isMe(h.owner))toast(`${townIcon(o,20)} ${o.name} wurde erobert!`);else if(prev===ME())toast(`${townIcon(o,20)} Der Feind hat ${o.name} erobert!`);
  reveal(h.owner,o.x,o.y,7);
  if(G.heroes.includes(h)&&!heroAt(t)){await animStep(h,t);onEnterTown(h,o,false)}
@@ -1945,9 +1945,12 @@ let AI_BEHIND_F=1.75,AI_BEHIND_DAY=5;/* let: Messungen schalten die Regel mit AI
 function aiBehindGoal(h){const p=h.owner;if(pDiff(p)!=='hard'||!G.players[p].bot||aiMain(p)!==h||!aiBehind(p))return null;const own=G.objs.filter(o=>o.type==='town'&&o.owner===p);return own.length===1?own[0]:null}
 function aiBehind(p){if(G.day<AI_BEHIND_DAY)return false;const me=playerStr(p);let mx=0;for(let i=0;i<G.players.length;i++)if(!G.players[i].out&&!G.players[i].bot&&!ally(i,p))mx=Math.max(mx,playerStr(i));return mx>AI_BEHIND_F*Math.max(1,me)}
 /* brutal: Gibt es eine nicht verbündete Stadt oder einen feindlichen Helden, die der Haupt-Held allein nicht schlägt, alle Helden zusammen aber schon? (je Tag einmal berechnet) */
+/* brutal, Bündeln für eine neutrale Stadt (Wunsch des Spielers, 12/2026: etwas vorsichtiger): frühestens [0] Tage nach der letzten eingenommenen neutralen Stadt,
+   und nur mit [1]-facher Stärke der Garnison, damit Held und neue Stadt danach nicht ausgedünnt dastehen. let: Messungen setzen [0,1.0] (wie vorher) */
+let AI_BUNDLE_NT=[3,1.2];
 function aiBundleGoal(p){const P=G.players[p],key=G.day+':'+G.heroes.length;if(P._bg&&P._bg.k===key)return P._bg.v;const m=aiMain(p);let v=null;
  if(m){const ms=armyStr(m.army,m),all=G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0);
-  for(const o of G.objs){if(o.type!=='town'||ally(o.owner,p)||townGrace(o,p))continue;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh&&!ally(vh.owner,p)?armyStr(vh.army,vh):0),need=ds*(o.owner>=0?AIF(p).agg:1.0);if(ms<=need&&all*0.9>need){v=o.id;break}}
+  for(const o of G.objs){if(o.type!=='town'||ally(o.owner,p)||townGrace(o,p))continue;if(o.owner<0&&P.ntDay!=null&&G.day-P.ntDay<AI_BUNDLE_NT[0])continue;/* neutrale Städte nicht alle auf einmal */const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh&&!ally(vh.owner,p)?armyStr(vh.army,vh):0),need=ds*(o.owner>=0?AIF(p).agg:AI_BUNDLE_NT[1]);if(ms<=need&&all*0.9>need){v=o.id;break}}
   /* ebenso ein nicht verbündeter Held, den der Haupt-Held erst mit gebündelten Truppen besiegt */
   if(v==null)for(const e of G.heroes){if(ally(e.owner,p))continue;const ot=objAt(idx(e.x,e.y));if(ot&&ot.type==='town'&&townGrace(ot,p))continue;const need=armyStr(e.army,e)*AIF(p).agg;if(ms<=need&&all*0.9>need){v='h'+e.id;break}}}
  Object.defineProperty(P,'_bg',{value:{k:key,v},configurable:true,enumerable:false});return v}/* nicht im Spielstand */
