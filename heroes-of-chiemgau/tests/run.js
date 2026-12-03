@@ -760,18 +760,22 @@ T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigen
   __start();autoSave();const free=localStorage.getItem('kk_auto');
   return {full,auto:auto.length,cz:/"cz":1/.test(auto),latin:!/[^\x00-\xff]/.test(auto),same:ref===back,cs:cs===auto,free:!/"cz"/.test(free)&&!/"camp":\{/.test(free)}});
  ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.auto<r.full/2,`nicht kleiner: ${r.auto} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.cs,'eigener Kampagnen-Stand fehlt');ok(r.free,'freies Spiel betroffen')});
-T('ki: Raubzug – Held in Gefahr in der eigenen Stadt nimmt eine nahe Mine und ist am Ende des Zugs wieder in der Stadt; zu weite oder bewachte Minen nicht',async pg=>{
+T('ki: Raubzug – Held (in der eigenen Stadt oder unterwegs) nimmt eine Mine, wenn er im selben Zug zurück in eine Stadt kommt; zu weite oder bewachte Minen nicht, nicht auf leicht',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const out={};
-  for(const [name,dist,guard] of [['nah',3,false],['weit',12,false],['bewacht',3,true]]){__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),h=G.heroes.find(x=>x.owner===1);h.x=t.x;h.y=t.y;h.mp=maxMp(h);
-   const me=G.heroes.find(x=>x.owner===0);me.army=emptyArmy();me.army[0]={t:'sword',n:400};/* übermächtiger Feind in der Nähe */
-   let mi=-1;for(let r=dist;r<dist+4&&mi<0;r++)for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r]]){const x=t.x+dx,y=t.y+dy;if(!inMap(x,y))continue;const i=idx(x,y);if(TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)){mi=i;break}}
-   G.objs=G.objs.filter(o=>!(o.type==='mon'&&Math.hypot(o.x-t.x,o.y-t.y)<dist+6));const m=addObj({type:'mine',kind:'wood',owner:0,x:mi%G.W,y:(mi/G.W)|0});
-   if(guard){const gi=campFree(m.x,m.y,1);addObj({type:'mon',t:'spear',n:5,x:gi%G.W,y:(gi/G.W)|0})}
-   me.x=m.x+(m.x>t.x?3:-3);me.y=m.y;if(!TER[G.terr[idx(me.x,me.y)]].p||objAt(idx(me.x,me.y))){const fi=campFree(me.x,me.y,3);me.x=fi%G.W;me.y=(fi/G.W)|0}
-   G.players[1].diff='normal';G.cur=1;await aiHeroTurn(h);out[name]={owner:m.owner,home:h.x===t.x&&h.y===t.y,alive:G.heroes.includes(h)}}
-  __start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),h=G.heroes.find(x=>x.owner===1);h.x=t.x;h.y=t.y;G.players[1].diff='easy';const me=G.heroes.find(x=>x.owner===0);me.army=emptyArmy();me.army[0]={t:'sword',n:400};
-  out.leicht=await aiRaid(h);UI.sim=false;UI.autoplay=false;return out});
- ok(r.nah.owner===1&&r.nah.home&&r.nah.alive,'nahe Mine: '+JSON.stringify(r.nah));ok(r.weit.owner===0,'zu weite Mine genommen');ok(r.bewacht.owner===0,'bewachte Mine genommen');eq(r.leicht,false,'Raubzug auf leicht')});
+  /* Feld mit Weglänge im Bereich [lo,hi] ab Feld s (für Held h) */
+  const tileAt=(h,lo,hi)=>{const P=findPaths(h);for(let i=0;i<G.W*G.H;i++){const d=P.dist[i];if(d>=lo&&d<=hi&&TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)&&D8.every(([dx,dy])=>{const x=i%G.W+dx,y=((i/G.W)|0)+dy;return !inMap(x,y)||!objAt(idx(x,y))}))return i}return -1};
+  const setup=()=>{__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),h=G.heroes.find(x=>x.owner===1);h.x=t.x;h.y=t.y;h.mp=maxMp(h);G.players[1].diff='normal';
+   G.objs=G.objs.filter(o=>o.type!=='mine'&&!(o.type==='mon'&&Math.hypot(o.x-t.x,o.y-t.y)<16));const me=G.heroes.find(x=>x.owner===0);me.x=0;me.y=0;return {t,h}};
+  const mine=i=>addObj({type:'mine',kind:'wood',owner:0,x:i%G.W,y:(i/G.W)|0});
+  {const {t,h}=setup();const m=mine(tileAt(h,200,h.mp*0.4));const r0=await aiRaid(h);out.nah={r0,owner:m.owner,home:h.x===t.x&&h.y===t.y}}
+  {const {t,h}=setup();const m=mine(tileAt(h,h.mp*0.6,h.mp*0.9));const r0=await aiRaid(h);out.weit={r0,owner:m.owner}}
+  {const {t,h}=setup();const m=mine(tileAt(h,200,h.mp*0.4));const gi=campFree(m.x,m.y,1);addObj({type:'mon',t:'spear',n:5,x:gi%G.W,y:(gi/G.W)|0});const r0=await aiRaid(h);out.bewacht={r0,owner:m.owner}}
+  {const {t,h}=setup();const hi=tileAt(h,250,h.mp*0.3);const m=mine(tileAt(h,120,220));h.x=hi%G.W;h.y=(hi/G.W)|0;h.mp=maxMp(h);G.players[1].diff='hard';
+   const P=findPaths(h),ok0=P.dist[idx(m.x,m.y)]+findPaths(Object.assign({},h,{x:t.x,y:t.y})).dist[idx(m.x,m.y)]<=h.mp*0.95;const r0=await aiRaid(h);out.unterwegs={ok0,r0,owner:m.owner,home:h.x===t.x&&h.y===t.y}}
+  {const {t,h}=setup();mine(tileAt(h,200,h.mp*0.4));G.players[1].diff='easy';out.leicht=await aiRaid(h)}
+  UI.sim=false;UI.autoplay=false;return out});
+ ok(r.nah.r0&&r.nah.owner===1&&r.nah.home,'nahe Mine: '+JSON.stringify(r.nah));ok(!r.weit.r0&&r.weit.owner===0,'zu weite Mine: '+JSON.stringify(r.weit));ok(!r.bewacht.r0&&r.bewacht.owner===0,'bewachte Mine: '+JSON.stringify(r.bewacht));
+ ok(!r.unterwegs.ok0||(r.unterwegs.r0&&r.unterwegs.owner===1&&r.unterwegs.home),'unterwegs: '+JSON.stringify(r.unterwegs));eq(r.leicht,false,'Raubzug auf leicht')},{timeout:60000});
 T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
   for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const g1=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');

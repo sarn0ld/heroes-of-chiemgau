@@ -2041,7 +2041,8 @@ async function aiHeroTurn(h){
    if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&monThreat(m)*1.6>hs)return}/* Wächter auf dem Weg: echte Gefahr (Angriff, Verteidigung, Tempo), sonst wie bisher */
    const sc=v/Math.pow(1+PP.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key,P:PP}}};
-  /* in Gefahr: Rückzug in eine eigene Stadt */
+  /* in Gefahr unterwegs: erst ein Raubzug, wenn danach noch heute eine eigene Stadt erreichbar ist, sonst Rückzug in eine eigene Stadt */
+  if(th.length&&aiDanger(th,here)&&!ownTownAt(here,h.owner)&&!tried.has('raub')){tried.add('raub');if(await aiRaid(h))return}
   if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);
   {const m=aiMain(h.owner),br=pDiff(h.owner)==='brutal',bg=br&&m&&m!==h?aiBundleGoal(h.owner):null;/* brutal: nur bündeln, wenn der Haupt-Held damit eine Garnison schlagen kann, die er allein nicht schafft */
    if(m&&m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(m.x,m.y))&&(!br||bg))consider(idx(m.x,m.y),br?12000+hs:5000+hs*0.5,'m'+m.id,findPaths(h,true))}
@@ -2060,16 +2061,18 @@ async function aiHeroTurn(h){
   if(h.mp<=0)return;
  }
 }
-/* Raubzug (Wunsch des Spielers, 12/2026): Ein Computer-Held, der vor einem stärkeren Feind in seiner Stadt ausharrt, nimmt eine fremde (oder neutrale) Mine,
-   wenn er hin und zurück im selben Zug schafft (Weg höchstens die Hälfte seiner Bewegung, unbewacht), und kehrt sofort in die Stadt zurück – dort ist er sicher.
+/* Raubzug (Wunsch des Spielers, 12/2026): Ein Computer-Held vor einem stärkeren Feind – in der eigenen Stadt oder unterwegs auf dem Rückzug – nimmt noch eine
+   fremde (oder neutrale), unbewachte Mine, wenn er danach im selben Zug eine eigene Stadt erreicht (Hinweg + Rückweg höchstens 95 % seiner Bewegung), und zieht sich dorthin zurück.
    Nur ab „normal“ (AI_RAID). Gibt true zurück, wenn er losgezogen ist. */
 let AI_RAID=['normal','hard','brutal'];
-async function aiRaid(h){if(!G.players[h.owner].ai||!AI_RAID.includes(pDiff(h.owner)))return false;const home=objAt(idx(h.x,h.y));if(!home||home.type!=='town'||home.owner!==h.owner)return false;
- const P=findPaths(h),z=zocMap();let best=null,bv=0;
- for(const o of G.objs){if(o.type!=='mine'||ally(o.owner,h.owner))continue;const i=idx(o.x,o.y),d=P.dist[i];if(d===Infinity||d*2>h.mp||z[i]>=0)continue;/* bewachte Minen nicht */
-  const steps=pathTo(P,i);if(!steps.length||steps.slice(0,-1).some(s=>z[s]>=0))continue;const v=(o.owner>=0?2:1)*(o.kind==='gold'?1.5:1)/(1+d);if(v>bv){bv=v;best=steps}}
- if(!best)return false;await moveHero(h,best);if(!G.heroes.includes(h)||G.over)return true;
- if(idx(h.x,h.y)!==idx(home.x,home.y)){const back=pathTo(findPaths(h),idx(home.x,home.y));if(back.length)await moveHero(h,back)}return true}
+async function aiRaid(h){if(!G.players[h.owner].ai||!AI_RAID.includes(pDiff(h.owner)))return false;const towns=G.objs.filter(o=>o.type==='town'&&o.owner===h.owner&&!heroAt(idx(o.x,o.y))||o.type==='town'&&o.owner===h.owner&&o.x===h.x&&o.y===h.y);if(!towns.length)return false;
+ const P=findPaths(h),z=zocMap(),back=towns.map(t=>({t,P:t.x===h.x&&t.y===h.y?P:findPaths(Object.assign({},h,{x:t.x,y:t.y}))}));/* Rückweg: Entfernung Stadt → Mine (Wege sind fast symmetrisch) */
+ let best=null,bv=0;
+ for(const o of G.objs){if(o.type!=='mine'||ally(o.owner,h.owner))continue;const i=idx(o.x,o.y),d=P.dist[i];if(d===Infinity||d>h.mp||z[i]>=0)continue;/* bewachte Minen nicht */
+  const steps=pathTo(P,i);if(!steps.length||steps.slice(0,-1).some(s=>z[s]>=0))continue;
+  for(const b of back){const r=b.P.dist[i];if(r===Infinity||d+r>h.mp*0.95)continue;const v=(o.owner>=0?2:1)*(o.kind==='gold'?1.5:1)/(1+d+r);if(v>bv){bv=v;best={steps,t:b.t}}}}
+ if(!best)return false;await moveHero(h,best.steps);if(!G.heroes.includes(h)||G.over)return true;
+ if(idx(h.x,h.y)!==idx(best.t.x,best.t.y)){const bk=pathTo(findPaths(h),idx(best.t.x,best.t.y));if(bk.length)await moveHero(h,bk)}return true}
 /* Computer auf normal/schwer/brutal (AI_SAFE_D): Das Ziel selbst ist sicher (consider), aber reichen die Bewegungspunkte nicht bis dorthin, bliebe der Held irgendwo unterwegs stehen –
    oft mitten in der Reichweite eines übermächtigen Feindes (so fielen in den Partien der Spieler die meisten Computer-Helden).
    Darum den Weg bis zum letzten sicheren Feld (oder einer eigenen Stadt) kürzen. Gibt es unterwegs keins, lohnt der Zug zu diesem Ziel heute nicht: null,
