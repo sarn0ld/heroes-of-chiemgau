@@ -2632,7 +2632,7 @@ const A={
   modal(`<div class="panel mpanel">${mHead('📂 Spielstand laden',UI.saveBack)}<div class="mlist">${saveSlotsHtml('load')}</div></div>`)},
  async saveTo(n){if(!saveOk())return;if(saveMeta(n)&&await ask('💾 Platz '+n+' überschreiben?',saveLabel(saveMeta(n)),['Überschreiben','Abbrechen'])!==0)return A.saveMenu();
   let st;try{st=stateStr()}catch(e){return}const hs=G.players.map((p,i)=>i).filter(i=>isHuman(i));
-  const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', ')};
+  const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', '),...(G.camp?{camp:[G.camp.c,G.camp.m]}:{})};
   try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
   closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
   if(reportSrv())sendReport(st,{...devInfo(),kind:'save',...(G.camp?{camp:G.camp.c+':'+G.camp.m}:{}),gid:G.gid||null,slot:n,map:G.map,day:G.day,win:null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()}).catch(()=>{})},
@@ -2740,7 +2740,8 @@ function saveMeta(n){try{return JSON.parse(localStorage.getItem('kk_savem_'+n)||
 function anySave(){for(let n=1;n<=SAVE_N;n++)if(saveMeta(n))return true;return false}
 function saveOk(){return !!(G&&!G.online&&!G.over&&G.mode==='map'&&!UI.busy&&!UI.rb&&myTurn())}
 function saveLabel(m){if(!m)return '<span class="msub">– frei –</span>';const d=new Date(m.t),td=new Date().toDateString()===d.toDateString();
- return `${MAPN[m.map]||esc(m.map||'')} · Tag ${m.day|0}<span class="msub">${esc(m.hero||'')} · ${td?'heute':d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>`}
+ const cp=Array.isArray(m.camp)&&CAMP[m.camp[0]]&&CAMP[m.camp[0]].ms[m.camp[1]]?`🎋 ${CAMP[m.camp[0]].n}, Kapitel ${CAMP_ROM[m.camp[1]]}`:null;/* Kampagne statt Kartenname */
+ return `${cp||MAPN[m.map]||esc(m.map||'')} · Tag ${m.day|0}<span class="msub">${esc(m.hero||'')} · ${td?'heute':d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>`}
 function saveSlotsHtml(mode){let h='';for(let n=1;n<=SAVE_N;n++){const m=saveMeta(n);
  h+=`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn saveslot" style="flex:1;min-width:0" ${mode==='load'&&!m?'disabled':''} onclick="A.${mode==='save'?'saveTo':'loadFrom'}(${n})">${n}. ${saveLabel(m)}</button>${m?`<button class="btn savedel" style="flex:0 0 52px;min-width:0" title="Löschen" onclick="A.saveDel(${n},'${mode}')">✖</button>`:''}</div>`}return h}
 const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',wasserburg:'Wasserburg',random:'Zufallskarte'};
@@ -2752,7 +2753,7 @@ function startScreen(inGame){
  UI.page='start';backTrap();UI.inGame=!!inGame;setNoGame(!G||!inGame);
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
- let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
+ let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">${a.camp&&CAMP[a.camp.c]?`Kapitel ${CAMP_ROM[a.camp.m]} · `:''}Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
  const sv=[1,2,3,4,5].filter(n=>saveMeta(n)).length;
  const row=[sv?B('A.loadMenu()',`📂 Laden<span class="msub">${sv} ${sv>1?'Spielstände':'Spielstand'}</span>`):'',ol.length?B('A.onlineList()',`🌐 Online<span class="msub">${turns?`<b style="color:#ffd96a">${turns}× du bist dran</b>`:`${ol.length} Spiel${ol.length>1?'e':''}`}</span>`):''].filter(Boolean);
  /* Hauptmenü: Weiterspielen – Laden/Online – Neues Spiel – Anleitung/Einstellungen; alle Knöpfe gleiche Schrift */
