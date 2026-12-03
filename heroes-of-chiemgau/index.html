@@ -382,6 +382,10 @@ const ART={
  boots:{n:'Siebenmeilenstiefel',i:'👢',mp:400},
  amulet:{n:'Amulett des Magus',i:'📿',pow:1,know:2},
  crown:{n:'Krone der Könige',i:'👑',att:3,def:3},
+ /* Kampagne: Glückswipfel – Quest-Artefakte (q) ohne Werte, nie zufällig auf der Karte */
+ wipfel_a:{n:'Ameranger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Ameranger Maibaums, mit Edelweiß und Rautenwappen.'},
+ wipfel_e:{n:'Eggstätter Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Eggstätter Maibaums, mit springendem Hirsch.'},
+ wipfel_c:{n:'Chieminger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Chieminger Maibaums, mit Breze, Hopfen und Maßkrug.'},
 };
 const STATN={att:'Angriff',def:'Verteidigung',pow:'Zaubermacht',know:'Wissen'};
 const STATI={att:'⚔️',def:'🛡️',pow:'✨',know:'📖'};
@@ -873,7 +877,7 @@ function genWorld(o){
  const A=free.length*1.4;
  const mines=wb?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
- const artKeys=Object.keys(ART).filter(a=>!cg||a!=='crown');
+ const artKeys=Object.keys(ART).filter(a=>(!cg||a!=='crown')&&!ART[a].q);/* Glückswipfel nie zufällig */
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
  for(let k=0;k<Math.round(A/45);k++){const i=take();if(i<0)break;const r=Math.random(),kind=r<.35?'gold':r<.6?'wood':r<.85?'ore':'crystal';
   at(i,{type:'res',kind,amt:kind==='gold'?ri(5,10)*100:kind==='crystal'?ri(3,5):ri(5,10)})}
@@ -1372,7 +1376,8 @@ async function moveHero(h,steps){
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
     if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
    h.mp-=c;did=true;
-   const w=await battle(side('hero',h),side('hero',eh));
+   if(G.camp&&eh.stay&&isMe(h.owner))await campEv('meet',{h,e:eh});/* Kampagne: Dialog vor dem Kampf mit einem Wächter */
+   const w=await battle(side('hero',h),side('hero',eh));if(G.camp&&isMe(h.owner)&&!G.over)await campEv('have');
    if(w===0&&o&&o.type==='town'&&G.heroes.includes(h)&&(isHuman(h.owner)||!townGrace(o,h.owner))){await townAssault(h,o,t)}
    break}
   /* Bewachte Gegenstände: erst die Wächter besiegen (oder vertreiben), dann mit einem weiteren Klick hingehen */
@@ -1521,7 +1526,7 @@ function onEnterTown(h,o,openUI){
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
 function mineName(k){return {gold:'Brauerei',wood:'Sägewerk',ore:'Erzmine',crystal:'Saline'}[k]}
 function mineInc(k){return ({gold:1000,wood:2,ore:2,crystal:1})[k]+' '+resIcon(k,16)}
-function artDesc(a){const A=ART[a];return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
+function artDesc(a){const A=ART[a];if(A.d)return A.d;return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
 function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?'Viele':n<100?'Eine Horde':'Ein Heer'}
 
 async function gainXp(h,xp){
@@ -1844,10 +1849,11 @@ async function battle(a,d){
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
  /* besiegt: der siegreiche Held erbeutet die Hälfte der Artefakte (aufgerundet, zufällig), der Rest bleibt beim Verlierer */
  let loot=[];if(ls.kind==='hero'&&!esc&&ws.hero&&G.heroes.includes(ws.hero)&&ls.ref.arts.length){const a=ls.ref.arts;for(let k=Math.ceil(a.length/2);k>0;k--)loot.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);ws.hero.arts.push(...loot)}
+ if(ls.kind==='hero'&&ws.hero&&G.heroes.includes(ws.hero)&&G.players[ls.owner]&&G.players[ls.owner].ai){const q=ls.ref.arts.filter(a=>ART[a]&&ART[a].q);if(q.length){ls.ref.arts=ls.ref.arts.filter(a=>!(ART[a]&&ART[a].q));ws.hero.arts.push(...q);loot.push(...q)}}/* Kampagne: besiegter Computer-Held gibt alle Glückswipfel ab (sonst unerreichbar in seiner Taverne) */
  if(ls.kind==='hero'&&!UI.sim)heroFateLog(ls,ws,esc,human,loot);
  /* wer verliert, stirbt nicht: er flieht in die Taverne seines Spielers (Stufe, Fähigkeiten, Zauber bleiben; Armee weg, außer bei Kapitulation) */
  if(ls.kind==='hero'){const h=ls.ref,P=G.players[h.owner];if(esc&&esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
-   removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc?esc.type:'fall';(P.tav=P.tav||[]).unshift(h)}
+   removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc?esc.type:'fall';if(!h.stay)(P.tav=P.tav||[]).unshift(h)}/* Wächter der Kampagne verschwinden endgültig */
  if(ls.kind==='mon')removeObj(ls.ref);
  if(ws.kind==='mon'&&ws.ref.n<=0)removeObj(ws.ref);
  G.mode='map';C.fx=[];status('');
@@ -2003,7 +2009,7 @@ function aiReachMap(e,f=1){const key=e.id+':'+e.x+','+e.y+':'+f;if(UI.aiRCd!==G.
  return UI.aiRC[key]=r}
 function ownTownAt(i,p){const o=objAt(i);return !!(o&&o.type==='town'&&o.owner===p)}
 /* KI auf schwer bündelt: Hauptheld = stärkster Held; Nebenhelden bringen ihm ihre Truppen */
-function aiMain(p){if(!hardish(p))return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p){const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
+function aiMain(p){if(!hardish(p))return null;let m=null,ms=-1;for(const h of G.heroes)if(h.owner===p&&!h.stay){/* Wächter der Kampagne bleiben stehen */const v=armyStr(h.army,h)*(1+0.1*h.level);if(v>ms){ms=v;m=h}}return m}
 /* Flucht: sicheres erreichbares Feld bevorzugt; gibt es keins, wenigstens so weit weg vom Feind wie möglich (-1: nichts Besseres als stehen bleiben) */
 function aiFleeTile(h,th,P){const here=idx(h.x,h.y),far=i=>{const x=i%G.W,y=(i/G.W)|0;return Math.min(...th.map(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))))};
  let bi=-1,bd=-1;for(let i=0;i<P.dist.length;i++){if(P.dist[i]>h.mp||i===here||objAt(i)||heroAt(i))continue;const d=far(i)+(aiDanger(th,i)?0:1000);if(d>bd){bd=d;bi=i}}
@@ -3031,9 +3037,24 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
       {s:'David',t:'Nein. Erst schreiben wir Arne. Wir sollten herausfinden, was der Abt mit dem Baum vorhat.'},{s:'Stefan',t:'Schreib ihm, dass er ein Depp ist.'},{s:'David',t:'Das schreibst du ihm schön selber.'}]}]},
   {n:'Des Abtes Segen',d:'Der Abt hat den Chieminger Wipfel. Zwei fehlen noch – und in drei Wochen steht Arnes Armee vor der Tür.',seed:1401,rect:[11,14,54,55],lv:13,days:21,dev:['Der Abt von Seeon'],use:['Juli'],
    pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
-   h:[{n:'Der Abt von Seeon',sk:{glueck:2}},
+   h:[{n:'Der Abt von Seeon',sk:{glueck:2},lv:7,arts:['wipfel_c']},
     {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
-    {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}]},/* Wächter in Eggstätt: Figur noch offen */
+    {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}],/* Wächter in Eggstätt: Figur noch offen */
+   goals:{wipfel:'Erbeute den Ameranger und den Eggstätter Glückswipfel ({wipfel})',felln:'Bring alle drei Wipfel auf den Hochfelln'},
+   lateSay:[{img:'zu-spaet',cam:'Gipfelkreuz Hochfelln',t:'Arnes Truppen haben den Hochfelln erreicht. Sämtliche Wege zum Gipfel sind versperrt. Der Plan des Abts ist gescheitert.'},{s:'Der Abt von Seeon',as:'Abt',t:'Ausgerechnet jetzt verlässt mich das Glück.'}],
+   ev:[{id:'start',on:'start',goal:['wipfel','felln'],say:[{s:'Der Abt von Seeon',as:'Abt',t:'Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen.\n\nEin einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.\n\nNun gut. Der Chieminger Wipfel ist bereits in meinem Besitz. Zwei fehlen noch.\n\nSobald ich alle drei auf dem Hochfelln vereine, wird mir das Schicksal untertan sein.\n\nBis dahin sollen sie ruhig versuchen, mich aufzuhalten.'},
+      {u:'wraith',as:'Kundschafter',t:'Herr Abt, Juli hat seine Truppen mobilisiert. Der Druide Julebär bewacht persönlich den Ameranger Maibaum. Auch in Eggstätt wurden die Wachen verstärkt.\n\nAus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, dass Arnes Truppen in spätestens drei Wochen eintreffen.'},
+      {s:'Der Abt von Seeon',as:'Abt',t:'Dann haben wir drei Wochen.'}]},
+    {id:'juli',on:'day',day:3,say:[{s:'Juli',brief:1,t:'Herr Abt,\n\nDavid hat mir geschrieben, was Ihr vorhabt.\n\nDen Ameranger Maibaum habe ich gerade erst aufgestellt. Den bekommt Ihr nicht.\n\nFalls Ihr anderer Meinung seid, könnt Ihr das mit meiner Axt verhandeln!'}]},
+    {id:'julebaer',on:'meet',hero:'Julebär',say:[{s:'Julebär',cam:'Maibaum Amerang',t:'Ich hätte wissen müssen, dass Ihr beim Maibaumfest nicht bloß wegen des Freibiers aufgetaucht seid.'},{s:'Der Abt von Seeon',as:'Abt',t:'Ein guter Geistlicher interessiert sich für die Bräuche seiner Gemeinde.'},{s:'Julebär',t:'Und ein guter Druide schützt seine Bäume. Keinen Schritt weiter.'}]},
+    {id:'graf',on:'meet',hero:'Graf vom Inn',say:[{s:'Graf vom Inn',cam:'Maibaum Eggstätt',t:'Ihr habt schon genug Unglück über den Chiemgau gebracht. Diesen Baum bekommt Ihr nicht.'},{s:'Der Abt von Seeon',as:'Abt',t:'Das Glück ist bei Euch ohnehin verschwendet. Gebt es lieber jemandem, der etwas damit anfangen kann.'}]},
+    {id:'wipfel_a',on:'visit',obj:'Maibaum Amerang',noHero:'Julebär',missHero:'Julebär bewacht den Maibaum – erst an ihm vorbei.',give:['wipfel_a'],set:[{name:'Maibaum Amerang',img:'maibaum-leer',off:1}],stop:1},
+    {id:'wipfel_e',on:'visit',obj:'Maibaum Eggstätt',noHero:'Graf vom Inn',missHero:'Der Graf vom Inn bewacht den Maibaum – erst an ihm vorbei.',give:['wipfel_e'],set:[{name:'Maibaum Eggstätt',img:'maibaum-leer',off:1}],stop:1},
+    {id:'zwei',on:'have',n:2,arts:['wipfel_a','wipfel_e','wipfel_c'],say:[{img:'zwei-wipfel',t:'Der Abt spürt, wie sich die Macht der beiden Glückswipfel vereint. Ein Pfeil, der für sein Herz bestimmt war, verfehlt ihn um Haaresbreite. Ein morscher Ast fällt genau in dem Augenblick herab, als sich ein feindlicher Kundschafter darunter befindet.'},{s:'Der Abt von Seeon',as:'Abt',t:'Es funktioniert.'}]},
+    {id:'drei',on:'have',n:3,arts:['wipfel_a','wipfel_e','wipfel_c'],done:['wipfel'],say:[{s:'Der Abt von Seeon',as:'Abt',t:'Amerang, Eggstätt und Chieming. Endlich vereint. Jetzt noch auf den Hochfelln, bevor dieser übereifrige Blechritter hier auftaucht.'}]},
+    {id:'eile',on:'day',day:19,say:[{u:'wraith',as:'Kundschafter',t:'Herr Abt, Arnes Vorhut wurde gesichtet. Uns bleiben höchstens noch drei Tage.'},{s:'Der Abt von Seeon',as:'Abt',t:'Dann hört auf zu reden und macht den Weg frei!'}]},
+    {id:'ritual',on:'visit',obj:'Gipfelkreuz Hochfelln',arts:['wipfel_a','wipfel_e','wipfel_c'],miss:'Ohne alle drei Wipfel ist das Ritual sinnlos.',done:['wipfel','felln'],win:1,
+     say:[{img:'ritual',cam:'Gipfelkreuz Hochfelln',t:'Der Abt legt die drei geschnitzten Wipfel nebeneinander auf den Fels. Während er die Worte aus der alten Klosterchronik spricht, beginnt das Holz zu glühen.\n\nEin gewaltiger Donner erschüttert den Hochfelln. Die Macht der drei Maibäume geht auf den Abt über. Er blickt hinab auf das Land, das ihm zu Füßen liegt.'},{s:'Der Abt von Seeon',as:'Abt',t:'Der Herr gibt, der Herr nimmt. Nun bin ich der Herr. Und ich gedenke zu nehmen!'}]}]},
   {n:'Fünf gegen das Schicksal',d:'Seit dem Ritual verliert der Abt keine Schlacht mehr. Die letzten fünf freien Städte schließen sich zusammen.',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1}],
    towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
@@ -3080,7 +3101,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
   if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}}
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
-  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1}
+  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
  for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
   if((M.use||[]).includes(n)&&dev[n])campDevApply(h,dev[n]);else if(s.lv)campLevelTo(h,s.lv);
   for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
@@ -3137,26 +3158,34 @@ function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;
  await new Promise(res=>{const big=!!st.img&&!st.s,pic=campPic(st,big?512:st.brief?72:96),txt=String(st.t).split('\n\n').map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
   modal(`<div class="panel saypanel${st.brief?' brief':''}${big?' sayimg':''}" data-wait="1">${pic?`<div class="${big?'saybig':'saypic'}">${pic}</div>`:''}<div class="saytxt">${st.s||st.as?`<b class="saywho">${st.brief?'✉️ ':''}${st.as||st.s}</b>`:''/* Erzähler: ohne Namen, mit Bild */}${txt}<div class="choice" style="justify-content:flex-end;margin-top:4px"><button class="btn big" id="sayGo">Weiter ▶</button></div></div></div>`);
   const m=$('#modal');m.classList.add('say');m.classList.toggle('saytop',!!st.brief);/* Briefe brauchen viel Platz: oben */const t0=performance.now();$('#sayGo').onclick=()=>{if(performance.now()-t0<300)return;closeModal();res()}})}})()}
-function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean);
+function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
+ const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>t.replace('{wipfel}',`${mine.size}/3`));
+ for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */
  const left=M.days?M.days-G.day+1:null;return gs.join(' · ')+(left!=null?` · noch ${Math.max(0,left)} ${left===1?'Tag':'Tage'}`:'')}
 function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))return false;
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
  if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
  if(e.on==='day')return e.day==null||G.day>=e.day;
  if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero)return false;
+  if(e.noHero&&G.heroes.some(x=>baseName(x.name)===e.noHero)){if(e.missHero&&!UI.sim)toast(oIc(o)+e.missHero);return false}/* erst den Wächter besiegen */
   const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
   if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
- if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);return true}
+ if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);
+ if(e.on==='meet')return !!d.e&&baseName(d.e.name)===e.hero;
+ if(e.on==='have'){const n=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>e.arts.includes(a))).size;return n>=e.n}
+ return true}
 /* Auslöser prüfen und ausführen; 'stop', wenn ein Ereignis das normale Verhalten ersetzt (Sieg, stop) */
 async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return false;let r=false;
  for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);(g.vars=g.vars||{})['d_'+id]=G.day;r=r||true;
   if(e.pay&&d&&d.h){const P=G.players[d.h.owner];for(const k in e.pay)P.res[k]-=e.pay[k]}
+  if(e.give&&d&&d.h)d.h.arts.push(...e.give);/* Artefakte schenken (Glückswipfel) */
   for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
   const says=typeof e.say==='string'?(M.says||{})[e.say]:e.say;/* gemeinsame Dialoge mehrerer Ereignisse */
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
   if(e.goal){for(const k of e.goal)if(!g.goal.includes(k))g.goal.push(k);if(!UI.sim)toast('🎯 Neues Ziel: '+e.goal.map(k=>M.goals[k]).join(' · '),5000)}
   if(e.win||e.lose){await campSay(e.win?null:M.loseSay);campEnd(!!e.win);return 'stop'}if(e.stop)r='stop'}
+ if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
 async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');const M=campM();

@@ -826,6 +826,26 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,7),7,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,3),3,'Abt, Kundschafter, Abt');
+ const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name}});ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(/1\/3/.test(s1.goal),'Zähler: '+s1.goal);
+ await pg.evaluate(()=>{G.day=3;campTurn()});eq(await clickSay(pg,1),1,'Julis Brief');
+ const s2=await pg.evaluate(async()=>{closeModal();const a=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(a,mp);toast=t0;return {guard:toasts.some(x=>/Julebär bewacht/.test(x)),arts:a.arts.length}});
+ ok(s2.guard,'kein Hinweis auf den Wächter');eq(s2.arts,1,'Wipfel trotz Wächter');
+ const fight=async n=>pg.evaluate(async n=>{const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
+ const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return {w,gone:!G.heroes.includes(e),tav:(G.players[1].tav||[]).some(x=>x.name===n)}},n);
+ await fight('Julebär');eq(await clickSay(pg,3),3,'Dialog Julebär');const b1=await win('Julebär');eq(b1.w,0,'Sieg über Julebär');ok(b1.gone&&!b1.tav,'Julebär nicht verschwunden: '+JSON.stringify(b1));
+ await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Amerang'))});eq(await clickSay(pg,2),2,'zwei Wipfel');
+ eq(await pg.evaluate(()=>G.objs.find(o=>o.name==='Maibaum Amerang').img),'maibaum-leer','Ameranger Baum ohne Wipfel');
+ await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');const b2=await win('Graf vom Inn');ok(b2.gone&&!b2.tav,'Graf nicht verschwunden');
+ await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Eggstätt'))});eq(await clickSay(pg,1),1,'alle drei');
+ eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["felln"]','Ziel Hochfelln');
+ await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt');await pg.waitForTimeout(400);
+ const s3=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s3.over,'kein Sieg');ok(s3.prog.dev['Der Abt von Seeon']&&s3.prog.done.includes(3),'Abt nicht gespeichert');
+ /* Beuteregel: Computer-Held mit Wipfeln gibt alle ab */
+ const s4=await pg.evaluate(async()=>{closeModal();UI.autoplay=true;campStart('maibaum',3);UI.autoplay=false;closeModal();const a=myHeroes()[0],j=G.heroes.find(x=>x.name==='Juli');j.arts.push('wipfel_a','wipfel_e','blade');a.arts=a.arts.filter(x=>x!=='wipfel_c');
+  const goal=campGoalTxt();a.army=emptyArmy();a.army[0]={t:'dragon',n:80};G.players[0].ai=true;await battle(side('hero',a),side('hero',j));G.players[0].ai=false;return {goal,abt:a.arts.join(),juli:(G.players[1].tav||[]).flatMap(x=>x.arts).join()}});
+ ok(/Juli trägt/.test(s4.goal),'Träger nicht angezeigt: '+s4.goal);ok(/wipfel_a/.test(s4.abt)&&/wipfel_e/.test(s4.abt),'Wipfel nicht erbeutet: '+s4.abt);ok(!/wipfel/.test(s4.juli),'Wipfel in Julis Taverne: '+s4.juli);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:90000});
 T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);UI.preview=null;startScreen(false);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
@@ -838,9 +858,10 @@ T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weite
  ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
  const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:localStorage.getItem('kk_cs_maibaum')}});
  ok(!/maibaum/.test(left.p||''),'Fortschritt nicht gelöscht');eq(left.cs,null,'Stand nicht gelöscht')});
-T('kampagne: Zeitlimit beendet die Mission als verloren, Nochmal startet sie neu',async pg=>{
- const r=await pg.evaluate(async()=>{UI.autoplay=true;campStart('maibaum',3);await sleep(200);UI.autoplay=false;closeModal();G.camp.fired.push('start');G.day=22;await campTurn();await sleep(200);
-  const txt=document.getElementById('modal').innerText,over=G.over;[...document.querySelectorAll('#modal button')].find(b=>/Nochmal/.test(b.innerText)).click();await sleep(400);return {txt,over,m:G.camp.m,day:G.day,again:!G.over}});
+T('kampagne: Zeitlimit beendet die Mission als verloren (mit Abschlussdialog), Nochmal startet sie neu',async pg=>{
+ await pg.evaluate(async()=>{UI.autoplay=true;campStart('maibaum',3);await sleep(200);UI.autoplay=false;closeModal();G.camp.fired.push('start','juli','eile');G.day=22;campTurn()});
+ eq(await clickSay(pg,2),2,'Abschlussdialog „Zu spät“');await pg.waitForTimeout(400);
+ const r=await pg.evaluate(async()=>{const txt=document.getElementById('modal').innerText,over=G.over;[...document.querySelectorAll('#modal button')].find(b=>/Nochmal/.test(b.innerText)).click();await sleep(400);return {txt,over,m:G.camp.m,day:G.day,again:!G.over}});
  ok(r.over&&/Mission verloren/.test(r.txt),'kein Ende nach Ablauf: '+r.txt.slice(0,200));eq(r.m,3,'gleiche Mission');eq(r.day,1,'neu gestartet');ok(r.again,'läuft wieder')});
 T('menü: Speicherplatz messen zählt Belegung und freien Platz, räumt die Probe-Einträge weg, lässt Spielstände unberührt und meldet still',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
