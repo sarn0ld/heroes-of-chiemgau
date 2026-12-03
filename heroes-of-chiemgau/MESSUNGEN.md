@@ -29,6 +29,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 |---|---|---|
 | `node tests/schwierigkeit.js 200 300 200` | Siegquote je Stufe (leicht/normal/schwer), Fraktionen zufällig | ≈ 2,5 min |
 | `node tests/schwierigkeit.js 0 0 0 chiemgau 100` | Stufe „brutal“ (fünfte Zahl) | ≈ 1 min |
+| `MENSCH=6,0.7 FAC=kingdom node tests/schwierigkeit.js 0 0 100` | wie oben, aber Spieler 0 spielt **wie ein Mensch** (Menschen-Modell, siehe unten); zählt auch Spaziergänge (Sieg bis Tag 12) | ≈ 2–3 min je 100 (mit `TABS=2` mehrere Läufe parallel) |
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
@@ -64,6 +65,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
     - Haupt-Held holt bei Rückstand und nur einer Stadt die ganze Garnison und nimmt die nächste schlagbare neutrale Stadt (Angriff ab 1,5-facher Wache wie sonst): **41 %** (bis Tag 12: 38) – wirkungslos. Greift selten: Der Computer nimmt in der Simulation meist schon an Tag 4–6 von selbst eine neutrale Stadt; in der Partie des Spielers hätte die Kraft (≈ 6 900 mit Garnison gegen Ruhpolding 4 022 × 1,5) kaum gereicht.
     - Dasselbe, aber mutiger (Angriff ab 1,15-facher Wache, wie brutal): **47 %** (bis Tag 12: 54) – schadet. Greift in 173/300 Partien (im Schnitt ab Tag 8), nimmt danach in 57 von 132 Fällen eine neutrale Stadt, verliert dabei aber Truppen bzw. lässt die Heimatstadt leer.
     - **Menschen-Modell für die Simulation (12/2026):** Echte Spielverläufe (28 Partien 1:1) zeigen: Menschen greifen Monster/Städte bis Tag 12 im Median bei 5,8-facher Übermacht an (Computer 3,0) und verlieren je Kampf im Mittel 5 % (Computer 21 %, auch bei gleicher Übermacht etwa die Hälfte). Ihr Vorsprung wächst (Median Mensch:KI Tag 5/8/10: 1,1/1,5/1,5), in der alten Simulation schrumpft er (0,8/0,6/0,5). Echte Partien auf schwer: der Mensch gewann 4 von 7 – weit über dem gemessenen 1/8. Modell (nur Mess-Skript, Spieler 0): Monster erst ab 6-facher Übermacht, 70 % der Verluste nach gewonnenem Kampf zurück, ab Tag 2 bis zu 2 Helden, ohne den Gold-Zuschlag für „schwer“. Ergibt Tag 5/8 Median 1,4/1,6 (über 1,75: 28 %/42 %), Mensch gewinnt 42 % – nah an echten Partien. Die Aufholregel greift dort in rund einem Drittel der Partien.
+    - **Bestätigung (weitere je 300 Partien):** ohne 42,7 % / Spaziergänge 8,3 %, Garnison + Stadt 48,0 % / 8,0 % – kein Unterschied. Zusammen (je 600): ohne 43,7 % / 10,2 %, Garnison + Stadt 45,5 % / 7,8 % (1,4 Standardfehler). Alte Simulation schwer mit Garnison + Stadt: 20/200 (10 %). **Gewählt: Garnison + Stadt** (schadet nicht, Tendenz zu weniger Spaziergängen; Wunsch des Spielers).
     - **Vergleich mit Menschen-Modell (je 300 Partien, Königreich gegen schwer):** ohne Regel: Mensch gewinnt 44,7 %, Spaziergang (Sieg bis Tag 12) 12,0 %; zweiter Held 47,3 % / 10,7 %; Garnison + Stadt 43,0 % / **7,7 %**; mutig 46,7 % / 8,3 %; Truppen-Bonus (+50 % neue Truppen zum Wochenbeginn) 48,0 % / **7,0 %**. Unterschied der Spaziergänge (12 % gegen 7–8 %) etwa 2 Standardfehler.
     - **Fazit der alten Simulation (überholt):** Verhaltensregeln für einen weit zurückliegenden Computer helfen nicht – entweder greifen sie nicht oder sie schwächen ihn. Normal-schwer blieb dabei jeweils bei 11–14 %.
     Mess-Skript mit Eroberungen je Held: Erweiterung von `schwierigkeit.js` um `BOOST` (Armee/Gold der eigenen Seite) und Eroberungsliste (nächster Computer-Held zur Stadt).
@@ -80,6 +82,28 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   - Vorher waren es 19 % bzw. 31 %. Der Spieler fand das zu häufig.
 - **Nach jeder Balance-Änderung** die Schwierigkeit messen (mindestens 200/300/200 Partien).
   - Bei Abweichungen über das KI-Einkommen nachsteuern: `AIF(p)`, `WBG_AI`, `BRUTAL_GOLD`.
+
+### Menschlichere Messung (Menschen-Modell, ab 12/2026)
+
+- **Warum:** In `tests/schwierigkeit.js` spielt Spieler 0 sonst mit der KI-Logik. Echte Spieler spielen anders, deshalb taugt KI gegen KI nur für Vergleiche unter Computern.
+  - Echte Spielverläufe (28 Partien 1:1, Stand 12/2026): Menschen greifen Monster und Städte bis Tag 12 im Median erst bei **5,8-facher** Übermacht an (Computer: 3,0) und verlieren je Kampf im Mittel **5 %** ihrer Stärke (Computer: 21 %; auch bei gleicher Übermacht nur etwa die Hälfte). Sie haben ab Tag 5 im Schnitt 1,6 Helden und an Tag 10 rund 2 Städte.
+  - Dadurch wächst ihr Vorsprung: Median Mensch:Computer an Tag 5/8/10 = 1,1/1,5/1,5. In der KI-gegen-KI-Simulation schrumpft er (0,8/0,6/0,5).
+- **Modell** (`tests/mensch-modell.js`, nur in Messungen, wird mit `MENSCH=<vorsicht>,<rückgabe>` geladen; verändert das Spiel selbst nicht):
+  - Spieler 0 greift Monster erst ab `<vorsicht>`-facher Übermacht an (`MENSCH_MON`).
+  - Nach einem gewonnenen Kampf bekommt er `<rückgabe>` seiner Verluste zurück (`MENSCH_REF`, steht für geschickteres Kämpfen).
+  - Ab Tag 2 bis zu 2 Helden; kein Gold-Zuschlag der Stufe (Spieler 0 gilt in der Simulation als Computer).
+- **Eichung:** `MENSCH=6,0.7` passt am besten zu den echten Partien auf schwer (Tag 5/8 Median 1,4/1,6, über 1,75-fach 28 %/42 %; echt: Median 1,5, 43–57 %). Neu eichen, wenn sich das Spiel stark ändert: Verläufe aus den Berichten (`hist[d].s`, `hist[d].g`, `blog`) mit `ki`-Schnappschüssen der Messung vergleichen.
+- **Ergebnis je Stufe** (Königreich, Chiemgau, Menschen-Modell; 12/2026) und echte Partien der Spieler (beendete 1:1-Partien bis 3.12.2026):
+
+  | Stufe | Menschen-Modell: Mensch gewinnt | echte Partien: Mensch gewinnt | bisheriges Ziel (KI gegen KI) |
+  |---|---|---|---|
+  | leicht | 96 % (100 Partien) | 1 von 1 | ≈ 7/8 |
+  | normal | 92 % (100) | 9 von 10 | ≈ 5/8 |
+  | schwer | 44–46 % (1 200) | 4 von 6 | ≈ 1/8 |
+  | brutal | 5 % (100) | 2 von 4 | 1–3 % |
+
+  Die bisherigen Zielwerte gelten für KI gegen KI und sind weiter gültig, um Änderungen zu vergleichen. **Für Menschen sind alle Stufen deutlich leichter.** Ob die Zielwerte für das Menschen-Modell neu festgelegt werden (z. B. schwer ≈ 1/3, brutal ≈ 10 %), entscheidet der Spieler.
+- **Gleichmäßigkeit:** Neben der Siegquote die **Spaziergänge** zählen (Mensch gewinnt bis Tag 12; Skript gibt sie aus). Auf schwer: ohne Aufholhilfe 10,2 %, mit Aufholhilfe (Garnison + Stadt) 7,8 % (je 600 Partien; 1,4 Standardfehler, also nur eine Tendenz).
 
 ### Wie ein Mess-Skript gebaut ist
 
