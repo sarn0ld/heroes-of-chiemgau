@@ -1209,7 +1209,7 @@ async function beginHumanTurn(){
   await new Promise(res=>{modal(`<div class="panel" data-ask="1" style="text-align:center;min-width:min(340px,94vw)"><div class="dlg-img">${h?heroIcon(h,170):''}</div><h2 style="color:${pl.color}">${pl.name} ist dran</h2><p>Gib das Gerät an <b>${pl.name}</b> weiter.</p><div class="choice even"><button class="btn big" id="hoGo">▶ Los geht’s</button></div></div>`);
    document.getElementById('modal').style.background='#120d08';$('#hoGo').onclick=()=>{document.getElementById('modal').style.background='';closeModal();res()}})}
  startTurn()}
-function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}try{localStorage.setItem('kk_auto',JSON.stringify(G))}catch(e){}}
+function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=JSON.stringify(G);try{localStorage.setItem('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_auto',st)}catch(e2){}}}
 function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=localStorage.getItem('kk_auto');return s?JSON.parse(s):null}catch(e){return null}}
 /* Online „wählt selbst“: Held und Fraktion beim ersten eigenen Zug wählen und übernehmen */
@@ -3244,7 +3244,10 @@ devModelInit();
 /* Spielverläufe gehen immer an den Server (kein Schalter mehr; Hinweis in den Einstellungen). kind: 'start' (neues Spiel), 'save' (Spielstand), 'abort' (unbeendetes Spiel durch neues ersetzt), ohne = Spielende; gid verbindet die Berichte einer Partie */
 function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
  const meta={...(kind?{kind}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
- sendReport(st,meta).catch(()=>{try{const q=JSON.parse(localStorage.getItem('kk_repq')||'[]');q.push({st,meta});localStorage.setItem('kk_repq',JSON.stringify(q.slice(-3)))}catch(e){}})}
+ sendReport(st,meta).catch(()=>repQueue({st,meta}))}
+/* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
+function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}
+ while(q.length){try{localStorage.setItem('kk_repq',JSON.stringify(q));return}catch(e){q.shift()}}try{localStorage.removeItem('kk_repq')}catch(e){}}
 async function flushReports(){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}if(!q.length||!reportSrv())return;const rest=[];
  for(const x of q){try{await sendReport(x.st,x.meta)}catch(e){rest.push(x)}}try{localStorage.setItem('kk_repq',JSON.stringify(rest))}catch(e){}}
 function boot(data){setTimeout(()=>flushReports().catch(()=>{}),4000);loadAssets();resize();loop();
