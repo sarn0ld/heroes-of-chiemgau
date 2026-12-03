@@ -1,12 +1,12 @@
 # Kampagne – technischer Umsetzungsplan
 
-Gehört zu `KAMPAGNE.md` („Die drei Maibäume des Schicksals“, Anforderungen F01–F19). Dort stehen Geschichte, Dialoge und Wünsche; hier steht, wie das in `index.html` gebaut wird, was der Code heute schon kann und was vorher entschieden oder gemessen werden muss. Stand 12/2026, geprüft am Code von `develop` (a10fafc). Noch nichts davon ist gebaut.
+Gehört zu `KAMPAGNE.md` („Die drei Maibäume des Schicksals“, Anforderungen F01–F19). Dort stehen Geschichte, Dialoge und Wünsche; hier steht, wie das in `index.html` gebaut wird, was der Code heute schon kann und was vorher entschieden oder gemessen werden muss. Stand 12/2026, geprüft am Code von `develop` (a10fafc). Noch nichts davon ist gebaut. Die Entscheidungen des Spielers vom 03.12.2026 stehen in Abschnitt 6 und sind in den Plan eingearbeitet.
 
 ## 1. Ergebnis der Prüfung in Kürze
 
 - **Speicherplatz ist kein Hindernis für die Kampagne.** Der Kampagnenstand selbst braucht nur wenige KB. Eng ist höchstens der Platz, den die normalen Spielstände schon heute belegen (Abschnitt 3) – das muss einmal am iPhone gemessen werden.
 - **Die Karte ist heute nicht „bestehend“, sondern wird bei jedem Start neu gewürfelt** (Geländerauschen, Sägewerke, Monster, sogar die Maibäume verschieben sich um ein bis drei Felder). Für handgebaute Missionen braucht es eine feste Zufallssaat je Mission. Das ist die wichtigste technische Voraussetzung.
-- **Drei Regeln des Spiels widersprechen dem Plan** und brauchen Ausnahmen: besiegte Helden fliehen in die Taverne und werden neu angeheuert (Wächter kämen zurück), der Sieger erbeutet die Hälfte der Artefakte (Glückswipfel gingen verloren), und das Spiel endet, sobald nur noch ein Team lebt (Kapitel I endet anders).
+- **Drei Regeln des Spiels berühren den Plan:** besiegte Helden fliehen in die Taverne und werden neu angeheuert (Wächter kämen zurück – Ausnahme nötig), das Spiel endet, sobald nur noch ein Team lebt (Kapitel I endet anders – Ausnahme nötig), und der Sieger erbeutet die Hälfte der Artefakte. Letzteres gilt nach Entscheidung des Spielers auch für die Glückswipfel und braucht deshalb eine Zusatzregel, damit Kapitel IV lösbar bleibt (4.3).
 - **Vieles ist schon da:** alle Porträts, die drei Maibäume, Kloster Seeon, Gipfelkreuz Hochfelln, Amulett des Magus, Glück als Fähigkeit, Dialoge als Promise (`ask`), Kamera (`centerOn`), mehrere Helden und Städte verschiedener Fraktionen je Spieler, genau 12 Städte auf der großen Karte (5 + 7 fürs Finale).
 
 ## 2. Was der Code heute kann – und was fehlt
@@ -20,7 +20,7 @@ Gehört zu `KAMPAGNE.md` („Die drei Maibäume des Schicksals“, Anforderungen
 | Startaufbau | `genWorld` vergibt Startstädte nach Teams aus festen Listen, je Spieler ein Held in der Hauptstadt | eigener Missionsaufbau nach der Erzeugung (4.3) |
 | Helden | `makeHero(…,want)` baut benannte Helden; Werte = Grundwerte + Eigenheiten + Aufstiege | Entwicklung als absolute Werte speichern und setzen |
 | Besiegte Helden | fliehen in `P.tav`, KI heuert sie wieder an (`rehireHero`) | Wächter (`h.stay`) verschwinden endgültig |
-| Artefakt-Beute | Sieger nimmt die Hälfte, zufällig (Kampfende, Zeile ~1836) | Quest-Artefakte davon ausnehmen |
+| Artefakt-Beute | Sieger nimmt die Hälfte, zufällig (Kampfende, Zeile ~1836); der Rest geht mit dem Verlierer in die Taverne | gilt auch für die Wipfel (Entscheidung 1); Zusatzregel für Wipfel in der Taverne (4.3) |
 | Zufällige Artefakte | `Object.keys(ART)` in `genWorld` | Quest-Artefakte mit Kennzeichen `q` ausschließen |
 | Glück | Fähigkeit `glueck` Stufe 1–3 (Grundlagen, Fortgeschritten, Experte), Deckel +3, Glückstreffer mit Chance Glück/16 | „meisterhaft“ = Experte (Stufe 3, 19 % doppelter Schaden); keine neue Mechanik nötig |
 | Stufenaufstieg | `gainXp` ohne Grenze | Grenze einbauen (4.6) |
@@ -82,13 +82,13 @@ Hochgerechnet (nicht gemessen) sind das an Tag 90 etwa 240 KB. Drei Viertel eine
 - `campCrop(x0,y0,w,h)` nach der Erzeugung: Gelände, Nebel, Objekte, Beschriftungen und Helden auf das Rechteck zuschneiden und verschieben, Fähren ohne Gegenstück entfernen, danach `fixReach()` (bindet Abgeschnittenes an). `G.W`/`G.H` schrumpfen wirklich – keine unsichtbaren Mauern, Kamera, Rückblick und Ebenen-Zwischenspeicher rechnen ohnehin mit `G.W`/`G.H`.
 - `G.map` bleibt `'hh'` (Texturen, Kampfhintergründe). Zur Laufzeit hängen daran nur `bigBoost` und `aiHeroCap`; beides stellt die Mission selbst ein.
 
-Vorschläge für die Ausschnitte (Kachelkoordinaten der großen Karte, mit einem Kartenbild abzustimmen):
+Ausschnitte (Kachelkoordinaten der großen Karte; mit dem Spieler am Kartenbild abgestimmt, gelten als Ausgangspunkt – beim Bau jeder Mission wird mit der Saat fein nachgeschoben und ein Bild zur Freigabe gezeigt):
 
 | Kapitel | Rechteck x / y | Größe | Enthält |
 |---|---|---|---|
-| I | 6–47 / 3–33 | 42×31 | Wasserburg, Amerang, Gars, Trostberg (Vorschlag: Heinz sitzt in Trostberg, neben seiner Höhlenburg Stein) |
+| I | 10–47 / 13–33 | 38×21 | Wasserburg, Amerang, Kloster Seeon, Trostberg (Heinz, neben seiner Höhlenburg Stein). Oben und links gekürzt; Gars liegt außerhalb (Stefans Festung soll nicht schon hier erobert werden) |
 | II | 20–70 / 3–40 | 51×38 | Burghausen, Gars, Trostberg, Chieming; Traunstein knapp außerhalb |
-| III | 20–46 / 5–28 | 27×24 | Gars, Trostberg, dazwischen das Versteck |
+| III | 10–46 / 5–31 | 37×27 | Gars, Wasserburg (neutral), Trostberg. Stefan startet oben links neben Gars am Westufer, zieht am Inn entlang nach Süden an Wasserburg vorbei zum Versteck und dann nach Osten nach Trostberg |
 | IV | 11–54 / 14–55 | 44×42 | Wasserburg, Traunstein, Prien, Trostberg, drei Maibäume, Seeon, Hochfelln; Rosenheim und Ruhpolding außerhalb |
 | V | ganze Karte | 86×80 | alle 12 Städte |
 
@@ -98,9 +98,11 @@ Ablauf von `campStart(c,m)`: Welt mit Saat erzeugen → zuschneiden → `campSet
 
 - `genWorld` bekommt nur eine kleine Erweiterung: ein Platz darf seine Startstadt nennen (`slot.town`), damit Wächterstärken und Minen zur Mission passen. Alles Weitere macht `campSetup` danach: Parteien, Stadtbesitz und Fraktion (Garnison und Verfügbarkeit neu aufbauen wie in `applyPick`), Helden setzen, Armeen, Startmittel, zusätzliche Objekte (Sägewerke, Versteck), Orte kennzeichnen.
 - **Entwicklung übernehmen** (`campDevApply`): Stufe, Erfahrung, vier Grundwerte, Fähigkeiten, Zauber, ausdrücklich genannte Artefakte – als absolute Werte, auch für KI-Helden (Juli in IV). Danach die Vorgabe der Mission (Abt: Glück mindestens Stufe 2 in IV, Stufe 3 in V).
-- **Ruhende Partei** `P.idle`: `aiTurn` überspringt sie (David in Trostberg, Kapitel III).
+- **Ruhende Partei** `P.idle`: `aiTurn` überspringt sie (David in Trostberg, Kapitel III). Ihre Stadt lässt sich betreten, aber nicht angreifen und nicht nutzen.
+- **Wasserburg in Kapitel III** ist neutral und damit eroberbar. Vorgabe „kurze Mission ohne Wiederaufbau“: die Garnison so stark setzen (Festung), dass Stefans kleine Armee sie nicht nimmt – beim Bau der Mission mit dem Spieler klären, ob die Eroberung als Bonus möglich sein soll.
 - **Wächter** `h.stay`: `aiHeroTurn` überspringt sie, sie fliehen und kapitulieren nicht, nach der Niederlage kommen sie nicht in die Taverne. Sie gehören einer vorhandenen Partei (Julebär zu Julis Partei in IV).
-- **Quest-Artefakte**: drei Einträge in `ART` mit `q:1`, ohne Werte. Nicht zufällig auf der Karte, nicht erbeutbar. Den Wipfel gibt der Maibaum beim Besuch, sobald der Wächter besiegt ist; steht der Wächter noch, löst der Besuch Dialog und Kampf aus. Das Amulett des Magus (Kapitel III) ist das vorhandene Artefakt, als bewachtes Objekt von der Mission gesetzt.
+- **Quest-Artefakte**: drei Einträge in `ART` mit `q:1`, ohne Werte. Nicht zufällig auf der Karte. Den Wipfel gibt der Maibaum beim Besuch, sobald der Wächter besiegt ist; steht der Wächter noch, löst der Besuch Dialog und Kampf aus.
+- **Wipfel sind erbeutbar wie jedes Artefakt** (Entscheidung 1): Verliert der Abt gegen einen Helden, nimmt der Sieger zufällig die Hälfte seiner Artefakte, Wipfel eingeschlossen. Gegen Garnisonen und Kreaturen gibt es wie bisher keine Beute. Damit die Mission lösbar bleibt, braucht es eine Zusatzregel, denn ein Wipfel bei einem Helden in der Taverne wäre unerreichbar: **Wird ein Computer-Held besiegt, gehen alle seine Wipfel an den Sieger** (nicht nur die Hälfte, keiner wandert in die Taverne). Die Zielanzeige nennt, welcher Held gerade welchen Wipfel trägt, und der Träger ist auf der Karte auch im Nebel markiert – sonst sucht der Spieler bei 21 Tagen blind. Das Amulett des Magus (Kapitel III) ist das vorhandene Artefakt, als bewachtes Objekt von der Mission gesetzt.
 - **Ortszustände**: Maibaum mit `o.img` (alter Baum, leerer Ständer – der Bildwechsel über `o.img` existiert schon bei den Wasserburg-Wahrzeichen) und `o.off` (kein Glücksbonus). Zustand steht beim Missionsstart fest; ein Wechsel im Spiel (I.4) setzt `layer=null`.
 - **Taverne**: Figuren der Geschichte tauchen in keinem Angebot auf (`hirePool`, `tavOffer`).
 
@@ -152,28 +154,31 @@ Jede Etappe wird auf dem Sitzungs-Zweig gebaut und getestet und geht erst fertig
 | 5 | Kapitel V und Epilog: fünf Helden, Abt mit sieben Städten | mittel, vor allem Balance | Siegquote gemessen |
 | 6 | Feinschliff, Changelog, Berichte der ersten Spieler auswerten, veröffentlichen | klein | Spieler gibt frei |
 
-**Tests** (`tests/run.js`, Bereich `kampagne:`): Karte je Mission unverändert (Fingerabdruck), Missionsorte erreichbar, jeder Auslöser feuert genau einmal, Ziel-Reihenfolge (erst Tatort, dann Gars), Wächter kehrt nicht zurück, Wipfel nicht erbeutbar und nicht zufällig auf freien Karten, Stufengrenze, Zeitlimit, Speichern/Laden mitten in der Mission, Wiederholen ohne Aufaddieren, freies Spiel unverändert (kein `G.camp`).
+**Tests** (`tests/run.js`, Bereich `kampagne:`): Karte je Mission unverändert (Fingerabdruck), Missionsorte erreichbar, jeder Auslöser feuert genau einmal, Ziel-Reihenfolge (erst Tatort, dann Gars), Wächter kehrt nicht zurück, Wipfel wechseln bei Niederlage nach der Beute-Regel und kommen vollständig zurück, wenn ihr Träger besiegt wird, Wipfel nie in einer Computer-Taverne und nicht zufällig auf freien Karten, Stufengrenze, Zeitlimit, Speichern/Laden mitten in der Mission, Wiederholen ohne Aufaddieren, freies Spiel unverändert (kein `G.camp`).
 
 **Balance messen:** Die vorhandenen Messungen lassen Computer gegeneinander bis zur Vernichtung spielen; Missionen mit Zielen messen sie nicht. Geplant ist ein eigenes Skript `tests/kampagne.js`, das die Menschenseite mit dem Menschen-Modell (`tests/mensch-modell.js`) und einem einfachen Zieltreiber spielt und je Mission Siegquote und Dauer liefert – als Richtwert, wie üblich in 100er-Etappen von Haiku-Subagenten. Für das Finale (reine Eroberung) geht das direkt, für IV zählt vor allem die gemessene Wegezeit. Den Rest zeigen Probespiele auf der Vorschau und die Berichte.
 
 **Bilder** (Codex, danach `tools/bilder-klein.py`): alter morscher Maibaum, leerer Ständer, drei Glückswipfel. Optional Titelbild, Maibaumfest, Ritual.
 
-## 6. Vom Spieler zu entscheiden
+## 6. Entscheidungen des Spielers (03.12.2026)
 
-Zusätzlich zu den offenen Punkten in `KAMPAGNE.md`:
+| Nr. | Frage | Entscheidung |
+|---|---|---|
+| 1 | Wipfel bei einer Niederlage | **Erbeutbar wie normal** (Sieger nimmt die Hälfte der Artefakte). Folge: Zusatzregel und Anzeige des Trägers, siehe 4.3 |
+| 2 | Besiegte Wächter | **Endgültig weg**, keine Taverne, kein Wiederanheuern |
+| 3 | Trostberg in Kapitel III | **Verbündete, untätige Partei** (David); „hinbringen“ heißt die Stadt betreten |
+| 4 | Heinz in Kapitel I | **Trostberg**; Sägewerke setzt die Mission fest |
+| 5 | Erfahrung über der Stufengrenze | **Verfällt** (bleibt knapp unter der nächsten Stufe stehen) |
+| 6 | Schwierigkeit | **Fest je Mission**, von Hand abgestimmt; Auswahl lässt sich später nachrüsten |
+| 7 | Fortschritt sichern | **Still mit dem Bericht an den Server** bei jedem Missionsabschluss; kein eigener Knopf |
+| 8 | Kartenausschnitte | Vorschläge gelten **als Ausgangspunkt**, je Mission Bild zur Freigabe. Änderungen: Kapitel I oben und links kürzer; Kapitel III größer mit Wasserburg als neutraler Stadt, Start oben links neben Gars, Weg am Inn entlang nach Süden (Tabelle in 4.2) |
 
-1. **Wipfel sind nie erbeutbar** (Ausnahme von der Beute-Regel) – einverstanden?
-2. **Wächter verschwinden nach der Niederlage endgültig** statt in die Taverne zu fliehen.
-3. **Trostberg in Kapitel III** gehört einer verbündeten, untätigen Partei (David); „hinbringen“ heißt die Stadt betreten.
-4. **Heinz in Kapitel I:** Vorschlag Trostberg als seine Stadt; Sägewerke setzt die Mission fest.
-5. **Stufengrenze:** überschüssige Erfahrung verfällt (Vorschlag) oder wird aufgehoben.
-6. **Schwierigkeit:** je Mission fest eingestellt (Vorschlag für den Anfang) oder vom Spieler wählbar. Wählbar verdreifacht den Messaufwand.
-7. **Fortschritt zusätzlich auf dem Server sichern** (Abschnitt 3, Punkt 4).
-8. **Kartenausschnitte** aus 4.2.
+Weiter offen sind die Punkte aus `KAMPAGNE.md` (Startarmeen, Stärke von Heinz, Lage des Verstecks, Wächter in Eggstätt, Startwerte im Finale, Balance, endgültige Stufengrenzen). Neu dazugekommen: ob Wasserburg in Kapitel III eroberbar sein soll (4.3) und wem Gars in Kapitel III gehört (nach Kapitel II hält Arne es – als Gegner, der Stefan jagt, oder nur als Kulisse).
 
 ## 7. Risiken
 
 - **Zeitlimit in IV** (21 Tage, drei Wipfel, zwei Wächter, Gipfel): ob das zu Fuß reicht, ist ungeprüft. Früh in Etappe 4 die Wegezeiten messen, sonst Limit oder Startort ändern.
+- **Erbeutbare Wipfel in IV:** Eine Niederlage gegen Juli kostet neben Armee, Gold und Tagen auch Wipfel, die erst zurückerobert werden müssen. Der Computer weiß nichts vom Wert der Wipfel: Juli kann sich damit in Wasserburg hinter die Mauern stellen. Das Zeitlimit muss diesen Fall einmal verkraften, sonst ist eine einzige Niederlage das Ende der Mission – beim Messen eigens prüfen. Die KI-Regeln selbst werden dafür nicht angefasst.
 - **Finale:** eine KI-Partei mit sieben Städten und mehreren Armeen gegen fünf Städte in einer Hand gab es noch nie; die KI-Regeln für „brutal“ dürfen dafür nicht angefasst werden (`MESSUNGEN.md`). Stellschrauben sind Stufe, Einkommen, Startarmeen und Ausbau.
 - **Saat und Kartenänderungen:** siehe 4.2; der Fingerabdruck-Test macht es sichtbar, verhindert es aber nicht.
 - **Dateigröße:** Dialoge und Missionsdaten machen `index.html` um geschätzt 30–40 KB größer (heute 424 KB). Unkritisch; auslagern in eine eigene Datei wäre möglich, widerspricht aber „eine einzige Datei“.
