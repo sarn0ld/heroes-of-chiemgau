@@ -789,6 +789,29 @@ T('karte: gemerkter Weg zu einer Stadt (neuer Tag, Held gewählt) zeigt Ziel und
   t.gar=emptyArmy();t.gar[0]={t:'dragon',n:20};for(let i=0;i<G.W*G.H;i++)G.fog[ME()][i]=1;
   h.plan=idx(t.x,t.y);status('');A.selHero(h.id);return {s:document.getElementById('status').textContent,n:t.name,path:!!UI.path}});
  ok(r.path,'Weg nicht wiederhergestellt');ok(r.s.includes(r.n)&&/Stärke:/.test(r.s),'Statuszeile: '+r.s)});
+T('ki: brutal – bündelt für eine neutrale Stadt erst 3 Tage nach der letzten und mit etwas Reserve',async pg=>{
+ const r=await pg.evaluate(()=>{__start({diff:'brutal'});UI.sim=true;const p=1,P=G.players[p];P.bot=true;G.day=10;const hs=G.heroes.filter(h=>h.owner===p);const m=hs[0];
+  const h2=JSON.parse(JSON.stringify(m));h2.id=9998;h2.x=m.x+1;G.heroes.push(h2);const t=G.objs.filter(o=>o.type==='town'&&o.owner<0).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
+  for(const o of G.objs)if(o.type==='town'&&o!==t)o.owner=p;/* nur diese eine Stadt kommt als Ziel in Frage */G.heroes.filter(h=>h.owner===0).forEach(h=>h.army=[{t:'gob',n:1},null,null,null,null,null,null]);
+  const unit=t.gar.find(Boolean).t,one=armyStr([{t:unit,n:1},null,null,null,null,null,null]);const g=armyStr(t.gar)*1.15;
+  const setA=f=>{for(const h of [m,h2]){h.army=[{t:unit,n:Math.max(1,Math.round(f*g/2/one/0.9))},null,null,null,null,null,null];const k=f*g/2/0.9/armyStr(h.army,h);h.army[0].n=Math.max(1,Math.round(h.army[0].n*k))}/* Heldenboni mitrechnen */P._bg=null;delete P._bg};const goal=()=>{Object.defineProperty(P,'_bg',{value:null,configurable:true});return aiBundleGoal(p)===t.id};
+  const c={};setA(1.1);c.knapp=goal();setA(1.35);c.reserve=goal();P.ntDay=9;c.frisch=goal();P.ntDay=7;c.dreiTage=goal();return c});
+ eq(r.knapp,false,'ohne Reserve gebündelt: '+JSON.stringify(r));eq(r.reserve,true,'mit Reserve nicht gebündelt: '+JSON.stringify(r));eq(r.frisch,false,'gleich die nächste Stadt');eq(r.dreiTage,true,'nach 3 Tagen wieder')});
+T('ki: brutal – Zuflucht besetzt: der Stärkere bleibt in der Stadt mit der Garnison, der andere lässt seine Truppen dort und flieht',async pg=>{
+ const r=await pg.evaluate(async()=>{const out={};
+  for(const fall of ['drinnenStark','draussenStark']){__start({diff:'brutal'});UI.autoplay=true;UI.sim=true;const p=1;G.players[p].bot=true;
+   const t=G.objs.find(o=>o.type==='town'&&o.owner===p),me=G.heroes.find(x=>x.owner===0),o=G.heroes.find(x=>x.owner===p);G.heroes=G.heroes.filter(x=>x.owner!==p||x===o);G.objs=G.objs.filter(x=>x.type!=='mon');/* keine Wächter im Weg (Zufallskarte) */
+   const free=(x,y)=>inMap(x,y)&&TER[G.terr[idx(x,y)]].p&&!objAt(idx(x,y))&&!heroAt(idx(x,y));
+   let hp=null;for(let d=2;d<=4&&!hp;d++)for(let dy=-d;dy<=d&&!hp;dy++)for(let dx=-d;dx<=d&&!hp;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===d&&free(t.x+dx,t.y+dy))hp=[t.x+dx,t.y+dy];
+   o.x=t.x;o.y=t.y;const h=JSON.parse(JSON.stringify(o));h.id=9999;h.name='Zweiter';h.x=hp[0];h.y=hp[1];G.heroes.push(h);
+   let mp=null;for(let d=1;d<=2&&!mp;d++)for(let dy=-d;dy<=d&&!mp;dy++)for(let dx=-d;dx<=d&&!mp;dx++)if(free(h.x+dx,h.y+dy)&&Math.max(Math.abs(h.x+dx-t.x),Math.abs(h.y+dy-t.y))>=2)mp=[h.x+dx,h.y+dy];me.x=mp[0];me.y=mp[1];
+   const U2=Object.keys(U).find(k=>U[k].aiv>100&&!U[k].x2);o.army=[{t:U2,n:fall==='drinnenStark'?20:5},{t:'gob',n:10},null,null,null,null,null];h.army=[{t:U2,n:fall==='drinnenStark'?5:20},{t:'gob',n:12},null,null,null,null,null];
+   t.gar=[{t:'gob',n:30},null,null,null,null,null,null];me.army=[{t:U2,n:400},null,null,null,null,null,null];o.mp=h.mp=maxMp(h);UI.aiRC=null;G.cur=p;
+   const n0=G.heroes.length;await aiHeroTurn(h);const inT=heroAt(idx(t.x,t.y));
+   out[fall]={drin:inT&&inT.name,drinN:inT?inT.army.filter(Boolean).reduce((s,x)=>s+x.n,0):0,gar:t.gar.filter(Boolean).length,anderer:(inT===o?h:o).army.filter(Boolean).length,weg:Math.max(Math.abs((inT===o?h:o).x-t.x),Math.abs((inT===o?h:o).y-t.y))}}
+  return out});
+ eq(r.drinnenStark.drin!=='Zweiter',true,'drinnen stark: '+JSON.stringify(r));eq(r.drinnenStark.anderer,1,'Truppen abgegeben: '+JSON.stringify(r));eq(r.drinnenStark.gar,0,'Garnison aufgenommen');
+ eq(r.draussenStark.drin,'Zweiter','draußen stark: '+JSON.stringify(r));eq(r.draussenStark.anderer,1,'Truppen dagelassen');eq(r.draussenStark.gar,0,'Garnison aufgenommen');ok(r.draussenStark.weg>=2,'geflohen: '+JSON.stringify(r))},{timeout:30000});
 T('ki: schwer – weit zurück (menschlicher Gegner mehr als 1,75-mal so stark, ab Tag 5): Haupt-Held holt die ganze Garnison und nimmt die nächste neutrale Stadt',async pg=>{
  const r=await pg.evaluate(async()=>{__start({diff:'hard'});UI.autoplay=true;const p=1,P=G.players[p];P.res.gold=5000;const h=G.heroes.find(x=>x.owner===0),k=G.heroes.find(x=>x.owner===p),t=G.objs.find(o=>o.type==='town'&&o.owner===p),c={};const base=JSON.stringify(h.army);
   const set=f=>{h.army=JSON.parse(base);let i=0;while(playerStr(0)<=f*playerStr(1)&&i++<400)for(const a of h.army)if(a)a.n+=Math.max(1,Math.ceil(a.n*0.05))};
