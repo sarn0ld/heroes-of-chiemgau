@@ -760,6 +760,18 @@ T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigen
   __start();autoSave();const free=localStorage.getItem('kk_auto');
   return {full,auto:auto.length,cz:/"cz":1/.test(auto),latin:!/[^\x00-\xff]/.test(auto),same:ref===back,cs:cs===auto,free:!/"cz"/.test(free)&&!/"camp":\{/.test(free)}});
  ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.auto<r.full/2,`nicht kleiner: ${r.auto} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.cs,'eigener Kampagnen-Stand fehlt');ok(r.free,'freies Spiel betroffen')});
+T('ki: Raubzug – Held in Gefahr in der eigenen Stadt nimmt eine nahe Mine und ist am Ende des Zugs wieder in der Stadt; zu weite oder bewachte Minen nicht',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const out={};
+  for(const [name,dist,guard] of [['nah',3,false],['weit',12,false],['bewacht',3,true]]){__start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),h=G.heroes.find(x=>x.owner===1);h.x=t.x;h.y=t.y;h.mp=maxMp(h);
+   const me=G.heroes.find(x=>x.owner===0);me.army=emptyArmy();me.army[0]={t:'sword',n:400};/* übermächtiger Feind in der Nähe */
+   let mi=-1;for(let r=dist;r<dist+4&&mi<0;r++)for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r]]){const x=t.x+dx,y=t.y+dy;if(!inMap(x,y))continue;const i=idx(x,y);if(TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)){mi=i;break}}
+   G.objs=G.objs.filter(o=>!(o.type==='mon'&&Math.hypot(o.x-t.x,o.y-t.y)<dist+6));const m=addObj({type:'mine',kind:'wood',owner:0,x:mi%G.W,y:(mi/G.W)|0});
+   if(guard){const gi=campFree(m.x,m.y,1);addObj({type:'mon',t:'spear',n:5,x:gi%G.W,y:(gi/G.W)|0})}
+   me.x=m.x+(m.x>t.x?3:-3);me.y=m.y;if(!TER[G.terr[idx(me.x,me.y)]].p||objAt(idx(me.x,me.y))){const fi=campFree(me.x,me.y,3);me.x=fi%G.W;me.y=(fi/G.W)|0}
+   G.players[1].diff='normal';G.cur=1;await aiHeroTurn(h);out[name]={owner:m.owner,home:h.x===t.x&&h.y===t.y,alive:G.heroes.includes(h)}}
+  __start();const t=G.objs.find(o=>o.type==='town'&&o.owner===1),h=G.heroes.find(x=>x.owner===1);h.x=t.x;h.y=t.y;G.players[1].diff='easy';const me=G.heroes.find(x=>x.owner===0);me.army=emptyArmy();me.army[0]={t:'sword',n:400};
+  out.leicht=await aiRaid(h);UI.sim=false;UI.autoplay=false;return out});
+ ok(r.nah.owner===1&&r.nah.home&&r.nah.alive,'nahe Mine: '+JSON.stringify(r.nah));ok(r.weit.owner===0,'zu weite Mine genommen');ok(r.bewacht.owner===0,'bewachte Mine genommen');eq(r.leicht,false,'Raubzug auf leicht')});
 T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
   for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const g1=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
@@ -775,15 +787,15 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  ok(d1.say,'kein Dialog zum Missionsbeginn');eq(d1.who,'','Prolog ohne Namen');ok(d1.pic,'Prolog ohne Bild');ok(/rgba\(0, 0, 0, 0\)|transparent/.test(d1.bg),'Dialog dunkelt die Karte ab: '+d1.bg);
  const n1=await clickSay(pg,4);eq(n1,4,'Prolog (3) + Brief (1)');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),fired:G.camp.fired.join(),hud:(document.querySelector('#mhud .cgoal')||{}).innerText||'',modal:document.getElementById('modal').style.display}));
- eq(s1.goal,'["holz"]','Ziel');ok(/70 Holz/.test(s1.hud),'Ziel in der Kopfzeile: '+s1.hud);ok(s1.modal!=='flex'||true,'');
+ eq(s1.goal,'["holz"]','Ziel');ok(/100 Holz/.test(s1.hud),'Ziel in der Kopfzeile: '+s1.hud);ok(s1.modal!=='flex'||true,'');
  await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});const n2=await clickSay(pg,2);eq(n2,2,'Bekanntmachung + Juli');
  const s2=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');G.players[0].res.wood=20;const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};
-  await interact(h,mp);toast=t0;const miss=toasts.some(x=>/70 Holz – du hast 20/.test(x));G.players[0].res.wood=85;const j=G.heroes.find(x=>x.name==='Juli');campLevelTo(j,3);
+  await interact(h,mp);toast=t0;const miss=toasts.some(x=>/100 Holz – du hast 20/.test(x));G.players[0].res.wood=115;const j=G.heroes.find(x=>x.name==='Juli');campLevelTo(j,3);
   const img=mp.img;const p=interact(h,mp);return {miss,over:G.over,img}});
  ok(s2.miss,'kein Hinweis bei zu wenig Holz');ok(!s2.over,'zu früh vorbei');eq(s2.img,'maibaum-alt','alter Maibaum vor dem Fest');
  const n3=await clickSay(pg,2);eq(n3,2,'Fest + Abt');await pg.waitForTimeout(400);
  const s3=await pg.evaluate(()=>({over:G.over,wood:G.players[0].res.wood,img:G.objs.find(o=>o.name==='Maibaum Amerang').img||null,prog:campProgOf('maibaum'),end:document.getElementById('modal').innerText,cs:localStorage.getItem('kk_cs_maibaum')}));
- ok(s3.over,'Mission nicht beendet: '+await pg.evaluate(()=>JSON.stringify({f:G.camp.fired,w:G.players[0].res.wood,m:document.getElementById('modal').innerText.slice(0,200)})));eq(s3.wood,15,'70 Holz verbraucht');eq(s3.img,null,'neuer Maibaum steht');eq(JSON.stringify(s3.prog.done),'[0]','Kapitel I erledigt');eq(s3.prog.dev.Juli.lv,3,'Juli gespeichert');
+ ok(s3.over,'Mission nicht beendet: '+await pg.evaluate(()=>JSON.stringify({f:G.camp.fired,w:G.players[0].res.wood,m:document.getElementById('modal').innerText.slice(0,200)})));eq(s3.wood,15,'100 Holz verbraucht');eq(s3.img,null,'neuer Maibaum steht');eq(JSON.stringify(s3.prog.done),'[0]','Kapitel I erledigt');eq(s3.prog.dev.Juli.lv,3,'Juli gespeichert');
  ok(/Mission geschafft/.test(s3.end)&&/Nächste Mission/.test(s3.end),'Endbildschirm: '+s3.end.slice(0,200));eq(s3.cs,null,'Kampagnen-Stand nach dem Ende gelöscht');
  await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
  eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});

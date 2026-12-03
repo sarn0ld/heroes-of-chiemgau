@@ -2033,8 +2033,8 @@ async function aiHeroTurn(h){
  for(let it=0;it<14;it++){
   if(!G.heroes.includes(h)||G.over||h.mp<70)return;
   const P=findPaths(h),z=zocMap(),hs=armyStr(h.army,h),pl=G.players[h.owner],th=aiThreats(h),here=idx(h.x,h.y);UI.aiMainId=(aiMain(h.owner)||{}).id;
-  /* in Gefahr und schon in eigener Stadt: dort bleiben */
-  if(th.length&&aiDanger(th,here)&&ownTownAt(here,h.owner))return;
+  /* in Gefahr und schon in eigener Stadt: dort bleiben – vorher noch ein Raubzug, wenn eine Mine hin und zurück im selben Zug erreichbar ist */
+  if(th.length&&aiDanger(th,here)&&ownTownAt(here,h.owner)){if(!tried.has('raub')){tried.add('raub');await aiRaid(h)}return}
   if(th.length&&aiDanger(th,here)&&!tried.has('tausch')){tried.add('tausch');if(await aiShelterSwap(h,th))continue}
   let best=null,bs=0;
   const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
@@ -2060,6 +2060,16 @@ async function aiHeroTurn(h){
   if(h.mp<=0)return;
  }
 }
+/* Raubzug (Wunsch des Spielers, 12/2026): Ein Computer-Held, der vor einem stärkeren Feind in seiner Stadt ausharrt, nimmt eine fremde (oder neutrale) Mine,
+   wenn er hin und zurück im selben Zug schafft (Weg höchstens die Hälfte seiner Bewegung, unbewacht), und kehrt sofort in die Stadt zurück – dort ist er sicher.
+   Nur ab „normal“ (AI_RAID). Gibt true zurück, wenn er losgezogen ist. */
+let AI_RAID=['normal','hard','brutal'];
+async function aiRaid(h){if(!G.players[h.owner].ai||!AI_RAID.includes(pDiff(h.owner)))return false;const home=objAt(idx(h.x,h.y));if(!home||home.type!=='town'||home.owner!==h.owner)return false;
+ const P=findPaths(h),z=zocMap();let best=null,bv=0;
+ for(const o of G.objs){if(o.type!=='mine'||ally(o.owner,h.owner))continue;const i=idx(o.x,o.y),d=P.dist[i];if(d===Infinity||d*2>h.mp||z[i]>=0)continue;/* bewachte Minen nicht */
+  const steps=pathTo(P,i);if(!steps.length||steps.slice(0,-1).some(s=>z[s]>=0))continue;const v=(o.owner>=0?2:1)*(o.kind==='gold'?1.5:1)/(1+d);if(v>bv){bv=v;best=steps}}
+ if(!best)return false;await moveHero(h,best);if(!G.heroes.includes(h)||G.over)return true;
+ if(idx(h.x,h.y)!==idx(home.x,home.y)){const back=pathTo(findPaths(h),idx(home.x,home.y));if(back.length)await moveHero(h,back)}return true}
 /* Computer auf normal/schwer/brutal (AI_SAFE_D): Das Ziel selbst ist sicher (consider), aber reichen die Bewegungspunkte nicht bis dorthin, bliebe der Held irgendwo unterwegs stehen –
    oft mitten in der Reichweite eines übermächtigen Feindes (so fielen in den Partien der Spieler die meisten Computer-Helden).
    Darum den Weg bis zum letzten sicheren Feld (oder einer eigenen Stadt) kürzen. Gibt es unterwegs keins, lohnt der Zug zu diesem Ziel heute nicht: null,
@@ -2974,11 +2984,11 @@ const CAMP={maibaum:{n:'Die drei Maibäume des Schicksals',d:'Fünf Freunde, ein
  ms:[
   {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],
    d:'Juli soll in Amerang einen neuen Maibaum aufstellen. Dummerweise sperrt Heinz vom Stein alle Holztransporte durch sein Gebiet.',
-   goals:{holz:'Bring mindestens 70 Holz zum Maibaum in Amerang'},
+   goals:{holz:'Bring mindestens 100 Holz zum Maibaum in Amerang'},
    ev:[{id:'start',on:'start',goal:['holz'],pro:1,say:[{s:'Julebär',brief:1,cam:'Juli',t:'Servus Juli,\n\nder Ameranger Maibaum ist so morsch, dass ihn mittlerweile sogar die Spechte meiden.\n\nWir brauchen einen neuen. Du wirst doch wohl irgendwo einen geraden Baum finden, den du noch nicht umgehauen hast.\n\nDen alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit Jahrhunderten so Brauch.\n\nDein Julebär'}]},
     {id:'heinz',on:'day',day:3,say:[{s:'Heinz vom Stein',as:'Heinz vom Stein – Bekanntmachung',brief:1,t:'Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.\n\nNachdem mir beim letzten Maibaumfest weder ein Ehrenplatz noch ein angemessener Anteil am Freibier zugestanden wurde, sehe ich mich zu dieser Maßnahme gezwungen.\n\nZuwiderhandlungen werden mit der gebotenen Härte geahndet.\n\nGezeichnet: Heinz vom Stein, Herr der Höhlenburg zu Stein an der Traun'},
      {s:'Juli',t:'Wegen einem Sitzplatz macht der Alte einen Krieg auf. Na gut. Irgendwo wird sich schon noch Holz finden lassen.'}]},
-    {id:'fest',on:'visit',obj:'Maibaum Amerang',res:{wood:70},pay:{wood:70},miss:'Für den neuen Maibaum brauchst du 70 Holz – du hast {wood}.',set:[{name:'Maibaum Amerang',img:null}],done:['holz'],win:1,
+    {id:'fest',on:'visit',obj:'Maibaum Amerang',res:{wood:100},pay:{wood:100},miss:'Für den neuen Maibaum brauchst du 100 Holz – du hast {wood}.'/* 100 statt 70: sicher Streit mit Heinz (Spieler 12/2026) */,set:[{name:'Maibaum Amerang',img:null}],done:['holz'],win:1,
      say:[{cam:'Maibaum Amerang',img:'maibaumfest',t:'Unter dem Jubel der Ameranger wird der neue Maibaum aufgestellt. Der alte geschnitzte Wipfel wird, wie es der Brauch verlangt, auf den neuen Baum gesetzt.\n\nDas Bier schmeckt besser als sonst, die Musik spielt fehlerfrei und selbst der Bürgermeister gewinnt mal beim Schafkopfen.\n\nUnter den Ehrengästen befindet sich auch der Abt von Seeon.'},
       {s:'Der Abt von Seeon',as:'Abt',t:'Ein bemerkenswerter Baum, mein lieber Juli. Wirklich bemerkenswert. Sagt, steht in Chieming nicht ein ganz ähnlicher?'}]}],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Heinz vom Stein',fac:'kingdom',town:'Trostberg',ai:1,diff:'hard'}/* „schwer“ (Wunsch des Spielers); befestigtes Trostberg wäre unschaffbar (tests/kampagne-sim.js, 12/2026) */],
