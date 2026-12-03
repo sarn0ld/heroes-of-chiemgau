@@ -1947,7 +1947,7 @@ function aiBehind(p){if(G.day<AI_BEHIND_DAY)return false;const me=playerStr(p);l
 /* brutal: Gibt es eine nicht verbündete Stadt oder einen feindlichen Helden, die der Haupt-Held allein nicht schlägt, alle Helden zusammen aber schon? (je Tag einmal berechnet) */
 /* brutal, Bündeln für eine neutrale Stadt (Wunsch des Spielers, 12/2026: etwas vorsichtiger): frühestens [0] Tage nach der letzten eingenommenen neutralen Stadt,
    und nur mit [1]-facher Stärke der Garnison, damit Held und neue Stadt danach nicht ausgedünnt dastehen. let: Messungen setzen [0,1.0] (wie vorher) */
-let AI_BUNDLE_NT=[3,1.2];
+let AI_BUNDLE_NT=[1,1.2];/* Abstand auf Wunsch des Spielers nur 1 Tag (eine neutrale Stadt je Tag) */
 function aiBundleGoal(p){const P=G.players[p],key=G.day+':'+G.heroes.length;if(P._bg&&P._bg.k===key)return P._bg.v;const m=aiMain(p);let v=null;
  if(m){const ms=armyStr(m.army,m),all=G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0);
   for(const o of G.objs){if(o.type!=='town'||ally(o.owner,p)||townGrace(o,p))continue;if(o.owner<0&&P.ntDay!=null&&G.day-P.ntDay<AI_BUNDLE_NT[0])continue;/* neutrale Städte nicht alle auf einmal */const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh&&!ally(vh.owner,p)?armyStr(vh.army,vh):0),need=ds*(o.owner>=0?AIF(p).agg:AI_BUNDLE_NT[1]);if(ms<=need&&all*0.9>need){v=o.id;break}}
