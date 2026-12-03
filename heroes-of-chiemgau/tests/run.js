@@ -725,8 +725,10 @@ T('menü: Speicherplatz messen zählt Belegung und freien Platz, räumt die Prob
  const r=await pg.evaluate(async()=>{__start();autoSave();await sleep(100);UI.reportServer='https://bericht.test';const auto=localStorage.getItem('kk_auto');localStorage.setItem('kk_qt_9','rest');/* Rest einer abgebrochenen Messung */
   const u0=storeUsage(),p=storeProbe(),left=Object.keys(localStorage).filter(k=>k.startsWith('kk_qt_')).length,same=localStorage.getItem('kk_auto')===auto;
   let ok2=true;try{localStorage.setItem('kk_probe_danach','x'.repeat(50000));localStorage.removeItem('kk_probe_danach')}catch(e){ok2=false}
+  UI.preview=false;closeModal();A.settings();await sleep(100);const hidden=![...document.querySelectorAll('#modal button')].some(b=>/Speicherplatz messen/.test(b.innerText));UI.preview=null;
   closeModal();A.settings();await sleep(100);const btn=[...document.querySelectorAll('#modal button')].find(b=>/Speicherplatz messen/.test(b.innerText));btn.click();await sleep(300);const txt=document.getElementById('modal').innerText;
-  return {u0,p,left,same,ok2,btn:!!btn,txt,autoLen:auto.length}});
+  return {u0,p,left,same,ok2,btn:!!btn,hidden,txt,autoLen:auto.length}});
+ ok(r.hidden,'Knopf auf der Hauptadresse sichtbar');
  ok(r.u0.g.auto>=r.autoLen&&r.u0.used>=r.u0.g.auto,'Belegung zählt den Autosave: '+JSON.stringify(r.u0));
  ok(r.p.free>1e6&&r.p.free8>=r.p.free&&r.p.total===r.p.used+r.p.free&&!r.p.open,'Messung: '+JSON.stringify(r.p));ok(r.p.wide,'Spielstand enthält Zeichen außerhalb von Latin-1 (zählt in Safari doppelt) – falls nicht mehr, Kommentar bei storeProbe anpassen');eq(r.left,0,'Probe-Einträge übrig');ok(r.same,'Autosave verändert');ok(r.ok2,'nach der Messung lässt sich nicht mehr speichern');
  ok(/Platz für/.test(r.txt)&&/Belegt/.test(r.txt)&&/Automatischer Spielstand/.test(r.txt),'Anzeige: '+r.txt.slice(0,200));
