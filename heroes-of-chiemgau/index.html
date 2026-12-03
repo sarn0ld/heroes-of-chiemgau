@@ -2070,7 +2070,9 @@ async function aiRaid(h){if(!G.players[h.owner].ai||!AI_RAID.includes(pDiff(h.ow
  let best=null,bv=0;
  for(const o of G.objs){if(o.type!=='mine'||ally(o.owner,h.owner))continue;const i=idx(o.x,o.y),d=P.dist[i];if(d===Infinity||d>h.mp||z[i]>=0)continue;/* bewachte Minen nicht */
   const steps=pathTo(P,i);if(!steps.length||steps.slice(0,-1).some(s=>z[s]>=0))continue;
-  for(const b of back){const r=b.P.dist[i];if(r===Infinity||d+r>h.mp*0.95)continue;const v=(o.owner>=0?2:1)*(o.kind==='gold'?1.5:1)/(1+d+r);if(v>bv){bv=v;best={steps,t:b.t}}}}
+  const stand=steps.length>1?steps[steps.length-2]:idx(h.x,h.y);let BP=null;/* der Held bleibt neben der Mine stehen: Rückweg genau von dort rechnen (nur für aussichtsreiche Minen) */
+  for(const b of back){const r=b.P.dist[i];if(r===Infinity||d+r>h.mp*1.2)continue;BP=BP||findPaths(Object.assign({},h,{x:stand%G.W,y:(stand/G.W)|0}),true);/* true: das eigene Feld des Helden (in der Stadt) zählt nicht als Hindernis */const rr=BP.dist[idx(b.t.x,b.t.y)];if(rr===Infinity||d+rr>h.mp*0.97)continue;
+   const v=(o.owner>=0?2:1)*(o.kind==='gold'?1.5:1)/(1+d+rr);if(v>bv){bv=v;best={steps,t:b.t}}}}
  if(!best)return false;await moveHero(h,best.steps);if(!G.heroes.includes(h)||G.over)return true;
  if(idx(h.x,h.y)!==idx(best.t.x,best.t.y)){const bk=pathTo(findPaths(h),idx(best.t.x,best.t.y));if(bk.length)await moveHero(h,bk)}return true}
 /* Computer auf normal/schwer/brutal (AI_SAFE_D): Das Ziel selbst ist sicher (consider), aber reichen die Bewegungspunkte nicht bis dorthin, bliebe der Held irgendwo unterwegs stehen –

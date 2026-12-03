@@ -775,7 +775,7 @@ T('ki: Raubzug – Held (in der eigenen Stadt oder unterwegs) nimmt eine Mine, w
   {const {t,h}=setup();mine(tileAt(h,200,h.mp*0.4));G.players[1].diff='easy';out.leicht=await aiRaid(h)}
   UI.sim=false;UI.autoplay=false;return out});
  ok(r.nah.r0&&r.nah.owner===1&&r.nah.home,'nahe Mine: '+JSON.stringify(r.nah));ok(!r.weit.r0&&r.weit.owner===0,'zu weite Mine: '+JSON.stringify(r.weit));ok(!r.bewacht.r0&&r.bewacht.owner===0,'bewachte Mine: '+JSON.stringify(r.bewacht));
- ok(!r.unterwegs.ok0||(r.unterwegs.r0&&r.unterwegs.owner===1&&r.unterwegs.home),'unterwegs: '+JSON.stringify(r.unterwegs));eq(r.leicht,false,'Raubzug auf leicht')},{timeout:60000});
+ ok(!r.unterwegs.r0||(r.unterwegs.owner===1&&r.unterwegs.home),'unterwegs nicht zurück: '+JSON.stringify(r.unterwegs));/* ob er losgeht, entscheidet der genaue Rückweg; wenn, dann muss er heimkommen */eq(r.leicht,false,'Raubzug auf leicht')},{timeout:60000});
 T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
   for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const g1=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
