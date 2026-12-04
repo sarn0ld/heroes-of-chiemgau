@@ -100,7 +100,7 @@ Arne: Wo zum Teufel versteckt man einen zwanzig Meter langen Baum?
 
 Abschluss: Flucht nur erzählerisch. Arnes Entwicklung speichern. Stefan startet nächste Mission mit vorgegebener Armee.
 
-III – Auf Spurensuche mit der Axt
+III – Spurensuche mit der Axt
 Stefan startet nahe Gars mit kleiner Armee. Kompakter Ausschnitt Gars–Trostberg, bewachtes Artefaktversteck. David erzählerisch in Trostberg. Kurze Mission ohne Wiederaufbau. Levelgrenze vorgeschlagen: 8.
 
 III.1 – Ein Barbar auf der Flucht (Missionsbeginn, Kamera Stefan)

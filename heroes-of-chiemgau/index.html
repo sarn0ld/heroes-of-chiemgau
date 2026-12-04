@@ -3027,7 +3027,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'david',on:'day',after:'wut',afterDays:['tatort',2],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
     {id:'gars',on:'town',town:'Gars am Inn',after:'tatort',done:['gars'],win:1,say:'GARS'},
     {id:'gars2',on:'day',after:'tatort',own:'Gars am Inn',done:['gars'],win:1,say:'GARS'}/* Gars schon vor dem Tatort erobert: am nächsten Zugbeginn */]},
-  {n:'Auf Spurensuche mit der Axt',uniqArts:1,d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+  {n:'Spurensuche mit der Axt',uniqArts:1,d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
@@ -3081,7 +3081,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'drohung',on:'day',day:7,say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]}],
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
     {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
- epi:[{img:'epilog',pos:'15%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
+ epi:[{img:'epilog',pos:'10%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
   {s:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
