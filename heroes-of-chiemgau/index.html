@@ -3027,7 +3027,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'david',on:'day',after:'wut',afterDays:['tatort',2],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
     {id:'gars',on:'town',town:'Gars am Inn',after:'tatort',done:['gars'],win:1,say:'GARS'},
     {id:'gars2',on:'day',after:'tatort',own:'Gars am Inn',done:['gars'],win:1,say:'GARS'}/* Gars schon vor dem Tatort erobert: am nächsten Zugbeginn */]},
-  {n:'Spurensuche mit der Axt',uniqArts:1,d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+  {n:'Spurensuche mit der Axt',uniqArts:1,friendFac:'stronghold',/* alle Horde-Kreaturen schließen sich Stefan an (Wunsch des Spielers) */d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
@@ -3122,6 +3122,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
   if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
   if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}
   if(s.undead)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&m.t!=='skel'&&m.t!==(s.guard||{}).t&&Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=s.undead){m.n=Math.max(1,Math.round(m.n*U[m.t].aiv/U.skel.aiv));m.t='skel'}}/* undead: Kreaturen rund ums Versteck werden Skelette gleicher Stärke */
+ if(M.friendFac)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&U[m.t]&&U[m.t].f===M.friendFac)m.friend='versprengte Krieger deiner Horde';/* friendFac: Kreaturen dieser Fraktion schließen sich an */
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
   if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
