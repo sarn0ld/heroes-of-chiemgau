@@ -851,7 +851,7 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Start');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
  const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
  await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
@@ -862,7 +862,7 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["felln"]','Ziel Hochfelln');
  await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt')});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Abt, Kundschafter, Abt, Ziele');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Abt, Abt, Kundschafter, Abt, Ziele');
  const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(/1\/3/.test(s1.goal),'Zähler: '+s1.goal);
  await pg.evaluate(()=>{G.day=3;campTurn()});eq(await clickSay(pg,1),1,'Julis Brief');
  const s2=await pg.evaluate(async()=>{closeModal();const a=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(a,mp);toast=t0;return {guard:toasts.some(x=>/Julebär bewacht/.test(x)),arts:a.arts.length}});
@@ -882,7 +882,7 @@ T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach
   const goal=campGoalTxt();a.army=emptyArmy();a.army[0]={t:'dragon',n:80};G.players[0].ai=true;await battle(side('hero',a),side('hero',j));G.players[0].ai=false;return {goal,abt:a.arts.join(),juli:(G.players[1].tav||[]).flatMap(x=>x.arts).join()}});
  ok(/Juli trägt/.test(s4.goal),'Träger nicht angezeigt: '+s4.goal);ok(/wipfel_a/.test(s4.abt)&&/wipfel_e/.test(s4.abt),'Wipfel nicht erbeutet: '+s4.abt);ok(!/wipfel/.test(s4.juli),'Wipfel in Julis Taverne: '+s4.juli);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:90000});
 T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt mit Abschlussdialog und Epilog, Kampagne abgeschlossen',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,8),8,'Feldzug + fünf Freunde + Ziel');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
  await pg.evaluate(()=>{G.day=7;campTurn()});eq(await clickSay(pg,1),1,'Drohung');
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');

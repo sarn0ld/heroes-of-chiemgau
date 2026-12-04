@@ -142,15 +142,13 @@ IV – Des Abtes Segen
 Spielbarer Abt, vorgeschlagene Startstadt Traunstein. Juli als KI-Gegner in Wasserburg mit gespeicherter Entwicklung. Julebär stationärer Wächter in Amerang; Wächter Eggstätt offen. Ausschnitt mit drei Maibäumen, Seeon und Hochfelln. Abt besitzt Chieminger Glückswipfel und fortgeschrittenes Glück. Zeitlimit 21 Tage, Levelgrenze für den Abt: 13?
 
 IV.1 – Der Plan des Abts (Missionsbeginn, Kamera Abt)
-Abt: Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen.
+Abt: Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen. Ein einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.
 
-Ein einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.
+Abt: Egal. In unserer Klosterchronik steht:
 
-Nun gut. Der Chieminger Wipfel ist bereits in meinem Besitz. Zwei fehlen noch.
+„Wer die drei Wipfel auf dem Hochfelln vereint, dem gehört das Glück des ganzen Landes.“
 
-Sobald ich alle drei auf dem Hochfelln vereine, wird mir das Schicksal Untertan sein.
-
-Bis dahin sollen sie ruhig versuchen, mich aufzuhalten.
+Den Chieminger habe ich schon. Zwei fehlen noch.
 
 IV.2 – Die Warnung (anschließend)
 Kundschafter: Herr Abt, Juli hat seine Truppen mobilisiert. Der Druide Julebär bewacht persönlich den Ameranger Maibaum. Auch in Eggstätt wurden die Wachen verstärkt.
@@ -225,8 +223,6 @@ David (Trostberg): Könnt ihr das später klären? Der Abt hat mittlerweile mehr
 Juli (Wasserburg): Herrschaftszeiten. Vor ein paar Wochen wollte ich bloß einen Maibaum aufstellen. Und jetzt ist hier totale Eskalation.
 
 Julebär (Prien): Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Feind. Wenn wir zusammenhalten, braucht's kein Glück.
-
-Stefan (Gars): Na dann. Schauen wir mal, wie viel Glück der Pfaffe verträgt.
 
 Ziel: Besiege den Abt und seine Armeen.
 
