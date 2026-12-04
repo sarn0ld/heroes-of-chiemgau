@@ -833,7 +833,7 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  eq(s1.n,1,'genau ein Siegelamulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
  await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='siegel'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,3),3,'Fund + Stefan + Ziel');
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
- await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,7),7,'Gespräch mit David');await pg.waitForTimeout(400);
+ await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Abt, Kundschafter, Abt, Ziele');

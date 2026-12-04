@@ -126,17 +126,15 @@ Neues Ziel: Bringe das Amulett nach Trostberg.
 III.3 – Die Wahrheit (Trostberg mit Amulett erreicht, Kamera Trostberg)
 David: Interessant. Das ist kein gewöhnliches Amulett. Siehst du dieses Siegel? Das gehört zum Kloster Seeon.
 
-Stefan: Der Abt? Dieser alte Weihrauchschwenker?
+Stefan: Der Abt? Der alte Weihrauchschwenker?
 
 David: Genau der. Und wenn seine Leute dein Banner gestohlen haben, dann vermutlich auch den Maibaum.
 
 Stefan: Dann marschieren wir jetzt nach Seeon.
 
-David: Nein. Erst schreiben wir Arne. Wir sollten herausfinden, was der Abt mit dem Baum vorhat.
+David: Ja, wir sollten herausfinden, was er mit dem Maibaum vorhat. Aber zuerst schreiben wir Arne.
 
 Stefan: Schreib ihm, dass er ein Depp ist.
-
-David: Das schreibst du ihm schön selber.
 
 Abschluss: Stefans Entwicklung speichern. Amulett verbleibt erzählerisch bei David. David nicht spielbar. Keine zusätzliche Eroberungsaufgabe.
 
