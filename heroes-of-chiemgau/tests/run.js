@@ -938,6 +938,7 @@ T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt m
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
  eq(await pg.evaluate(()=>G.heroes.find(h=>h.name==='Der Abt von Seeon').arts.filter(x=>/^wipfel/.test(x)).sort().join()),'wipfel_a,wipfel_c,wipfel_e','Abt trägt im Finale alle drei Wipfel');
+ eq(await pg.evaluate(()=>campTown('Prien').gar.filter(Boolean).length),0,'Prien (Julebär) ohne Garnison');
  eq(await pg.evaluate(()=>heroLuck(G.heroes.find(h=>h.name==='Der Abt von Seeon')).v),6,'Abt hat im Finale Glück +6 (Fähigkeit +3, Wipfel +3)');
  eq(await pg.evaluate(()=>campGoalTxt()),'Besiege den Abt und seine Armeen','Zielzeile im Finale ohne Wipfel');
  ok(await pg.evaluate(()=>{const t=campTown('Traunstein'),a=G.heroes.find(h=>h.name==='Der Abt von Seeon');return !G.fog[0][idx(t.x,t.y)]&&!G.fog[0][idx(a.x,a.y)]}),'Traunstein oder Abt nach dem Zielhinweis aufgedeckt');
