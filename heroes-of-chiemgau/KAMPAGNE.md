@@ -231,7 +231,7 @@ Karte: Die Wege zwischen den Städten des Abts (Traunstein–Ruhpolding–Bad Re
 Ziel: Besiege den Abt und seine Armeen.
 
 V.3 – Die Drohungen des Abts (wenn er in Sicht ist; jeweils mindestens 2 Tage Pause)
-1. Abt: Ah, die fünf Retter des Chiemgaus. Ich habe euch einen kleinen Gefallen getan: Ab sofort müsst ihr euch nicht mehr fragen, ob ihr heute Glück habt. Die Antwort lautet nein.
+1. Abt: Ah, die fünf Retter des Chiemgaus. Ich habe euch doch einen Gefallen getan: Ab sofort müsst ihr euch nicht mehr fragen, ob ihr heute Glück habt. Die Antwort lautet nein.
 2. Abt: Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!
 3. Abt: Glück hat keine Eile. Ihr dagegen solltet euch beeilen. Lange haltet ihr nicht mehr durch.
 
