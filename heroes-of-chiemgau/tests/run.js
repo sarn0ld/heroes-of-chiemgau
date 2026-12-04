@@ -884,6 +884,14 @@ T('kampagne: Dialoge haben Töne – Brief, Sprecher, Erzähler, Ziel',async pg=
  const r=await pg.evaluate(async()=>{__start();__spySfx();const st=[{s:'Juli',brief:1,t:'a'},{s:'Arne',t:'b'},{img:'tatort',t:'c'},{goal:1,as:'Neues Ziel',t:'d'}],out=[];
   const p=campSay(st);for(let i=0;i<4;i++){await sleep(350);$('#sayGo').click()}await p;return __snd.filter(n=>n!=='click').join()});
  eq(r,'letter,speak,narrate,goal','Töne der Dialogarten')});
+T('kampagne: Finale – der Abt verliert je Niederlage nur einen Wipfel',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',4);await sleep(200);closeModal();const out=[];
+  const me=G.heroes.find(h=>h.name==='Juli');G.players[0].ai=true;
+  for(let k=0;k<3;k++){let abt=G.heroes.find(h=>h.name==='Der Abt von Seeon');if(!abt){const P=G.players[1],t=G.objs.find(o=>o.type==='town'&&o.owner===1);rehireHero(t,P.tav.find(h=>h.name==='Der Abt von Seeon'));abt=G.heroes.find(h=>h.name==='Der Abt von Seeon')}
+   me.army=emptyArmy();me.army[0]={t:'dragon',n:200};abt.army=emptyArmy();abt.army[0]={t:'skel',n:1};await battle(side('hero',me),side('hero',abt));
+   const ab=G.heroes.find(h=>h.name==='Der Abt von Seeon')||G.players[1].tav.find(h=>h.name==='Der Abt von Seeon');out.push(me.arts.filter(a=>/^wipfel/.test(a)).length+':'+ab.arts.filter(a=>/^wipfel/.test(a)).length)}
+  G.players[0].ai=false;UI.autoplay=false;return out.join(' ')});
+ eq(r,'1:2 2:1 3:0','je Sieg ein Wipfel')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
