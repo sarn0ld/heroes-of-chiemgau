@@ -28,7 +28,7 @@ Den alten Wipfel müssen wir unbedingt auf den neuen Baum setzen. Das ist seit J
 
 Dein Julebär
 
-Ziel: Besuche den Maibaum in Amerang mit mindestens 70 Holz.
+Ziel: Besuche den Maibaum in Amerang mit mindestens 99 Holz.
 
 I.2 – Die Bekanntmachung (Tag 2)
 Heinz vom Stein, Bekanntmachung: Hiermit untersage ich sämtliche Holztransporte durch mein Herrschaftsgebiet.
@@ -102,7 +102,7 @@ Abschluss: Flucht nur erzählerisch. Arnes Entwicklung speichern. Stefan startet
 
 III – Spurensuche mit der Axt
 Stefan startet nahe Gars mit kleiner Armee. Kompakter Ausschnitt Gars–Trostberg, bewachtes Artefaktversteck. David erzählerisch in Trostberg. Kurze Mission ohne Wiederaufbau. Levelgrenze vorgeschlagen: 8.
-Umgesetzt (12/2026): Gars ist eine neutrale Horde-Stadt ohne Garnison, dort lässt sich erst ab Tag 8 jemand anheuern. Wasserburg ist eine neutrale, befestigte Königreich-Stadt mit verstärkter Garnison. Alle Horde-Kreaturen schließen sich Stefan ohne Sold an (bei voller Armee: Hinweis und Weiterziehen, kein Kampf); Kreaturen von Königreich und Untoten nie. Das Versteck bewachen 14 Ghule, die Kreaturen ringsum sind Untote.
+Umgesetzt (12/2026): Gars ist eine neutrale Horde-Stadt ohne Garnison, dort lässt sich erst ab Tag 8 jemand anheuern. Wasserburg (Julis Heimatstadt) ist eine neutrale, befestigte Königreich-Stadt mit dreifacher Garnison, so stark wie möglich. Alle Horde-Kreaturen schließen sich Stefan ohne Sold an (bei voller Armee: Hinweis und Weiterziehen, kein Kampf); Kreaturen von Königreich und Untoten nie. Das Versteck bewachen 14 Ghule, die Kreaturen ringsum sind Untote.
 
 III.1 – Ein Barbar auf der Flucht (Missionsbeginn, Kamera Stefan)
 Stefan: Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.
@@ -140,7 +140,7 @@ Stefan: Schreib ihm, dass er ein Depp ist.
 Abschluss: Stefans Entwicklung speichern. Amulett verbleibt erzählerisch bei David. David nicht spielbar. Keine zusätzliche Eroberungsaufgabe.
 
 IV – Des Abtes Segen
-Spielbarer Abt, vorgeschlagene Startstadt Traunstein. Juli als KI-Gegner in Wasserburg mit gespeicherter Entwicklung. Julebär stationärer Wächter in Amerang; Wächter Eggstätt offen. Ausschnitt mit drei Maibäumen, Seeon und Hochfelln. Abt besitzt Chieminger Glückswipfel und fortgeschrittenes Glück. Zeitlimit 21 Tage, Levelgrenze für den Abt: 13?
+Spielbarer Abt, vorgeschlagene Startstadt Traunstein. Juli als KI-Gegner in Wasserburg mit gespeicherter Entwicklung. Julebär stationärer Wächter in Amerang; Graf vom Inn stationärer Wächter in Eggstätt. Ausschnitt mit drei Maibäumen, Seeon und Hochfelln. Abt besitzt Chieminger Glückswipfel und fortgeschrittenes Glück. Zeitlimit 15 Tage, Levelgrenze für den Abt: 13. Der Chieminger Maibaum ist nur noch ein leerer Ständer und bringt kein Glück.
 
 IV.1 – Der Plan des Abts (Missionsbeginn, Kamera Abt)
 Abt: Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen. Ein einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.
@@ -158,7 +158,7 @@ Aus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, d
 
 Abt: Dann haben wir zwei Wochen.
 
-Ziele: Erbeute Ameranger und Eggstätter Glückswipfel. Erreiche mit allen drei Wipfeln den Hochfelln innerhalb von 15 Tagen.
+Ziele: Erbeute die Wipfel von Amerang und Eggstätt (ist einer erbeutet, nennt das Ziel nur noch den fehlenden). Bring alle drei Wipfel in 15 Tagen auf den Hochfelln (die Tage zählen mit herunter).
 
 IV.3 – Julis Widerstand (Tag 3)
 Juli, Brief: Herr Abt,
@@ -210,7 +210,7 @@ Abschluss: Wipfel als Quest-Artefakte, stationäre Wächter, Juli regulärer KI-
 
 V – Fünf gegen das Schicksal
 Vollständige Karte. Ein Spieler kontrolliert Juli (Wasserburg), Arne (Burghausen), Stefan (Kloster Gars), David (Trostberg), Julebär (Prien oder Rosenheim ). Abt kontrolliert übrige sieben Städte und mehrere Untotenarmeen. Keine zusätzliche österreichische Partei, kein Heinz. Juli, Arne, Stefan und Abt übernehmen ihre Entwicklung; David und Julebär erhalten feste Startwerte.
-Umgesetzt (12/2026): Abt auf „brutal“. Zwei zusätzliche Wege in die Alpen (Inntal Rosenheim–Kufstein, Priental Prien–Walchsee), vorher führte nur der Weg über Ruhpolding hinein. Kein Maibaum bringt mehr Glück (die drei Ständer sind leer). Der Zielhinweis deckt Traunstein und den Abt nicht auf. Wilde Bären schließen sich Julebär immer an. Im Epilog bleibt bei Julis Schlusssatz das Epilogbild stehen.
+Umgesetzt (12/2026): Abt auf „brutal“. Zwei zusätzliche Wege in die Alpen (Inntal Rosenheim–Kufstein, Priental Prien–Walchsee), vorher führte nur der Weg über Ruhpolding hinein. Kein Maibaum bringt mehr Glück (die drei Ständer sind leer). Der Abt trägt alle drei Wipfel; wer ihn besiegt, erbeutet sie. Der Zielhinweis deckt Traunstein und den Abt nicht auf. Wilde Bären schließen sich Julebär immer an. Im Epilog bleibt bei Julis Schlusssatz das Epilogbild stehen.
 
 V.1 – Der letzte Feldzug (Missionsbeginn)
 Erzähler: Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.

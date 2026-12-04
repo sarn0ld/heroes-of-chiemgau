@@ -872,6 +872,7 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
  await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
  await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Eggstätt'))});eq(await clickSay(pg,2),2,'zwei Wipfel (Eggstätt zuerst)');
+ eq(await pg.evaluate(()=>campGoalTxt().split(' · ')[0]),'Erbeute den Wipfel von Amerang','Ziel nennt nur noch den fehlenden Wipfel');
  eq(await pg.evaluate(()=>myHeroes()[0].arts.filter(a=>/wipfel/.test(a)).sort().join()),'wipfel_c,wipfel_e','Eggstätter Wipfel');
  await fight('Julebär');eq(await clickSay(pg,3),3,'Dialog Julebär');eq(await win('Julebär'),0,'Sieg über Julebär');
  await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Amerang'))});eq(await clickSay(pg,1),1,'alle drei');
@@ -905,6 +906,7 @@ T('kampagne: Kapitel V – wilde Bären schließen sich Julebär immer an, ander
 T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt mit Abschlussdialog und Epilog, Kampagne abgeschlossen',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
+ eq(await pg.evaluate(()=>G.heroes.find(h=>h.name==='Der Abt von Seeon').arts.filter(x=>/^wipfel/.test(x)).sort().join()),'wipfel_a,wipfel_c,wipfel_e','Abt trägt im Finale alle drei Wipfel');
  ok(await pg.evaluate(()=>{const t=campTown('Traunstein'),a=G.heroes.find(h=>h.name==='Der Abt von Seeon');return !G.fog[0][idx(t.x,t.y)]&&!G.fog[0][idx(a.x,a.y)]}),'Traunstein oder Abt nach dem Zielhinweis aufgedeckt');
  await pg.evaluate(()=>{G.day=7;campTurn()});eq(await clickSay(pg,1),1,'Drohung');
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');

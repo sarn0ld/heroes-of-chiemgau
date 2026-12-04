@@ -3033,7 +3033,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
   {n:'Spurensuche mit der Axt',uniqArts:1,friendFac:'stronghold',noJoin:['kingdom','covenant'],/* alle Horde-Kreaturen schließen sich Stefan an, Königreich und Untote nie (Wunsch des Spielers) */d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars (Horde) und Wasserburg (Königreich) neutral und befestigt, nur in diesem Kapitel (Wunsch des Spielers); David wartet in Trostberg, ohne Helden auf der Karte */
-   towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1,garX:0,noHire:8},'Wasserburg':{owner:-1,fac:'kingdom',fort:1,garX:1.3}},/* Gars leer, in der ersten Woche niemand anzuheuern; Wasserburg schwerer einzunehmen (Wunsch des Spielers) */
+   towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1,garX:0,noHire:8},'Wasserburg':{owner:-1,fac:'kingdom',fort:1,garX:3}},/* Gars leer, in der ersten Woche niemand anzuheuern; Wasserburg schwerer einzunehmen (Wunsch des Spielers) */
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
    add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'ghoul',n:14},undead:4},
     {type:'mon',t:'orca',n:8,at:[21,12],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'wolfr',n:10,at:[19,18],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'ogrk',n:3,at:[17,23],friend:'versprengte Krieger deiner Horde'}],/* am Weg: Überlebende der Horde schließen sich Stefan an (Wunsch des Spielers) *//* Versteck: Lage noch offen; nur dieses eine Amulett */
@@ -3052,8 +3052,8 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
    h:[{n:'Der Abt von Seeon',sk:{glueck:2},lv:7,arts:['wipfel_c']},
     {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
-    {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}],/* Wächter in Eggstätt: Figur noch offen */
-   goals:{wipfel:'Erbeute die Wipfel von Amerang und Eggstätt',felln:'Bring alle drei Wipfel in {tage} auf den Hochfelln'}/* ohne Zähler (1/3), dafür die Tage (Wunsch des Spielers) */,goalAt:{wipfel:['Maibaum Amerang','Maibaum Eggstätt'],felln:'Gipfelkreuz Hochfelln'},
+    {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}],/* Wächter in Eggstätt: Graf vom Inn */
+   goals:{wipfel:'Erbeute {wipfelrest}',felln:'Bring alle drei Wipfel in {tage} auf den Hochfelln'}/* ohne Zähler (1/3), dafür die Tage (Wunsch des Spielers) */,goalAt:{wipfel:['Maibaum Amerang','Maibaum Eggstätt'],felln:'Gipfelkreuz Hochfelln'},
    lateSay:[{img:'zu-spaet',cam:'Gipfelkreuz Hochfelln',t:'Arnes Truppen haben den Hochfelln erreicht. Sämtliche Wege zum Gipfel sind versperrt. Der Plan des Abts ist gescheitert.'},{s:'Der Abt von Seeon',as:'Abt',t:'Ausgerechnet jetzt verlässt mich das Glück.'}],
    ev:[{id:'start',on:'start',goal:['wipfel','felln'],say:[{s:'Der Abt von Seeon',as:'Abt',t:'Man kann sich heutzutage nicht einmal mehr auf seine eigenen Untoten verlassen. Ein einziges vergessenes Amulett, und diese fünf Trottel haben meinen Plan durchschaut.'},
       {s:'Der Abt von Seeon',as:'Abt',t:'Egal. In unserer Klosterchronik steht:\n\n„Wer die drei Wipfel auf dem Hochfelln vereint, dem gehört das Glück des ganzen Landes.“\n\nDen Chieminger habe ich schon. Zwei fehlen noch.'},
@@ -3075,7 +3075,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
     'Traunstein':{b:{hall2:1}},'Rosenheim':{owner:1,b:{hall2:1}},'Ruhpolding':{owner:1,b:{hall2:1}},'Kufstein':{owner:1,b:{hall2:1}},'Walchsee':{owner:1,b:{hall2:1}},'Bad Reichenhall':{owner:1,b:{hall2:1}},'Salzburg':{owner:1,b:{hall2:1}}},
    h:[{n:'Arne',owner:0,at:'Burghausen'},{n:'Stefan',owner:0,fac:'stronghold',at:'Gars am Inn'},{n:'David',owner:0,at:'Trostberg',lv:8},{n:'Julebär',owner:0,at:'Prien',lv:8},
-    {n:'Der Abt von Seeon',sk:{glueck:3},lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Paracelsus',owner:1,at:'Salzburg',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]}],
+    {n:'Der Abt von Seeon',sk:{glueck:3},lv:6,arts:['wipfel_a','wipfel_e','wipfel_c'],/* seit dem Ritual trägt er alle drei Wipfel; besiegt geben sie dem Sieger (Computer-Held gibt alle Wipfel ab) */army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Paracelsus',owner:1,at:'Salzburg',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]}],
    pals:{'Julebär':{t:['bear'],why:'Julebär ist ein alter Freund der Bären'}},/* Gimmick: wilde Bären schließen sich Julebär immer an (Wunsch des Spielers) */
    set:[...['Amerang','Eggstätt','Chieming'].map(n=>({name:'Maibaum '+n,img:'maibaum-leer',off:1})),{name:'Maibaum Kössen',off:1,offTxt:'Seit dem Ritual des Abts bringt kein Maibaum mehr Glück.'}],/* Finale: die Wipfel hat der Abt, kein Maibaum bringt Glück (Wunsch des Spielers) */
    goals:{abt:'Besiege den Abt und seine Armeen'},/* ohne goalAt: Stadt und Abt bleiben beim Zielhinweis verdeckt (Wunsch des Spielers) */
@@ -3195,7 +3195,8 @@ function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;
 function campRevealGoal(M,k){const at=(M.goalAt||{})[k];if(!at)return;for(const a of [].concat(at)){const t=a.startsWith('art:')?G.objs.find(o=>o.type==='art'&&o.a===a.slice(4)):campTown(a)||G.objs.find(o=>o.name===a)||G.heroes.find(h=>baseName(h.name)===a);if(t)reveal(ME(),t.x,t.y,3)}layer=null}
 /* Platzhalter im Zieltext: {wipfel} = erbeutete Wipfel (n/3), {tage} = verbleibende Tage */
 function campGoalFill(t,n){const M=campM();if(n==null){const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel'));n=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a))).size}
- const left=M&&M.days?Math.max(0,M.days-G.day+1):0;return t.replace('{wipfel}',n+'/3').replace('{tage}',left+(left===1?' Tag':' Tagen'))}
+ const left=M&&M.days?Math.max(0,M.days-G.day+1):0;const rest=[['wipfel_a','Amerang'],['wipfel_e','Eggstätt']].filter(([a])=>!G.heroes.some(h=>isHuman(h.owner)&&h.arts.includes(a))).map(x=>x[1]);/* nur noch die fehlenden Wipfel nennen (Wunsch des Spielers) */
+ return t.replace('{wipfelrest}',rest.length===1?'den Wipfel von '+rest[0]:'die Wipfel von Amerang und Eggstätt').replace('{wipfel}',n+'/3').replace('{tage}',left+(left===1?' Tag':' Tagen'))}
 function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel')),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
  const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>campGoalFill(t,mine.size));
  for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */

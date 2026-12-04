@@ -3,7 +3,7 @@
 // Varianten (nur für Messungen, ändern die Missionsdaten im Browser): normal = wie in CAMP, hart = Gegner „schwer“,
 //   brutal = Gegner „brutal“, hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
 // SET="…": JavaScript, das vor jeder Partie läuft (Missionsdaten probeweise ändern, z. B. SET="CAMP.maibaum.ms[4].towns.Rosenheim.b.d4=1")
-// Misst je Partie: Tag, an dem Spieler 0 insgesamt 70 Holz eingenommen hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
+// Misst je Partie: Tag, an dem Spieler 0 insgesamt 99 Holz eingenommen (Ziel von Kapitel I) hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
 //   ob der Gegner ausscheidet, Stärke beider Seiten an Tag 7 und 14.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
 const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.argv[4]||'normal';
@@ -18,7 +18,7 @@ const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.a
     const home=G.objs.find(o=>o.type==='town'&&o.owner===0),out={gain:0,wood70:null,lostTown:null,heroDown:null,foeOut:null,s7:null,s14:null};
     out.gain=G.players[0].res.wood;/* Einnahmen zählen: Tageseinkommen und Aufsammeln (Bauen zieht ab, zählt hier nicht) */const _nd=newDay,_ia=interact;newDay=function(){const w=G.players[0].res.wood;_nd();out.gain+=Math.max(0,G.players[0].res.wood-w)};interact=async function(h,o){const w=G.players[0].res.wood,r=await _ia(h,o);if(h.owner===0)out.gain+=Math.max(0,G.players[0].res.wood-w);return r};UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;
-     if(out.wood70==null&&out.gain>=70)out.wood70=d;if(out.lostTown==null&&home.owner!==0)out.lostTown=d;
+     if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
     newDay=_nd;interact=_ia;return out},[M,V,process.env.SET||'']);
@@ -27,6 +27,6 @@ const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.a
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
  const q=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y);return s.length?`Median Tag ${s[Math.floor(s.length/2)]} (${s.length}/${a.length})`:`nie (0/${a.length})`};
  console.log(`Mission ${M}, Variante ${V}, ${res.length} Partien`);
- console.log('70 Holz erreicht:',q(res.map(r=>r.wood70)));console.log('Stadt verloren:',q(res.map(r=>r.lostTown)));console.log('Juli geschlagen:',q(res.map(r=>r.heroDown)));console.log('Gegner ausgeschieden:',q(res.map(r=>r.foeOut)));
+ console.log('99 Holz erreicht:',q(res.map(r=>r.wood70)));console.log('Stadt verloren:',q(res.map(r=>r.lostTown)));console.log('Juli geschlagen:',q(res.map(r=>r.heroDown)));console.log('Gegner ausgeschieden:',q(res.map(r=>r.foeOut)));
  const avg=k=>{const a=res.map(r=>r[k]).filter(Boolean);return a.length?`${Math.round(a.reduce((t,x)=>t+x[0],0)/a.length)} gegen ${Math.round(a.reduce((t,x)=>t+x[1],0)/a.length)}`:'-'};
  console.log('Stärke Tag 7 (Spieler gegen Gegner):',avg('s7'),' Tag 14:',avg('s14'));console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
