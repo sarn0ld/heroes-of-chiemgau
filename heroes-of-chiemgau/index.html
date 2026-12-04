@@ -1484,7 +1484,7 @@ async function interact(h,o){
   case 'res':if(hum)sfx(o.kind==='gold'?'coin':'res');P.res[o.kind]+=o.amt;if(hum)toast(`${resIcon(o.kind,20)} +${o.amt} ${RNAME[o.kind]}`);removeObj(o);return 'enter';
   case 'camp':{if(hum)sfx('coin');const g=ri(4,6)*100,k=pick(['wood','ore','crystal']),a=k==='crystal'?ri(2,4):ri(4,6);P.res.gold+=g;P.res[k]+=a;if(hum)toast(`${oIc(o)}Lagerfeuer: +${g} ${resIcon('gold',18)}, +${a} ${resIcon(k,18)}`);removeObj(o);return 'enter'}
   case 'chest':{removeObj(o);if(hum)sfx('chest');const big=!!o.name,g=ri(10,15)*100*(big?3:1),xp=g-500;
-   let c;if(hum)c=await ask((o.name||'Schatztruhe'),big?'In den Felsengängen der Höhlenburg Stein liegt der Schatz des Raubritters Heinz! Was nimmst du?':'Du findest eine Schatztruhe. Was möchtest du nehmen?',[`💰 ${g} Gold`,`⭐ ${xp} Erfahrung`],iconHtml('o_truhe','🧰',150));else c=P.res.gold<6000?0:1;
+   let c;if(hum)c=await ask((o.name||'Schatztruhe'),big?(CHEST_TXT[o.name]||'Du findest einen großen Schatz!')+' Was nimmst du?':'Du findest eine Schatztruhe. Was möchtest du nehmen?',[`💰 ${g} Gold`,`⭐ ${xp} Erfahrung`],iconHtml('o_truhe','🧰',150));else c=P.res.gold<6000?0:1;
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));if(G.camp&&hum)await campEv('take',{h,a:o.a});return 'enter'}
@@ -1918,6 +1918,10 @@ function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),u
  for(let k=0;k<2;k++){if(c[k]&&!used.has(c[k].n)){loadImg('h_'+slug(baseName(c[k].n)),`img/helden/${slug(baseName(c[k].n))}.webp`);continue}/* gespeichertes Angebot: Porträt nach dem Neuladen nachladen */let e=null;const hg=parseName(HELGE);if(!used.has(hg.n)&&!G.players.some(q=>q.tavOff&&q.tavOff.c.some(y=>y&&y.n===hg.n))&&Math.random()<HELGE_P)e=Object.assign({},hg);/* nur einmal pro Partie: angeheuert steht er in usedNames, im Angebot eines Spielers nicht doppelt */if(!e)e=k===0?take(own,c[1]&&c[1].n):take(others,c[0]&&c[0].n);if(!e)e=heroCandidates(p,t.f,2).find(x=>!c.some(y=>y&&y.n===x.n))||null;if(e){e.am={};loadImg('h_'+slug(baseName(e.n)),`img/helden/${slug(baseName(e.n))}.webp`)}c[k]=e}
  return c.filter(Boolean).map(e=>{e.am=e.am||{};if(!e.am[t.f])e.am[t.f]=tavArmy(t.f);return Object.assign({},e,{army:e.am[t.f]})})}
 /* Held aus der Taverne zurückholen (geflohen, kapituliert oder besiegt) */
+/* Beschreibung der benannten Schätze (nach Name, damit auch alte Spielstände passen) */
+const CHEST_TXT={'Raubritterschatz der Höhlenburg Stein':'In den Felsengängen der Höhlenburg Stein liegt der Schatz des Raubritters Heinz!',
+ 'Schatz der Fürsterzbischöfe':'Tief im Salzberg haben die Fürsterzbischöfe von Salzburg ihr Salzgeld versteckt – Truhen voller Silber!',
+ 'Opferstock von St. Bartholomä':'Im Opferstock der Wallfahrtskirche am Königssee haben sich die Gaben vieler Pilger angesammelt!'};
 function rehireHero(t,h){const P=G.players[t.owner];P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;const rsp=G.camp&&((campM()||{}).respawn||{})[baseName(h.name)];if(rsp){const f=1+G.day/5,ar=emptyArmy();rsp.forEach(([u,n],i)=>ar[i]={t:u,n:Math.round(n*f)});if(armyStr(ar)>armyStr(h.army))h.army=ar}/* Kampagne: wichtige Gegner kommen aus der Taverne mit einer Armee zurück, die mit den Tagen wächst (Wunsch des Spielers) */if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
@@ -3341,7 +3345,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

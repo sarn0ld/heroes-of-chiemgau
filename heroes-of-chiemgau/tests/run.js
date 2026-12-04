@@ -892,6 +892,9 @@ T('kampagne: Finale – der Abt verliert je Niederlage nur einen Wipfel',async p
    const ab=G.heroes.find(h=>h.name==='Der Abt von Seeon')||G.players[1].tav.find(h=>h.name==='Der Abt von Seeon');out.push(me.arts.filter(a=>/^wipfel/.test(a)).length+':'+ab.arts.filter(a=>/^wipfel/.test(a)).length)}
   G.players[0].ai=false;UI.autoplay=false;return out.join(' ')});
  eq(r,'1:2 Sok 2:1 Sok 3:0','je Sieg ein Wipfel, Abt kommt mit Armee aus der Taverne')});
+T('karte: benannte Schätze haben ihren eigenen Text',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h(),out=[];for(const n of ['Schatz der Fürsterzbischöfe','Opferstock von St. Bartholomä','Raubritterschatz der Höhlenburg Stein']){const o={type:'chest',name:n,x:h.x,y:h.y,id:9000+out.length};G.objs.push(o);interact(h,o);await sleep(150);out.push($('#modal').textContent.includes(CHEST_TXT[n]));closeModal()}return out.join()});
+ eq(r,'true,true,true','Text je Schatz')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
