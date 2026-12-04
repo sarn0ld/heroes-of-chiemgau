@@ -1684,7 +1684,7 @@ function armyMorale(army,h){const st=army.filter(x=>x&&x.n>0);if(!st.length)retu
  const f=skl(h,'fuehrung');if(f){v+=f;why.push(`+${f} Führung`)}
  if(h&&h.bm){v+=1;why.push('+1 Wallfahrt')}
  return {v:clamp(v,-3,3),why,undeadOnly:!live.length}}
-function heroLuck(h){const why=[];let v=0;const g=skl(h,'glueck');if(g){v+=g;why.push(`+${g} Glück-Fähigkeit`)}{const a=(h&&h.arts||[]).reduce((t,x)=>t+((ART[x]||{}).luck||0),0);if(a){v+=a;why.push(`+${a} Glückswipfel`)}}/* Artefakte mit Glück (Kampagne) */if(h&&h.bl){v+=1;why.push('+1 Maibaum')}return {v:clamp(v,-3,3),why}}
+function heroLuck(h){const why=[];let v=0;const g=skl(h,'glueck');if(g){v+=g;why.push(`+${g} Glück-Fähigkeit`)}const a=(h&&h.arts||[]).reduce((t,x)=>t+((ART[x]||{}).luck||0),0);if(a){v+=a;why.push(`+${a} Glückswipfel`)}/* Artefakte mit Glück (Kampagne) */if(h&&h.bl){v+=1;why.push('+1 Maibaum')}return {v:clamp(v,-3,3+Math.min(3,a)),why}}/* Wipfel heben die Grenze an: bis +6 (Wunsch des Spielers) */
 function sideMorale(si){return C.mor?C.mor[si]:0}
 function moraleTxt(m){return (m>0?'+':'')+m}
 function surrenderCost(si){return Math.round((1-0.2*skl(C.sides[si].hero,'diplomatie'))*C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
@@ -3205,7 +3205,7 @@ function campGoalFill(t,n){const M=campM();if(n==null){const qa=Object.keys(ART)
  return t.replace('{wipfelrest}',rest.length===1?'den Wipfel von '+rest[0]:'die Wipfel von Amerang und Eggstätt').replace('{wipfel}',n+'/3').replace('{tage}',left+(left===1?' Tag':' Tagen'))}
 function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel')),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
  const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>campGoalFill(t,mine.size));
- for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */
+ if(Object.values(M.goals||{}).some(t=>/Wipfel/.test(t)))for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));/* nur wenn die Wipfel das Ziel sind (Kapitel IV), nicht im Finale */if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */
  const left=M.days?M.days-G.day+1:null;if(left!=null&&!(g.goal||[]).some(k=>((M.goals||{})[k]||'').includes('{tage}')))gs.push(`noch ${Math.max(0,left)} ${left===1?'Tag':'Tage'}`);return gs.join(' · ')}
 function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))return false;
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
