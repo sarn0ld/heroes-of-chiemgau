@@ -102,6 +102,7 @@ Abschluss: Flucht nur erzählerisch. Arnes Entwicklung speichern. Stefan startet
 
 III – Spurensuche mit der Axt
 Stefan startet nahe Gars mit kleiner Armee. Kompakter Ausschnitt Gars–Trostberg, bewachtes Artefaktversteck. David erzählerisch in Trostberg. Kurze Mission ohne Wiederaufbau. Levelgrenze vorgeschlagen: 8.
+Umgesetzt (12/2026): Gars ist eine neutrale Horde-Stadt ohne Garnison, dort lässt sich erst ab Tag 8 jemand anheuern. Wasserburg ist eine neutrale, befestigte Königreich-Stadt mit verstärkter Garnison. Alle Horde-Kreaturen schließen sich Stefan ohne Sold an (bei voller Armee: Hinweis und Weiterziehen, kein Kampf); Kreaturen von Königreich und Untoten nie. Das Versteck bewachen 14 Ghule, die Kreaturen ringsum sind Untote.
 
 III.1 – Ein Barbar auf der Flucht (Missionsbeginn, Kamera Stefan)
 Stefan: Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.
@@ -209,6 +210,7 @@ Abschluss: Wipfel als Quest-Artefakte, stationäre Wächter, Juli regulärer KI-
 
 V – Fünf gegen das Schicksal
 Vollständige Karte. Ein Spieler kontrolliert Juli (Wasserburg), Arne (Burghausen), Stefan (Kloster Gars), David (Trostberg), Julebär (Prien oder Rosenheim ). Abt kontrolliert übrige sieben Städte und mehrere Untotenarmeen. Keine zusätzliche österreichische Partei, kein Heinz. Juli, Arne, Stefan und Abt übernehmen ihre Entwicklung; David und Julebär erhalten feste Startwerte.
+Umgesetzt (12/2026): Abt auf „brutal“. Zwei zusätzliche Wege in die Alpen (Inntal Rosenheim–Kufstein, Priental Prien–Walchsee), vorher führte nur der Weg über Ruhpolding hinein. Kein Maibaum bringt mehr Glück (die drei Ständer sind leer). Der Zielhinweis deckt Traunstein und den Abt nicht auf. Wilde Bären schließen sich Julebär immer an. Im Epilog bleibt bei Julis Schlusssatz das Epilogbild stehen.
 
 V.1 – Der letzte Feldzug (Missionsbeginn)
 Erzähler: Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.
