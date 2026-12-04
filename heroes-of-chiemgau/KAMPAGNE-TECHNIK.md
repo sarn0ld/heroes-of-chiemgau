@@ -195,7 +195,7 @@ Weiter offen sind die Punkte aus `KAMPAGNE.md` (Startarmeen, Stärke von Heinz, 
 
 ## 7. Risiken
 
-- **Zeitlimit in IV** (21 Tage, drei Wipfel, zwei Wächter, Gipfel): ob das zu Fuß reicht, ist ungeprüft. Früh in Etappe 4 die Wegezeiten messen, sonst Limit oder Startort ändern.
+- **Zeitlimit in IV** (15 Tage, vorher 21 – Spieler war an Tag 12 fertig; drei Wipfel, zwei Wächter, Gipfel): ob das zu Fuß reicht, ist ungeprüft. Früh in Etappe 4 die Wegezeiten messen, sonst Limit oder Startort ändern.
 - **Erbeutbare Wipfel in IV:** Eine Niederlage gegen Juli kostet neben Armee, Gold und Tagen auch Wipfel, die erst zurückerobert werden müssen. Der Computer weiß nichts vom Wert der Wipfel: Juli kann sich damit in Wasserburg hinter die Mauern stellen. Das Zeitlimit muss diesen Fall einmal verkraften, sonst ist eine einzige Niederlage das Ende der Mission – beim Messen eigens prüfen. Die KI-Regeln selbst werden dafür nicht angefasst.
 - **Finale:** eine KI-Partei mit sieben Städten und mehreren Armeen gegen fünf Städte in einer Hand gab es noch nie; die KI-Regeln für „brutal“ dürfen dafür nicht angefasst werden (`MESSUNGEN.md`). Stellschrauben sind Stufe, Einkommen, Startarmeen und Ausbau.
 - **Saat und Kartenänderungen:** siehe 4.2; der Fingerabdruck-Test macht es sichtbar, verhindert es aber nicht.

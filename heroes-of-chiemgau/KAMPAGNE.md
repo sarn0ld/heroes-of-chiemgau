@@ -154,11 +154,11 @@ Den Chieminger habe ich schon. Zwei fehlen noch.
 IV.2 – Die Warnung (anschließend)
 Kundschafter: Herr Abt, Juli hat seine Truppen mobilisiert. Der Druide Julebär bewacht persönlich den Ameranger Maibaum. Auch in Eggstätt wurden die Wachen verstärkt.
 
-Aus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, dass Arnes Truppen in spätestens drei Wochen eintreffen.
+Aus Burghausen rückt eine große Armee an. Unsere Kundschafter rechnen damit, dass Arnes Truppen in gut zwei Wochen eintreffen.
 
-Abt: Dann haben wir drei Wochen.
+Abt: Dann haben wir zwei Wochen.
 
-Ziele: Erbeute Ameranger und Eggstätter Glückswipfel. Erreiche mit allen drei Wipfeln den Hochfelln innerhalb von 21 Tagen.
+Ziele: Erbeute Ameranger und Eggstätter Glückswipfel. Erreiche mit allen drei Wipfeln den Hochfelln innerhalb von 15 Tagen.
 
 IV.3 – Julis Widerstand (Tag 3)
 Juli, Brief: Herr Abt,
