@@ -3075,7 +3075,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    h:[{n:'Arne',owner:0,at:'Burghausen'},{n:'Stefan',owner:0,fac:'stronghold',at:'Gars am Inn'},{n:'David',owner:0,at:'Trostberg',lv:8},{n:'Julebär',owner:0,at:'Prien',lv:8},
     {n:'Der Abt von Seeon',sk:{glueck:3},lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Paracelsus',owner:1,at:'Salzburg',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]},{n:'Sepp der Gamsjäger',owner:1,at:'Kufstein',lv:6,army:[['skel',30],['ghoul',14],['wraith',6],['vamp',3]]}],
    set:[...['Amerang','Eggstätt','Chieming'].map(n=>({name:'Maibaum '+n,img:'maibaum-leer',off:1})),{name:'Maibaum Kössen',off:1,offTxt:'Seit dem Ritual des Abts bringt kein Maibaum mehr Glück.'}],/* Finale: die Wipfel hat der Abt, kein Maibaum bringt Glück (Wunsch des Spielers) */
-   goals:{abt:'Besiege den Abt und seine Armeen'},goalAt:{abt:'Traunstein'},
+   goals:{abt:'Besiege den Abt und seine Armeen'},/* ohne goalAt: Stadt und Abt bleiben beim Zielhinweis verdeckt (Wunsch des Spielers) */
    ev:[{id:'start',on:'start',goal:['abt'],say:[{img:'feldzug',t:'Seit dem Ritual auf dem Hochfelln hat der Abt keine einzige Schlacht mehr verloren. Seine Untoten haben Stadt um Stadt erobert. Überall im Chiemgau herrschen Angst, Elend und ein geradezu unverschämtes Pech. Die letzten fünf freien Städte schließen sich zusammen.'},
       {s:'Arne',t:'Stefan, ich schulde dir eine Entschuldigung.'},{s:'Stefan',t:'Und eine neue Festung!'},
       {s:'David',t:'Könnt ihr das später klären? Der Abt hat mittlerweile mehr Städte als wir alle zusammen. Und seit dem Ritual hat er keine einzige Schlacht verloren.'},
