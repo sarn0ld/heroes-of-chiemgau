@@ -869,6 +869,17 @@ T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter z�
   const P=G.players[1],j=G.heroes.find(h=>h.name==='Juli');removeHero(j);P.tav=[j];P.res.gold=20000;const t=G.objs.find(o=>o.type==='town'&&o.owner===1);
   G.heroes=G.heroes.filter(e=>e.owner!==0);/* keine Gefahr in der Nähe */window.__dbg=[t.name,!!t.b.tavern,aiTownDanger(t)].join();await aiTownTurn(t);UI.autoplay=false;return G.heroes.filter(h=>h.owner===1).map(h=>h.name).sort().join()});
  ok(/Juli/.test(r),'Juli nicht wieder angeheuert: '+r+' '+await pg.evaluate(()=>window.__dbg))});
+T('kampagne: Entwicklung geht in jedes spätere Kapitel mit (Kapitel I bis IV gespielt, IV und V prüfen)',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.autoplay=true;const out={};
+  /* Kapitel I bis IV nacheinander „gewinnen“: Held vorher aufwerten, Entwicklung speichert campEnd */
+  const up={0:['Juli',5],1:['Arne',6],2:['Stefan',7],3:['Der Abt von Seeon',9]};localStorage.removeItem('kk_camp');
+  for(let m=0;m<4;m++){campStart('maibaum',m);await sleep(150);closeModal();const h=G.heroes.find(x=>baseName(x.name)===up[m][0]&&isHuman(x.owner));h.level=up[m][1];h.att=20+m;h.sk.schiessen=2;h.spells=['haste'];await campEnd(true,true,'test');closeModal()}
+  campStart('maibaum',3);await sleep(150);closeModal();const j=G.heroes.find(h=>h.name==='Juli');out.iv=[j.level,j.att,j.sk.schiessen,j.spells.join()].join();
+  campStart('maibaum',4);await sleep(150);closeModal();out.v=['Juli','Arne','Stefan','Der Abt von Seeon'].map(n=>{const h=G.heroes.find(x=>baseName(x.name)===n);return n+':'+[h.level,h.att,h.sk.schiessen,h.spells.join()].join()}).join(' ');
+  out.glueck=G.heroes.find(h=>h.name==='Der Abt von Seeon').sk.glueck;UI.autoplay=false;return out});
+ eq(r.iv,'5,20,2,haste','Juli in Kapitel IV');
+ eq(r.v,'Juli:5,20,2,haste Arne:6,21,2,haste Stefan:7,22,2,haste Der Abt von Seeon:9,23,2,haste','alle vier im Finale');
+ eq(r.glueck,3,'Abt hat im Finale meisterhaftes Glück')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
