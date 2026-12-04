@@ -2993,7 +2993,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
  /* Figuren der Geschichte: tauchen in keinem Tavernen-Angebot auf */
  cast:['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon','Graf vom Inn','Paracelsus','Sepp der Gamsjäger'],
  pro:[{img:'prolog-maibaeume',t:'Seit Menschengedenken stehen im Chiemgau drei besondere Maibäume. Einer in Amerang, einer in Eggstätt und einer in Chieming.'},
-  {img:'prolog-sage',pos:'top',t:'Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.'},
+  {img:'prolog-sage',t:'Einer alten Sage nach schenken sie den Menschen das Glück, das sie zum Leben brauchen. Solange die drei Bäume getrennt voneinander stehen, ist das Glück unter allen Bewohnern gerecht verteilt.'},
   {img:'prolog-abt',t:'Die meisten halten diese Geschichte für ein Märchen. Einer jedoch nicht.'}],
  ms:[
   {n:'Holz vor der Hüttn',seed:1101,rect:[10,13,47,33],lv:6,dev:['Juli'],uniqArts:1,/* jedes Artefakt nur einmal (Wunsch des Spielers) */
@@ -3019,7 +3019,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    ev:[{id:'start',on:'start',goal:['tatort'],say:[{u:'haber',as:'Nachricht aus Chieming',brief:1,cam:'Arne',t:'Edler Arne,\n\nin der vergangenen Nacht wurde unser Maibaum gestohlen.\n\nSeither ist das Unglück bei uns eingezogen. Der Müller hat sich die Hand gebrochen, drei Kühe sind entlaufen und der Wirt hat versehentlich Wasser statt Bier ausgeschenkt.\n\nWir bitten Euch, den Frevel aufzuklären und uns unseren Maibaum zurückzubringen.'},
       {s:'Arne',t:'Ein Maibaum, gestohlen in finsterer Nacht? Nicht, solange ich ein Schwert führen kann. Sattelt die Pferde – wir reiten nach Chieming!'}]},
     {id:'tatort',on:'visit',obj:'Maibaum Chieming',hero:'Arne',missWho:'Nur Arne kann den Tatort untersuchen.',done:['tatort'],goal:['gars'],stop:1,
-     say:[{cam:'Maibaum Chieming',img:'tatort',pos:'75%',t:'Am Fuße des leeren Maibaumständers liegt ein zerfetztes Banner. Arne erkennt das Zeichen sofort. Es gehört zu Stefans Horde, die sich in Gars niedergelassen hat.'},
+     say:[{cam:'Maibaum Chieming',img:'tatort',t:'Am Fuße des leeren Maibaumständers liegt ein zerfetztes Banner. Arne erkennt das Zeichen sofort. Es gehört zu Stefans Horde, die sich in Gars niedergelassen hat.'},
       {s:'Arne',t:'Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen Maibaum zu stehlen? Das geht zu weit.'}]},
     {id:'wut',on:'day',after:'tatort',afterDays:['tatort',1],wake:[1],/* Stefan zieht erst am Tag nach dem Bannerfund los */
      say:[{s:'Arne',t:'Stefan, du Hundling! Bier hab ich mit dir getrunken, Brot hab ich mit dir geteilt – und jetzt klaust du mir den Maibaum? Wart nur, ich komm nach Gars. Alle Mann, mir nach!'}]},
@@ -3062,7 +3062,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'drei',on:'have',n:3,arts:['wipfel_a','wipfel_e','wipfel_c'],done:['wipfel'],say:[{s:'Der Abt von Seeon',as:'Abt',t:'Amerang, Eggstätt und Chieming. Endlich vereint. Jetzt noch auf den Hochfelln, bevor dieser übereifrige Blechritter hier auftaucht.'}]},
     {id:'eile',on:'day',day:19,say:[{u:'wraith',as:'Kundschafter',t:'Herr Abt, Arnes Vorhut wurde gesichtet. Uns bleiben höchstens noch drei Tage.'},{s:'Der Abt von Seeon',as:'Abt',t:'Dann hört auf zu reden und macht den Weg frei!'}]},
     {id:'ritual',on:'visit',obj:'Gipfelkreuz Hochfelln',arts:['wipfel_a','wipfel_e','wipfel_c'],miss:'Ohne alle drei Wipfel ist das Ritual sinnlos.',done:['wipfel','felln'],win:1,
-     say:[{img:'ritual',pos:'70%',cam:'Gipfelkreuz Hochfelln',t:'Der Abt legt die drei geschnitzten Wipfel nebeneinander auf den Fels. Während er die Worte aus der alten Klosterchronik spricht, beginnt das Holz zu glühen.\n\nEin gewaltiger Donner erschüttert den Hochfelln. Die Macht der drei Maibäume geht auf den Abt über. Er blickt hinab auf das Land, das ihm zu Füßen liegt.'},{s:'Der Abt von Seeon',as:'Abt',t:'Der Herr gibt, der Herr nimmt. Nun bin ich der Herr. Und ich gedenke zu nehmen!'}]}]},
+     say:[{img:'ritual',cam:'Gipfelkreuz Hochfelln',t:'Der Abt legt die drei geschnitzten Wipfel nebeneinander auf den Fels. Während er die Worte aus der alten Klosterchronik spricht, beginnt das Holz zu glühen.\n\nEin gewaltiger Donner erschüttert den Hochfelln. Die Macht der drei Maibäume geht auf den Abt über. Er blickt hinab auf das Land, das ihm zu Füßen liegt.'},{s:'Der Abt von Seeon',as:'Abt',t:'Der Herr gibt, der Herr nimmt. Nun bin ich der Herr. Und ich gedenke zu nehmen!'}]}]},
   {n:'Fünf gegen das Schicksal',d:'Seit dem Ritual verliert der Abt keine Schlacht mehr. Die letzten fünf freien Städte schließen sich zusammen.',seed:1501,lv:0,elim:1,use:['Juli','Arne','Stefan','Der Abt von Seeon'],
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg'},{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein',ai:1,diff:'hard'}],/* der Abt ist übermächtig: „schwer“, alle sieben Städte mit Rathaus, er und seine Helden mit Stufe 6 und Untoten-Armee – Menschen-Modell verliert, liegt an Tag 14 aber nur knapp hinten (tests/kampagne-sim.js, 12/2026, vorläufig bis zum Probespiel) */
    towns:{'Burghausen':{owner:0},'Gars am Inn':{owner:0,fac:'stronghold'},'Trostberg':{owner:0},'Prien':{owner:0},
@@ -3078,8 +3078,8 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
       {s:'Stefan',t:'Na dann. Schauen wir mal, wie viel Glück der Pfaffe verträgt.'}]},
     {id:'drohung',on:'day',day:7,say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]}],
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
-    {img:'abt-ende',pos:'bottom',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
- epi:[{img:'epilog',pos:'top',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
+    {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
+ epi:[{img:'epilog',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
   {s:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
