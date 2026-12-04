@@ -789,7 +789,7 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',0)});
  await pg.waitForTimeout(700);const d1=await pg.evaluate(()=>({say:!!document.querySelector('#modal.say .saypanel'),who:(document.querySelector('.saywho')||{}).innerText||'',pic:!!document.querySelector('.saybig img'),bg:getComputedStyle(document.getElementById('modal')).backgroundColor}));
  ok(d1.say,'kein Dialog zum Missionsbeginn');eq(d1.who,'','Prolog ohne Namen');ok(d1.pic,'Prolog ohne Bild');ok(/rgba\(0, 0, 0, 0\)|transparent/.test(d1.bg),'Dialog dunkelt die Karte ab: '+d1.bg);
- const n1=await clickSay(pg,4);eq(n1,4,'Prolog (3) + Brief (1)');
+ const n1=await clickSay(pg,5);eq(n1,5,'Prolog (3) + Brief (1) + Ziel (1)');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),fired:G.camp.fired.join(),hud:(document.querySelector('#mhud .cgoal')||{}).innerText||'',modal:document.getElementById('modal').style.display}));
  eq(s1.goal,'["holz"]','Ziel');ok(/99 Holz/.test(s1.hud),'Ziel in der Kopfzeile: '+s1.hud);ok(s1.modal!=='flex'||true,'');
  await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});const n2=await clickSay(pg,2);eq(n2,2,'Bekanntmachung + Juli');
@@ -804,35 +804,35 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
  eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 const clickAsk=async pg=>{for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(()=>document.querySelector('#modal [data-ask] button[data-i]').click());return true}return false};
-T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Davids Brief nach 2 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,1),1,'Hilferuf');
+T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Arnes Wut und Stefans Aufbruch am Tag danach, Davids Brief nach 2 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,3),3,'Hilferuf + Arne + Ziel');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),may:G.objs.find(o=>o.name==='Maibaum Chieming').img}));eq(s1.goal,'["tatort"]','Ziel Tatort');eq(s1.may,'maibaum-leer','leerer Ständer');
  const s1b=await pg.evaluate(async()=>{closeModal();const mp=G.objs.find(o=>o.name==='Maibaum Chieming'),seen=!!G.fog[0][idx(mp.x,mp.y)],st=G.heroes.find(h=>h.name==='Stefan'),p0=st.x+','+st.y;
   G.cur=1;UI.autoplay=true;await aiTurn(1);await aiTurn(1);UI.autoplay=false;G.cur=0;const p1=st.x+','+st.y;
   const other=makeHero(0,'kingdom',0,0,false,{n:'Sisi',d:''});const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(other,mp);toast=t0;G.heroes=G.heroes.filter(h=>h!==other);
   const gars=campTown('Gars am Inn');return {seen,still:p0===p1,who:toasts.some(x=>/Nur Arne/.test(x)),fired:G.camp.fired.includes('tatort'),fort:!!gars.b.citadel&&armyCount(gars.gar)>0,gfac:gars.f,tfac:campTown('Trostberg').f,arts:G.objs.filter(o=>o.type==='art').map(o=>o.a)}});
  ok(s1b.seen,'Tatort nicht aufgedeckt');ok(s1b.still,'Stefan zieht vor dem Bannerfund los');ok(s1b.who&&!s1b.fired,'anderer Held untersucht den Tatort');ok(s1b.fort,'Gars nicht befestigt');eq(s1b.gfac+'/'+s1b.tfac,'stronghold/kingdom','Fraktionen');eq(s1b.arts.length,new Set(s1b.arts).size,'Artefakt doppelt');
- await pg.evaluate(()=>{closeModal();const h=myHeroes()[0];interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'))});eq(await clickSay(pg,2),2,'Tatort + Arne');
+ await pg.evaluate(()=>{closeModal();const h=myHeroes()[0];interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'))});eq(await clickSay(pg,3),3,'Tatort + Arne + Ziel');
  const s2=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),pic:true}));eq(s2.goal,'["gars"]','Ziel Gars');
- await pg.evaluate(()=>{closeModal();G.day+=1;campTurn()});await pg.waitForTimeout(600);eq(await pg.evaluate(()=>!!document.getElementById('sayGo')),false,'David zu früh');
- await pg.evaluate(()=>{G.day+=1;campTurn()});eq(await clickSay(pg,1),1,'Davids Brief');
- await pg.evaluate(()=>{closeModal();const h=myHeroes()[0],t=campTown('Gars am Inn');t.gar=emptyArmy();G.heroes=G.heroes.filter(x=>!(x.x===t.x&&x.y===t.y));townAssault(h,t,idx(t.x,t.y))});eq(await clickSay(pg,2),2,'Gars durchsucht + Arne');
+ await pg.evaluate(()=>{closeModal();G.day+=1;campTurn()});eq(await clickSay(pg,1),1,'Arnes Wut');eq(await pg.evaluate(()=>!G.players[1].hold),true,'Stefan nicht geweckt');
+ await pg.evaluate(()=>{closeModal();G.day+=1;campTurn()});eq(await clickSay(pg,1),1,'Davids Brief');
+ await pg.evaluate(()=>{closeModal();const h=myHeroes()[0],t=campTown('Gars am Inn');t.gar=emptyArmy();G.heroes=G.heroes.filter(x=>!(x.x===t.x&&x.y===t.y));townAssault(h,t,idx(t.x,t.y))});eq(await clickSay(pg,3),3,'Sieg, Gars durchsucht, Arne');
  await pg.waitForTimeout(400);const s3=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum'),end:document.getElementById('modal').innerText}));
  ok(s3.over&&/Mission geschafft/.test(s3.end),'kein Sieg: '+s3.end.slice(0,120));ok(s3.prog.done.includes(1)&&s3.prog.dev.Arne,'Arne nicht gespeichert');
  /* Gars zuerst erobert, Tatort danach: Sieg am nächsten Zugbeginn */
  await pg.evaluate(()=>{closeModal();UI.autoplay=true;campStart('maibaum',1);UI.autoplay=false;closeModal();const t=campTown('Gars am Inn');t.owner=0;G.camp.fired.push('start');const h=myHeroes()[0];UI.autoplay=true;interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'));UI.autoplay=false;G.day+=1;campTurn()});
- eq(await clickSay(pg,2),2,'Gars-Dialog');await pg.waitForTimeout(300);ok(await pg.evaluate(()=>G.over),'kein Sieg mit früh erobertem Gars');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+ const nW=await clickSay(pg,4);await pg.waitForTimeout(300);const fW=await pg.evaluate(()=>G.camp.fired.join());ok(nW>=3&&/wut/.test(fW)&&/gars2/.test(fW),'Arnes Wut + Gars-Dialog: '+nW+' '+fW);await pg.waitForTimeout(300);ok(await pg.evaluate(()=>G.over),'kein Sieg mit früh erobertem Gars');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passiert in Trostberg nichts, mit Amulett Gespräch mit David und Sieg',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,3),3,'Stefan, Goblin, Stefan');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,4),4,'Stefan, Goblin, Stefan, Ziel');
  const s1=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],t=campTown('Trostberg');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};const r=await interact(h,t);toast=t0;
   return {n:G.objs.filter(o=>o.type==='art'&&o.a==='amulet').length,over:G.over,miss:toasts.some(x=>/Ohne das Amulett/.test(x)),goal:JSON.stringify(G.camp.goal)}});
  eq(s1.n,1,'genau ein Amulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
- await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='amulet'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,2),2,'Fund + Stefan');
+ await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='amulet'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,3),3,'Fund + Stefan + Ziel');
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,7),7,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,3),3,'Abt, Kundschafter, Abt');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Abt, Kundschafter, Abt, Ziele');
  const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name}});ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(/1\/3/.test(s1.goal),'Zähler: '+s1.goal);
  await pg.evaluate(()=>{G.day=3;campTurn()});eq(await clickSay(pg,1),1,'Julis Brief');
  const s2=await pg.evaluate(async()=>{closeModal();const a=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(a,mp);toast=t0;return {guard:toasts.some(x=>/Julebär bewacht/.test(x)),arts:a.arts.length}});
@@ -852,7 +852,7 @@ T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach
   const goal=campGoalTxt();a.army=emptyArmy();a.army[0]={t:'dragon',n:80};G.players[0].ai=true;await battle(side('hero',a),side('hero',j));G.players[0].ai=false;return {goal,abt:a.arts.join(),juli:(G.players[1].tav||[]).flatMap(x=>x.arts).join()}});
  ok(/Juli trägt/.test(s4.goal),'Träger nicht angezeigt: '+s4.goal);ok(/wipfel_a/.test(s4.abt)&&/wipfel_e/.test(s4.abt),'Wipfel nicht erbeutet: '+s4.abt);ok(!/wipfel/.test(s4.juli),'Wipfel in Julis Taverne: '+s4.juli);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:90000});
 T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt mit Abschlussdialog und Epilog, Kampagne abgeschlossen',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,8),8,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
  await pg.evaluate(()=>{G.day=7;campTurn()});eq(await clickSay(pg,1),1,'Drohung');
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');

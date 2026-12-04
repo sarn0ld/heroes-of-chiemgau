@@ -66,6 +66,8 @@ Seither ist das Unglück bei uns eingezogen. Der Müller hat sich die Hand gebro
 
 Wir bitten Euch, den Frevel aufzuklären und uns unseren Maibaum zurückzubringen.
 
+Arne: Ein Maibaum, gestohlen in finsterer Nacht? Nicht, solange ich ein Schwert führen kann. Sattelt die Pferde – wir reiten nach Chieming!
+
 Ziel: Untersuche den Tatort in Chieming.
 
 II.2 – Das Banner der Horde (Besuch des Ständers, Kamera Tatort)
@@ -75,7 +77,10 @@ Arne: Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen M
 
 Neues Ziel: Erobere Kloster Gars.
 
-II.3 – Eine Warnung (einige Tage nach Bannerfund, sofern Mission läuft)
+II.2b – Arnes Zorn (Tag nach dem Bannerfund; Stefan zieht erst jetzt los)
+Arne: Ich habe mit Stefan Seite an Seite gekämpft, ihm Bier und Brot geteilt – und so dankt er es mir? Wenn ich ihn erwische, trägt er den Maibaum eigenhändig nach Chieming zurück. Auf dem Rücken!
+
+II.3 – Eine Warnung (zwei Tage nach Bannerfund, sofern Mission läuft)
 David, Brief: Arne,
 
 ich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.
@@ -87,9 +92,9 @@ Vielleicht solltest du erst mit ihm reden.
 David
 
 II.4 – Der falsche Sieg (Gars erobert nach Tatortbesuch, Kamera Gars)
-Erzähler: Stefans Horde ist geschlagen. Die wenigen Überlebenden haben sich in die umliegenden Wälder zurückgezogen. Stefan selbst ist entkommen.
+Erzähler (Bild: triumphierender Arne, fliehende Horde): Stefans Horde ist geschlagen. Die wenigen Überlebenden haben sich in die umliegenden Wälder zurückgezogen. Stefan selbst ist entkommen.
 
-Arnes Männer durchsuchen die Festung, die Lagerhäuser und sämtliche Keller. Doch vom gestohlenen Maibaum fehlt jede Spur.
+Erzähler (Bild: suchende Soldaten): Arnes Männer durchsuchen die Festung, die Lagerhäuser und sämtliche Keller. Doch vom gestohlenen Maibaum fehlt jede Spur.
 
 Arne: Wo zum Teufel versteckt man einen zwanzig Meter langen Baum?
 
