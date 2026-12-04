@@ -17,13 +17,16 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
     if(V!=='normal'&&V!=='wie')C.pl[1].diff=V==='brutal'?'brutal':'hard';if(V==='hartholz'||V==='hartfest'){C.clear=[...(C.clear||[]),{type:'res',kind:'wood'}];C.pl[0].res={wood:5}}if(V==='hartfest')C.towns={...(C.towns||{}),[C.pl[1].town]:{fort:1}};
     campBuild('maibaum',M,DEV);CAMP.maibaum.ms[M]=Ms;G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
-    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),out={gain:0,wood70:null,lostTown:null,heroDown:null,foeOut:null,s7:null,s14:null,gold:{},lead:{}};
-    out.gain=G.players[0].res.wood;/* Einnahmen zählen: Tageseinkommen und Aufsammeln (Bauen zieht ab, zählt hier nicht) */const snap=()=>{const d=G.day;out.gold[d]=G.players[1].res.gold;const h=G.heroes.filter(h=>h.owner===1).sort((a,b)=>armyStr(b.army,b)-armyStr(a.army,a))[0];out.lead[d]=h?Math.round(armyStr(h.army,h)):0};snap();/* Gold des Gegners und Stärke seines stärksten Helden zu jedem Tagesbeginn */const _nd=newDay,_ia=interact;newDay=function(){const w=G.players[0].res.wood;_nd();snap();out.gain+=Math.max(0,G.players[0].res.wood-w)};interact=async function(h,o){const w=G.players[0].res.wood,r=await _ia(h,o);if(h.owner===0)out.gain+=Math.max(0,G.players[0].res.wood-w);return r};UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
+    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),out={gain:0,wood70:null,lostTown:null,heroDown:null,foeOut:null,s7:null,s14:null,gold:{},lead:{},mv:{},att:{}};
+    out.gain=G.players[0].res.wood;/* Einnahmen zählen: Tageseinkommen und Aufsammeln (Bauen zieht ab, zählt hier nicht) */const snap=()=>{const d=G.day;out.gold[d]=G.players[1].res.gold;const h=G.heroes.filter(h=>h.owner===1).sort((a,b)=>armyStr(b.army,b)-armyStr(a.army,a))[0];out.lead[d]=h?Math.round(armyStr(h.army,h)):0};snap();/* Gold des Gegners und Stärke seines stärksten Helden zu jedem Tagesbeginn */const _nd=newDay,_ia=interact;newDay=function(){const w=G.players[0].res.wood;_nd();snap();out.gain+=Math.max(0,G.players[0].res.wood-w)};interact=async function(h,o){const w=G.players[0].res.wood,r=await _ia(h,o);if(h.owner===0)out.gain+=Math.max(0,G.players[0].res.wood-w);return r};const _mh=moveHero,_bt=battle,hn=h=>baseName(h.name);/* je Held bis Tag 14: Felder gelaufen (verbrauchte Bewegungspunkte / 100) und Angriffe (auf Helden, Städte, Monster) */
+    moveHero=async function(h,st){const m0=h.mp,r=await _mh(h,st);if(G.day<=14&&h.name)out.mv[hn(h)]=(out.mv[hn(h)]||0)+Math.max(0,m0-h.mp)/100;return r};
+    battle=async function(a,d){if(G.day<=14&&a.kind==='hero'&&a.hero){const o=out.att[hn(a.hero)]||(out.att[hn(a.hero)]={hero:0,town:0,mon:0});o[d.kind]=(o[d.kind]||0)+1}return _bt(a,d)};
+    UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;
      if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
-    newDay=_nd;interact=_ia;return out},[M,V,process.env.SET||'',DEVJ]);
+    newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;return out},[M,V,process.env.SET||'',DEVJ]);
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,2));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
@@ -34,4 +37,6 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
  const DAYS=[1,2,3,5,7,10,14,20];const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:'-'};
  console.log('Gold des Gegners (Median je Tag):',DAYS.map(d=>`T${d}: ${med(res.map(r=>r.gold[d]))}`).join('  '));
  console.log('Stärkster Gegner-Held (Median je Tag):',DAYS.map(d=>`T${d}: ${med(res.map(r=>r.lead[d]))}`).join('  '));
+ const names=[...new Set(res.flatMap(r=>Object.keys(r.mv).concat(Object.keys(r.att))))];if(names.length){console.log('Je Held bis Tag 14 (Schnitt je Partie): Felder gelaufen | Angriffe auf Helden / Städte / Monster');
+  for(const n of names){const f=k=>(res.reduce((t,r)=>t+((r.att[n]||{})[k]||0),0)/res.length).toFixed(1);console.log(`  ${n.padEnd(20)} ${(res.reduce((t,r)=>t+(r.mv[n]||0),0)/res.length).toFixed(0).padStart(4)} Felder | ${f('hero')} / ${f('town')} / ${f('mon')}`)}}
  console.log('Stärke Tag 7 (Spieler gegen Gegner):',avg('s7'),' Tag 14:',avg('s14'));console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
