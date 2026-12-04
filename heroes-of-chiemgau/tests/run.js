@@ -887,7 +887,9 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
  const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
  await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
- await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Eggstätt'))});eq(await clickSay(pg,2),2,'zwei Wipfel (Eggstätt zuerst)');
+ await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Eggstätt'))});
+ await pg.waitForFunction(()=>[...$('#modal').querySelectorAll('img')].some(i=>/zwei-wipfel-e/.test(i.src)),null,{timeout:5000});/* Bild mit dem Eggstätter Wipfel */
+ eq(await clickSay(pg,2),2,'zwei Wipfel (Eggstätt zuerst)');
  eq(await pg.evaluate(()=>campGoalTxt().split(' · ')[0]),'Erbeute den Wipfel von Amerang','Ziel nennt nur noch den fehlenden Wipfel');
  eq(await pg.evaluate(()=>myHeroes()[0].arts.filter(a=>/wipfel/.test(a)).sort().join()),'wipfel_c,wipfel_e','Eggstätter Wipfel');
  await fight('Julebär');eq(await clickSay(pg,3),3,'Dialog Julebär');eq(await win('Julebär'),0,'Sieg über Julebär');
