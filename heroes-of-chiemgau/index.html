@@ -1559,7 +1559,7 @@ async function askAttack(h,title,txt,img){const r=await ask(title,txt,['⚔️ A
 function monMood(h,m){if(m.friend&&isHuman(h.owner))return h.army.some(s=>!s||s.t===m.t)?{kind:'join',why:[m.friend],cost:0}:{kind:'friendfull'};/* Kampagne: diese Kreaturen schließen sich sicher und ohne Sold an */const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms);if(m.jr==null)m.jr=Math.random();
  const same=h.army.some(s=>s&&(s.t===m.t||U[s.t].up===m.t||UPG[s.t]===m.t)),dip=skl(h,'diplomatie'),room=h.army.some(s=>!s||s.t===m.t);
  let ch=0;const why=[];if(r>=2){ch+=0.04;why.push('beeindruckt von deiner Stärke')}if(r>=4)ch+=0.04;if(same){ch+=0.25;why.push(`du führst schon ${U[m.t].n} an`)}if(dip){ch+=0.2*dip;why.push('Diplomatie')}
- if(r<1.2||(!dip&&U[m.t].tier>4))ch=0;/* ohne Diplomatie schließen sich nur Einheiten bis Stufe 4 an */ch=Math.min(0.9,ch);
+ if(r<1.2||(!dip&&U[m.t].tier>4))ch=0;/* ohne Diplomatie schließen sich nur Einheiten bis Stufe 4 an */ch=Math.min(0.9,ch);const cmj=campM();if(cmj&&cmj.noJoin&&cmj.noJoin.includes(U[m.t].f))ch=0;/* Kampagne: diese Fraktionen schließen sich nie an */
  if(room&&ch>0&&m.jr<ch){const free=dip>=2||(same&&r>=4);return {kind:'join',why,cost:free?0:Math.round(m.n*U[m.t].cost.gold*(1-0.25*dip)/10)*10}}
  if(r>=7)return {kind:'flee'};return {kind:null}}
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
@@ -3029,7 +3029,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'david',on:'day',after:'wut',afterDays:['tatort',2],say:[{s:'David',brief:1,t:'Arne,\n\nich kenne Stefan. Wenn der einen Maibaum stiehlt, dann erzählt er es hinterher jedem.\n\nDass er sein eigenes Banner am Tatort zurücklässt, erscheint mir etwas zu offensichtlich.\n\nVielleicht solltest du erst mit ihm reden.\n\nDavid'}]},
     {id:'gars',on:'town',town:'Gars am Inn',after:'tatort',done:['gars'],win:1,say:'GARS'},
     {id:'gars2',on:'day',after:'tatort',own:'Gars am Inn',done:['gars'],win:1,say:'GARS'}/* Gars schon vor dem Tatort erobert: am nächsten Zugbeginn */]},
-  {n:'Spurensuche mit der Axt',uniqArts:1,friendFac:'stronghold',/* alle Horde-Kreaturen schließen sich Stefan an (Wunsch des Spielers) */d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
+  {n:'Spurensuche mit der Axt',uniqArts:1,friendFac:'stronghold',noJoin:['kingdom','covenant'],/* alle Horde-Kreaturen schließen sich Stefan an, Königreich und Untote nie (Wunsch des Spielers) */d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars (Horde) und Wasserburg (Königreich) neutral und befestigt, nur in diesem Kapitel (Wunsch des Spielers); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1,garX:0,noHire:8},'Wasserburg':{owner:-1,fac:'kingdom',fort:1,garX:1.3}},/* Gars leer, in der ersten Woche niemand anzuheuern; Wasserburg schwerer einzunehmen (Wunsch des Spielers) */
