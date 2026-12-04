@@ -867,6 +867,7 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
+ eq(await pg.evaluate(()=>campGoalTxt()),'Erbeute die Wipfel von Amerang und Eggstätt · Bring alle drei Wipfel in 15 Tagen auf den Hochfelln','Zielzeile ohne Zähler, mit Tagen');
  const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
  const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
  await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
@@ -878,7 +879,7 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt')});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Abt, Abt, Kundschafter, Abt, Ziele');
- const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(/1\/3/.test(s1.goal),'Zähler: '+s1.goal);
+ const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(!/\d\/3/.test(s1.goal)&&/15 Tagen/.test(s1.goal),'Zielzeile ohne Zähler, mit Tagen: '+s1.goal);
  await pg.evaluate(()=>{G.day=3;campTurn()});eq(await clickSay(pg,1),1,'Julis Brief');
  const s2=await pg.evaluate(async()=>{closeModal();const a=myHeroes()[0],mp=G.objs.find(o=>o.name==='Maibaum Amerang');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};await interact(a,mp);toast=t0;return {guard:toasts.some(x=>/Julebär bewacht/.test(x)),arts:a.arts.length}});
  ok(s2.guard,'kein Hinweis auf den Wächter');eq(s2.arts,1,'Wipfel trotz Wächter');
