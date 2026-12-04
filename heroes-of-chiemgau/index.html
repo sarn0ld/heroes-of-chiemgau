@@ -3088,7 +3088,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
     {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
  epi:[{img:'epilog',pos:'10%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
-  {s:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};
+  {img:'epilog',pos:'10%',as:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};/* das Epilogbild bleibt stehen (Wunsch des Spielers) */
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
 /* Math.random für die Dauer von fn durch einen Zufallsgenerator mit Saat ersetzen (mulberry32) – gleiche Saat, gleiche Karte */
@@ -3220,6 +3220,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
   if(e.goal){for(const k of e.goal){if(!g.goal.includes(k))g.goal.push(k);campRevealGoal(M,k)}await campSay([{goal:1,as:e.goal.length>1?'Neue Ziele':'Neues Ziel',t:e.goal.map(k=>M.goals[k].replace('{wipfel}',campGoalTxt().match(/\d\/3/)?campGoalTxt().match(/\d\/3/)[0]:'')).join('\n\n'),cam:(()=>{const a=(M.goalAt||{})[e.goal[0]];return a?[].concat(a)[0]:null})()}])}/* großes Fenster mit Zielscheibe, Kamera auf den Zielort */
+  if((e.done||e.goal)&&!e.win&&!e.lose&&id!=='start')autoReport(null,'camp:'+id);/* Tracking: jedes erreichte oder neue Ziel */
   if(e.win||e.lose){await campEnd(!!e.win,!!says);return 'stop'}if(e.stop)r='stop'}/* says: der Abschlussdialog dieses Ereignisses lief schon */
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
@@ -3589,8 +3590,12 @@ function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)'
 function devModelInit(){try{if(localStorage.getItem('kk_devm'))return;const d=navigator.userAgentData;if(d&&d.getHighEntropyValues)d.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v&&v.model)try{localStorage.setItem('kk_devm',String(v.model).slice(0,40))}catch(e){}}).catch(()=>{})}catch(e){}}
 devModelInit();
 /* Spielverläufe gehen immer an den Server (kein Schalter mehr; Hinweis in den Einstellungen). kind: 'start' (neues Spiel), 'save' (Spielstand), 'abort' (unbeendetes Spiel durch neues ersetzt), ohne = Spielende; gid verbindet die Berichte einer Partie */
+/* Tracking: feste, zufällige Kennung je Gerät (kein Name), damit sich Partien und Kampagnenstand einem Spieler zuordnen lassen */
+function playerUid(){try{let u=localStorage.getItem('kk_uid');if(!u){u=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);localStorage.setItem('kk_uid',u)}return u}catch(e){return null}}
+/* Kampagnenfortschritt kurz: geschaffte Kapitel und Stufe je Held */
+function campProgShort(c){const p=campProgOf(c);return {done:p.done,lv:Object.fromEntries(Object.entries(p.dev||{}).map(([k,v])=>[k,v&&v.lv]))}}
 function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
- const meta={...(kind?{kind}:{}),...(g.camp?{camp:g.camp.c+':'+g.camp.m,...(g.over?{prog:campProgOf(g.camp.c)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
+ const meta={...(kind?{kind}:{}),uid:playerUid(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},prog:campProgShort(g.camp.c)}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
 function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}

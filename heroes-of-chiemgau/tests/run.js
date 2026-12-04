@@ -851,6 +851,16 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätekennung und Kampagnenstand an den Server',async pg=>{
+ const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ await pg.evaluate(()=>{UI.reportServer='https://bericht.test';localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
+ await pg.evaluate(()=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name==='Graf vom Inn');G.heroes=G.heroes.filter(x=>x!==e);a.arts.push('wipfel_a','wipfel_e');campEv('have')});eq(await clickSay(pg,3),3,'zwei + drei Wipfel');
+ for(let k=0;k<60&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
+ const st=metas.find(m=>m.kind==='start'),cm=metas.find(m=>m.kind==='camp:drei');
+ ok(st&&/^[a-z0-9]{8,}$/.test(st.uid||''),'Start ohne Kennung: '+JSON.stringify(st));eq(st&&st.camp,'maibaum:3','Kapitel im Start');
+ ok(cm,'kein Bericht beim erreichten Ziel: '+metas.map(m=>m.kind));ok(cm&&cm.uid===st.uid,'Kennung nicht fest');ok(cm&&cm.cs.done.includes('wipfel')&&cm.cs.goal.join()==='felln','Stand fehlt: '+JSON.stringify(cm&&cm.cs));ok(cm&&cm.prog&&Array.isArray(cm.prog.done),'Fortschritt fehlt');
+ ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);

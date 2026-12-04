@@ -139,6 +139,10 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
   - `kind:'abort'`: Wird ein neues Spiel begonnen, während im Autosave (`kk_auto`) noch ein unbeendetes Offline-Spiel liegt, geht dessen letzter Stand vorher als Abbruch an den Server. So sieht man aufgegebene Partien (Tag, Lage).
   - `meta.gid` (8 Hex-Zeichen, `G.gid`, beim Spielbeginn vergeben) verbindet alle Berichte einer Partie. Ältere Partien haben `gid:null`. Ein `start` ohne späteres Ende/`abort` heißt: Partie läuft noch oder die App wurde einfach nicht mehr geöffnet.
   - Der Server behält nur die letzten 300 Einträge der Liste (`server/worker.js`, `reports()`); mit den Startberichten füllt sie sich schneller. Mehr behalten heißt, den Server von Hand neu zu veröffentlichen.
+- **Wer spielt? (ab 12/2026):** `meta.uid` ist eine feste, zufällige Kennung je Gerät/Browser (`playerUid()`, localStorage `kk_uid`, kein Name). Alle Berichte mit derselben `uid` stammen vom selben Spieler.
+- **Kampagne:** Berichte einer Mission tragen `meta.camp` (`<kampagne>:<mission>`, Mission ab 0), `meta.cs` (genauer Missionsstand: `fired` = ausgelöste Ereignisse, `goal` = offene Ziele, `done` = erreichte Ziele) und `meta.prog` (geschaffte Kapitel `done` und Stufe je Held `lv`).
+  - `kind:'start'` beim Missionsstart, `kind:'camp:<ereignis>'` bei jedem neuen oder erreichten Ziel, ohne `kind` am Missionsende (`win` = Index des Siegers), `kind:'abort'`, wenn die Mission durch ein neues Spiel ersetzt wird.
+  - Überblick je Spieler: `curl -s ".../reports?k=$REPORT_KEY" | python3 -c "import json,sys;[print(r['meta'].get('uid'),r['meta'].get('camp'),r['meta'].get('kind'),r['meta'].get('day'),r['meta'].get('win')) for r in json.load(sys.stdin) if r['meta'].get('camp')]"`
 - **Online-Partien:** Der Server trägt sie beim Anlegen selbst ein (`kind:'online'`).
   - Mit jedem Zug kommt das Gerät je Platz mit (`devs`).
 - **Gold richtig einordnen:** Ein paar tausend Gold sind nicht viel. Ein Gebäude und einmal Anheuern kosten zusammen schon etwa 10 000. Hat der Computer 3 000–10 000 Gold übrig, ist das kein „Horten“ und kein Fehler; erst deutlich darüber lohnt es sich, nach ungenutztem Geld zu fragen.
