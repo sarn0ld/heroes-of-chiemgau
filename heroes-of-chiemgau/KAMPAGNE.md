@@ -1,6 +1,6 @@
 # Kampagnen – Ideen und Plan
 
-Die drei Maibäume des Schicksals
+Die Maibäume des Schicksals
 Kampagnenkonzept
 Fünf chronologische Missionen auf der bestehenden Karte Haberer & Habsburger. Kapitel I–IV verwenden rechteckige Ausschnitte, Kapitel V die gesamte Karte. Humor: bayerisch, trocken, derb, aber freundschaftlich. Originalgrafiken und Porträts aus dem Repository verwenden.
 

@@ -865,7 +865,7 @@ T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weite
   [...document.querySelectorAll('#modal button')].find(b=>/Weiterspielen/.test(b.innerText)).click();await sleep(400);const res={m:G&&G.camp&&G.camp.m,day:G&&G.day};closeModal();
   const sv={};campStart('maibaum',1);await sleep(300);closeModal();A.saveTo(5);await sleep(300);closeModal();sv.label=saveLabel(saveMeta(5));localStorage.removeItem('kk_save_5');localStorage.removeItem('kk_savem_5');
   A.campReset('maibaum');return {hidden,dis0,dis1,txt,res,sv}});
- ok(/Die drei Maibäume des Schicksals, Kapitel II · Tag 1/.test(r.sv.label),'Spielstand-Name: '+r.sv.label);
+ ok(/Die Maibäume des Schicksals, Kapitel II · Tag 1/.test(r.sv.label),'Spielstand-Name: '+r.sv.label);
  ok(r.hidden,'Kampagne auf der Hauptadresse sichtbar');eq(JSON.stringify(r.dis0),'[false,true,true,true,true]','am Anfang nur Kapitel I frei');eq(JSON.stringify(r.dis1),'[false,false,true,true,true]','nach Kapitel I auch II frei');
  ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
  const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:localStorage.getItem('kk_cs_maibaum')}});

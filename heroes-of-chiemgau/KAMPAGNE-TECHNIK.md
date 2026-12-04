@@ -1,6 +1,6 @@
 # Kampagne – technischer Umsetzungsplan
 
-Gehört zu `KAMPAGNE.md` („Die drei Maibäume des Schicksals“, Anforderungen F01–F19). Dort stehen Geschichte, Dialoge und Wünsche; hier steht, wie das in `index.html` gebaut wird, was der Code heute schon kann und was vorher entschieden oder gemessen werden muss. Stand 12/2026, geprüft am Code von `develop` (a10fafc). Noch nichts davon ist gebaut. Die Entscheidungen des Spielers vom 03.12.2026 stehen in Abschnitt 6 und sind in den Plan eingearbeitet.
+Gehört zu `KAMPAGNE.md` („Die Maibäume des Schicksals“, Anforderungen F01–F19). Dort stehen Geschichte, Dialoge und Wünsche; hier steht, wie das in `index.html` gebaut wird, was der Code heute schon kann und was vorher entschieden oder gemessen werden muss. Stand 12/2026, geprüft am Code von `develop` (a10fafc). Noch nichts davon ist gebaut. Die Entscheidungen des Spielers vom 03.12.2026 stehen in Abschnitt 6 und sind in den Plan eingearbeitet.
 
 ## 1. Ergebnis der Prüfung in Kürze
 
