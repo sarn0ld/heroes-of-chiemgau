@@ -866,6 +866,7 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
  ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
+ eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
  const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
  const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
  await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
