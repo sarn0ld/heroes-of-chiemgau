@@ -229,7 +229,7 @@ Julebär (Prien): Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Fe
 
 Karte: Die Wege zwischen den Städten des Abts (Traunstein–Ruhpolding–Bad Reichenhall–Salzburg, Traunstein–Rosenheim–Kufstein–Walchsee–Ruhpolding) sind beim Start frei von Monstern (`clearRoutes`), damit seine Armeen sich gegenseitig erreichen.
 
-Stärke: Der Abt startet mit seiner Entwicklung aus Kapitel IV und einer Hauptarmee knapp unter 30k (höchstens 30k, Wunsch des Spielers); aus der Taverne kehrt er mit dieser Armee × (1 + Tag/10) zurück. Seine Städte haben Rathaus und Zitadelle, alle außer Rosenheim und Traunstein auch das Kapitol – keine zusätzlichen Behausungen. Paracelsus und Sepp bleiben schwach (waren schon sehr gefährlich). Freunde: Gars (Stefan, einzige Horde-Stadt) mit 1,5-facher Garnison und 12 Ogerkriegern, Wasserburg mit Garnison, Prien ohne.
+Stärke: Der Abt startet mit seiner Entwicklung aus Kapitel IV und einer Hauptarmee von etwa 24k (Spieler: höchstens 30k, dann 4k weniger). Besiegt steht er zu Beginn seines Zuges sofort in einer seiner Städte mit Taverne wieder auf: mit halber Startarmee × (1 + Tag/10), für 2500 Gold – hat er weniger, trotzdem, sein Gold ist dann 0. Seine Städte haben Rathaus und Zitadelle, kein Kapitol, keine zusätzlichen Behausungen. Paracelsus und Sepp bleiben schwach (waren schon sehr gefährlich). Freunde: Gars (Stefan, einzige Horde-Stadt) mit 1,5-facher Garnison und 12 Ogerkriegern, Wasserburg mit Garnison, Prien ohne.
 Ziel: Besiege den Abt und seine Armeen.
 
 V.3 – Die Drohungen des Abts (wenn er in Sicht ist; jeweils mindestens 2 Tage Pause)

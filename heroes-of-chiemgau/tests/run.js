@@ -895,11 +895,11 @@ T('kampagne: Finale – der Abt verliert je Niederlage nur einen Wipfel',async p
 T('karte: benannte Schätze haben ihren eigenen Text',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h(),out=[];for(const n of ['Schatz der Fürsterzbischöfe','Opferstock von St. Bartholomä','Raubritterschatz der Höhlenburg Stein']){const o={type:'chest',name:n,x:h.x,y:h.y,id:9000+out.length};G.objs.push(o);interact(h,o);await sleep(150);out.push($('#modal').textContent.includes(CHEST_TXT[n]));closeModal()}return out.join()});
  eq(r,'true,true,true','Text je Schatz')});
-T('kampagne: Finale – besiegter Abt steht zu Beginn seines Zuges sofort wieder auf (ohne Kosten, trotz Gefahr)',async pg=>{
- const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',4);await sleep(200);closeModal();const P=G.players[1],abt=G.heroes.find(h=>h.name==='Der Abt von Seeon');
-  removeHero(abt);abt.army=emptyArmy();P.tav=[abt];P.res.gold=100;const g0=P.res.gold;aiCampBack(1);const a=G.heroes.find(h=>h.name==='Der Abt von Seeon');UI.autoplay=false;
-  return [!!a,P.res.gold===g0,a?a.army.reduce((t,s)=>t+(s?s.n:0),0)>=60:false,a?!!G.objs.find(o=>o.type==='town'&&o.owner===1&&o.x===a.x&&o.y===a.y):false].join()});
- eq(r,'true,true,true,true','Abt zurück, nichts bezahlt, mit Armee, in eigener Stadt')});
+T('kampagne: Finale – besiegter Abt steht zu Beginn seines Zuges sofort wieder auf (2500 Gold, bei weniger Gold trotzdem, dann 0; trotz Gefahr)',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',4);await sleep(200);closeModal();const P=G.players[1],abt=G.heroes.find(h=>h.name==='Der Abt von Seeon'),n0=abt.army.reduce((t,s)=>t+(s?s.n:0),0),o=[];
+  for(const g of [100,9000]){const h=G.heroes.find(h=>h.name==='Der Abt von Seeon');removeHero(h);h.army=emptyArmy();P.tav=[h];P.res.gold=g;aiCampBack(1);const a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),n=a?a.army.reduce((t,s)=>t+(s?s.n:0),0):0;
+   o.push([!!a,P.res.gold,n>=n0*0.45,a?!!G.objs.find(o=>o.type==='town'&&o.owner===1&&o.x===a.x&&o.y===a.y):false].join())}UI.autoplay=false;return o.join(' | ')});
+ eq(r,'true,0,true,true | true,6500,true,true','Abt zurück (Gold 100 → 0, 9000 → 6500), mit mindestens halber Startarmee (dazu ggf. Garnison der Stadt), in eigener Stadt')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
