@@ -248,11 +248,9 @@ Hinweis: Keine neue Spielmechanik, sondern Meisterhaftes Glück als  Fähigkeit 
 Epilog – Ein Hoch auf das Glück
 Erzähler: Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.
 
-Arne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.
-
 Heinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.
 
-Stefan gewinnt beim Würfeln. Und Juli?
+Arne und Stefan bauen gemeinsam Gars wieder auf. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume. Und Juli?
 
 Juli: Nächstes Jahr kann sich wer anders um den Baum kümmern!
 
