@@ -850,6 +850,17 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Start');
+ const fight=async n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);a.army=emptyArmy();a.army[0]={t:'dragon',n:60};campEv('meet',{h:a,e});return true},n);
+ const win=n=>pg.evaluate(async n=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name===n);G.players[0].ai=true;const w=await battle(side('hero',a),side('hero',e));G.players[0].ai=false;return w},n);
+ await fight('Graf vom Inn');eq(await clickSay(pg,2),2,'Dialog Graf');eq(await win('Graf vom Inn'),0,'Sieg über den Grafen');
+ await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Eggstätt'))});eq(await clickSay(pg,2),2,'zwei Wipfel (Eggstätt zuerst)');
+ eq(await pg.evaluate(()=>myHeroes()[0].arts.filter(a=>/wipfel/.test(a)).sort().join()),'wipfel_c,wipfel_e','Eggstätter Wipfel');
+ await fight('Julebär');eq(await clickSay(pg,3),3,'Dialog Julebär');eq(await win('Julebär'),0,'Sieg über Julebär');
+ await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Amerang'))});eq(await clickSay(pg,1),1,'alle drei');
+ eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["felln"]','Ziel Hochfelln');
+ await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt')});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,4),4,'Abt, Kundschafter, Abt, Ziele');
  const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(/1\/3/.test(s1.goal),'Zähler: '+s1.goal);
