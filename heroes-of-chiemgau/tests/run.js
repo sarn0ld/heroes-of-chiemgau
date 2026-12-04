@@ -877,7 +877,8 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  await fight('Julebär');eq(await clickSay(pg,3),3,'Dialog Julebär');eq(await win('Julebär'),0,'Sieg über Julebär');
  await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Amerang'))});eq(await clickSay(pg,1),1,'alle drei');
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["felln"]','Ziel Hochfelln');
- await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt')});
+ await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt');
+ await pg.waitForFunction(()=>/Mission geschafft/.test($('#modal').textContent),null,{timeout:5000});ok(await pg.evaluate(()=>{const t=$('#modal').textContent;return /Das nimmt dein Held mit/.test(t)&&/Stufe \d+/.test(t)&&/Weiter in Kapitel V/.test(t)}),'Siegbildschirm zeigt die übernommene Entwicklung')});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Abt, Abt, Kundschafter, Abt, Ziele');
  const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(!/\d\/3/.test(s1.goal)&&/15 Tagen/.test(s1.goal),'Zielzeile ohne Zähler, mit Tagen: '+s1.goal);
