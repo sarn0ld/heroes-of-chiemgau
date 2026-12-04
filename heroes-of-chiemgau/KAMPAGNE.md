@@ -78,7 +78,7 @@ Arne: Stefan. Ausgerechnet Stefan. Ich hätte ihm vieles zugetraut. Aber einen M
 Neues Ziel: Erobere Kloster Gars.
 
 II.2b – Arnes Zorn (Tag nach dem Bannerfund; Stefan zieht erst jetzt los)
-Arne: Ich habe mit Stefan Seite an Seite gekämpft, ihm Bier und Brot geteilt – und so dankt er es mir? Wenn ich ihn erwische, trägt er den Maibaum eigenhändig nach Chieming zurück. Auf dem Rücken!
+Arne: Ich habe mit Stefan Seite an Seite gekämpft, mit ihm Bier und Brot geteilt – und so dankt er es mir? Das lassen wir uns nicht gefallen! Alle Mann nach Gars!!!
 
 II.3 – Eine Warnung (zwei Tage nach Bannerfund, sofern Mission läuft)
 David, Brief: Arne,
