@@ -383,6 +383,7 @@ const ART={
  amulet:{n:'Amulett des Magus',i:'📿',pow:1,know:2},
  crown:{n:'Krone der Könige',i:'👑',att:3,def:3},
  /* Kampagne: Glückswipfel – Quest-Artefakte (q) ohne Werte, nie zufällig auf der Karte */
+ siegel:{n:'Goldenes Siegelamulett',i:'📿',q:1,d:'Goldenes Amulett mit einem Siegel: ein Kreuz mit Totenkopf. Wem mag es gehören?'},/* Kampagne Kapitel III: Fund im Versteck */
  wipfel_a:{n:'Ameranger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Ameranger Maibaums, mit Edelweiß und Rautenwappen.'},
  wipfel_e:{n:'Eggstätter Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Eggstätter Maibaums, mit springendem Hirsch.'},
  wipfel_c:{n:'Chieminger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Chieminger Maibaums, mit Breze, Hopfen und Maßkrug.'},
@@ -3031,16 +3032,16 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
-   clear:[{type:'art',a:'amulet'}],add:[{type:'art',a:'amulet',at:[17,28],guard:{t:'ghoul',n:14}},
+   add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'skel',n:40},undead:2},
     {type:'mon',t:'orca',n:8,at:[21,12],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'wolfr',n:10,at:[19,18],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'ogrk',n:3,at:[17,23],friend:'versprengte Krieger deiner Horde'}],/* am Weg: Überlebende der Horde schließen sich Stefan an (Wunsch des Spielers) *//* Versteck: Lage noch offen; nur dieses eine Amulett */
-   goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},goalAt:{versteck:'art:amulet',trostberg:'Trostberg'},
+   goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},goalAt:{versteck:'art:siegel',trostberg:'Trostberg'},
    ev:[{id:'start',on:'start',goal:['versteck'],say:[{s:'Stefan',t:'Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.\n\nIch klau doch keinen beschissenen Maibaum! Was soll ich überhaupt mit so einem Riesenhobel?'},
       {u:'gob',as:'Goblin-Kundschafter',t:'Chef, ich hab gesehen, wie die unser Banner geklaut haben. Einer hatte ein goldenes Amulett um den Hals. Ich weiß, wo die sich verstecken.'},
       {s:'Stefan',t:'Und das erzählst du mir erst jetzt, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.'}]},
-    {id:'amulett',on:'take',a:'amulet',done:['versteck'],goal:['trostberg'],
+    {id:'amulett',on:'take',a:'siegel',done:['versteck'],goal:['trostberg'],
      say:[{img:'amulett-versteck',t:'Die Wächter des Verstecks waren keine gewöhnlichen Räuber, sondern Untote. Zwischen ihren Habseligkeiten findet Stefan das beschriebene Amulett. Auf seiner Rückseite ist ein seltsames Siegel eingraviert.'},
       {s:'Stefan',t:'Mit dem magischen Geraffel kenn ich mich nicht aus. Aber David schuldet mir sowieso noch einen Gefallen.'}]},
-    {id:'wahrheit',on:'visit',town:'Trostberg',arts:['amulet'],done:['trostberg'],win:1,miss:'Ohne das Amulett hat David nichts zu untersuchen.',
+    {id:'wahrheit',on:'visit',town:'Trostberg',arts:['siegel'],done:['trostberg'],win:1,miss:'Ohne das Amulett hat David nichts zu untersuchen.',
      say:[{s:'David',cam:'Trostberg',t:'Interessant. Das ist kein gewöhnliches Amulett. Siehst du dieses Siegel? Das gehört zum Kloster Seeon.'},{s:'Stefan',t:'Der Abt? Dieser alte Weihrauchschwenker?'},
       {s:'David',t:'Genau der. Und wenn seine Leute dein Banner gestohlen haben, dann vermutlich auch den Maibaum.'},{s:'Stefan',t:'Dann marschieren wir jetzt nach Seeon.'},
       {s:'David',t:'Nein. Erst schreiben wir Arne. Wir sollten herausfinden, was der Abt mit dem Baum vorhat.'},{s:'Stefan',t:'Schreib ihm, dass er ein Depp ist.'},{s:'David',t:'Das schreibst du ihm schön selber.'}]}]},
@@ -3080,7 +3081,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
     {id:'drohung',on:'day',day:7,say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]}],
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
     {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
- epi:[{img:'epilog',pos:'15%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
+ epi:[{img:'epilog',pos:'15%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
   {s:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
@@ -3119,7 +3120,8 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
  if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
  for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy);if(i<0)continue;const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
   if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
-  if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}}
+  if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}
+  if(s.undead)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&m.t!=='skel'&&Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=s.undead){m.n=Math.max(1,Math.round(m.n*U[m.t].aiv/U.skel.aiv));m.t='skel'}}/* undead: Kreaturen rund ums Versteck werden Skelette gleicher Stärke */
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
   if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
@@ -3183,7 +3185,7 @@ function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;
   const m=$('#modal');m.classList.add('say');m.classList.toggle('saytop',!!st.brief);/* Briefe brauchen viel Platz: oben */const t0=performance.now();$('#sayGo').onclick=()=>{if(performance.now()-t0<300)return;closeModal();res()}})}})()}
 /* Zielorte gleich aufdecken (Wunsch des Spielers): goalAt {ziel: Ort oder [Orte]}; Ort = Objektname, Stadt-Schlüssel, Heldenname oder 'art:<artefakt>' */
 function campRevealGoal(M,k){const at=(M.goalAt||{})[k];if(!at)return;for(const a of [].concat(at)){const t=a.startsWith('art:')?G.objs.find(o=>o.type==='art'&&o.a===a.slice(4)):campTown(a)||G.objs.find(o=>o.name===a)||G.heroes.find(h=>baseName(h.name)===a);if(t)reveal(ME(),t.x,t.y,3)}layer=null}
-function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
+function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel')),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
  const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>t.replace('{wipfel}',`${mine.size}/3`));
  for(const h of G.heroes)if(!isHuman(h.owner)){const q=h.arts.filter(a=>qa.includes(a));if(q.length)gs.push(`${esc(baseName(h.name))} trägt ${q.map(a=>ART[a].n.replace('Glückswipfel','Wipfel')).join(', ')}`)}/* wer einen Wipfel erbeutet hat */
  const left=M.days?M.days-G.day+1:null;return gs.join(' · ')+(left!=null?` · noch ${Math.max(0,left)} ${left===1?'Tag':'Tage'}`:'')}

@@ -248,7 +248,7 @@ Hinweis: Keine neue Spielmechanik, sondern Meisterhaftes Glück als  Fähigkeit 
 Epilog – Ein Hoch auf das Glück
 Erzähler: Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.
 
-Arne hat beim Wiederaufbau von Gars geholfen. David hat das Amulett des Magus sicher verwahrt. Julebär wacht über die drei Bäume.
+Arne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.
 
 Heinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.
 
@@ -298,7 +298,7 @@ F12 – Stationäre NPC-Helden
 Vorhandener Held an fester Position, vorgegebene Armee, keine Bewegung, Dialog vor Kampf, regulärer Kampf, Weg oder Artefakt nach Sieg zugänglich, keine eigene Stadt erforderlich.
 
 F13 – Quest-Artefakte
-Glückswipfel von Amerang, Eggstätt und Chieming: geschnitzte hölzerne Aufsätze, eigene Namen, Inventargrafiken und Beschreibungen, keine Attributsboni, aufnehmbar und transportierbar, Besitz prüfbar, alle drei gleichzeitig tragbar, keine zufälligen Funde außerhalb der Kampagne. Vorhandenes Amulett des Magus in Kapitel III verwenden.
+Glückswipfel von Amerang, Eggstätt und Chieming: geschnitzte hölzerne Aufsätze, eigene Namen, Inventargrafiken und Beschreibungen, keine Attributsboni, aufnehmbar und transportierbar, Besitz prüfbar, alle drei gleichzeitig tragbar, keine zufälligen Funde außerhalb der Kampagne. Kapitel III: eigenes Quest-Artefakt „Goldenes Siegelamulett“ mit dem Zeichen des Abts (Kreuz mit Totenkopf).
 
 F14 – Zeitlimit
 Individuelles Limit, verbleibende Tage, Warnereignisse, automatische Niederlage nach Ablauf. Keine simulierte Verstärkungsarmee.

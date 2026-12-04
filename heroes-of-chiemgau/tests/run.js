@@ -730,13 +730,13 @@ T('kampagne: Ausschnitte, Städte und Orte je Mission; alles erreichbar',async p
  const r=await pg.evaluate(()=>{UI.sim=true;const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const tw=k=>{const t=campTown(k);return t?t.owner:'-'};
   out.push({W:G.W,H:G.H,fix:fixReach(),towns:G.objs.filter(o=>o.type==='town').map(o=>o.key).sort().join(','),own:Object.fromEntries(G.objs.filter(o=>o.type==='town').map(o=>[o.key,o.owner])),
    names:G.objs.map(o=>o.name).filter(Boolean),heroes:G.heroes.map(h=>({n:h.name,o:h.owner,lv:h.level,stay:!!h.stay,sk:h.sk})),idle:G.players.map(P=>!!P.idle),arts:G.objs.filter(o=>o.type==='art').map(o=>o.a),pn:G.players.map(P=>P.name).join('|'),inMap:G.objs.concat(G.heroes).every(o=>inMap(o.x,o.y)),
-   wood:G.objs.filter(o=>o.type==='mine'&&o.kind==='wood').length,may:G.objs.filter(o=>o.type==='maypole').map(o=>o.name+':'+(o.img||'')+':'+(o.off?1:0)),amulet:G.objs.some(o=>o.type==='art'&&o.a==='amulet'&&G.objs.some(q=>q.type==='mon'&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))<=2))})}
+   wood:G.objs.filter(o=>o.type==='mine'&&o.kind==='wood').length,may:G.objs.filter(o=>o.type==='maypole').map(o=>o.name+':'+(o.img||'')+':'+(o.off?1:0)),amulet:G.objs.some(o=>o.type==='art'&&o.a==='siegel'&&G.objs.some(q=>q.type==='mon'&&q.t==='skel'&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))<=2)&&!G.objs.some(q=>q.type==='mon'&&!q.friend&&q.t!=='skel'&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))<=2))})}
   UI.sim=false;return out});
  const [a,b,c,d,e]=r;r.forEach((x,m)=>{eq(x.fix,0,`Mission ${m}: nicht alles erreichbar`);ok(x.inMap,`Mission ${m}: Objekt außerhalb`)});
  eq(a.W+'x'+a.H,'38x21','Kapitel I Größe');eq(a.arts.length,new Set(a.arts).size,'Kapitel I: Artefakt doppelt '+a.arts);eq(a.pn,'Juli|Heinz vom Stein','Spielernamen');eq(a.towns,'Trostberg,Wasserburg','Kapitel I Städte');eq(a.wood,3,'Kapitel I Sägewerke');ok(a.may.includes('Maibaum Amerang:maibaum-alt:0'),'alter Maibaum: '+a.may);
  eq(b.W+'x'+b.H,'51x38','Kapitel II Größe');eq(b.towns,'Burghausen,Gars am Inn,Trostberg','Kapitel II Städte');ok(b.may.includes('Maibaum Chieming:maibaum-leer:1'),'leerer Ständer: '+b.may);
  eq(c.W+'x'+c.H,'37x27','Kapitel III Größe');eq(c.towns,'Gars am Inn,Trostberg,Wasserburg','Kapitel III Städte');eq(c.own['Gars am Inn'],-1,'Gars neutral');eq(c.own['Wasserburg'],-1,'Wasserburg neutral');eq(c.own['Trostberg'],1,'Trostberg bei David');
- eq(c.heroes.length,1,'Kapitel III nur Stefan auf der Karte');eq(c.heroes[0].o,0,'Stefan gehört dem Spieler');ok(c.idle[1]&&!c.idle[0],'David untätig');ok(c.amulet,'bewachtes Amulett');
+ eq(c.heroes.length,1,'Kapitel III nur Stefan auf der Karte');eq(c.heroes[0].o,0,'Stefan gehört dem Spieler');ok(c.idle[1]&&!c.idle[0],'David untätig');ok(c.amulet,'Siegelamulett nicht nur von Skeletten bewacht');
  eq(d.W+'x'+d.H,'44x42','Kapitel IV Größe');ok(['Maibaum Amerang','Maibaum Eggstätt','Maibaum Chieming','Kloster Seeon','Gipfelkreuz Hochfelln'].every(n=>d.names.includes(n)),'Kapitel IV Orte: '+d.names.filter(n=>/Maibaum|Kloster|Gipfel/.test(n)));
  const ab=d.heroes.find(h=>h.n==='Der Abt von Seeon');eq(ab.o,0,'Abt spielbar');ok(ab.sk.glueck>=2,'Abt Glück');eq(d.heroes.filter(h=>h.stay).length,2,'zwei Wächter');
  eq(e.W+'x'+e.H,'86x80','Finale ganze Karte');eq(Object.values(e.own).filter(o=>o===0).length,5,'fünf Städte für die Freunde');eq(Object.values(e.own).filter(o=>o===1).length,7,'sieben Städte für den Abt');
@@ -825,13 +825,13 @@ T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Arnes Wut und Stefans A
 T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passiert in Trostberg nichts, mit Amulett Gespräch mit David und Sieg',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,3),3,'Stefan, Goblin, Stefan');
  for(let i=0;i<30;i++){await pg.waitForTimeout(100);if(await pg.evaluate(()=>!!document.getElementById('sayGo')))break}
- const cam=await pg.evaluate(()=>{const a=G.objs.find(o=>o.type==='art'&&o.a==='amulet'),cx=(UI.cam.x+MW()/2)/TS,cy=(UI.cam.y+MH()/2)/TS;return {d:Math.hypot(cx-a.x,cy-a.y),seen:!!G.fog[0][idx(a.x,a.y)]}});ok(cam.d<8&&cam.seen,'Kamera nicht beim Versteck: '+JSON.stringify(cam));
+ const cam=await pg.evaluate(()=>{const a=G.objs.find(o=>o.type==='art'&&o.a==='siegel'),cx=(UI.cam.x+MW()/2)/TS,cy=(UI.cam.y+MH()/2)/TS;return {d:Math.hypot(cx-a.x,cy-a.y),seen:!!G.fog[0][idx(a.x,a.y)]}});ok(cam.d<8&&cam.seen,'Kamera nicht beim Versteck: '+JSON.stringify(cam));
  eq(await clickSay(pg,1),1,'Ziel');
  const fr=await pg.evaluate(()=>{const st=myHeroes()[0],f=G.objs.filter(o=>o.type==='mon'&&o.friend);return {n:f.length,moods:f.map(m=>{const md=monMood(st,m);return md.kind+':'+md.cost})}});eq(fr.n,3,'Horde-Krieger am Weg');ok(fr.moods.every(x=>x==='join:0'),'schließen sich nicht kostenlos an: '+fr.moods);
  const s1=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],t=campTown('Trostberg');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};const r=await interact(h,t);toast=t0;
-  return {n:G.objs.filter(o=>o.type==='art'&&o.a==='amulet').length,over:G.over,miss:toasts.some(x=>/Ohne das Amulett/.test(x)),goal:JSON.stringify(G.camp.goal)}});
- eq(s1.n,1,'genau ein Amulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
- await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='amulet'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,3),3,'Fund + Stefan + Ziel');
+  return {n:G.objs.filter(o=>o.type==='art'&&o.a==='siegel').length,over:G.over,miss:toasts.some(x=>/Ohne das Amulett/.test(x)),goal:JSON.stringify(G.camp.goal)}});
+ eq(s1.n,1,'genau ein Siegelamulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
+ await pg.evaluate(()=>{const h=myHeroes()[0];interact(h,G.objs.find(o=>o.type==='art'&&o.a==='siegel'))});ok(await clickAsk(pg),'Artefakt-Fenster');eq(await clickSay(pg,3),3,'Fund + Stefan + Ziel');
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,7),7,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
