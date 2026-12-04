@@ -1394,6 +1394,7 @@ async function moveHero(h,steps){
   if(gm&&G.objs.includes(gm)){await fightMonster(h,gm,asked);break}
  }
  if(UI.path&&UI.path.hid===h.id){UI.path=null}
+ if(G.camp&&isMe(h.owner)&&!G.over&&!UI.sim)await campEv('see');/* Kampagne: jemand ist in Sicht gekommen */
  renderSide();return did;
 }
 function panTo(x,y,ms){const sx=UI.cam.x,sy=UI.cam.y;centerOn(x,y);const ex=UI.cam.x,ey=UI.cam.y;UI.cam.x=sx;UI.cam.y=sy;if(Math.hypot(ex-sx,ey-sy)<4){UI.cam.x=ex;UI.cam.y=ey;return Promise.resolve()}
@@ -3092,13 +3093,10 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
       {s:'David',t:'Könnt ihr das später klären? Der Abt hat mittlerweile mehr Städte als wir alle zusammen. Und seit dem Ritual hat er keine einzige Schlacht verloren.'},
       {s:'Juli',t:'Herrschaftszeiten. Vor ein paar Wochen wollte ich bloß einen Maibaum aufstellen. Und jetzt ist hier totale Eskalation.'},
       {s:'Julebär',t:'Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Feind. Wenn wir zusammenhalten, braucht\'s kein Glück.'}]},
-    {id:'drohung',on:'day',day:7,say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]},/* alle paar Tage stichelt der Abt per Brief (Wunsch des Spielers) */
-    {id:'spott1',on:'day',day:4,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'An den sogenannten Ritter Arne,\n\nich habe gehört, Ihr sucht immer noch einen gestohlenen Maibaum. Kleiner Tipp: Er ist ungefähr zwanzig Meter lang und grün. Wobei – bei Eurem Spürsinn wäre ich mir da nicht so sicher.\n\nSegenreiche Grüße\nDer Abt'}]},
-    {id:'spott2',on:'day',day:10,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'Lieber Stefan,\n\nwie geht es eigentlich deiner Festung? Ach, richtig. Zuerst Arne, dann ich. Vielleicht solltest du dir beim nächsten Mal ein Zelt kaufen. Das lässt sich wenigstens schnell wieder aufbauen.\n\nDer Abt'}]},
-    {id:'spott3',on:'day',day:13,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'Juli,\n\nfür jemanden, der nur einen Maibaum aufstellen wollte, stehst du erstaunlich oft auf dem Schlachtfeld. Mit der Axt kannst du ja umgehen – vielleicht hättest du einfach Holzfäller bleiben sollen.\n\nDer Abt'}]},
-    {id:'spott4',on:'day',day:16,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'Werter David,\n\nich habe gehört, du verwahrst mein Amulett. Pass gut darauf auf. Ich hole es mir zurück – zusammen mit deiner Bibliothek. Lesen kannst du dann im Kerker.\n\nDer Abt'}]},
-    {id:'spott5',on:'day',day:19,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'Julebär,\n\nwenn du deinen Bären das Kämpfen genauso gut beigebracht hast wie dir selbst, dann muss ich mir wohl keine Sorgen machen.\n\nDer Abt\n\nPS: Ein Bär, der für einen Druiden kämpft. Wie rührend.'}]},
-    {id:'spott6',on:'day',day:23,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'An alle fünf,\n\nihr seid immer noch da? Bewundernswert. Ich habe Zeit. Und Glück. Ihr habt nur einander – und das reicht erfahrungsgemäß nicht lange.\n\nDer Abt'}]}],
+    {id:'drohung',on:'see',hero:'Der Abt von Seeon',/* sobald man den Abt zum ersten Mal sieht (Wunsch des Spielers) */say:[{s:'Der Abt von Seeon',as:'Abt',t:'Ihr glaubt tatsächlich, mich besiegen zu können? Jeder eurer Pfeile, jeder Schwerthieb und jeder Zauber ist dem Zufall unterworfen. Und der Zufall gehört jetzt mir, ihr Narren!'}]},/* drei Spottbriefe des Abts (Wunsch des Spielers: nicht zu viele) */
+    {id:'spott1',on:'day',day:5,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'An den sogenannten Ritter Arne,\n\nich habe gehört, Ihr sucht immer noch einen gestohlenen Maibaum. Kleiner Tipp: Er ist ungefähr zwanzig Meter lang und grün. Wobei – bei Eurem Spürsinn wäre ich mir da nicht so sicher.\n\nSegenreiche Grüße\nDer Abt'}]},
+    {id:'spott2',on:'day',day:11,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'Lieber Stefan,\n\ndanke übrigens für dein Banner. Ohne dich hätte das mit dem Maibaum nur halb so viel Spaß gemacht. Arne hat sich ja wirklich ins Zeug gelegt.\n\nDer Abt'}]},
+    {id:'spott3',on:'day',day:17,say:[{s:'Der Abt von Seeon',as:'Abt',brief:1,t:'An alle fünf,\n\nihr seid immer noch da? Bewundernswert. Ich habe Zeit. Und Glück. Ihr habt nur einander – und das reicht erfahrungsgemäß nicht lange.\n\nDer Abt'}]}],
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'Stefan',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'},
     {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
  epi:[{img:'epilog',pos:'10%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nArne hat beim Wiederaufbau von Gars geholfen. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nStefan gewinnt beim Würfeln. Und Juli?'},
@@ -3219,6 +3217,7 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))re
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
  if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
  if(e.on==='day')return e.day==null||G.day>=e.day;
+ if(e.on==='see'){const t=G.heroes.find(x=>baseName(x.name)===e.hero);return !!t&&!!(G.fog[ME()]||[])[idx(t.x,t.y)]}/* Held zum ersten Mal sichtbar */
  if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero){if(e.missWho&&!UI.sim)toast(oIc(o)+e.missWho);return false}
   if(e.noHero&&G.heroes.some(x=>baseName(x.name)===e.noHero)){if(e.missHero&&!UI.sim)toast(oIc(o)+e.missHero);return false}/* erst den Wächter besiegen */
   const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
@@ -3243,7 +3242,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
-async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');const M=campM();
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 function campEndScreen(win){const g=G.camp,M=campM(),C0=CAMP[g.c],last=g.m===C0.ms.length-1;UI.busy=false;if(UI.sim)return;histRec();autoReport(win?ME():G.players.findIndex(P=>P.ai&&!P.out));/* Niederlage: Sieger ist der Computer (wie bei normalen Partien) */
  try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}sfx(win?'win':'lose');
