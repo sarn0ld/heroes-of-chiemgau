@@ -226,6 +226,8 @@ Juli (Wasserburg): Herrschaftszeiten. Vor ein paar Wochen wollte ich bloß einen
 
 Julebär (Prien): Wir haben fünf Städte, fünf Armeen und einen gemeinsamen Feind. Wenn wir zusammenhalten, braucht's kein Glück.
 
+
+Karte: Die Wege zwischen den Städten des Abts (Traunstein–Ruhpolding–Bad Reichenhall–Salzburg, Traunstein–Rosenheim–Kufstein–Walchsee–Ruhpolding) sind beim Start frei von Monstern (`clearRoutes`), damit seine Armeen sich gegenseitig erreichen.
 Ziel: Besiege den Abt und seine Armeen.
 
 V.3 – Die Drohungen des Abts (wenn er in Sicht ist; jeweils mindestens 2 Tage Pause)

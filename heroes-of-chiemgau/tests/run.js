@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','c145675e','4de84810','9c9171f0','393d5d09'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','c145675e','4de84810','9c9171f0','4edfe21f'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -942,6 +942,10 @@ T('kampagne: Kapitel V – wilde Bären schließen sich Julebär immer an, ander
   const o={bears:G.objs.filter(m=>m.type==='mon'&&m.t==='bear').length,j:monMood(j,b),a:monMood(a,b).kind,wolf:monMood(j,w).kind};j.army=['spear','bow','eagle','sword','monk','lancer','seraph'].map(t=>({t,n:1}));o.full=monMood(j,b).kind;
   campBuild('maibaum',3,{});const j4=G.heroes.find(h=>h.name==='Julebär');o.iv=campPal(j4,b);UI.sim=false;return o});
  eq(r.j.kind,'join','Bär schließt sich Julebär an');eq(r.j.cost,0,'ohne Sold');ok(r.a!=='join','Bär schließt sich Arne an');ok(r.wolf!=='join','Wolf schließt sich Julebär an');eq(r.full,'friendfull','volle Armee: kein Kampf');eq(r.iv,null,'nur im Finale');ok(r.bears>0,'keine Bären auf der Karte')});
+T('kampagne: Kapitel V – Wege zwischen den Abt-Städten sind frei von Monstern',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const M=campM(),a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),x0=a.x,y0=a.y,bad=[];
+  for(const [p,q] of M.clearRoutes){const A=campTown(p),B=campTown(q);a.x=A.x;a.y=A.y;if(findPaths(a,true).dist[idx(B.x,B.y)]===Infinity)bad.push(p+'–'+q)}a.x=x0;a.y=y0;UI.sim=false;return {n:M.clearRoutes.length,bad}});
+ ok(r.n>=7,'zu wenige Wege');eq(r.bad.join(),'','gesperrte Wege')});
 T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt mit Abschlussdialog und Epilog, Kampagne abgeschlossen',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
