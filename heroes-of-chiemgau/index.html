@@ -1947,13 +1947,13 @@ function aiTownTurn(t){
  const F=FAC[t.f];
  /* ganz ohne Helden und ohne Gefahr: zuerst einen anheuern (vor dem Rekrutieren) – sonst bleibt der Computer tatenlos; bei Gefahr lieber die Garnison verstärken */
  /* spätestens nach 3 Tagen ohne Helden trotz Gefahr anheuern (er verteidigt dann die Stadt mit), dafür 2500 Gold zurückhalten */
- const noH=!G.heroes.some(h=>h.owner===t.owner),late=noH&&P.noHero!=null&&G.day-P.noHero>=3;
+ const noH=!G.heroes.some(h=>h.owner===t.owner&&!h.stay)/* Wächter der Kampagne zählen nicht als Helden */,late=noH&&P.noHero!=null&&G.day-P.noHero>=3;
  if(t.b.tavern&&noH&&(late||!aiTownDanger(t))&&P.res.gold>=2500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  keep=reserve();P.res.gold-=keep;
  for(let k=6;k>=0;k--){if(!t.b['d'+(k+1)]||t.av[k]<=0)continue;const u=recUnit(t,k),n=Math.min(t.av[k],Math.floor(Math.min(t.av[k],maxAfford(P,U[u].cost))*(G.players[t.owner].bot?AIF(t.owner).rec:1)));if(n<=0)continue;/* nie mehr als verfügbar (brutal hat rec>1) */
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  P.res.gold+=keep;
- const nh=G.heroes.filter(h=>h.owner===t.owner).length;
+ const nh=G.heroes.filter(h=>h.owner===t.owner&&!h.stay).length;
  if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<aiHeroCap(t.owner)&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
@@ -3050,6 +3050,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
       {s:'David',t:'Ja, wir sollten herausfinden, was er mit dem Maibaum vorhat. Aber zuerst schreiben wir Arne.'},{s:'Stefan',t:'Schreib ihm, dass er ein Depp ist.'}]}]},
   {n:'Des Abtes Segen',d:'Der Abt hat den Chieminger Wipfel. Zwei fehlen noch – und in gut zwei Wochen steht Arnes Armee vor der Tür.',seed:1401,rect:[11,14,54,55],lv:13,days:15,/* 15 statt 21 Tage: Spieler war an Tag 12 fertig (Wunsch des Spielers, kürzer) */dev:['Der Abt von Seeon'],use:['Juli'],set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1,offTxt:'Den Chieminger Wipfel hast du schon – der Ständer ist leer.'}],/* den Chieminger Wipfel hat der Abt schon */
    pl:[{hero:'Der Abt von Seeon',fac:'covenant',town:'Traunstein'},{hero:'Juli',fac:'kingdom',town:'Wasserburg',ai:1}],
+   towns:{'Wasserburg':{b:{tavern:1}}},/* Taverne von Anfang an: eine geschlagene Juli kann sich neu anheuern lassen (Spieler 12/2026) */
    h:[{n:'Der Abt von Seeon',sk:{glueck:2},lv:7,arts:['wipfel_c']},
     {n:'Julebär',owner:1,at:{near:'Maibaum Amerang'},stay:1,lv:8,army:[['monk',10],['sword',14],['bow',20]]},
     {n:'Graf vom Inn',owner:1,at:{near:'Maibaum Eggstätt'},stay:1,lv:7,army:[['sword',12],['spear',30]]}],/* Wächter in Eggstätt: Graf vom Inn */

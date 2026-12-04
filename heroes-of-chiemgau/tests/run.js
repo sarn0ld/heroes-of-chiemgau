@@ -864,6 +864,11 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
  for(let k=0;k<60&&!metas.some(m=>m.camp&&m.win!=null);k++)await pg.waitForTimeout(100);
  const en=metas.find(m=>m.camp&&m.win!=null);ok(en,'kein Endbericht: '+JSON.stringify(metas.map(m=>[m.kind,m.win,m.why])));eq(en&&en.why,'Zeitlimit','Endgrund');eq(en&&en.win,1,'Niederlage: Sieger ist der Computer');ok(en&&en.sum&&en.sum.kw===1&&en.sum.str.length===2&&en.sum.last.length===1,'Zusammenfassung: '+JSON.stringify(en&&en.sum));
  ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
+T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter zählen nicht als Helden',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',3);await sleep(200);closeModal();
+  const P=G.players[1],j=G.heroes.find(h=>h.name==='Juli');removeHero(j);P.tav=[j];P.res.gold=20000;const t=G.objs.find(o=>o.type==='town'&&o.owner===1);
+  G.heroes=G.heroes.filter(e=>e.owner!==0);/* keine Gefahr in der Nähe */window.__dbg=[t.name,!!t.b.tavern,aiTownDanger(t)].join();await aiTownTurn(t);UI.autoplay=false;return G.heroes.filter(h=>h.owner===1).map(h=>h.name).sort().join()});
+ ok(/Juli/.test(r),'Juli nicht wieder angeheuert: '+r+' '+await pg.evaluate(()=>window.__dbg))});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
