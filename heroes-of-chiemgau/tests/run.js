@@ -746,6 +746,15 @@ T('kampagne: Kapitel III – Gars (Horde) leer und erst ab Tag 8 anheuerbar, Was
   const o={gf:g.f,wf:w.f,gar:armyCount(g.gar),av:g.av.reduce((a,b)=>a+b,0),wn:w.gar[0]&&w.gar[0].n};g.owner=0;UI.town=g.id;const n0=myHeroes().length;G.players[0].res.gold=99999;A.hire(0);o.hired=myHeroes().length-n0;
   while(G.day<8)newDay();o.av8=g.av.reduce((a,b)=>a+b,0);UI.sim=false;return o});
  eq(r.gf,'stronghold','Gars Horde');eq(r.wf,'kingdom','Wasserburg Königreich');eq(r.gar,0,'Gars leer');eq(r.av,0,'Gars: in der ersten Woche keine Truppen');eq(r.hired,0,'Gars: in der ersten Woche kein Held');ok(r.wn>=50,'Wasserburg stärker: '+r.wn);ok(r.av8>0,'ab Tag 8 Truppen')});
+T('kampagne: Kapitel III – Horde-Kreaturen schließen sich an; bei voller Armee kein Kampf, sondern Weiterziehen oder Umzug in eine eigene Stadt',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;campBuild('maibaum',2,{});const s=G.heroes[0],o={};
+  const hm=G.objs.filter(m=>m.type==='mon'&&U[m.t]&&U[m.t].f==='stronghold');o.all=hm.length>0&&hm.every(m=>m.friend);
+  const m=hm.find(m=>m.t==='wolfr');o.room=monMood(s,m).kind;
+  s.army=['spear','bow','eagle','sword','monk','lancer','seraph'].map(t=>({t,n:1}));o.full=monMood(s,m).kind;
+  o.a1=await askFight(s,m);o.still=G.objs.includes(m);
+  const g=campTown('Gars am Inn');g.owner=0;o.a2=await askFight(s,m);o.gone=!G.objs.includes(m);o.gar=(g.gar.find(x=>x&&x.t==='wolfr')||{}).n===m.n;UI.sim=false;return o});
+ ok(r.all,'alle Horde-Kreaturen befreundet');eq(r.room,'join','mit Platz: Anschluss');eq(r.full,'friendfull','volle Armee: kein normaler Kampf');
+ eq(r.a1,'cancel','ohne eigene Stadt: weiterziehen');ok(r.still,'Kreaturen bleiben stehen');eq(r.a2,'joined','mit Stadt: Umzug');ok(r.gone&&r.gar,'Kreaturen in der Garnison von Gars')});
 T('kampagne: Entwicklung wird gespeichert, übernommen (auch als Computer-Gegner) und beim Wiederholen überschrieben statt addiert; Stufengrenze',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;localStorage.removeItem('kk_camp');campBuild('maibaum',0,{});let j=G.heroes.find(h=>h.name==='Juli');campLevelTo(j,5);const d5=campDevOf(j);campFinish(true);const p1=campProgOf('maibaum');
   const inIV=campDevFor('maibaum',3);campBuild('maibaum',3,inIV);const jIV=G.heroes.find(h=>h.name==='Juli');const asAI={o:jIV.owner,lv:jIV.level,att:jIV.att,sk:JSON.stringify(jIV.sk)};
