@@ -860,6 +860,9 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
  const st=metas.find(m=>m.kind==='start'),cm=metas.find(m=>m.kind==='camp:drei');
  ok(st&&/^[a-z0-9]{8,}$/.test(st.uid||''),'Start ohne Kennung: '+JSON.stringify(st));eq(st&&st.camp,'maibaum:3','Kapitel im Start');
  ok(cm,'kein Bericht beim erreichten Ziel: '+metas.map(m=>m.kind));ok(cm&&cm.uid===st.uid,'Kennung nicht fest');ok(cm&&cm.cs.done.includes('wipfel')&&cm.cs.goal.join()==='felln','Stand fehlt: '+JSON.stringify(cm&&cm.cs));ok(cm&&cm.prog&&Array.isArray(cm.prog.done),'Fortschritt fehlt');
+ await pg.evaluate(()=>{closeModal();G.blog=[{d:2,x:1,y:1,a:['held',0,1,'Der Abt von Seeon'],b:['monster',-1,'wolf',5],w:0,s:[900,880,100,0]}];G.camp.fired.push('juli','eile');G.day=22;campTurn()});eq(await clickSay(pg,2),2,'Zeitlimit-Dialog');
+ for(let k=0;k<60&&!metas.some(m=>m.camp&&m.win!=null);k++)await pg.waitForTimeout(100);
+ const en=metas.find(m=>m.camp&&m.win!=null);ok(en,'kein Endbericht: '+JSON.stringify(metas.map(m=>[m.kind,m.win,m.why])));eq(en&&en.why,'Zeitlimit','Endgrund');eq(en&&en.win,1,'Niederlage: Sieger ist der Computer');ok(en&&en.sum&&en.sum.kw===1&&en.sum.str.length===2&&en.sum.last.length===1,'Zusammenfassung: '+JSON.stringify(en&&en.sum));
  ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
