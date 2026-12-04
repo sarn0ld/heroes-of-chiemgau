@@ -739,7 +739,7 @@ T('kampagne: Ausschnitte, Städte und Orte je Mission; alles erreichbar',async p
  eq(c.heroes.length,1,'Kapitel III nur Stefan auf der Karte');eq(c.heroes[0].o,0,'Stefan gehört dem Spieler');ok(c.idle[1]&&!c.idle[0],'David untätig');ok(c.amulet,'Siegelamulett nicht von Ghulen bewacht oder lebende Kreaturen daneben');
  eq(d.W+'x'+d.H,'44x42','Kapitel IV Größe');ok(['Maibaum Amerang','Maibaum Eggstätt','Maibaum Chieming','Kloster Seeon','Gipfelkreuz Hochfelln'].every(n=>d.names.includes(n)),'Kapitel IV Orte: '+d.names.filter(n=>/Maibaum|Kloster|Gipfel/.test(n)));
  const ab=d.heroes.find(h=>h.n==='Der Abt von Seeon');eq(ab.o,0,'Abt spielbar');ok(ab.sk.glueck>=2,'Abt Glück');eq(d.heroes.filter(h=>h.stay).length,2,'zwei Wächter');
- eq(e.W+'x'+e.H,'86x80','Finale ganze Karte');eq(Object.values(e.own).filter(o=>o===0).length,5,'fünf Städte für die Freunde');eq(Object.values(e.own).filter(o=>o===1).length,7,'sieben Städte für den Abt');
+ eq(e.W+'x'+e.H,'86x80','Finale ganze Karte');ok(e.may.length>=4&&e.may.every(x=>/:1$/.test(x)),'Finale: Maibäume bringen noch Glück: '+e.may);eq(Object.values(e.own).filter(o=>o===0).length,5,'fünf Städte für die Freunde');eq(Object.values(e.own).filter(o=>o===1).length,7,'sieben Städte für den Abt');
  eq(e.heroes.filter(h=>h.o===0).map(h=>h.n).sort().join(','),'Arne,David,Julebär,Juli,Stefan','fünf Freunde');eq(e.heroes.find(h=>h.n==='Der Abt von Seeon').sk.glueck,3,'Abt meisterhaftes Glück')});
 T('kampagne: Kapitel III – Gars (Horde) leer und erst ab Tag 8 anheuerbar, Wasserburg (Königreich) stärker bewacht',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;campBuild('maibaum',2,{});const g=campTown('Gars am Inn'),w=campTown('Wasserburg'),s=G.heroes[0];
