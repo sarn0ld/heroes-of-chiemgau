@@ -1520,7 +1520,7 @@ async function townAssault(h,o,t){
 function onEnterTown(h,o,openUI){
  for(const s of o.gs)if(!h.spells.includes(s))h.spells.push(s);
  if(o.b.mage1)h.mana=Math.max(h.mana,maxMana(h));
- if(!isHuman(h.owner)){transferAll(o.gar,h.army)}
+ if(!isHuman(h.owner)){aiGarTake(o,h)}
  else if(openUI&&isMe(h.owner))openTown(o);
 }
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
@@ -1914,7 +1914,9 @@ function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),u
 function rehireHero(t,h){const P=G.players[t.owner];P.tav.splice(P.tav.indexOf(h),1);pay(P,{gold:2500});h.x=t.x;h.y=t.y;if(!armyCount(h.army)){h.army=emptyArmy();h.army[0]={t:FAC[h.f].units[0],n:ri(5,8)}}delete h.esc;G.heroes.push(h);reveal(h.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 function hireHero(t,want){const P=G.players[t.owner];pay(P,{gold:2500});const h=makeHero(t.owner,t.f,t.x,t.y,false,want);h.mp=0;reveal(t.owner,t.x,t.y,6);onEnterTown(h,t,false);return h}
 /* KI-Held nimmt die Garnison mit, lässt aber die schwächste Truppe zurück – Städte stehen nicht ganz leer */
-function aiTakeGar(t,h){transferAll(t.gar,h.army);if(aiBehindGoal(h))return;/* weit zurück: keine Wache zurücklassen, alles für die zweite Stadt */if(pDiff(h.owner)==='brutal'&&aiGarGuard(t,h))return;if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
+/* Kampagne: Städte mit keep behalten diesen Anteil jedes Trupps, der Computer-Held nimmt nur den Rest mit (Gars bleibt bewacht) */
+function aiGarTake(t,h){if(!t.keep){transferAll(t.gar,h.army);return}for(let i=0;i<7;i++){const s=t.gar[i];if(!s)continue;const n=Math.floor(s.n*(1-t.keep));if(n>0&&addUnits(h.army,s.t,n))s.n-=n}}
+function aiTakeGar(t,h){aiGarTake(t,h);if(aiBehindGoal(h))return;/* weit zurück: keine Wache zurücklassen, alles für die zweite Stadt */if(pDiff(h.owner)==='brutal'&&aiGarGuard(t,h))return;if(t.gar.some(Boolean)||pDiff(h.owner)==='easy')return;/* leichte KI: Städte bleiben leer */const st=h.army.map((x,i)=>x?[i,x.n*U[x.t].aiv]:null).filter(Boolean);if(st.length<3)return;st.sort((a,b)=>a[1]-b[1]);const [i]=st[0];t.gar[0]=h.army[i];h.army[i]=null}
 /* brutal: steht ein feindlicher Held in Reichweite, bleibt so viel Garnison zurück, dass sie ihn schlägt (schwächste Trupps zuerst);
    reicht das ganze Heer nicht, bleibt alles beisammen (der Held bleibt dann in der Stadt). Liefert true, wenn es etwas zurückgelassen hat. */
 function aiGarGuard(t,h){const thr=G.heroes.filter(e=>!ally(e.owner,h.owner)&&Math.max(Math.abs(e.x-t.x),Math.abs(e.y-t.y))<=Math.min(10,Math.ceil(maxMp(e)/100)+1)).reduce((m,e)=>Math.max(m,armyStr(e.army,e)),0);
@@ -3009,7 +3011,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    set:[{name:'Maibaum Amerang',img:'maibaum-alt'}]},
   {n:'Der Frevel von Chieming',d:'In Chieming wurde der Maibaum gestohlen. Arne soll den Frevel aufklären – und am Tatort liegt ein verdächtiges Banner.',seed:1201,rect:[20,3,70,40],lv:8,dev:['Arne'],
    pl:[{hero:'Arne',fac:'kingdom',town:'Burghausen'},{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',ai:1,hold:1}],/* Stefan bleibt in Gars, bis Arne das Banner findet */
-   uniqArts:1,towns:{'Trostberg':{fac:'kingdom'},'Gars am Inn':{fort:1}},/* nur Gars ist Horde; Gars befestigt (Wunsch des Spielers) */
+   uniqArts:1,towns:{'Trostberg':{fac:'kingdom'},'Gars am Inn':{fort:1,keep:0.5}},/* nur Gars ist Horde; Gars befestigt und behält immer die Hälfte der Garnison (Wunsch des Spielers) */
    add:[{type:'mon',t:'ogre',n:45,at:[51,8]}],/* Oger sperren den Nordweg nach Gars (Engstelle, Umweg über Trostberg), anfangs nicht zu schaffen */
    set:[{name:'Maibaum Chieming',img:'maibaum-leer',off:1}],
    goals:{tatort:'Untersuche den Tatort in Chieming (nur Arne)',gars:'Erobere Kloster Gars'},goalAt:{tatort:'Maibaum Chieming',gars:'Gars am Inn'},
@@ -3110,7 +3112,7 @@ function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:
  h.xp=Math.max(h.xp,xpFor(h.level-1));h.mana=maxMana(h);h.mp=maxMp(h)}
 function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
  G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.hold)P.hold=1;if(q.res)Object.assign(P.res,q.res)});
- for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b)}/* b: vorgegebene Gebäude */
+ for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b);if(s.keep)t.keep=s.keep}/* b: vorgegebene Gebäude, keep: Anteil der Garnison, der immer bleibt */
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
  if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
