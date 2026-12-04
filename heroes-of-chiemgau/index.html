@@ -383,10 +383,10 @@ const ART={
  amulet:{n:'Amulett des Magus',i:'📿',pow:1,know:2},
  crown:{n:'Krone der Könige',i:'👑',att:3,def:3},
  /* Kampagne: Glückswipfel – Quest-Artefakte (q) ohne Werte, nie zufällig auf der Karte */
- siegel:{n:'Goldenes Siegelamulett',i:'📿',q:1,d:'Goldenes Amulett mit einem Siegel: ein Kreuz mit Totenkopf. Wem mag es gehören?'},/* Kampagne Kapitel III: Fund im Versteck */
- wipfel_a:{n:'Ameranger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Ameranger Maibaums, mit Edelweiß und Rautenwappen.'},
- wipfel_e:{n:'Eggstätter Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Eggstätter Maibaums, mit springendem Hirsch.'},
- wipfel_c:{n:'Chieminger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Chieminger Maibaums, mit Breze, Hopfen und Maßkrug.'},
+ siegel:{n:'Goldenes Siegelamulett',i:'📿',q:1,pow:1,d:'Goldenes Amulett mit einem Siegel: ein Kreuz mit Totenkopf. Wem mag es gehören?'},/* Kampagne Kapitel III: Fund im Versteck */
+ wipfel_a:{luck:1,n:'Ameranger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Ameranger Maibaums, mit Edelweiß und Rautenwappen.'},
+ wipfel_e:{luck:1,n:'Eggstätter Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Eggstätter Maibaums, mit springendem Hirsch.'},
+ wipfel_c:{luck:1,n:'Chieminger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Chieminger Maibaums, mit Breze, Hopfen und Maßkrug.'},
 };
 const STATN={att:'Angriff',def:'Verteidigung',pow:'Zaubermacht',know:'Wissen'};
 const STATI={att:'⚔️',def:'🛡️',pow:'✨',know:'📖'};
@@ -1527,7 +1527,7 @@ function onEnterTown(h,o,openUI){
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
 function mineName(k){return {gold:'Brauerei',wood:'Sägewerk',ore:'Erzmine',crystal:'Saline'}[k]}
 function mineInc(k){return ({gold:1000,wood:2,ore:2,crystal:1})[k]+' '+resIcon(k,16)}
-function artDesc(a){const A=ART[a];if(A.d)return A.d;return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
+function artDesc(a){const A=ART[a],st=['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).concat(A.luck?[`+${A.luck} Glück`]:[]).join(', ');if(A.d)return (st?st+'. ':'')+A.d;/* Quest-Artefakte: kleine Werte und Beschreibung */return ['att','def','pow','know'].filter(k=>A[k]).map(k=>`+${A[k]} ${STATN[k]}`).concat(A.mp?[`+${A.mp} Bewegungspunkte`]:[]).join(', ')}
 function monWord(n){return n<5?'Ein paar':n<10?'Einige':n<20?'Eine Gruppe':n<50?'Viele':n<100?'Eine Horde':'Ein Heer'}
 
 async function gainXp(h,xp){
@@ -1681,7 +1681,7 @@ function armyMorale(army,h){const st=army.filter(x=>x&&x.n>0);if(!st.length)retu
  const f=skl(h,'fuehrung');if(f){v+=f;why.push(`+${f} Führung`)}
  if(h&&h.bm){v+=1;why.push('+1 Wallfahrt')}
  return {v:clamp(v,-3,3),why,undeadOnly:!live.length}}
-function heroLuck(h){const why=[];let v=0;const g=skl(h,'glueck');if(g){v+=g;why.push(`+${g} Glück-Fähigkeit`)}if(h&&h.bl){v+=1;why.push('+1 Maibaum')}return {v:clamp(v,-3,3),why}}
+function heroLuck(h){const why=[];let v=0;const g=skl(h,'glueck');if(g){v+=g;why.push(`+${g} Glück-Fähigkeit`)}{const a=(h&&h.arts||[]).reduce((t,x)=>t+((ART[x]||{}).luck||0),0);if(a){v+=a;why.push(`+${a} Glückswipfel`)}}/* Artefakte mit Glück (Kampagne) */if(h&&h.bl){v+=1;why.push('+1 Maibaum')}return {v:clamp(v,-3,3),why}}
 function sideMorale(si){return C.mor?C.mor[si]:0}
 function moraleTxt(m){return (m>0?'+':'')+m}
 function surrenderCost(si){return Math.round((1-0.2*skl(C.sides[si].hero,'diplomatie'))*C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
@@ -3032,7 +3032,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    /* Gars und Wasserburg neutral und befestigt (offen: ob eroberbar, wem Gars gehört); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'kingdom',fort:1},'Wasserburg':{owner:-1,fort:1}},
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
-   add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'skel',n:40},undead:2},
+   add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'ghoul',n:14},undead:2},
     {type:'mon',t:'orca',n:8,at:[21,12],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'wolfr',n:10,at:[19,18],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'ogrk',n:3,at:[17,23],friend:'versprengte Krieger deiner Horde'}],/* am Weg: Überlebende der Horde schließen sich Stefan an (Wunsch des Spielers) *//* Versteck: Lage noch offen; nur dieses eine Amulett */
    goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},goalAt:{versteck:'art:siegel',trostberg:'Trostberg'},
    ev:[{id:'start',on:'start',goal:['versteck'],say:[{s:'Stefan',t:'Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.\n\nIch klau doch keinen beschissenen Maibaum! Was soll ich überhaupt mit so einem Riesenhobel?'},
@@ -3121,7 +3121,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
  for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy);if(i<0)continue;const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
   if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
   if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}
-  if(s.undead)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&m.t!=='skel'&&Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=s.undead){m.n=Math.max(1,Math.round(m.n*U[m.t].aiv/U.skel.aiv));m.t='skel'}}/* undead: Kreaturen rund ums Versteck werden Skelette gleicher Stärke */
+  if(s.undead)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&m.t!=='skel'&&m.t!==(s.guard||{}).t&&Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=s.undead){m.n=Math.max(1,Math.round(m.n*U[m.t].aiv/U.skel.aiv));m.t='skel'}}/* undead: Kreaturen rund ums Versteck werden Skelette gleicher Stärke */
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
   if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
