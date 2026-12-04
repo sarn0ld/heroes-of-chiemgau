@@ -1567,10 +1567,8 @@ async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=icon
   const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold – du hast ${P.res.gold} Gold${can?'':', das reicht nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[...(can?[`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`]:[]),'⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
   const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
   if(rr===3)return 'cancel';UI.autoNext=rr===2;return 'fight'}
- if(md.kind==='friendfull'){/* Kampagne: Freunde ohne Platz in der Armee kämpfen nicht, sondern ziehen in eine eigene Stadt mit Platz */const tw=G.objs.find(o=>o.type==='town'&&o.owner===h.owner&&o.gar.some(s=>!s||s.t===m.t));
-  const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`${m.friend} wollen sich dir anschließen, aber in deiner Armee ist kein Platz mehr.<br><span class=small>${tw?`Sie können in die Garnison von ${esc(tw.name)} ziehen.`:'Mach einen Platz frei oder erobere eine Stadt, dann ziehen sie dorthin.'}</span>`,[...(tw?[`🏰 Nach ${esc(tw.name)} schicken`]:[]),'↩ Weiterziehen','⚔️ Angreifen'],img);
-  const rr=tw?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');addUnits(tw.gar,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} ziehen nach ${tw.name}.`);renderSide();return 'joined'}
-  if(rr===1)return 'cancel';return 'fight'}
+ if(md.kind==='friendfull'){/* Kampagne: Freunde ohne Platz in der Armee kämpfen nicht (Wunsch des Spielers) */
+  await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`${esc(m.friend[0].toUpperCase()+m.friend.slice(1))} würden sich dir anschließen, aber in deiner Armee ist kein Platz mehr.`,['↩ Weiterziehen'],img);return 'cancel'}
  if(md.kind==='flee'){const r=await ask(`🏃 ${monWord(m.n)} ${U[m.t].n}`,`Beim Anblick deiner Armee ergreifen die Kreaturen die Flucht!<br><span class=small>Du kannst sie ziehen lassen oder verfolgen (Kampf, dafür gibt es Erfahrung).</span>`,['👋 Ziehen lassen','⚔️ Verfolgen','🤖 Auto-Kampf'],img);
   if(r===0){removeObj(m);sfx('flee');toast(`👋 Die ${U[m.t].n} sind geflohen.`);return 'fled'}UI.autoNext=r===2;return 'fight'}
  return askFight0(h,m)}
