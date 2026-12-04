@@ -106,13 +106,15 @@ Stefan startet nahe Gars mit kleiner Armee. Kompakter Ausschnitt Gars–Trostber
 III.1 – Ein Barbar auf der Flucht (Missionsbeginn, Kamera Stefan)
 Stefan: Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.
 
-Ich klau doch keinen beschissenen Maibaum! Was soll ich denn damit? Soll ich mir den Riesenhobel etwa in den Garten stellen!?
+Ich klau doch keinen beschissenen Maibaum! Was soll ich überhaupt mit so einem Riesenhobel?
 
 Goblin-Kundschafter: Chef, ich hab gesehen, wie die unser Banner geklaut haben. Einer hatte ein goldenes Amulett um den Hals. Ich weiß, wo die sich verstecken. (Versteck TBD)
 
-Stefan: Und das erzählst du mir jetzt erst, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.
+Stefan: Und das erzählst du mir erst jetzt, du verschimmelter Gartenzwerg? Na los. Zeig mir den Weg.
 
 Ziel: Untersuche das bewachte Versteck und finde das Amulett.
+
+Am Weg: drei Trupps versprengter Horde-Krieger (Orks, Wolfsreiter, Oger-Krieger) schließen sich Stefan ohne Sold an.
 
 III.2 – Ein verdächtiger Fund (Amulett aufgenommen, Kamera Stefan)
 Erzähler: Die Wächter des Verstecks waren keine gewöhnlichen Räuber, sondern Untote. Zwischen ihren Habseligkeiten findet Stefan das beschriebene Amulett. Auf seiner Rückseite ist ein seltsames Siegel eingraviert.

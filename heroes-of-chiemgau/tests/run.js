@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','c145675e','643f2861','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','c145675e','4de84810','9c9171f0','422f8495'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -823,7 +823,11 @@ T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Arnes Wut und Stefans A
  await pg.evaluate(()=>{closeModal();UI.autoplay=true;campStart('maibaum',1);UI.autoplay=false;closeModal();const t=campTown('Gars am Inn');t.owner=0;G.camp.fired.push('start');const h=myHeroes()[0];UI.autoplay=true;interact(h,G.objs.find(o=>o.name==='Maibaum Chieming'));UI.autoplay=false;G.day+=1;campTurn()});
  const nW=await clickSay(pg,4);await pg.waitForTimeout(300);const fW=await pg.evaluate(()=>G.camp.fired.join());ok(nW>=3&&/wut/.test(fW)&&/gars2/.test(fW),'Arnes Wut + Gars-Dialog: '+nW+' '+fW);await pg.waitForTimeout(300);ok(await pg.evaluate(()=>G.over),'kein Sieg mit früh erobertem Gars');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passiert in Trostberg nichts, mit Amulett Gespräch mit David und Sieg',async pg=>{
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,4),4,'Stefan, Goblin, Stefan, Ziel');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',2)});eq(await clickSay(pg,3),3,'Stefan, Goblin, Stefan');
+ for(let i=0;i<30;i++){await pg.waitForTimeout(100);if(await pg.evaluate(()=>!!document.getElementById('sayGo')))break}
+ const cam=await pg.evaluate(()=>{const a=G.objs.find(o=>o.type==='art'&&o.a==='amulet'),cx=(UI.cam.x+MW()/2)/TS,cy=(UI.cam.y+MH()/2)/TS;return {d:Math.hypot(cx-a.x,cy-a.y),seen:!!G.fog[0][idx(a.x,a.y)]}});ok(cam.d<8&&cam.seen,'Kamera nicht beim Versteck: '+JSON.stringify(cam));
+ eq(await clickSay(pg,1),1,'Ziel');
+ const fr=await pg.evaluate(()=>{const st=myHeroes()[0],f=G.objs.filter(o=>o.type==='mon'&&o.friend);return {n:f.length,moods:f.map(m=>{const md=monMood(st,m);return md.kind+':'+md.cost})}});eq(fr.n,3,'Horde-Krieger am Weg');ok(fr.moods.every(x=>x==='join:0'),'schließen sich nicht kostenlos an: '+fr.moods);
  const s1=await pg.evaluate(async()=>{closeModal();const h=myHeroes()[0],t=campTown('Trostberg');const toasts=[];const t0=toast;toast=(x,ms)=>{toasts.push(x);t0(x,ms)};const r=await interact(h,t);toast=t0;
   return {n:G.objs.filter(o=>o.type==='art'&&o.a==='amulet').length,over:G.over,miss:toasts.some(x=>/Ohne das Amulett/.test(x)),goal:JSON.stringify(G.camp.goal)}});
  eq(s1.n,1,'genau ein Amulett');ok(!s1.over,'Sieg ohne Amulett');ok(s1.miss,'kein Hinweis ohne Amulett');eq(s1.goal,'["versteck"]','Ziel Versteck');
