@@ -944,7 +944,9 @@ T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt m
  ok(await pg.evaluate(()=>{const t=campTown('Traunstein'),a=G.heroes.find(h=>h.name==='Der Abt von Seeon');return !G.fog[0][idx(t.x,t.y)]&&!G.fog[0][idx(a.x,a.y)]}),'Traunstein oder Abt nach dem Zielhinweis aufgedeckt');
  eq(await pg.evaluate(async()=>{G.day=3;await campTurn();return G.camp.fired.includes('drohung')}),false,'keine Drohung, solange der Abt nicht zu sehen ist');
  await pg.evaluate(()=>{const a=G.heroes.find(h=>h.name==='Der Abt von Seeon');G.fog[ME()][idx(a.x,a.y)]=1;campTurn()});eq(await clickSay(pg,1),1,'Drohung beim ersten Sichtkontakt');
- await pg.evaluate(()=>{G.day=5;campTurn()});eq(await clickSay(pg,1),1,'Spottbrief an Arne');
+ eq(await pg.evaluate(async()=>{G.day=4;await campTurn();return G.camp.fired.includes('drohung2')}),false,'zweite Drohung erst nach 2 Tagen Pause');
+ await pg.evaluate(()=>{G.day=5;campTurn()});eq(await clickSay(pg,1),1,'zweite Drohung');
+ await pg.evaluate(()=>{G.day=7;campTurn()});eq(await clickSay(pg,1),1,'dritte Drohung');
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');
  await pg.waitForTimeout(400);const r=await pg.evaluate(()=>({over:G.over,end:document.getElementById('modal').innerText,prog:campProgOf('maibaum')}));
  ok(r.over&&/Kampagne abgeschlossen/.test(r.end),'Endbildschirm: '+r.end.slice(0,160));ok(r.prog.done.includes(4),'Finale nicht erledigt');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
