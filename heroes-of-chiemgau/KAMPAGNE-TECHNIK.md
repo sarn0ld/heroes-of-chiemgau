@@ -101,7 +101,7 @@ Ausschnitte (Kachelkoordinaten der großen Karte; mit dem Spieler am Kartenbild 
 |---|---|---|---|
 | I | 10–47 / 13–33 | 38×21 | Wasserburg, Amerang, Kloster Seeon, Trostberg (Heinz, neben seiner Höhlenburg Stein). Oben und links gekürzt; Gars liegt außerhalb (Stefans Festung soll nicht schon hier erobert werden) |
 | II | 20–70 / 3–40 | 51×38 | Burghausen, Gars, Trostberg, Chieming; Traunstein knapp außerhalb |
-| III | 10–46 / 5–31 | 37×27 | Gars (neutral, Horde), Wasserburg (neutral, Königreich), Trostberg. Stefan startet oben links neben Gars am Westufer, zieht am Inn entlang nach Süden an Wasserburg vorbei zum Versteck und dann nach Osten nach Trostberg |
+| III | 10–46 / 5–31 | 37×27 | Gars (neutral, Horde, leer; erst ab Tag 8 Truppen und Helden anheuerbar), Wasserburg (neutral, Königreich, Garnison ×1,3), Trostberg. Stefan startet oben links neben Gars am Westufer, zieht am Inn entlang nach Süden an Wasserburg vorbei zum Versteck und dann nach Osten nach Trostberg |
 | IV | 11–54 / 14–55 | 44×42 | Wasserburg, Traunstein, Prien, Trostberg, drei Maibäume, Seeon, Hochfelln; Rosenheim und Ruhpolding außerhalb |
 | V | ganze Karte | 86×80 | alle 12 Städte |
 

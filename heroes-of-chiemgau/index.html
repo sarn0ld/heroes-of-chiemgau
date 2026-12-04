@@ -2621,7 +2621,7 @@ const A={
   const vh=heroAt(idx(t.x,t.y));
   if(!addUnits(t.gar,u,n)){if(!(vh&&addUnits(vh.army,u,n))){toast('Kein Platz in Garnison oder Heldenarmee!');return}}
   t.av[k]-=n;sfx('recruit');pay(P,{gold:T.cost.gold*n,crystal:(T.cost.crystal||0)*n});toast(`${uI(T.id)} ${n} ${T.n} rekrutiert`);renderTown()},
- hire(k){if(!canAct())return;const t=objById(UI.town);if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
+ hire(k){if(!canAct())return;const t=objById(UI.town);if(t.noHire&&G.day<t.noHire){toast('Hier lässt sich erst ab Tag '+t.noHire+' jemand anheuern.');return}if(heroAt(idx(t.x,t.y))){toast('Ein Held steht in der Stadt – erst hinausziehen, dann anheuern.');return}if(!t.b.tavern||myHeroes().length>=5||G.players[ME()].res.gold<2500)return;const P=G.players[ME()];let h;
   const c=tavernCands(t,P)[k||0];if(!c)return;
   if(c.hero)h=rehireHero(t,c.hero);else h=hireHero(t,{n:c.n,d:c.d,army:c.army});h.mp=maxMp(h);UI.sel=h.id;toast(`${h.name} schließt sich dir an!`);renderTown()},
  trade(r,dir,n){if(!canAct()||![1,5].includes(n)||![1,-1].includes(dir))return;const P=G.players[ME()],rate={wood:[250,60],ore:[250,60],crystal:[500,120]}[r];
@@ -3030,7 +3030,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
   {n:'Spurensuche mit der Axt',uniqArts:1,friendFac:'stronghold',/* alle Horde-Kreaturen schließen sich Stefan an (Wunsch des Spielers) */d:'Stefan hat seine Festung verloren und soll einen Maibaum gestohlen haben. Ein Goblin-Kundschafter kennt die wahren Diebe.',seed:1301,rect:[10,5,46,31],lv:8,dev:['Stefan'],
    pl:[{hero:'Stefan',fac:'stronghold',town:'Gars am Inn',team:1},{hero:'David',fac:'kingdom',town:'Trostberg',ai:1,team:1,idle:1}],
    /* Gars (Horde) und Wasserburg (Königreich) neutral und befestigt, nur in diesem Kapitel (Wunsch des Spielers); David wartet in Trostberg, ohne Helden auf der Karte */
-   towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1},'Wasserburg':{owner:-1,fac:'kingdom',fort:1}},
+   towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1,garX:0,noHire:8},'Wasserburg':{owner:-1,fac:'kingdom',fort:1,garX:1.3}},/* Gars leer, in der ersten Woche niemand anzuheuern; Wasserburg schwerer einzunehmen (Wunsch des Spielers) */
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
    add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'ghoul',n:14},undead:4},
     {type:'mon',t:'orca',n:8,at:[21,12],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'wolfr',n:10,at:[19,18],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'ogrk',n:3,at:[17,23],friend:'versprengte Krieger deiner Horde'}],/* am Weg: Überlebende der Horde schließen sich Stefan an (Wunsch des Spielers) *//* Versteck: Lage noch offen; nur dieses eine Amulett */
@@ -3114,7 +3114,7 @@ function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:
  h.xp=Math.max(h.xp,xpFor(h.level-1));h.mana=maxMana(h);h.mp=maxMp(h)}
 function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
  G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.hold)P.hold=1;if(q.res)Object.assign(P.res,q.res)});
- for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b);if(s.keep)t.keep=s.keep}/* b: vorgegebene Gebäude, keep: Anteil der Garnison, der immer bleibt */
+ for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b);if(s.keep)t.keep=s.keep;if(s.garX!=null)t.gar=t.gar.map(g=>g&&s.garX?{t:g.t,n:Math.round(g.n*s.garX)}:null);if(s.noHire){t.av=t.av.map(()=>0);t.noHire=s.noHire}}/* b: vorgegebene Gebäude, keep: Anteil der Garnison, der immer bleibt, garX: Garnison mal Faktor (0 = leer), noHire: bis zu diesem Tag weder Truppen noch Helden anheuern */
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
  if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
