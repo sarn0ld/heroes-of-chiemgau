@@ -2468,7 +2468,7 @@ function renderTown(){
 }
 
 /* ---------------- Dialoge ---------------- */
-function modal(html){const m=$('#modal');if(m.style.display!=='flex')sfx('open');if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
+function modal(html){const m=$('#modal');if(m.style.display!=='flex'&&!/saypanel/.test(html))sfx('open');/* Kampagnen-Dialoge haben eigene Töne */if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';m.classList.remove('say','saytop');updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
  const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,.endp,#hoGo,[data-wait]'));
@@ -2526,6 +2526,11 @@ function sNoise(t,{a=0.003,d=0.1,v=0.3,type='bandpass',f=1000,f2,q=1}={}){const 
 function sBell(t,f,v=0.18,d=1.4){for(const [m,k] of [[1,1],[2.01,.5],[2.76,.35],[5.4,.15]])sTone(t,{f:f*m,a:0.004,d:d/(m>2?1.8:1),v:v*k})}
 // Rezepte (dezent gehalten)
 const SFXR={
+ /* Kampagne: Brief entfalten (Papierrascheln + Siegel bricht), Sprecher (zwei kurze Zupftöne, Tonhöhe je Figur über UI.sayPitch), Erzähler (sanfte Harfe), neues Ziel (kleines Hornsignal) */
+ letter:t=>{sNoise(t,{type:'lowpass',f:900,d:0.05,v:0.12});for(let i=0;i<4;i++)sNoise(t+0.06+i*0.07,{f:2200+i*500,f2:1400+i*300,q:1.5,a:0.01,d:0.07,v:0.07-i*0.01})},
+ speak:t=>{const p=UI.sayPitch||1;sTone(t,{f:392*p,f2:440*p,d:0.08,v:0.06,type:'triangle'});sTone(t+0.08,{f:523*p,f2:494*p,d:0.12,v:0.045,type:'triangle'})},
+ narrate:t=>{[392,494,587,784].forEach((f,i)=>sTone(t+i*0.09,{f,d:0.6,v:0.05-i*0.006,type:'sine'}))},
+ goal:t=>{sTone(t,{f:349,d:0.18,v:0.07,type:'sawtooth',lp:1400});sTone(t+0.2,{f:523,d:0.35,v:0.07,type:'sawtooth',lp:1600})},
  tick:t=>{sNoise(t,{f:3800,q:4,d:0.018,v:0.09});sTone(t,{f:1500,f2:1100,d:0.02,v:0.025,type:'triangle'})},
  click:t=>{sNoise(t,{f:2600,q:3,d:0.03,v:0.12});sTone(t,{f:700,f2:450,d:0.04,v:0.05,type:'triangle'})},
  open:t=>{sNoise(t,{type:'highpass',f:3000,a:0.02,d:0.12,v:0.06});sNoise(t+0.06,{type:'highpass',f:4500,a:0.01,d:0.08,v:0.04})},
@@ -3189,7 +3194,7 @@ function campCam(st){const g=st.cam||(st.s&&G.heroes.some(h=>baseName(h.name)===
  if(!G.fog[ME()][idx(t.x,t.y)])reveal(ME(),t.x,t.y,2);centerOn(t.x,t.y);UI.cam.y+=Math.round(MH()*0.18);/* Ziel ins obere Drittel, der Dialog liegt unten */clampCam()}
 function campPic(st,px){if(st.imgBy){const a=Object.keys(st.imgBy).find(a=>G.heroes.some(h=>isHuman(h.owner)&&h.arts.includes(a)));if(a)st=Object.assign({},st,{img:st.imgBy[a]})}/* Bild je nach erbeutetem Artefakt */if(st.goal){loadImg('ui_ziel','img/ui/ziel.webp');return iconHtml('ui_ziel','🎯',px)}if(st.u)return iconHtml('u_'+st.u,'🙂',px);if(st.img){const k='k_'+st.img;loadImg(k,`img/kampagne/${st.img}.webp`);const h=iconHtml(k,'',px);return st.pos?h.replace('style="',`style="object-position:center ${st.pos};`):h}/* pos: welcher Teil des Bildes beim Zuschnitt sichtbar bleibt (top, 35%, bottom) */if(!st.s)return '';const k='h_'+slug(st.s);loadImg(k,`img/helden/${slug(st.s)}.webp`);return iconHtml(k,'🧑',px)}
 function campSay(steps){return (async()=>{if(UI.sim||UI.autoplay||!steps)return;for(const st of steps){campCam(st);
- await new Promise(res=>{const big=!!st.img&&!st.s,pic=campPic(st,big?512:st.brief?72:96),txt=String(st.t).split('\n\n').map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
+ await new Promise(res=>{const big=!!st.img&&!st.s;{const who=st.s||st.as||st.u||'';let hsh=0;for(const ch of who)hsh=(hsh*31+ch.charCodeAt(0))%997;UI.sayPitch=who==='Der Abt von Seeon'?0.75:0.85+(hsh%7)*0.07;sfx(st.goal?'goal':st.brief?'letter':big?'narrate':'speak')}/* Ton je Dialogart, Stimme je Figur */const pic=campPic(st,big?512:st.brief?72:96),txt=String(st.t).split('\n\n').map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
   modal(`<div class="panel saypanel${st.brief?' brief':''}${big?' sayimg':''}" data-wait="1">${pic?`<div class="${big?'saybig':'saypic'}">${pic}</div>`:''}<div class="saytxt">${st.s||st.as?`<b class="saywho">${st.brief?'✉️ ':''}${st.as||st.s}</b>`:''/* Erzähler: ohne Namen, mit Bild */}${txt}<div class="choice" style="justify-content:flex-end;margin-top:4px"><button class="btn big" id="sayGo">Weiter ▶</button></div></div></div>`);
   const m=$('#modal');m.classList.add('say');m.classList.toggle('saytop',!!st.brief);/* Briefe brauchen viel Platz: oben */const t0=performance.now();$('#sayGo').onclick=()=>{if(performance.now()-t0<300)return;closeModal();res()}})}})()}
 /* Zielorte gleich aufdecken (Wunsch des Spielers): goalAt {ziel: Ort oder [Orte]}; Ort = Objektname, Stadt-Schlüssel, Heldenname oder 'art:<artefakt>' */

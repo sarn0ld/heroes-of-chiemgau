@@ -880,6 +880,10 @@ T('kampagne: Entwicklung geht in jedes spätere Kapitel mit (Kapitel I bis IV ge
  eq(r.iv,'5,20,2,haste','Juli in Kapitel IV');
  eq(r.v,'Juli:5,20,2,haste Arne:6,21,2,haste Stefan:7,22,2,haste Der Abt von Seeon:9,23,2,haste','alle vier im Finale');
  eq(r.glueck,3,'Abt hat im Finale meisterhaftes Glück')});
+T('kampagne: Dialoge haben Töne – Brief, Sprecher, Erzähler, Ziel',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();__spySfx();const st=[{s:'Juli',brief:1,t:'a'},{s:'Arne',t:'b'},{img:'tatort',t:'c'},{goal:1,as:'Neues Ziel',t:'d'}],out=[];
+  const p=campSay(st);for(let i=0;i<4;i++){await sleep(350);$('#sayGo').click()}await p;return __snd.filter(n=>n!=='click').join()});
+ eq(r,'letter,speak,narrate,goal','Töne der Dialogarten')});
 T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  eq(await pg.evaluate(()=>{const o=G.objs.find(o=>o.name==='Maibaum Chieming');return o.off+o.img}),'1maibaum-leer','Chieminger Maibaum ist leer (Wipfel hat der Abt)');
