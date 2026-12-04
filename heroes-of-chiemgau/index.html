@@ -3011,7 +3011,7 @@ function loop(){
    wird zugeschnitten (campCrop) und nach den Missionsdaten eingerichtet (campSetup). Fortschritt und Heldenentwicklung in kk_camp,
    laufende Mission je Kampagne kompakt in kk_cs_<kampagne> (ohne Gelände, Nebel als Lauflängen, nur Latin-1 – Safari zählt dann 1 Byte je Zeichen).
    Koordinaten in den Missionsdaten sind Felder der ganzen großen Karte (wie im Kartenbild), Städte über ihren Schlüssel (key). */
-const B_ABT={hall2:1,hall3:1,citadel:1,d1:1,d2:1,d3:1,d4:1,d5:1,d6:1,d7:1};/* Finale: Städte des Abts mit allen Gebäuden für Gold und Truppenwachstum (Wunsch des Spielers) */
+const B_ABT={hall2:1,hall3:1,citadel:1};/* Finale: Städte des Abts mit Rathaus, Kapitol und Zitadelle (Gold, +50 % Wachstum); keine zusätzlichen Behausungen, sonst wird er unbesiegbar (Wunsch des Spielers) */
 const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampagne auf „schwer“ (Wunsch des Spielers, 12/2026; später vielleicht „brutal“) */d:'Fünf Freunde, ein gestohlener Maibaum und ein Abt, der das Glück für sich allein will.',
  /* Figuren der Geschichte: tauchen in keinem Tavernen-Angebot auf */
  cast:['Juli','Arne','Stefan','David','Julebär','Heinz vom Stein','Der Abt von Seeon','Graf vom Inn','Paracelsus','Sepp der Gamsjäger'],
