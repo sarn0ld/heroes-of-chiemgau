@@ -881,6 +881,11 @@ T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach
  const s4=await pg.evaluate(async()=>{closeModal();UI.autoplay=true;campStart('maibaum',3);UI.autoplay=false;closeModal();const a=myHeroes()[0],j=G.heroes.find(x=>x.name==='Juli');j.arts.push('wipfel_a','wipfel_e','blade');a.arts=a.arts.filter(x=>x!=='wipfel_c');
   const goal=campGoalTxt();a.army=emptyArmy();a.army[0]={t:'dragon',n:80};G.players[0].ai=true;await battle(side('hero',a),side('hero',j));G.players[0].ai=false;return {goal,abt:a.arts.join(),juli:(G.players[1].tav||[]).flatMap(x=>x.arts).join()}});
  ok(/Juli trägt/.test(s4.goal),'Träger nicht angezeigt: '+s4.goal);ok(/wipfel_a/.test(s4.abt)&&/wipfel_e/.test(s4.abt),'Wipfel nicht erbeutet: '+s4.abt);ok(!/wipfel/.test(s4.juli),'Wipfel in Julis Taverne: '+s4.juli);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:90000});
+T('kampagne: Kapitel V – wilde Bären schließen sich Julebär immer an, anderen Helden nicht',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const j=G.heroes.find(h=>h.name==='Julebär'),a=G.heroes.find(h=>h.name==='Arne'),b={type:'mon',t:'bear',n:12,jr:0.99},w={type:'mon',t:'wolf',n:12,jr:0.99};
+  const o={bears:G.objs.filter(m=>m.type==='mon'&&m.t==='bear').length,j:monMood(j,b),a:monMood(a,b).kind,wolf:monMood(j,w).kind};j.army=['spear','bow','eagle','sword','monk','lancer','seraph'].map(t=>({t,n:1}));o.full=monMood(j,b).kind;
+  campBuild('maibaum',3,{});const j4=G.heroes.find(h=>h.name==='Julebär');o.iv=campPal(j4,b);UI.sim=false;return o});
+ eq(r.j.kind,'join','Bär schließt sich Julebär an');eq(r.j.cost,0,'ohne Sold');ok(r.a!=='join','Bär schließt sich Arne an');ok(r.wolf!=='join','Wolf schließt sich Julebär an');eq(r.full,'friendfull','volle Armee: kein Kampf');eq(r.iv,null,'nur im Finale');ok(r.bears>0,'keine Bären auf der Karte')});
 T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt mit Abschlussdialog und Epilog, Kampagne abgeschlossen',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',4)});eq(await clickSay(pg,7),7,'Feldzug + fünf Freunde + Ziel');
  eq(await pg.evaluate(()=>{closeModal();return myHeroes().length}),5,'fünf Helden');
