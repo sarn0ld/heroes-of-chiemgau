@@ -2109,10 +2109,15 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
  return null}
 /* merkt sich den Tag, seit dem die KI keinen Helden mehr hat (für das Anheuern nach spätestens 3 Tagen) */
 function aiNoHero(p){const P=G.players[p];if(G.heroes.some(h=>h.owner===p))delete P.noHero;else if(P.noHero==null)P.noHero=G.day}
+/* Kampagne: wichtige Gegner (respawn) sitzen nie in der Taverne fest – zu Beginn ihres Zuges stehen sie kostenlos in einer eigenen Stadt mit Taverne wieder auf, ohne Heldengrenze und Gefahrenprüfung (Wunsch des Spielers) */
+function aiCampBack(p){const M=G.camp&&campM(),P=G.players[p];if(!M||!M.respawn||!P.tav)return;
+ for(const n of Object.keys(M.respawn)){const h=P.tav.find(x=>baseName(x.name)===n);if(!h)continue;const ts=G.objs.filter(o=>o.type==='town'&&o.owner===p&&o.b.tavern&&!heroAt(idx(o.x,o.y)));if(!ts.length)continue;
+  rehireHero(ts[0],h);P.res.gold+=2500}}
 async function aiTurn(p){
  if(G.players[p].idle){checkEnd();return}/* Kampagne: Partei tut nichts (David in Trostberg) */
  const hold=!!G.players[p].hold;/* Kampagne: Helden bleiben daheim, bis ein Ereignis sie weckt (Stefan bis zum Bannerfund) */
  if(!UI.sim&&G.players.some(x=>!x.ai))sfx('enemy');
+ aiCampBack(p);
  aiNoHero(p);for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
  for(const h of G.heroes.filter(h=>h.owner===p&&!h.stay&&!hold)){await aiHeroTurn(h);if(G.over)return}/* Wächter bleiben stehen */
  aiNoHero(p);
