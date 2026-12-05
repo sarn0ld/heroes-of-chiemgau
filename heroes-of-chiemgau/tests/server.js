@@ -124,7 +124,7 @@ T('bericht: behält die neuesten 5000, die ältesten fallen weg', async ({ call,
   for (let k = 0; k < 3; k++) await call('POST', '/reports', { id: 'a'.repeat(16), token: 'b'.repeat(32), meta: { i: 'neu' + k } });
   const r = await call('GET', '/reports?k=geheim&n=5000');
   assert.equal(r.j.total, 5000); assert.equal(r.j.reports.length, 5000);
-  assert.equal(r.j.reports[0].meta.i, 2, 'älteste entfernt'); assert.equal(r.j.reports[4999].meta.i, 'neu2');
+  assert.equal(r.j.reports[0].meta.i, 2, 'älteste entfernt'); /* in derselben Millisekunde ist die Reihenfolge zufällig (Zufallskennung im Schlüssel) */assert.deepEqual(r.j.reports.slice(4997).map(x => x.meta.i).sort(), ['neu0', 'neu1', 'neu2']);
   assert.equal((await call('GET', '/reports?k=geheim')).j.reports.length, 1000, 'Standard 1000');
 });
 

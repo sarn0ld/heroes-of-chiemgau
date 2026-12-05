@@ -177,6 +177,13 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.
 Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.
 
+## Laden und Speicher (vor allem ältere iPhones)
+
+- Karte, Symbole und Emojis laden die verkleinerte Fassung `img/klein/…` (höchstens 256 px, `tools/bilder-klein.py`), nur große Anzeigen (Porträts, Siegbild) das Original.
+- Jede Bildadresse trägt beim Veröffentlichen eine Prüfsumme (`…webp?h=…`, über `imgV`). Der Service Worker liefert solche Bilder nur noch aus seinem Speicher, Cloudflare schickt sie mit 30 Tagen Gültigkeit (`_headers` aus `tools/seite-bauen.sh`). Ein geändertes Bild bekommt eine neue Prüfsumme und wird dadurch sofort neu geladen.
+- Safari begrenzt den Speicher aller Zeichenflächen (Canvas). Deshalb entsteht die 256er-Zeichenfläche eines Symbols (`IMG[key]`) und seine Umrandung (`IMGO[key]`) erst beim ersten Zeichnen auf Karte oder im Kampf; beim Start lädt das Spiel nur die Bilder.
+- Ist der Speicher trotzdem voll (iPhone X), zeigt Safari statt Bildern ein Fragezeichen, Leisten verschwinden, die Karte bleibt schwarz. Weitere Sparmöglichkeiten, falls nötig: Umrandungen (je 320×320) und Kachelspeicher (`CHUNK_MAX`) auf Apple-Geräten verkleinern.
+
 ## Moral, Glück und Fähigkeiten
 
 - `img/symbole/moral.webp` (goldene Fanfare mit blau-weißem Wimpel), `img/symbole/glueck.webp` (vierblättriges Kleeblatt)

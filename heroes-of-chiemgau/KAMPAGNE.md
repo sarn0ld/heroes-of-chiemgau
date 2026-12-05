@@ -329,7 +329,7 @@ Stand nach dem Testdurchlauf vom 05.12.2026 (gesamt etwa 2,5 h: I 21 min, II 22 
 - Kapitel I: Heinz bleibt daheim (`hold`), bis seine Bekanntmachung an Tag 3 kommt (`wake:[1]`).
 - Kapitel II: 24 Oger auf der Brücke südlich von Trostberg; Arne muss zuerst den Maibaum untersuchen, die Oger sind erst in Woche 2 knapp schlagbar.
 - Kapitel III: Monster östlich des Amulettverstecks (um Gars und Trostberg) doppelt so stark (`monX`); Stefan hatte am Amulett an Tag 5 etwa 11,5k.
-- Siegbild: Kapitel I–IV Hauptheld groß, Mitstreiter klein; Kapitel V alle Freunde gleich groß, auch gefallene. Kein „Weiter in Kapitel …“ mehr.
+- Siegbild: Kapitel I–IV Hauptheld groß und ganz als Hintergrund, nach unten ausgeblendet, Mitstreiter davor in einer Reihe (Köpfe frei, nur unten ausgeblendet); passt nicht alles auf den Bildschirm, wird das Bild kleiner, damit Heldeninfo und Knöpfe ohne Scrollen sichtbar bleiben (12/2026). Kapitel V alle Freunde gleich groß, auch gefallene. Kein „Weiter in Kapitel …“ mehr.
 - Heldenleiste und Heldeninfo zeigen „Max“, sobald die Levelgrenze des Kapitels erreicht ist.
 
 Offene Punkte

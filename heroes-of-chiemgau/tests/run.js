@@ -374,11 +374,26 @@ T('darstellung: Leisten ersetzen bei jedem Tipp nur Geändertes – unverändert
   G.players[ME()].res.gold+=111;renderSide();await sleep(100);const gold=hud.innerText.includes(String(G.players[ME()].res.gold));
   return {n:a0.length,same,keep,held,gold}});
  ok(r.n>=3,'zu wenige Bilder in der Leiste: '+r.n);ok(r.same,'Bilder neu erzeugt, obwohl sich nichts geändert hat');ok(r.keep,'Menü/Zug-Ende-Knopf ersetzt, obwohl gleich');ok(/Held/.test(r.held),'Held-Knopf: '+r.held);ok(r.gold,'Gold nicht aktualisiert')});
+T('darstellung: während der Held geht, bleiben die Bilder der unteren Leiste dieselben Elemente (Knöpfe nur gesperrt, kein Flackern in Safari)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);const h=__h();UI.sel=h.id;renderSide();await sleep(100);const act=$('#mact'),imgs=()=>[...act.querySelectorAll('img')];const a0=imgs();
+  UI.busy=true;renderSide();renderMobile();await sleep(50);const dis=[...act.querySelectorAll('button')].filter(b=>b.disabled).length,mid=imgs();UI.busy=false;renderSide();await sleep(50);const a1=imgs();
+  return {n:a0.length,dis,mitte:mid.length===a0.length&&mid.every((x,i)=>x===a0[i]),danach:a1.length===a0.length&&a1.every((x,i)=>x===a0[i]),frei:[...act.querySelectorAll('button')].filter(b=>b.disabled).length}});
+ ok(r.n>=4,'zu wenige Bilder: '+r.n);ok(r.dis>=3,'Knöpfe beim Gehen nicht gesperrt');ok(r.mitte,'Bilder beim Sperren neu erzeugt');ok(r.danach,'Bilder beim Freigeben neu erzeugt');ok(r.frei<r.dis,'Knöpfe danach nicht wieder frei')});
+T('darstellung: kleines iPhone 375×635 – Zauberbuch und „Zauber wirken“ passen in die Breite',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start();closeModal();const h=__h();h.spells=Object.keys(SP).slice(0,6);h.mana=50;const out=[];
+  h.name='Der Abt von Seeon';UI.sel=h.id;A.spellbook();await sleep(200);let p=$('#modal .panel');out.push(p&&Math.round(p.getBoundingClientRect().left),p&&Math.round(p.getBoundingClientRect().right));closeModal();return out});
+ ok(r[0]!==null,'Zauberbuch nicht geöffnet');ok(r[0]>=0&&r[1]<=375,'Zauberbuch ragt über den Rand: '+JSON.stringify(r))});
+T('darstellung: nach Hauptmenü und Weiterspielen sind Leiste unten und Kopfzeile wieder da (gleicher Inhalt wie vorher)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);renderSide();await sleep(100);const n0=$('#mact').children.length,h0=$('#mhud').children.length;
+  A.menu();await sleep(300);const leer=$('#mact').children.length;A.resume();await sleep(800);closeModal();renderSide();await sleep(200);
+  return {n0,h0,leer,n1:$('#mact').children.length,h1:$('#mhud').children.length,txt:$('#mact').innerText.replace(/\n/g,' ')}});
+ ok(r.n0>=4&&r.h0>=3,'vorher keine Leisten: '+JSON.stringify(r));eq(r.leer,0,'Hauptmenü leert die Leiste');eq(r.n1,r.n0,'Leiste unten fehlt nach Weiterspielen: '+r.txt);eq(r.h1,r.h0,'Kopfzeile fehlt nach Weiterspielen')});
 T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das Heldenbild statt des Ersatz-Reiters; verworfene Kacheln geben Speicher frei',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();for(let k=0;k<60&&Object.values(IMGSRC).some(v=>v===null);k++)await sleep(100);const orig=HTMLCanvasElement.prototype.getContext;
-  delete IMGSRC.h_test;HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256&&/onload/.test(new Error().stack))return null;return orig.call(this,t,...a)};
-  loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMG.h_test;k++)await sleep(50);HTMLCanvasElement.prototype.getContext=orig;
-  const im=IMG.h_test;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
+  delete IMGSRC.h_test;loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMGSRC.h_test;k++)await sleep(50);
+  /* die Zeichenfläche entsteht erst beim ersten Zugriff: genau dann ist kein Canvas-Speicher frei */HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256)return null;return orig.call(this,t,...a)};
+  const im=IMG.h_test;HTMLCanvasElement.prototype.getContext=orig;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
   getChunk(0,0);const c=[...chunks.values()][0];dropChunks();return {typ:im&&im.constructor.name,err,frei:!!c&&c.width===0,leer:chunks.size}});
  eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');ok(r.frei,'Kachel nicht freigegeben');eq(r.leer,0,'Kacheln')});
 T('zoom: auf dem iPhone (weniger Kartenkacheln) entstehen bei ruhender Karte keine Kacheln neu – auch weit herausgezoomt',async pg=>{
@@ -399,6 +414,18 @@ T('darstellung: Heldentreffen und Stadt – Antippen ersetzt unveränderte Bilde
   return {xn:x0.length,xSel,xMove,moved,txt:/Bogensch|bow/i.test(txt),tn:t0.length,tSel,sel}});
  ok(r.xn>=6,'zu wenige Bilder im Tausch: '+r.xn);ok(r.xSel>=r.xn-1,'Tausch: Auswahl ersetzt Bilder ('+r.xSel+' von '+r.xn+' geblieben)');ok(r.xMove>=r.xn-3,'Tausch: Verschieben ersetzt fast alle Bilder ('+r.xMove+' von '+r.xn+')');eq(r.moved,7,'Truppen nach dem Verschieben');
  ok(r.tn>=10,'zu wenige Bilder in der Stadt: '+r.tn);ok(r.tSel>=r.tn-2,'Stadt: Auswahl ersetzt Bilder ('+r.tSel+' von '+r.tn+' geblieben)');ok(r.sel,'Auswahl nicht sichtbar')});
+T('kampagne: Siegbild – Kapitel zeigen den Helden groß mit Helfern davor (ganz sichtbar), das Finale alle gleich groß',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{const out={};for(const m of [1,CAMP.maibaum.ms.length-1]){closeModal();localStorage.removeItem('kk_camp');campBuild('maibaum',m,{});G.camp.m=m;UI.sim=false;const mh=G.heroes.find(h=>h.owner===0);
+   for(const n of ['Stefan','David','Julebär','Arne'])if(!G.heroes.some(h=>baseName(h.name)===n))G.heroes.push(Object.assign(JSON.parse(JSON.stringify(mh)),{id:'x'+n,name:n,level:1}));
+   const M=CAMP.maibaum.ms[m],dev={};for(const n of M.dev||[])dev[n]={lv:5,att:4,def:3,pow:2,know:2,sk:{logistik:1},sp:Object.keys(SP).slice(0,2)};const cp=window.campProgOf;window.campProgOf=()=>({dev});/* Heldeninfo wie nach echtem Spiel */
+   loadGameImgs();await sleep(600);campEndScreen(true);await sleep(800);window.campProgOf=cp;const pn=$('#modal .panel'),scroll=pn.scrollHeight-pn.clientHeight,karten=$('#modal').querySelectorAll('.hcard').length;const pic=$('#modal .endpic'),im=pic?[...pic.querySelectorAll('img')]:[],box=pic&&pic.getBoundingClientRect(),h2=$('#modal h2').getBoundingClientRect();
+   const sz=[...$('#modal').querySelectorAll('.endfriends img')].map(x=>Math.round(x.getBoundingClientRect().width));
+   out[m]={scroll,karten,pic:!!pic,n:im.length,eigene:G.heroes.filter(h=>h.owner===0).length,innen:im.every(x=>{const b=x.getBoundingClientRect();return b.left>=box.left-1&&b.right<=box.right+1&&b.top>=box.top-1&&b.bottom<=box.bottom+1}),unter:!box||h2.top>=box.bottom-1,sz}}
+  closeModal();return out});
+ const k=r[1],f=r[Object.keys(r).find(x=>x!=='1')];
+ ok(k.pic,'Kapitel: kein überblendetes Siegbild');ok(k.eigene>=3&&k.n===k.eigene,'Kapitel: Helfer fehlen ('+k.n+' Bilder, '+k.eigene+' eigene Helden)');ok(k.innen,'Kapitel: Bild ragt aus dem Rahmen (abgeschnitten)');ok(k.unter,'Kapitel: Überschrift liegt im Bild');eq(k.karten,1,'Kapitel: Heldeninfo fehlt');ok(k.scroll<=1,'Kapitel: Heldeninfo/Knöpfe nur per Scrollen erreichbar ('+k.scroll+' px)');
+ ok(!f.pic,'Finale soll nicht überblendet sein');ok(f.sz.length>=4&&new Set(f.sz).size===1,'Finale: nicht alle gleich groß '+JSON.stringify(f.sz))},{timeout:60000});
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
