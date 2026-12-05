@@ -1407,7 +1407,7 @@ function showEnd(wi){
  const pic=teamWin?endTeamPic(mates):wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg':'Der Chiemgau'} gehört ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${G.map==='wasserburg'?'Wasserburg':'den Chiemgau'} erobert.`:'Du hast alle Helden und Städte verloren.');
+ const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg gehört':G.map==='hinterm'?'Die Chiemgauer Alpen gehören':'Der Chiemgau gehört'} ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${G.map==='wasserburg'?'Wasserburg':'den Chiemgau'} erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
@@ -2920,7 +2920,7 @@ function saveLabel(m){if(!m)return '<span class="msub">– frei –</span>';cons
  return `${cp||MAPN[m.map]||esc(m.map||'')} · Tag ${m.day|0}<span class="msub">${esc(m.hero||'')} · ${td?'heute':d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>`}
 function saveSlotsHtml(mode){let h='';for(let n=1;n<=SAVE_N;n++){const m=saveMeta(n);
  h+=`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn saveslot" style="flex:1;min-width:0" ${mode==='load'&&!m?'disabled':''} onclick="A.${mode==='save'?'saveTo':'loadFrom'}(${n})">${n}. ${saveLabel(m)}</button>${m?`<button class="btn savedel" style="flex:0 0 52px;min-width:0" title="Löschen" onclick="A.saveDel(${n},'${mode}')">✖</button>`:''}</div>`}return h}
-const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',wasserburg:'Wasserburg',random:'Zufallskarte'};
+const MAPN={chiemgau:'Chiemgau',hh:'Haberer &amp; Habsburger',wasserburg:'Wasserburg',hinterm:'Hinterm Berg',random:'Zufallskarte'};
 /* „Juli &amp; Arne gegen Stefan“ bzw. „Jeder gegen jeden: …“ – in Spielerfarben, der eigene Name fett */
 function whoVsWho(pl,me){const teams=[];pl.forEach((p,i)=>{let t=teams.find(x=>x.t===p.t);if(!t)teams.push(t={t:p.t,m:[]});t.m.push(`<span style="color:${esc(p.c)}">${i===me?'<b>'+esc(p.n)+'</b>':esc(p.n)}</span>`)});
  return teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}
