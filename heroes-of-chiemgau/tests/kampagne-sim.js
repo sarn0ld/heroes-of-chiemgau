@@ -23,7 +23,7 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
     battle=async function(a,d){if(G.day<=14&&a.kind==='hero'&&a.hero){const o=out.att[hn(a.hero)]||(out.att[hn(a.hero)]={hero:0,town:0,mon:0});o[d.kind]=(o[d.kind]||0)+1}return _bt(a,d)};
     UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;
-     if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home.owner!==0)out.lostTown=d;
+     if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
     newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;return out},[M,V,process.env.SET||'',DEVJ]);
