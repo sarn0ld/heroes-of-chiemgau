@@ -25,8 +25,11 @@ self.addEventListener('fetch', e => {
     e.respondWith(Promise.race([good.catch(cached), slow.then(r => r || good)]).then(r => r || good));
     return;
   }
-  // Bilder & Co.: sofort aus dem Speicher, im Hintergrund aktualisieren
-  e.respondWith(caches.match(req).then(hit => {
+  // Bilder & Co.: sofort aus dem Speicher. Mit Prüfsumme (?h=…) ändert sich ein Bild nie – dann nicht nachladen
+  // (früher holte jeder Start alle ~150 Bilder im Hintergrund neu; auf älteren iPhones spürbar langsam)
+  const fixed = /[?&]h=/.test(url.search);
+  e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => {
+    if (hit && fixed) return hit;
     const net = fetch(req).then(r => {
       if (r.ok) { const c = r.clone(); caches.open(CACHE).then(async x => {
         // ältere Fassungen desselben Bildes (andere ?h=-Prüfsumme) entfernen

@@ -374,11 +374,21 @@ T('darstellung: Leisten ersetzen bei jedem Tipp nur Geändertes – unverändert
   G.players[ME()].res.gold+=111;renderSide();await sleep(100);const gold=hud.innerText.includes(String(G.players[ME()].res.gold));
   return {n:a0.length,same,keep,held,gold}});
  ok(r.n>=3,'zu wenige Bilder in der Leiste: '+r.n);ok(r.same,'Bilder neu erzeugt, obwohl sich nichts geändert hat');ok(r.keep,'Menü/Zug-Ende-Knopf ersetzt, obwohl gleich');ok(/Held/.test(r.held),'Held-Knopf: '+r.held);ok(r.gold,'Gold nicht aktualisiert')});
+T('darstellung: während der Held geht, bleiben die Bilder der unteren Leiste dieselben Elemente (Knöpfe nur gesperrt, kein Flackern in Safari)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);const h=__h();UI.sel=h.id;renderSide();await sleep(100);const act=$('#mact'),imgs=()=>[...act.querySelectorAll('img')];const a0=imgs();
+  UI.busy=true;renderSide();renderMobile();await sleep(50);const dis=[...act.querySelectorAll('button')].filter(b=>b.disabled).length,mid=imgs();UI.busy=false;renderSide();await sleep(50);const a1=imgs();
+  return {n:a0.length,dis,mitte:mid.length===a0.length&&mid.every((x,i)=>x===a0[i]),danach:a1.length===a0.length&&a1.every((x,i)=>x===a0[i]),frei:[...act.querySelectorAll('button')].filter(b=>b.disabled).length}});
+ ok(r.n>=4,'zu wenige Bilder: '+r.n);ok(r.dis>=3,'Knöpfe beim Gehen nicht gesperrt');ok(r.mitte,'Bilder beim Sperren neu erzeugt');ok(r.danach,'Bilder beim Freigeben neu erzeugt');ok(r.frei<r.dis,'Knöpfe danach nicht wieder frei')});
+T('darstellung: kleines iPhone 375×635 – Zauberbuch und „Zauber wirken“ passen in die Breite',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start();closeModal();const h=__h();h.spells=Object.keys(SP).slice(0,6);h.mana=50;const out=[];
+  h.name='Der Abt von Seeon';UI.sel=h.id;A.spellbook();await sleep(200);let p=$('#modal .panel');out.push(p&&Math.round(p.getBoundingClientRect().left),p&&Math.round(p.getBoundingClientRect().right));closeModal();return out});
+ ok(r[0]!==null,'Zauberbuch nicht geöffnet');ok(r[0]>=0&&r[1]<=375,'Zauberbuch ragt über den Rand: '+JSON.stringify(r))});
 T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das Heldenbild statt des Ersatz-Reiters; verworfene Kacheln geben Speicher frei',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();for(let k=0;k<60&&Object.values(IMGSRC).some(v=>v===null);k++)await sleep(100);const orig=HTMLCanvasElement.prototype.getContext;
-  delete IMGSRC.h_test;HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256&&/onload/.test(new Error().stack))return null;return orig.call(this,t,...a)};
-  loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMG.h_test;k++)await sleep(50);HTMLCanvasElement.prototype.getContext=orig;
-  const im=IMG.h_test;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
+  delete IMGSRC.h_test;loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMGSRC.h_test;k++)await sleep(50);
+  /* die Zeichenfläche entsteht erst beim ersten Zugriff: genau dann ist kein Canvas-Speicher frei */HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256)return null;return orig.call(this,t,...a)};
+  const im=IMG.h_test;HTMLCanvasElement.prototype.getContext=orig;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
   getChunk(0,0);const c=[...chunks.values()][0];dropChunks();return {typ:im&&im.constructor.name,err,frei:!!c&&c.width===0,leer:chunks.size}});
  eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');ok(r.frei,'Kachel nicht freigegeben');eq(r.leer,0,'Kacheln')});
 T('zoom: auf dem iPhone (weniger Kartenkacheln) entstehen bei ruhender Karte keine Kacheln neu – auch weit herausgezoomt',async pg=>{

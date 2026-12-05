@@ -33,4 +33,7 @@ const o={};Object.keys(h).sort(cmp).forEach(k=>o[k]=h[k]);
 fs.writeFileSync(p,s.replace(m,()=>'/*IMGHASH*/'+JSON.stringify(o)+'/*IMGHASH-ENDE*/'));
 console.log(Object.keys(o).length,'Bilder mit Prüfsumme');
 JS
+# Bilder lange zwischenspeichern (Cloudflare schickt sonst „max-age=0, must-revalidate“: Safari fragt ohne Service Worker
+# für jedes Bild einzeln nach). Geänderte Bilder bekommen über ?h=… ohnehin eine neue Adresse.
+printf '/img/*\n  Cache-Control: public, max-age=2592000\n' > "$ZIEL/_headers"
 echo "Seite in $ZIEL, APP_VER=$VER"
