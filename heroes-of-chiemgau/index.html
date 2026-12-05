@@ -3054,7 +3054,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    /* Gars (Horde) und Wasserburg (Königreich) neutral und befestigt, nur in diesem Kapitel (Wunsch des Spielers); David wartet in Trostberg, ohne Helden auf der Karte */
    towns:{'Gars am Inn':{owner:-1,fac:'stronghold',fort:1,garX:0,noHire:8},'Wasserburg':{owner:-1,fac:'kingdom',fort:1,garX:3}},/* Gars leer, in der ersten Woche niemand anzuheuern; Wasserburg schwerer einzunehmen (Wunsch des Spielers) */
    h:[{n:'Stefan',at:[22,6],army:[['gob',30],['wolfr',8],['orca',4]]},{n:'David',remove:1}],
-   add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'ghoul',n:14},undead:4},
+   add:[{type:'art',a:'siegel',at:[17,28],guard:{t:'ghoul',n:14},undead:4},{type:'mon',t:'ghoul',n:40,at:[12,21]},/* 40 Ghule auf der Brücke westlich von Wasserburg (Wunsch des Spielers) */
     {type:'mon',t:'orca',n:8,at:[21,12],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'wolfr',n:10,at:[19,18],friend:'versprengte Krieger deiner Horde'},{type:'mon',t:'ogrk',n:3,at:[17,23],friend:'versprengte Krieger deiner Horde'}],/* am Weg: Überlebende der Horde schließen sich Stefan an (Wunsch des Spielers) *//* Versteck: Lage noch offen; nur dieses eine Amulett */
    goals:{versteck:'Untersuche das bewachte Versteck und finde das Amulett',trostberg:'Bring das Amulett nach Trostberg'},goalAt:{versteck:'art:siegel',trostberg:'Trostberg'},
    ev:[{id:'start',on:'start',goal:['versteck'],say:[{s:'Stefan',t:'Erst marschiert dieser Blechritter bei mir ein, dann nimmt er mir meine Festung weg und jetzt soll ich auch noch einen Maibaum gestohlen haben.\n\nIch klau doch keinen beschissenen Maibaum! Was soll ich überhaupt mit so einem Riesenhobel?'},
