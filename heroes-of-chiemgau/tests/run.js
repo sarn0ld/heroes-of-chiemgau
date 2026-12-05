@@ -949,6 +949,47 @@ T('kampagne: Heinz greift erst nach seiner Bekanntmachung an; Kapitel II Oger au
   o.east=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10>=22&&b.get(p)===Math.round(n*2)}).length>3;o.west=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10<22&&b.get(p)!==+n}).length;
   o.wolf=b.get('22,21');o.bridge=b.get('2,16');o.bow=b.get('21,12');o.spear=b.get('25,18');const h=G.heroes.find(x=>x.name==='Stefan');campLevelTo(h,campLvCap());o.max=heroAtMax(h);UI.sim=false;return o});
  eq(r.hold,true,'Heinz wartet');eq(r.wake,'[1]','Brief weckt Heinz');ok(/(^|,)24,45$/.test(r.ogre),'Oger auf der Brücke: '+r.ogre);ok(r.east,'Monster im Osten nicht verdoppelt');eq(r.west,0,'Monster im Westen verändert');eq(r.wolf,50,'Wölfe vor Trostberg');eq(r.bridge,40,'Ghule auf der Brücke');eq(r.bow,45,'Bogenschützen bei den Mühlen');eq(r.spear,50,'Speerträger neben der Mühle');eq(r.max,true,'Höchststufe erkannt')});
+/* Julis iPhone (375×812, sichtbar mit Safari-Leisten etwa 375×635): Bild und Text dürfen sich nirgends überlappen.
+   Jeweils auch mit nachgeahmtem Safari (Prozenthöhe im Flex-Element wird nicht aufgelöst: Bild nimmt seine natürliche Höhe). */
+const OVL_JS=`window.__ovl=()=>{const m=document.getElementById('modal');if(!m)return ['kein Dialog'];
+ const clip=el=>{const q0=el.getBoundingClientRect();let r={l:q0.left,t:q0.top,r:q0.right,b:q0.bottom};for(let p=el.parentElement;p&&p!==document.documentElement;p=p.parentElement){const cs=getComputedStyle(p);if(cs.overflowX!=='visible'||cs.overflowY!=='visible'){const q=p.getBoundingClientRect();r={l:Math.max(r.l,q.left),t:Math.max(r.t,q.top),r:Math.min(r.r,q.right),b:Math.min(r.b,q.bottom)}}}return r};
+ const imgs=[...m.querySelectorAll('img')].filter(i=>!i.classList.contains('emo')&&i.getBoundingClientRect().width>40&&getComputedStyle(i).visibility!=='hidden').map(clip).filter(r=>r.r-r.l>2&&r.b-r.t>2);
+ const tx=[];const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const s=n.textContent.trim();if(!s)continue;const el=n.parentElement;if(!el||getComputedStyle(el).visibility==='hidden')continue;const rg=document.createRange();rg.selectNodeContents(n);for(const q of rg.getClientRects()){const c=clip(el);const r={l:Math.max(q.left,c.l),t:Math.max(q.top,c.t),r:Math.min(q.right,c.r),b:Math.min(q.bottom,c.b)};if(r.r-r.l>1&&r.b-r.t>1)tx.push(Object.assign(r,{s:s.slice(0,40)}))}}
+ const bad=[];for(const a of imgs)for(const t of tx){const ix=Math.min(a.r,t.r)-Math.max(a.l,t.l),iy=Math.min(a.b,t.b)-Math.max(a.t,t.t);if(ix>2&&iy>2){bad.push('Bild über Text: '+t.s);break}}
+ const go=m.querySelector('#sayGo');if(go){const g=go.getBoundingClientRect();if(g.bottom>innerHeight+1||g.top<0)bad.push('Weiter-Knopf außerhalb des Bildschirms')}
+ return [...new Set(bad)]};
+window.__imgsReady=async()=>{for(const i of document.querySelectorAll('#modal img'))if(!i.complete)await new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})};`;
+const SAFARI_CSS='#modal img:not(.emo){height:auto!important;align-self:flex-start!important;flex:none!important}';/* Safari: Bild nimmt die Höhe aus seinem Seitenverhältnis statt aus dem Rahmen */
+for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – kein Erzähldialog legt Bild und Text übereinander`,async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
+ const seqs=await pg.evaluate(()=>{const out=[];const walk=(o,m,path)=>{if(Array.isArray(o)){if(o.length&&o.every(x=>x&&typeof x==='object'&&typeof x.t==='string'&&(x.img||x.s||x.as||x.u||x.brief||x.goal!==undefined||x.cam)))out.push({m,path});else o.forEach((x,i)=>walk(x,m,path+'.'+i))}else if(o&&typeof o==='object')for(const k in o)walk(o[k],m,path+'.'+k)};
+  const C0=CAMP.maibaum;C0.ms.forEach((M,m)=>walk(M,m,'ms.'+m));for(const k in C0)if(k!=='ms')walk(C0[k],0,k);return out});
+ ok(seqs.length>=10,'zu wenige Dialogfolgen gefunden: '+seqs.length);
+ const bad=[];let n=0;
+ for(const {m,path} of seqs){
+  await pg.evaluate(({m,path})=>{UI.sim=false;UI.autoplay=false;campBuild('maibaum',m,{});const arr=path.split('.').reduce((o,k)=>o[k],CAMP.maibaum);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path});
+  for(let k=0;k<40;k++){
+   const st=await pg.evaluate(async()=>{for(let i=0;i<50&&!document.getElementById('sayGo')&&!window.__sayDone;i++)await sleep(20);if(window.__sayDone)return null;await __imgsReady();await sleep(30);const b=__ovl();const pn=performance.now;performance.now=()=>pn.call(performance)+1e6;try{document.getElementById('sayGo').click()}finally{performance.now=pn}return b});
+   if(st===null)break;n++;for(const x of st)bad.push(path+'['+k+']: '+x)}
+ }
+ ok(n>=30,'zu wenige Dialoge geprüft: '+n);eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – Kampagnenseite, Kapitelseiten, Sieg- und Niederlagebild ohne Überlappung`,async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
+ const bad=await pg.evaluate(async()=>{const bad=[];const chk=async name=>{await sleep(60);await __imgsReady();await sleep(30);for(const x of __ovl())if(x!=='kein Dialog')bad.push(name+': '+x)};
+  localStorage.removeItem('kk_camp');campPage('maibaum');await chk('Kampagnenseite');
+  campProgSave({v:1,c:{maibaum:{done:[0,1,2,3],dev:{}}}});campPage('maibaum');await chk('Kampagnenseite alle frei');
+  for(let m=0;m<5;m++){campMissionPage('maibaum',m);await chk('Kapitelseite '+(m+1))}
+  for(let m=0;m<5;m++)for(const win of [true,false]){campBuild('maibaum',m,{});UI.sim=false;campEndScreen(win);await chk((win?'Sieg':'Niederlage')+' Kapitel '+(m+1))}
+  localStorage.removeItem('kk_camp');return bad});
+ eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+for(const safari of [false,true])T(`darstellung: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – Bilddialoge, Sieg und Niederlage im normalen Spiel ohne Überlappung`,async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
+ const bad=await pg.evaluate(async()=>{const bad=[];const chk=async name=>{await sleep(80);await __imgsReady();await sleep(30);for(const x of __ovl())if(x!=='kein Dialog')bad.push(name+': '+x)};
+  __start();const h=__h();const long='Ein langer Text, der auf einem kleinen iPhone mehrere Zeilen braucht und trotzdem nie unter einem Bild verschwinden darf. '.repeat(3);
+  for(const [n,img] of [['Held',heroIcon(h,200)],['Symbol',iconHtml('o_chest','🧰',160)],['Kampagnenbild',campPic({img:'feldzug'},512)]]){ask('Probe '+n,long,['Ja','Nein','Vielleicht'],img);await chk('ask mit '+n);closeModal()}
+  for(const w of [0,1]){showEnd(w?ME():1);await chk(w?'Sieg':'Niederlage');closeModal()}
+  return bad});
+ eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
 T('kampagne: Kapitel V – Wege zwischen den Abt-Städten sind frei von Monstern',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const M=campM(),a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),x0=a.x,y0=a.y,bad=[];
   for(const [p,q] of M.clearRoutes){const A=campTown(p),B=campTown(q);a.x=A.x;a.y=A.y;if(findPaths(a,true).dist[idx(B.x,B.y)]===Infinity)bad.push(p+'–'+q)}a.x=x0;a.y=y0;UI.sim=false;return {n:M.clearRoutes.length,bad}});
