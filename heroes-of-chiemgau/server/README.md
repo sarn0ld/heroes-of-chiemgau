@@ -12,8 +12,8 @@ und verschickt Web-Push-Nachrichten („Du bist dran“).
 | GET | `/games/:id?t=TOKEN[&since=VERSION]` | Spielstand (oder `unchanged:true`) |
 | PUT | `/games/:id?t=TOKEN` | Zug hochladen `{base, state, cur, over}` – nur wer dran ist, nur auf den aktuellen Stand |
 | POST | `/games/:id/push?t=TOKEN` | Push-Abo des Spielers speichern |
-| POST | `/reports` | Spielverlauf einer Offline-Partie melden `{id, token, meta}` (vorher per POST `/games` angelegt); die letzten 300 werden gemerkt |
-| GET | `/reports?k=SCHLÜSSEL` | Liste der Spielverläufe – nur mit dem geheimen `REPORT_KEY` (`npx wrangler secret put REPORT_KEY`) |
+| POST | `/reports` | Spielverlauf einer Offline-Partie melden `{id, token, meta}` (vorher per POST `/games` angelegt); die letzten 5000 werden gemerkt (je Eintrag ein eigener Schlüssel) |
+| GET | `/reports?k=SCHLÜSSEL` | Liste der Spielverläufe – nur mit dem geheimen `REPORT_KEY` (`npx wrangler secret put REPORT_KEY`); neueste 1000, `&n=` bis 5000, `&since=<ms>` nur neuere |
 | GET | `/games/:id?k=SCHLÜSSEL` | Stand einer Partie zur Auswertung (nur lesen, mit `REPORT_KEY`), dazu `devs` = Gerät je Spielerplatz. Online-Partien stehen ab dem Anlegen in der Liste (`kind:'online'`) |
 | POST | `/games/:id/live?t=TOKEN` | Live-Ereignisse des Spielers am Zug `{v, at, ev:[[…Zahlen]]}` – nur im Arbeitsspeicher, verfallen mit dem nächsten Zug |
 | GET | `/games/:id/live?t=TOKEN&v=VERSION&since=N` | Live-Ereignisse ab Nr. N abholen (`{n, ev}`, oder `stale:true`, wenn der Zug schon zu Ende ist) |
@@ -32,6 +32,8 @@ grep VAPID_PRIVATE_JWK /tmp/vapid.txt | cut -d= -f2- | npx wrangler secret put V
 npx wrangler deploy                                       # gibt https://heroes-of-chiemgau.<subdomain>.workers.dev aus
 rm /tmp/vapid.txt
 ```
+
+Im Alltag lädt der Workflow `server-veroeffentlichen.yml` den Server bei jedem Push auf `main` mit Änderungen an `worker.js`/`wrangler.toml` hoch – vorher laufen die Server-Tests (`node tests/server.js`).
 
 Danach in `heroes-of-chiemgau/index.html` die Konstante `DEFAULT_SERVER` auf diese Adresse setzen, committen und pushen.
 

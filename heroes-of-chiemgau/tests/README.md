@@ -3,6 +3,7 @@
 ```
 node tests/run.js              # alle Tests (gut 2 Minuten)
 node tests/run.js stadt kampf  # nur Tests, deren Name einen der Begriffe enthält
+node tests/server.js           # Online-Server (server/worker.js) ohne Browser, unter 1 s
 ```
 
 Voraussetzung: Node.js und Playwright mit Chromium (`npm i playwright && npx playwright install chromium`).

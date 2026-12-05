@@ -9,6 +9,8 @@ const CORS = {
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 const rid = (bytes = 16) => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 const MAX_STATE = 2_000_000;
+const REP_MAX = 5000;/* so viele Berichte behält die Liste */
+const repKey = e => 'r:' + String(Math.floor(+e.t || 0)).padStart(14, '0') + ':' + e.id + ':' + rid(2);
 
 export default {
   async fetch(req, env) {
@@ -57,23 +59,50 @@ export class GameDO {
     catch (e) { return json({ error: 'server' }, 500); }
   }
 
-  // Spielberichte: POST {id, token, meta} merkt sich eine per POST /games angelegte Partie (die letzten 300);
-  // GET ?k=SCHLÜSSEL liefert die Liste – nur mit dem geheimen REPORT_KEY (wrangler secret).
+  // Spielberichte: POST {id, token, meta} merkt sich eine per POST /games angelegte Partie (die letzten REP_MAX).
+  // Jeder Eintrag liegt unter einem eigenen Schlüssel „r:<zeit>:<id>:<zufall>“ (sortiert nach Zeit) – eine einzige Liste
+  // stieß an die Größengrenze eines Werts (früher höchstens 300 Einträge unter „list“, wird beim ersten Zugriff übernommen).
+  // GET ?k=SCHLÜSSEL liefert die neuesten n Einträge (Standard 1000, höchstens REP_MAX), ?since=<t> nur neuere als t –
+  // nur mit dem geheimen REPORT_KEY (wrangler secret).
   async reports(req) {
     const url = new URL(req.url);
     if (req.method === 'GET') {
       if (!this.env.REPORT_KEY || url.searchParams.get('k') !== this.env.REPORT_KEY) return json({ error: 'forbidden' }, 403);
-      return json({ reports: (await this.ctx.storage.get('list')) || [] });
+      await this.repMigrate();
+      const n = Math.max(1, Math.min(REP_MAX, +url.searchParams.get('n') || 1000)), since = +url.searchParams.get('since') || 0;
+      const opt = { prefix: 'r:', reverse: true, limit: n };/* neueste zuerst, danach umdrehen */
+      if (since) opt.start = 'r:' + String(since + 1).padStart(14, '0');/* nur Einträge nach since */
+      const m = await this.ctx.storage.list(opt);
+      const reports = [...m.values()].reverse();
+      return json({ reports, total: (await this.ctx.storage.get('rn')) || 0 });
     }
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     let b; try { b = await this.body(req); } catch (e) { return json({ error: 'body' }, 400); }
     if (!b || !/^[0-9a-f]{16}$/.test(b.id || '') || !/^[0-9a-f]{32}$/.test(b.token || '')) return json({ error: 'id' }, 400);
     const meta = JSON.stringify(b.meta || {});
     if (meta.length > 3000) return json({ error: 'meta' }, 400);
-    const list = (await this.ctx.storage.get('list')) || [];
-    list.push({ id: b.id, token: b.token, meta: JSON.parse(meta), t: Date.now() });
-    await this.ctx.storage.put('list', list.slice(-300));
+    await this.repAdd({ id: b.id, token: b.token, meta: JSON.parse(meta), t: Date.now() });
     return json({ ok: true });
+  }
+
+  // Eintrag speichern und die ältesten über REP_MAX entfernen
+  async repAdd(e) {
+    await this.repMigrate();
+    const st = this.ctx.storage;
+    await st.put(repKey(e), e);
+    let n = ((await st.get('rn')) || 0) + 1;
+    if (n > REP_MAX) { const old = await st.list({ prefix: 'r:', limit: n - REP_MAX }); await st.delete([...old.keys()]); n -= old.size; }
+    await st.put('rn', n);
+  }
+
+  // alte Einzelliste („list“, bis 12/2026) in Einzelschlüssel übernehmen
+  async repMigrate() {
+    const st = this.ctx.storage, list = await st.get('list');
+    if (!list) return;
+    const add = {}; for (const e of list) add[repKey(e)] = e;
+    const keys = Object.keys(add); for (let i = 0; i < keys.length; i += 100) { const part = {}; for (const k of keys.slice(i, i + 100)) part[k] = add[k]; await st.put(part); }
+    await st.put('rn', ((await st.get('rn')) || 0) + keys.length);
+    await st.delete('list');
   }
 
   // Online-Partie in die Berichtsliste eintragen (nur intern vom GameDO beim Anlegen erreichbar, nicht von außen):
@@ -81,10 +110,8 @@ export class GameDO {
   async registerOnline(req) {
     let b; try { b = await req.json(); } catch (e) { return json({ error: 'body' }, 400); }
     if (!b || !/^[0-9a-f]{16}$/.test(b.id || '')) return json({ error: 'id' }, 400);
-    const list = (await this.ctx.storage.get('list')) || [];
     const str = (v, re) => typeof v === 'string' && re.test(v) ? v : null;
-    list.push({ id: b.id, token: null, meta: { kind: 'online', online: b.id, ...(cleanDev(b.dev) || {}), map: str(b.map, /^[a-z0-9_]{1,20}$/), ver: str(b.ver, /^[\w.-]{1,40}$/), pl: (b.pl || []).slice(0, 6) }, t: Date.now() });
-    await this.ctx.storage.put('list', list.slice(-300));
+    await this.repAdd({ id: b.id, token: null, meta: { kind: 'online', online: b.id, ...(cleanDev(b.dev) || {}), map: str(b.map, /^[a-z0-9_]{1,20}$/), ver: str(b.ver, /^[\w.-]{1,40}$/), pl: (b.pl || []).slice(0, 6) }, t: Date.now() });
     return json({ ok: true });
   }
 

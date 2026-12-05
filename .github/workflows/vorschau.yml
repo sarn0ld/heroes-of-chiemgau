@@ -35,7 +35,7 @@ jobs:
         working-directory: heroes-of-chiemgau
         env:
           CI: '1'
-        run: node tests/run.js
+        run: node --no-warnings tests/server.js && node tests/run.js
       - name: Seite zusammenstellen
         run: bash heroes-of-chiemgau/tools/seite-bauen.sh "$GITHUB_WORKSPACE/_site" "${GITHUB_SHA::7}"
       - name: wrangler installieren

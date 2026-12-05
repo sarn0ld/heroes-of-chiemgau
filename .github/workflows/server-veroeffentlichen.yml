@@ -31,6 +31,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Server testen
+        working-directory: heroes-of-chiemgau
+        run: node --no-warnings tests/server.js
       - name: wrangler installieren
         working-directory: heroes-of-chiemgau/server
         run: npm ci --no-audit --no-fund

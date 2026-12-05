@@ -43,7 +43,7 @@ jobs:
         working-directory: heroes-of-chiemgau
         env:
           CI: '1'
-        run: node tests/run.js
+        run: node --no-warnings tests/server.js && node tests/run.js
 
   # GitHub Pages
   build:
