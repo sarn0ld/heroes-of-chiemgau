@@ -3365,7 +3365,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
