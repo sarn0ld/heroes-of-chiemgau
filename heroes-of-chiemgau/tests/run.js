@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','4d1809a1','e277077e','9c9171f0','eede6b69'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','4d1809a1','64833cdb','9c9171f0','eede6b69'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -947,8 +947,8 @@ T('kampagne: Heinz greift erst nach seiner Bekanntmachung an; Kapitel II Oger au
   campBuild('maibaum',1,{});o.ogre=G.objs.filter(m=>m.type==='mon'&&m.t==='ogre').map(m=>m.n).sort((a,b)=>a-b).join();
   const M2=CAMP.maibaum.ms[2],mx=M2.monX;delete M2.monX;campBuild('maibaum',2,{});const a=G.objs.filter(m=>m.type==='mon').map(m=>m.x+','+m.y+':'+m.n);M2.monX=mx;campBuild('maibaum',2,{});const b=new Map(G.objs.filter(m=>m.type==='mon').map(m=>[m.x+','+m.y,m.n]));
   o.east=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10>=22&&b.get(p)===Math.round(n*2)}).length>3;o.west=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10<22&&b.get(p)!==+n}).length;
-  o.wolf=b.get('22,21');o.bridge=b.get('2,16');o.spear=b.get('25,18');const h=G.heroes.find(x=>x.name==='Stefan');campLevelTo(h,campLvCap());o.max=heroAtMax(h);UI.sim=false;return o});
- eq(r.hold,true,'Heinz wartet');eq(r.wake,'[1]','Brief weckt Heinz');ok(/(^|,)24,45$/.test(r.ogre),'Oger auf der Brücke: '+r.ogre);ok(r.east,'Monster im Osten nicht verdoppelt');eq(r.west,0,'Monster im Westen verändert');eq(r.wolf,50,'Wölfe vor Trostberg');eq(r.bridge,40,'Ghule auf der Brücke');ok(r.spear>0,'Speerträger neben der Mühle');eq(r.max,true,'Höchststufe erkannt')});
+  o.wolf=b.get('22,21');o.bridge=b.get('2,16');o.bow=b.get('21,12');o.spear=b.get('25,18');const h=G.heroes.find(x=>x.name==='Stefan');campLevelTo(h,campLvCap());o.max=heroAtMax(h);UI.sim=false;return o});
+ eq(r.hold,true,'Heinz wartet');eq(r.wake,'[1]','Brief weckt Heinz');ok(/(^|,)24,45$/.test(r.ogre),'Oger auf der Brücke: '+r.ogre);ok(r.east,'Monster im Osten nicht verdoppelt');eq(r.west,0,'Monster im Westen verändert');eq(r.wolf,50,'Wölfe vor Trostberg');eq(r.bridge,40,'Ghule auf der Brücke');eq(r.bow,45,'Bogenschützen bei den Mühlen');ok(r.spear>0,'Speerträger neben der Mühle');eq(r.max,true,'Höchststufe erkannt')});
 T('kampagne: Kapitel V – Wege zwischen den Abt-Städten sind frei von Monstern',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const M=campM(),a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),x0=a.x,y0=a.y,bad=[];
   for(const [p,q] of M.clearRoutes){const A=campTown(p),B=campTown(q);a.x=A.x;a.y=A.y;if(findPaths(a,true).dist[idx(B.x,B.y)]===Infinity)bad.push(p+'–'+q)}a.x=x0;a.y=y0;UI.sim=false;return {n:M.clearRoutes.length,bad}});
