@@ -1031,7 +1031,7 @@ const HB={W:72,H:72,seed:20261,weg:4500,/* Wegkosten Startstadt → Festung, fü
    orte:[['Kössen',30,59],['Waidring',54,63]],gipfel:[['Heuberg',9,63],['Unterberghorn',39,64],['Fellhorn',44,54],['Steinplatte',53,54]],alm:[['Gwirchtalm',18,66],['Stallenalm',50,59]]}],
  seen:[[14.5,60.5,2.6,1.4,'Walchsee',14.5,62.6],[53,37.9,1.7,.95,'Lödensee',53,39.6],[50.6,40.9,1.5,.9,'Weitsee',50.8,42.6],[66.5,11.5,.8,.8,'Frillensee',66.5,13]],
  mitteAlm:['Hindenburghütte','Nattersbergalm','Winklmoosalm','Hemmersuppenalm'],schatz:['Schmugglergold vom Klobenstein','Zollkasse am Masererpass','Flößerschatz vom Weitsee','Säumerschatz der Eggenalm']};
-let HB_BOSS=5;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich) */
+let HB_BOSS=4;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich); gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
 /* Wegkosten über das Gelände (ohne Objekte), wie die Heldenbewegung: schräg ×1,414 */
 function hbDist(s,ok){const W=G.W,d=new Float64Array(W*G.H).fill(Infinity),h=new Heap();d[s]=0;h.push(0,s);
  while(h.size){const [c,u]=h.pop();if(c>d[u])continue;const ux=u%W,uy=(u/W)|0;
