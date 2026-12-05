@@ -254,7 +254,7 @@ Heinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.
 
 Arne und Stefan bauen gemeinsam Gars wieder auf. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume. Und Juli?
 
-Juli: Nächstes Jahr kann sich wer anders um den Baum kümmern!
+Juli: Ich hab nur gesagt, ich bringe euch einen Baum. Von drei Maibäumen, einem durchgedrehten Abt und der Rettung des Chiemgau war nie die Rede! Nächstes Mal sagt ihr mir das vorher – dann pack ich mehr Brezn ein.
 
 Einblendung: Kampagne erfolgreich abgeschlossen.
 

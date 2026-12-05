@@ -3110,7 +3110,7 @@ const CAMP={maibaum:{n:'Die Maibäume des Schicksals',diff:'hard',/* ganze Kampa
    winSay:[{s:'Der Abt von Seeon',as:'Abt',t:'Unmöglich. Ich hatte alles Glück der Welt auf meiner Seite!'},{s:'{sieger}',t:'Hättest halt auch ein bisschen kämpfen lernen sollen.'}/* sagt der Held, der den Abt zuletzt besiegt hat (Wunsch des Spielers) */,
     {img:'abt-ende',t:'Mit dem Fall des Abts zerbricht die Macht des Rituals. Die verbliebenen Untoten zerfallen zu Staub. Die drei Glückswipfel werden geborgen und in ihre Heimatgemeinden zurückgebracht.'}]}],
  epi:[{img:'epilog',pos:'10%',t:'Nach ein paar Wochen stehen alle drei Maibäume wieder an ihren angestammten Plätzen.\n\nHeinz vom Stein erhält beim Ameranger Maibaumfest endlich seinen Ehrenplatz.\n\nArne und Stefan bauen gemeinsam Gars wieder auf. David hat das Siegelamulett des Abts sicher verwahrt. Julebär wacht über die drei Bäume. Und Juli?'},
-  {img:'epilog',pos:'10%',as:'Juli',t:'Nächstes Jahr kann sich wer anders um den Baum kümmern!'}]}};/* das Epilogbild bleibt stehen (Wunsch des Spielers) */
+  {img:'epilog',pos:'10%',as:'Juli',t:'Ich hab nur gesagt, ich bringe euch einen Baum. Von drei Maibäumen, einem durchgedrehten Abt und der Rettung des Chiemgau war nie die Rede! Nächstes Mal sagt ihr mir das vorher – dann pack ich mehr Brezn ein.'}]}};/* das Epilogbild bleibt stehen (Wunsch des Spielers) */
 function campM(){return G&&G.camp?CAMP[G.camp.c].ms[G.camp.m]:null}
 function campCastHas(n){return !!(G&&G.camp&&CAMP[G.camp.c].cast.includes(baseName(n)))}
 /* Math.random für die Dauer von fn durch einen Zufallsgenerator mit Saat ersetzen (mulberry32) – gleiche Saat, gleiche Karte */
