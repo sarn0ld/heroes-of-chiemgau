@@ -993,6 +993,12 @@ for(const safari of [false,true])T(`darstellung: kleines iPhone 375×635${safari
   for(const w of [0,1]){showEnd(w?ME():1);await chk(w?'Sieg':'Niederlage');closeModal()}
   return bad});
  eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+T('menü: auf dem iPhone ohne App zeigt das Hauptmenü „Als App installieren“ mit Anleitung und Teilen-Knopf',async pg=>{
+ const r=await pg.evaluate(async()=>{const has=()=>[...document.querySelectorAll('#modal button')].some(b=>/Als App installieren/.test(b.innerText));
+  IOS=false;startScreen(false);const vorher=has();IOS=true;STANDALONE=false;navigator.share=navigator.share||(async()=>{});startScreen(false);const ios=has();
+  [...document.querySelectorAll('#modal button')].find(b=>/Als App installieren/.test(b.innerText)).click();await sleep(100);const t=document.getElementById('modal').innerText;
+  closeModal();STANDALONE=true;startScreen(false);const app=has();return {vorher,ios,t,app}});
+ eq(r.vorher,false,'ohne iPhone kein Knopf');eq(r.ios,true,'iPhone: Knopf da');ok(/Zum Home-Bildschirm/.test(r.t)&&/Teilen öffnen/.test(r.t),'Anleitung/Teilen fehlt: '+r.t.slice(0,120));eq(r.app,false,'als App kein Knopf')});
 T('kampagne: Kapitel V – Wege zwischen den Abt-Städten sind frei von Monstern',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const M=campM(),a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),x0=a.x,y0=a.y,bad=[];
   for(const [p,q] of M.clearRoutes){const A=campTown(p),B=campTown(q);a.x=A.x;a.y=A.y;if(findPaths(a,true).dist[idx(B.x,B.y)]===Infinity)bad.push(p+'–'+q)}a.x=x0;a.y=y0;UI.sim=false;return {n:M.clearRoutes.length,bad}});

@@ -2810,7 +2810,7 @@ function startScreen(inGame){
  ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
  ${B('A.campMenu()',`🎋 Kampagne<span class="msub">${CAMP.maibaum.n}</span>`)}
  ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
- ${UI.installPrompt?B('A.install()','📲 Als App installieren'):''}
+ ${UI.installPrompt||(IOS&&!STANDALONE)?B('A.install()','📲 Als App installieren'):''/* iPhone: Safari kennt keine Installationsanfrage – Knopf zeigt die Anleitung */}
  <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
 }
 // Ton-Einstellung im Menü: Schalter + Lautstärke
@@ -3365,7 +3365,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
@@ -3403,7 +3403,7 @@ function stateForUpload(){const on=G.online;G.online=null;const s=JSON.stringify
 async function api(method,path,body){const r=await fetch(G&&G.online?G.online.server+path:onlineServer()+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({error:'Antwort unlesbar'}));if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{data:j,status:r.status});return j}
 function parseGameLink(v){v=(v||'').trim();let id,t,srv;try{const u=new URL(v);id=u.searchParams.get('g');t=u.searchParams.get('t');srv=okServer(u.searchParams.get('server'))}catch(e){const m=v.match(/[?&]g=([\w-]+).*?[?&]t=([\w-]+)/);if(m){id=m[1];t=m[2]}}return id&&t?{id,t,srv}:null}
-const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function inviteLink(id,token,server){server=server||onlineServer();return `${location.origin}${location.pathname}?g=${id}&t=${token}${server&&server!==DEFAULT_SERVER?'&server='+encodeURIComponent(server):''}`}
 async function createOnline(){
  const server=onlineServer();
@@ -3604,7 +3604,9 @@ Object.assign(A,{
    await api('POST',`/games/${on.id}/push?t=${on.token}`,sub.toJSON());rememberOnline({id:on.id,token:on.token,push:true});
    if(!silent){toast('🔔 Du bekommst eine Nachricht, wenn du dran bist.');showWaiting()}}
   catch(e){if(!silent)toast('Benachrichtigung konnte nicht eingerichtet werden: '+esc(e.message))}},
- install(){const p=UI.installPrompt;if(!p)return;p.prompt();UI.installPrompt=null;startScreen(false)},
+ install(){const p=UI.installPrompt;if(p){p.prompt();UI.installPrompt=null;startScreen(false);return}if(!IOS)return;
+  const shareSvg='<svg viewBox="0 0 24 24" width="26" height="26" style="vertical-align:-6px" fill="none" stroke="#4da3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>',addSvg='<svg viewBox="0 0 24 24" width="26" height="26" style="vertical-align:-6px" fill="none" stroke="#e8dcc0" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  ask('📲 Als App installieren',`<div style="text-align:left;font-size:17px;line-height:1.6">Am iPhone geht das über das Teilen-Menü von Safari:<br><br><b>1.</b> Unten (oder oben) auf <b>Teilen</b> ${shareSvg} tippen<br><b>2.</b> Nach unten scrollen und <b>„Zum Home-Bildschirm“</b> ${addSvg} wählen<br><b>3.</b> Oben rechts auf <b>Hinzufügen</b> tippen<br><br>Dann startet das Spiel vom Home-Bildschirm wie eine App – ohne Browser-Leisten, mit mehr Platz und mit Benachrichtigungen für Online-Spiele.<br><br><span class="small">Die App hat eigene Spielstände, getrennt von Safari.</span></div>`,navigator.share?['📤 Teilen öffnen','OK']:['OK']).then(i=>{if(i===0&&navigator.share)navigator.share({title:'Heroes of Chiemgau',url:location.origin+location.pathname}).catch(()=>{})})},/* Teilen-Menü direkt öffnen; ob „Zum Home-Bildschirm“ darin steht, entscheidet iOS */
 });
 
 /* Spielverläufe: am Ende jeder Offline-Partie still an den Server (zur Auswertung), abschaltbar in der Anleitung.
