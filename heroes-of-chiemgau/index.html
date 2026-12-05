@@ -153,12 +153,13 @@ body.mobile .btn{min-height:38px}
 body.mobile .slot{width:40px;height:46px}
 body.mobile textarea{font-size:16px}
 body.mobile #mini{max-height:34vh;width:100%;height:auto;max-width:100%;align-self:center}
-body.mobile.land #mact{top:0;bottom:0;left:auto;width:78px;flex-direction:column;border-top:none;border-left:1px solid #6b5228;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px 6px}
-body.mobile.land #mact .btn{min-height:0;font-size:12px}
-body.mobile.land #mhud{right:78px;padding:3px 8px;font-size:12px}
-body.mobile.land #status{bottom:0;right:78px}
+body.mobile.land{--mw:calc(80px + env(safe-area-inset-right,0px))}/* Querformat: Leiste rechts – um die Kamera-Aussparung (iPhone mit Notch: etwa 44 px) breiter, statt sie von den Knöpfen abzuziehen */
+body.mobile.land #mact{top:0;bottom:0;left:auto;width:var(--mw);box-sizing:border-box;flex-direction:column;border-top:none;border-left:1px solid #6b5228;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 6px}
+body.mobile.land #mact .btn{min-height:0;font-size:13px;padding:4px 2px}
+body.mobile.land #mhud{right:var(--mw);padding:3px 8px;font-size:12px}
+body.mobile.land #status{bottom:0;right:var(--mw)}
 body.mobile.land.incombat #mhud{display:none}
-body.mobile.land #toasts{left:calc(50% - 39px);top:34px}
+body.mobile.land #toasts{left:calc(50% - var(--mw) / 2);top:34px}
 /* Bildbetonte Oberfläche */
 .ptiles{display:flex;gap:6px;flex-wrap:wrap}
 .ptile{position:relative;width:62px;height:62px;border-radius:10px;overflow:hidden;border:2px solid #6b5228;background:radial-gradient(circle at 50% 35%,#5a4426,#1a130b 80%);cursor:pointer;flex:none;padding:0}
@@ -1061,11 +1062,11 @@ function chunkSeen(){const f=G.fog[ME()],k=UI.fogv+':'+ME()+':'+G.W;if(seenCache
 function anyChunk(cx,cy){for(const L of [2,1.5,1,0.75,0.5]){const c=chunks.get(cx+','+cy+','+L);if(c)return c}return null}
 let chunkBudget=1,overview=null;
 function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?'#3d6a2e':t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
-function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);return c}
+function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);c._u=performance.now();return c}
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
  c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(S,0,0,S,-cx*CHK*TS*S,-cy*CHK*TS*S);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
- chunks.set(key,c);chunkPx+=c.width*c.height;while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)/* erst nach dem laufenden Zeichnen freigeben – vielleicht wird sie in diesem Durchgang noch gebraucht */}UI.ver++;return c}
+ chunks.set(key,c);c._u=performance.now();chunkPx+=c.width*c.height;while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);if(c._u-o._u<1000)break;/* gerade noch gezeichnet (weit herausgezoomt braucht ein Bild mehr Kacheln als die Grenze): nicht hinauswerfen, sonst entsteht sie im nächsten Bild neu – endlos */chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)/* erst nach dem laufenden Zeichnen freigeben – vielleicht wird sie in diesem Durchgang noch gebraucht */}UI.ver++;return c}
 // Vorskalierte Kopien großer Bilder (einmal je Zoomstufe) – spart beim Kachelbau das teure Herunterrechnen
 const SCL=new Map();
 function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w*im.height/im.width));let m=SCL.get(im);if(!m){m=new Map();SCL.set(im,m)}const k=w+'x'+h;let c=m.get(k);
@@ -2150,7 +2151,7 @@ function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)'
 /* Höhe von Bedienleiste + Statuszeile unten (Handy hochkant): so weit darf die Karte über den unteren Rand hinaus geschoben werden, damit nichts darunter verdeckt bleibt */
 function barH(){const m=document.getElementById('mact'),st=document.getElementById('status');const h=(m&&m.offsetHeight||64)+(st&&st.offsetHeight&&getComputedStyle(st).display!=='none'?st.offsetHeight:0);return Math.max(64,h)+6}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
-function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?barH():30)/UI.z,rgt=(land?78:0)/UI.z;
+function clampCam(){if(!G)return;const mw=G.W*TS,mh=G.H*TS,vw=MW(),vh=MH(),land=UI.mobile&&UI.land,top=UI.mobile?(land?28:40)/UI.z:0,bot=(UI.mobile&&!land?barH():30)/UI.z,rgt=(land?(document.getElementById('mact').offsetWidth||78):0)/UI.z;
  const ox=vw*0.35,oy=vh*0.35;/* etwas über den Rand hinaus: Zoomen auf Randgebiete bleibt unter dem Mauszeiger/Finger */
  UI.cam.x=clamp(UI.cam.x,Math.min(0,(mw-vw)/2)-ox,Math.max(0,mw-vw)+rgt+ox);UI.cam.y=clamp(UI.cam.y,Math.min(-top,(mh-vh)/2)-oy,Math.max(-top,mh-vh+bot)+oy)}
 function centerOn(x,y){UI.cam.x=x*TS+TS/2-MW()/2;UI.cam.y=y*TS+TS/2-MH()/2;clampCam()}
@@ -3371,7 +3372,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

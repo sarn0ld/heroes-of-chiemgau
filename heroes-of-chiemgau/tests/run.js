@@ -381,6 +381,16 @@ T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das 
   const im=IMG.h_test;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
   getChunk(0,0);const c=[...chunks.values()][0];dropChunks();return {typ:im&&im.constructor.name,err,frei:!!c&&c.width===0,leer:chunks.size}});
  eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');ok(r.frei,'Kachel nicht freigegeben');eq(r.leer,0,'Kacheln')});
+T('zoom: auf dem iPhone (weniger Kartenkacheln) entstehen bei ruhender Karte keine Kacheln neu – auch weit herausgezoomt',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();G.fog[0].fill(1);UI.fogv++;const out={max:CHUNK_MAX};const orig=document.createElement.bind(document);let n=0;document.createElement=t=>{if(t==='canvas')n++;return orig(t)};
+  for(const z of [0.4,0.7,1,2]){setZoom(z,195,400);UI.zoomT=0;await sleep(2500);n=0;for(let k=0;k<30;k++)await new Promise(q=>requestAnimationFrame(q));out[z]={neu:n,kacheln:chunks.size,mpx:Math.round(chunkPx/1e6)}}
+  document.createElement=orig;return out});
+ eq(r.max,10e6,'Grenze auf dem iPhone');for(const z of ['0.4','0.7','1','2'])eq(r[z].neu,0,'Zoom '+z+' erzeugt laufend neue Zeichenflächen: '+JSON.stringify(r[z]))},{timeout:60000});
+T('darstellung: iPhone mit Notch im Querformat – Knöpfe der rechten Leiste sind breit genug, Text passt (Sicherheitsabstand nachgeahmt)',async pg=>{
+ await pg.setViewportSize({width:812,height:375});await pg.addStyleTag({content:'body.mobile.land{--mw:calc(80px + 44px)!important}body.mobile.land #mact{padding-right:44px!important}'});
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(400);resize();renderSide();await sleep(200);const b=[...document.querySelectorAll('#mact .btn')];
+  return {land:document.body.classList.contains('land'),w:b.map(x=>Math.round(x.getBoundingClientRect().width)),voll:b.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.innerText.replace(/\n/g,' ')),hud:Math.round($('#mhud').getBoundingClientRect().right),mact:Math.round($('#mact').getBoundingClientRect().left)}});
+ if(process.env.SHOT)await pg.screenshot({path:process.env.SHOT});ok(r.land,'kein Querformat');ok(r.w.length>=4&&r.w.every(w=>w>=60),'Knöpfe zu schmal: '+r.w);eq(r.voll.join('|'),'','Text passt nicht');ok(r.hud<=r.mact+1,'Leiste oben ragt unter die Knöpfe: '+r.hud+' > '+r.mact)});
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
