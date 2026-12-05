@@ -1,22 +1,23 @@
+// Fraktionen (je Partie) und Starthelden (alle 4 Partien) wandern durch die Täler – Partienzahl am besten ein Vielfaches von 16. BOSS=4 node … setzt die Zahl der Bosse je Pass.
 // „Hinterm Berg“: vier Computer, jeder gegen jeden. Wie oft gewinnt welches Tal, wann fällt welcher Pass-Boss, wie stark ist jeder an Tag 14/21/28?
 // Aufruf: node tests/fairness-hb.js <Partien> [Stufe] [Höchsttag] [dreh]   – mit „dreh“ wandern auch die Täler durch die Sitzplätze (trennt Tal von Zugreihenfolge); die Fraktionen wandern je Partie ein Tal weiter (sonst misst man die Fraktion statt des Tals)
 const {chromium}=require('playwright'),path=require('path'),url=require('url');
-const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.argv[4]||100),dreh=process.argv[5]==='dreh';
+const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.argv[4]||100),dreh=process.argv[5]==='dreh',bossN=+(process.env.BOSS||0);
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   while(next<n){const k=next++;
-   const r=await pg.evaluate(async([k,diff,maxDay,dreh])=>{UI.sim=true;UI.autoplay=true;const rot=dreh?(k>>2)%4:0;window.__reg0=window.__reg0||HB.reg.slice();HB.reg.splice(0,4,...__reg0.slice(rot),...__reg0.slice(0,rot));const F=['kingdom','covenant','stronghold','kingdom'];
-    const pl=[];for(let i=0;i<4;i++)pl.push({ai:true,fac:F[(i+k)%4],team:i+1,diff});
+   const r=await pg.evaluate(async([k,diff,maxDay,dreh,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;const HELD=['Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];const rot=dreh?(k>>2)%4:0;window.__reg0=window.__reg0||HB.reg.slice();HB.reg.splice(0,4,...__reg0.slice(rot),...__reg0.slice(0,rot));const F=['kingdom','covenant','stronghold','kingdom'];
+    const pl=[];for(let i=0;i<4;i++)pl.push({ai:true,fac:F[(i+k)%4],hero:HELD[(i+(k>>2))%4],team:i+1,diff});
     closeModal();A.startWith({map:'hinterm',diff,players:pl});
-    const fac=G.players.map(p=>p.f),boss=G.objs.filter(o=>o.type==='mon'&&o.boss).map(o=>o.id),bossDay=boss.map(()=>null),outDay=G.players.map(()=>null),str={},fortDay=[null];let seen=0;
+    const fac=G.players.map(p=>p.f),held=G.players.map((p,i)=>G.heroes.find(h=>h.owner===i).name),boss=G.objs.filter(o=>o.type==='mon'&&o.boss).map(o=>o.id),bossDay=boss.map(()=>null),outDay=G.players.map(()=>null),str={},fortDay=[null];let seen=0;
     UI.simMaxDay=maxDay;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<240000){await new Promise(r=>setTimeout(r,10));
      boss.forEach((id,i)=>{if(bossDay[i]==null&&!G.objs.some(o=>o.id===id))bossDay[i]=G.day});G.players.forEach((p,i)=>{if(p.out&&outDay[i]==null)outDay[i]=G.day});
      if(fortDay[0]==null){const f=G.objs.find(o=>o.type==='town'&&o.name==='Reit im Winkl');if(f&&f.owner>=0)fortDay[0]=G.day}
      if(G.day!==seen){seen=G.day;if([14,21,28].includes(seen))str[seen]=G.players.map((p,i)=>Math.round(playerStr(i)))}}
     const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out),towns=i=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length;
-    return {rot,tag:G.day,over:G.over,fac,bossDay,outDay,str,fort:fortDay[0],win:G.over?alive[0]:alive.sort((a,b)=>towns(b)-towns(a))[0]}},[k,diff,maxDay,dreh]);
+    return {rot,held,tag:G.day,over:G.over,fac,bossDay,outDay,str,fort:fortDay[0],win:G.over?alive[0]:alive.sort((a,b)=>towns(b)-towns(a))[0]}},[k,diff,maxDay,dreh,bossN]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
@@ -28,4 +29,6 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
  if(dreh)console.log('  Sitzplätze (Zugreihenfolge): '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.win===i).length,res.length)} %`).join(', '));
  const byF={};for(const g of res)g.fac.forEach((f,i)=>{const e=byF[f]||(byF[f]={n:0,w:0});e.n++;if(g.win===i)e.w++});
  console.log('  Fraktionen: '+Object.entries(byF).map(([f,e])=>`${f} ${pct(e.w,e.n)} % (n=${e.n})`).join(', ')+`   Festung erobert Ø Tag ${avg(res.map(g=>g.fort).filter(v=>v!=null))} (in ${pct(res.filter(g=>g.fort!=null).length,res.length)} %)`);
+ const byH={};for(const g of res)g.held.forEach((h,i)=>{const e=byH[h]||(byH[h]={n:0,w:0});e.n++;if(g.win===i)e.w++});
+ console.log('  Helden: '+Object.entries(byH).map(([h,e])=>`${h} ${pct(e.w,e.n)} % (n=${e.n})`).join(', ')+(bossN?`   BOSS=${bossN}`:''));
  console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
