@@ -1301,6 +1301,29 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
+T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vorbei mit der Mitte verbunden',async pg=>{
+ const r=await pg.evaluate(()=>{const P4=[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'},{ai:true,fac:'stronghold'},{ai:true,fac:'kingdom'}];__start({map:'hinterm',players:P4});
+  const W=G.W,own=HB.own,towns=G.objs.filter(o=>o.type==='town'),boss=G.objs.filter(o=>o.type==='mon'&&o.boss),t0=idx(towns[0].x,towns[0].y);
+  const inv=[0,1,2,3].map(r=>{const c={};for(const o of G.objs){if(own[idx(o.x,o.y)]!==r||o.type==='town'||o.name&&(o.type==='stone'||o.type==='camp'||o.type==='mine'||o.type==='maypole'))continue;
+    const k=o.type==='mon'?'mon:'+o.t+'x'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='art'?'art:'+o.a:o.type==='shrine'?'shrine:'+o.sp:o.type;c[k]=(c[k]||0)+1}return Object.keys(c).sort().map(k=>k+'='+c[k]).join(' ')});
+  const named=[0,1,2,3].map(r=>['stone','camp','mine','maypole'].map(t=>G.objs.filter(o=>own[idx(o.x,o.y)]===r&&o.type===t).map(o=>o.kind||'').sort().join()).join('|'));
+  /* ohne die Bosse und ihre Nachbarfelder darf das erste Tal keine andere Stadt erreichen */
+  const blk=new Uint8Array(W*G.H);for(const b of boss)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)blk[idx(b.x+dx,b.y+dy)]=1;
+  const cut=hbDist(t0,v=>!blk[v]),iso=towns.slice(1).filter(t=>cut[idx(t.x,t.y)]<Infinity).map(t=>t.name);
+  const all=hbDist(t0),lost=G.objs.filter(o=>all[idx(o.x,o.y)]===Infinity).map(o=>o.type+'@'+o.x+','+o.y);
+  /* die Schätze der Mitte liegen in Nischen: jedes begehbare Nachbarfeld gehört zum Wächter oder grenzt an ihn */
+  const mons=G.objs.filter(o=>o.type==='mon'),open=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&(o.type==='art'||o.type==='mine'||o.type==='chest')).filter(o=>D8.some(([dx,dy])=>{const x=o.x+dx,y=o.y+dy;return inMap(x,y)&&TER[G.terr[idx(x,y)]].p&&!mons.some(m=>Math.max(Math.abs(m.x-x),Math.abs(m.y-y))<=1)})).map(o=>o.type+'@'+o.x+','+o.y);
+  const fort=towns.find(t=>t.name==='Reit im Winkl'),mood=monMood(G.heroes[0],boss[0]).kind,fix=fixReach(),out={map:G.map,W:G.W,dbg:HB.dbg,inv,named,iso,lost,open,fix,owner:towns.map(t=>t.owner).join(),boss:boss.map(b=>U[b.t].n).sort().join(),gar:armyCount(fort.gar),cit:!!fort.b.citadel,mood,heroes:G.heroes.length};
+  __start({map:'hinterm',players:P4.slice(0,2)});const t2=G.objs.filter(o=>o.type==='town');out.zwei=t2.map(t=>t.owner+':'+(armyCount(t.gar)>0?1:0)).join();out.fix2=fixReach();return out});
+ eq(r.map,'hinterm','Karte');eq(r.W,72,'Breite');eq(r.heroes,4,'Helden');eq(r.owner,'0,1,2,3,-1','Besitzer der Städte');
+ ok(r.dbg.felder.every(n=>n===r.dbg.felder[0])&&r.dbg.felder[0]>330,'begehbare Felder je Tal: '+r.dbg.felder);
+ ok(Math.max(...r.dbg.weg)-Math.min(...r.dbg.weg)<=100,'Weg Stadt → Festung ungleich: '+r.dbg.weg);
+ for(let k=1;k<4;k++){eq(r.inv[k],r.inv[0],'Inventar Tal '+k);eq(r.named[k],r.named[0],'Gipfel/Almen/Minen Tal '+k)}
+ ok(/chest=4/.test(r.inv[0])&&/well=1/.test(r.inv[0]),'Inventar: '+r.inv[0]);eq(r.named[0],',,,|,|crystal,gold,gold,ore,wood|','vier Gipfelkreuze, zwei Almen, fünf Minen, ein Maibaum');
+ eq(r.iso.join(),'','ohne Bosskampf erreichbar');eq(r.lost.join(),'','unerreichbar');eq(r.open.join(),'','Schatz der Mitte ohne Wächter erreichbar');eq(r.fix,0,'fixReach schlägt Wege frei');eq(r.fix2,0,'fixReach (2 Spieler)');
+ eq(r.boss,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse');eq(r.gar,0,'Festung nicht leer');ok(r.cit,'Festung ohne Mauern');eq(r.mood,null,'Boss verhandelt');
+ eq(r.zwei,'0:0,1:0,-1:1,-1:1,-1:0','zu zweit: freie Täler bewacht, Festung leer')});
+
 T('wbg: Wasserburg-Karte entsteht mit 8 Bars, Minen aller Rohstoffe und Fähre zum Blaufeld',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'wasserburg',players:${P([[1,0],[2,1]])}});const ms=G.objs.filter(o=>o.type==='mine');const f=G.objs.filter(o=>o.type==='ferry');
   return {W:G.W,H:G.H,map:G.map,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kinds:[...new Set(ms.map(m=>m.kind))].sort(),ferry:f.length,paired:f.every(o=>f.some(x=>x.id===o.to)),terr:[...new Set(G.terr)].sort()}})()`);
