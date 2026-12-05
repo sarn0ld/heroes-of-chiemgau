@@ -384,6 +384,11 @@ T('darstellung: kleines iPhone 375×635 – Zauberbuch und „Zauber wirken“ p
  const r=await pg.evaluate(async()=>{__start();closeModal();const h=__h();h.spells=Object.keys(SP).slice(0,6);h.mana=50;const out=[];
   h.name='Der Abt von Seeon';UI.sel=h.id;A.spellbook();await sleep(200);let p=$('#modal .panel');out.push(p&&Math.round(p.getBoundingClientRect().left),p&&Math.round(p.getBoundingClientRect().right));closeModal();return out});
  ok(r[0]!==null,'Zauberbuch nicht geöffnet');ok(r[0]>=0&&r[1]<=375,'Zauberbuch ragt über den Rand: '+JSON.stringify(r))});
+T('darstellung: nach Hauptmenü und Weiterspielen sind Leiste unten und Kopfzeile wieder da (gleicher Inhalt wie vorher)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);renderSide();await sleep(100);const n0=$('#mact').children.length,h0=$('#mhud').children.length;
+  A.menu();await sleep(300);const leer=$('#mact').children.length;A.resume();await sleep(800);closeModal();renderSide();await sleep(200);
+  return {n0,h0,leer,n1:$('#mact').children.length,h1:$('#mhud').children.length,txt:$('#mact').innerText.replace(/\n/g,' ')}});
+ ok(r.n0>=4&&r.h0>=3,'vorher keine Leisten: '+JSON.stringify(r));eq(r.leer,0,'Hauptmenü leert die Leiste');eq(r.n1,r.n0,'Leiste unten fehlt nach Weiterspielen: '+r.txt);eq(r.h1,r.h0,'Kopfzeile fehlt nach Weiterspielen')});
 T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das Heldenbild statt des Ersatz-Reiters; verworfene Kacheln geben Speicher frei',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();for(let k=0;k<60&&Object.values(IMGSRC).some(v=>v===null);k++)await sleep(100);const orig=HTMLCanvasElement.prototype.getContext;
   delete IMGSRC.h_test;loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMGSRC.h_test;k++)await sleep(50);
