@@ -132,20 +132,20 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
 
 - **Immer an:** Seit 12/2026 gibt es keinen Schalter mehr (keine personenbezogenen Daten); die Einstellungen zeigen nur einen Hinweis. Alte Einträge `kk_report` in localStorage werden ignoriert.
 - **Offline-Partien:** Sie melden sich still beim Server (`autoReport(win, kind, stand)`).
-  - Mitgeschickt werden der Spielstand, die Spieler und Geräteangaben (`m`, `br`, `os`, `scr`).
+  - Alle Berichte sind gleich aufgebaut (`repMeta(stand, kind, win, extra)`): `kind`, Geräteangaben aus `devInfo()` (`app`, `dev`, `m`, `br`, `os`, `scr`, `v`, `uid`), `gid`, `map`, `day`, `win`, `diff`, `pl` (Name, Computer, Stufe, Fraktion, Team), `ver`, `at`; in der Kampagne zusätzlich `camp`/`cs`/`prog` (am Ende `why`/`sum`). Dazu der ganze Spielstand.
   - `kind:'start'`: beim Spielbeginn (Tag 1).
-  - ohne `kind`: am Spielende (`win` gesetzt).
-  - `kind:'save'`: bei jedem Speichern in einen Speicherplatz.
+  - `kind:'ende'`: am Spielende (`win` gesetzt). Ältere Berichte (vor 12/2026) haben hier gar kein `kind`.
+  - `kind:'save'`: bei jedem Speichern in einen Speicherplatz (`slot`).
   - `kind:'abort'`: Wird ein neues Spiel begonnen, während im Autosave (`kk_auto`) noch ein unbeendetes Offline-Spiel liegt, geht dessen letzter Stand vorher als Abbruch an den Server. So sieht man aufgegebene Partien (Tag, Lage).
   - `meta.gid` (8 Hex-Zeichen, `G.gid`, beim Spielbeginn vergeben) verbindet alle Berichte einer Partie. Ältere Partien haben `gid:null`. Ein `start` ohne späteres Ende/`abort` heißt: Partie läuft noch oder die App wurde einfach nicht mehr geöffnet.
   - Der Server behält nur die letzten 300 Einträge der Liste (`server/worker.js`, `reports()`); mit den Startberichten füllt sie sich schneller. Mehr behalten heißt, den Server von Hand neu zu veröffentlichen.
-- **Wer spielt? (ab 12/2026):** `meta.uid` ist eine feste, zufällige Kennung je Gerät/Browser (`playerUid()`, localStorage `kk_uid`, kein Name). Alle Berichte mit derselben `uid` stammen vom selben Spieler.
+- **Wer spielt? (ab 12/2026):** `meta.uid` ist eine feste, zufällige Kennung je Gerät/Browser (`playerUid()`, localStorage `kk_uid`, kein Name). Alle Berichte mit derselben `uid` stammen vom selben Spieler. Sie steht in jedem Bericht (auch Speichern, Messungen `quota`) und in den Online-Geräteangaben `devs`.
 - **Kampagne:** Berichte einer Mission tragen `meta.camp` (`<kampagne>:<mission>`, Mission ab 0), `meta.cs` (genauer Missionsstand: `fired` = ausgelöste Ereignisse, `goal` = offene Ziele, `done` = erreichte Ziele) und `meta.prog` (geschaffte Kapitel `done` und Stufe je Held `lv`).
-  - `kind:'start'` beim Missionsstart, `kind:'camp:<ereignis>'` bei jedem neuen oder erreichten Ziel, ohne `kind` am Missionsende (`win` = Index des Siegers), `kind:'abort'`, wenn die Mission durch ein neues Spiel ersetzt wird.
+  - `kind:'start'` beim Missionsstart, `kind:'camp:<ereignis>'` bei jedem neuen oder erreichten Ziel, `kind:'ende'` am Missionsende (`win` = Index des Siegers), `kind:'abort'`, wenn die Mission durch ein neues Spiel ersetzt wird.
   - **Wie die Mission endete** (nur im Endbericht): `meta.why` = `Ziel erreicht: <ereignis>`, `Gegner ausgeschaltet`, `Zeitlimit`, `alle Helden und Städte verloren` oder `Ereignis: <ereignis>`; `meta.win` = Index des Siegers (auch bei Niederlage gesetzt: dann der Computer). `meta.sum` = `str` (Stärke je Spieler am Ende), `kw`/`kl` (eigene Kämpfe gewonnen/verloren), `last` (letzte drei eigene Kämpfe: `[Tag, Seite A, Seite B, gewonnen 1/0, [Stärke A vorher, nachher, B vorher, nachher]]`). Den ganzen Verlauf liefern Stand → `hist` (Stärke und Gold je Tag) und `blog` (jeder Kampf).
   - Überblick je Spieler: `curl -s ".../reports?k=$REPORT_KEY" | python3 -c "import json,sys;[print(r['meta'].get('uid'),r['meta'].get('camp'),r['meta'].get('kind'),r['meta'].get('day'),r['meta'].get('win')) for r in json.load(sys.stdin) if r['meta'].get('camp')]"`
 - **Online-Partien:** Der Server trägt sie beim Anlegen selbst ein (`kind:'online'`).
-  - Mit jedem Zug kommt das Gerät je Platz mit (`devs`).
+  - Mit jedem Zug kommt das Gerät je Platz mit (`devs`, gleiche Felder wie `devInfo()`, also auch `uid`). Der Eintrag `kind:'online'` selbst hat noch keine Gerätedaten (das bräuchte eine Änderung am Worker und `wrangler deploy` von Hand).
 - **Gold richtig einordnen:** Ein paar tausend Gold sind nicht viel. Ein Gebäude und einmal Anheuern kosten zusammen schon etwa 10 000. Hat der Computer 3 000–10 000 Gold übrig, ist das kein „Horten“ und kein Fehler; erst deutlich darüber lohnt es sich, nach ungenutztem Geld zu fragen.
 - **Felder richtig lesen:**
   - `meta.win` ist der **Index des Siegers** in `meta.pl` (nicht „Mensch hat gewonnen“). `win:0` heißt also: Spieler 0 hat gewonnen, meist der Mensch; `win:1` heißt: der Computer auf Platz 1 hat gewonnen. `null` bei Speicherständen (`kind:'save'`).
@@ -153,7 +153,6 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
   - Fraktion je Spieler: `meta.pl[i].f` (bzw. `players[i].f` im Stand): `kingdom`, `covenant`, `stronghold`. **In jeder Auswertung für den Spieler die Fraktionen aller Teilnehmer mit angeben.**
   - Gerät: `meta.m` (Modell), `br`, `os`, `scr`. Chrome meldet als System immer „Android 10“ – das sagt nichts.
   - Im Stand: `hist[d].h` = je Held `[id, besitzer, feld]` (Feld = y*W+x), `hist[d].s` = Stärke je Spieler, `hist[d].g` = Gold je Spieler am Tagesende (ab 12/2026), `hist[d].o` = Besitzer der Objekte aus `histO` (zuerst die Städte), `blog` = Kämpfe (`w:0` = Angreifer gewinnt), `evlog` = gefallene Helden und ausgeschiedene Spieler.
-- Abschaltbar ist das in den Einstellungen („Spielverläufe senden“).
 - Liste und einzelne Partie abrufen:
   ```bash
   curl "https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev/reports?k=$REPORT_KEY"

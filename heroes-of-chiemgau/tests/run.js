@@ -701,6 +701,8 @@ T('bericht: Offline-Partie meldet Start und Ende still (gleiche gid), ein neues 
  ok(/^[0-9a-f]{8}$/.test(r.g1)&&r.g1!==r.g2,'gid: '+r.g1+' '+r.g2);
  eq(kinds.join(','),['start:'+r.g1+':1','abort:'+r.g1+':4','start:'+r.g2+':1','ende:'+r.g2+':1'].join(','),'Berichte');
  ok(metas[0]&&typeof metas[0].app==='boolean'&&/^(ios|android|desktop)$/.test(metas[0].dev),'App/Gerät fehlt: '+JSON.stringify(metas[0]));
+ /* alle Berichte gleich aufgebaut: Art, Kennung, Gerät, Version */const uid=metas[0]&&metas[0].uid;ok(/^[0-9a-z]{6,}$/.test(uid||''),'Kennung fehlt: '+uid);
+ for(const m of metas){ok(m.kind&&m.uid===uid&&m.gid&&'ver' in m&&m.scr&&m.os!==undefined&&'diff' in m&&Array.isArray(m.pl)&&m.pl[0].f,'Bericht uneinheitlich: '+JSON.stringify(m))}
  ok(!r.box,'Schalter noch da');ok(r.note,'Hinweis fehlt');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
 T('bericht: ohne Netz bleibt alles spielbar; wartende Berichte höchstens 3 (Startberichte zuerst verworfen) und werden später nachgeschickt',async pg=>{
  const got=[];let netz=false;await pg.route('https://bericht.test/**',async rt=>{if(!netz)return rt.abort();const u=rt.request().url();if(u.endsWith('/reports'))got.push(JSON.parse(rt.request().postData()).meta.kind||'ende');

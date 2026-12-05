@@ -2681,7 +2681,7 @@ const A={
   const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', '),...(G.camp?{camp:[G.camp.c,G.camp.m]}:{})};
   try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
   closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
-  if(reportSrv())sendReport(st,{...devInfo(),kind:'save',...(G.camp?{camp:G.camp.c+':'+G.camp.m}:{}),gid:G.gid||null,slot:n,map:G.map,day:G.day,win:null,pl:G.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now()}).catch(()=>{})},
+  if(reportSrv())sendReport(st,repMeta(G,'save',null,{slot:n})).catch(()=>{})},
  async loadFrom(n){if(!saveMeta(n))return;if(G&&!G.over&&UI.busy)return;
   if(G&&!G.over&&!G.online&&await ask('📂 Spielstand laden?',`${saveLabel(saveMeta(n))}<br><br>Was du seit dem letzten Speichern gespielt hast, geht verloren.`,['Laden','Abbrechen'])!==0)return A.loadMenu(UI.saveBack==='closeModal()');
   A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.peek=false;UI.rb=null;layer=null;A.load('kk_save_'+n)},
@@ -3565,7 +3565,7 @@ Object.assign(A,{
  onPeek(){closeModal();UI.peek=true;renderSide();liveCatchUp().then(liveWatch)},
  storeTest(){if(!isPreview())return;const r=storeProbe(),mb=v=>(v/1048576).toFixed(2).replace('.',',')+' MB',row=(l,v)=>v>=5243?`<tr><td style="text-align:left;padding:2px 10px 2px 0">${l}</td><td style="text-align:right">${mb(v)}</td></tr>`:'';
   /* still an den Server, damit sich die Grenzen der Geräte vergleichen lassen (gleicher Weg wie die Spielberichte) */
-  if(reportSrv())sendReport(JSON.stringify({quota:1}),{kind:'quota',ls:{u:r.used,f:r.free,f8:r.free8,t:r.total,g:r.g,open:r.open?1:0,w:r.wide?1:0},ver:APP_VER,at:Date.now(),...devInfo()}).catch(()=>{});
+  if(reportSrv())sendReport(JSON.stringify({quota:1}),{kind:'quota',ls:{u:r.used,f:r.free,f8:r.free8,t:r.total,g:r.g,open:r.open?1:0,w:r.wide?1:0},ver:APP_VER,at:Date.now(),...devInfo()}/* devInfo enthält die Kennung uid */).catch(()=>{});
   ask('💾 Speicherplatz',`<p>Auf diesem Gerät ist Platz für ${r.open?'mehr als ':''}<b>${mb(r.total)}</b>.<br>Belegt: <b>${mb(r.used)}</b> (${Math.round(r.used/r.total*100)} %) · frei: <b>${mb(r.free)}</b></p>
    <table style="margin:6px auto;font-size:14px">${row('Automatischer Spielstand',r.g.auto)}${row('Letztes beendetes Spiel',r.g.last)}${row('Gespeicherte Spielstände',r.g.save)}${row('Wartende Berichte',r.g.repq)}${row('Online-Spiele',r.g.online)}${row('Sonstiges',r.g.sonst)}</table>
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
@@ -3627,15 +3627,15 @@ function reportSrv(){if(UI.reportServer)return UI.reportServer;return location.p
 async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(p,b)=>fetch(S+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
  const r=await post('/games',{state:st,cur:0,slots:[{name:'bericht',human:true},{name:'bericht',human:true}]}).then(x=>x.json());if(!r||!r.id)throw new Error('games');
  const ok=await post('/reports',{id:r.id,token:r.tokens[0],meta}).then(x=>x.ok);if(!ok)throw new Error('reports')}
-/* Für Berichte: nur grob, ob als App (Home-Bildschirm) oder im Browser und welche Geräteart – kein Modell, keine Kennung */
+/* Für Berichte: App oder Browser, Geräteart, Modell soweit verraten, Browser, System, Bildschirm und die zufällige Gerätekennung – keine Namen */
 function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){}const ua=navigator.userAgent||'';
  const dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desktop';
- /* zur Unterscheidung der Geräte in den Berichten: Modell (soweit der Browser es verrät), Browser, System, Bildschirm – keine Namen, keine Kennungen */
+ /* zur Unterscheidung der Geräte in den Berichten: Modell (soweit der Browser es verrät), Browser, System, Bildschirm – keine Namen */
  let m='';try{m=localStorage.getItem('kk_devm')||''}catch(e){}
  const br=(ua.match(/SamsungBrowser\/(\d+)/)&&'Samsung '+RegExp.$1)||(ua.match(/Firefox\/(\d+)/)&&'Firefox '+RegExp.$1)||(ua.match(/EdgA?\/(\d+)/)&&'Edge '+RegExp.$1)||(ua.match(/CriOS\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Chrome\/(\d+)/)&&'Chrome '+RegExp.$1)||(ua.match(/Version\/([\d.]+).*Safari/)&&'Safari '+RegExp.$1)||'';
  const os=(ua.match(/Android ([\d.]+)/)&&'Android '+RegExp.$1)||(ua.match(/OS (\d+)_(\d+)/)&&'iOS '+RegExp.$1+'.'+RegExp.$2)||(ua.match(/Windows NT/)&&'Windows')||(ua.match(/Mac OS X/)&&'macOS')||(ua.match(/Linux/)&&'Linux')||'';
  const scr=`${screen.width}x${screen.height}@${Math.round((devicePixelRatio||1)*100)/100}`;
- return {app,dev,m,br,os,scr,v:APP_VER}}
+ return {app,dev,m,br,os,scr,v:APP_VER,uid:playerUid()}}/* uid: feste Zufallskennung des Geräts – in jedem Bericht und bei jedem Online-Zug (Server nimmt bis 8 Schlüssel) */
 /* Gerätemodell einmalig abfragen (Chrome/Edge/Samsung auf Android verraten es nur so) und merken */
 function devModelInit(){try{if(localStorage.getItem('kk_devm'))return;const d=navigator.userAgentData;if(d&&d.getHighEntropyValues)d.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v&&v.model)try{localStorage.setItem('kk_devm',String(v.model).slice(0,40))}catch(e){}}).catch(()=>{})}catch(e){}}
 devModelInit();
@@ -3648,8 +3648,10 @@ function campSum(g){const hum=i=>g.players[i]&&!g.players[i].ai,bl=(g.blog||[]).
   last:bl.slice(-3).map(b=>[b.d,b.a[3],b.b[3],mine(b)?1:0,b.s])}}
 /* Kampagnenfortschritt kurz: geschaffte Kapitel und Stufe je Held */
 function campProgShort(c){const p=campProgOf(c);return {done:p.done,lv:Object.fromEntries(Object.entries(p.dev||{}).map(([k,v])=>[k,v&&v.lv]))}}
+/* Einheitliche Berichtsdaten für alle Arten (start, save, abort, camp:<ziel>, ende): immer Kennung, Gerät, Version, Partie (gid), Karte, Tag, Spieler; in der Kampagne dazu Kapitel, Missionsstand und Fortschritt, am Ende Grund und Zusammenfassung */
+function repMeta(g,kind,wi,extra){return {kind,...devInfo(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},prog:campProgShort(g.camp.c),...(g.over?{why:g.camp.why||null,sum:campSum(g)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,diff:g.diff||null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...(extra||{})}}
 function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
- const meta={...(kind?{kind}:{}),uid:playerUid(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},prog:campProgShort(g.camp.c),...(g.over?{why:g.camp.why||null,sum:campSum(g)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...devInfo()};
+ const meta=repMeta(g,kind||'ende',wi);
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
 function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}
