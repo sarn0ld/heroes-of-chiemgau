@@ -8,9 +8,9 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   if(process.env.MENSCH){const [m,r]=process.env.MENSCH.split(',');await pg.evaluate(([m,r,c])=>{window.MENSCH_MON=+m;window.MENSCH_REF=+r;window.MENSCH_ALLE=1;(0,eval)(c)},[m,r,require('fs').readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8')])}
   while(next<n){const k=next++;
-   const r=await pg.evaluate(async([k,diff,maxDay,dreh,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;const HELD=['Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];const rot=dreh?(k>>2)%4:0;window.__reg0=window.__reg0||HB.reg.slice();HB.reg.splice(0,4,...__reg0.slice(rot),...__reg0.slice(0,rot));const F=['kingdom','covenant','stronghold','kingdom'];
-    const pl=[];for(let i=0;i<4;i++)pl.push({ai:true,fac:F[(i+k)%4],hero:HELD[(i+(k>>2))%4],team:i+1,diff});
-    closeModal();A.startWith({map:'hinterm',diff,players:pl});
+   const r=await pg.evaluate(async([k,diff,maxDay,dreh,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;const MM=!!window.MENSCH_ALLE,HELD=MM?['Juli','Arne','Stefan','David']:['Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];/* Menschen-Modell: als Menschen anlegen (Startmittel und Einkommen eines Menschen), gespielt wird mit der KI-Logik der Stufe */const rot=dreh?(k>>2)%4:0;window.__reg0=window.__reg0||HB.reg.slice();HB.reg.splice(0,4,...__reg0.slice(rot),...__reg0.slice(0,rot));const F=['kingdom','covenant','stronghold','kingdom'];
+    const pl=[];for(let i=0;i<4;i++)pl.push({ai:!MM,fac:F[(i+k)%4],hero:HELD[(i+(k>>2))%4],name:HELD[(i+(k>>2))%4],team:i+1,diff});
+    closeModal();A.startWith({map:'hinterm',diff,players:pl});if(MM)G.players.forEach(P=>{P.ai=true});
     const fac=G.players.map(p=>p.f),held=G.players.map((p,i)=>G.heroes.find(h=>h.owner===i).name),boss=G.objs.filter(o=>o.type==='mon'&&o.boss).map(o=>o.id),bossDay=boss.map(()=>null),outDay=G.players.map(()=>null),str={},fortDay=[null];let seen=0;
     UI.simMaxDay=maxDay;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<240000){await new Promise(r=>setTimeout(r,10));

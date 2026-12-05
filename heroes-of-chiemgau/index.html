@@ -329,11 +329,15 @@ const U={
  bear:{n:'Höhlenbär',f:'neutral',tier:4,sz:1.15,i:'🐻',att:11,def:9,min:6,max:10,hp:40,spd:5,grow:4,cost:{gold:350}},
  ogre:{n:'Oger',f:'neutral',tier:5,sz:1.3,i:'👹',att:13,def:11,min:10,max:16,hp:55,spd:4,grow:3,cost:{gold:500}},
  unicorn:{n:'Einhorn',f:'neutral',tier:6,sz:1.15,i:'🦄',att:15,def:14,min:18,max:22,hp:90,spd:7,grow:2,cost:{gold:900}},
- /* Pass-Bosse der Karte „Hinterm Berg“: vier Gestalten aus Alpensagen mit gleichen Werten (Fairness); schließen sich nie an und fliehen nie. noimg: noch kein Bild */
- hb_riese:{n:'Bergriese',f:'neutral',tier:7,boss:1,noimg:1,sz:1.6,i:'🗿',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
- hb_jagd:{n:'Wilde Jagd',f:'neutral',tier:7,boss:1,noimg:1,sz:1.6,i:'🌪️',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
- hb_drache:{n:'Seedrache',f:'neutral',tier:7,boss:1,noimg:1,sz:1.6,i:'🐲',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
- hb_kaser:{n:'Kasermandl',f:'neutral',tier:7,boss:1,noimg:1,sz:1.6,i:'🧙',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
+ /* Pass-Bosse der Karte „Hinterm Berg“: vier Gestalten aus Alpensagen mit gleichen Werten (Fairness); schließen sich nie an und fliehen nie */
+ hb_riese:{n:'Bergriese',f:'neutral',tier:7,boss:1,sz:1.6,i:'🗿',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
+ hb_jagd:{n:'Wilde Jagd',f:'neutral',tier:7,boss:1,sz:1.6,i:'🌪️',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
+ hb_drache:{n:'Seedrache',f:'neutral',tier:7,boss:1,sz:1.6,i:'🐲',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
+ hb_kaser:{n:'Kasermandl',f:'neutral',tier:7,boss:1,sz:1.6,i:'🧙',att:22,def:22,min:35,max:55,hp:300,spd:6,grow:1,cost:{gold:5000}},
+ /* Sagengestalten der Alpen, nur auf „Hinterm Berg“ (hb:1 – auf anderen Karten nicht ausgelost, damit deren Zufallsfolge und die Kampagnenkarten gleich bleiben) */
+ gams:{n:'Weiße Gams',f:'neutral',tier:2,hb:1,sz:0.9,i:'🐐',att:6,def:6,min:2,max:4,hp:14,spd:8,grow:8,cost:{gold:120}},
+ percht:{n:'Percht',f:'neutral',tier:4,hb:1,sz:1.1,i:'👹',att:12,def:8,min:6,max:10,hp:38,spd:6,grow:4,cost:{gold:340}},
+ vened:{n:'Venedigermandl',f:'neutral',tier:6,hb:1,sz:0.95,i:'🧙',att:15,def:15,min:16,max:22,hp:85,spd:6,grow:2,cost:{gold:950}},
 };
 for(const k in U){const t=U[k];t.id=k;t.aiv=Math.round(Math.sqrt(t.hp*(t.min+t.max)/2*(1+(t.att+t.def)*0.05))*(t.shots?1.4:1)*(t.fly?1.2:1)*(1+t.spd*0.03)*10)}
 const FAC={
@@ -531,9 +535,9 @@ function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));p
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork"]);
+const TOWN_IMG=new Set(["aschau-im-chiemgau","aschau-im-chiemgau-grab","aschau-im-chiemgau-ork","marquartstein","marquartstein-grab","marquartstein-ork","reit-im-winkl","reit-im-winkl-grab","reit-im-winkl-ork","roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
-function loadAssets(){for(const k in U)if(!U[k].noimg)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
+function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);for(const f in BLD_F)for(const b in BLD_F[f])loadImg('b_'+b+'_'+f,`img/gebaeude/${b}_${f}.webp`);
  for(const k of ['att','def','pow','know','gold','wood','ore','salz','moral','glueck',...Object.keys(SP)])loadImg('s_'+k,`img/symbole/${k}.webp`);
  for(const k of Object.keys(SK))loadImg('sk_'+k,`img/faehigkeiten/${k}.webp`);
@@ -878,7 +882,7 @@ function genWorld(o){
  /* große Karte: Zugänge nach Salzburg nicht mit Stufe-7-Wächtern zuriegeln – höchstens Stufe 4 (z. B. Kreuzritter), dafür zahlreicher */
  const nearSbg=i=>big&&Math.hypot(i%W-79,((i/W)|0)-70)<=10;
  const mkMon=(i,bonus)=>{const y=(i/W)|0;let tier=clamp(1+Math.floor(dT(i)/(cg?7:6))+(bonus||0)+(cg&&y>=51&&!westValley(i)?1:0),1,7);const sb=nearSbg(i)&&tier>4;if(sb)tier=4;
-  let cands=Object.values(U).filter(u=>u.tier===tier&&!u.boss);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
+  let cands=Object.values(U).filter(u=>u.tier===tier&&!u.boss&&!u.hb);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm*(sb?1.8:1)))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
  if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big,ffa:big&&tOrd.length===nP});
@@ -1101,7 +1105,7 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
  return towns}
 /* Inventar: in jedem Tal dasselbe in derselben Wegentfernung zur Startstadt; die Mitte drehsymmetrisch um die Festung */
 function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mid,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p;
- const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>pick(Object.values(U).filter(u=>u.tier===t&&!u.boss)).id,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
+ const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
  const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP));
  /* [Art, Entfernung in Feldern, Sorte/Menge, Wächterstufe, Wächterfaktor] */
  const INV=[['res',3,'gold',600],['res',4,'wood',8],['mine',5,'wood'],['res',5,'ore',8],['mine',6,'ore'],['mon',6,1],['chest',7],['res',8,'crystal',4],['well',9],['mon',9,2],['res',9,'wood',6],['res',10,'gold',800],
@@ -1129,11 +1133,11 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
   /* der Boss mitten auf dem Pass */
   const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(2,Math.round(HB_BOSS*dm)),boss:1})});
  /* Mitte: alles viermal, jeweils um eine Vierteldrehung weiter; Minen, Artefakte und Schätze in den Nischen hinter ihren Wächtern */
- const u7=uT(7),u6=uT(6),u7b=uT(7),[nA,nM,nS]=HB.nis;
+ const u7=uT(7),u7b=uT(7),[nA,nM,nS]=HB.nis;
  for(let q=0;q<4;q++){const P=([dx,dy])=>{for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i};
   at(P(nM.n),{type:'mine',kind:q%2?'crystal':'gold',owner:-1,name:mineName(q%2?'crystal':'gold')+' Reit im Winkl'});at(P(nM.w),{type:'mon',t:u7,n:mN(7,1.9)});
   at(P(nA.n),{type:'art',a:artK[2+q]});at(P(nA.w),{type:'mon',t:u7b,n:mN(7,1.3)});
-  at(P(nS.n),{type:'chest',name:HB.schatz[q]});at(P(nS.w),{type:'mon',t:u6,n:mN(6,2)});
+  at(P(nS.n),{type:'chest',name:HB.schatz[q]});at(P(nS.w),{type:'mon',t:'vened',n:mN(6,2)});/* Venedigermandl hüten die Schätze */
   at(P([-4,-3]),{type:'camp',alm:1,name:HB.mitteAlm[q]});at(P([-2,-3]),{type:'res',kind:q%2?'crystal':'gold',amt:q%2?8:2000});
   at(P([-6,2]),{type:'res',kind:q%2?'gold':'crystal',amt:q%2?1500:6});at(P([-1,6]),{type:'res',kind:q%2?'ore':'wood',amt:12})}}
 /* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
