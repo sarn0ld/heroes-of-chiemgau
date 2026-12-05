@@ -2486,10 +2486,19 @@ function renderTown(){
   ${[[1,1],[1,5],[-1,1],[-1,5]].map(([d,n])=>{const g=(d>0?rate[r][0]:rate[r][1])*n,ok=d>0?P.res.gold>=g:P.res[r]>=n;/* Plus grün, Minus rot: was man bekommt und was man abgibt */const pl=`<span class="mkp">+${d>0?n:g} ${resIcon(d>0?r:'gold',14)}</span>`,mi=`<span class="mkm">−${d>0?g:n} ${resIcon(d>0?'gold':r,14)}</span>`;return `<button class="btn mkb ${d>0?'mkbuy':'mksell'}" onclick="A.trade('${r}',${d},${n})" ${ok?'':'disabled'}>${d>0?'Kaufe':'Verkaufe'} ${n}<small>${pl} ${mi}</small></button>`}).join('')}</div></div>`).join('')}</div>`}
  html+=`</div>`;
  const same=UI.townShown===t.id&&$('#modal').style.display==='flex',pn=$('#modal .panel'),st=same&&pn?pn.scrollTop:0,mt=same?$('#modal').scrollTop:0;
- modal(html);UI.townShown=t.id;renderMobile();if(same){const p2=$('#modal .panel');if(p2)p2.scrollTop=st;$('#modal').scrollTop=mt}
+ if(same)modalMorph(html);else modal(html);/* gleiche Stadt: nur abgleichen (kein Bild-Flackern in Safari) */UI.townShown=t.id;renderMobile();if(same){const p2=$('#modal .panel');if(p2)p2.scrollTop=st;$('#modal').scrollTop=mt}
 }
 
 /* ---------------- Dialoge ---------------- */
+/* Offenen Dialog (Stadt, Heldentausch) nur abgleichen statt neu aufbauen: Safari zeigt neu eingesetzte Bilder kurz leer – so bleiben unveränderte Bilder dieselben Elemente. Emojis werden vorher durch Bilder ersetzt, damit alter und neuer Inhalt gleich aufgebaut sind. Nur für Dialoge ohne nachträglich angehängte Handler (alles über onclick-Attribute). */
+function domMorphKids(o,n){const on=[...o.childNodes],nn=[...n.childNodes];for(let i=0;i<nn.length;i++){if(i>=on.length)o.appendChild(nn[i]);else domMorph(on[i],nn[i])}for(let i=nn.length;i<on.length;i++)on[i].remove()}
+function domMorph(o,n){if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName||(o.nodeType===1&&/^(INPUT|SELECT|TEXTAREA|CANVAS)$/.test(o.nodeName))){o.replaceWith(n);return}
+ if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
+ for(const a of [...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);for(const a of [...n.attributes])if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+ domMorphKids(o,n)}
+function modalMorph(html){const m=$('#modal');if(m.style.display!=='flex'||!m.firstElementChild){modal(html);return}
+ if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;
+ const t=document.createElement('template');t.innerHTML=html;for(const e of [...t.content.children])emoSwap(e);domMorphKids(m,t.content);updRbar()}
 function modal(html){const m=$('#modal');if(m.style.display!=='flex'&&!/saypanel/.test(html))sfx('open');/* Kampagnen-Dialoge haben eigene Töne */if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
 function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';m.classList.remove('say','saytop');updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
@@ -2604,7 +2613,7 @@ function renderExchange(){const a=heroById(UI.xch.a),b=heroById(UI.xch.b);if(!a|
  const sel=(k,i)=>UI.asel&&UI.asel.key===k&&UI.asel.i===i;
  const row=(h,k)=>`<div class="xrow"><div class="xh">${heroIcon(h,56)}<div><b>${h.name}</b><div class="small">${heroTitle(h)}, Stufe ${h.level}</div></div></div><div class="arow7">${h.army.map((s,i)=>slotHtml(s,k,i,sel(k,i),true)).join('')}</div>
   <div class="xarts">${h.arts.length?h.arts.map((a,i)=>`<button class="btn xart" title="${ART[a].n}: ${artDesc(a)}" onclick="A.xArt('${k}',${i})">${artIcon(a,26)}<span>${ART[a].n}<small>${artDesc(a)}</small></span><b>${k==='xa'?'⬇':'⬆'}</b></button>`).join(''):'<span class="small">Keine Gegenstände</span>'}</div></div>`;
- modal(`<div class="panel" style="width:min(560px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.xClose()">✖</button><h2 style="margin-top:0">🤝 Helden treffen</h2>
+ modalMorph(`<div class="panel" style="width:min(560px,96vw)"><button class="btn xbtn" title="Schließen" onclick="A.xClose()">✖</button><h2 style="margin-top:0">🤝 Helden treffen</h2>
  <div class="small" style="margin-bottom:8px">Tippe einen Trupp an und dann ein Feld beim anderen Helden. Gleiche Einheiten werden zusammengelegt. Gegenstände antippen, um sie weiterzugeben.</div>
  ${row(a,'xa')}<div class="choice even" style="margin:6px 0"><button class="btn" onclick="A.xAll('xb','xa')">⬆ Alle zu ${a.name}</button><button class="btn" onclick="A.split()">✂️ Teilen</button><button class="btn" onclick="A.spread()">🔀 Verteilen</button><button class="btn" onclick="A.xAll('xa','xb')">⬇ Alle zu ${b.name}</button></div>${row(b,'xb')}
  <div class="choice even" style="margin-top:12px"><button class="btn big" onclick="A.xClose()">Fertig</button></div></div>`)}
@@ -3372,7 +3381,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"],[133,"iPhone: auch beim Heldentreffen und in der Stadt flackern die Bilder beim Antippen nicht mehr"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

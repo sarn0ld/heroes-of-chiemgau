@@ -391,6 +391,14 @@ T('darstellung: iPhone mit Notch im Querformat – Knöpfe der rechten Leiste si
  const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(400);resize();renderSide();await sleep(200);const b=[...document.querySelectorAll('#mact .btn')];
   return {land:document.body.classList.contains('land'),w:b.map(x=>Math.round(x.getBoundingClientRect().width)),voll:b.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.innerText.replace(/\n/g,' ')),hud:Math.round($('#mhud').getBoundingClientRect().right),mact:Math.round($('#mact').getBoundingClientRect().left)}});
  if(process.env.SHOT)await pg.screenshot({path:process.env.SHOT});ok(r.land,'kein Querformat');ok(r.w.length>=4&&r.w.every(w=>w>=60),'Knöpfe zu schmal: '+r.w);eq(r.voll.join('|'),'','Text passt nicht');ok(r.hud<=r.mact+1,'Leiste oben ragt unter die Knöpfe: '+r.hud+' > '+r.mact)});
+T('darstellung: Heldentreffen und Stadt – Antippen ersetzt unveränderte Bilder nicht (kein Flackern in Safari), Inhalt stimmt trotzdem',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=9999;const t=__myTown();t.b.tavern=1;const h1=__h();h1.x+=1;A.openTown(t.id);A.hire();closeModal();UI.town=null;const h2=myHeroes().find(x=>x!==h1);h2.army=emptyArmy();h2.army[0]={t:'spear',n:3};h1.army=emptyArmy();h1.army[0]={t:'bow',n:4};h1.army[1]={t:'eagle',n:2};
+  const imgs=()=>[...document.querySelectorAll('#modal img')];const kept=a=>a.filter(x=>x.isConnected).length;
+  openExchange(h1,h2);await sleep(200);const x0=imgs();A.slot('xa',0);await sleep(50);const xSel=kept(x0);A.slot('xb',1);await sleep(50);const xMove=kept(x0);const txt=$('#modal').innerText;const moved=h2.army.filter(Boolean).reduce((s,x)=>s+x.n,0);A.xClose();closeModal();
+  A.openTown(t.id);await sleep(300);const t0=imgs();t.gar[0]=t.gar[0]||{t:'spear',n:5};renderTown();await sleep(50);A.slot('g',0);await sleep(50);const tSel=kept(t0);const sel=!!document.querySelector('#modal .slot.sel,#modal .sel');
+  return {xn:x0.length,xSel,xMove,moved,txt:/Bogensch|bow/i.test(txt),tn:t0.length,tSel,sel}});
+ ok(r.xn>=6,'zu wenige Bilder im Tausch: '+r.xn);ok(r.xSel>=r.xn-1,'Tausch: Auswahl ersetzt Bilder ('+r.xSel+' von '+r.xn+' geblieben)');ok(r.xMove>=r.xn-3,'Tausch: Verschieben ersetzt fast alle Bilder ('+r.xMove+' von '+r.xn+')');eq(r.moved,7,'Truppen nach dem Verschieben');
+ ok(r.tn>=10,'zu wenige Bilder in der Stadt: '+r.tn);ok(r.tSel>=r.tn-2,'Stadt: Auswahl ersetzt Bilder ('+r.tSel+' von '+r.tn+' geblieben)');ok(r.sel,'Auswahl nicht sichtbar')});
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
