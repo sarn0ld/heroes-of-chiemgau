@@ -413,12 +413,13 @@ T('kampagne: Siegbild – Kapitel zeigen den Helden groß mit Helfern davor (gan
  await pg.setViewportSize({width:375,height:635});
  const r=await pg.evaluate(async()=>{const out={};for(const m of [1,CAMP.maibaum.ms.length-1]){closeModal();localStorage.removeItem('kk_camp');campBuild('maibaum',m,{});G.camp.m=m;UI.sim=false;const mh=G.heroes.find(h=>h.owner===0);
    for(const n of ['Stefan','David','Julebär','Arne'])if(!G.heroes.some(h=>baseName(h.name)===n))G.heroes.push(Object.assign(JSON.parse(JSON.stringify(mh)),{id:'x'+n,name:n,level:1}));
-   loadGameImgs();await sleep(600);campEndScreen(true);await sleep(800);const pic=$('#modal .endpic'),im=pic?[...pic.querySelectorAll('img')]:[],box=pic&&pic.getBoundingClientRect(),h2=$('#modal h2').getBoundingClientRect();
+   const M=CAMP.maibaum.ms[m],dev={};for(const n of M.dev||[])dev[n]={lv:5,att:4,def:3,pow:2,know:2,sk:{logistik:1},sp:Object.keys(SP).slice(0,2)};const cp=window.campProgOf;window.campProgOf=()=>({dev});/* Heldeninfo wie nach echtem Spiel */
+   loadGameImgs();await sleep(600);campEndScreen(true);await sleep(800);window.campProgOf=cp;const pn=$('#modal .panel'),scroll=pn.scrollHeight-pn.clientHeight,karten=$('#modal').querySelectorAll('.hcard').length;const pic=$('#modal .endpic'),im=pic?[...pic.querySelectorAll('img')]:[],box=pic&&pic.getBoundingClientRect(),h2=$('#modal h2').getBoundingClientRect();
    const sz=[...$('#modal').querySelectorAll('.endfriends img')].map(x=>Math.round(x.getBoundingClientRect().width));
-   out[m]={pic:!!pic,n:im.length,eigene:G.heroes.filter(h=>h.owner===0).length,innen:im.every(x=>{const b=x.getBoundingClientRect();return b.left>=box.left-1&&b.right<=box.right+1&&b.top>=box.top-1&&b.bottom<=box.bottom+1}),unter:!box||h2.top>=box.bottom-1,sz}}
+   out[m]={scroll,karten,pic:!!pic,n:im.length,eigene:G.heroes.filter(h=>h.owner===0).length,innen:im.every(x=>{const b=x.getBoundingClientRect();return b.left>=box.left-1&&b.right<=box.right+1&&b.top>=box.top-1&&b.bottom<=box.bottom+1}),unter:!box||h2.top>=box.bottom-1,sz}}
   closeModal();return out});
  const k=r[1],f=r[Object.keys(r).find(x=>x!=='1')];
- ok(k.pic,'Kapitel: kein überblendetes Siegbild');ok(k.eigene>=3&&k.n===k.eigene,'Kapitel: Helfer fehlen ('+k.n+' Bilder, '+k.eigene+' eigene Helden)');ok(k.innen,'Kapitel: Bild ragt aus dem Rahmen (abgeschnitten)');ok(k.unter,'Kapitel: Überschrift liegt im Bild');
+ ok(k.pic,'Kapitel: kein überblendetes Siegbild');ok(k.eigene>=3&&k.n===k.eigene,'Kapitel: Helfer fehlen ('+k.n+' Bilder, '+k.eigene+' eigene Helden)');ok(k.innen,'Kapitel: Bild ragt aus dem Rahmen (abgeschnitten)');ok(k.unter,'Kapitel: Überschrift liegt im Bild');eq(k.karten,1,'Kapitel: Heldeninfo fehlt');ok(k.scroll<=1,'Kapitel: Heldeninfo/Knöpfe nur per Scrollen erreichbar ('+k.scroll+' px)');
  ok(!f.pic,'Finale soll nicht überblendet sein');ok(f.sz.length>=4&&new Set(f.sz).size===1,'Finale: nicht alle gleich groß '+JSON.stringify(f.sz))},{timeout:60000});
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
