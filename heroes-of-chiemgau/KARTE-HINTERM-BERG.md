@@ -1,9 +1,7 @@
 # Karte „Hinterm Berg“
 
 Plan und Stand der Karte in den Chiemgauer Alpen. Code: Abschnitt „Karte ‚Hinterm Berg‘“ in `index.html`
-(`HB`, `terrHinterm`, `hbKessel`, `landmarksHB`, `hbDist`), Test `hinterm berg: …` in `tests/run.js`, Messung `tests/fairness-hb.js`.
-
-**Stand 12/2026: nur auf dem Sitzungs-Zweig, noch nicht auf `develop`.** Beim Übernehmen nach `develop`: Changelog-Eintrag ergänzen.
+(`HB`, `terrHinterm`, `hbRot`, `hbKessel`, `hbSchnee`, `landmarksHB`, `hbDist`), Test `hinterm berg: …` in `tests/run.js`, Messung `tests/fairness-hb.js`.
 
 ## Idee (Wunsch des Spielers)
 
@@ -15,7 +13,7 @@ Plan und Stand der Karte in den Chiemgauer Alpen. Code: Abschnitt „Karte ‚Hi
 - Geografie nur ungefähr (Freunde sollen die Berge wiedererkennen), **Fairness geht vor**: alle Täler gleich groß, gleiches Inventar,
   gleich viele und gleich starke Monster. Keine zweite neutrale Stadt je Tal. Fraktionen frei wählbar.
 - 2 bis 4 Spieler (gedacht für 4); unbesetzte Täler behalten eine bewachte neutrale Stadt. Computergegner sollen erst aufbauen und dann durchbrechen.
-- Größe 72×72. Name vom Spieler: „Hinterm Berg“.
+- Größe 73×73 (ungerade, damit die Festung genau in der Mitte steht). Name vom Spieler: „Hinterm Berg“.
 
 ## Aufbau
 
@@ -24,34 +22,40 @@ Plan und Stand der Karte in den Chiemgauer Alpen. Code: Abschnitt „Karte ‚Hi
 | West – Priental | Aschau | Klobenstein | Bergriese | Kampenwand, Hochries, Heuberg, Geigelstein | Käseralm, Priener Hütte |
 | Ost – Trauntal | Ruhpolding | Dreiseengebiet | Seedrache | Hochfelln, Rauschberg, Sonntagshorn, Dürrnbachhorn | Brander Alm, Röthelmoosalm |
 | Nord – Achental | Marquartstein | Masererpass | Wilde Jagd | Hochplatte, Hochgern, Rudersburg, Hochlerch | Piesenhausener Hochalm, Staudacher Alm |
-| Süd – Tirol | Walchsee | Eggenalm | Kasermandl | Heuberg, Unterberghorn, Fellhorn, Steinplatte | Gwirchtalm, Stallenalm |
+| Süd – Tirol | Walchsee | Eggenalm | Kasermandl | Heuberg, Pyramidenspitze, Steinplatte, Fellhorn | Gwirchtalm, Stallenalm |
 
 Reihenfolge der Täler = Reihenfolge der Spieler (zu zweit: West gegen Ost). Die Gwirchtalm liegt südlich vom Walchsee (Angabe des Spielers).
 
-**Formen (Umbau 12/2026 nach Rückmeldung des Spielers: „noch ein bisschen viel Berg“, Mitte etwas größer, „organischer“):**
+**Windrad (zweiter Umbau 12/2026): alle vier Täler sind dasselbe Tal, jeweils um eine Vierteldrehung um die Festung gedreht.**
 
-- Jedes Tal ist eine unregelmäßige Form aus überlagerten Ellipsen (`form` in `HB.reg`) mit verrauschtem Rand statt eines Kastens.
-  Wo sich zwei Täler oder Tal und Mitte zu nahe kämen, bleibt ein Grat stehen.
-- Die Mitte ist ein rundlicher Kessel mit welligem Rand (`hbKessel`, etwa ±9 Felder, 261 begehbare Felder statt 197), genau drehsymmetrisch.
+Warum: Die erste „organische“ Fassung (jedes Tal eine eigene Form, gleiche Felderzahl, gleicher Weg zur Festung, gleiches Inventar in gleicher
+Wegentfernung) war in der Messung **nicht fair** – siehe „Messung“. Schon leicht verschiedene Formen verschieben den Aufbau um 10–20 %
+und die Siegquoten um rund 20 Punkte; Nachstellen je Tal hätte kein Ende gefunden. Darum gibt es nur noch **ein Vorlagental** (West):
+
+- `HB.form` (überlagerte Ellipsen mit verrauschtem Rand), `HB.stadt`, `HB.pass`, `HB.see`, `HB.gipfel`, `HB.alm` beschreiben nur das Westtal.
+  `hbRot(x,y,q)` dreht ein Feld q-mal im Uhrzeigersinn um die Kartenmitte; `HB.reg[r].q` ist die Drehlage (West 0, Nord 1, Ost 2, Süd 3).
+- `terrHinterm` baut das Westtal und kopiert es Feld für Feld in die drei anderen Lagen (auch Wald, Fels und See); wo sich zwei Lagen oder
+  Tal und Mitte zu nahe kämen, bleibt ein Grat stehen (`zone`). `HB.dbg.konflikt` muss 0 sein.
+- `landmarksHB` sucht jeden Platz nur im Westtal (`platz`, `nah`, `wacht`) und setzt dasselbe Objekt über `put` in alle vier Täler.
+  Die Funde werden mit festem Zufall je Feld gestreut (`streu`), sonst lägen sie in einer Reihe genau in Zeile und Spalte der Stadt,
+  und bis ans Talende verteilt (`stauch` bis 1,2).
+- Damit sind Felderzahl, Weg Stadt → Boss → Festung, Lage jedes Fundes und jedes Wächters in allen Tälern **genau** gleich; nur Namen
+  (Gipfel, Almen, Dörfer, Minen) und der Boss unterscheiden sich. Der Test prüft die Vierteldrehung Feld für Feld und Objekt für Objekt.
+- Die Geografie stimmt dadurch nur noch grob: Aschau im Westen mit dem Tal nach Süden (Sachrang), Marquartstein im Norden, Ruhpolding im
+  Osten (Inzell im Nordosten), Walchsee im Süden mit Kössen und Waidring östlich davon. Fairness geht vor (Entscheidung des Spielers).
+- Die Mitte ist ein rundlicher Kessel (`hbKessel`, etwa ±9 Felder) mit **Schneefeld um die Festung** (`hbSchnee`; das Stadtbild von
+  Reit im Winkl ist verschneit – Wunsch des Spielers). Schnee kostet mehr Bewegung, liegt aber drehsymmetrisch und nur in der Mitte.
   Je Viertel drei Nischen am Rand (Artefakt, Mine, Schatz), dazu Alm und drei Rohstoffhaufen.
-- Zwischen den Tälern steht an den Rändern Bergwald, dahinter Fels (beides unpassierbar). Fels macht noch 24 % der Karte aus (vorher 57 %),
-  begehbar sind 45 % (vorher 35 %). Jedes Tal hat 512 begehbare Felder (vorher 391).
-- Erde ist nur Zierde (gleiche Wegkosten wie Wiese) – der Spieler hielt sie erst für Sumpf; es gibt jetzt weniger Erdflecken.
-- Die Startstädte liegen so, dass alle Täler ungefähr gleich tief sind (weitestes Feld 25–33 Felder von der Stadt). Sonst blieben die
-  fernen Enden leer, denn das Inventar wird nach Wegentfernung verteilt. Dafür liegt der Walchsee jetzt in der Mitte von Tirol
-  (Kössen und Waidring östlich davon) und Aschau/Ruhpolding auf halber Höhe ihrer Täler. `HB.weg` = 3900 (vorher 4500).
-- Die Entfernungen des Inventars werden für alle Täler gleich gestaucht (auf das flachste Tal), nicht mehr je Tal einzeln.
+- Zwischen den Tälern Bergwald und Fels (beides unpassierbar). Erde ist nur Zierde (gleiche Wegkosten wie Wiese).
+- Vorsicht bei Änderungen an `HB.pass`: der Passanfang muss im Tal liegen. Sonst ist der Pass nicht verbunden und `fixReach` in `genWorld`
+  schlägt still einen Weg frei (dann ist `HB.dbg.weg` leer – der Test prüft das).
 
 **So wird die Karte fair** (alles beim Erzeugen, festes Gelände über `HB.seed`):
 
-- Gleich viele begehbare Felder je Tal: die größeren Täler wachsen am Rand zu, bis alle gleich sind (`HB.dbg.felder`).
-- Gleich langer Weg Startstadt → Festung: die Stadt wird nahe am gewünschten Ort so gesetzt, dass die Wegkosten `HB.weg` treffen;
-  Nord- und Südpass laufen dafür ein Stück quer (`HB.dbg.weg`, Abweichung unter einem Feld).
-- Alles Begehbare kostet gleich viel (Wiese/Erde, keine Straßen, kein Schnee).
-- Inventar `INV` in `landmarksHB`: jedes Tal bekommt dasselbe in derselben Wegentfernung zur Stadt; Monsterarten, Artefakte und der Zauber
-  werden je Partie einmal ausgelost und gelten für alle vier Täler. Nur Gipfelkreuze und Almen stehen an ihrem geografischen Ort.
+- Vier genaue Kopien eines Tals (siehe oben); Monsterarten, Artefakte und der Zauber werden je Partie einmal ausgelost und gelten für alle Täler.
 - Die Mitte ist drehsymmetrisch um die Festung bestückt; Minen, Artefakte und Schätze liegen in Nischen, in die man nur am Wächter vorbei kommt.
 - Pässe sind ein Feld breit, der Boss steht mitten darauf. Bosse schließen sich nie an und fliehen nie (`boss:1`).
+- Was bleibt, ist nicht die Karte: Zugreihenfolge, Fraktion und Startheld.
 
 ## Messung (12/2026, **vor dem Umbau der Talformen** – nach dem Umbau neu messen; `tests/fairness-hb.js`, vier Computer auf „normal“, jeder gegen jeden, höchstens 100 Tage)
 

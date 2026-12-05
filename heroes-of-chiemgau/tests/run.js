@@ -1347,13 +1347,18 @@ T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vo
   for(const o of mit){const x=mx-(o.y-my),y=my+(o.x-mx),p=mit.find(q=>q.x===x&&q.y===y);if(!p||(art(p)!==art(o)&&!((o.type==='mine'||o.type==='res')&&p.type===o.type)))schief.push(o.type+'@'+o.x+','+o.y)}
   for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++){const a=idx(mx+dx,my+dy),b=idx(mx-dy,my+dx);if((own[a]===4)!==(own[b]===4)||(own[a]===4&&TER[G.terr[a]].p!==TER[G.terr[b]].p))schief.push('Feld@'+(mx+dx)+','+(my+dy))}
   const berg=G.terr.filter(t=>t==='mount').length/G.terr.length,arten=[...new Set(G.terr.filter(t=>TER[t].p))].sort().join(),mitte=G.terr.filter((t,i)=>own[i]===4&&TER[t].p).length;
-  const out={map:G.map,W:G.W,dbg:HB.dbg,inv,named,iso,lost,open,fix,dup,schief,berg,arten,mitte,owner:towns.map(t=>t.owner).join(),boss:boss.map(b=>U[b.t].n).sort().join(),gar:armyCount(fort.gar),cit:!!fort.b.citadel,mood,heroes:G.heroes.length};
+  /* die ganze Karte ist drehsymmetrisch: jede Vierteldrehung um die Festung bildet Gelände (begehbar, Wegkosten), Täler, Pässe und alle Objekte der Täler auf sich ab */
+  const rot=(x,y)=>[G.W-1-y,x],klasse=o=>o<0?'-':o<4?'t':o===4?'m':'p',key=o=>o.type==='mon'?(o.boss?'boss':'mon:'+o.t)+'x'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?'art:'+o.a:o.type==='shrine'?'shrine:'+o.sp:o.type,dreh=[];
+  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const [u,v]=rot(x,y),a=idx(x,y),b=idx(u,v),A=TER[G.terr[a]],B=TER[G.terr[b]];if(klasse(own[a])!==klasse(own[b])||!A.p!==!B.p||(A.p&&A.cost!==B.cost))dreh.push('Feld@'+x+','+y)}
+  for(const o of G.objs){if(own[idx(o.x,o.y)]===4)continue;const [u,v]=rot(o.x,o.y),p=G.objs.find(q=>q.x===u&&q.y===v);if(!p||key(p)!==key(o))dreh.push(o.type+'@'+o.x+','+o.y)}
+  const schneeAussen=G.terr.filter((t,i)=>t==='snow'&&own[i]!==4).length;
+  const out={map:G.map,W:G.W,dbg:HB.dbg,inv,named,iso,lost,open,fix,dup,schief,dreh,schneeAussen,berg,arten,mitte,owner:towns.map(t=>t.owner).join(),boss:boss.map(b=>U[b.t].n).sort().join(),gar:armyCount(fort.gar),cit:!!fort.b.citadel,mood,heroes:G.heroes.length};
   __start({map:'hinterm',players:P4.slice(0,2)});const t2=G.objs.filter(o=>o.type==='town');out.zwei=t2.map(t=>t.owner+':'+(armyCount(t.gar)>0?1:0)).join();out.fix2=fixReach();return out});
- eq(r.map,'hinterm','Karte');eq(r.W,72,'Breite');eq(r.heroes,4,'Helden');eq(r.owner,'0,1,2,3,-1','Besitzer der Städte');
+ eq(r.map,'hinterm','Karte');eq(r.W,73,'Breite (ungerade, damit die Festung genau in der Mitte liegt)');eq(r.heroes,4,'Helden');eq(r.owner,'0,1,2,3,-1','Besitzer der Städte');
  ok(r.dbg.felder.every(n=>n===r.dbg.felder[0])&&r.dbg.felder[0]>450,'begehbare Felder je Tal: '+r.dbg.felder);
- ok(r.berg<0.3,'zu viel Fels auf der Karte: '+Math.round(r.berg*100)+' %');eq(r.arten,'dirt,grass','begehbares Gelände kostet überall gleich (nur Wiese und Erde)');ok(r.mitte>230,'Mitte zu klein: '+r.mitte);
- eq(r.dup.join(' '),'','zwei Objekte auf einem Feld');eq(r.schief.join(' '),'','Mitte nicht drehsymmetrisch');
- ok(Math.max(...r.dbg.weg)-Math.min(...r.dbg.weg)<=100,'Weg Stadt → Festung ungleich: '+r.dbg.weg);
+ ok(r.berg<0.3,'zu viel Fels auf der Karte: '+Math.round(r.berg*100)+' %');eq(r.arten,'dirt,grass,snow','begehbares Gelände: nur Wiese und Erde, Schnee nur um die Festung');eq(r.schneeAussen,0,'Schnee außerhalb der Mitte');ok(r.mitte>230,'Mitte zu klein: '+r.mitte);
+ eq(r.dup.join(' '),'','zwei Objekte auf einem Feld');eq(r.schief.join(' '),'','Mitte nicht drehsymmetrisch');eq(r.dreh.slice(0,8).join(' '),'','Karte nicht drehsymmetrisch (Täler sind keine genauen Kopien)');eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');
+ ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w>2000&&w<6000),'Weg Stadt → Festung ungleich oder Pass nicht von selbst verbunden: '+r.dbg.weg);
  for(let k=1;k<4;k++){eq(r.inv[k],r.inv[0],'Inventar Tal '+k);eq(r.named[k],r.named[0],'Gipfel/Almen/Minen Tal '+k)}
  ok(/chest=6/.test(r.inv[0])&&/well=1/.test(r.inv[0]),'Inventar: '+r.inv[0]);eq(r.named[0],',,,|,|crystal,gold,gold,ore,wood|','vier Gipfelkreuze, zwei Almen, fünf Minen, ein Maibaum');
  eq(r.iso.join(),'','ohne Bosskampf erreichbar');eq(r.lost.join(),'','unerreichbar');eq(r.open.join(),'','Schatz der Mitte ohne Wächter erreichbar');eq(r.fix,0,'fixReach schlägt Wege frei');eq(r.fix2,0,'fixReach (2 Spieler)');
