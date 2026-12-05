@@ -2802,14 +2802,14 @@ function startScreen(inGame){
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':'Weiterspielen'}<span class="msub">${a.camp&&CAMP[a.camp.c]?`Kapitel ${CAMP_ROM[a.camp.m]} · `:''}Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
  const sv=[1,2,3,4,5].filter(n=>saveMeta(n)).length;
  const row=[sv?B('A.loadMenu()',`📂 Laden<span class="msub">${sv} ${sv>1?'Spielstände':'Spielstand'}</span>`):'',ol.length?B('A.onlineList()',`🌐 Online<span class="msub">${turns?`<b style="color:#ffd96a">${turns}× du bist dran</b>`:`${ol.length} Spiel${ol.length>1?'e':''}`}</span>`):''].filter(Boolean);
- /* Hauptmenü: Weiterspielen – Laden/Online – Neues Spiel – Anleitung/Einstellungen; alle Knöpfe gleiche Schrift */
+ /* Hauptmenü: Weiterspielen – Laden/Online – Kampagne – Neues Spiel – Anleitung/Einstellungen; alle Knöpfe gleiche Schrift */
  /* alte Adresse (GitHub Pages): fester Hinweis auf die neue Adresse */
  const umzug=/github\.io$/.test(location.hostname)?`<div class="hcard" data-umzug="1" style="margin:8px 0;border-color:#ffd96a;text-align:center">⚠️ <b>Neue Adresse!</b> Das Spiel ist umgezogen nach<br><a href="https://heroes-of-chiemgau.pages.dev" style="color:#ffd96a;font-weight:bold">heroes-of-chiemgau.pages.dev</a><div class="small" style="margin-top:6px">Online-Partien: vorher bei jeder Partie auf 🔗 tippen und den Link aufheben. Offline-Spielstände ziehen nicht mit um. Danach die neue Adresse als App installieren und diese hier löschen.</div></div>`:'';
  modal(`<div class="panel mpanel startp"><p class="title">👑 Heroes of Chiemgau</p><div class="sub">Brezen, Burgen &amp; Barbaren</div>${umzug}
  <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
  ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
- ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
  ${B('A.campMenu()',`🎋 Kampagne<span class="msub">${CAMP.maibaum.n}</span>`)}
+ ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
  ${UI.installPrompt?B('A.install()','📲 Als App installieren'):''}
  <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
 }
