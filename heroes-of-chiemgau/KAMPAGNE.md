@@ -325,6 +325,13 @@ Erforderlich: alter morscher Maibaum, leerer Maibaumständer, drei Glückswipfel
 Nicht benötigt
 Animiertes Aufstellen, Fällen oder Stehlen; Transport ganzer Bäume; globale Glücksmechanik; animierte Rituale oder aufwendige Zwischensequenzen; dynamische Bündniswechsel; österreichische Gegnerpartei; neue Fraktionen oder Kreaturen; Fluchtmechanik; tatsächliche Verstärkungsarmee; dynamische Kartenerweiterungen; separate Kapitel für David oder Julebär.
 
+Stand nach dem Testdurchlauf vom 05.12.2026 (gesamt etwa 2,5 h: I 21 min, II 22 min, III 11 min, IV ~40 min, V 57 min)
+- Kapitel I: Heinz bleibt daheim (`hold`), bis seine Bekanntmachung an Tag 3 kommt (`wake:[1]`).
+- Kapitel II: 24 Oger auf der Brücke südlich von Trostberg; Arne muss zuerst den Maibaum untersuchen, die Oger sind erst in Woche 2 knapp schlagbar.
+- Kapitel III: Monster östlich des Amulettverstecks (um Gars und Trostberg) doppelt so stark (`monX`); Stefan hatte am Amulett an Tag 5 etwa 11,5k.
+- Siegbild: Kapitel I–IV Hauptheld groß, Mitstreiter klein; Kapitel V alle Freunde gleich groß, auch gefallene. Kein „Weiter in Kapitel …“ mehr.
+- Heldenleiste und Heldeninfo zeigen „Max“, sobald die Levelgrenze des Kapitels erreicht ist.
+
 Offene Punkte
 Exakte Kartenausschnitte anhand der Weltkarte
 Startarmeen und Ressourcen

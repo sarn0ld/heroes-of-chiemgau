@@ -720,7 +720,7 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','c145675e','4de84810','9c9171f0','4edfe21f'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','4d1809a1','4de84810','9c9171f0','4edfe21f'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
@@ -916,7 +916,7 @@ T('kampagne: Kapitel IV – Reihenfolge egal: erst Eggstätt, dann Amerang',asyn
  await pg.evaluate(()=>{const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Maibaum Amerang'))});eq(await clickSay(pg,1),1,'alle drei');
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["felln"]','Ziel Hochfelln');
  await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];interact(a,G.objs.find(o=>o.name==='Gipfelkreuz Hochfelln'))});eq(await clickSay(pg,2),2,'Ritual + Abt');
- await pg.waitForFunction(()=>/Mission geschafft/.test($('#modal').textContent),null,{timeout:5000});ok(await pg.evaluate(()=>{const t=$('#modal').textContent;return /Das nimmt dein Held mit/.test(t)&&/Stufe \d+/.test(t)&&/Weiter in Kapitel V/.test(t)}),'Siegbildschirm zeigt die übernommene Entwicklung')});
+ await pg.waitForFunction(()=>/Mission geschafft/.test($('#modal').textContent),null,{timeout:5000});ok(await pg.evaluate(()=>{const t=$('#modal').textContent;return /Das nimmt dein Held mit/.test(t)&&/Stufe \d+/.test(t)&&!/Weiter in Kapitel/.test(t)}),'Siegbildschirm zeigt die übernommene Entwicklung')});
 T('kampagne: Kapitel IV – Plan des Abts, Wächter mit Dialog verschwinden nach dem Kampf, drei Wipfel, Ritual auf dem Hochfelln; Computer-Held gibt alle Wipfel ab',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Abt, Abt, Kundschafter, Abt, Ziele');
  const s1=await pg.evaluate(()=>{closeModal();const a=myHeroes()[0];return {arts:a.arts.join(),goal:campGoalTxt(),name:a.name,luck:heroLuck(a),desc:artDesc('wipfel_c')}});ok(s1.luck.why.some(w=>/Glückswipfel/.test(w))&&/\+1 Glück/.test(s1.desc),'Wipfel ohne Glück: '+JSON.stringify(s1.luck)+' '+s1.desc);ok(/wipfel_c/.test(s1.arts),'Abt ohne Chieminger Wipfel');ok(!/\d\/3/.test(s1.goal)&&/15 Tagen/.test(s1.goal),'Zielzeile ohne Zähler, mit Tagen: '+s1.goal);
@@ -942,6 +942,13 @@ T('kampagne: Kapitel V – wilde Bären schließen sich Julebär immer an, ander
   const o={bears:G.objs.filter(m=>m.type==='mon'&&m.t==='bear').length,j:monMood(j,b),a:monMood(a,b).kind,wolf:monMood(j,w).kind};j.army=['spear','bow','eagle','sword','monk','lancer','seraph'].map(t=>({t,n:1}));o.full=monMood(j,b).kind;
   campBuild('maibaum',3,{});const j4=G.heroes.find(h=>h.name==='Julebär');o.iv=campPal(j4,b);UI.sim=false;return o});
  eq(r.j.kind,'join','Bär schließt sich Julebär an');eq(r.j.cost,0,'ohne Sold');ok(r.a!=='join','Bär schließt sich Arne an');ok(r.wolf!=='join','Wolf schließt sich Julebär an');eq(r.full,'friendfull','volle Armee: kein Kampf');eq(r.iv,null,'nur im Finale');ok(r.bears>0,'keine Bären auf der Karte')});
+T('kampagne: Heinz greift erst nach seiner Bekanntmachung an; Kapitel II Oger auf der Brücke; Kapitel III Monster östlich stärker; Max in der Heldenleiste',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;const o={};campBuild('maibaum',0,{});o.hold=!!G.players[1].hold;o.wake=JSON.stringify(CAMP.maibaum.ms[0].ev.find(e=>e.id==='heinz').wake);
+  campBuild('maibaum',1,{});o.ogre=G.objs.filter(m=>m.type==='mon'&&m.t==='ogre').map(m=>m.n).sort((a,b)=>a-b).join();
+  const M2=CAMP.maibaum.ms[2],mx=M2.monX;delete M2.monX;campBuild('maibaum',2,{});const a=G.objs.filter(m=>m.type==='mon').map(m=>m.x+','+m.y+':'+m.n);M2.monX=mx;campBuild('maibaum',2,{});const b=new Map(G.objs.filter(m=>m.type==='mon').map(m=>[m.x+','+m.y,m.n]));
+  o.east=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10>=22&&b.get(p)===Math.round(n*2)}).length>3;o.west=a.filter(s=>{const [p,n]=s.split(':'),x=+p.split(',')[0];return x+10<22&&b.get(p)!==+n}).length;
+  const h=G.heroes.find(x=>x.name==='Stefan');campLevelTo(h,campLvCap());o.max=heroAtMax(h);UI.sim=false;return o});
+ eq(r.hold,true,'Heinz wartet');eq(r.wake,'[1]','Brief weckt Heinz');ok(/(^|,)24,45$/.test(r.ogre),'Oger auf der Brücke: '+r.ogre);ok(r.east,'Monster im Osten nicht verdoppelt');eq(r.west,0,'Monster im Westen verändert');eq(r.max,true,'Höchststufe erkannt')});
 T('kampagne: Kapitel V – Wege zwischen den Abt-Städten sind frei von Monstern',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;campBuild('maibaum',4,{});const M=campM(),a=G.heroes.find(h=>h.name==='Der Abt von Seeon'),x0=a.x,y0=a.y,bad=[];
   for(const [p,q] of M.clearRoutes){const A=campTown(p),B=campTown(q);a.x=A.x;a.y=A.y;if(findPaths(a,true).dist[idx(B.x,B.y)]===Infinity)bad.push(p+'–'+q)}a.x=x0;a.y=y0;UI.sim=false;return {n:M.clearRoutes.length,bad}});
