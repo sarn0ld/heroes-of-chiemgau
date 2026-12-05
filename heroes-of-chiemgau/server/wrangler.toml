@@ -11,4 +11,4 @@ tag = "v1"
 new_sqlite_classes = ["GameDO"]
 
 [vars]
-VAPID_SUBJECT = "https://sarn0ld.github.io/heroes-of-chiemgau/"
+VAPID_SUBJECT = "https://heroes-of-chiemgau.pages.dev/"

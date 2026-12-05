@@ -1,9 +1,9 @@
 name: Spiel veröffentlichen
 
-# Push auf main (Änderungen am Spiel): erst testen, dann auf BEIDE Adressen veröffentlichen
-#   https://heroes-of-chiemgau.pages.dev            (Cloudflare Pages, Hauptadresse)
-#   https://sarn0ld.github.io/heroes-of-chiemgau/   (GitHub Pages, ältere Installationen hängen daran)
-# Beide bekommen denselben Stand (gleiche APP_VER). GitHub-Minuten sind für das öffentliche Repo unbegrenzt.
+# Push auf main (Änderungen am Spiel): erst testen, dann veröffentlichen auf
+#   https://heroes-of-chiemgau.pages.dev            (Cloudflare Pages, einzige Adresse)
+# Die frühere zweite Adresse auf GitHub Pages (sarn0ld.github.io) ist seit 12/2026 abgeschaltet.
+# GitHub-Minuten sind für das öffentliche Repo unbegrenzt.
 #
 # Benötigte Secrets (Settings → Secrets and variables → Actions → Repository secrets):
 #   CLOUDFLARE_API_TOKEN   Rechte: Account → Cloudflare Pages → Edit
@@ -16,10 +16,8 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Ein laufendes Veröffentlichen nicht abbrechen, neuere Läufe warten (Empfehlung von GitHub für Pages)
+# Ein laufendes Veröffentlichen nicht abbrechen, neuere Läufe warten
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -45,44 +43,7 @@ jobs:
           CI: '1'
         run: node --no-warnings tests/server.js && node tests/run.js
 
-  # GitHub Pages
-  build:
-    needs: tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Seite zusammenstellen (prüft auch den Spielcode)
-        run: |
-          bash heroes-of-chiemgau/tools/seite-bauen.sh "$GITHUB_WORKSPACE/_site" "${GITHUB_SHA::7}"
-          touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
-    steps:
-      # GitHub findet das eben hochgeladene Paket manchmal erst nach ein paar Sekunden –
-      # deshalb bei einem Fehlschlag kurz warten und noch einmal versuchen.
-      - id: deployment
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-      - name: Kurz warten
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 30
-      - id: retry
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
-
-  # Cloudflare Pages (Hauptadresse) – unabhängig von GitHub Pages, damit ein Fehler dort die andere Adresse nicht aufhält
+  # Cloudflare Pages
   cloudflare:
     needs: tests
     runs-on: ubuntu-latest

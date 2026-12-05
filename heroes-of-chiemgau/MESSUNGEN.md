@@ -254,13 +254,13 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
 
 ## 4. Veröffentlichen und überwachen (GitHub Actions)
 
-Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeffentlichen.yml`): Tests, dann GitHub Pages **und** Cloudflare Pages. GitLab ist nur noch Sicherung ohne Pipeline. Die Regeln stehen in `CLAUDE.md` („Veröffentlichen“).
+Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeffentlichen.yml`): Tests, dann Cloudflare Pages (GitHub Pages ist seit 12/2026 abgeschaltet). GitLab ist nur noch Sicherung ohne Pipeline. Die Regeln stehen in `CLAUDE.md` („Veröffentlichen“).
 
 1. **Vor dem Push:** beide Remotes holen und auf den neuesten Stand setzen (Befehle in `CLAUDE.md`).
 2. **Veröffentlichen:** `git push https://github.com/sarn0ld/heroes-of-chiemgau.git develop:main` (Zwischenstände vorher auf `develop`, Vorschau unter https://develop.heroes-of-chiemgau.pages.dev). Die Sicherung nach GitLab macht der Workflow `gitlab-sicherung.yml` selbst. Danach mit `git ls-remote` prüfen, dass der Commit angekommen ist.
    - Die Meldung „push negotiation failed; proceeding anyway“ ist harmlos.
 3. **Warten, ohne zu blockieren:** `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 1` liefert die Lauf-ID, `gh run watch <id> --repo … --exit-status` im Hintergrund wartet auf das Ende.
-4. **Grün:** Erst „live“ melden, wenn beide Adressen die neue `APP_VER` liefern (`curl -s "<adresse>?v=$(date +%s)" | grep -o "const APP_VER='[0-9a-f]*'"`). Der Job `cloudflare` prüft selbst (`tools/live-pruefen.js`) die eindeutige Adresse der Veröffentlichung; die Hauptadresse zieht manchmal 1–2 Minuten nach.
+4. **Grün:** Erst „live“ melden, wenn https://heroes-of-chiemgau.pages.dev die neue `APP_VER` liefert (`curl -s "<adresse>?v=$(date +%s)" | grep -o "const APP_VER='[0-9a-f]*'"`). Der Job `cloudflare` prüft selbst (`tools/live-pruefen.js`) die eindeutige Adresse der Veröffentlichung; die Hauptadresse zieht manchmal 1–2 Minuten nach.
 5. **Rot:** `gh run view <id> --repo … --log-failed` zeigt, welcher Test fehlgeschlagen ist. Test lokal wiederholen (`node tests/run.js "<teil des namens>"`), bei echtem Fehler beheben und neu pushen, sonst nur die fehlgeschlagenen Jobs neu starten (`gh run rerun <id> --failed`).
 6. **Zurücknehmen:** laufenden Lauf abbrechen: `gh run cancel <id> --repo …`.
 

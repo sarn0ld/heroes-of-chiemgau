@@ -318,9 +318,6 @@ T('rückblick: online mit „wählt selbst“ auf allen Menschen-Plätzen – al
   const missing=pend.filter(id=>!G.histH[id]).length;G.players[2].out=true;G.over=true;showEnd(0);await sleep(300);A.rbStart();await sleep(600);const bar=!!document.getElementById('rbbar');
   for(let i=0;i<G.hist.length;i++){A.rbJump(i);await sleep(120)}const end=UI.rb&&UI.rb.i;A.rbEnd();await sleep(100);return {pend:pend.length,missing,bar,end,n:G.hist.length}});
  eq(r.pend,2,'Test: zwei Platzhalter erwartet');eq(r.missing,2,'Test: Platzhalter sollten in der Aufzeichnung fehlen');ok(r.bar,'Leiste fehlt');eq(r.end,r.n-1,'nicht bis zum Ende gesprungen');eq(errs.length,0,'JS-Fehler: '+errs.join(' | '))});
-T('startmenü: Hinweis auf die neue Adresse nur unter github.io',async pg=>{
- const r=await pg.evaluate(()=>{closeModal();startScreen(false);const hier=!!document.querySelector('[data-umzug]');return {hier,host:location.hostname}});
- ok(!r.hier,'Hinweis erscheint auch unter '+r.host)});
 T('online: Versionsschutz erkennt Spielstände mit unbekannten Einheiten oder Fraktionen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const g=JSON.parse(JSON.stringify(G));const ok1=stateKnown(g);g.heroes[0].army[0]={t:'drache_der_zukunft',n:3};const ok2=stateKnown(g);
   const g2=JSON.parse(JSON.stringify(G));g2.players[1].f='zukunft';const ok3=stateKnown(g2);needUpdate('0123456789abcdef','x','https://x.test');await sleep(100);return {ok1,ok2,ok3,txt:document.getElementById('modal').innerText,dv:devInfo().v}});
