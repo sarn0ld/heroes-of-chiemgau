@@ -15,10 +15,10 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
     UI.simMaxDay=maxDay;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<240000){await new Promise(r=>setTimeout(r,10));
      boss.forEach((id,i)=>{if(bossDay[i]==null&&!G.objs.some(o=>o.id===id))bossDay[i]=G.day});G.players.forEach((p,i)=>{if(p.out&&outDay[i]==null)outDay[i]=G.day});
-     if(fortDay[0]==null){const f=G.objs.find(o=>o.type==='town'&&o.name==='Reit im Winkl');if(f&&f.owner>=0)fortDay[0]=G.day}
+     if(fortDay[0]==null){const f=G.objs.find(o=>o.type==='town'&&o.name==='Reit im Winkl');if(f&&f.owner>=0){fortDay[0]=G.day;fortDay[1]=f.owner}}
      if(G.day!==seen){seen=G.day;if([14,21,28].includes(seen))str[seen]=G.players.map((p,i)=>Math.round(playerStr(i)))}}
     const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out),towns=i=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length;
-    return {rot,held,tag:G.day,over:G.over,fac,bossDay,outDay,str,fort:fortDay[0],win:G.over?alive[0]:alive.sort((a,b)=>towns(b)-towns(a))[0]}},[k,diff,maxDay,dreh,bossN]);
+    return {rot,held,tag:G.day,over:G.over,fac,bossDay,outDay,str,fort:fortDay[0],fortWer:fortDay[1],win:G.over?alive[0]:alive.sort((a,b)=>towns(b)-towns(a))[0]}},[k,diff,maxDay,dreh,bossN]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
@@ -27,7 +27,7 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
  const sitz=(g,t)=>(t-g.rot+4)%4;/* welcher Sitzplatz spielt Tal t */
  TAL.forEach((t,ti)=>{const bd=res.map(g=>g.bossDay[sitz(g,ti)]).filter(v=>v!=null),s=d=>avg(res.filter(g=>g.str[d]).map(g=>g.str[d][sitz(g,ti)]/(g.str[d].reduce((a,v)=>a+v,0)/4)*100));
   console.log(`  ${t.padEnd(20)} Siege ${String(pct(res.filter(g=>g.win===sitz(g,ti)).length,res.length)).padStart(3)} %   Boss fällt Ø Tag ${String(avg(bd)).padStart(3)} (in ${pct(bd.length,res.length)} %)   Stärke Tag 14/21/28: ${s(14)}/${s(21)}/${s(28)} %   ausgeschieden ${pct(res.filter(g=>g.outDay[sitz(g,ti)]!=null).length,res.length)} %`)});
- if(dreh)console.log('  Sitzplätze (Zugreihenfolge): '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.win===i).length,res.length)} %`).join(', '));
+ console.log('  Sitzplätze (Zugreihenfolge): Siege '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.win===i).length,res.length)} %`).join(', ')+'   Festung zuerst '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.fortWer===i).length,res.length)} %`).join(', ')+'   davon später Sieger '+pct(res.filter(g=>g.fortWer!=null&&g.fortWer===g.win).length,res.filter(g=>g.fortWer!=null).length)+' %   Boss fällt Ø Tag '+[0,1,2,3].map(i=>avg(res.map(g=>g.bossDay[i]).filter(v=>v!=null))).join('/'));
  const byF={};for(const g of res)g.fac.forEach((f,i)=>{const e=byF[f]||(byF[f]={n:0,w:0});e.n++;if(g.win===i)e.w++});
  console.log('  Fraktionen: '+Object.entries(byF).map(([f,e])=>`${f} ${pct(e.w,e.n)} % (n=${e.n})`).join(', ')+`   Festung erobert Ø Tag ${avg(res.map(g=>g.fort).filter(v=>v!=null))} (in ${pct(res.filter(g=>g.fort!=null).length,res.length)} %)`);
  const byH={};for(const g of res)g.held.forEach((h,i)=>{const e=byH[h]||(byH[h]={n:0,w:0});e.n++;if(g.win===i)e.w++});

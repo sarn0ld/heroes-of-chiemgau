@@ -1343,8 +1343,8 @@ T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vo
   const fort=towns.find(t=>t.name==='Reit im Winkl'),mood=monMood(G.heroes[0],boss[0]).kind,fix=fixReach();
   /* nie zwei Objekte auf einem Feld; die Mitte ist drehsymmetrisch: Gelände (begehbar oder nicht) und Bestückung gehen bei jeder Vierteldrehung um die Festung in sich über */
   const seen={},dup=[];for(const o of G.objs){const k=o.x+','+o.y;if(seen[k])dup.push(k);seen[k]=1}
-  const [mx,my]=HB.mid,art=o=>o.type==='mon'?'mon:'+o.t+'x'+o.n:o.type==='mine'||o.type==='res'?o.type+':'+(o.amt||''):o.type,mit=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),schief=[];
-  for(const o of mit){const x=mx-(o.y-my),y=my+(o.x-mx),p=mit.find(q=>q.x===x&&q.y===y);if(!p||(art(p)!==art(o)&&!((o.type==='mine'||o.type==='res')&&p.type===o.type)))schief.push(o.type+'@'+o.x+','+o.y)}
+  const [mx,my]=HB.mid,art=o=>o.type==='mon'?'mon:'+o.t+'x'+o.n:o.type==='mine'||o.type==='res'?o.type+':'+o.kind+(o.amt||''):o.type,mit=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),schief=[];
+  for(const o of mit){const x=mx-(o.y-my),y=my+(o.x-mx),p=mit.find(q=>q.x===x&&q.y===y);if(!p||art(p)!==art(o))schief.push(o.type+'@'+o.x+','+o.y)}
   for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++){const a=idx(mx+dx,my+dy),b=idx(mx-dy,my+dx);if((own[a]===4)!==(own[b]===4)||(own[a]===4&&TER[G.terr[a]].p!==TER[G.terr[b]].p))schief.push('Feld@'+(mx+dx)+','+(my+dy))}
   const berg=G.terr.filter(t=>t==='mount').length/G.terr.length,arten=[...new Set(G.terr.filter(t=>TER[t].p))].sort().join(),mitte=G.terr.filter((t,i)=>own[i]===4&&TER[t].p).length;
   /* die ganze Karte ist drehsymmetrisch: jede Vierteldrehung um die Festung bildet Gelände (begehbar, Wegkosten), Täler, Pässe und alle Objekte der Täler auf sich ab */
@@ -1357,7 +1357,7 @@ T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vo
  eq(r.map,'hinterm','Karte');eq(r.W,73,'Breite (ungerade, damit die Festung genau in der Mitte liegt)');eq(r.heroes,4,'Helden');eq(r.owner,'0,1,2,3,-1','Besitzer der Städte');
  ok(r.dbg.felder.every(n=>n===r.dbg.felder[0])&&r.dbg.felder[0]>450,'begehbare Felder je Tal: '+r.dbg.felder);
  ok(r.berg<0.3,'zu viel Fels auf der Karte: '+Math.round(r.berg*100)+' %');eq(r.arten,'dirt,grass,snow','begehbares Gelände: nur Wiese und Erde, Schnee nur um die Festung');eq(r.schneeAussen,0,'Schnee außerhalb der Mitte');ok(r.mitte>230,'Mitte zu klein: '+r.mitte);
- eq(r.dup.join(' '),'','zwei Objekte auf einem Feld');eq(r.schief.join(' '),'','Mitte nicht drehsymmetrisch');eq(r.dreh.slice(0,8).join(' '),'','Karte nicht drehsymmetrisch (Täler sind keine genauen Kopien)');eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');
+ eq(r.dup.join(' '),'','zwei Objekte auf einem Feld');eq(r.schief.join(' '),'','Mitte nicht drehsymmetrisch (auch Minen und Rohstoffe müssen in jedem Viertel dieselben sein)');eq(r.dreh.slice(0,8).join(' '),'','Karte nicht drehsymmetrisch (Täler sind keine genauen Kopien)');eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');
  ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w>2000&&w<6000),'Weg Stadt → Festung ungleich oder Pass nicht von selbst verbunden: '+r.dbg.weg);
  for(let k=1;k<4;k++){eq(r.inv[k],r.inv[0],'Inventar Tal '+k);eq(r.named[k],r.named[0],'Gipfel/Almen/Minen Tal '+k)}
  ok(/chest=6/.test(r.inv[0])&&/well=1/.test(r.inv[0]),'Inventar: '+r.inv[0]);eq(r.named[0],',,,|,|crystal,gold,gold,ore,wood|','vier Gipfelkreuze, zwei Almen, fünf Minen, ein Maibaum');

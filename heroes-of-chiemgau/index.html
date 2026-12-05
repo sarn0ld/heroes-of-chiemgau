@@ -1143,11 +1143,11 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
  /* Mitte: alles viermal, jeweils um eine Vierteldrehung weiter; Minen, Artefakte und Schätze in den Nischen hinter ihren Wächtern */
  const u7=uT(7),u7b=uT(7),[nA,nM,nS]=HB.nis;
  for(let q=0;q<4;q++){const P=([dx,dy])=>{for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i};
-  at(P(nM.n),{type:'mine',kind:q%2?'crystal':'gold',owner:-1,name:mineName(q%2?'crystal':'gold')+' Reit im Winkl'});at(P(nM.w),{type:'mon',t:u7,n:mN(7,1.9)});
+  at(P(nM.n),{type:'mine',kind:'gold',owner:-1,name:mineName('gold')+' '+HB.mitteAlm[q]});/* in jedem Viertel dasselbe: abwechselnd Gold und Kristall bevorzugte zwei der vier Täler */at(P(nM.w),{type:'mon',t:u7,n:mN(7,1.9)});
   at(P(nA.n),{type:'art',a:artK[2+q]});at(P(nA.w),{type:'mon',t:u7b,n:mN(7,1.3)});
   at(P(nS.n),{type:'chest',name:HB.schatz[q]});at(P(nS.w),{type:'mon',t:'vened',n:mN(6,2)});/* Venedigermandl hüten die Schätze */
-  at(P([-4,-3]),{type:'camp',alm:1,name:HB.mitteAlm[q]});at(P([-2,-3]),{type:'res',kind:q%2?'crystal':'gold',amt:q%2?8:2000});
-  at(P([-6,2]),{type:'res',kind:q%2?'gold':'crystal',amt:q%2?1500:6});at(P([-1,6]),{type:'res',kind:q%2?'ore':'wood',amt:12})}}
+  at(P([-4,-3]),{type:'camp',alm:1,name:HB.mitteAlm[q]});at(P([-2,-3]),{type:'res',kind:'gold',amt:2000});
+  at(P([-6,2]),{type:'res',kind:'crystal',amt:8});at(P([-1,6]),{type:'res',kind:'wood',amt:12})}}
 /* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
 const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};
