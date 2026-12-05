@@ -3408,7 +3408,7 @@ function inviteLink(id,token,server){server=server||onlineServer();return `${loc
 async function createOnline(){
  const server=onlineServer();
  const slots=G.players.map(p=>({name:p.name,human:!p.ai}));
- const r=await fetch(server+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:stateForUpload(),cur:G.cur,slots})}).then(x=>x.json());
+ const r=await fetch(server+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:stateForUpload(),cur:G.cur,slots,dev:devInfo()/* Gerät und Kennung schon beim Anlegen */,info:{map:G.map,ver:APP_VER,pl:G.players.map(p=>({f:p.f,team:p.team,diff:p.diff||null}))}})}).then(x=>x.json());
  if(!r.id)throw new Error(r.error||'Server');
  G.online={id:r.id,token:r.tokens[0],slot:0,version:r.version,server};
  const invites=r.tokens.map((t,i)=>t&&i>0?{name:G.players[i].name,link:inviteLink(r.id,t)}:null).filter(Boolean);

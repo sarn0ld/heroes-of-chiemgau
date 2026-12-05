@@ -36,6 +36,19 @@ export default {
   },
 };
 
+// Geräteangaben eines Clients (devInfo()): höchstens 8 kurze Schlüssel, nur Text/Wahrheitswerte, Text entschärft
+function cleanDev(dev) {
+  if (!dev || typeof dev !== 'object') return null;
+  const d = {}; for (const [kk, v] of Object.entries(dev).slice(0, 8)) if (/^[a-z]{1,4}$/.test(kk) && ['string', 'boolean'].includes(typeof v)) d[kk] = typeof v === 'string' ? v.replace(/[<>"'`&]/g, '').slice(0, 40) : v;
+  return d;
+}
+// Fraktion, Team und Stufe je Platz für die Berichtsliste (nur harmlose Werte)
+function cleanPl(p) {
+  if (!p || typeof p !== 'object') return {};
+  const o = {}; if (typeof p.f === 'string' && /^[a-z]{1,12}$/.test(p.f)) o.f = p.f; if (Number.isInteger(p.team) && p.team >= 0 && p.team < 10) o.team = p.team; if (typeof p.diff === 'string' && /^[a-z]{1,8}$/.test(p.diff)) o.diff = p.diff;
+  return o;
+}
+
 export class GameDO {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
@@ -69,7 +82,8 @@ export class GameDO {
     let b; try { b = await req.json(); } catch (e) { return json({ error: 'body' }, 400); }
     if (!b || !/^[0-9a-f]{16}$/.test(b.id || '')) return json({ error: 'id' }, 400);
     const list = (await this.ctx.storage.get('list')) || [];
-    list.push({ id: b.id, token: null, meta: { kind: 'online', online: b.id, pl: (b.pl || []).slice(0, 6) }, t: Date.now() });
+    const str = (v, re) => typeof v === 'string' && re.test(v) ? v : null;
+    list.push({ id: b.id, token: null, meta: { kind: 'online', online: b.id, ...(cleanDev(b.dev) || {}), map: str(b.map, /^[a-z0-9_]{1,20}$/), ver: str(b.ver, /^[\w.-]{1,40}$/), pl: (b.pl || []).slice(0, 6) }, t: Date.now() });
     await this.ctx.storage.put('list', list.slice(-300));
     return json({ ok: true });
   }
@@ -104,11 +118,13 @@ export class GameDO {
       const cur = body.cur | 0;
       if (!slots[cur] || !slots[cur].human) return json({ error: 'cur' }, 400);
       game = { id, state: body.state, version: 1, cur, over: false, slots, created: Date.now(), updated: Date.now() };
+      /* Gerät des Anlegenden (immer Platz 0) gleich mitmerken, nicht erst beim ersten Zug */
+      const dev0 = cleanDev(body.dev); if (dev0) game.devs = { 0: { ...dev0, t: Date.now() } };
       await this.ctx.storage.put('game', game);
       /* echte Online-Partien (nicht die Kopien für Berichte) in die Berichtsliste eintragen */
       if (!slots.every(s => s.name === 'bericht') && this.env.GAME) {
         const rep = this.env.GAME.get(this.env.GAME.idFromName('__reports__'));
-        const p = rep.fetch(new Request('https://intern/r/online', { method: 'POST', body: JSON.stringify({ id, pl: slots.map(s => ({ n: s.name, human: s.human })) }) })).catch(() => {});
+        const p = rep.fetch(new Request('https://intern/r/online', { method: 'POST', body: JSON.stringify({ id, pl: slots.map((s, i) => ({ n: s.name, human: s.human, ...cleanPl(body.info && Array.isArray(body.info.pl) ? body.info.pl[i] : null) })), dev: dev0, map: body.info && body.info.map, ver: body.info && body.info.ver }) })).catch(() => {});
         if (this.ctx.waitUntil) this.ctx.waitUntil(p);
       }
       return json({ id, version: 1, tokens: slots.map(s => s.token) });
@@ -140,7 +156,7 @@ export class GameDO {
       if (!over && (!game.slots[cur] || !game.slots[cur].human)) return json({ error: 'cur' }, 400);
       this.live = null;
       /* Gerät des Spielers (nur wenn er Berichte erlaubt): Modell, Browser, System, Bildschirm */
-      if (body.dev && typeof body.dev === 'object') { const d = {}; for (const [kk, v] of Object.entries(body.dev).slice(0, 8)) if (/^[a-z]{1,4}$/.test(kk) && ['string', 'boolean'].includes(typeof v)) d[kk] = typeof v === 'string' ? v.replace(/[<>"'`&]/g, '').slice(0, 40) : v; game.devs = game.devs || {}; game.devs[slot] = { ...d, t: Date.now() }; }
+      const d = cleanDev(body.dev); if (d) { game.devs = game.devs || {}; game.devs[slot] = { ...d, t: Date.now() }; }
       game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }

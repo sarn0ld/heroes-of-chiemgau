@@ -29,7 +29,7 @@ node tests/duell.js 150                # Fraktionen gegeneinander (Siegquote je 
 node tests/anschluss.js 24             # wie oft sich Kreaturen anschließen/fliehen, ~1–2 min
 node tools/kampf-groessen.js <ordner>  # Bild: Einheitengrößen im Kampf (eine Fraktion neben anderen)
 node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 6 Spieler) und 1 gegen 1 (Wasserburg–Kufstein): Siege je Startort; 80 Duelle ≈ 1 min
-cd server && npx --no-install wrangler deploy   # Online-Server veröffentlichen (wrangler muss angemeldet sein)
+cd server && npx --no-install wrangler deploy   # Online-Server von Hand (sonst automatisch per Workflow beim Push auf main)
 ```
 
 `tests/run.js` startet einen eigenen Webserver, öffnet jeden Test in einer frischen Seite (iPhone 13) und lässt einen Test auch bei JavaScript-Fehlern oder 404 fehlschlagen. Neue Tests dort mit `T('bereich: beschreibung', async pg => { ... })` anlegen; im Browser stehen Helfer bereit (`__start()`, `__h()`, `__myTown()`, `__spySfx()`). Tests laufen parallel in mehreren Seiten; zeitempfindliche (`tempo:`, `darstellung:`, `zoom:` oder `{serial:true}`) danach einzeln. Bei jedem Push auf `develop` oder `main` führt der Workflow zuerst die ganze Suite aus (mit `CI=1`, dann ohne Tempo-Richtwert) und veröffentlicht nur bei Grün. Lokal reichen deshalb meist die zur Änderung passenden Tests.
@@ -73,7 +73,7 @@ Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git
 - `gitlab-sicherung.yml`: jeder Push auf `main`/`develop` wird nach GitLab gespiegelt (ohne force).
 - `spiel-testen.yml`: Tests nur von Hand.
 - Secrets im GitHub-Repo: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITLAB_TOKEN`. GitHub-Minuten sind für das öffentliche Repo unbegrenzt. GitLab hat keine Pipeline.
-- Der Online-Server wird nur von Hand veröffentlicht (`cd heroes-of-chiemgau/server && npx --no-install wrangler deploy`).
+- `server-veroeffentlichen.yml`: Push auf **`main`** mit Änderungen an `server/worker.js` oder `wrangler.toml` → `wrangler deploy` des Online-Servers (braucht im Token zusätzlich *Workers Scripts · Edit*); auch von Hand startbar. Notfalls lokal: `cd heroes-of-chiemgau/server && npx --no-install wrangler deploy`. Server-Änderungen rückwärtsverträglich halten (alte Clients, alter Server).
 
 **Veröffentlichen** (nur wenn der Spieler es will): `git push https://github.com/sarn0ld/heroes-of-chiemgau.git develop:main` (fast-forward). Status: `gh run list --repo sarn0ld/heroes-of-chiemgau --limit 3`, Protokoll eines roten Laufs: `gh run view <id> --repo sarn0ld/heroes-of-chiemgau --log-failed`, nur die fehlgeschlagenen Jobs neu: `gh run rerun <id> --failed`. Erst „live“ melden, wenn beide Adressen die neue `APP_VER` ausliefern.
 
