@@ -1014,87 +1014,107 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
  if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
 /* ---------------- Karte „Hinterm Berg“ ---------------- */
 /* Chiemgauer Alpen rund um Reit im Winkl: vier gleich große Täler, jedes nur über einen schmalen Pass mit der Mitte verbunden; jeden Pass bewacht ein Boss.
-   Die Lage stimmt nur ungefähr (Nord–Süd gestreckt, Tirol nach Süden geschoben). Fair wird die Karte beim Erzeugen:
+   Die Lage stimmt nur ungefähr (Nord–Süd gestreckt, Tirol nach Süden geschoben). Die Täler sind unregelmäßige Formen aus überlagerten Ellipsen,
+   die Mitte ein rundlicher Kessel; zwischen den Tälern Bergwald und Fels (beides unpassierbar). Fair wird die Karte beim Erzeugen:
    gleich viele begehbare Felder je Tal, gleich langer Weg von der Startstadt zur Festung in der Mitte (die Stadt wird danach gesetzt),
    gleiches Inventar in gleicher Wegentfernung zur Stadt (landmarksHB). Kein Wald-/Straßenunterschied: alles Begehbare kostet gleich viel.
    Das Gelände ist fest (HB.seed); Monsterarten, Artefakte und Zauber wechseln je Partie, sind aber in allen vier Tälern gleich.
    Reihenfolge der Täler = Reihenfolge der Spieler (zu zweit: West gegen Ost). */
-const HB={W:72,H:72,seed:20261,weg:4500,/* Wegkosten Startstadt → Festung, für alle gleich */mid:[36,40],/* Festung Reit im Winkl; die Mitte ist das Quadrat ±7 darum und drehsymmetrisch bestückt */
+const HB={W:72,H:72,seed:20261,weg:3900,/* Wegkosten Startstadt → Festung, für alle gleich */mid:[36,41],rad:9,/* Festung Reit im Winkl; die Mitte ist ein rundlicher Kessel (etwa ±9) und drehsymmetrisch bestückt */
+ /* form: überlagerte Ellipsen [x,y,rx,ry], der Rand wird verrauscht; pass: vom Talausgang bis in den Kessel (die letzten Felder auf der Achse).
+    Die Städte liegen so, dass kein Tal viel tiefer ist als die anderen (sonst blieben die fernen Enden leer, weil das Inventar nach Wegentfernung verteilt wird). */
  reg:[
-  {k:'west',n:'Priental',box:[2,2,20,36],town:['Aschau im Chiemgau',13,10],kurz:'Aschau',pass:[[19,35],[21,37],[24,39],[26,40],[29,40]],pn:'Klobenstein',boss:'hb_riese',
-   orte:[['Sachrang',8,31]],gipfel:[['Kampenwand',22,13],['Hochries',7,16],['Heuberg',5,23],['Geigelstein',15,27]],alm:[['Käseralm',6,8],['Priener Hütte',12,33]]},
-  {k:'ost',n:'Trauntal',box:[51,2,69,36],town:['Ruhpolding',59,10],kurz:'Ruhpolding',pass:[[52,35],[50,37],[48,39],[46,40],[43,40]],pn:'Dreiseengebiet',boss:'hb_drache',
-   orte:[['Inzell',66,5]],gipfel:[['Hochfelln',49,8],['Rauschberg',61,19],['Sonntagshorn',66,31],['Dürrnbachhorn',57,37]],alm:[['Brander Alm',55,15],['Röthelmoosalm',55,29]]},
-  {k:'nord',n:'Achental',box:[23,2,48,28],town:['Marquartstein',36,8],kurz:'Marquartstein',pass:[[36,27],[36,29],[44,30],[44,32],[36,33]],pn:'Masererpass',boss:'hb_jagd',
-   orte:[['Grassau',33,4],['Unterwössen',34,19],['Schleching',29,25]],gipfel:[['Hochplatte',23,17],['Hochgern',48,21],['Rudersburg',25,28],['Hochlerch',46,27]],alm:[['Piesenhausener Hochalm',28,12],['Staudacher Alm',43,14]]},
-  {k:'sued',n:'Tirol',box:[10,55,60,68],town:['Walchsee',18,61],kurz:'Walchsee',pass:[[36,57],[36,55],[41,54],[41,52],[36,51],[36,47]],pn:'Eggenalm',boss:'hb_kaser',
-   orte:[['Kössen',30,59],['Waidring',54,63]],gipfel:[['Heuberg',9,63],['Unterberghorn',39,64],['Fellhorn',44,54],['Steinplatte',53,54]],alm:[['Gwirchtalm',18,66],['Stallenalm',50,59]]}],
- seen:[[14.5,60.5,2.6,1.4,'Walchsee',14.5,62.6],[53,37.9,1.7,.95,'Lödensee',53,39.6],[50.6,40.9,1.5,.9,'Weitsee',50.8,42.6],[66.5,11.5,.8,.8,'Frillensee',66.5,13]],
+  {k:'west',n:'Priental',form:[[8,8,6,5.5],[12,13,6,6],[9,23,6.5,8.5],[12,35,7.5,8],[9,43,5,4.5]],town:['Aschau im Chiemgau',12,20],kurz:'Aschau',pass:[[18,38],[20,39],[22,39],[24,41],[27,41]],pn:'Klobenstein',boss:'hb_riese',
+   orte:[['Sachrang',10,36]],gipfel:[['Kampenwand',20,15],['Hochries',4,13],['Heuberg',3,26],['Geigelstein',17,28]],alm:[['Käseralm',6,7],['Priener Hütte',15,33]]},
+  {k:'ost',n:'Trauntal',form:[[60,9,7,6.5],[65,7,4.5,4.5],[62,21,7,8],[58,33,6.5,7.5],[62,43,6,5]],town:['Ruhpolding',60,20],kurz:'Ruhpolding',pass:[[54,38],[52,39],[50,41],[48,42],[47,41],[45,41]],pn:'Dreiseengebiet',boss:'hb_drache',
+   orte:[['Inzell',65,6]],gipfel:[['Hochfelln',52,7],['Rauschberg',65,27],['Sonntagshorn',68,35],['Dürrnbachhorn',57,46]],alm:[['Brander Alm',56,25],['Röthelmoosalm',55,31]]},
+  {k:'nord',n:'Achental',form:[[36,10.5,13,8.5],[33,20,9.5,6.5],[44.5,17,6,8],[27,22.5,6.5,7.5]],town:['Marquartstein',35,9],kurz:'Marquartstein',pass:[[42,24],[42,27],[41,28],[37,28],[36,29],[36,32]],pn:'Masererpass',boss:'hb_jagd',
+   orte:[['Grassau',33,4],['Unterwössen',35,19],['Schleching',27,23]],gipfel:[['Hochplatte',22,21],['Hochgern',50,14],['Rudersburg',24,31],['Hochlerch',46,25]],alm:[['Piesenhausener Hochalm',26,13],['Staudacher Alm',44,13]]},
+  {k:'sued',n:'Tirol',form:[[17,62,10,6.5],[8,57,5.5,5],[31,63,10,6],[47,63,9,6],[55,61.5,6.5,5]],town:['Walchsee',31,63],kurz:'Walchsee',pass:[[44,58],[44,56],[42,55],[37,55],[36,54],[36,50]],pn:'Eggenalm',boss:'hb_kaser',
+   orte:[['Kössen',41,63],['Waidring',56,64]],gipfel:[['Heuberg',4,60],['Unterberghorn',47,68],['Fellhorn',49,56],['Steinplatte',58,55]],alm:[['Gwirchtalm',26,67],['Stallenalm',53,61]]}],
+ seen:[[26,62.5,2.6,1.4,'Walchsee',26,64.6],[50.5,38.6,1.5,.9,'Lödensee',50.5,37.3],[50.5,43.6,1.5,.9,'Weitsee',50.5,45.3],[66.5,12.5,.8,.8,'Frillensee',66.5,14]],
  mitteAlm:['Hindenburghütte','Nattersbergalm','Winklmoosalm','Hemmersuppenalm'],schatz:['Schmugglergold vom Klobenstein','Zollkasse am Masererpass','Flößerschatz vom Weitsee','Säumerschatz der Eggenalm']};
-let HB_BOSS=4;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich); gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
-/* Wegkosten über das Gelände (ohne Objekte), wie die Heldenbewegung: schräg ×1,414 */
+let HB_BOSS=4;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich); gemessen mit tests/fairness-hb.js (vor dem Umbau der Talformen): Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
+/* Wegkosten von Feld s zu allen Feldern (nur Gelände, ohne Objekte); ok(i) kann Felder ausschließen */
 function hbDist(s,ok){const W=G.W,d=new Float64Array(W*G.H).fill(Infinity),h=new Heap();d[s]=0;h.push(0,s);
  while(h.size){const [c,u]=h.pop();if(c>d[u])continue;const ux=u%W,uy=(u/W)|0;
   for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(ok&&!ok(v)))continue;
    const nd=c+TER[G.terr[v]].cost*(dx&&dy?1.414:1);if(nd<d[v]){d[v]=nd;h.push(nd,v)}}}
  return d}
+/* Kessel der Mitte: rundlich mit welligem Rand, aber genau drehsymmetrisch (jede Vierteldrehung bildet ihn auf sich ab) */
+function hbKessel(dx,dy){if(!dx&&!dy)return true;for(let k=0;k<4&&!(dx>0&&dy>=0);k++)[dx,dy]=[-dy,dx];const a=Math.atan2(dy,dx);return Math.hypot(dx,dy)<=HB.rad+.7*Math.sin(4*a+.7)+.35*Math.sin(8*a+2.1)}
 function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,own=new Int8Array(W*H).fill(-1),towns=[],pas=i=>TER[T[i]].p;
- campSeeded(HB.seed,()=>{const n1=noise(W,H,5),n2=noise(W,H,4),n3=noise(W,H,7),keep=new Uint8Array(W*H);
+ const form=(r,x,y)=>{let s=9;for(const [cx,cy,rx,ry] of HB.reg[r].form)s=Math.min(s,Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry));return s};
+ campSeeded(HB.seed,()=>{const n1=noise(W,H,6),n2=noise(W,H,4),n3=noise(W,H,7),n4=noise(W,H,5),keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),sc=new Float32Array(W*H).fill(9),cand=new Int8Array(W*H).fill(-1);
   T.fill('mount');
-  /* Täler: Kasten mit ausgefranstem Rand, darin Waldstücke und die Gipfel als Felsstöcke */
-  HB.reg.forEach((R,r)=>{const [x0,y0,x1,y1]=R.box;
-   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y),e=Math.min(x-x0,x1-x,y-y0,y1-y);if(e+(n1[i]-.5)*6<1)continue;
-    own[i]=r;T[i]=n2[i]>0.65?'forest':n3[i]<0.32?'dirt':'grass'}
-   for(const [,x,y] of R.gipfel)ell(x+.5,y+.5,1.6,1.3,i=>{T[i]='mount'})});
-  for(const [cx,cy,rx,ry] of HB.seen)ell(cx,cy,rx,ry,i=>{T[i]='water'});
-  /* Mitte: Quadrat ±7 mit gekappten Ecken; in jeder Ecke eine Nische (Mine), an jeder Seite zwei (Artefakt, Schatz) – nur am Wächter vorbei erreichbar */
-  for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){if(Math.abs(dx)+Math.abs(dy)>10)continue;const i=idx(mx+dx,my+dy);own[i]=4;T[i]=n3[i]<0.35?'dirt':'grass'}
-  for(const [dx,dy] of [[-6,-6],[-8,-3],[-8,3]])for(let q=0,a=dx,b=dy;q<4;q++,[a,b]=[-b,a]){const i=idx(mx+a,my+b);own[i]=4;T[i]='grass'}
+  /* Mitte: Kessel; je Viertel drei Nischen außen am Rand (Artefakt, Mine, Schatz), jede nur über das Feld ihres Wächters erreichbar */
+  for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++)if(hbKessel(dx,dy)){const i=idx(mx+dx,my+dy);own[i]=4;T[i]=n3[i]<0.27?'dirt':'grass'}
+  HB.nis=[22.5,45,67.5].map(g=>{const a=g*Math.PI/180;let w=[0,0];for(let s=4;s<16;s+=.2){const c=[Math.round(-s*Math.cos(a)),Math.round(-s*Math.sin(a))];if(!hbKessel(c[0],c[1]))return {n:c,w};w=c}});
+  for(const {n,w} of HB.nis)for(let q=0,a=n[0],b=n[1],c=w[0],d=w[1];q<4;q++,[a,b]=[-b,a],[c,d]=[-d,c]){const i=idx(mx+a,my+b);own[i]=4;T[i]='grass';
+   for(const [ex,ey] of D8){const x=a+ex,y=b+ey;if((x===c&&y===d)||Math.max(Math.abs(x-c),Math.abs(y-d))<=1)continue;const j=idx(mx+x,my+y);if(own[j]===4){own[j]=-1;T[j]='mount';fels[j]=1}}}
+  /* Täler: überlagerte Ellipsen mit verrauschtem Rand; wo sich zwei Täler oder Tal und Mitte zu nahe kämen, bleibt ein Grat stehen */
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=idx(x,y);for(let r=0;r<4;r++){const s=form(r,x,y)+(n1[i]-.5)*.5;if(s<1&&s<sc[i]){sc[i]=s;cand[i]=r}}}
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=idx(x,y),r=cand[i];if(r<0||own[i]===4)continue;let nah=false;
+   for(let ey=-2;ey<=2&&!nah;ey++)for(let ex=-2;ex<=2;ex++){const j=idx(x+ex,y+ey);if(own[j]===4||(cand[j]>=0&&cand[j]!==r)){nah=true;break}}
+   if(nah)continue;own[i]=r;T[i]=n2[i]>0.75?'forest':n3[i]<0.24?'dirt':'grass'}
+  HB.reg.forEach(R=>{for(const [,x,y] of R.gipfel)ell(x+.5,y+.5,1.6,1.3,i=>{T[i]='mount';fels[i]=1})});
+  for(const [cx,cy,rx,ry] of HB.seen)ell(cx,cy,rx,ry,i=>{if(own[i]!==4)T[i]='water'});
   /* Pässe: ein Feld breit, damit niemand am Boss vorbeikommt */
   HB.reg.forEach((R,r)=>{const [px,py]=R.pass[0],[,tx,ty]=R.town;
-   const inBox=i=>{const x=i%W,y=(i/W)|0;return x>=R.box[0]&&x<=R.box[2]&&y>=R.box[1]&&y<=R.box[3]},auf=i=>{if(!inBox(i))return;own[i]=r;if(!pas(i))T[i]='grass';keep[i]=1};
+   const zone=i=>{const x=i%W,y=(i/W)|0;if(x<2||y<2||x>W-3||y>H-3||form(r,x,y)>1.2)return false;for(let ey=-2;ey<=2;ey++)for(let ex=-2;ex<=2;ex++){const o=own[idx(x+ex,y+ey)];if(o>=0&&o!==r)return false}return true};
+   const auf=i=>{if(!zone(i))return;own[i]=r;if(!pas(i))T[i]='grass';fels[i]=0;keep[i]=1};
    ell(px+.5,py+.5,1.6,1.6,auf);ell(tx+.5,ty+.5,3.2,3.2,auf);
    /* Stadt und Passzugang sicher verbinden: billigster Weg durchs Tal, Wald und Fels darauf werden Wiese */
    {const a=idx(tx,ty),b=idx(px,py),d=new Float64Array(W*H).fill(Infinity),pv=new Int32Array(W*H).fill(-1),h=new Heap();d[a]=0;h.push(0,a);
-    while(h.size){const [c,u]=h.pop();if(c>d[u])continue;if(u===b)break;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!inBox(v))continue;
+    while(h.size){const [c,u]=h.pop();if(c>d[u])continue;if(u===b)break;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(own[v]!==r&&!zone(v))continue;
       const nd=c+(own[v]===r&&pas(v)?1:own[v]===r?5:9)*(dx&&dy?1.414:1);if(nd<d[v]){d[v]=nd;pv[v]=u;h.push(nd,v)}}}
-    for(let v=b;v>=0;v=pv[v]){own[v]=r;if(!pas(v))T[v]='grass'}}
-   R.cells=[];polyTiles(tl(R.pass),i=>{T[i]='dirt';if(own[i]<0){own[i]=5+r;R.cells.push(i)}})});
+    for(let v=b;v>=0;v=pv[v]){own[v]=r;if(!pas(v)){T[v]='grass';fels[v]=0}}}
+   R.cells=[];polyTiles(tl(R.pass),i=>{if(own[i]<0){own[i]=5+r;R.cells.push(i)}if(own[i]!==r)T[i]='dirt'});
+   /* neben dem Pass (außer am Talausgang) nur Fels: Talfelder, die den Pass weiter innen berühren würden, wachsen zu */
+   R.cells.forEach((c,k)=>{for(const [dx,dy] of D8){const j=idx(c%W+dx,((c/W)|0)+dy);if(own[j]<0){T[j]='mount';fels[j]=1}else if(own[j]===r&&k>1&&!keep[j]){T[j]='mount';fels[j]=1;own[j]=-1}}})});
   /* abgeschnittene Flecken eines Tals zuwachsen lassen */
   HB.reg.forEach((R,r)=>{const s=idx(R.town[1],R.town[2]),d=hbDist(s,v=>own[v]===r);for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i)&&d[i]===Infinity)T[i]='forest'});
-  /* gleich viele begehbare Felder je Tal: in den größeren Tälern Randfelder zuwachsen lassen, ohne etwas abzuschneiden */
+  /* gleich viele begehbare Felder je Tal: die größeren Täler wachsen vom Rand her zu (äußerste Felder zuerst), ohne etwas abzuschneiden */
   const cnt=r=>{let c=0;for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i))c++;return c},ring=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]];
   const randOk=i=>{const x=i%W,y=(i/W)|0,p=ring.map(([dx,dy])=>inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy))?1:0);let runs=0;for(let k=0;k<8;k++)if(p[k]&&!p[(k+7)%8])runs++;return runs===1};
   const roh=HB.reg.map((R,r)=>cnt(r)),ziel=Math.min(...roh);
-  HB.reg.forEach((R,r)=>{let n=cnt(r)-ziel;for(let g=0;g<60&&n>0;g++){const c=[];for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i)&&!keep[i]&&randOk(i))c.push(i);if(!c.length)break;shuffle(c);
-    for(const i of c){if(n<=0)break;if(!randOk(i))continue;const x=i%W,y=(i/W)|0;T[i]=D8.some(([dx,dy])=>inMap(x+dx,y+dy)&&T[idx(x+dx,y+dy)]==='mount')&&Math.random()<.6?'mount':'forest';n--}}});
+  HB.reg.forEach((R,r)=>{let n=cnt(r)-ziel;for(let g=0;g<200&&n>0;g++){const c=[];for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i)&&!keep[i]&&sc[i]<9&&randOk(i))c.push(i);if(!c.length)break;c.sort((a,b)=>sc[b]-sc[a]);
+    for(const i of c.slice(0,Math.max(1,Math.ceil(n/3)))){if(n<=0)break;if(!randOk(i))continue;T[i]='forest';own[i]=-1;n--}}});
   /* Startstädte: nahe am gewünschten Ort, aber so, dass der Weg zur Festung für alle gleich lang ist */
   const DF=hbDist(idx(mx,my)),frei=(i,r)=>{const x=i%W,y=(i/W)|0;return own[i]===r&&pas(i)&&D8.every(([dx,dy])=>{const j=idx(x+dx,y+dy);return inMap(x+dx,y+dy)&&own[j]===r&&pas(j)})};
   HB.reg.forEach((R,r)=>{const [n,tx,ty]=R.town;let best=idx(tx,ty),bs=1e9;
-   for(let y=ty-7;y<=ty+7;y++)for(let x=tx-7;x<=tx+7;x++){if(!inMap(x,y))continue;const i=idx(x,y);if(!frei(i,r))continue;const s=Math.abs(DF[i]-HB.weg)+25*Math.hypot(x-tx,y-ty);if(s<bs){bs=s;best=i}}
+   for(let y=ty-8;y<=ty+8;y++)for(let x=tx-8;x<=tx+8;x++){if(!inMap(x,y))continue;const i=idx(x,y);if(!frei(i,r))continue;const s=Math.abs(DF[i]-HB.weg)+25*Math.hypot(x-tx,y-ty);if(s<bs){bs=s;best=i}}
    towns.push({name:n,key:n,x:best%W,y:(best/W)|0,owner:-1,cap:0,hb:r})});
   towns.push({name:'Reit im Winkl',key:'Reit im Winkl',x:mx,y:my,owner:-1,cap:0,empty:1});
+  /* Füllfläche: an den Talrändern Bergwald, dahinter Fels; neben den Pässen und an den Gipfeln immer Fels */
+  {const d=new Int16Array(W*H).fill(99),q=[];for(let i=0;i<W*H;i++)if(pas(i)&&own[i]<5){d[i]=0;q.push(i)}
+   for(let k=0;k<q.length;k++){const u=q[k],ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){if(!inMap(ux+dx,uy+dy))continue;const v=idx(ux+dx,uy+dy);if(d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}}}
+   for(let i=0;i<W*H;i++)if(T[i]==='mount'&&!fels[i]&&d[i]+(n4[i]-.5)*3.2<=2.9)T[i]='forest'}
+  for(const R of HB.reg){let sx=0,sy=0,c=0;const r=HB.reg.indexOf(R);for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i)){sx+=i%W;sy+=(i/W)|0;c++}R.mitte=[sx/c+.5,sy/c+.5]}
   HB.own=own;HB.dbg={roh,felder:HB.reg.map((R,r)=>cnt(r)),weg:towns.slice(0,4).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen */
- HB.reg.forEach((R,r)=>{const [x0,y0,x1,y1]=R.box;L.push({t:R.n,x:(x0+x1+1)/2,y:(y0+y1+1)/2,k:'region'});
+ HB.reg.forEach((R,r)=>{L.push({t:R.n,x:R.mitte[0],y:R.mitte[1],k:'region'});
   for(const [n,x,y] of R.orte)L.push({t:n,x:x+.5,y:y+.5,k:'village'});for(const [n,x,y] of R.gipfel)L.push({t:n,x:x+.5,y:y+1.15,k:'mount'});
   const c=R.cells[R.cells.length>>1];if(c!=null)L.push({t:R.pn,x:c%W+.5,y:((c/W)|0)-.75,k:'isle'})});
  for(const [,,,,n,x,y] of HB.seen)if(n)L.push({t:n,x,y,k:'lake2'});
- L.push({t:'Zahmer Kaiser',x:6,y:70,k:'region2'},{t:'Loferer Steinberge',x:62,y:70.3,k:'region2'},{t:'Chiemgauer Alpen',x:36,y:1.2,k:'region2'});
+ L.push({t:'Zahmer Kaiser',x:22,y:71.2,k:'region2'},{t:'Loferer Steinberge',x:62,y:71.2,k:'region2'},{t:'Chiemgauer Alpen',x:36,y:1.2,k:'region2'});
  return towns}
 /* Inventar: in jedem Tal dasselbe in derselben Wegentfernung zur Startstadt; die Mitte drehsymmetrisch um die Festung */
 function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mid,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p;
  const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>pick(Object.values(U).filter(u=>u.tier===t&&!u.boss)).id,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
  const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP));
  /* [Art, Entfernung in Feldern, Sorte/Menge, Wächterstufe, Wächterfaktor] */
- const INV=[['res',3,'gold',600],['res',4,'wood',8],['mine',5,'wood'],['res',5,'ore',8],['mine',6,'ore'],['mon',6,1],['chest',7],['res',8,'crystal',4],['well',9],['mon',9,2],['res',10,'gold',800],
-  ['mine',11,'gold',3],['chest',12],['mon',12,2,0,1.3],['art',13,0,4],['res',13,'wood',10],['chapel',14],['mine',15,'crystal',4],['mon',15,3],['res',16,'ore',10],['maypole',17],['shrine',18,0,3,1.4],
-  ['chest',18,0,3,1.2],['res',19,'crystal',5],['mon',19,4],['mine',22,'gold',5],['res',22,'gold',1000],['art',23,1,6],['mon',23,5],['chest',24,0,4,1.3],['res',25,'crystal',6]];
+ const INV=[['res',3,'gold',600],['res',4,'wood',8],['mine',5,'wood'],['res',5,'ore',8],['mine',6,'ore'],['mon',6,1],['chest',7],['res',8,'crystal',4],['well',9],['mon',9,2],['res',9,'wood',6],['res',10,'gold',800],
+  ['mine',11,'gold',3],['chest',12],['mon',12,2,0,1.3],['art',13,0,4],['res',13,'wood',10],['chapel',14],['mine',15,'crystal',4],['mon',15,3],['chest',16],['res',16,'ore',10],['maypole',17],['shrine',18,0,3,1.4],
+  ['chest',18,0,3,1.2],['res',19,'crystal',5],['mon',19,4],['res',20,'ore',8],['mon',21,3,0,1.3],['mine',22,'gold',5],['res',22,'gold',1000],['art',23,1,6],['mon',23,5],['chest',24,0,4,1.3],['res',25,'crystal',6],['mon',26,4,0,1.2],['res',27,'gold',1200],['chest',28,0,5]];
  const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null);/* je Partie ausgelost, in allen Tälern gleich */
  const frei8=i=>{const x=i%W,y=(i/W)|0;return D8.every(([dx,dy])=>!inMap(x+dx,y+dy)||!occ[idx(x+dx,y+dy)])},pnb=i=>{const x=i%W,y=(i/W)|0;let c=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy)))c++;return c};
- HB.reg.forEach((R,r)=>{const t=towns.find(o=>o.name===R.town[0]),ti=idx(t.x,t.y),D=hbDist(ti,v=>own[v]===r),[px,py]=R.pass[0];let far=0;for(let i=0;i<W*H;i++)if(own[i]===r&&D[i]<Infinity&&D[i]>far)far=D[i];
+ /* Wegentfernungen je Tal; das kleinste „am weitesten entfernte Feld“ staucht die Entfernungen für alle Täler gleich */
+ const pre=HB.reg.map((R,r)=>{const t=towns.find(o=>o.name===R.town[0]),D=hbDist(idx(t.x,t.y),v=>own[v]===r);let far=0;for(let i=0;i<W*H;i++)if(own[i]===r&&D[i]<Infinity&&D[i]>far)far=D[i];return {t,D,far}});
+ const stauch=Math.min(1,(Math.min(...pre.map(p=>p.far))-250)/(INV[INV.length-1][1]*100));HB.dbg.far=pre.map(p=>Math.round(p.far));
+ HB.reg.forEach((R,r)=>{const {t,D}=pre[r],[px,py]=R.pass[0];
   const ok=(i,block)=>own[i]===r&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(((i/W)|0)-t.y))>2&&Math.hypot(i%W-px,((i/W)|0)-py)>2.5&&(!block||pnb(i)>=7);
-  const platz=(d,block)=>{const z=Math.min(d*100,far-250);let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.abs(D[i]-z);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
+  const platz=(d,block)=>{const z=d*100*stauch;let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.abs(D[i]-z);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
   const nah=(x,y,block)=>{let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.hypot(i%W-x,((i/W)|0)-y);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
   const wacht=(i,u,n)=>{const x=i%W,y=(i/W)|0;let best=-1,bs=1e9;for(const [dx,dy] of D8){if(!inMap(x+dx,y+dy))continue;const j=idx(x+dx,y+dy);if(own[j]!==r||!pas(j)||occ[j])continue;if(D[j]<bs){bs=D[j];best=j}}if(best>=0){occ[best]=1;at(best,{type:'mon',t:u,n})}};
   const ort=(i)=>{let bn=R.kurz,bd=Math.hypot(i%W-t.x,((i/W)|0)-t.y);for(const [n,x,y] of R.orte){const d=Math.hypot(i%W-x,((i/W)|0)-y);if(d<bd){bd=d;bn=n}}return bn};
@@ -1108,13 +1128,14 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
    if(a!=='res'&&g)wacht(i,wahl[k],mN(g,f))});
   /* der Boss mitten auf dem Pass */
   const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(2,Math.round(HB_BOSS*dm)),boss:1})});
- /* Mitte */
- const u7=uT(7),u6=uT(6),u7b=uT(7);
- for(let q=0;q<4;q++){const P=(dx,dy)=>{for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i};
-  at(P(-6,-6),{type:'mine',kind:q%2?'crystal':'gold',owner:-1,name:mineName(q%2?'crystal':'gold')+' Reit im Winkl'});at(P(-5,-5),{type:'mon',t:u7,n:mN(7,1.9)});
-  at(P(-8,-3),{type:'art',a:artK[2+q]});at(P(-7,-3),{type:'mon',t:u7b,n:mN(7,1.3)});
-  at(P(-8,3),{type:'chest',name:HB.schatz[q]});at(P(-7,3),{type:'mon',t:u6,n:mN(6,2)});
-  at(P(-3,-2),{type:'camp',alm:1,name:HB.mitteAlm[q]});at(P(-2,3),{type:'res',kind:q%2?'crystal':'gold',amt:q%2?8:2000})}}
+ /* Mitte: alles viermal, jeweils um eine Vierteldrehung weiter; Minen, Artefakte und Schätze in den Nischen hinter ihren Wächtern */
+ const u7=uT(7),u6=uT(6),u7b=uT(7),[nA,nM,nS]=HB.nis;
+ for(let q=0;q<4;q++){const P=([dx,dy])=>{for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i};
+  at(P(nM.n),{type:'mine',kind:q%2?'crystal':'gold',owner:-1,name:mineName(q%2?'crystal':'gold')+' Reit im Winkl'});at(P(nM.w),{type:'mon',t:u7,n:mN(7,1.9)});
+  at(P(nA.n),{type:'art',a:artK[2+q]});at(P(nA.w),{type:'mon',t:u7b,n:mN(7,1.3)});
+  at(P(nS.n),{type:'chest',name:HB.schatz[q]});at(P(nS.w),{type:'mon',t:u6,n:mN(6,2)});
+  at(P([-4,-3]),{type:'camp',alm:1,name:HB.mitteAlm[q]});at(P([-2,-3]),{type:'res',kind:q%2?'crystal':'gold',amt:q%2?8:2000});
+  at(P([-6,2]),{type:'res',kind:q%2?'gold':'crystal',amt:q%2?1500:6});at(P([-1,6]),{type:'res',kind:q%2?'ore':'wood',amt:12})}}
 /* Jeder Ort muss erreichbar sein: prüft die Karte und schlägt bei Bedarf Wege frei.
    Ändert nur Gelände, nie Objekte oder Helden – auch für alte Spielstände sicher. */
 const PASS_OBJ={mon:1,res:1,camp:1,chest:1,art:1,town:1};

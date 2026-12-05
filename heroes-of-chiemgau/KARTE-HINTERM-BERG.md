@@ -1,7 +1,7 @@
 # Karte „Hinterm Berg“
 
 Plan und Stand der Karte in den Chiemgauer Alpen. Code: Abschnitt „Karte ‚Hinterm Berg‘“ in `index.html`
-(`HB`, `terrHinterm`, `landmarksHB`, `hbDist`), Test `hinterm berg: …` in `tests/run.js`, Messung `tests/fairness-hb.js`.
+(`HB`, `terrHinterm`, `hbKessel`, `landmarksHB`, `hbDist`), Test `hinterm berg: …` in `tests/run.js`, Messung `tests/fairness-hb.js`.
 
 **Stand 12/2026: nur auf dem Sitzungs-Zweig, noch nicht auf `develop`.** Beim Übernehmen nach `develop`: Changelog-Eintrag ergänzen.
 
@@ -28,18 +28,32 @@ Plan und Stand der Karte in den Chiemgauer Alpen. Code: Abschnitt „Karte ‚Hi
 
 Reihenfolge der Täler = Reihenfolge der Spieler (zu zweit: West gegen Ost). Die Gwirchtalm liegt südlich vom Walchsee (Angabe des Spielers).
 
+**Formen (Umbau 12/2026 nach Rückmeldung des Spielers: „noch ein bisschen viel Berg“, Mitte etwas größer, „organischer“):**
+
+- Jedes Tal ist eine unregelmäßige Form aus überlagerten Ellipsen (`form` in `HB.reg`) mit verrauschtem Rand statt eines Kastens.
+  Wo sich zwei Täler oder Tal und Mitte zu nahe kämen, bleibt ein Grat stehen.
+- Die Mitte ist ein rundlicher Kessel mit welligem Rand (`hbKessel`, etwa ±9 Felder, 261 begehbare Felder statt 197), genau drehsymmetrisch.
+  Je Viertel drei Nischen am Rand (Artefakt, Mine, Schatz), dazu Alm und drei Rohstoffhaufen.
+- Zwischen den Tälern steht an den Rändern Bergwald, dahinter Fels (beides unpassierbar). Fels macht noch 24 % der Karte aus (vorher 57 %),
+  begehbar sind 45 % (vorher 35 %). Jedes Tal hat 512 begehbare Felder (vorher 391).
+- Erde ist nur Zierde (gleiche Wegkosten wie Wiese) – der Spieler hielt sie erst für Sumpf; es gibt jetzt weniger Erdflecken.
+- Die Startstädte liegen so, dass alle Täler ungefähr gleich tief sind (weitestes Feld 25–33 Felder von der Stadt). Sonst blieben die
+  fernen Enden leer, denn das Inventar wird nach Wegentfernung verteilt. Dafür liegt der Walchsee jetzt in der Mitte von Tirol
+  (Kössen und Waidring östlich davon) und Aschau/Ruhpolding auf halber Höhe ihrer Täler. `HB.weg` = 3900 (vorher 4500).
+- Die Entfernungen des Inventars werden für alle Täler gleich gestaucht (auf das flachste Tal), nicht mehr je Tal einzeln.
+
 **So wird die Karte fair** (alles beim Erzeugen, festes Gelände über `HB.seed`):
 
 - Gleich viele begehbare Felder je Tal: die größeren Täler wachsen am Rand zu, bis alle gleich sind (`HB.dbg.felder`).
 - Gleich langer Weg Startstadt → Festung: die Stadt wird nahe am gewünschten Ort so gesetzt, dass die Wegkosten `HB.weg` treffen;
-  Nord- und Südpass haben dafür Kehren (`HB.dbg.weg`, Abweichung unter einem Feld).
+  Nord- und Südpass laufen dafür ein Stück quer (`HB.dbg.weg`, Abweichung unter einem Feld).
 - Alles Begehbare kostet gleich viel (Wiese/Erde, keine Straßen, kein Schnee).
 - Inventar `INV` in `landmarksHB`: jedes Tal bekommt dasselbe in derselben Wegentfernung zur Stadt; Monsterarten, Artefakte und der Zauber
   werden je Partie einmal ausgelost und gelten für alle vier Täler. Nur Gipfelkreuze und Almen stehen an ihrem geografischen Ort.
 - Die Mitte ist drehsymmetrisch um die Festung bestückt; Minen, Artefakte und Schätze liegen in Nischen, in die man nur am Wächter vorbei kommt.
 - Pässe sind ein Feld breit, der Boss steht mitten darauf. Bosse schließen sich nie an und fliehen nie (`boss:1`).
 
-## Messung (12/2026, `tests/fairness-hb.js`, vier Computer auf „normal“, jeder gegen jeden, höchstens 100 Tage)
+## Messung (12/2026, **vor dem Umbau der Talformen** – nach dem Umbau neu messen; `tests/fairness-hb.js`, vier Computer auf „normal“, jeder gegen jeden, höchstens 100 Tage)
 
 - **Wichtig beim Messen:** Fraktionen *und* Starthelden müssen durch die Täler wandern (macht das Skript). Ohne das bekam jeder Sitzplatz
   immer denselben Helden, und der Platz mit dem Abt von Seeon (Magier) gewann 35–45 % – das sah zuerst wie ein Vorteil des Nordtals aus.
@@ -49,13 +63,16 @@ Reihenfolge der Täler = Reihenfolge der Spieler (zu zweit: West gegen Ost). Die
 - **Bosse:** mit 5 je Pass fällt der Boss im Schnitt an Tag 30, mit 4 an Tag 26, mit 3 an Tag 23 → `HB_BOSS=4`. Auf „schwer“ (5 Bosse) Tag 38–43.
   Die Festung fällt etwa 4 Tage vor dem Durchschnitt der Bosse (wer zuerst durchbricht, nimmt sie).
 - **Fraktionen auf dieser Karte:** Königreich gewinnt etwa 33 %, Grabesbund 20 %, Horde 13 % (je Platz; fair wären 25 %) – noch offen.
+- **Nach dem Umbau** bisher nur eine Probe mit 16 Partien (keine Aussage über Fairness): Boss fällt um Tag 22–27, Festung um Tag 18,
+  11 von 16 Partien waren nach 100 Tagen entschieden (Ø 77 Tage). Große Messung steht aus.
 
 ## Offen
 
 - **Bilder:** die vier Bosse haben noch keine (`noimg:1`, Emoji als Ersatz); Stadtbilder fehlen für Aschau, Marquartstein und Reit im Winkl
   (Ruhpolding und Walchsee gibt es schon). Codex war in der Sitzung nicht verfügbar.
 - **Neue normale Monster** (vom Spieler gewünscht): Perchten, Venedigermandl (Schatzhüter der Mitte), Weiße Gams.
-- **Stärke der Bosse:** steht auf 4 (Computer auf „normal“ brechen um Tag 26 durch); mit dem Spieler am echten Spiel prüfen. „Schwer“ ist mit Tag 38–43 spät.
+- **Messung nach dem Umbau der Talformen** (Täler, Bosse, „schwer“) steht aus.
+- **Stärke der Bosse:** steht auf 4 (Computer auf „normal“ brachen vor dem Umbau um Tag 26 durch); mit dem Spieler am echten Spiel prüfen. „Schwer“ ist mit Tag 38–43 spät.
 - **Fraktionen** sind auf dieser Karte ungleich (Königreich vorn), ebenso die Starthelden (Abt von Seeon) – untersuchen.
 - **KI:** bricht schon von selbst durch, wenn sie stark genug ist; noch nicht gegen Menschen gemessen (`tests/schwierigkeit.js` kennt die Karte noch nicht).
 - Passnamen sagen dem Spieler nichts (nicht schlimm); Alternative: nach den Bossen benennen.

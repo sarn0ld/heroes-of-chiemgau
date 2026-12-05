@@ -1313,13 +1313,22 @@ T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vo
   const all=hbDist(t0),lost=G.objs.filter(o=>all[idx(o.x,o.y)]===Infinity).map(o=>o.type+'@'+o.x+','+o.y);
   /* die Schätze der Mitte liegen in Nischen: jedes begehbare Nachbarfeld gehört zum Wächter oder grenzt an ihn */
   const mons=G.objs.filter(o=>o.type==='mon'),open=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&(o.type==='art'||o.type==='mine'||o.type==='chest')).filter(o=>D8.some(([dx,dy])=>{const x=o.x+dx,y=o.y+dy;return inMap(x,y)&&TER[G.terr[idx(x,y)]].p&&!mons.some(m=>Math.max(Math.abs(m.x-x),Math.abs(m.y-y))<=1)})).map(o=>o.type+'@'+o.x+','+o.y);
-  const fort=towns.find(t=>t.name==='Reit im Winkl'),mood=monMood(G.heroes[0],boss[0]).kind,fix=fixReach(),out={map:G.map,W:G.W,dbg:HB.dbg,inv,named,iso,lost,open,fix,owner:towns.map(t=>t.owner).join(),boss:boss.map(b=>U[b.t].n).sort().join(),gar:armyCount(fort.gar),cit:!!fort.b.citadel,mood,heroes:G.heroes.length};
+  const fort=towns.find(t=>t.name==='Reit im Winkl'),mood=monMood(G.heroes[0],boss[0]).kind,fix=fixReach();
+  /* nie zwei Objekte auf einem Feld; die Mitte ist drehsymmetrisch: Gelände (begehbar oder nicht) und Bestückung gehen bei jeder Vierteldrehung um die Festung in sich über */
+  const seen={},dup=[];for(const o of G.objs){const k=o.x+','+o.y;if(seen[k])dup.push(k);seen[k]=1}
+  const [mx,my]=HB.mid,art=o=>o.type==='mon'?'mon:'+o.t+'x'+o.n:o.type==='mine'||o.type==='res'?o.type+':'+(o.amt||''):o.type,mit=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),schief=[];
+  for(const o of mit){const x=mx-(o.y-my),y=my+(o.x-mx),p=mit.find(q=>q.x===x&&q.y===y);if(!p||(art(p)!==art(o)&&!((o.type==='mine'||o.type==='res')&&p.type===o.type)))schief.push(o.type+'@'+o.x+','+o.y)}
+  for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++){const a=idx(mx+dx,my+dy),b=idx(mx-dy,my+dx);if((own[a]===4)!==(own[b]===4)||(own[a]===4&&TER[G.terr[a]].p!==TER[G.terr[b]].p))schief.push('Feld@'+(mx+dx)+','+(my+dy))}
+  const berg=G.terr.filter(t=>t==='mount').length/G.terr.length,arten=[...new Set(G.terr.filter(t=>TER[t].p))].sort().join(),mitte=G.terr.filter((t,i)=>own[i]===4&&TER[t].p).length;
+  const out={map:G.map,W:G.W,dbg:HB.dbg,inv,named,iso,lost,open,fix,dup,schief,berg,arten,mitte,owner:towns.map(t=>t.owner).join(),boss:boss.map(b=>U[b.t].n).sort().join(),gar:armyCount(fort.gar),cit:!!fort.b.citadel,mood,heroes:G.heroes.length};
   __start({map:'hinterm',players:P4.slice(0,2)});const t2=G.objs.filter(o=>o.type==='town');out.zwei=t2.map(t=>t.owner+':'+(armyCount(t.gar)>0?1:0)).join();out.fix2=fixReach();return out});
  eq(r.map,'hinterm','Karte');eq(r.W,72,'Breite');eq(r.heroes,4,'Helden');eq(r.owner,'0,1,2,3,-1','Besitzer der Städte');
- ok(r.dbg.felder.every(n=>n===r.dbg.felder[0])&&r.dbg.felder[0]>330,'begehbare Felder je Tal: '+r.dbg.felder);
+ ok(r.dbg.felder.every(n=>n===r.dbg.felder[0])&&r.dbg.felder[0]>450,'begehbare Felder je Tal: '+r.dbg.felder);
+ ok(r.berg<0.3,'zu viel Fels auf der Karte: '+Math.round(r.berg*100)+' %');eq(r.arten,'dirt,grass','begehbares Gelände kostet überall gleich (nur Wiese und Erde)');ok(r.mitte>230,'Mitte zu klein: '+r.mitte);
+ eq(r.dup.join(' '),'','zwei Objekte auf einem Feld');eq(r.schief.join(' '),'','Mitte nicht drehsymmetrisch');
  ok(Math.max(...r.dbg.weg)-Math.min(...r.dbg.weg)<=100,'Weg Stadt → Festung ungleich: '+r.dbg.weg);
  for(let k=1;k<4;k++){eq(r.inv[k],r.inv[0],'Inventar Tal '+k);eq(r.named[k],r.named[0],'Gipfel/Almen/Minen Tal '+k)}
- ok(/chest=4/.test(r.inv[0])&&/well=1/.test(r.inv[0]),'Inventar: '+r.inv[0]);eq(r.named[0],',,,|,|crystal,gold,gold,ore,wood|','vier Gipfelkreuze, zwei Almen, fünf Minen, ein Maibaum');
+ ok(/chest=6/.test(r.inv[0])&&/well=1/.test(r.inv[0]),'Inventar: '+r.inv[0]);eq(r.named[0],',,,|,|crystal,gold,gold,ore,wood|','vier Gipfelkreuze, zwei Almen, fünf Minen, ein Maibaum');
  eq(r.iso.join(),'','ohne Bosskampf erreichbar');eq(r.lost.join(),'','unerreichbar');eq(r.open.join(),'','Schatz der Mitte ohne Wächter erreichbar');eq(r.fix,0,'fixReach schlägt Wege frei');eq(r.fix2,0,'fixReach (2 Spieler)');
  eq(r.boss,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse');eq(r.gar,0,'Festung nicht leer');ok(r.cit,'Festung ohne Mauern');eq(r.mood,null,'Boss verhandelt');
  eq(r.zwei,'0:0,1:0,-1:1,-1:1,-1:0','zu zweit: freie Täler bewacht, Festung leer')});
