@@ -177,6 +177,15 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 Lege die PNGs in die Ordner oben und lade die Seite neu. Alternativ lädst du sie hier im Chat hoch und ich sortiere sie ein.
 Oder ich erzeuge sie direkt per Codex CLI mit deinem ChatGPT-Konto.
 
+## Karte „Hinterm Berg“ (12/2026, mit Codex)
+
+- `img/einheiten/hb_riese.webp` (Bergriese: halb Fels, bemoost, Fichtenstamm als Keule), `hb_jagd.webp` (Wilde Jagd: Geisterjäger mit Hirschgeweih-Helm auf schwarzem Ross, Hunde, Raben),
+  `hb_drache.webp` (Seedrache: türkisgrüner Wasserdrache ohne Flügel), `hb_kaser.webp` (Kasermandl: knorriger Almgeist mit Käsekelle und grüner Laterne) – die vier Pass-Bosse
+- `img/einheiten/gams.webp` (Weiße Gams), `percht.webp` (Schiachpercht mit Glocken und Rute), `vened.webp` (Venedigermandl mit Bergspiegel, Spitzhacke und Goldsack) – Kreaturen nur auf dieser Karte (`hb:1`)
+- `img/orte/aschau-im-chiemgau.webp` (Schloss Hohenaschau über dem Dorf, Kampenwand, Kirche mit zwei Zwiebeltürmen), `marquartstein.webp` (Burg über der Tiroler Ache),
+  `reit-im-winkl.webp` (verschneites Bergdorf als Festung mit Ringmauer); jeweils auch `-grab` und `-ork` (Vorlage: das eigene Original plus Ruhpolding in der jeweiligen Fassung)
+- Vorlagen für den Stil: Einheiten `tatzel`, `haber`, `behe`, `wolpi`; Städte `ruhpolding`, `walchsee`, `kufstein`. Aufträge je Bild einzeln und parallel (16 Bilder in zwei Stufen, etwa 5 Minuten).
+
 ## Laden und Speicher (vor allem ältere iPhones)
 
 - Karte, Symbole und Emojis laden die verkleinerte Fassung `img/klein/…` (höchstens 256 px, `tools/bilder-klein.py`), nur große Anzeigen (Porträts, Siegbild) das Original.
