@@ -521,7 +521,7 @@ function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));path=imgV(path);IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
- im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c;IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(c);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)chunks=new Map();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);IMG[key]=c}else IMG[key]=im;/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(c);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
@@ -533,7 +533,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const k of Object.keys(SK))loadImg('sk_'+k,`img/faehigkeiten/${k}.webp`);
  for(const k of ['sanduhr','angst'])loadImg('ui_'+k,`img/ui/${k}.webp`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
- for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0});
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks()});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});(G.players||[]).forEach(P=>{(P.tav||[]).forEach(h=>h&&ns.add(h.name));((P.tavOff||{}).c||[]).forEach(e=>e&&ns.add(e.n))});/* auch Taverne: geflohene Helden und gespeicherte Angebote */if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
@@ -542,7 +542,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
-  for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{chunks=new Map();chunkPx=0;BLC.clear()});
+  for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();BLC.clear()});
   setTimeout(()=>wbgLoadK('k_wbg_pflaster'),3000)/* Kampfhintergründe sonst erst beim Kampf laden (spart beim Start ~1,5 MB) */}}
 function icon(key,emo,x,y,size,flip){let im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(G&&G.mode==='combat'){const px=Math.round(s*ctx.getTransform().a);if(px>8&&px<im.width)im=scaled(im,px)}/* Kampf: einmal vorverkleinert statt jedes Bild aus 512 px */
@@ -1030,7 +1030,7 @@ function fixReach(){
   if(dist[tgt]===Infinity)break;
   for(let v=tgt;v>=0&&dist[v]>0;v=prev[v])if(!TER[G.terr[v]].p){G.terr[v]=G.terr[v]==='water'?'bridge':landFor(v)==='grass'&&G.terr[v]==='mount'?'dirt':landFor(v);if(!TER[G.terr[v]].p)G.terr[v]='grass';changed++}
  }
- if(changed&&typeof chunks!=='undefined'){chunks.clear();chunkPx=0}
+ if(changed&&typeof chunks!=='undefined'){for(const c of chunks.values())cvFree(c);chunks.clear();chunkPx=0}
  return changed}
 const DUCK=[
  'Treffen sich zwei Enten auf dem Chiemsee. Sagt die eine: „Quak!“ Sagt die andere: „Wahnsinn – genau das wollte ich auch gerade sagen!“',
@@ -1048,7 +1048,11 @@ function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*127
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);return `rgb(${r},${g},${b})`}
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
-function renderTerrain(){chunks=new Map();chunkPx=0;overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
+/* Zeichenflächen-Speicher: Safari auf iPhone/iPad hat eine feste Obergrenze für alle Canvas zusammen (ältere Geräte etwa 224–384 MB) und gibt verworfene erst beim Aufräumen frei. Ist die Grenze erreicht, liefert getContext null (dann fehlten z. B. Heldenbilder). Deshalb: verworfene Kacheln sofort auf 0×0 setzen und auf Apple-Geräten weniger Kacheln behalten. */
+const CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
+function cvFree(c){if(c&&c.width){c.width=0;c.height=0}}
+function dropChunks(){for(const c of chunks.values())cvFree(c);chunks=new Map();chunkPx=0}
+function renderTerrain(){dropChunks();overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
 function chunkScale(){const d=Math.min(2,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
 let chunkPx=0;
 let seenCache=null,seenKey='';
@@ -1061,7 +1065,7 @@ function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=ch
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
  c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
  g.setTransform(S,0,0,S,-cx*CHK*TS*S,-cy*CHK*TS*S);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
- chunks.set(key,c);chunkPx+=c.width*c.height;while(chunkPx>24e6&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);chunkPx-=o.width*o.height;chunks.delete(k0)}UI.ver++;return c}
+ chunks.set(key,c);chunkPx+=c.width*c.height;while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)/* erst nach dem laufenden Zeichnen freigeben – vielleicht wird sie in diesem Durchgang noch gebraucht */}UI.ver++;return c}
 // Vorskalierte Kopien großer Bilder (einmal je Zoomstufe) – spart beim Kachelbau das teure Herunterrechnen
 const SCL=new Map();
 function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w*im.height/im.width));let m=SCL.get(im);if(!m){m=new Map();SCL.set(im,m)}const k=w+'x'+h;let c=m.get(k);
@@ -2126,14 +2130,18 @@ async function aiTurn(p){
 }
 
 /* ---------------- Darstellung: Karte ---------------- */
+/* Leisten neu befüllen, ohne unveränderte Teile zu ersetzen: Safari zeigt neu eingesetzte Bilder kurz leer (Flackern bei jedem Tipp). Nur geänderte Kind-Elemente werden ausgetauscht; gleicher Text = gar nichts tun. */
+function setHTML(el,html){if(!el)return;if(el._src===html&&el.isConnected)return;const t=document.createElement('template');t.innerHTML=html;const nw=[...t.content.childNodes],src=nw.map(n=>n.nodeType===1?n.outerHTML:n.textContent),old=el._parts;
+ if(old&&old.length===nw.length&&el.childNodes.length===nw.length){for(let k=0;k<nw.length;k++)if(src[k]!==old[k])el.replaceChild(nw[k],el.childNodes[k])}else el.replaceChildren(...nw);
+ el._parts=src;el._src=html}
 function renderMobile(){if(!UI.mobile||!G)return;requestAnimationFrame(()=>{const a=$('#mact');if(a&&a.offsetHeight)document.documentElement.style.setProperty('--mact',a.offsetHeight+'px')});document.body.classList.toggle('incombat',G.mode==='combat');const hud=$('#mhud'),act=$('#mact'),P=G.players[ME()];
  if(G.mode==='combat'&&C&&!C.fast){const s=C.active,sd=s?C.sides[s.side]:null,hum=s&&humanCtrl(s);
   const nm=sd2=>sd2.hero?sd2.hero.name+' ✨'+sd2.hero.mana:sd2.kind==='town'?'Garnison':'Wilde Kreaturen';
-  hud.innerHTML=`<b>⚔️ Runde ${C.round}</b><span style="color:${cSideCol(0,1.5)}">${nm(C.sides[0])}</span> gegen <span style="color:${cSideCol(1,1.5)}">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${uI(s.t)} ${U[s.t].n} (${s.n})</span>`:''}`;
+  setHTML(hud,`<b>⚔️ Runde ${C.round}</b><span style="color:${cSideCol(0,1.5)}">${nm(C.sides[0])}</span> gegen <span style="color:${cSideCol(1,1.5)}">${nm(C.sides[1])}</span>${s?`<span>Am Zug: ${uI(s.t)} ${U[s.t].n} (${s.n})</span>`:''}`);
   const canCast=hum&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
-  act.innerHTML=`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')">${C.auto?'✋<br>Selbst':'🤖<br>Auto'}</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`;return}
- if(UI.rb){const rec=G.hist[UI.rb.i];hud.innerHTML=`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`}else hud.innerHTML=`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')+(G.camp&&campGoalTxt()?`<span class="cgoal">🎯 ${campGoalTxt()}</span>`:'');
- act.innerHTML=actBtns(true)}
+  setHTML(act,`<button class="btn" onclick="A.cAct('wait')" ${hum&&!s.waited?'':'disabled'}>⏳<br>Warten</button><button class="btn" onclick="A.cAct('defend')" ${hum?'':'disabled'}>🛡<br>Abwehr</button><button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'}>📘<br>Zauber</button><button class="btn" onclick="A.cAct('auto')">${C.auto?'✋<br>Selbst':'🤖<br>Auto'}</button><button class="btn" onclick="A.cRetreat()" ${hum&&sd.hero?'':'disabled'}>🏳️<br>Rückzug</button><button class="btn" onclick="A.side(true)">📜<br>Info</button>`);return}
+ if(UI.rb){const rec=G.hist[UI.rb.i];setHTML(hud,`<b>🎬 Rückblick · ${rec&&rec.d?dateStr(rec.d):'Start'}</b>`)}else setHTML(hud,`<b>${dateStr().replace('Monat ','M').replace(', Woche ',' W').replace(', Tag ',' T')}</b>`+RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,18)} ${P.res[r]}</span>`).join('')+(G.camp&&campGoalTxt()?`<span class="cgoal">🎯 ${campGoalTxt()}</span>`:''));
+ setHTML(act,actBtns(true))}
 /* Bedienknöpfe der Karte: Handy-Leiste unten (mit Menü) und Seitenleiste im Browser (ohne) – dieselbe Logik */
 function actBtns(menu){const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn())return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;
@@ -2389,7 +2397,7 @@ function slotHtml(s,key,i,sel,clickable){
 function renderSide(){if(UI.sim)return;if(G&&$('#modal').style.display!=='flex')setNoGame(false);UI.ver++;peekBanner();
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[ME()];
- $('#sTop').innerHTML=`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`:`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`;
+ setHTML($('#sTop'),`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`:`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${resLine(p)}<div class="small" style="margin-top:3px">Einkommen/Tag: ${(()=>{const i=income(ME());return RES.filter(r=>i[r]).map(r=>`${i[r]}${resIcon(r,15)}`).join(' ')})()}</div>`);
  $('#mini').style.display='';
  const hs=myHeroes(),h=heroById(UI.sel);let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
  const tile=x=>`<button class="ptile ${x.id===UI.sel?'on':''}" onclick="A.selHero(${x.id},true)" title="${x.name} – ${heroTitle(x)}, Stufe ${x.level}">${hSrc(x)?`<img src="${hSrc(x)}" alt="">`:`<span class="emo">${((FAC[x.f]||FAC.kingdom).cls[x.cls]||(FAC[x.f]||FAC.kingdom).cls.warrior).i}</span>`}<span class="lv">${x.level}</span><span class="mpb"><i style="width:${Math.min(100,x.mp/maxMp(x)*100)}%"></i></span></button>`;
@@ -2409,7 +2417,7 @@ function renderSide(){if(UI.sim)return;if(G&&$('#modal').style.display!=='flex')
  html+=`<div class="sbot">${UI.mobile||G.mode==='combat'?'':`<div class="dact">${actBtns(false)}</div>`/* Browser: dieselben Knöpfe wie unten am Handy */}
  ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}${G&&G.camp&&!G.over?`<div class="bgrid c1"><button class="btn" onclick="A.campRestart()">↩ Mission neu starten</button></div>`:''}
  <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
- $('#sDyn').innerHTML=html;
+ setHTML($('#sDyn'),html);
 }
 function renderCombatSide(){if(UI.sim)return;
  if(!C||C.fast)return;renderMobile();
@@ -2428,8 +2436,8 @@ function renderCombatSide(){if(UI.sim)return;
   <button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'} title="S">📘 Zauber</button><button class="btn" onclick="A.cAct('auto')" title="A">${C.auto?'✋ Selbst':'🤖 Auto'}</button><button class="btn" onclick="A.cRetreat()" ${human&&sd.hero?'':'disabled'}>🏳️ Rückzug</button></div>
   <div class="row small ctempo">Tempo: ${[1,2,4].map(v=>`<button class="btn ${UI.speed===v?'on':''}" onclick="A.speed(${v})">${v}×</button>`).join('')}</div>
   <details class="log2" ${UI.logOpen?'open':''} ontoggle="UI.logOpen=this.open"><summary>📜 Kampfbericht</summary><div class="log" id="clog">${C.log.slice(-40).map(l=>`<div>${l}</div>`).join('')}</div></details>`;
- $('#sTop').innerHTML='';
- $('#sDyn').innerHTML=html;const lg=$('#clog');if(lg)lg.scrollTop=1e6;
+ setHTML($('#sTop'),'');
+ setHTML($('#sDyn'),html);const lg=$('#clog');if(lg)lg.scrollTop=1e6;
 }
 
 /* ---------------- Stadtbildschirm ---------------- */
@@ -3363,7 +3371,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

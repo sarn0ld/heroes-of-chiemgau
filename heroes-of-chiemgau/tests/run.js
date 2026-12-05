@@ -365,6 +365,22 @@ T('treffen: Helden tauschen alle Truppen',async pg=>{
 // =====================================================================
 // F) Spielstand, Rundenende, Spielende
 // =====================================================================
+T('darstellung: Leisten ersetzen bei jedem Tipp nur Geändertes – unveränderte Bilder bleiben dieselben Elemente (kein Flackern in Safari)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);renderSide();await sleep(100);const act=$('#mact'),hud=$('#mhud');
+  const imgs=el=>[...el.querySelectorAll('img')];const a0=imgs(act),h0=imgs(hud);
+  renderSide();renderMobile();await sleep(100);const same=imgs(act).every((x,i)=>x===a0[i])&&imgs(hud).every((x,i)=>x===h0[i]);
+  const menu0=act.children[0],end0=act.children[act.children.length-1];UI.sel=null;renderSide();await sleep(50);const h=__h();UI.sel=h.id;renderSide();await sleep(100);
+  const keep=act.children[0]===menu0&&act.children[act.children.length-1]===end0,held=act.children[1].innerText;
+  G.players[ME()].res.gold+=111;renderSide();await sleep(100);const gold=hud.innerText.includes(String(G.players[ME()].res.gold));
+  return {n:a0.length,same,keep,held,gold}});
+ ok(r.n>=3,'zu wenige Bilder in der Leiste: '+r.n);ok(r.same,'Bilder neu erzeugt, obwohl sich nichts geändert hat');ok(r.keep,'Menü/Zug-Ende-Knopf ersetzt, obwohl gleich');ok(/Held/.test(r.held),'Held-Knopf: '+r.held);ok(r.gold,'Gold nicht aktualisiert')});
+T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das Heldenbild statt des Ersatz-Reiters; verworfene Kacheln geben Speicher frei',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();for(let k=0;k<60&&Object.values(IMGSRC).some(v=>v===null);k++)await sleep(100);const orig=HTMLCanvasElement.prototype.getContext;
+  delete IMGSRC.h_test;HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256&&/onload/.test(new Error().stack))return null;return orig.call(this,t,...a)};
+  loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMG.h_test;k++)await sleep(50);HTMLCanvasElement.prototype.getContext=orig;
+  const im=IMG.h_test;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
+  getChunk(0,0);const c=[...chunks.values()][0];dropChunks();return {typ:im&&im.constructor.name,err,frei:!!c&&c.width===0,leer:chunks.size}});
+ eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');ok(r.frei,'Kachel nicht freigegeben');eq(r.leer,0,'Kacheln')});
 T('speichern: automatisch gespeichert, „Weiterspielen“ stellt alles wieder her',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];P.res.gold=12345;G.day=9;autoSave();P.res.gold=1;G.day=1;A.resume();await sleep(300);return {g:G.players[0].res.gold,d:G.day}});
  eq(r.g,12345,'Gold');eq(r.d,9,'Tag')});
