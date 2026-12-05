@@ -2766,7 +2766,7 @@ const A={
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
  ngMenu(){ngMenu()},settings(){settingsPage()},
- campMenu(){if(isPreview())campPage('maibaum')},campMission(c,i){campMissionPage(c,i)},
+ campMenu(){campPage('maibaum')},campMission(c,i){campMissionPage(c,i)},
  async campGo(c,i){const cs=campSavedInfo(c);if(cs&&!(G&&G.camp&&G.over)&&await ask('⚔️ Mission starten?',`Der laufende Stand von Kapitel ${CAMP_ROM[cs.m]} (Tag ${cs.day}) wird ersetzt.`,['Starten','Abbrechen'])!==0)return campPage(c);A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;campStart(c,i)},
  campResume(c){A.side(false);layer=null;A.load('kk_cs_'+c)},
  async campReset(c){if(await ask('🗑 Kampagne neu beginnen?','Alle geschafften Kapitel und die gespeicherte Entwicklung der Helden gehen verloren.',['Neu beginnen','Abbrechen'])!==0)return campPage(c);const p=campProg();delete p.c[c];campProgSave(p);try{localStorage.removeItem('kk_cs_'+c)}catch(e){}campPage(c)},
@@ -2809,7 +2809,7 @@ function startScreen(inGame){
  <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
  ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
  ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
- ${isPreview()?B('A.campMenu()',`🎋 Kampagne<span class="msub">${CAMP.maibaum.n}</span>`):''}
+ ${B('A.campMenu()',`🎋 Kampagne<span class="msub">${CAMP.maibaum.n}</span>`)}
  ${UI.installPrompt?B('A.install()','📲 Als App installieren'):''}
  <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
 }
@@ -3365,7 +3365,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}

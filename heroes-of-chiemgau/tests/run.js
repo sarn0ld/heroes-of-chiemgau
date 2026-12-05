@@ -971,7 +971,7 @@ T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt m
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');
  await pg.waitForTimeout(400);const r=await pg.evaluate(()=>({over:G.over,end:document.getElementById('modal').innerText,prog:campProgOf('maibaum')}));
  ok(r.over&&/Kampagne abgeschlossen/.test(r.end),'Endbildschirm: '+r.end.slice(0,160));ok(r.prog.done.includes(4),'Finale nicht erledigt');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
-T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
+T('kampagne: Menü auch auf der Hauptadresse; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);UI.preview=null;startScreen(false);
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
   campProgSave({v:1,c:{maibaum:{done:[0],dev:{}}}});campStart('maibaum',1);await sleep(300);closeModal();G.day=4;autoSave();G=null;campPage('maibaum');await sleep(50);const txt=document.getElementById('modal').innerText,dis1=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
@@ -979,7 +979,7 @@ T('kampagne: Menü nur auf der Vorschau; Kapitel werden nacheinander frei; Weite
   const sv={};campStart('maibaum',1);await sleep(300);closeModal();A.saveTo(5);await sleep(300);closeModal();sv.label=saveLabel(saveMeta(5));localStorage.removeItem('kk_save_5');localStorage.removeItem('kk_savem_5');
   A.campReset('maibaum');return {hidden,dis0,dis1,txt,res,sv}});
  ok(/Die Maibäume des Schicksals, Kapitel II · Tag 1/.test(r.sv.label),'Spielstand-Name: '+r.sv.label);
- ok(r.hidden,'Kampagne auf der Hauptadresse sichtbar');eq(JSON.stringify(r.dis0),'[false,true,true,true,true]','am Anfang nur Kapitel I frei');eq(JSON.stringify(r.dis1),'[false,false,true,true,true]','nach Kapitel I auch II frei');
+ ok(!r.hidden,'Kampagne auf der Hauptadresse unsichtbar');eq(JSON.stringify(r.dis0),'[false,true,true,true,true]','am Anfang nur Kapitel I frei');eq(JSON.stringify(r.dis1),'[false,false,true,true,true]','nach Kapitel I auch II frei');
  ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
  const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:localStorage.getItem('kk_cs_maibaum')}});
  ok(!/maibaum/.test(left.p||''),'Fortschritt nicht gelöscht');eq(left.cs,null,'Stand nicht gelöscht')});

@@ -150,7 +150,7 @@ In `gainXp`: ab der Grenze der Mission kein Aufstieg mehr, Erfahrung bleibt knap
 
 ### 4.7 Menü und Speichern (F01, F18)
 
-- **Nur auf der Vorschau sichtbar** (Wunsch des Spielers, 03.12.2026): Knopf und Kampagnenseite erscheinen nur, wenn `isPreview()` gilt (Vorschau-Adresse `develop.…`, lokal, in Tests über `UI.preview`). Erst wenn der Spieler es will, wird die Sperre aufgehoben. Ebenso der Knopf „Speicherplatz messen“.
+- **Sichtbarkeit:** Bis 06.12.2026 nur auf der Vorschau; seitdem veröffentlicht, Knopf „Kampagne“ im Hauptmenü auf allen Adressen. Nur der Knopf „Speicherplatz messen“ bleibt hinter `isPreview()`.
 - Hauptmenü: Knopf „Kampagne“ → Kampagnenseite (Bild, Beschreibung, Missionen mit Haken oder Schloss) → Missionsbeschreibung → Start. Dazu „Mission neu starten“ im Seitenmenü und „Kampagne neu beginnen“ mit Rückfrage.
 - Speichern und Laden bleiben wie sie sind; die Kurzinfo eines Platzes zeigt zusätzlich das Kapitel. Autosave und „Weiterspielen“ arbeiten unverändert. Wie bei jedem neuen Spiel ersetzt der Start einer Mission den Autosave eines laufenden freien Spiels.
 

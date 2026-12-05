@@ -333,15 +333,6 @@ Stand nach dem Testdurchlauf vom 05.12.2026 (gesamt etwa 2,5 h: I 21 min, II 22 
 - Heldenleiste und Heldeninfo zeigen „Max“, sobald die Levelgrenze des Kapitels erreicht ist.
 
 Offene Punkte
-Exakte Kartenausschnitte anhand der Weltkarte
-Startarmeen und Ressourcen
-Stärke und Position von Heinz
-Position des Amulettverstecks
-Wächter in Eggstätt und Stärke beider Wächter
-Startwerte David und Julebär im Finale
-Balance der sieben Städte des Abts
-Endgültige Levelgrenzen und Spielbarkeit des Zeitlimits
-Gegebenenfalls individuelle Dialoge für reguläre Niederlagen
-Die tatsächliche Implementierung und Kartenbalance sind noch nicht geprüft.
+Gegebenenfalls individuelle Dialoge für reguläre Niederlagen. Alles andere (Karten, Startarmeen, Heinz, Amulett, Wächter, Abt-Städte, Levelgrenzen, Zeitlimits) ist in Probespielen am 04.–06.12.2026 abgestimmt und am 06.12.2026 veröffentlicht.
 
 Technischer Umsetzungsplan (Speicherplatz, feste Karte, Bauweise, Reihenfolge): siehe `KAMPAGNE-TECHNIK.md`.
