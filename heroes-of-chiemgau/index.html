@@ -3262,7 +3262,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
 async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 /* Endbild: Finale alle Freunde gleich groß (auch gefallene, aus der Taverne); sonst Hauptheld groß, die übrigen eigenen Helden klein darunter (Wunsch des Spielers) */
-function campEndPics(M,hs,best){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>`<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${w}%">${heroIcon(h,110)}</div>`).join('')}</div>`;
+function campEndPics(M,hs,best){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>{const px=Math.max(48,Math.min(110,Math.floor((Math.min(520,innerWidth*0.96)-40)/a.length)-4));/* Porträts passen nebeneinander auch aufs kleine iPhone */return `<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${px}px">${heroIcon(h,px)}</div>`).join('')}</div>`};
  const main=M.pl&&M.pl[0]&&M.pl[0].hero;
  if(M.wipfelEins||(M.h||[]).filter(x=>x.owner===0).length>=3){const fr=[main,...(M.h||[]).filter(x=>x.owner===0).map(x=>x.n)].map(find).filter(Boolean);if(fr.length)return row(fr,fr.length>4?17:22)}
  const mh=(main&&find(main))||best;if(!mh)return `<div class="dlg-img">${iconHtml('o_maibaum','🎋',160)}</div>`;const rest=hs.filter(h=>h!==mh);
