@@ -1,4 +1,4 @@
-// Fraktionen (je Partie) und Starthelden (alle 4 Partien) wandern durch die Täler – Partienzahl am besten ein Vielfaches von 16. BOSS=4 node … setzt die Zahl der Bosse je Pass.
+// Fraktionen (je Partie) und Starthelden (alle 4 Partien) wandern durch die Täler – Partienzahl am besten ein Vielfaches von 16. BOSS=4 node … setzt die Zahl der Bosse je Pass. MENSCH=6,0.7 node …: alle vier spielen nach dem Menschen-Modell (tests/mensch-modell.js, „vier Menschen gegeneinander“).
 // „Hinterm Berg“: vier Computer, jeder gegen jeden. Wie oft gewinnt welches Tal, wann fällt welcher Pass-Boss, wie stark ist jeder an Tag 14/21/28?
 // Aufruf: node tests/fairness-hb.js <Partien> [Stufe] [Höchsttag] [dreh]   – mit „dreh“ wandern auch die Täler durch die Sitzplätze (trennt Tal von Zugreihenfolge); die Fraktionen wandern je Partie ein Tal weiter (sonst misst man die Fraktion statt des Tals)
 const {chromium}=require('playwright'),path=require('path'),url=require('url');
@@ -6,6 +6,7 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
+  if(process.env.MENSCH){const [m,r]=process.env.MENSCH.split(',');await pg.evaluate(([m,r,c])=>{window.MENSCH_MON=+m;window.MENSCH_REF=+r;window.MENSCH_ALLE=1;(0,eval)(c)},[m,r,require('fs').readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8')])}
   while(next<n){const k=next++;
    const r=await pg.evaluate(async([k,diff,maxDay,dreh,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;const HELD=['Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];const rot=dreh?(k>>2)%4:0;window.__reg0=window.__reg0||HB.reg.slice();HB.reg.splice(0,4,...__reg0.slice(rot),...__reg0.slice(0,rot));const F=['kingdom','covenant','stronghold','kingdom'];
     const pl=[];for(let i=0;i<4;i++)pl.push({ai:true,fac:F[(i+k)%4],hero:HELD[(i+(k>>2))%4],team:i+1,diff});

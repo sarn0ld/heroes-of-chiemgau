@@ -201,7 +201,11 @@ Codex ist das Kommandozeilen-Werkzeug von OpenAI. Es läuft mit dem **ChatGPT-Ko
    ```
    - Codex startet im Container einen kleinen Empfangs-Server auf `localhost:1455`.
    - Ins Log schreibt Codex eine Anmelde-URL (`https://auth.openai.com/…`).
-   - Claude gibt diese URL an den Spieler weiter.
+   - Claude gibt diese URL an den Spieler weiter – **sofort, als anklickbaren Link und als letzte Nachricht der Antwort** (dazu einmal als Text zum Kopieren).
+     Zwischentexte während laufender Arbeit gehen leicht unter; der Spieler musste 12/2026 nachfragen.
+   - **In dieser Zeit nichts anderes tun:** nach dem Link die Antwort beenden und auf die Callback-URL warten. Die Anmeldung läuft schnell ab
+     (Anmelde-URL und der einmalige Code gelten nur wenige Minuten). Andere Arbeit erst danach beginnen oder vorher in einen Hintergrundauftrag geben.
+   - Kommt die Callback-URL, sie **als Erstes** mit `curl` aufrufen (vor allem anderen), dann mit `codex login status` prüfen.
 3. **Spieler meldet sich an und schickt die Callback-URL zurück:**
    - Der Spieler öffnet die URL auf Handy oder PC und meldet sich bei ChatGPT an.
    - Danach leitet der Browser auf `http://localhost:1455/auth/callback?code=…` weiter. Die Seite lädt dort nicht, weil `localhost` auf dem Gerät des Spielers liegt, nicht im Container. Das ist gewollt.
