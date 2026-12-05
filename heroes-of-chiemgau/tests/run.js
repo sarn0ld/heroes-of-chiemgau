@@ -963,16 +963,17 @@ const SAFARI_CSS='#modal img:not(.emo){height:auto!important;align-self:flex-sta
 for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – kein Erzähldialog legt Bild und Text übereinander`,async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
  const seqs=await pg.evaluate(()=>{const out=[];const walk=(o,m,path)=>{if(Array.isArray(o)){if(o.length&&o.every(x=>x&&typeof x==='object'&&typeof x.t==='string'&&(x.img||x.s||x.as||x.u||x.brief||x.goal!==undefined||x.cam)))out.push({m,path});else o.forEach((x,i)=>walk(x,m,path+'.'+i))}else if(o&&typeof o==='object')for(const k in o)walk(o[k],m,path+'.'+k)};
-  const C0=CAMP.maibaum;C0.ms.forEach((M,m)=>walk(M,m,'ms.'+m));for(const k in C0)if(k!=='ms')walk(C0[k],0,k);return out});
- ok(seqs.length>=10,'zu wenige Dialogfolgen gefunden: '+seqs.length);
+  const C0=CAMP.maibaum;C0.ms.forEach((M,m)=>walk(M,m,'ms.'+m));for(const k in C0)if(k!=='ms')walk(C0[k],0,k);
+  C0.ms.forEach((M,m)=>{const ks=Object.keys(M.goals||{});ks.forEach(k=>out.push({m,goal:[k]}));if(ks.length>1)out.push({m,goal:ks})});/* „Neues Ziel“ je Ziel und alle zusammen */return out});
+ ok(seqs.length>=20,'zu wenige Dialogfolgen gefunden: '+seqs.length);
  const bad=[];let n=0;
- for(const {m,path} of seqs){
-  await pg.evaluate(({m,path})=>{UI.sim=false;UI.autoplay=false;campBuild('maibaum',m,{});const arr=path.split('.').reduce((o,k)=>o[k],CAMP.maibaum);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path});
+ for(const {m,path:p0,goal} of seqs){const path=p0||('ms.'+m+'.goals.'+goal.join('+'));
+  await pg.evaluate(({m,path,goal})=>{UI.sim=false;UI.autoplay=false;campBuild('maibaum',m,{});const M=CAMP.maibaum.ms[m];const arr=goal?[{goal:1,as:goal.length>1?'Neue Ziele':'Neues Ziel',t:goal.map(k=>campGoalFill(M.goals[k])).join('\n\n')}]:path.split('.').reduce((o,k)=>o[k],CAMP.maibaum);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path,goal});
   for(let k=0;k<40;k++){
    const st=await pg.evaluate(async()=>{for(let i=0;i<50&&!document.getElementById('sayGo')&&!window.__sayDone;i++)await sleep(20);if(window.__sayDone)return null;await __imgsReady();await sleep(30);const b=__ovl();const pn=performance.now;performance.now=()=>pn.call(performance)+1e6;try{document.getElementById('sayGo').click()}finally{performance.now=pn}return b});
    if(st===null)break;n++;for(const x of st)bad.push(path+'['+k+']: '+x)}
  }
- ok(n>=30,'zu wenige Dialoge geprüft: '+n);eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+ ok(n>=70,'zu wenige Dialoge geprüft: '+n);console.log('   geprüfte Dialoge: '+n);eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
 for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – Kampagnenseite, Kapitelseiten, Sieg- und Niederlagebild ohne Überlappung`,async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
  const bad=await pg.evaluate(async()=>{const bad=[];const chk=async name=>{await sleep(60);await __imgsReady();await sleep(30);for(const x of __ovl())if(x!=='kein Dialog')bad.push(name+': '+x)};
