@@ -201,3 +201,11 @@ Weiter offen sind die Punkte aus `KAMPAGNE.md` (Startarmeen, Stärke von Heinz, 
 - **Saat und Kartenänderungen:** siehe 4.2; der Fingerabdruck-Test macht es sichtbar, verhindert es aber nicht.
 - **Dateigröße:** Dialoge und Missionsdaten machen `index.html` um geschätzt 30–40 KB größer (heute 424 KB). Unkritisch; auslagern in eine eigene Datei wäre möglich, widerspricht aber „eine einzige Datei“.
 - **Lange Einzeiler:** Die Einstiegspunkte liegen mitten in langen Zeilen (`interact`, Kampfende). Kommentare dort nur mit `/* … */`.
+
+
+## Nachträge 06.12.2026
+
+- **Monster je Mission anpassen:** `add` (neue Objekte, Weltkoordinaten `at`, je Mission nur **ein** `add`-Eintrag – ein zweiter Schlüssel überschreibt den ersten still), `monX:[[x0,y0,x1,y1,faktor]]` (Monster im Bereich vervielfachen, vor `add`), `monSet:[{at,to,n}]` (einzelnes Monster umstellen und/oder Anzahl setzen). Jede solche Änderung verschiebt den Fingerabdruck (`CAMP_FP`) der Mission.
+- **Kapitel III:** 40 Ghule auf der Brücke westlich von Wasserburg, 45 Bogenschützen südlich der Mühlen vor Gars, 50 Wölfe vor Trostberg, 50 Speerträger neben der Mühle (sperren die Straßenecke; Umweg nur lang über die Nordwiese). **Finale:** Bär vom unteren Kartenrand ein Feld nach oben.
+- **Kleine iPhones:** Erzähldialoge mit großem Bild (`.saybig`) setzen das Bild absolut in einen Rahmen mit `overflow:hidden` (Safari lief sonst über den Text). Tests `kleines iPhone 375×635` prüfen alle Erzähldialoge, Briefe und „Neues Ziel“-Dialoge (72), Kampagnen-, Kapitel-, Sieg- und Niederlageseiten sowie allgemeine Bilddialoge – jeweils auch mit nachgeahmtem Safari.
+- **Veröffentlicht** am 06.12.2026 (Changelog 128, 129).
