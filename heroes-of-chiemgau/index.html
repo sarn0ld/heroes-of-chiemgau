@@ -2210,7 +2210,7 @@ async function aiHeroTurn(h){
   const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
    if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&monThreat(m)*1.6>hs)return}/* Wächter auf dem Weg: echte Gefahr (Angriff, Verteidigung, Tempo), sonst wie bisher */
-   const sc=v/Math.pow(1+PP.dist[i]/1200,1.6);if(sc>bs){bs=sc;best={i,key,P:PP}}};
+   const sc=v/Math.pow(1+PP.dist[i]/1200,1.6)*(1+Math.random()*1e-9)/* genau gleich gute Ziele auslosen: sonst träfe es immer das erste der Liste, auf drehsymmetrischen Karten also immer Spieler 1 */;if(sc>bs){bs=sc;best={i,key,P:PP}}};
   /* in Gefahr unterwegs: erst ein Raubzug, wenn danach noch heute eine eigene Stadt erreichbar ist, sonst Rückzug in eine eigene Stadt */
   if(th.length&&aiDanger(th,here)&&!ownTownAt(here,h.owner)&&!tried.has('raub')){tried.add('raub');if(await aiRaid(h))return}
   if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);

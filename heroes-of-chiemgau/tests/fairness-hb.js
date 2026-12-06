@@ -12,12 +12,12 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
     const pl=[];for(let i=0;i<4;i++)pl.push({ai:!MM,fac:F[(i+k)%4],hero:HELD[(i+(k>>2))%4],name:HELD[(i+(k>>2))%4],team:i+1,diff});
     closeModal();A.startWith({map:'hinterm',diff,players:pl});if(MM)G.players.forEach(P=>{P.ai=true});
     const fac=G.players.map(p=>p.f),held=G.players.map((p,i)=>G.heroes.find(h=>h.owner===i).name),boss=G.objs.filter(o=>o.type==='mon'&&o.boss).map(o=>o.id),bossDay=boss.map(()=>null),outDay=G.players.map(()=>null),str={},fortDay=[null];let seen=0;
+    /* wer die Festung zuerst nimmt, genau nach jedem Zug festhalten (beim Abfragen alle 10 ms sähe man oft schon den Nächsten) */const _ai=aiTurn;aiTurn=async function(p){await _ai(p);if(fortDay[0]==null){const f=G.objs.find(o=>o.type==='town'&&o.name==='Reit im Winkl');if(f&&f.owner>=0){fortDay[0]=G.day;fortDay[1]=f.owner}}};
     UI.simMaxDay=maxDay;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<240000){await new Promise(r=>setTimeout(r,10));
      boss.forEach((id,i)=>{if(bossDay[i]==null&&!G.objs.some(o=>o.id===id))bossDay[i]=G.day});G.players.forEach((p,i)=>{if(p.out&&outDay[i]==null)outDay[i]=G.day});
-     if(fortDay[0]==null){const f=G.objs.find(o=>o.type==='town'&&o.name==='Reit im Winkl');if(f&&f.owner>=0){fortDay[0]=G.day;fortDay[1]=f.owner}}
      if(G.day!==seen){seen=G.day;if([14,21,28].includes(seen))str[seen]=G.players.map((p,i)=>Math.round(playerStr(i)))}}
-    const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out),towns=i=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length;
+    aiTurn=_ai;const alive=G.players.map((p,i)=>i).filter(i=>!G.players[i].out),towns=i=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length;
     return {rot,held,tag:G.day,over:G.over,fac,bossDay,outDay,str,fort:fortDay[0],fortWer:fortDay[1],win:G.over?alive[0]:alive.sort((a,b)=>towns(b)-towns(a))[0]}},[k,diff,maxDay,dreh,bossN]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
