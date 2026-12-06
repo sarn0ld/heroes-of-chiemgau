@@ -45,7 +45,8 @@ und die Siegquoten um rund 20 Punkte; Nachstellen je Tal hätte kein Ende gefund
   Osten (Inzell im Nordosten), Walchsee im Süden mit Kössen und Waidring östlich davon. Fairness geht vor (Entscheidung des Spielers).
 - Die Mitte ist ein rundlicher Kessel (`hbKessel`, etwa ±9 Felder) mit **Schneefeld um die Festung** (`hbSchnee`; das Stadtbild von
   Reit im Winkl ist verschneit – Wunsch des Spielers). Schnee kostet mehr Bewegung, liegt aber drehsymmetrisch und nur in der Mitte.
-  Je Viertel drei Nischen am Rand (Artefakt, Mine, Schatz), dazu Alm und drei Rohstoffhaufen.
+  Je Viertel drei Nischen am Rand (Artefakt, Goldmine, Schatz), dazu Alm und drei Rohstoffhaufen (2000 Gold, 8 Kristall, 12 Holz) –
+  in jedem Viertel genau dasselbe, nur Artefakt und Schatzname unterscheiden sich.
 - Zwischen den Tälern Bergwald und Fels (beides unpassierbar). Erde ist nur Zierde (gleiche Wegkosten wie Wiese).
 - Vorsicht bei Änderungen an `HB.pass`: der Passanfang muss im Tal liegen. Sonst ist der Pass nicht verbunden und `fixReach` in `genWorld`
   schlägt still einen Weg frei (dann ist `HB.dbg.weg` leer – der Test prüft das).
@@ -57,28 +58,55 @@ und die Siegquoten um rund 20 Punkte; Nachstellen je Tal hätte kein Ende gefund
 - Pässe sind ein Feld breit, der Boss steht mitten darauf. Bosse schließen sich nie an und fliehen nie (`boss:1`).
 - Was bleibt, ist nicht die Karte: Zugreihenfolge, Fraktion und Startheld.
 
-## Messung (12/2026, **vor dem Umbau der Talformen** – nach dem Umbau neu messen; `tests/fairness-hb.js`, vier Computer auf „normal“, jeder gegen jeden, höchstens 100 Tage)
+## Messung (12/2026, `tests/fairness-hb.js`, jeder gegen jeden, höchstens 100 Tage)
 
-- **Wichtig beim Messen:** Fraktionen *und* Starthelden müssen durch die Täler wandern (macht das Skript). Ohne das bekam jeder Sitzplatz
-  immer denselben Helden, und der Platz mit dem Abt von Seeon (Magier) gewann 35–45 % – das sah zuerst wie ein Vorteil des Nordtals aus.
-- **Täler** (384 Partien, Helden und Fraktionen wandern): West 21 %, Ost 26 %, Nord 29 %, Süd 24 % (fair wären 25 %, Zufallsschwankung etwa ±2 Punkte).
-  Ein kleiner Nachteil für West und Vorteil für Nord ist möglich, aber nicht gesichert. Nur etwa die Hälfte der Partien ist nach 100 Tagen entschieden
-  (sonst zählt, wer die meisten Städte hat).
-- **Bosse:** mit 5 je Pass fällt der Boss im Schnitt an Tag 30, mit 4 an Tag 26, mit 3 an Tag 23 → `HB_BOSS=4`. Auf „schwer“ (5 Bosse) Tag 38–43.
-  Die Festung fällt etwa 4 Tage vor dem Durchschnitt der Bosse (wer zuerst durchbricht, nimmt sie).
-- **Fraktionen auf dieser Karte:** Königreich gewinnt etwa 33 %, Grabesbund 20 %, Horde 13 % (je Platz; fair wären 25 %) – noch offen.
-- **Nach dem Umbau** bisher nur eine Probe mit 16 Partien (keine Aussage über Fairness): Boss fällt um Tag 22–27, Festung um Tag 18,
-  11 von 16 Partien waren nach 100 Tagen entschieden (Ø 77 Tage). Große Messung steht aus.
+**Wie messen:** Fraktionen (je Partie), Starthelden (alle 4 Partien) und – mit `dreh` – die Täler (alle 16 Partien) wandern durch die
+Sitzplätze; mit `dreh` deshalb Vielfache von 64 Partien. Vier „Menschen“: `MENSCH=6,0.7,3 node tests/fairness-hb.js 64 hard 100 dreh`
+(Menschen-Modell für alle vier, dritte Zahl = nötige Übermacht gegen den Boss). Das Skript nennt Siege je Tal und je Sitzplatz,
+wer die Festung zuerst nimmt und wann die Bosse fallen.
+
+**Drei Fallen, in die diese Sitzung getappt ist** (alle sahen wie ein Vorteil eines Tals aus):
+
+1. *Held statt Tal:* ohne wandernde Helden gewann der Platz mit dem Abt von Seeon 35–46 %. Auch im alten `dreh` (Täler wanderten
+   im selben Takt wie die Helden) hatte jedes Tal immer denselben Helden – „Nord 46 %“ war der Abt.
+2. *Sitzplatz statt Tal:* ohne `dreh` ist Tal = Sitzplatz. Die Computer wählten unter genau gleich guten Zielen immer das erste der Liste,
+   auf dieser Karte also die Stadt von Spieler 1 (von der Festung aus sind alle vier Städte genau gleich weit). Platz 1 verlor in 56 %
+   der Partien als Erster seine Stadt; Siege je Platz 17 / 23 / 28 / 32 % (256 Partien). Behoben in `aiHeroTurn` (`consider`):
+   genau gleich gute Ziele werden ausgelost. Danach erstes Opfer 30 / 19 / 27 / 24 %, Siege 23 / 22 / 27 / 28 % (448 Partien, im Zufallsbereich).
+3. *Mitte nicht ganz gleich:* abwechselnd Gold- und Kristallmine und Goldhaufen nur vor zwei Pässen. Jetzt in jedem Viertel dasselbe.
+
+**Erste Fassung mit vier verschieden geformten Tälern (verworfen):** Stärke an Tag 14 West 87–90 %, Ost 103–107 %, Nord 107–110 %,
+Süd 95–99 % des Durchschnitts (vier Menschen, 4 × 96 Partien) – der Aufbau lief je Tal verschieden schnell. Die damals gemessenen
+Siegquoten (West 22 %, Ost 14 %, Nord 35 %, Süd 29 %) enthalten zusätzlich die Fallen 1 und 2.
+
+**Stand jetzt (Windrad, Mitte gleich, Ziele ausgelost):**
+
+| Messung | Partien | Täler West/Ost/Nord/Süd | Sitzplätze 1–4 | Stärke Tag 14/21/28 | Boss fällt | Festung fällt |
+|---|---|---|---|---|---|---|
+| vier Menschen (`MENSCH=6,0.7,3`, hard) | 256 | 24 / 25 / 22 / 29 % | 22 / 20 / 30 / 28 % | alle Täler 96–104 % | Tag 36–38 | Tag 33–34 |
+| dazu Sitzplatz-Diagnose | 192 | – | 24 / 25 / 22 / 28 % | – | Tag 36–38 | – |
+| vier Computer normal | 64 | 31 / 16 / 28 / 25 % | 25 / 28 / 22 / 25 % | 91–108 % | Tag 24–27 | Tag 20 |
+| vier Computer schwer | 64 | 34 / 13 / 27 / 27 % | 22 / 34 / 27 / 17 % | 95–103 % | Tag 34–37 | Tag 31 |
+| vier Computer brutal (vor der Auslosung) | 64 | 25 / 33 / 22 / 20 % | 25 / 27 / 28 / 20 % | 96–107 % | Tag 35–37 | Tag 29 |
+
+- Bei 64 Partien schwankt eine Siegquote um ±5 Punkte (eine Standardabweichung), bei 256 um ±3. Die Täler sind Feld für Feld gleich;
+  was bleibt, ist Zufall, Zugreihenfolge, Fraktion und Held.
+- Etwa zwei Drittel der Partien sind nach 100 Tagen entschieden (sonst zählt, wer die meisten Städte hat).
+- **Bosse** (`HB_BOSS=4`): Computer auf „normal“ brechen um Tag 24–27 durch, „schwer“ und „brutal“ um Tag 34–37, das Menschen-Modell
+  um Tag 36–38. Das Modell ist beim Boss nur geschätzt (greift erst bei 3-facher Übermacht an); ob vier Bosse für echte Spieler
+  „etwa drei Wochen“ treffen, zeigt erst das Spiel.
+- **Helden und Fraktionen:** der Abt von Seeon gewinnt als Computer 31–46 % (fair wären 25 %), die Horde auf „normal“ nur 11–17 %. Mit den
+  Helden der Spieler (Juli, Arne, Stefan, David) im Menschen-Modell ist nichts auffällig. Kein Thema der Karte, noch offen.
+- Im Computer-gegen-Computer-Lauf schlägt Platz 1 seinen Boss etwa zwei Tage später als die anderen (27 statt 24–25, „normal“).
+  Ursache unbekannt, wirkt sich auf die Siege nicht aus; im Menschen-Modell nicht zu sehen.
 
 ## Offen
 
-- **Bilder:** die vier Bosse haben noch keine (`noimg:1`, Emoji als Ersatz); Stadtbilder fehlen für Aschau, Marquartstein und Reit im Winkl
-  (Ruhpolding und Walchsee gibt es schon). Codex war in der Sitzung nicht verfügbar.
-- **Neue normale Monster** (vom Spieler gewünscht): Perchten, Venedigermandl (Schatzhüter der Mitte), Weiße Gams.
-- **Messung nach dem Umbau der Talformen** (Täler, Bosse, „schwer“) steht aus.
-- **Stärke der Bosse:** steht auf 4 (Computer auf „normal“ brachen vor dem Umbau um Tag 26 durch); mit dem Spieler am echten Spiel prüfen. „Schwer“ ist mit Tag 38–43 spät.
-- **Fraktionen** sind auf dieser Karte ungleich (Königreich vorn), ebenso die Starthelden (Abt von Seeon) – untersuchen.
-- **KI:** bricht schon von selbst durch, wenn sie stark genug ist; noch nicht gegen Menschen gemessen (`tests/schwierigkeit.js` kennt die Karte noch nicht).
+- **Stärke der Bosse:** steht auf 4; mit dem Spieler am echten Spiel prüfen (siehe Messung). „Schwer“ ist mit Tag 34–37 spät.
+- **Helden/Fraktionen** unter Computern ungleich (Abt von Seeon vorn, Horde hinten) – untersuchen, betrifft vermutlich alle Karten mit langem Aufbau.
+- **KI gegen Menschen** auf dieser Karte nicht gemessen (`tests/schwierigkeit.js` kennt die Karte noch nicht).
+- Aussehen: die Täler sind Drehkopien, also nicht mehr „jedes anders“; der Spieler hat die Windrad-Fassung noch nicht gesehen.
+  Die frühere Fassung mit vier eigenen Formen steht im Git (`574afb6`).
 - Passnamen sagen dem Spieler nichts (nicht schlimm); Alternative: nach den Bossen benennen.
 - Eigener Text am Spielende, eigene Schatztexte (`CHEST_TXT`) für die vier Schätze der Mitte.
 - Online-Spiel auf der Karte prüfen. Bergbahnen (je Tal eine) hat der Spieler vorerst zurückgestellt.

@@ -33,6 +33,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
+| `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
 | `node tools/kampf-groessen.js <ordner>` | Bild: Größen aller Einheiten einer Fraktion im Kampf neben anderen Fraktionen | wenige s |
 | Test „tempo: …“ in `tests/run.js` | Bildrate beim Scrollen/Zoomen, auch mit 4-facher CPU-Drosselung (CDP `Emulation.setCPUThrottlingRate`) | Teil der Tests |
@@ -107,6 +108,21 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 
   Die bisherigen Zielwerte gelten für KI gegen KI und sind weiter gültig, um Änderungen zu vergleichen. **Für Menschen sind alle Stufen deutlich leichter.** **Vorläufige Richtwerte für das Menschen-Modell** (12/2026, wegen der wenigen echten Partien noch nicht festgelegt): normal ≈ 85 %, schwer wie jetzt (≈ 45 %), brutal ≈ 10 %. Siegquoten immer einheitlich in Prozent angeben, keine Brüche.
 - **Gleichmäßigkeit:** Neben der Siegquote die **Spaziergänge** zählen (Mensch gewinnt bis Tag 12; Skript gibt sie aus). Auf schwer: ohne Aufholhilfe 10,2 %, mit Aufholhilfe (Garnison + Stadt) 7,8 % (je 600 Partien; 1,4 Standardfehler, also nur eine Tendenz).
+
+### Was man bei „jeder gegen jeden“ auseinanderhalten muss (gelernt an „Hinterm Berg“, 12/2026)
+
+Ein scheinbarer Vorteil eines Startorts kann drei andere Ursachen haben – erst ausschließen, dann an der Karte drehen:
+
+- **Held:** Starthelden müssen durch die Plätze wandern (der Abt von Seeon gewinnt als Computer 31–46 %). Wandern zwei Dinge im
+  selben Takt (z. B. Täler und Helden), misst man wieder nur eines davon – jede Größe braucht ihren eigenen Takt (Fraktion je Partie,
+  Held alle 4, Tal alle 16 → Vielfache von 64 Partien).
+- **Sitzplatz (Zugreihenfolge):** ohne Tausch der Startorte ist Startort = Sitzplatz. Immer auch „Siege je Sitzplatz“ ausgeben.
+  Die KI nahm unter genau gleich guten Zielen stets das erste der Liste (Spieler 1); seit 12/2026 wird ausgelost (`consider` in `aiHeroTurn`).
+- **Abfragen statt Mitschreiben:** wer „zuerst“ etwas tut, nicht alle 10 ms abfragen (in der Zeit ziehen oft mehrere Spieler),
+  sondern nach jedem Zug festhalten (`aiTurn` umhüllen, siehe `tests/fairness-hb.js`).
+
+Kurze Diagnose statt langer Messung: `battle` umhüllen und Angreifer → Ziel zählen, dazu „wer verliert als Erster seine Stadt“ –
+32 Partien zeigten den Fehler sofort (Platz 1 in 56 % der Partien das erste Opfer).
 
 ### Wie ein Mess-Skript gebaut ist
 
