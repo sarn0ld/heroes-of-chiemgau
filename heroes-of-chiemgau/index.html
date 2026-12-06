@@ -531,7 +531,7 @@ function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));path=imgV(path);IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
- im.onload=()=>{/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(IMG[key]);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
+ im.onload=()=>{/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_schneetanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(IMG[key]);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
@@ -549,6 +549,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
+ if(G.map==='hinterm')loadImg('o_schneetanne','img/objekte/schneetanne.webp');/* Winterwald der Mitte, nur für diese Karte */
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
@@ -849,7 +850,7 @@ function genWorld(o){
  else towns=terrRandom(nP);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>FACS[i%3]);if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
- for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb?'pflaster':'grass'}
+ for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb?'pflaster':G.map==='hinterm'&&t.empty?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
  for(let pass=0;pass<(wb||hb?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
@@ -1025,7 +1026,7 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
    Ruhpolding im Osten mit Inzell im Nordosten, Tirol im Süden bis Waidring). Alles Begehbare kostet gleich viel (Wiese/Erde), nur das Schneefeld
    um die Festung mehr – das ist drehsymmetrisch. Das Gelände ist fest (HB.seed); Monsterarten, Artefakte und Zauber wechseln je Partie,
    sind aber in allen vier Tälern gleich. Reihenfolge der Täler = Reihenfolge der Spieler (zu zweit: West gegen Ost, die liegen sich gegenüber). */
-const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,schnee:6.3,/* Festung Reit im Winkl in der Kartenmitte (ungerade Kartengröße, damit die Drehung auf Felder trifft); Kessel etwa ±9, Schneefeld etwa ±4 */
+const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,/* Festung Reit im Winkl in der Kartenmitte (ungerade Kartengröße, damit die Drehung auf Felder trifft); Kessel etwa ±9, Schneefeld etwa ±4 */
  /* Vorlage (Westtal): überlagerte Ellipsen [x,y,rx,ry] mit verrauschtem Rand; Stadt; Pass vom Talausgang bis in den Kessel (die letzten Felder auf der Achse);
     See neben der Stadt; Plätze der vier Gipfelkreuze und zwei Almen. Alles wird für die anderen Täler mitgedreht (hbRot). */
  form:[[11,26,8,5.5],[10.5,35,8.5,8],[10.5,45,8,7.5],[10,55,7,7],[9.5,63.5,6.5,5.5]],stadt:[10,31],pass:[[16,37],[21,37],[23,35],[24,35],[25,36],[27,36]],see:[14,34,2.3,2.6],
@@ -1053,20 +1054,20 @@ function hbDist(s,ok){const W=G.W,d=new Float64Array(W*G.H).fill(Infinity),h=new
  return d}
 /* Kessel der Mitte: rundlich mit welligem Rand, aber genau drehsymmetrisch (jede Vierteldrehung bildet ihn auf sich ab) */
 function hbKessel(dx,dy){if(!dx&&!dy)return true;for(let k=0;k<4&&!(dx>0&&dy>=0);k++)[dx,dy]=[-dy,dx];const a=Math.atan2(dy,dx);return Math.hypot(dx,dy)<=HB.rad+.7*Math.sin(4*a+.7)+.35*Math.sin(8*a+2.1)}
-/* Schneefeld um die Festung Reit im Winkl (das Stadtbild ist verschneit): ebenfalls genau drehsymmetrisch, damit der Schnee (Wegkosten 150) jeden gleich bremst */
-function hbSchnee(dx,dy){if(!dx&&!dy)return true;for(let k=0;k<4&&!(dx>0&&dy>=0);k++)[dx,dy]=[-dy,dx];
- /* Rand über ein weiches Rauschen (Stützpunkte alle 2,2 Felder, fester Zufall, in allen vier Vierteln gleich): Buchten und Zungen statt Kreuz oder Kreis */
- const z=(a,b)=>((Math.imul(a*131+b*7919+3,2654435761)>>>8)%1000)/1000,x=dx/2.2,y=dy/2.2,ix=Math.floor(x),iy=Math.floor(y),w=t=>t*t*(3-2*t),fx=w(x-ix),fy=w(y-iy);
- return Math.hypot(dx,dy)+((z(ix,iy)*(1-fx)+z(ix+1,iy)*fx)*(1-fy)+(z(ix,iy+1)*(1-fx)+z(ix+1,iy+1)*fx)*fy-.5)*4<=HB.schnee}
+/* Winterwald: Wald der Karte „Hinterm Berg“, der bis zu drei Felder neben Schnee steht (die ganze Mitte ist verschneit), wird mit Schneeboden und Schneetannen gezeichnet. Nur Darstellung; je Spielstand einmal berechnet */
+let hbWinterK=null,hbWinterM=null;
+function hbWinter(i){if(!G||G.map!=='hinterm')return false;if(hbWinterK!==G.terr){hbWinterK=G.terr;const W=G.W,H=G.H,m=hbWinterM=new Uint8Array(W*H);
+  for(let j=0;j<W*H;j++){if(G.terr[j]!=='snow')continue;const x=j%W,y=(j/W)|0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inMap(x+dx,y+dy)&&G.terr[idx(x+dx,y+dy)]==='forest'&&Math.hypot(x+dx-HB.mid[0],y+dy-HB.mid[1])<=15/* nur der Wald um den Kessel, nicht einzelne Flecken neben dem verschneiten Passstück */)m[idx(x+dx,y+dy)]=1}}
+ return hbWinterM[i]===1}
 function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,own=new Int8Array(W*H).fill(-1),towns=[],pas=i=>TER[T[i]].p,rI=(i,q)=>{const [x,y]=hbRot(i%W,(i/W)|0,q);return idx(x,y)};
  const form=(x,y)=>{let s=9;for(const [cx,cy,rx,ry] of HB.form)s=Math.min(s,Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry));return s};
  HB.reg.forEach(R=>{R.gipfel=R.gn.map((n,k)=>[n,...hbRot(HB.gipfel[k][0],HB.gipfel[k][1],R.q)]);R.alm=R.an.map((n,k)=>[n,...hbRot(HB.alm[k][0],HB.alm[k][1],R.q)])});
  campSeeded(HB.seed,()=>{const n1=noise(W,H,6),n2=noise(W,H,4),n3=noise(W,H,7),n4=noise(W,H,5),keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),cand=new Int8Array(W*H).fill(-1);let konflikt=0;
   T.fill('mount');
-  /* Mitte: Kessel mit Schneefeld; je Viertel drei Nischen außen am Rand (Artefakt, Mine, Schatz), jede nur über das Feld ihres Wächters erreichbar */
-  for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++)if(hbKessel(dx,dy)){const i=idx(mx+dx,my+dy);own[i]=4;T[i]=hbSchnee(dx,dy)?'snow':n3[i]<0.27?'dirt':'grass'}
+  /* Mitte: ganz verschneiter Kessel (Schnee kostet 150, für alle gleich); je Viertel drei Nischen außen am Rand (Artefakt, Mine, Schatz), jede nur über das Feld ihres Wächters erreichbar */
+  for(let dy=-13;dy<=13;dy++)for(let dx=-13;dx<=13;dx++)if(hbKessel(dx,dy)){const i=idx(mx+dx,my+dy);own[i]=4;T[i]='snow'}
   HB.nis=[22.5,45,67.5].map(g=>{const a=g*Math.PI/180;let w=[0,0];for(let s=4;s<16;s+=.2){const c=[Math.round(-s*Math.cos(a)),Math.round(-s*Math.sin(a))];if(!hbKessel(c[0],c[1]))return {n:c,w};w=c}});
-  for(const {n,w} of HB.nis)for(let q=0,a=n[0],b=n[1],c=w[0],d=w[1];q<4;q++,[a,b]=[-b,a],[c,d]=[-d,c]){const i=idx(mx+a,my+b);own[i]=4;T[i]='grass';
+  for(const {n,w} of HB.nis)for(let q=0,a=n[0],b=n[1],c=w[0],d=w[1];q<4;q++,[a,b]=[-b,a],[c,d]=[-d,c]){const i=idx(mx+a,my+b);own[i]=4;T[i]='snow';
    for(const [ex,ey] of D8){const x=a+ex,y=b+ey;if((x===c&&y===d)||Math.max(Math.abs(x-c),Math.abs(y-d))<=1)continue;const j=idx(mx+x,my+y);if(own[j]===4){own[j]=-1;T[j]='mount';fels[j]=1}}}
   /* Vorlage: welche Felder beansprucht das Tal in jeder der vier Drehlagen? Wo sich zwei Lagen oder Tal und Mitte zu nahe kämen, bleibt ein Grat stehen */
   const m0=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=idx(x,y);if(form(x,y)+(n1[i]-.5)*.7+(n4[i]-.5)*.5<1.02)m0.push(i)}
@@ -1076,7 +1077,7 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
   for(const i of m0)if(zone(i)){own[i]=0;T[i]=n2[i]>0.75?'forest':'grass'}
   for(const [x,y] of HB.gipfel)ell(x+.5,y+.5,1.6,1.3,i=>{if(own[i]===0||(own[i]<0&&cand[i]>=-1&&cand[i]<=0)){T[i]='mount';fels[i]=1}});
   /* Pass: ein Feld breit, damit niemand am Boss vorbeikommt */
-  const [px,py]=HB.pass[0],[tx,ty]=HB.stadt,cells=[],ein=[];
+  const [px,py]=HB.pass[0],[tx,ty]=HB.stadt,cells=[];
   {const auf=i=>{if(!zone(i))return;own[i]=0;if(!pas(i))T[i]='grass';fels[i]=0;keep[i]=1};
    ell(px+.5,py+.5,1.6,1.6,auf);ell(tx+.5,ty+.5,3.2,3.2,auf);
    /* See, Fluss und Brücken (vor dem sicheren Weg zum Pass, der Wasser nicht anrührt); an jedem Brückenkopf ein Stück Weg */
@@ -1095,7 +1096,7 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
     while(h.size){const [c,u]=h.pop();if(c>d[u])continue;if(u===b)break;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if((own[v]!==0&&!zone(v))||T[v]==='water')continue;
       const nd=c+(own[v]===0&&pas(v)?1:own[v]===0?5:9)*(dx&&dy?1.414:1);if(nd<d[v]){d[v]=nd;pv[v]=u;h.push(nd,v)}}}
     for(let v=b;v>=0;v=pv[v]){own[v]=0;if(!pas(v)){T[v]='grass';fels[v]=0}}}
-   polyTiles(tl(HB.pass),i=>{if(own[i]<0){own[i]=5;cells.push(i)}else if(own[i]===4&&T[i]!=='snow')ein.push(i)});
+   polyTiles(tl(HB.pass),i=>{if(own[i]<0){own[i]=5;cells.push(i)}});
    /* neben dem Pass (außer am Talausgang) nur Fels: Talfelder, die den Pass weiter innen berühren würden, wachsen zu */
    cells.forEach((c,k)=>{for(const [dx,dy] of D8){const j=idx(c%W+dx,((c/W)|0)+dy);if(own[j]<0){T[j]='mount';fels[j]=1}else if(own[j]===0&&k>1&&!keep[j]){T[j]='mount';fels[j]=1;own[j]=-1}}})}
   /* abgeschnittene Flecken zuwachsen lassen */
@@ -1106,10 +1107,10 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
   /* die Vorlage in alle vier Drehlagen übertragen (die Vorlage selbst ist Lage 0) */
   const tpl=[];for(let i=0;i<W*H;i++){if(own[i]===0||own[i]===5)tpl.push([i,T[i],own[i]]);else if(fels[i]&&own[i]<0&&cand[i]>=-1&&cand[i]<=0)tpl.push([i,T[i],-1])}
   for(const [i,,o] of tpl)if(o>=0)own[i]=-1;/* wird gleich als Lage 0 neu vergeben */
-  HB.reg.forEach((R,r)=>{R.cells=cells.map(c=>rI(c,R.q));for(const c of ein)T[rI(c,R.q)]='dirt';
+  HB.reg.forEach((R,r)=>{R.cells=cells.map(c=>rI(c,R.q));
    for(const [i,t,o] of tpl){const j=rI(i,R.q);if(o<0){if(own[j]<0){T[j]=t;fels[j]=1}continue}/* Fels neben Pass und Gipfel: nur Zierde */
     if(own[j]>=0){konflikt++;continue}/* darf nicht vorkommen (Test): zwei Drehlagen auf einem Feld */own[j]=o===5?5+r:r;T[j]=t}
-   for(const c of R.cells)T[c]='dirt';
+   R.cells.forEach((c,k)=>{T[c]=k>R.cells.length>>1?'snow':'dirt'});/* hinter dem Boss liegt schon Schnee */
    const [sx,sy]=hbRot(st%W,(st/W)|0,R.q);R.town=[R.tn,sx,sy];towns.push({name:R.tn,key:R.tn,x:sx,y:sy,owner:-1,cap:0,hb:r})});
   towns.push({name:'Reit im Winkl',key:'Reit im Winkl',x:mx,y:my,owner:-1,cap:0,empty:1});
   /* Zierde (ändert nichts an Wegen): Erdflecken je Tal verschieden, Zierseen im Fels, Bergwald an den Talrändern, dahinter Fels */
@@ -1227,7 +1228,7 @@ function chunkSeen(){const f=G.fog[ME()],k=UI.fogv+':'+ME()+':'+G.W;if(seenCache
  for(let i=0;i<G.W*G.H;i++)if(f[i]){const x=i%G.W,y=(i/G.W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(inMap(nx,ny))a[((ny/CHK)|0)*cw+((nx/CHK)|0)]=1}}seenCache=a;seenKey=k;return a}
 function anyChunk(cx,cy){for(const L of [2,1.5,1,0.75,0.5]){const c=chunks.get(cx+','+cy+','+L);if(c)return c}return null}
 let chunkBudget=1,overview=null;
-function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?'#3d6a2e':t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
+function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?(hbWinter(i)?'#b9c6c4':'#3d6a2e'):t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
 function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);c._u=performance.now();return c}
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
  c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
@@ -1258,7 +1259,7 @@ function wbgObstacles(t,siege){const H=n=>'wbg-h-'+n;
  if(t==='bridge')return ['fass','karren','biertisch','kuebel'].map(H);
  if(t==='grass'||t==='road')return [H('holz'),H('karren'),H('fass'),'laubbaum',H('holz')];
  return null}
-function texKey(i){const t=G.terr[i];return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
+function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
 /* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
@@ -1290,7 +1291,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))},SC=c.getTransform().a||1;
  each((x,y,i)=>{const t=G.terr[i];
   let base=TER[t].c;if(t==='forest')base='#3d7a32';if(t==='mount')base='#7a6e58';
-  const tk=t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t,tex=gtex(tk);
+  const tk=t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t==='forest'&&hbWinter(i)?'snow':t,tex=gtex(tk);
   if(tex){const st=scaled(tex,4*TS*SC),sw=st.width/4,sh=st.height/4;c.drawImage(st,(x%4)*sw,(y%4)*sh,sw,sh,x*TS,y*TS,TS+.5,TS+.5)}
   else{c.fillStyle=base;c.fillRect(x*TS,y*TS,TS+.5,TS+.5);
    for(let k=0;k<7;k++){c.fillStyle=shade(base,0.85+hash(i,k)*0.3);const s=3+hash(i,k+20)*5;c.fillRect(x*TS+hash(i,k+40)*(TS-s),y*TS+hash(i,k+60)*(TS-s),s,s)}
@@ -1312,7 +1313,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
    if(!bridgeOnly||isB(x,y)){c.beginPath();c.arc(cx,cy,w/2,0,7);c.fill()}});c.filter='none'}
  c.textAlign='center';c.textBaseline='middle';
  each((x,y,i)=>{const t=G.terr[i];
-  if(t==='forest'){const snowy=y>0&&G.terr[idx(x,y-1)]==='snow';for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8)}}
+  if(t==='forest'){const winter=hbWinter(i),snowy=winter||(y>0&&G.terr[idx(x,y-1)]==='snow');for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,winter&&IMG.o_schneetanne?'o_schneetanne':con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8)}}
   if(t==='dach'){/* Wasserburg: Altstadthäuser als Bild, je zwei Nachbarn gleich (ruhige Häuserzeilen) */const im=IMG['o_dachhaus'+(1+Math.floor(hash(idx(x>>1,y),3)*4))];if(im){const s=TS*1.55;c.drawImage(scaled(im,Math.ceil(s*SC)),x*TS+TS/2-s/2,y*TS+TS-s+6,s,s)}}
   if(t==='mount')deco(c,'o_berg','⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2,40);
   if(t==='bridge'&&!FULL.g_bridge){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
@@ -3556,7 +3557,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"],[133,"iPhone: auch beim Heldentreffen und in der Stadt flackern die Bilder beim Antippen nicht mehr"],[134,"iPhone: Bilder laden schneller (vor allem auf älteren Geräten), die Leiste unten flackert auch beim Gehen nicht mehr, das Zauberbuch passt auf den Bildschirm"],[135,"Siegbild der Kampagnenkapitel: der Held des Kapitels groß im Hintergrund, seine Helfer davor; Heldeninfo und Knöpfe passen ohne Scrollen darunter"],[136,"nach dem Laden eines Spielstands fehlten manchmal die Leiste unten und die Kopfzeile"],[137,"Kampagne und freies Spiel speichern getrennt: „Allein weiterspielen“ im Hauptmenü, die Kampagne setzt man auf ihrer Seite fort"],[138,"neue Karte „Hinterm Berg“ für bis zu 4 Spieler: vier Täler der Chiemgauer Alpen, jedes Tal kommt nur an einem Pass-Boss vorbei zur Festung Reit im Winkl und zu den Schätzen der Mitte; neue Sagengestalten (Bergriese, Wilde Jagd, Seedrache, Kasermandl, Perchten, Venedigermandl, Weiße Gams)"],[139,"Hinterm Berg: Talnamen von der Karte genommen (gilt für neue Spiele)"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"],[133,"iPhone: auch beim Heldentreffen und in der Stadt flackern die Bilder beim Antippen nicht mehr"],[134,"iPhone: Bilder laden schneller (vor allem auf älteren Geräten), die Leiste unten flackert auch beim Gehen nicht mehr, das Zauberbuch passt auf den Bildschirm"],[135,"Siegbild der Kampagnenkapitel: der Held des Kapitels groß im Hintergrund, seine Helfer davor; Heldeninfo und Knöpfe passen ohne Scrollen darunter"],[136,"nach dem Laden eines Spielstands fehlten manchmal die Leiste unten und die Kopfzeile"],[137,"Kampagne und freies Spiel speichern getrennt: „Allein weiterspielen“ im Hauptmenü, die Kampagne setzt man auf ihrer Seite fort"],[138,"neue Karte „Hinterm Berg“ für bis zu 4 Spieler: vier Täler der Chiemgauer Alpen, jedes Tal kommt nur an einem Pass-Boss vorbei zur Festung Reit im Winkl und zu den Schätzen der Mitte; neue Sagengestalten (Bergriese, Wilde Jagd, Seedrache, Kasermandl, Perchten, Venedigermandl, Weiße Gams)"],[139,"Hinterm Berg: Talnamen von der Karte genommen (gilt für neue Spiele)"],[140,"Hinterm Berg: durch jedes Tal fließt ein Fluss mit drei Brücken in den See an der Stadt, die Mitte ist ganz verschneit (Winterwald), am Talende warten ein Einödhof mit vergrabenem Schatz und eine Erzmine, eine Aussichtskanzel zeigt Pass und Boss"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
