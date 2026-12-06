@@ -127,8 +127,15 @@ Siegquoten (West 22 %, Ost 14 %, Nord 35 %, Süd 29 %) enthalten zusätzlich die
 - **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.
 - **Abt von Seeon** gewinnt als Computer zu oft – untersuchen, betrifft vermutlich alle Karten mit langem Aufbau.
 - **KI gegen Menschen** auf dieser Karte nicht gemessen (`tests/schwierigkeit.js` kennt die Karte noch nicht).
-- Aussehen: die Täler sind Drehkopien; der Spieler hat die Karte gespielt und dazu nichts beanstandet. Die frühere Fassung mit vier
-  eigenen Formen steht im Git (`574afb6`).
+- Aussehen: die Täler sind Drehkopien und sehen dem echten Gebirge kaum ähnlich. Deshalb stehen die **Talnamen** (Priental, Achental,
+  Trauntal, Tirol) seit 12/2026 nicht mehr auf der Karte (Wunsch des Spielers; `R.n` bleibt nur als Bezeichnung im Code und in dieser
+  Datei, der Test prüft, dass sie nicht als Beschriftung auftauchen). Orte, Gipfel, Almen, Seen und Pässe bleiben benannt.
+  Beschriftungen liegen im Spielstand (`G.labels`) – laufende Partien behalten die Namen. Die frühere Fassung mit vier eigenen Formen
+  steht im Git (`574afb6`).
+- **Fluss** (Frage des Spielers, nicht gebaut): fair geht nur im Vorlagental – `terrHinterm` kopiert ihn dann in alle vier Täler
+  (jeder Fluss fließt um eine Vierteldrehung gedreht, also in vier verschiedene Himmelsrichtungen). Wasser ist unpassierbar, also
+  braucht er ein bis zwei Brücken (`bridge`) oder muss am Rand entlang; er teilt das Tal und verlängert Wege, die Fundplätze rechnet
+  `landmarksHB` dann neu (weiter in allen Tälern gleich). Danach Durchbruchstag neu messen.
 - Passnamen sagen dem Spieler nichts (nicht schlimm); Alternative: nach den Bossen benennen.
 - Eigener Text am Spielende, eigene Schatztexte (`CHEST_TXT`) für die vier Schätze der Mitte.
 - Online-Spiel auf der Karte prüfen. Bergbahnen (je Tal eine) hat der Spieler vorerst zurückgestellt.
