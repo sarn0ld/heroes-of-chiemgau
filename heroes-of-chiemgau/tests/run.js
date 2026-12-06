@@ -692,7 +692,7 @@ T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
  if(r.skip)return;ok(r.main>0,'Hauptheld bekam nichts');eq(r.left,1,'Nebenheld behält eine Truppe')},{timeout:30000});
 T('menü: Seitenmenü nennt Karte und wer gegen wen spielt; Hauptmenü verlässt das Spiel',async pg=>{
  const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Stefan',name:'Stefan',team:1},{ai:true,fac:'covenant',team:2}]});A.side(true);await sleep(200);const top=$('#sTop').innerText,sideTxt=$('#side').innerText;
-  const day=G.day;A.menu();await sleep(300);const txt=$('#modal').innerText;const bar0=$('#mact').innerText.trim(),gone0=G===null;__start();A.side(true);await sleep(150);const x=document.getElementById('sideX').innerText.trim();A.side(false);return {top,sideTxt,x,bar:bar0,gone:gone0,back:/Zurück zum Spiel/.test(txt),resume:/Weiterspielen/.test(txt),side:$('#side').classList.contains('open')}});
+  const day=G.day;A.menu();await sleep(300);const txt=$('#modal').innerText;const bar0=$('#mact').innerText.trim(),gone0=G===null;__start();A.side(true);await sleep(150);const x=document.getElementById('sideX').innerText.trim();A.side(false);return {top,sideTxt,x,bar:bar0,gone:gone0,back:/Zurück zum Spiel/.test(txt),resume:/weiterspielen/i.test(txt),side:$('#side').classList.contains('open')}});
  ok(/Chiemgau/.test(r.top)&&/Stefan/.test(r.top)&&/gegen/.test(r.top),'Seitenmenü: '+r.top);ok(r.gone,'Spiel noch offen');ok(!r.back,'„Zurück zum Spiel“ noch da');ok(r.resume,'„Weiterspielen“ fehlt');ok(!r.side,'Seitenmenü offen');eq(r.bar,'','Leiste unten noch sichtbar');ok(!/Losgehen|Zug beenden/.test(r.sideTxt),'Seitenmenü hat noch Losgehen/Zug beenden');ok(r.x.length>0,'Schließen-Knopf im Seitenmenü leer')});
 T('menü: Held im Seitenmenü antippen wählt ihn aus und lässt das Seitenmenü offen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=9999;const h1=__h();h1.x+=1;const h2=hireHero(t);UI.sel=h1.id;A.side(true);await sleep(200);
@@ -828,14 +828,25 @@ T('kampagne: Entwicklung wird gespeichert, übernommen (auch als Computer-Gegner
  eq(r.asAI.o,1,'Juli in Kapitel IV Computer');eq(r.asAI.lv,5,'übernommene Stufe');eq(r.asAI.att,r.d5.att,'übernommener Angriff');eq(r.asAI.sk,JSON.stringify(r.d5.sk),'übernommene Fähigkeiten');
  eq(r.p2.dev.Juli.lv,3,'Wiederholung überschreibt (nicht addiert)');eq(JSON.stringify(r.p2.done),'[0]','erledigt nur einmal');
  eq(r.capLv,6,'Stufengrenze Kapitel I');ok(r.capXp,'Erfahrung über der Grenze verfällt');eq(r.p3.dev.Arne,undefined,'Niederlage speichert nichts')});
-T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigener Stand je Kampagne; freies Spiel unverändert',async pg=>{
- const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',4);G.camp.fired.push('start');/* Dialoge zum Missionsbeginn würden sonst mitten im Vergleich laufen */await sleep(500);closeModal();const h=myHeroes()[0];reveal(0,h.x+6,h.y+6,5);G.day=3;
+T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigener Stand je Kampagne; freies Spiel bleibt daneben erhalten',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_cs_maibaum');__start();autoSave();const free0=localStorage.getItem('kk_auto');
+  campStart('maibaum',4);G.camp.fired.push('start');/* Dialoge zum Missionsbeginn würden sonst mitten im Vergleich laufen */await sleep(500);closeModal();const h=myHeroes()[0];reveal(0,h.x+6,h.y+6,5);G.day=3;
   const ref=JSON.stringify({terr:G.terr,fog:G.fog,objs:G.objs,heroes:G.heroes,players:G.players,camp:G.camp,labels:G.labels,day:G.day});const full=JSON.stringify(G).length;
-  autoSave();const auto=localStorage.getItem('kk_auto'),cs=localStorage.getItem('kk_cs_maibaum');G=null;A.load('kk_auto');await sleep(200);
+  autoSave();const cs=localStorage.getItem('kk_cs_maibaum'),auto1=localStorage.getItem('kk_auto');G=null;A.load('kk_cs_maibaum');await sleep(200);
   const back=JSON.stringify({terr:G.terr,fog:G.fog,objs:G.objs,heroes:G.heroes,players:G.players,camp:G.camp,labels:G.labels,day:G.day});
-  __start();autoSave();const free=localStorage.getItem('kk_auto');
-  return {full,auto:auto.length,cz:/"cz":1/.test(auto),latin:!/[^\x00-\xff]/.test(auto),same:ref===back,cs:cs===auto,free:!/"cz"/.test(free)&&!/"camp":\{/.test(free)}});
- ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.auto<r.full/2,`nicht kleiner: ${r.auto} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.cs,'eigener Kampagnen-Stand fehlt');ok(r.free,'freies Spiel betroffen')});
+  return {full,cs:cs.length,cz:/"cz":1/.test(cs),latin:!/[^\x00-\xff]/.test(cs),same:ref===back,free:auto1===free0&&!/"camp":\{/.test(auto1)}});
+ ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.cs<r.full/2,`nicht kleiner: ${r.cs} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.free,'Einzelspiel in kk_auto verändert')});
+T('kampagne: Einzelspiel läuft neben der Kampagne weiter – Hauptmenü bietet es an, Kampagne hat eigenes Weiterspielen, kein Abbruchbericht; alter Kampagnenstand in kk_auto wird übernommen',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_cs_maibaum');const reps=[];const orig=window.autoReport;window.autoReport=(w,k)=>{reps.push(k||'ende')};
+  __start();const d0=G.day=7;autoSave();A.menu();await sleep(200);
+  campStart('maibaum',1);G.camp.fired.push('start');await sleep(400);closeModal();autoSave();A.menu();await sleep(300);
+  const menu=$('#modal').innerText.replace(/\n/g,' ');const weiter=/Allein weiterspielen.*Tag 7/i.test(menu)&&!/weiterspielen[^·]*Kapitel/i.test(menu),campSub=/läuft: Kapitel II/.test(menu);
+  A.resume();await sleep(400);const einzel=G&&!G.camp&&G.day===d0;A.menu();await sleep(200);
+  A.campResume('maibaum');await sleep(400);const camp=G&&G.camp&&G.camp.m===1;A.menu();await sleep(200);
+  /* alter Stand: Kampagne lag in kk_auto */const cs=localStorage.getItem('kk_cs_maibaum');localStorage.removeItem('kk_cs_maibaum');localStorage.setItem('kk_auto',cs);if(typeof migrateCampAuto==='function')migrateCampAuto();
+  const mig=!localStorage.getItem('kk_auto')&&localStorage.getItem('kk_cs_maibaum')===cs;window.autoReport=orig;
+  return {weiter,campSub,einzel,camp,mig,abort:reps.filter(k=>k==='abort').length,menu}});
+ ok(r.weiter,'Hauptmenü bietet das Einzelspiel nicht an: '+r.menu);ok(r.campSub,'Kampagnenknopf zeigt die laufende Mission nicht');ok(r.einzel,'Einzelspiel nicht weitergespielt');ok(r.camp,'Kampagne nicht weitergespielt');eq(r.abort,0,'Abbruchbericht trotz Weiterspielbarkeit');ok(r.mig,'alter Kampagnenstand nicht übernommen')});
 T('ki: Raubzug – Held (in der eigenen Stadt oder unterwegs) nimmt eine Mine, wenn er im selben Zug zurück in eine Stadt kommt; zu weite oder bewachte Minen nicht, nicht auf leicht',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const out={};
   /* Feld mit Weglänge im Bereich [lo,hi] ab Feld s (für Held h) */
