@@ -1139,7 +1139,7 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
    a==='art'?{type:'art',a:artK[v]}:a==='shrine'?{type:'shrine',sp:spK[0]}:a==='well'?{type:'well'}:{type:a,name:a==='chapel'?'Wallfahrtskapelle':'Maibaum '+ort(R,j)});
   if(a!=='res'&&a!=='mon'&&g)wacht(i,wahl[k],mN(g,f))});
  /* der Boss mitten auf dem Pass */
- HB.reg.forEach(R=>{const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(2,Math.round(HB_BOSS*dm)),boss:1})});
+ HB.reg.forEach(R=>{const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(1,Math.round(HB_BOSS*dm)),boss:1})});
  /* Mitte: alles viermal, jeweils um eine Vierteldrehung weiter; Minen, Artefakte und Schätze in den Nischen hinter ihren Wächtern */
  const u7=uT(7),u7b=uT(7),[nA,nM,nS]=HB.nis;
  for(let q=0;q<4;q++){const P=([dx,dy])=>{for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i};

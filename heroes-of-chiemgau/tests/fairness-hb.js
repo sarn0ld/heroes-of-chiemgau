@@ -30,6 +30,9 @@ const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.ar
  console.log('  Sitzplätze (Zugreihenfolge): Siege '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.win===i).length,res.length)} %`).join(', ')+'   Festung zuerst '+[0,1,2,3].map(i=>`${i+1}. ${pct(res.filter(g=>g.fortWer===i).length,res.length)} %`).join(', ')+'   davon später Sieger '+pct(res.filter(g=>g.fortWer!=null&&g.fortWer===g.win).length,res.filter(g=>g.fortWer!=null).length)+' %   Boss fällt Ø Tag '+[0,1,2,3].map(i=>avg(res.map(g=>g.bossDay[i]).filter(v=>v!=null))).join('/'));
  const byF={};for(const g of res)g.fac.forEach((f,i)=>{const e=byF[f]||(byF[f]={n:0,w:0});e.n++;if(g.win===i)e.w++});
  console.log('  Fraktionen: '+Object.entries(byF).map(([f,e])=>`${f} ${pct(e.w,e.n)} % (n=${e.n})`).join(', ')+`   Festung erobert Ø Tag ${avg(res.map(g=>g.fort).filter(v=>v!=null))} (in ${pct(res.filter(g=>g.fort!=null).length,res.length)} %)`);
+ /* je Fraktion: Aufbau und Durchbruch (wo liegt eine Fraktion zurück?) */
+ for(const f of Object.keys(byF)){const pl=[];for(const g of res)g.fac.forEach((x,i)=>{if(x===f)pl.push([g,i])});const s=d=>avg(pl.filter(([g])=>g.str[d]).map(([g,i])=>g.str[d][i]/(g.str[d].reduce((a,v)=>a+v,0)/4)*100)),bd=pl.map(([g,i])=>g.bossDay[i]).filter(v=>v!=null);
+  console.log(`    ${f.padEnd(11)} Stärke Tag 14/21/28: ${s(14)}/${s(21)}/${s(28)} %   Boss fällt Ø Tag ${avg(bd)}   Festung zuerst ${pct(pl.filter(([g,i])=>g.fortWer===i).length,pl.length)} %   ausgeschieden ${pct(pl.filter(([g,i])=>g.outDay[i]!=null).length,pl.length)} %`)}
  const byH={};for(const g of res)g.held.forEach((h,i)=>{const e=byH[h]||(byH[h]={n:0,w:0});e.n++;if(g.win===i)e.w++});
  console.log('  Helden: '+Object.entries(byH).map(([h,e])=>`${h} ${pct(e.w,e.n)} % (n=${e.n})`).join(', ')+(bossN?`   BOSS=${bossN}`:''));
  console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
