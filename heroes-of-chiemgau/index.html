@@ -1030,6 +1030,8 @@ const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,schnee:6.3,/* Festung Reit im W
     See neben der Stadt; Plätze der vier Gipfelkreuze und zwei Almen. Alles wird für die anderen Täler mitgedreht (hbRot). */
  form:[[11,26,8,5.5],[10.5,35,8.5,8],[10.5,45,8,7.5],[10,55,7,7],[9.5,63.5,6.5,5.5]],stadt:[10,31],pass:[[16,37],[21,37],[23,35],[24,35],[25,36],[27,36]],see:[14,34,2.3,2.6],
  gipfel:[[18,27],[3,25],[3,47],[17,50]],alm:[[6,21],[13,56]],
+ /* am Talende hinter der letzten Brücke: Einödhof mit vergrabenem Schatz (wie der Burgstallhof) am einen Ufer, Erzmine am anderen; Aussichtskanzel am Talrand zur Mitte hin (deckt Pass und Boss auf) */
+ hof:[4,67],mine:[13,66],kanzel:[16,29],
  /* See gleich neben der Stadt, zum Pass hin (man kommt außen herum). Fluss der Vorlage: entspringt in der Kartenecke im Fels, fließt durchs Tal in den See und teilt es der Länge nach in zwei Ufer; die Brücken liegen auf geraden Stücken (Wasser davor und dahinter, Ufer links und rechts) */
  fluss:[[0,72],[8,70],[10,68],[10,65],[8,63],[8,58],[11,55],[11,50],[8,47],[8,44],[10,42],[13,39],[13,36]],bruecke:[[13,38],[11,53],[10,66]],
  /* q = Vierteldrehungen im Uhrzeigersinn gegenüber der Vorlage; gn/an = Namen der Gipfel und Almen in der Reihenfolge der Plätze; orte = nur Beschriftung */
@@ -1150,6 +1152,9 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
  const ort=(R,i)=>{let bn=R.kurz,bd=Math.hypot(i%W-R.town[1],((i/W)|0)-R.town[2]);for(const [n,x,y] of R.orte){const d=Math.hypot(i%W-x,((i/W)|0)-y);if(d<bd){bd=d;bn=n}}return bn};
  HB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y,true);if(i>=0)put(i,R=>({type:'stone',name:'Gipfelkreuz '+R.gn[k]}))});
  HB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0)put(i,R=>({type:'camp',alm:1,name:R.an[k]}))});
+ {const u6=uT(6),u4=uT(4);let i=nah(HB.kanzel[0],HB.kanzel[1],true);if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:14}));
+  i=nah(HB.hof[0],HB.hof[1],true);if(i>=0){put(i,(R,j)=>({type:'castle',hof:1,name:'Einödhof '+ort(R,j),img:'hb-einoedhof'}));wacht(i,u6,mN(6,2))}
+  i=nah(HB.mine[0],HB.mine[1],true);if(i>=0){put(i,(R,j)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+ort(R,j)}));wacht(i,u4,mN(4,1.2))}}
  INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block);if(i<0)return;
   put(i,(R,j)=>a==='mon'?{type:'mon',t:wahl[k],n:mN(v,f)}:a==='res'?{type:'res',kind:v,amt:e[3]}:a==='mine'?{type:'mine',kind:v,owner:-1,name:mineName(v)+' '+ort(R,j)}:a==='chest'?{type:'chest'}:
    a==='art'?{type:'art',a:artK[v]}:a==='shrine'?{type:'shrine',sp:spK[0]}:a==='well'?{type:'well'}:{type:a,name:a==='chapel'?'Wallfahrtskapelle':'Maibaum '+ort(R,j)});
@@ -1664,8 +1669,8 @@ async function interact(h,o){
   case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
   case 'stone':if(o.view){/* Aussichtspunkt: deckt einen großen Umkreis auf */if(hum)sfx('magic');reveal(h.owner,o.x,o.y,o.view);h.vis['s'+o.id]=1;if(hum){UI.fogv++;toast(`${oIc(o)}${o.name}: Weitblick über die ganze Gegend!`)}return 'stay'}if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
-  case 'castle':if(o.done){if(hum)toast(oIc(o)+(o.img==='wbg-burgstallhof'?'Der Schatz vom Burgstallhof ist schon gehoben.':'Das Schloss wurde bereits geplündert.'))}else{o.done=1;if(hum)sfx('art');P.res.gold+=5000;h.arts.push('crown');
-   if(hum)await ask(o.name,(o.img==='wbg-burgstallhof'?'Unter den drei Weiden am Burgstallhof gräbst du einen alten Schatz aus: ':'Im Spiegelsaal findest du ')+'die <b>👑 Krone der Könige</b> (+3 ⚔️, +3 🛡️) und <b>5000 💰</b>!',['Prächtig!'],iconHtml(o.img?'o_'+o.img:'o_schloss','🏛️',180))}return 'stay';
+  case 'castle':if(o.done){if(hum)toast(oIc(o)+(o.hof?'Der Schatz vom '+o.name+' ist schon gehoben.':o.img==='wbg-burgstallhof'?'Der Schatz vom Burgstallhof ist schon gehoben.':'Das Schloss wurde bereits geplündert.'))}else{o.done=1;if(hum)sfx('art');P.res.gold+=5000;h.arts.push('crown');
+   if(hum)await ask(o.name,(o.hof?'Unter der alten Hoflinde gräbst du einen vergrabenen Schatz aus: ':o.img==='wbg-burgstallhof'?'Unter den drei Weiden am Burgstallhof gräbst du einen alten Schatz aus: ':'Im Spiegelsaal findest du ')+'die <b>👑 Krone der Könige</b> (+3 ⚔️, +3 🛡️) und <b>5000 💰</b>!',['Prächtig!'],iconHtml(o.img?'o_'+o.img:'o_schloss','🏛️',180))}return 'stay';
   case 'ferry':{const to=objById(o.to);if(!to)return 'stay';if(h.mp<300){if(hum)toast(oIc(o)+'Zu wenig Bewegungspunkte für die Überfahrt (300 nötig).');return 'stay'}
    let dest=-1;for(const [dx,dy] of D8){const nx=to.x+dx,ny=to.y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){dest=j;break}}
    if(dest<0){if(hum)toast(oIc(o)+'Der Anleger ist belegt.');return 'stay'}
@@ -3052,7 +3057,7 @@ function describeTile(i){
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':ally(o.owner,ME())?'verbündet':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`${oi}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf`;break;
   case 'well':s=`${oi}${o.name||'Magischer Brunnen'} (füllt Mana)`;break;case 'shrine':s=`${oi}${o.name||'Schrein'}: lehrt ${spellIcon(o.sp,18)} ${SP[o.sp].n}`;break;case 'stone':s=o.view?`${oi}${o.name} (deckt die Umgebung auf)`:`${oi}${o.name||'Stein des Wissens'} (+1000 Erfahrung)`;break;
-  case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?' (geplündert)':' – Schatzkammer!'}`;break;case 'deco':s=`${oi}${o.name}`;break;
+  case 'ferry':s=`${oi}${o.name} – Überfahrt nach ${(objById(o.to)||{name:'?'}).name.replace('Anleger ','')} (300 BP)`;break;case 'castle':s=`${oi}${o.name}${o.done?(o.hof?' (Schatz gehoben)':' (geplündert)'):(o.hof?' – hier liegt ein Schatz vergraben!':' – Schatzkammer!')}`;break;case 'deco':s=`${oi}${o.name}`;break;
   case 'mon':s=`${uI(o.t)} ${monWord(o.n)} ${U[o.t].n} – Stärke: ${strVs(heroById(UI.sel),o)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
