@@ -124,6 +124,11 @@ Ein scheinbarer Vorteil eines Startorts kann drei andere Ursachen haben – erst
 Kurze Diagnose statt langer Messung: `battle` umhüllen und Angreifer → Ziel zählen, dazu „wer verliert als Erster seine Stadt“ –
 32 Partien zeigten den Fehler sofort (Platz 1 in 56 % der Partien das erste Opfer).
 
+**Das Menschen-Modell taugt nicht für Zeitpunkte.** Auf „Hinterm Berg“ sagte es den Durchbruch am Pass-Boss für Tag 36–38 voraus,
+der Spieler war im echten Spiel an Tag 22 durch (bei gleicher Übermacht von gut 3-fach – er baut nur schneller auf). Für Siegquoten
+und Vergleiche zwischen Startorten ist es brauchbar, für „wann passiert etwas“ den Spielstand eines echten Spiels ansehen
+(Berichte → `kind:'save'` der Partie, `blog` = alle Kämpfe mit Tag und Stärke, `hist[].s` = Stärke je Spieler und Tag).
+
 ### Wie ein Mess-Skript gebaut ist
 
 Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:

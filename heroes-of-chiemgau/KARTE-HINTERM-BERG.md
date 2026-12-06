@@ -92,21 +92,43 @@ Siegquoten (West 22 %, Ost 14 %, Nord 35 %, Süd 29 %) enthalten zusätzlich die
 - Bei 64 Partien schwankt eine Siegquote um ±5 Punkte (eine Standardabweichung), bei 256 um ±3. Die Täler sind Feld für Feld gleich;
   was bleibt, ist Zufall, Zugreihenfolge, Fraktion und Held.
 - Etwa zwei Drittel der Partien sind nach 100 Tagen entschieden (sonst zählt, wer die meisten Städte hat).
-- **Bosse** (`HB_BOSS=4`): Computer auf „normal“ brechen um Tag 24–27 durch, „schwer“ und „brutal“ um Tag 34–37, das Menschen-Modell
-  um Tag 36–38. Das Modell ist beim Boss nur geschätzt (greift erst bei 3-facher Übermacht an); ob vier Bosse für echte Spieler
-  „etwa drei Wochen“ treffen, zeigt erst das Spiel.
-- **Helden und Fraktionen:** der Abt von Seeon gewinnt als Computer 31–46 % (fair wären 25 %), die Horde auf „normal“ nur 11–17 %. Mit den
-  Helden der Spieler (Juli, Arne, Stefan, David) im Menschen-Modell ist nichts auffällig. Kein Thema der Karte, noch offen.
+- **Bosse** (`HB_BOSS=4` – Entscheidung des Spielers nach seinem ersten Spiel: **so lassen**). Das ist nur der Grundwert:
+  je Stufe mal Monster-Faktor (leicht 0,65 → 3, normal 4, schwer/brutal 1,35 → 5), und wie alle Kreaturen wächst die Gruppe jede Woche
+  um 8 %, aufgerundet – bei so kleinen Gruppen also jede Woche einer mehr (schwer: 5 → 6 → 7 → 8 an Tag 22 → 9 an Tag 29).
+  Im Kampf teilt das Spiel jede Monstergruppe auf bis zu drei Einheiten auf, auch die Bosse.
+- **Wann fällt der Boss** (je 64 Partien, `BOSS=n node tests/fairness-hb.js …`; Boss fällt / Festung fällt):
+
+  | Grundwert | vier „Menschen“ (Modell) | Computer normal |
+  |---|---|---|
+  | 1 (wächst auf 2 an Tag 8, 3 an Tag 15) | Tag 14 / Tag 11 | Tag 12 / Tag 10 |
+  | 2 | Tag 27–29 / Tag 20 | Tag 16–18 / Tag 11 |
+  | 4 | Tag 36–38 / Tag 32–34 | Tag 24–27 / Tag 18–20 |
+
+  Computer auf schwer und brutal (Grundwert 4): Tag 34–37.
+- **Echtes Spiel des Spielers** (12/2026, schwer, Königreich gegen Horde und zweimal Grabesbund, Stand vom Server): Durchbruch an
+  **Tag 22** gegen 8 Bergriesen, Stärke 62.000 gegen 19.600 (3,2-fach), 15 % Verlust – genau das Ziel „etwa drei Wochen, ohne die ganze
+  Armee zu verlieren“. Die Computer brachen an Tag 30, 32 und 34 durch (je 9 Bosse; passt zur Messung). An Tag 22 waren alle vier
+  praktisch gleich stark (62.400 / 64.000 / 65.000 / 61.000). **Das Menschen-Modell lag hier zwei Wochen daneben** (Tag 36–38): ein
+  echter Spieler baut schneller auf, als es annimmt – für den Zeitpunkt des Durchbruchs zählt das echte Spiel, nicht das Modell.
+- **Helden:** der Abt von Seeon gewinnt als Computer 31–46 % (fair wären 25 %). Mit den Helden der Spieler (Juli, Arne, Stefan,
+  David) im Menschen-Modell ist nichts auffällig. Kein Thema der Karte, noch offen.
+- **Fraktionen** (Siegquote je Platz): vier „Menschen“ Horde 22 %, Königreich 27 %, Grabesbund 25 % (896 Partien, Aufbau der Horde
+  100–107 % des Durchschnitts) – kaum ein Unterschied. Nur unter Computern auf **normal** liegt die Horde zurück: 14 % Siege (288
+  Partien), Truppenstärke 86 / 78 / 77 % an Tag 14 / 21 / 28 (Königreich 105–108 %). Auf schwer und brutal uneinheitlich (17–31 %).
+  Im echten Spiel des Spielers (schwer) war die Horde die stärkste Partei: ab Tag 14 108–126 % des Durchschnitts, schlug ihn an Tag 34,
+  nahm die Festung und warf den Abt hinaus; danach rieb sie sich in 18 Kämpfen gegen alle auf. Ein Ausgleich für die Horde käme also
+  höchstens für Computer auf „normal“ in Frage (nie für Menschen, die wären dann bevorzugt) – noch nicht entschieden. Erst prüfen, ob
+  die Horde als Computer auf „normal“ auch auf anderen Karten langsamer aufbaut (dann ist es ein KI-Thema, kein Kartenthema).
 - Im Computer-gegen-Computer-Lauf schlägt Platz 1 seinen Boss etwa zwei Tage später als die anderen (27 statt 24–25, „normal“).
   Ursache unbekannt, wirkt sich auf die Siege nicht aus; im Menschen-Modell nicht zu sehen.
 
 ## Offen
 
-- **Stärke der Bosse:** steht auf 4; mit dem Spieler am echten Spiel prüfen (siehe Messung). „Schwer“ ist mit Tag 34–37 spät.
-- **Helden/Fraktionen** unter Computern ungleich (Abt von Seeon vorn, Horde hinten) – untersuchen, betrifft vermutlich alle Karten mit langem Aufbau.
+- **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.
+- **Abt von Seeon** gewinnt als Computer zu oft – untersuchen, betrifft vermutlich alle Karten mit langem Aufbau.
 - **KI gegen Menschen** auf dieser Karte nicht gemessen (`tests/schwierigkeit.js` kennt die Karte noch nicht).
-- Aussehen: die Täler sind Drehkopien, also nicht mehr „jedes anders“; der Spieler hat die Windrad-Fassung noch nicht gesehen.
-  Die frühere Fassung mit vier eigenen Formen steht im Git (`574afb6`).
+- Aussehen: die Täler sind Drehkopien; der Spieler hat die Karte gespielt und dazu nichts beanstandet. Die frühere Fassung mit vier
+  eigenen Formen steht im Git (`574afb6`).
 - Passnamen sagen dem Spieler nichts (nicht schlimm); Alternative: nach den Bossen benennen.
 - Eigener Text am Spielende, eigene Schatztexte (`CHEST_TXT`) für die vier Schätze der Mitte.
 - Online-Spiel auf der Karte prüfen. Bergbahnen (je Tal eine) hat der Spieler vorerst zurückgestellt.
