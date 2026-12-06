@@ -161,6 +161,13 @@ Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horiz
 - `img/ui/brief.webp`: versiegelter Brief (Codex, Vorlage `ui/schriftrolle`), Emoji ✉ in Brief-Dialogen
 - `maibaum-leer.webp` (Kampagne, Kapitel II): leerer Maibaumständer nach dem Diebstahl, Sockel wie beim Maibaum (Codex, Vorlage `maibaum`); ein Objekt nutzt beide über `o.img`
 
+## Karte „Hinterm Berg“
+
+- `img/objekte/schneetanne.webp`: tief verschneite Tanne (Codex, Vorlage `tanne`) für den Winterwald um die verschneite Mitte; wird nur auf dieser Karte geladen (`o_schneetanne`, gezeichnet über `hbWinter`)
+- `img/objekte/hb-einoedhof.webp`: oberbayerischer Bergbauernhof mit Hoflinde, Brunnentrog und halb ausgegrabener Schatztruhe (Codex, Vorlagen `wbg-burgstallhof` + `almhuette`); Schatz am Talende (`type:'castle'`, `hof:1`)
+- `img/objekte/hb-drei-linden.webp`: drei uralte Linden mit Bildstock und Bank (Codex, Vorlagen `wbg-burgstallhof` + `hb-einoedhof`); Schrein „Die drei Linden“, lehrt einen starken Zauber
+- Die Aussichtskanzel nutzt `wbg-schoene-aussicht`.
+
 ## Karte „Wasserburg“ (nur dort geladen)
 
 - `img/gelaende/pflaster.webp`, `leite.webp` (Innleite) und die Wasserburger Fassungen `wbg-grass`, `wbg-water`, `wbg-forest`, `wbg-road` (abgestimmt auf die Häuser)

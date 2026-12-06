@@ -1032,7 +1032,7 @@ const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,/* Festung Reit im Winkl in der
  form:[[11,26,8,5.5],[10.5,35,8.5,8],[10.5,45,8,7.5],[10,55,7,7],[9.5,63.5,6.5,5.5]],stadt:[10,31],pass:[[16,37],[21,37],[23,35],[24,35],[25,36],[27,36]],see:[14,34,2.3,2.6],
  gipfel:[[18,27],[3,25],[3,47],[17,50]],alm:[[6,21],[13,56]],
  /* am Talende hinter der letzten Brücke: Einödhof mit vergrabenem Schatz (wie der Burgstallhof) am einen Ufer, Erzmine am anderen; Aussichtskanzel am Talrand zur Mitte hin (deckt Pass und Boss auf) */
- hof:[4,67],mine:[13,66],kanzel:[16,29],
+ hof:[4,67],mine:[13,66],kanzel:[16,29],linden:[9,24],/* die drei Linden im Norden des Tals lehren einen der starken Zauber (Stufe 2) */
  /* See gleich neben der Stadt, zum Pass hin (man kommt außen herum). Fluss der Vorlage: entspringt in der Kartenecke im Fels, fließt durchs Tal in den See und teilt es der Länge nach in zwei Ufer; die Brücken liegen auf geraden Stücken (Wasser davor und dahinter, Ufer links und rechts) */
  fluss:[[0,72],[8,70],[10,68],[10,65],[8,63],[8,58],[11,55],[11,50],[8,47],[8,44],[10,42],[13,39],[13,36]],bruecke:[[13,38],[11,53],[10,66]],
  /* q = Vierteldrehungen im Uhrzeigersinn gegenüber der Vorlage; gn/an = Namen der Gipfel und Almen in der Reihenfolge der Plätze; orte = nur Beschriftung */
@@ -1153,7 +1153,8 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
  const ort=(R,i)=>{let bn=R.kurz,bd=Math.hypot(i%W-R.town[1],((i/W)|0)-R.town[2]);for(const [n,x,y] of R.orte){const d=Math.hypot(i%W-x,((i/W)|0)-y);if(d<bd){bd=d;bn=n}}return bn};
  HB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y,true);if(i>=0)put(i,R=>({type:'stone',name:'Gipfelkreuz '+R.gn[k]}))});
  HB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0)put(i,R=>({type:'camp',alm:1,name:R.an[k]}))});
- {const u6=uT(6),u4=uT(4);let i=nah(HB.kanzel[0],HB.kanzel[1],true);if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:14}));
+ {const u6=uT(6),u4=uT(4);let i=nah(HB.kanzel[0],HB.kanzel[1],true);if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));
+  {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(HB.linden[0],HB.linden[1],true);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp}));wacht(i,u5,mN(5,1.2))}}
   i=nah(HB.hof[0],HB.hof[1],true);if(i>=0){put(i,(R,j)=>({type:'castle',hof:1,name:'Einödhof '+ort(R,j),img:'hb-einoedhof'}));wacht(i,u6,mN(6,2))}
   i=nah(HB.mine[0],HB.mine[1],true);if(i>=0){put(i,(R,j)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+ort(R,j)}));wacht(i,u4,mN(4,1.2))}}
  INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block);if(i<0)return;
@@ -1667,7 +1668,7 @@ async function interact(h,o){
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'maypole':if(o.off){if(hum)toast(oIc(o)+o.name+': '+(o.offTxt||'Der Ständer ist leer – hier ist kein Glück zu holen.'));return 'stay'}if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
-  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask('⛪ '+(o.name||'Schrein der Magie'),`Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml('o_kloster','⛪',150))}return 'stay';
+  case 'shrine':if(h.spells.includes(o.sp)){if(hum)toast(`${oIc(o)}Du kennst ${SP[o.sp].n} bereits.`)}else{h.spells.push(o.sp);if(hum)sfx('magic');if(hum)await ask((o.img?'':'⛪ ')+(o.name||'Schrein der Magie'),`${o.img?'Im Schatten der uralten Bäume leuchten die Runen am Bildstock auf. ':''}Du lernst den Zauber <b>${spellIcon(o.sp,22)} ${SP[o.sp].n}</b>.<div class=small style="margin-top:6px">${spellText(o.sp,h)}</div>`,['OK'],iconHtml(o.img?'o_'+o.img:'o_kloster','⛪',o.img?180:150))}return 'stay';
   case 'stone':if(o.view){/* Aussichtspunkt: deckt einen großen Umkreis auf */if(hum)sfx('magic');reveal(h.owner,o.x,o.y,o.view);h.vis['s'+o.id]=1;if(hum){UI.fogv++;toast(`${oIc(o)}${o.name}: Weitblick über die ganze Gegend!`)}return 'stay'}if(h.vis['s'+o.id]){if(hum)toast(oIc(o)+'Dieser Stein hat dich bereits gelehrt.')}else{h.vis['s'+o.id]=1;if(hum)sfx('magic');if(hum)toast(`${oIc(o)}${o.name||'Stein des Wissens'}: +1000 Erfahrung`);await gainXp(h,1000)}return 'stay';
   case 'mon':await fightMonster(h,o);return 'stay';
   case 'castle':if(o.done){if(hum)toast(oIc(o)+(o.hof?'Der Schatz vom '+o.name+' ist schon gehoben.':o.img==='wbg-burgstallhof'?'Der Schatz vom Burgstallhof ist schon gehoben.':'Das Schloss wurde bereits geplündert.'))}else{o.done=1;if(hum)sfx('art');P.res.gold+=5000;h.arts.push('crown');
@@ -2344,7 +2345,7 @@ function drawObj(o){
   case 'mine':iconMap(k,{gold:'🍺',wood:'🪚',ore:'⛏️',crystal:'🏭'}[o.kind],cx-3,cy+2,28,true);if(!IMG[k])emoji(RICON[o.kind],cx+13,cy-12,15);flag(x+3,y+2,ownerCol(o.owner));break;
   case 'chapel':iconMap(k,'⛪',cx,cy,30,true);break;case 'maypole':iconMap(k,'🎋',cx,cy,30,true);break;
   case 'well':iconMap(k,'⛲',cx,cy,30,true);break;
-  case 'shrine':iconMap(k,o.name?'⛪':'⛩️',cx,cy,30,true);break;
+  case 'shrine':iconMap(k,o.name?'⛪':'⛩️',cx,o.img?cy-4:cy,o.img?40:30,true);break;
   case 'stone':iconMap(k,o.name?'✝️':'🗿',cx,cy,30,true);break;
   case 'ferry':iconMap(k,'⛴️',cx,cy,30,true);break;
   case 'castle':iconMap(k,'🏛️',cx,cy-4,40,true);break;

@@ -43,11 +43,27 @@ und die Siegquoten um rund 20 Punkte; Nachstellen je Tal hätte kein Ende gefund
   (Gipfel, Almen, Dörfer, Minen) und der Boss unterscheiden sich. Der Test prüft die Vierteldrehung Feld für Feld und Objekt für Objekt.
 - Die Geografie stimmt dadurch nur noch grob: Aschau im Westen mit dem Tal nach Süden (Sachrang), Marquartstein im Norden, Ruhpolding im
   Osten (Inzell im Nordosten), Walchsee im Süden mit Kössen und Waidring östlich davon. Fairness geht vor (Entscheidung des Spielers).
-- Die Mitte ist ein rundlicher Kessel (`hbKessel`, etwa ±9 Felder) mit **Schneefeld um die Festung** (`hbSchnee`; das Stadtbild von
-  Reit im Winkl ist verschneit – Wunsch des Spielers). Schnee kostet mehr Bewegung, liegt aber drehsymmetrisch und nur in der Mitte.
+- Die Mitte ist ein rundlicher Kessel (`hbKessel`, etwa ±9 Felder) und **ganz verschneit** (Wunsch des Spielers 12/2026; vorher nur ein
+  Schneefeld um die Festung, dessen Rand immer kantig aussah). Auch die Festung und das Passstück hinter jedem Boss liegen im Schnee.
+  Schnee kostet mehr Bewegung (150), liegt aber drehsymmetrisch und nur in der Mitte. Der Wald um den Kessel wird als **Winterwald**
+  gezeichnet (`hbWinter`: Wald bis drei Felder neben Schnee und höchstens 15 Felder von der Festung → Schneeboden und `o_schneetanne`;
+  nur Darstellung, je Spielstand einmal berechnet, das Bild wird nur auf dieser Karte geladen).
   Je Viertel drei Nischen am Rand (Artefakt, Goldmine, Schatz), dazu Alm und drei Rohstoffhaufen (2000 Gold, 8 Kristall, 12 Holz) –
   in jedem Viertel genau dasselbe, nur Artefakt und Schatzname unterscheiden sich.
 - Zwischen den Tälern Bergwald und Fels (beides unpassierbar). Erde ist nur Zierde (gleiche Wegkosten wie Wiese).
+- **Fluss, See, Sumpf (Wünsche des Spielers 12/2026):** `HB.fluss` entspringt in der Kartenecke im Fels, fließt durchs ganze Tal und mündet
+  in den See (`HB.see`), der gleich neben der Stadt zum Pass hin liegt. Um den See kommt man außen herum (Ufer ringsum begehbar, stellenweise
+  Sumpf, Wegkosten 175); Sumpf liegt auch dort, wo der Fluss aus dem Fels auf die Wiese trifft. Drei Brücken (`HB.bruecke`: direkt unter dem
+  See beim Pass, Talmitte, Talende) mit einem Stück Weg an jedem Brückenkopf; jede Brücke muss auf einem geraden Flussstück liegen
+  (`HB.dbg.steg` zählt die gültigen). Der sichere Weg Stadt → Pass rührt Wasser nicht an (sonst entstünde eine Furt). Fundplätze liegen nie
+  auf oder neben Brücken (`steg` in `landmarksHB`). Alles steht in der Vorlage und wird mitgedreht – jeder Fluss fließt in eine andere
+  Himmelsrichtung.
+- **Besondere Orte je Tal (Wünsche des Spielers 12/2026), feste Plätze in der Vorlage:** Aussichtskanzel am Talrand zur Mitte hin
+  (`HB.kanzel`, `view:18`, deckt Pass, Boss und den Rand der Mitte auf; Bild der Schönen Aussicht von Wasserburg), „Die drei Linden“ im Norden
+  (`HB.linden`, Schrein mit eigenem Bild, lehrt einen der starken Zauber der Stufe 2 – je Partie ausgelost, in allen Tälern derselbe, Wächter
+  Stufe 5), am Talende hinter der letzten Brücke der Einödhof (`HB.hof`, wie der Burgstallhof: 5000 Gold und Krone der Könige, Wächter Stufe 6)
+  und am anderen Ufer eine Erzmine (`HB.mine`, Wächter Stufe 4; Erz statt Gold, damit der Aufbau nicht schneller wird).
+- Talnamen stehen nicht mehr auf der Karte, Ortsnamen sind vom Wasser weggerückt.
 - Vorsicht bei Änderungen an `HB.pass`: der Passanfang muss im Tal liegen. Sonst ist der Pass nicht verbunden und `fixReach` in `genWorld`
   schlägt still einen Weg frei (dann ist `HB.dbg.weg` leer – der Test prüft das).
 
@@ -121,6 +137,18 @@ Siegquoten (West 22 %, Ost 14 %, Nord 35 %, Süd 29 %) enthalten zusätzlich die
   die Horde als Computer auf „normal“ auch auf anderen Karten langsamer aufbaut (dann ist es ein KI-Thema, kein Kartenthema).
 - Im Computer-gegen-Computer-Lauf schlägt Platz 1 seinen Boss etwa zwei Tage später als die anderen (27 statt 24–25, „normal“).
   Ursache unbekannt, wirkt sich auf die Siege nicht aus; im Menschen-Modell nicht zu sehen.
+
+### Nach dem Umbau mit Fluss, See, Sumpf und verschneiter Mitte (12/2026)
+
+Gemessen ohne die drei Linden und mit Sichtweite 14 der Kanzel (beides kam danach), je 128 Partien:
+
+| Messung | Täler West/Ost/Nord/Süd | Stärke Tag 14/21/28 | Boss fällt | Festung fällt | beendet bis Tag 100 |
+|---|---|---|---|---|---|
+| vier Computer normal | 24 / 25 / 32 / 19 % | 92–109 % | Tag 24–27 | Tag 18–19 | 78 von 128, Ø 78 Tage |
+| vier Menschen (`MENSCH=6,0.7,3`, hard) | 27 / 26 / 27 / 20 % | 96–104 % | Tag 35–39 | Tag 31 | 92 von 128, Ø 79 Tage |
+
+Durchbruch und Aufbau sind unverändert gegenüber der Karte ohne Fluss (Boss Tag 24–27 bzw. 36–38). Die Täler sind genaue Kopien,
+die Unterschiede in den Siegquoten sind Streuung (bei 128 Partien etwa ±4 Punkte je Tal).
 
 ## Offen
 
