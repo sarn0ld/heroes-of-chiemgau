@@ -59,7 +59,7 @@ und die Siegquoten um rund 20 Punkte; Nachstellen je Tal hätte kein Ende gefund
   auf oder neben Brücken (`steg` in `landmarksHB`). Alles steht in der Vorlage und wird mitgedreht – jeder Fluss fließt in eine andere
   Himmelsrichtung.
 - **Besondere Orte je Tal (Wünsche des Spielers 12/2026), feste Plätze in der Vorlage:** Aussichtskanzel am Talrand zur Mitte hin
-  (`HB.kanzel`, `view:18`, deckt Pass, Boss und den Rand der Mitte auf; Bild der Schönen Aussicht von Wasserburg), „Die drei Linden“ im Norden
+  (`HB.kanzel`, `view:18`, deckt Pass, Boss und den Rand der Mitte auf; Bild der Schönen Aussicht von Wasserburg), „Die drei Linden“ ganz im Norden direkt am Bergrand
   (`HB.linden`, Schrein mit eigenem Bild, lehrt einen der starken Zauber der Stufe 2 – je Partie ausgelost, in allen Tälern derselbe, Wächter
   Stufe 5), am Talende hinter der letzten Brücke der Einödhof (`HB.hof`, wie der Burgstallhof: 5000 Gold und Krone der Könige, Wächter Stufe 6)
   und am anderen Ufer eine Erzmine (`HB.mine`, Wächter Stufe 4; Erz statt Gold, damit der Aufbau nicht schneller wird).
@@ -140,7 +140,7 @@ Siegquoten (West 22 %, Ost 14 %, Nord 35 %, Süd 29 %) enthalten zusätzlich die
 
 ### Nach dem Umbau mit Fluss, See, Sumpf und verschneiter Mitte (12/2026)
 
-Gemessen ohne die drei Linden und mit Sichtweite 14 der Kanzel (beides kam danach), je 128 Partien:
+Gemessen ohne die drei Linden und mit Sichtweite 14 der Kanzel, je 128 Partien (eine Kontrolle mit Linden und Sichtweite 18, je 64 Partien, ergab dasselbe: Boss Tag 25–27 bzw. 36–38, Festung Tag 19 bzw. 32):
 
 | Messung | Täler West/Ost/Nord/Süd | Stärke Tag 14/21/28 | Boss fällt | Festung fällt | beendet bis Tag 100 |
 |---|---|---|---|---|---|
