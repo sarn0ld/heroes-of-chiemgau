@@ -1030,12 +1030,14 @@ const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,schnee:4.3,/* Festung Reit im W
     See neben der Stadt; Plätze der vier Gipfelkreuze und zwei Almen. Alles wird für die anderen Täler mitgedreht (hbRot). */
  form:[[11,26,8,5.5],[10.5,35,8.5,8],[10.5,45,8,7.5],[10,55,7,7],[9.5,63.5,6.5,5.5]],stadt:[10,31],pass:[[16,37],[21,37],[23,35],[24,35],[25,36],[27,36]],see:[10.5,25.5,1.3,2.4],
  gipfel:[[18,27],[3,25],[3,47],[17,50]],alm:[[6,21],[13,56]],
+ /* Fluss der Vorlage: von der Quelle im Fels am Talende in den See; teilt das Tal der Länge nach in zwei Ufer, die Brücken liegen auf geraden Stücken (Wasser davor und dahinter, Ufer links und rechts) */
+ fluss:[[11,27],[13,29],[13,37],[10,40],[8,42],[8,47],[11,50],[11,55],[8,58],[8,63],[10,65],[10,70]],bruecke:[[13,33],[8,45],[11,53],[8,61]],
  /* q = Vierteldrehungen im Uhrzeigersinn gegenüber der Vorlage; gn/an = Namen der Gipfel und Almen in der Reihenfolge der Plätze; orte = nur Beschriftung */
  reg:[
-  {k:'west',q:0,n:'Priental',tn:'Aschau im Chiemgau',kurz:'Aschau',pn:'Klobenstein',boss:'hb_riese',gn:['Kampenwand','Hochries','Heuberg','Geigelstein'],an:['Käseralm','Priener Hütte'],see:'Bärnsee',orte:[['Sachrang',10,59]]},
-  {k:'ost',q:2,n:'Trauntal',tn:'Ruhpolding',kurz:'Ruhpolding',pn:'Dreiseengebiet',boss:'hb_drache',gn:['Dürrnbachhorn','Sonntagshorn','Rauschberg','Hochfelln'],an:['Röthelmoosalm','Brander Alm'],see:'Förchensee',orte:[['Inzell',63,7]]},
-  {k:'nord',q:1,n:'Achental',tn:'Marquartstein',kurz:'Marquartstein',pn:'Masererpass',boss:'hb_jagd',gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg'],an:['Staudacher Alm','Piesenhausener Hochalm'],see:'Wössner See',orte:[['Grassau',45,4],['Unterwössen',37,16],['Schleching',24,12]]},
-  {k:'sued',q:3,n:'Tirol',tn:'Walchsee',kurz:'Walchsee',pn:'Eggenalm',boss:'hb_kaser',gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn'],an:['Gwirchtalm','Stallenalm'],see:'Walchsee',orte:[['Kössen',46,63],['Waidring',62,64]]}],
+  {k:'west',q:0,n:'Priental',tn:'Aschau im Chiemgau',kurz:'Aschau',pn:'Klobenstein',boss:'hb_riese',gn:['Kampenwand','Hochries','Heuberg','Geigelstein'],an:['Käseralm','Priener Hütte'],see:'Bärnsee',orte:[['Sachrang',12,59]]},
+  {k:'ost',q:2,n:'Trauntal',tn:'Ruhpolding',kurz:'Ruhpolding',pn:'Dreiseengebiet',boss:'hb_drache',gn:['Dürrnbachhorn','Sonntagshorn','Rauschberg','Hochfelln'],an:['Röthelmoosalm','Brander Alm'],see:'Förchensee',orte:[['Inzell',65,5]]},
+  {k:'nord',q:1,n:'Achental',tn:'Marquartstein',kurz:'Marquartstein',pn:'Masererpass',boss:'hb_jagd',gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg'],an:['Staudacher Alm','Piesenhausener Hochalm'],see:'Wössner See',orte:[['Grassau',45,4],['Unterwössen',37,16],['Schleching',22,14]]},
+  {k:'sued',q:3,n:'Tirol',tn:'Walchsee',kurz:'Walchsee',pn:'Eggenalm',boss:'hb_kaser',gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn'],an:['Gwirchtalm','Stallenalm'],see:'Walchsee',orte:[['Kössen',43,60],['Waidring',64,67]]}],
  zier:[[50.5,33,1.5,.9,'Lödensee',50.5,31.6],[50.5,39.2,1.5,.9,'Weitsee',50.5,41]],/* Zierseen im Fels neben dem Ostpass (nicht begehbar, ändern nichts) */
  mitteAlm:['Hindenburghütte','Nattersbergalm','Winklmoosalm','Hemmersuppenalm'],schatz:['Schmugglergold vom Klobenstein','Zollkasse am Masererpass','Flößerschatz vom Weitsee','Säumerschatz der Eggenalm']};
 let HB_BOSS=4;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich); gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
@@ -1073,6 +1075,11 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
   const [px,py]=HB.pass[0],[tx,ty]=HB.stadt,cells=[],ein=[];
   {const auf=i=>{if(!zone(i))return;own[i]=0;if(!pas(i))T[i]='grass';fels[i]=0;keep[i]=1};
    ell(px+.5,py+.5,1.6,1.6,auf);ell(tx+.5,ty+.5,3.2,3.2,auf);
+   /* Fluss und Brücken (vor dem sicheren Weg zum Pass, damit der über die Brücke führt statt eine Furt zu schlagen); an jedem Brückenkopf ein Stück Weg */
+   polyTiles(tl(HB.fluss),i=>{if(own[i]===0)T[i]='water';else if(own[i]<0&&cand[i]>=-1&&cand[i]<=0&&!keep[i]){T[i]='water';fels[i]=1}});
+   HB.steg=0;for(const [x,y] of HB.bruecke){const i=idx(x,y),w=(dx,dy)=>T[idx(x+dx,y+dy)]==='water',u=(dx,dy)=>{const j=idx(x+dx,y+dy);return own[j]===0&&T[j]!=='water'};
+    const quer=w(0,-1)&&w(0,1)&&u(-1,0)&&u(1,0)?[[-1,0],[1,0]]:w(-1,0)&&w(1,0)&&u(0,-1)&&u(0,1)?[[0,-1],[0,1]]:null;if(T[i]!=='water'||!quer)continue;
+    T[i]='bridge';keep[i]=1;HB.steg++;for(const [dx,dy] of quer){const j=idx(x+dx,y+dy);T[j]='road';keep[j]=1}}
    /* Stadt und Passzugang sicher verbinden: billigster Weg durchs Tal, Wald und Fels darauf werden Wiese */
    {const a=idx(tx,ty),b=idx(px,py),d=new Float64Array(W*H).fill(Infinity),pv=new Int32Array(W*H).fill(-1),h=new Heap();d[a]=0;h.push(0,a);
     while(h.size){const [c,u]=h.pop();if(c>d[u])continue;if(u===b)break;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(own[v]!==0&&!zone(v))continue;
@@ -1103,7 +1110,7 @@ function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,ow
    for(let i=0;i<W*H;i++)if(T[i]==='mount'&&!fels[i]&&d[i]+(n4[i]-.5)*3.2<=2.9)T[i]='forest'}
   const cnt=r=>{let c=0;for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i))c++;return c},DF=hbDist(idx(mx,my));
   HB.reg.forEach((R,r)=>{let sx=0,sy=0,c=0;for(let i=0;i<W*H;i++)if(own[i]===r&&pas(i)){sx+=i%W;sy+=(i/W)|0;c++}R.mitte=[sx/c+.5,sy/c+.5]});
-  HB.own=own;HB.dbg={konflikt,felder:HB.reg.map((R,r)=>cnt(r)),weg:towns.slice(0,4).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
+  HB.own=own;HB.dbg={konflikt,steg:HB.steg,felder:HB.reg.map((R,r)=>cnt(r)),weg:towns.slice(0,4).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen */
  HB.reg.forEach((R,r)=>{/* keine Talnamen: die Täler sind Kopien eines Vorlagentals und sehen dem echten Gebirge kaum ähnlich (Wunsch des Spielers) */
   for(const [n,x,y] of R.orte)L.push({t:n,x:x+.5,y:y+.5,k:'village'});for(const [n,x,y] of R.gipfel)L.push({t:n,x:x+.5,y:y+1.15,k:'mount'});
@@ -1126,7 +1133,8 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
  const r0=HB.reg.findIndex(R=>R.q===0),t=towns.find(o=>o.name===HB.reg[r0].tn),D=hbDist(idx(t.x,t.y),v=>own[v]===r0),[px,py]=HB.pass[0];let far=0;for(let i=0;i<W*H;i++)if(own[i]===r0&&D[i]<Infinity&&D[i]>far)far=D[i];
  const stauch=Math.min(1.2,(far-250)/(INV[INV.length-1][1]*100))/* bis ans Talende verteilen, höchstens ein Fünftel weiter */;HB.dbg.far=Math.round(far);
  const put=(i,f)=>HB.reg.forEach((R,r)=>{const j=rI(i,R.q);occ[j]=1;at(j,f(R,j))});
- const ok=(i,block)=>own[i]===r0&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(((i/W)|0)-t.y))>2&&Math.hypot(i%W-px,((i/W)|0)-py)>2.5&&(!block||pnb(i)>=7);
+ const steg=i=>{const x=i%W,y=(i/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const t=G.terr[idx(x+dx,y+dy)];if(t==='bridge'||t==='road')return true}return false};/* Brücken und Brückenköpfe bleiben frei */
+ const ok=(i,block)=>own[i]===r0&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(((i/W)|0)-t.y))>2&&Math.hypot(i%W-px,((i/W)|0)-py)>2.5&&(!block||pnb(i)>=7);
  const streu=i=>(Math.imul(i+977,2654435761)>>>8)%160;/* fester Zufall je Feld: sonst lägen alle Funde in einer Reihe genau in Zeile und Spalte der Stadt */
  const platz=(d,block)=>{const z=d*100*stauch;let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.abs(D[i]-z)+streu(i);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
  const nah=(x,y,block)=>{let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.hypot(i%W-x,((i/W)|0)-y);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
