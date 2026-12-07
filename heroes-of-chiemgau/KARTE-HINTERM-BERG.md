@@ -150,6 +150,8 @@ Gemessen ohne die drei Linden und mit Sichtweite 14 der Kanzel, je 128 Partien (
 Durchbruch und Aufbau sind unverändert gegenüber der Karte ohne Fluss (Boss Tag 24–27 bzw. 36–38). Die Täler sind genaue Kopien,
 die Unterschiede in den Siegquoten sind Streuung (bei 128 Partien etwa ±4 Punkte je Tal).
 
+- **Täler zufällig (07.12.2026, Wunsch des Spielers):** Bis dahin bekam Spieler 1 immer das linke Tal (Aschau). Jetzt lost `genWorld` die Täler aus; `HB_FEST=1` stellt die feste Reihenfolge wieder her (Test, `tests/fairness-hb.js` mit „dreh“).
+
 ## Offen
 
 - **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.
