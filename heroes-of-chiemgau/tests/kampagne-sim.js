@@ -21,12 +21,15 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
     out.gain=G.players[0].res.wood;/* Einnahmen zählen: Tageseinkommen und Aufsammeln (Bauen zieht ab, zählt hier nicht) */const snap=()=>{const d=G.day;out.gold[d]=G.players[1].res.gold;const h=G.heroes.filter(h=>h.owner===1).sort((a,b)=>armyStr(b.army,b)-armyStr(a.army,a))[0];out.lead[d]=h?Math.round(armyStr(h.army,h)):0};snap();/* Gold des Gegners und Stärke seines stärksten Helden zu jedem Tagesbeginn */const _nd=newDay,_ia=interact;newDay=function(){const w=G.players[0].res.wood;_nd();snap();out.gain+=Math.max(0,G.players[0].res.wood-w)};interact=async function(h,o){const w=G.players[0].res.wood,r=await _ia(h,o);if(h.owner===0)out.gain+=Math.max(0,G.players[0].res.wood-w);return r};const _mh=moveHero,_bt=battle,hn=h=>baseName(h.name);/* je Held bis Tag 14: Felder gelaufen (verbrauchte Bewegungspunkte / 100) und Angriffe (auf Helden, Städte, Monster) */
     moveHero=async function(h,st){const m0=h.mp,r=await _mh(h,st);if(G.day<=14&&h.name)out.mv[hn(h)]=(out.mv[hn(h)]||0)+Math.max(0,m0-h.mp)/100;return r};
     battle=async function(a,d){if(G.day<=14&&a.kind==='hero'&&a.hero){const o=out.att[hn(a.hero)]||(out.att[hn(a.hero)]={hero:0,town:0,mon:0});o[d.kind]=(o[d.kind]||0)+1}return _bt(a,d)};
+    /* Kampagnen-Ereignisse (Missionsbeginn, Tagesereignisse wie Heinz' Bekanntmachung mit „wake“, Zeitlimit) laufen im Spiel nur in campTurn, und das nur am Zug eines Menschen (myTurn) –
+       hier ist Spieler 0 ein Computer: vor seinem Zug campTurn mit myTurn=true ausführen. Ohne das blieben Parteien mit „hold“ (Heinz in Kapitel I, Stefan in Kapitel II) für immer daheim (bis 12/2026 so gemessen). */
+    const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};
     UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;
      if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
-    newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;return out},[M,V,process.env.SET||'',DEVJ]);
+    newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;aiTurn=_at;return out},[M,V,process.env.SET||'',DEVJ]);
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,2));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');

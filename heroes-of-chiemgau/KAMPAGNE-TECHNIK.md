@@ -176,6 +176,10 @@ Jede Etappe wird auf dem Sitzungs-Zweig gebaut und getestet und geht erst fertig
 
 **Balance messen:** Die vorhandenen Messungen lassen Computer gegeneinander bis zur Vernichtung spielen; Missionen mit Zielen messen sie nicht. Geplant ist ein eigenes Skript `tests/kampagne.js`, das die Menschenseite mit dem Menschen-Modell (`tests/mensch-modell.js`) und einem einfachen Zieltreiber spielt und je Mission Siegquote und Dauer liefert – als Richtwert, wie üblich in 100er-Etappen von Haiku-Subagenten. Für das Finale (reine Eroberung) geht das direkt, für IV zählt vor allem die gemessene Wegezeit. Den Rest zeigen Probespiele auf der Vorschau und die Berichte.
 
+**Achtung bei Messungen mit `tests/kampagne-sim.js` (12/2026):** Kampagnen-Ereignisse laufen im Spiel nur in `campTurn`, und das nur am Zug eines Menschen (`myTurn`). In der Simulation ist Spieler 0 ein Computer – bis 07.12.2026 wurden dort deshalb keine Tagesereignisse ausgelöst, und Parteien mit `hold` blieben für immer daheim (Heinz in Kapitel I seit 05.12., Stefan in Kapitel II). Messungen dieser Kapitel aus dieser Zeit taugen nicht. Jetzt führt das Skript vor dem Zug von Spieler 0 `campTurn` aus. Das Menschen-Modell lässt außerdem gern seine Schützen in der Stadt (Juli zieht in Kapitel I mit 5.959 statt 8.405 los) – es spielt Kapitel I deutlich schwächer als ein Mensch.
+
+**Kapitel I, Stärke (gerechnet 07.12.2026):** Heinz bricht nach seiner Bekanntmachung (Tag 3) mit 9.287 auf; auf „schwer“ (`agg` 0,98) greift er jeden Helden unter etwa 9.480 an, auf „normal“ (1,5) nur unter 6.190. Juli: Start 4.251, alles gekauft an Tag 1 6.443, dazu Adler-Behausung 8.281, dazu Armbrust-Ausbau an Tag 2 8.405 (danach bis zur neuen Woche nichts mehr zu kaufen).
+
 **Bilder** (Codex, danach `tools/bilder-klein.py`): alter morscher Maibaum, leerer Ständer, drei Glückswipfel. Optional Titelbild, Maibaumfest, Ritual.
 
 ## 6. Entscheidungen des Spielers (03.12.2026)
