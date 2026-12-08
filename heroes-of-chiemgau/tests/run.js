@@ -890,6 +890,17 @@ T('kampagne: Kapitel I von Start bis Sieg – Prolog und Brief, Ziel in der Kopf
  ok(/Mission geschafft/.test(s3.end)&&/Nächste Mission/.test(s3.end),'Endbildschirm: '+s3.end.slice(0,200));eq(s3.cs,null,'Kampagnen-Stand nach dem Ende gelöscht');
  await pg.evaluate(()=>[...document.querySelectorAll('#modal button')].find(b=>/Nächste Mission/.test(b.innerText)).click());await pg.waitForTimeout(600);
  eq(await pg.evaluate(()=>G.camp&&G.camp.m),1,'Kapitel II gestartet');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: Kapitel I – Trostberg vor der Bekanntmachung erobert: Juli leiht sich das Städtchen, der Brief an Tag 3 entfällt; später erobert kein Spruch',async pg=>{
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',0)});await pg.waitForTimeout(700);await clickSay(pg,5);
+ await pg.evaluate(()=>{closeModal();const j=myHeroes()[0],t=campTown('Trostberg');G.heroes=G.heroes.filter(h=>h.owner!==1);t.owner=0;j.x=t.x;j.y=t.y;window.__p=campEv('town',{h:j,o:t})});
+ const who=await pg.evaluate(()=>(document.querySelector('.saywho')||{}).innerText||'');const txt=await pg.evaluate(()=>(document.querySelector('.saytxt')||{}).innerText||'');
+ eq(who,'Juli','Sprecher');ok(/Nettes Städtchen, Heinz/.test(txt),'Spruch: '+txt);eq(await clickSay(pg,1),1,'ein Spruch');
+ const s=await pg.evaluate(async()=>{await window.__p;campCheckEnd();const out=G.players[1].out;G.day=3;await campTurn();return {out,f:G.camp.fired.join(),m:document.getElementById('modal').style.display,say:!!document.querySelector('#modal.say .saypanel')}});
+ ok(s.out,'Heinz nicht ausgeschieden');ok(!s.say,'Bekanntmachung kam trotzdem');ok(!/heinz/.test(s.f.replace('stadtl','')),'Bekanntmachung ausgelöst: '+s.f);
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');closeModal();campStart('maibaum',0)});await pg.waitForTimeout(700);await clickSay(pg,5);
+ await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});eq(await clickSay(pg,2),2,'Bekanntmachung + Juli, solange Heinz lebt');
+ const f2=await pg.evaluate(async()=>{closeModal();const j=myHeroes()[0],t=campTown('Trostberg');t.owner=0;await campEv('town',{h:j,o:t});return {f:G.camp.fired.join(),say:!!document.querySelector('#modal.say .saypanel')}});
+ ok(!f2.say&&!/stadtl/.test(f2.f),'Spruch nach der Bekanntmachung: '+f2.f);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 const clickAsk=async pg=>{for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(()=>document.querySelector('#modal [data-ask] button[data-i]').click());return true}return false};
 T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Arnes Wut und Stefans Aufbruch am Tag danach, Davids Brief nach 2 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,3),3,'Hilferuf + Arne + Ziel');
