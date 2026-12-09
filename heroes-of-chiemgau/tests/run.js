@@ -962,6 +962,14 @@ T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehe
  eq(metas.filter(m=>m.kind==='start').length,2,'zwei Startberichte');
  await pg.evaluate(()=>{closeModal();G.over=true;campFinish(false);campStart('maibaum',3)});await clickSay(pg,5);await pg.waitForTimeout(500);
  eq(metas.filter(m=>m.kind==='abort').length,1,'nach dem Ende kein Abbruch');
+ /* Stadt erobert, eigener Held geschlagen, Kampagne neu beginnen */
+ await pg.evaluate(()=>{closeModal();const abt=myHeroes()[0],W=campTown('Wasserburg');G.heroes=G.heroes.filter(h=>!(h.x===W.x&&h.y===W.y));W.gar=emptyArmy();abt.x=W.x;abt.y=W.y+1;window.__p=townAssault(abt,W,idx(W.x,W.y))});
+ const sd=await wait(m=>m.kind==='camp:stadt');ok(sd&&/Wasserburg/.test(sd.stadt)&&sd.von===1&&sd.an===0&&/Abt/.test(sd.held),'Stadtbericht: '+JSON.stringify(sd&&{s:sd.stadt,v:sd.von,a:sd.an,h:sd.held}));
+ await pg.evaluate(async()=>{await window.__p;closeModal();const abt=myHeroes()[0],jb=G.heroes.find(h=>h.name==='Julebär');abt.army=emptyArmy();abt.army[0]={t:'skel',n:1};UI.autoNext=true;window.__b=battle(side('hero',abt),side('hero',jb))});
+ for(let k=0;k<80&&!metas.some(m=>m.kind==='camp:held');k++){await pg.waitForTimeout(150);await pg.evaluate(()=>{const b=document.querySelector('#modal [data-ask] button[data-i]');if(b)b.click()})}
+ const hd=metas.find(m=>m.kind==='camp:held');ok(hd&&/Abt/.test(hd.held)&&hd.by==='Julebär','Heldbericht: '+JSON.stringify(hd&&{h:hd.held,how:hd.how,by:hd.by}));
+ const n0=metas.filter(m=>m.kind==='abort').length;await pg.evaluate(()=>{closeModal();autoSave();localStorage.setItem('kk_cs_maibaum',stateStr());A.campReset('maibaum')});await clickAsk(pg);
+ await wait(m=>m.kind==='abort'&&metas.filter(x=>x.kind==='abort').length>n0);eq(metas.filter(m=>m.kind==='abort').length,n0+1,'Kampagne neu beginnen meldet den laufenden Stand');
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum')})},{timeout:60000});
 T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter zählen nicht als Helden',async pg=>{
  const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',3);await sleep(200);closeModal();
