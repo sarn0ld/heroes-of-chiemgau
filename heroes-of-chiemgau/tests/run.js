@@ -414,6 +414,9 @@ T('darstellung: Heldentreffen und Stadt – Antippen ersetzt unveränderte Bilde
   return {xn:x0.length,xSel,xMove,moved,txt:/Bogensch|bow/i.test(txt),tn:t0.length,tSel,sel}});
  ok(r.xn>=6,'zu wenige Bilder im Tausch: '+r.xn);ok(r.xSel>=r.xn-1,'Tausch: Auswahl ersetzt Bilder ('+r.xSel+' von '+r.xn+' geblieben)');ok(r.xMove>=r.xn-3,'Tausch: Verschieben ersetzt fast alle Bilder ('+r.xMove+' von '+r.xn+')');eq(r.moved,7,'Truppen nach dem Verschieben');
  ok(r.tn>=10,'zu wenige Bilder in der Stadt: '+r.tn);ok(r.tSel>=r.tn-2,'Stadt: Auswahl ersetzt Bilder ('+r.tSel+' von '+r.tn+' geblieben)');ok(r.sel,'Auswahl nicht sichtbar')});
+T('kampagne: Kampagnenseite zeigt Siegerbild und „abgeschlossen“ erst nach dem letzten Kapitel',async pg=>{
+ const r=await pg.evaluate(async()=>{const n=CAMP.maibaum.ms.length,res={};for(const d of [n-1,n]){const p=campProg();p.c.maibaum={done:[...Array(d).keys()],dev:{}};campProgSave(p);campPage('maibaum');await sleep(900);const im=$('#modal .campfin img');res[d===n?'fertig':'offen']={bild:!!im,geladen:!!im&&im.complete&&im.naturalWidth>0,done:!!$('#modal .campdone'),kapitel:$('#modal').querySelectorAll('.mlist button').length}}return res});
+ ok(!r.offen.bild&&!r.offen.done,'vor dem Finale kein Siegerbild/Hinweis');ok(r.fertig.geladen,'Siegerbild fehlt oder lädt nicht');ok(r.fertig.done,'Hinweis „Kampagne abgeschlossen“ fehlt');ok(r.fertig.kapitel>=r.offen.kapitel&&r.fertig.kapitel>=5,'Kapitelliste fehlt ('+r.fertig.kapitel+')')});
 T('kampagne: Siegbild – Kapitel zeigen den Helden groß mit Helfern davor (ganz sichtbar), das Finale ein gemaltes Bild der fünf Freunde',async pg=>{
  await pg.setViewportSize({width:375,height:635});
  const r=await pg.evaluate(async()=>{const out={};for(const m of [1,CAMP.maibaum.ms.length-1]){closeModal();localStorage.removeItem('kk_camp');campBuild('maibaum',m,{});G.camp.m=m;UI.sim=false;const mh=G.heroes.find(h=>h.owner===0);
@@ -941,7 +944,7 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
  await pg.evaluate(()=>{UI.reportServer='https://bericht.test';localStorage.removeItem('kk_camp');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
  await pg.evaluate(()=>{closeModal();const a=myHeroes()[0],e=G.heroes.find(x=>x.name==='Graf vom Inn');G.heroes=G.heroes.filter(x=>x!==e);a.arts.push('wipfel_a','wipfel_e');campEv('have')});eq(await clickSay(pg,3),3,'zwei + drei Wipfel');
- for(let k=0;k<60&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
+ for(let k=0;k<100&&!(metas.some(m=>m.kind==='start')&&metas.some(m=>m.kind==='camp:drei'));k++)await pg.waitForTimeout(100);
  const st=metas.find(m=>m.kind==='start'),cm=metas.find(m=>m.kind==='camp:drei');
  ok(st&&/^[a-z0-9]{8,}$/.test(st.uid||''),'Start ohne Kennung: '+JSON.stringify(st));eq(st&&st.camp,'maibaum:3','Kapitel im Start');
  ok(cm,'kein Bericht beim erreichten Ziel: '+metas.map(m=>m.kind));ok(cm&&cm.uid===st.uid,'Kennung nicht fest');ok(cm&&cm.cs.done.includes('wipfel')&&cm.cs.goal.join()==='felln','Stand fehlt: '+JSON.stringify(cm&&cm.cs));ok(cm&&cm.prog&&Array.isArray(cm.prog.done),'Fortschritt fehlt');
