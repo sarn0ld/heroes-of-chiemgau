@@ -3651,7 +3651,7 @@ async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;l
 async function onlineUpload(){
  elogDiff();const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over,dev:devInfo()};
  for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
-   rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot,...onlineMeta()});return true}
+   rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot,...onlineMeta()});if(!G.over)autoReport(null,'start');/* Tracking: erster eigener Zug dieses Geräts */return true}
   catch(e){if(e.status===409){toast('⚠️ Dein Zug konnte nicht gespeichert werden: '+esc(e.message));return false}await sleep(1500*(k+1))}}
  try{localStorage.setItem('kk_up_'+on.id,JSON.stringify(body))}catch(e){}toast('⚠️ Keine Verbindung – dein Zug wird automatisch erneut gesendet.');return false}
 async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null;try{b=JSON.parse(localStorage.getItem('kk_up_'+on.id)||'null')}catch(e){}if(!b)return true;
@@ -3851,8 +3851,11 @@ function campProgShort(c){const p=campProgOf(c);return {done:p.done,lv:Object.fr
 /* Glückswipfel im Bericht: wf = Wipfel der Menschen, wfai = Wipfel der Computer (nur wenn es welche gibt) */
 function campWfRep(g){const q=a=>ART[a]&&ART[a].q,hum=h=>g.players[h.owner]&&!g.players[h.owner].ai,all=(g.heroes||[]).flatMap(h=>h.arts.filter(q).map(a=>[a,hum(h)]));return all.length?{wf:all.filter(x=>x[1]).map(x=>x[0]),wfai:all.filter(x=>!x[1]).map(x=>x[0])}:{}}
 function repMeta(g,kind,wi,extra){return {kind,...devInfo(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},...campWfRep(g),prog:campProgShort(g.camp.c),...(g.over?{why:g.camp.why||null,sum:campSum(g)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,diff:g.diff||null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...(extra||{})}}
-function autoReport(wi,kind,g,extra){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
- const meta=repMeta(g,kind||'ende',wi,extra);
+function autoReport(wi,kind,g,extra){g=g||G;if(UI.sim||!g||!reportSrv())return;kind=kind||'ende';
+ /* Online-Partien melden sich wie Einzelspiele (Wunsch des Spielers, 12/2026): jedes Gerät einmal „start“ (nach dem ersten eigenen Zug) und einmal „ende“, mit Kennung uid; gid = Partie, Stand ohne Zugangsschlüssel */
+ if(g.online){if(kind!=='start'&&kind!=='ende')return;const on=g.online,key='kk_onrep_'+on.id;let done='';try{done=localStorage.getItem(key)||''}catch(e){}if(done.split(',').includes(kind))return;try{localStorage.setItem(key,done?done+','+kind:kind)}catch(e){}extra={...(extra||{}),online:on.id,slot:on.slot,gid:on.id}}
+ let st;try{const on=g.online;g.online=null;try{st=JSON.stringify(g)}finally{g.online=on}}catch(e){return}
+ const meta=repMeta(g,kind,wi,extra);
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
 function repQueue(x){let q=[];try{q=JSON.parse(localStorage.getItem('kk_repq')||'[]')}catch(e){}q.push(x);while(q.length>3){const i=q.findIndex(y=>y.meta&&y.meta.kind==='start');q.splice(i>=0?i:0,1)}

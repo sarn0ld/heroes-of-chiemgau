@@ -939,6 +939,15 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  eq(await pg.evaluate(()=>JSON.stringify(G.camp.goal)),'["trostberg"]','Ziel Trostberg');
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('online: Tracking – jedes Gerät meldet „start“ und „ende“ einmal je Partie, mit Kennung und ohne Zugangsschlüssel',async pg=>{
+ const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||'');
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ await pg.evaluate(()=>{__start();UI.reportServer='https://bericht.test';G.online={id:'feedbeeffeedbeef',token:'geheimertoken1234567890abcdefabc',slot:1,version:3,server:'https://x.test'};
+  autoReport(null,'start');autoReport(null,'start');autoReport(null,'camp:xy');autoReport(null,'save');G.over=true;autoReport(0);autoReport(0)});
+ for(let k=0;k<50&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
+ eq(metas.map(m=>m.kind).join(),'start,ende','nur je ein Start und ein Ende');const st=metas[0];
+ eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
+ ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')});
 T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätekennung und Kampagnenstand an den Server',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
@@ -965,7 +974,7 @@ T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehe
  await pg.evaluate(()=>{closeModal();autoSave();window.__gid=G.gid;campStart('maibaum',3)});await clickSay(pg,5);
  const ab=await wait(m=>m.kind==='abort');const gid=await pg.evaluate(()=>window.__gid);
  ok(ab&&ab.gid===gid&&ab.camp==='maibaum:3'&&ab.day===3&&ab.wf.length===2,'Abbruchbericht: '+JSON.stringify(ab&&{gid:ab.gid,camp:ab.camp,day:ab.day,wf:ab.wf}));
- eq(metas.filter(m=>m.kind==='start').length,2,'zwei Startberichte');
+ for(let k=0;k<60&&metas.filter(m=>m.kind==='start').length<2;k++)await pg.waitForTimeout(100);eq(metas.filter(m=>m.kind==='start').length,2,'zwei Startberichte');
  await pg.evaluate(()=>{closeModal();G.over=true;campFinish(false);campStart('maibaum',3)});await clickSay(pg,5);await pg.waitForTimeout(500);
  eq(metas.filter(m=>m.kind==='abort').length,1,'nach dem Ende kein Abbruch');
  /* Stadt erobert, eigener Held geschlagen, Kampagne neu beginnen */
