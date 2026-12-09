@@ -780,12 +780,15 @@ T('stadt: Grogstube – zurückkehrender Held mit 7 Trupps: Einheiten brechen um
   A.openTown(t.id);await sleep(300);const el=document.querySelector('.tarmy');const c=el.closest('.tcand').getBoundingClientRect();return [...el.children].map(x=>{const b=x.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1}).filter(v=>!v).length});
  eq(r,0,'Einheiten ragen aus der Karte')});
 /* Kampagne (Etappe 1: feste Karte, Ausschnitt, Missionsaufbau, Fortschritt, kompakter Stand) */
-const CAMP_FP=['bc849bbe','4d1809a1','64833cdb','9c9171f0','eede6b69'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
+const CAMP_FP=['bc849bbe','4d1809a1','64833cdb','9c9171f0','c73d8868'];/* Fingerabdruck je Mission (Gelände + Lage aller Objekte); ändert sich die Kartenerzeugung, Missionen bewusst neu prüfen und hier eintragen */
 T('kampagne: gleiche Saat ergibt die gleiche Karte; Fingerabdruck je Mission unverändert',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const a=JSON.stringify(G),f=fp();campBuild('maibaum',m,{});out.push({same:a===JSON.stringify(G),f})}UI.sim=false;return out});
  r.forEach((x,m)=>ok(x.same,`Mission ${m}: zweimal gebaut, verschieden`));
  const fps=r.map(x=>x.f);ok(CAMP_FP.every((f,m)=>f===null||f===fps[m]),'Fingerabdruck geändert – Kampagnenkarten verschoben: '+JSON.stringify(fps))});
+T('kampagne: kein Monster und kein Ort teilen sich ein Feld (Bär sah sonst aus wie im Boot)',async pg=>{
+ const r=await pg.evaluate(async()=>{const out=[];for(let m=0;m<CAMP.maibaum.ms.length;m++){campStart('maibaum',m);await new Promise(r=>setTimeout(r,200));closeModal();const seen={};for(const o of G.objs){const k=o.x+','+o.y;(seen[k]=seen[k]||[]).push(o.type+':'+(o.t||o.name||o.kind||o.a||''))}for(const k in seen)if(seen[k].length>1)out.push(m+' '+k+' '+seen[k].join(' | '))}localStorage.removeItem('kk_cs_maibaum');return out});
+ eq(r.length,0,'doppelt belegte Felder: '+r.join('; '))});
 T('kampagne: Ausschnitte, Städte und Orte je Mission; alles erreichbar',async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const out=[];for(let m=0;m<5;m++){campBuild('maibaum',m,{});const tw=k=>{const t=campTown(k);return t?t.owner:'-'};
   out.push({W:G.W,H:G.H,fix:fixReach(),towns:G.objs.filter(o=>o.type==='town').map(o=>o.key).sort().join(','),own:Object.fromEntries(G.objs.filter(o=>o.type==='town').map(o=>[o.key,o.owner])),
