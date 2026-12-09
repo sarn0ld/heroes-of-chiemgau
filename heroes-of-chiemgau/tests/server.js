@@ -118,14 +118,30 @@ T('bericht: alte Liste wird übernommen, Reihenfolge nach Zeit, n und since', as
   r = await call('GET', `/reports?k=geheim&since=${t0 + 297000}`); assert.deepEqual(r.j.reports.map(e => e.meta.i), [298, 299, 'neu']);
 });
 
-T('bericht: behält die neuesten 5000, die ältesten fallen weg', async ({ call, repStore }) => {
+T('bericht: behält die neuesten 100000, die ältesten fallen weg; je Abruf höchstens 20000, ältere mit until', async ({ call, repStore }) => {
   const st = repStore(); const t0 = 1_790_000_000_000;
-  await st.put('list', Array.from({ length: 4999 }, (_, i) => ({ id: 'c'.repeat(16), token: 'd'.repeat(32), meta: { i }, t: t0 + i })));
+  await st.put('list', Array.from({ length: 99999 }, (_, i) => ({ id: 'c'.repeat(16), token: 'd'.repeat(32), meta: { i }, t: t0 + i })));
   for (let k = 0; k < 3; k++) await call('POST', '/reports', { id: 'a'.repeat(16), token: 'b'.repeat(32), meta: { i: 'neu' + k } });
-  const r = await call('GET', '/reports?k=geheim&n=5000');
-  assert.equal(r.j.total, 5000); assert.equal(r.j.reports.length, 5000);
-  assert.equal(r.j.reports[0].meta.i, 2, 'älteste entfernt'); /* in derselben Millisekunde ist die Reihenfolge zufällig (Zufallskennung im Schlüssel) */assert.deepEqual(r.j.reports.slice(4997).map(x => x.meta.i).sort(), ['neu0', 'neu1', 'neu2']);
+  const r = await call('GET', '/reports?k=geheim&n=100000');
+  assert.equal(r.j.total, 100000); assert.equal(r.j.reports.length, 20000, 'höchstens 20000 je Abruf');
+  /* in derselben Millisekunde ist die Reihenfolge zufällig (Zufallskennung im Schlüssel) */assert.deepEqual(r.j.reports.slice(19997).map(x => x.meta.i).sort(), ['neu0', 'neu1', 'neu2']);
+  const old = await call('GET', `/reports?k=geheim&n=20000&until=${t0 + 10}`); assert.deepEqual(old.j.reports.map(x => x.meta.i), [2, 3, 4, 5, 6, 7, 8, 9], 'älteste zwei entfernt, until blättert zurück');
   assert.equal((await call('GET', '/reports?k=geheim')).j.reports.length, 1000, 'Standard 1000');
+});
+
+T('bericht: Berichtskopie mit gepacktem Stand (statez) – wird geprüft, gepackt gespeichert und entpackt ausgeliefert; alter Weg geht weiter', async ({ call, dos }) => {
+  const zlib = require('zlib'), big = JSON.stringify({ day: 9, x: 'y'.repeat(50000) }), z = zlib.gzipSync(big).toString('base64');
+  const slots = [{ name: 'bericht', human: true }, { name: 'bericht', human: true }];
+  const r = await call('POST', '/games', { statez: z, cur: 0, slots }); assert.equal(r.status, 200);
+  const g = dos[r.j.id].ctx.storage._m.get('game'); assert.equal(g.state, undefined, 'gepackt gespeichert'); assert.equal(g.statez, z);
+  assert.equal((await call('GET', `/games/${r.j.id}?t=${r.j.tokens[0]}`)).j.state, big, 'mit Spieler-Schlüssel entpackt');
+  assert.equal((await call('GET', `/games/${r.j.id}?k=geheim`)).j.state, big, 'mit Berichtsschlüssel entpackt');
+  assert.equal((await call('POST', '/games', { state: '{"alt":1}', cur: 0, slots })).status, 200, 'ungepackt geht weiter');
+  assert.equal((await call('POST', '/games', { statez: 'kaputt!!', cur: 0, slots })).status, 400, 'kein Base64');
+  assert.equal((await call('POST', '/games', { statez: Buffer.from('kein gzip').toString('base64'), cur: 0, slots })).status, 400, 'kein gzip');
+  const bomb = zlib.gzipSync(Buffer.alloc(2_100_000, 32)).toString('base64');
+  assert.equal((await call('POST', '/games', { statez: bomb, cur: 0, slots })).status, 400, 'entpackt zu groß');
+  assert.equal((await call('POST', '/games', { statez: z, cur: 0, slots: [{ name: 'Arne', human: true }, { name: 'KI', human: false }] })).status, 400, 'nur für Berichtskopien');
 });
 
 T('live: der Spieler am Zug schickt Schritte, die anderen holen sie ab', async ({ call, newGame }) => {

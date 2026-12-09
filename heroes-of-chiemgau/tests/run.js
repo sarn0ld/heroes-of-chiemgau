@@ -940,18 +940,26 @@ T('kampagne: Kapitel III – Kundschafter, nur ein Amulett, ohne Amulett passier
  await pg.evaluate(()=>{closeModal();interact(myHeroes()[0],campTown('Trostberg'))});eq(await clickSay(pg,6),6,'Gespräch mit David');await pg.waitForTimeout(400);
  const s2=await pg.evaluate(()=>({over:G.over,prog:campProgOf('maibaum')}));ok(s2.over,'kein Sieg');ok(s2.prog.done.includes(2)&&s2.prog.dev.Stefan,'Stefan nicht gespeichert');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('online: Tracking – jedes Gerät meldet „start“ und „ende“ einmal je Partie, mit Kennung und ohne Zugangsschlüssel',async pg=>{
- const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||'');
+ const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||(b.statez?require('zlib').gunzipSync(Buffer.from(b.statez,'base64')).toString():''));
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
  await pg.evaluate(()=>{__start();UI.reportServer='https://bericht.test';G.online={id:'feedbeeffeedbeef',token:'geheimertoken1234567890abcdefabc',slot:1,version:3,server:'https://x.test'};
   autoReport(null,'start');autoReport(null,'start');autoReport(null,'camp:xy');autoReport(null,'save');G.over=true;autoReport(0);autoReport(0)});
- for(let k=0;k<50&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
+ for(let k=0;k<150&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
  eq(metas.map(m=>m.kind).join(),'start,ende','nur je ein Start und ein Ende');const st=metas[0];
  eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');const en=metas[1];ok(en.sum&&Array.isArray(en.sum.str)&&en.sum.str.length===en.pl.length&&typeof en.sum.kw==='number','Ende ohne Zusammenfassung: '+JSON.stringify(en.sum));ok(!st.sum,'Start ohne Zusammenfassung');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
  ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')});
-T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Online auch das Löschen einer Partie',async pg=>{
- const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||'');
+T('tracking: Berichte schicken den Stand gepackt, bei altem Server (400) ungepackt',async pg=>{
+ const posts=[];let alt=false;await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/games'))posts.push(b);
+  if(u.endsWith('/games')&&b.statez&&alt)return rt.fulfill({status:400,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"error":"state"}'});
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
- const wait=async f=>{for(let k=0;k<60&&!metas.some(f);k++)await pg.waitForTimeout(100);return metas.find(f)};
+ const big=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';const st=JSON.stringify(G);await sendReport(st,{kind:'test'});return st});
+ eq(posts.length,1,'ein Aufruf');ok(posts[0].statez&&posts[0].state===undefined,'nicht gepackt');const un=require('zlib').gunzipSync(Buffer.from(posts[0].statez,'base64')).toString();
+ ok(un===big,'Stand nicht gleich');ok(posts[0].statez.length*5<big.length,'kaum gepackt: '+posts[0].statez.length+' von '+big.length);
+ alt=true;posts.length=0;await pg.evaluate(async()=>{await sendReport(JSON.stringify(G),{kind:'test'})});eq(posts.length,2,'zweiter Versuch');ok(posts[1].state&&!posts[1].statez,'Rückfall ungepackt fehlt')});
+T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Online auch das Löschen einer Partie',async pg=>{
+ const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||(b.statez?require('zlib').gunzipSync(Buffer.from(b.statez,'base64')).toString():''));
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const wait=async f=>{for(let k=0;k<150&&!metas.some(f);k++)await pg.waitForTimeout(100);return metas.find(f)};
  /* Einzelspiel: neutrale Stadt einnehmen */
  await pg.evaluate(()=>{__start();UI.reportServer='https://bericht.test';const h=myHeroes()[0],W=G.objs.find(o=>o.type==='town'&&o.owner<0);G.heroes=G.heroes.filter(x=>!(x.x===W.x&&x.y===W.y));W.gar=emptyArmy();h.x=W.x;h.y=W.y+1;window.__tn=W.name;window.__p=townAssault(h,W,idx(W.x,W.y))});
  const sd=await wait(m=>m.kind==='stadt');ok(sd&&sd.stadt===await pg.evaluate(()=>window.__tn)&&sd.von===-1&&sd.an===0&&!sd.camp,'Stadtbericht: '+JSON.stringify(sd&&{s:sd.stadt,v:sd.von,a:sd.an}));

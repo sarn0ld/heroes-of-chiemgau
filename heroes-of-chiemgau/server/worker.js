@@ -9,7 +9,19 @@ const CORS = {
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 const rid = (bytes = 16) => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 const MAX_STATE = 2_000_000;
-const REP_MAX = 5000;/* so viele Berichte behält die Liste */
+const REP_MAX = 100000;/* so viele Berichte behält die Liste */
+const REP_PAGE = 20000;/* höchstens so viele Einträge je Abruf (ältere mit &until=<t>) */
+// Gepackter Spielstand (Berichte seit 12/2026): Base64 eines gzip-Stroms. Entpacken mit Obergrenze (gegen „Zip-Bomben“).
+async function gunzipB64(b64, max) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const rd = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > max) { try { await rd.cancel(); } catch (e) {} throw new Error('too big'); } parts.push(value); }
+  const all = new Uint8Array(n); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+  return new TextDecoder().decode(all);
+}
+// Stand einer Partie als Text (Berichtskopien liegen gepackt)
+const stateOf = async game => game.state != null ? game.state : (game.statez ? await gunzipB64(game.statez, MAX_STATE) : '');
 const repKey = e => 'r:' + String(Math.floor(+e.t || 0)).padStart(14, '0') + ':' + e.id + ':' + rid(2);
 
 export default {
@@ -69,9 +81,10 @@ export class GameDO {
     if (req.method === 'GET') {
       if (!this.env.REPORT_KEY || url.searchParams.get('k') !== this.env.REPORT_KEY) return json({ error: 'forbidden' }, 403);
       await this.repMigrate();
-      const n = Math.max(1, Math.min(REP_MAX, +url.searchParams.get('n') || 1000)), since = +url.searchParams.get('since') || 0;
+      const n = Math.max(1, Math.min(REP_PAGE, +url.searchParams.get('n') || 1000)), since = +url.searchParams.get('since') || 0, until = +url.searchParams.get('until') || 0;
       const opt = { prefix: 'r:', reverse: true, limit: n };/* neueste zuerst, danach umdrehen */
       if (since) opt.start = 'r:' + String(since + 1).padStart(14, '0');/* nur Einträge nach since */
+      if (until) opt.end = 'r:' + String(until).padStart(14, '0');/* nur Einträge vor until (zum Blättern nach hinten) */
       const m = await this.ctx.storage.list(opt);
       const reports = [...m.values()].reverse();
       return json({ reports, total: (await this.ctx.storage.get('rn')) || 0 });
@@ -138,13 +151,22 @@ export class GameDO {
     // Neues Spiel anlegen
     if (req.method === 'POST' && !action) {
       if (game) return json({ error: 'exists' }, 409);
-      if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
       const raw = Array.isArray(body.slots) ? body.slots.slice(0, 6) : [];
       if (raw.length < 2) return json({ error: 'slots' }, 400);
+      /* Berichtskopien dürfen den Stand gepackt schicken (statez); er wird geprüft und gepackt gespeichert. Alte Clients schicken weiter state. */
+      const bericht = raw.every(s => s && s.name === 'bericht');
+      let statez = null;
+      if (bericht && typeof body.statez === 'string' && body.state == null) {
+        if (!body.statez || body.statez.length > MAX_STATE || !/^[A-Za-z0-9+/]+=*$/.test(body.statez)) return json({ error: 'state' }, 400);
+        let txt; try { txt = await gunzipB64(body.statez, MAX_STATE); } catch (e) { return json({ error: 'state' }, 400); }
+        if (!txt) return json({ error: 'state' }, 400);
+        statez = body.statez;
+        game = await this.ctx.storage.get('game'); if (game) return json({ error: 'exists' }, 409);/* nach dem await erneut prüfen */
+      } else if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
       const slots = raw.map(s => ({ name: String((s && s.name) || '').replace(/[<>"'`&]/g, '').slice(0, 30), human: !!(s && s.human), token: s && s.human ? rid(16) : null, subs: [] }));
       const cur = body.cur | 0;
       if (!slots[cur] || !slots[cur].human) return json({ error: 'cur' }, 400);
-      game = { id, state: body.state, version: 1, cur, over: false, slots, created: Date.now(), updated: Date.now() };
+      game = { id, ...(statez ? { statez } : { state: body.state }), version: 1, cur, over: false, slots, created: Date.now(), updated: Date.now() };
       /* Gerät des Anlegenden (immer Platz 0) gleich mitmerken, nicht erst beim ersten Zug */
       const dev0 = cleanDev(body.dev); if (dev0) game.devs = { 0: { ...dev0, t: Date.now() } };
       await this.ctx.storage.put('game', game);
@@ -161,7 +183,7 @@ export class GameDO {
     const k = url.searchParams.get('k');
     if (req.method === 'GET' && !action && k) {
       if (!this.env.REPORT_KEY || k !== this.env.REPORT_KEY) return json({ error: 'forbidden' }, 403);
-      return json({ id, version: game.version, cur: game.cur, over: game.over, created: game.created, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })), devs: game.devs || {}, state: game.state });
+      return json({ id, version: game.version, cur: game.cur, over: game.over, created: game.created, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })), devs: game.devs || {}, state: await stateOf(game) });
     }
     const slot = game.slots.findIndex(s => s.token && s.token === token);
     if (slot < 0) return json({ error: 'forbidden' }, 403);
@@ -171,7 +193,7 @@ export class GameDO {
     if (req.method === 'GET' && !action) {
       const since = +url.searchParams.get('since') || 0;
       if (since && since >= game.version) return json({ ...info(), unchanged: true });
-      return json({ ...info(), state: game.state });
+      return json({ ...info(), state: await stateOf(game) });
     }
     // Zug hochladen – nur wer dran ist, und nur auf den aktuellen Stand
     if (req.method === 'PUT' && !action) {

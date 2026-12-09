@@ -3823,8 +3823,12 @@ function storeProbe(){const u=storeUsage(),fill=pre=>{storeProbeClean();let free
  const free=fill('€'),free8=fill('');let wide=false;try{wide=/[^\u0000-\u00ff]/.test(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')||'')}catch(e){}
  return {used:u.used,free,free8,total:u.used+free,g:u.g,open:free>=64e6,wide}}
 function reportSrv(){if(UI.reportServer)return UI.reportServer;return location.protocol==='file:'||/^(127\.|localhost$)/.test(location.hostname)?null:DEFAULT_SERVER}
+async function gzipB64(txt){if(typeof CompressionStream!=='function')return null;const buf=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(p,b)=>fetch(S+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
- const r=await post('/games',{state:st,cur:0,slots:[{name:'bericht',human:true},{name:'bericht',human:true}]}).then(x=>x.json());if(!r||!r.id)throw new Error('games');
+ const slots=[{name:'bericht',human:true},{name:'bericht',human:true}];
+ /* Stand gepackt schicken (gzip, ~10 statt ~130 KB); kennt der Server das noch nicht oder kann der Browser nicht packen, ungepackt */
+ let r=null;const z=await gzipB64(st).catch(()=>null);if(z)r=await post('/games',{statez:z,cur:0,slots}).then(x=>x.ok?x.json():null).catch(()=>null);
+ if(!r||!r.id)r=await post('/games',{state:st,cur:0,slots}).then(x=>x.json());if(!r||!r.id)throw new Error('games');
  const ok=await post('/reports',{id:r.id,token:r.tokens[0],meta}).then(x=>x.ok);if(!ok)throw new Error('reports')}
 /* Für Berichte: App oder Browser, Geräteart, Modell soweit verraten, Browser, System, Bildschirm und die zufällige Gerätekennung – keine Namen */
 function devInfo(){let app=false;try{app=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone}catch(e){}const ua=navigator.userAgent||'';
@@ -3854,7 +3858,7 @@ function repMeta(g,kind,wi,extra){return {kind,...devInfo(),...(g.camp?{camp:g.c
 function autoReport(wi,kind,g,extra){g=g||G;if(UI.sim||!g||!reportSrv())return;kind=kind||'ende';
  /* Online-Partien melden sich wie Einzelspiele (Wunsch des Spielers, 12/2026): jedes Gerät einmal „start“ (nach dem ersten eigenen Zug) und einmal „ende“, mit Kennung uid; gid = Partie, Stand ohne Zugangsschlüssel */
  if(g.online){if(!['start','ende','held','stadt','abort'].includes(kind))return;const on=g.online;if(kind==='start'||kind==='ende'){const key='kk_onrep_'+on.id;let done='';try{done=localStorage.getItem(key)||''}catch(e){}if(done.split(',').includes(kind))return;try{localStorage.setItem(key,done?done+','+kind:kind)}catch(e){}}extra={...(extra||{}),online:on.id,slot:on.slot,gid:on.id}}
- /* g.stub: nur Kurzangaben (gelöschte Online-Partie, der Stand liegt beim Server) */let st;try{if(g.stub||kind==='held'||kind==='stadt')st=/* Wendepunkte außerhalb der Kampagne: Kurzangaben genügen, spart Datenverkehr */'{"stub":1}';else{const on=g.online;g.online=null;try{st=JSON.stringify(g)}finally{g.online=on}}}catch(e){return}
+ /* g.stub: nur Kurzangaben (gelöschte Online-Partie, der Stand liegt beim Server) */let st;try{if(g.stub)st='{"stub":1}';else{const on=g.online;g.online=null;try{st=JSON.stringify(g)}finally{g.online=on}}}catch(e){return}
  const meta=repMeta(g,kind,wi,extra);
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}
 /* offline: Bericht für später merken – höchstens 3, Startberichte fliegen zuerst raus; reicht der Platz nicht, lieber verwerfen (der Autosave hat Vorrang) */
