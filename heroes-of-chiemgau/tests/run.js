@@ -948,6 +948,21 @@ T('online: Tracking – jedes Gerät meldet „start“ und „ende“ einmal je
  eq(metas.map(m=>m.kind).join(),'start,ende','nur je ein Start und ein Ende');const st=metas[0];
  eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
  ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')});
+T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Online auch das Löschen einer Partie',async pg=>{
+ const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||'');
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const wait=async f=>{for(let k=0;k<60&&!metas.some(f);k++)await pg.waitForTimeout(100);return metas.find(f)};
+ /* Einzelspiel: neutrale Stadt einnehmen */
+ await pg.evaluate(()=>{__start();UI.reportServer='https://bericht.test';const h=myHeroes()[0],W=G.objs.find(o=>o.type==='town'&&o.owner<0);G.heroes=G.heroes.filter(x=>!(x.x===W.x&&x.y===W.y));W.gar=emptyArmy();h.x=W.x;h.y=W.y+1;window.__tn=W.name;window.__p=townAssault(h,W,idx(W.x,W.y))});
+ const sd=await wait(m=>m.kind==='stadt');ok(sd&&sd.stadt===await pg.evaluate(()=>window.__tn)&&sd.von===-1&&sd.an===0&&!sd.camp,'Stadtbericht: '+JSON.stringify(sd&&{s:sd.stadt,v:sd.von,a:sd.an}));
+ /* Online: Held verloren und Partie löschen */
+ await pg.evaluate(async()=>{await window.__p;closeModal();G.online={id:'feedbeeffeedbeef',token:'geheimertoken1234567890abcdefabc',slot:0,version:3,server:'https://x.test'};autoReport(null,'held',G,{held:'X',how:'fall',by:'monster'});autoReport(null,'camp:juli');
+  localStorage.setItem('kk_online',JSON.stringify([{id:'abcdabcdabcdabcd',token:'t'.repeat(32),slot:1,day:7,map:'hh',pl:[{n:'A',ai:false,t:0},{n:'B',ai:false,t:1}]}]));G.online=null;A.olForget(0)});
+ await pg.evaluate(async()=>{for(let k=0;k<50;k++){const pn=document.querySelector('[data-ask]');if(pn&&pn.innerText.includes('Aus der Liste entfernen')){await sleep(450);pn.querySelector('button[data-i="0"]').click();return}await sleep(100)}});
+ const hd=await wait(m=>m.kind==='held'),ab=await wait(m=>m.kind==='abort');
+ ok(hd&&hd.online==='feedbeeffeedbeef'&&hd.held==='X','Online: Held verloren fehlt');ok(!metas.some(m=>m.kind==='camp:juli'),'Online: keine Kampagnen-Ereignisse');
+ ok(ab&&ab.online==='abcdabcdabcdabcd'&&ab.del===1&&ab.slot===1&&ab.day===7&&/^[a-z0-9]{8,}$/.test(ab.uid||''),'Löschen: '+JSON.stringify(ab)+' '+metas.map(m=>m.kind)+' '+await pg.evaluate(()=>myOnlineGames().length));
+ ok(states.every(x=>!x.includes('geheimertoken')&&!x.includes('tttttttt')),'Stand enthält einen Zugangsschlüssel');eq(await pg.evaluate(()=>myOnlineGames().length),0,'Partie nicht gelöscht')});
 T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätekennung und Kampagnenstand an den Server',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
