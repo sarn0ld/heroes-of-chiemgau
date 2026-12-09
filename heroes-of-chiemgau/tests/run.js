@@ -946,7 +946,7 @@ T('online: Tracking – jedes Gerät meldet „start“ und „ende“ einmal je
   autoReport(null,'start');autoReport(null,'start');autoReport(null,'camp:xy');autoReport(null,'save');G.over=true;autoReport(0);autoReport(0)});
  for(let k=0;k<50&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
  eq(metas.map(m=>m.kind).join(),'start,ende','nur je ein Start und ein Ende');const st=metas[0];
- eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
+ eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');const en=metas[1];ok(en.sum&&Array.isArray(en.sum.str)&&en.sum.str.length===en.pl.length&&typeof en.sum.kw==='number','Ende ohne Zusammenfassung: '+JSON.stringify(en.sum));ok(!st.sum,'Start ohne Zusammenfassung');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
  ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')});
 T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Online auch das Löschen einer Partie',async pg=>{
  const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||'');
