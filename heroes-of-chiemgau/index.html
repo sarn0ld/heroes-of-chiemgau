@@ -2034,7 +2034,7 @@ async function battle(a,d){
  let loot=[];if(ls.kind==='hero'&&!esc&&ws.hero&&G.heroes.includes(ws.hero)&&ls.ref.arts.length){const a=ls.ref.arts;for(let k=Math.ceil(a.length/2);k>0;k--)loot.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);ws.hero.arts.push(...loot)}
  if(W1){if(ls.kind==='hero'&&ws.hero&&G.heroes.includes(ws.hero)&&qKeep.length){const w=qKeep.splice(Math.floor(Math.random()*qKeep.length),1)[0];ws.hero.arts.push(w);loot.push(w)}ls.ref.arts.push(...qKeep)}/* Finale: je Niederlage nur ein Wipfel – dreimal besiegen für alle drei (Wunsch des Spielers) */
  else if(ls.kind==='hero'&&ws.hero&&G.heroes.includes(ws.hero)&&G.players[ls.owner]&&G.players[ls.owner].ai){const q=ls.ref.arts.filter(a=>ART[a]&&ART[a].q);if(q.length){ls.ref.arts=ls.ref.arts.filter(a=>!(ART[a]&&ART[a].q));ws.hero.arts.push(...q);loot.push(...q)}}/* Kampagne: besiegter Computer-Held gibt alle Glückswipfel ab (sonst unerreichbar in seiner Taverne) */
- if(ls.kind==='hero'&&!UI.sim)heroFateLog(ls,ws,esc,human,loot);
+ if(ls.kind==='hero'&&!UI.sim)heroFateLog(ls,ws,esc,human,loot);if(G.camp&&loot.some(a=>ART[a]&&ART[a].q))autoReport(null,'camp:wipfel');/* Tracking: Wipfel wechselt durch einen Kampf den Besitzer */
  /* wer verliert, stirbt nicht: er flieht in die Taverne seines Spielers (Stufe, Fähigkeiten, Zauber bleiben; Armee weg, außer bei Kapitulation) */
  if(ls.kind==='hero'){const h=ls.ref,P=G.players[h.owner];if(esc&&esc.type==='surrender')pay(P,{gold:esc.cost});else h.army=emptyArmy();
    removeHero(h);delete h.ax;delete h.ay;h.mana=maxMana(h);h.esc=esc?esc.type:'fall';if(!h.stay)(P.tav=P.tav||[]).unshift(h)}/* Wächter der Kampagne verschwinden endgültig */
@@ -3364,9 +3364,11 @@ function campProgOf(c){return campProg().c[c]||{done:[],dev:{}}}
 function campProgSave(p){const s=JSON.stringify(p);for(const k of [null,'kk_repq','kk_last']){try{if(k)localStorage.removeItem(k);localStorage.setItem('kk_camp',s);return true}catch(e){}}return false}
 /* übernommene Entwicklung für Mission m: was die Mission nutzt (use), aus dem Fortschritt */
 function campDevFor(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev,o={};for(const n of M.use||[])if(d[n])o[n]=d[n];return o}
-function campStart(c,m){closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */
+function campStart(c,m){closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */campAbortReport(c);
  campBuild(c,m,campDevFor(c,m));G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');
  backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn()}
+/* unbeendete Mission wird durch einen Neustart ersetzt (Mission neu starten, anderes Kapitel): letzten Stand als 'abort' melden (Wunsch des Spielers, 12/2026) */
+function campAbortReport(c){if(UI.sim)return;let g=null;if(G&&G.camp&&G.camp.c===c&&!G.over)g=G;else try{const s=localStorage.getItem('kk_cs_'+c);if(s){const x=parseState(s);if(x&&x.camp&&!x.over)g=x}}catch(e){}if(g)autoReport(null,'abort',g)}
 /* Mission beendet: bei Sieg Entwicklung der Helden aus dev speichern (überschreibt, addiert nie) und Mission als erledigt merken */
 function campFinish(win){const g=G.camp;if(!g)return;try{localStorage.removeItem('kk_cs_'+g.c)}catch(e){}if(!win)return;const M=campM(),p=campProg(),e=p.c[g.c]||(p.c[g.c]={done:[],dev:{}});
  for(const n of M.dev||[]){const h=G.heroes.find(x=>baseName(x.name)===n&&isHuman(x.owner))||G.players.flatMap(P=>P.tav||[]).find(x=>baseName(x.name)===n);if(h)e.dev[n]=campDevOf(h)}
@@ -3443,7 +3445,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
   if(e.goal){for(const k of e.goal){if(!g.goal.includes(k))g.goal.push(k);campRevealGoal(M,k)}await campSay([{goal:1,as:e.goal.length>1?'Neue Ziele':'Neues Ziel',t:e.goal.map(k=>campGoalFill(M.goals[k])).join('\n\n'),cam:(()=>{const a=(M.goalAt||{})[e.goal[0]];return a?[].concat(a)[0]:null})()}])}/* großes Fenster mit Zielscheibe, Kamera auf den Zielort */
-  if((e.done||e.goal)&&!e.win&&!e.lose&&id!=='start')autoReport(null,'camp:'+id);/* Tracking: jedes erreichte oder neue Ziel */
+  if(!e.win&&!e.lose&&id!=='start')autoReport(null,'camp:'+id);/* Tracking: jedes Ereignis (Ziele, Briefe, Wächter, Wipfel); Start und Ende melden sich selbst (Wunsch des Spielers, 12/2026) */
   if(e.win||e.lose){await campEnd(!!e.win,!!says,(e.win?'Ziel erreicht: ':'Ereignis: ')+id);return 'stop'}if(e.stop)r='stop'}/* says: der Abschlussdialog dieses Ereignisses lief schon */
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
@@ -3844,7 +3846,9 @@ function campSum(g){const hum=i=>g.players[i]&&!g.players[i].ai,bl=(g.blog||[]).
 /* Kampagnenfortschritt kurz: geschaffte Kapitel und Stufe je Held */
 function campProgShort(c){const p=campProgOf(c);return {done:p.done,lv:Object.fromEntries(Object.entries(p.dev||{}).map(([k,v])=>[k,v&&v.lv]))}}
 /* Einheitliche Berichtsdaten für alle Arten (start, save, abort, camp:<ziel>, ende): immer Kennung, Gerät, Version, Partie (gid), Karte, Tag, Spieler; in der Kampagne dazu Kapitel, Missionsstand und Fortschritt, am Ende Grund und Zusammenfassung */
-function repMeta(g,kind,wi,extra){return {kind,...devInfo(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},prog:campProgShort(g.camp.c),...(g.over?{why:g.camp.why||null,sum:campSum(g)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,diff:g.diff||null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...(extra||{})}}
+/* Glückswipfel im Bericht: wf = Wipfel der Menschen, wfai = Wipfel der Computer (nur wenn es welche gibt) */
+function campWfRep(g){const q=a=>ART[a]&&ART[a].q,hum=h=>g.players[h.owner]&&!g.players[h.owner].ai,all=(g.heroes||[]).flatMap(h=>h.arts.filter(q).map(a=>[a,hum(h)]));return all.length?{wf:all.filter(x=>x[1]).map(x=>x[0]),wfai:all.filter(x=>!x[1]).map(x=>x[0])}:{}}
+function repMeta(g,kind,wi,extra){return {kind,...devInfo(),...(g.camp?{camp:g.camp.c+':'+g.camp.m,cs:{fired:g.camp.fired,goal:g.camp.goal,done:g.camp.done||[]},...campWfRep(g),prog:campProgShort(g.camp.c),...(g.over?{why:g.camp.why||null,sum:campSum(g)}:{})}:{}),gid:g.gid||null,map:g.map,day:g.day,win:wi??null,diff:g.diff||null,pl:g.players.map(p=>({n:p.name,ai:!!p.ai,diff:p.diff||null,f:p.f,team:p.team})),ver:APP_VER,at:Date.now(),...(extra||{})}}
 function autoReport(wi,kind,g){g=g||G;if(UI.sim||!g||!reportSrv())return;if(g.online)return;/* online liegt der Stand ohnehin beim Server */let st;try{st=JSON.stringify(g)}catch(e){return}
  const meta=repMeta(g,kind||'ende',wi);
  sendReport(st,meta).catch(()=>repQueue({st,meta}))}

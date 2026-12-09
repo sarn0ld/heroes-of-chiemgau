@@ -946,6 +946,23 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
  for(let k=0;k<60&&!metas.some(m=>m.camp&&m.win!=null);k++)await pg.waitForTimeout(100);
  const en=metas.find(m=>m.camp&&m.win!=null);ok(en,'kein Endbericht: '+JSON.stringify(metas.map(m=>[m.kind,m.win,m.why])));eq(en&&en.why,'Zeitlimit','Endgrund');eq(en&&en.win,1,'Niederlage: Sieger ist der Computer');ok(en&&en.sum&&en.sum.kw===1&&en.sum.str.length===2&&en.sum.last.length===1,'Zusammenfassung: '+JSON.stringify(en&&en.sum));
  ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
+T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehen im Bericht, Neustart der Mission schickt den alten Stand als Abbruch',async pg=>{
+ const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
+ const wait=async f=>{for(let k=0;k<60&&!metas.some(f);k++)await pg.waitForTimeout(100);return metas.find(f)};
+ await pg.evaluate(()=>{UI.reportServer='https://bericht.test';localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',3)});eq(await clickSay(pg,5),5,'Start');
+ const st=await wait(m=>m.kind==='start');ok(st&&JSON.stringify(st.wf)==='["wipfel_c"]','Wipfel im Startbericht: '+JSON.stringify(st&&st.wf));
+ await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});eq(await clickSay(pg,1),1,'Brief von Juli');
+ const ju=await wait(m=>m.kind==='camp:juli');ok(ju&&ju.day===3,'Brief meldet sich nicht: '+metas.map(m=>m.kind));
+ await pg.evaluate(()=>{closeModal();myHeroes()[0].arts.push('wipfel_a');campEv('have')});eq(await clickSay(pg,2),2,'zwei Wipfel');
+ const zw=await wait(m=>m.kind==='camp:zwei');ok(zw&&zw.wf.length===2&&zw.wf.includes('wipfel_a'),'zweiter Wipfel: '+JSON.stringify(zw&&zw.wf));
+ await pg.evaluate(()=>{closeModal();autoSave();window.__gid=G.gid;campStart('maibaum',3)});await clickSay(pg,5);
+ const ab=await wait(m=>m.kind==='abort');const gid=await pg.evaluate(()=>window.__gid);
+ ok(ab&&ab.gid===gid&&ab.camp==='maibaum:3'&&ab.day===3&&ab.wf.length===2,'Abbruchbericht: '+JSON.stringify(ab&&{gid:ab.gid,camp:ab.camp,day:ab.day,wf:ab.wf}));
+ eq(metas.filter(m=>m.kind==='start').length,2,'zwei Startberichte');
+ await pg.evaluate(()=>{closeModal();G.over=true;campFinish(false);campStart('maibaum',3)});await clickSay(pg,5);await pg.waitForTimeout(500);
+ eq(metas.filter(m=>m.kind==='abort').length,1,'nach dem Ende kein Abbruch');
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum')})},{timeout:60000});
 T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter zählen nicht als Helden',async pg=>{
  const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',3);await sleep(200);closeModal();
   const P=G.players[1],j=G.heroes.find(h=>h.name==='Juli');removeHero(j);P.tav=[j];P.res.gold=20000;const t=G.objs.find(o=>o.type==='town'&&o.owner===1);
