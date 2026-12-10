@@ -31,7 +31,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `rauhnaechte-perchten.jpg` | „Rauhnächte im Chiemgau“: Perchtenlauf und Wilde Jagd, Stil wie „Helden im Schnee“ |
 | `weihnachtskarte.jpg` | Weihnachtskarte der fünf Helden am Christbaum |
 | `silvester-vorsatz.jpg` | Silvester am Chiemsee: „Mein Vorsatz: den Chiemgau retten“ |
-| `tutorial-schultag.jpg` | Tutorial als Einschulungsbild „Julis erster Schultag“: Juli mit Schultüte in der Kinderschulbank, Julebär als Lehrer vor der Tafel mit sechs Regeln, Heinz späht durchs Fenster |
+| `tutorial-schultag.jpg` | Tutorial als Einschulungsbild „Julis erster Schultag“: Juli mit Schultüte in der Kinderschulbank, Julebär als Lehrer vor der Tafel mit den sechs Abschnitten des Tutorials (Namen wie im Spiel, Stand 12/2026), Heinz späht durchs Fenster |
 | `fraktion-koenigreich.jpg` | Anwerbeplakat „Das Königreich braucht DICH!“ mit allen sieben Einheiten |
 | `fraktion-grabesbund.jpg` | Stellenanzeige „Der Grabesbund stellt ein!“ – „Unbefristet. Sehr unbefristet.“, alle sieben Einheiten |
 | `fraktion-horde.jpg` | selbst gemalte Einladung „Komm zur Horde! Kost nix. Gibt Haue.“, alle sieben Einheiten |
