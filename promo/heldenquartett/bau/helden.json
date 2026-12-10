@@ -1,0 +1,147 @@
+{
+ "Juli": {
+  "d": "der bärtige Holzfäller mit dunklen Haaren und kariertem Hemd",
+  "title": "Holzfäller",
+  "list": [
+   "Holzfäller: +2 Holz pro Tag",
+   "Kariertes Hemd: +1 Verteidigung",
+   "Bart: +1 Angriff"
+  ]
+ },
+ "Arne": {
+  "d": "der blonde Paladin mit langen vollen Locken und schwarzer Brille",
+  "title": "Paladin",
+  "list": [
+   "Paladin: +1 Verteidigung",
+   "Brille: +2 Wissen"
+  ]
+ },
+ "Stefan": {
+  "d": "der braunhaarige Barbar mit Schnauzbart",
+  "title": "Barbar",
+  "list": [
+   "Barbar: +2 Angriff",
+   "Bart: +1 Angriff"
+  ]
+ },
+ "David": {
+  "d": "der Magier mit kurzem aschblondem/grauem Haar und Skateboard",
+  "title": "Magier",
+  "list": [
+   "Magier: +1 Zaubermacht",
+   "Skateboard: +300 Bewegung"
+  ]
+ },
+ "Julebär": {
+  "d": "der drahtige Druide mit weißblondem Haar",
+  "title": "Druide",
+  "list": [
+   "Druide: +1 Verteidigung, +1 Wissen, +1 Holz pro Tag",
+   "Drahtig: +150 Bewegung"
+  ]
+ },
+ "Heinz vom Stein": {
+  "d": "der gefürchtete Raubritter aus der Höhlenburg Stein an der Traun, mit rotem Bart und Streitkolben",
+  "title": "Raubritter",
+  "list": [
+   "Raubritter: +1 Angriff, Wegzoll: +200 Gold pro Tag",
+   "Bart: +1 Angriff"
+  ]
+ },
+ "Herzog Tassilo": {
+  "d": "der stolze Ritter-Herzog in Kettenhemd und Krone",
+  "title": "Ritter",
+  "list": [
+   "Ritter: +1 Verteidigung",
+   "Krone: +1 Angriff",
+   "Kettenhemd: +1 Verteidigung"
+  ]
+ },
+ "Der Abt von Seeon": {
+  "d": "der finstere Totenbeschwörer in schwarzer Kutte",
+  "title": "Nekromant",
+  "list": [
+   "Nekromant: +1 Wissen",
+   "Schwarze Kutte: +1 Zaubermacht"
+  ]
+ },
+ "Wildschütz Jennerwein": {
+  "d": "der verwegene Wilderer mit Gamsbart und Stutzen",
+  "title": "Jäger",
+  "list": [
+   "Jäger: +1 Angriff, +150 Bewegung",
+   "Bart: +1 Angriff"
+  ]
+ },
+ "Die Salzgräfin": {
+  "d": "die kühle Zauberin der Salinen in dunklem Samtkleid",
+  "title": "Magier",
+  "list": [
+   "Magier: +1 Zaubermacht",
+   "+1 Salz pro Tag"
+  ]
+ },
+ "Märchenkönig Ludwig": {
+  "d": "der schwärmerische König im Hermelinmantel",
+  "title": "König",
+  "list": [
+   "König: +350 Gold pro Tag"
+  ]
+ },
+ "Graf vom Inn": {
+  "d": "der Ritter vom Inn mit Eisenhelm",
+  "title": "Ritter",
+  "list": [
+   "Ritter: +1 Verteidigung",
+   "Eisenhelm: +1 Verteidigung",
+   "Flussritter vom Inn: +150 Bewegung"
+  ]
+ },
+ "Sisi": {
+  "d": "die bleiche Geisterkaiserin im weißen Sternenkleid",
+  "title": "Kaiserin",
+  "list": [
+   "Kaiserin: +350 Gold pro Tag"
+  ]
+ },
+ "Andreas Hofer": {
+  "d": "der Tiroler Geisterhauptmann der Schützen mit Rauschebart",
+  "title": "Jäger",
+  "list": [
+   "Jäger: +1 Angriff, +150 Bewegung",
+   "Bart: +1 Angriff"
+  ]
+ },
+ "Sennerin von der Gwirchtalm": {
+  "d": "die Almhexe mit Kräuterzauber und Butterfass",
+  "title": "Magier",
+  "list": [
+   "Magier: +1 Zaubermacht",
+   "Butterfass: +1 Verteidigung"
+  ]
+ },
+ "Wolferl Mozart": {
+  "d": "der Werwolf mit Geige, der mit Teufelstönen die Toten weckt",
+  "title": "Werwolf",
+  "list": [
+   "Werwolf: +1 Angriff, +1 Verteidigung",
+   "Geige: +1 Zaubermacht"
+  ]
+ },
+ "Paracelsus": {
+  "d": "der untote Alchemist und Totenbeschwörer aus Salzburg",
+  "title": "Nekromant",
+  "list": [
+   "Nekromant: +1 Wissen",
+   "+1 Salz pro Tag"
+  ]
+ },
+ "Sepp der Gamsjäger": {
+  "d": "der Skelettjäger mit Gamsbart aus dem Kaisergebirge",
+  "title": "Jäger",
+  "list": [
+   "Jäger: +1 Angriff, +150 Bewegung",
+   "Bart: +1 Angriff"
+  ]
+ }
+}

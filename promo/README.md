@@ -33,3 +33,19 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
 Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-chiemgau/tools/codex-bilder-prompt.md`, Ablauf in `heroes-of-chiemgau/MESSUNGEN.md`.
+
+## Heldenquartett (`heldenquartett/`)
+
+20 Sammelkarten in fünf Vierergruppen (`1a-juli.jpg` … `5d-kasermandl.jpg`), dazu `rueckseite.jpg` und `uebersicht.jpg` (alle Karten auf einem Blatt). Jede Karte lässt sich einzeln verschicken.
+
+| Gruppe | Karten |
+|---|---|
+| 1 Axt & Schwert | Juli, Arne, Stefan, Heinz vom Stein |
+| 2 Wald & Berg | Julebär, Wildschütz Jennerwein, Sepp der Gamsjäger, Sennerin von der Gwirchtalm |
+| 3 Krone & Wappen | Herzog Tassilo, Märchenkönig Ludwig, Sisi, Graf vom Inn |
+| 4 Zauber & Alchemie | David, Die Salzgräfin, Paracelsus, Der Abt von Seeon |
+| 5 Spuk & Sagen | Wolferl Mozart, Andreas Hofer, Percht, Kasermandl |
+
+Das sind alle 18 wählbaren Helden; weil 18 nicht in Vierergruppen aufgeht, füllen Percht und Kasermandl (Karte „Hinterm Berg“) die fünfte Gruppe. Helge fehlt absichtlich (geheimer Gast).
+
+Die Karten werden nicht gemalt, sondern zusammengesetzt: `bau/bauen.py` nimmt den von Codex gemalten leeren Rahmen (`bau/rahmen.png`), die Porträts aus `heroes-of-chiemgau/img/` und die Werte aus der Liste `KARTEN` im Skript. Beschreibung und die Zeile „Im Spiel“ stammen aus dem Spiel (`DEF_NAMES`, `TRAITS`; Auszug in `bau/helden.json`). Stärke, Zauberkraft, Sturheit, Bierdurst und Tempo sind frei erfunden. Werte ändern: in `KARTEN` anpassen, dann `python3 promo/heldenquartett/bau/bauen.py` (braucht Pillow). Schriften: Cinzel und Alegreya (SIL Open Font License, `bau/schrift/`).
