@@ -224,3 +224,4 @@ Weiter offen sind die Punkte aus `KAMPAGNE.md` (Startarmeen, Stärke von Heinz, 
 | wie im Spiel (Ø 14,5 Anschlüsse, zusammen 34k) | 0/200 | 195/200, Median Tag 9 | 29 / 5 | 25k / 30k / 37k / 55k | 58k / 108k |
 | ohne Anschluss bei Juli | 7/200 (bis Tag 21: 63/200) | 93/200 | 137 / 83 | 3k / 10k / 6k / 12k | 33k / 43k |
 
+**Entscheidung des Spielers (10.12.2026): bleibt so.** Wer Juli in Kapitel I Diplomatie gibt, macht sich Kapitel IV schwerer (Juli wächst durch Anschlüsse stark), es bleibt aber schaffbar (Stefan mit Diplomatie-Juli: Sieg an Tag 13 nach Niederlage an Tag 5; ohne Diplomatie Siege an Tag 7 und 9). Dafür hilft Julis Diplomatie im Finale, wo der Spieler Juli selbst führt.
