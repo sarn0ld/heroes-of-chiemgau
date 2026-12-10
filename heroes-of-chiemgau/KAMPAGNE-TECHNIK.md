@@ -214,3 +214,13 @@ Weiter offen sind die Punkte aus `KAMPAGNE.md` (Startarmeen, Stärke von Heinz, 
 - **Kapitel III:** 40 Ghule auf der Brücke westlich von Wasserburg, 45 Bogenschützen südlich der Mühlen vor Gars, 50 Wölfe vor Trostberg, 50 Speerträger neben der Mühle (sperren die Straßenecke; Umweg nur lang über die Nordwiese). **Finale:** Bär vom unteren Kartenrand ein Feld nach oben.
 - **Kleine iPhones:** Erzähldialoge mit großem Bild (`.saybig`) setzen das Bild absolut in einen Rahmen mit `overflow:hidden` (Safari lief sonst über den Text). Tests `kleines iPhone 375×635` prüfen alle Erzähldialoge, Briefe und „Neues Ziel“-Dialoge (72), Kampagnen-, Kapitel-, Sieg- und Niederlageseiten sowie allgemeine Bilddialoge – jeweils auch mit nachgeahmtem Safari.
 - **Veröffentlicht** am 06.12.2026 (Changelog 128, 129).
+
+## Messung Kapitel IV mit Arnes Heldenstand (10.12.2026)
+
+`DEV=tests/kampagne-dev-iv-arne.json node tests/kampagne-iv-sim.js 100` (Juli Stufe 6 mit Diplomatie 2, Abt wie im Kapitel), je Variante 200 Partien; `NOJOIN=1` = Juli schließen sich keine Monster an. Der Abt spielt nach dem Menschen-Modell, spart aber nicht bis zur neuen Woche wie Arne (Arne an Tag 8: 26k, Modell: 9k) – Siegquoten sind deshalb zu niedrig, der Vergleich der Varianten gilt.
+
+| Variante | Abt gewinnt (Ritual bis Tag 15) | Abt gefallen | Graf / Julebär geschlagen | Julis Armee T5 / T7 / T10 / T15 (Median) | Julis Seite gesamt T7 / T15 |
+|---|---|---|---|---|---|
+| wie im Spiel (Ø 14,5 Anschlüsse, zusammen 34k) | 0/200 | 195/200, Median Tag 9 | 29 / 5 | 25k / 30k / 37k / 55k | 58k / 108k |
+| ohne Anschluss bei Juli | 7/200 (bis Tag 21: 63/200) | 93/200 | 137 / 83 | 3k / 10k / 6k / 12k | 33k / 43k |
+
