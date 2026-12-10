@@ -183,7 +183,7 @@ Neue Messungen nach dem Muster von `tests/anschluss.js` bauen:
 - **Felder richtig lesen:**
   - `meta.win` ist der **Index des Siegers** in `meta.pl` (nicht „Mensch hat gewonnen“). `win:0` heißt also: Spieler 0 hat gewonnen, meist der Mensch; `win:1` heißt: der Computer auf Platz 1 hat gewonnen. `null` bei Speicherständen (`kind:'save'`).
   - Gegenprobe im Stand: `players[i].out===true` für die Verlierer.
-  - Fraktion je Spieler: `meta.pl[i].f` (bzw. `players[i].f` im Stand): `kingdom`, `covenant`, `stronghold`. **In jeder Auswertung für den Spieler die Fraktionen aller Teilnehmer mit angeben.**
+  - Fraktion je Spieler: `meta.pl[i].f` (bzw. `players[i].f` im Stand): `kingdom` = Königreich, `covenant` = Grabesbund, `stronghold` = Horde. **In jeder Auswertung von Einzel- und Online-Spielen die Fraktionen aller Teilnehmer mit angeben – immer mit den Namen aus dem Spiel, nie mit den internen Schlüsseln.** In der Kampagne (`meta.camp`) Fraktion und Schwierigkeit (`diff`) nicht erwähnen: beides legt das Kapitel fest, der Spieler wählt es nicht (Wunsch des Spielers, 12/2026).
   - Gerät: `meta.m` (Modell), `br`, `os`, `scr`. Chrome meldet als System immer „Android 10“ – das sagt nichts.
   - Im Stand: `hist[d].h` = je Held `[id, besitzer, feld]` (Feld = y*W+x), `hist[d].s` = Stärke je Spieler, `hist[d].g` = Gold je Spieler am Tagesende (ab 12/2026), `hist[d].o` = Besitzer der Objekte aus `histO` (zuerst die Städte), `blog` = Kämpfe (`w:0` = Angreifer gewinnt), `evlog` = gefallene Helden und ausgeschiedene Spieler.
 - Liste und einzelne Partie abrufen:
