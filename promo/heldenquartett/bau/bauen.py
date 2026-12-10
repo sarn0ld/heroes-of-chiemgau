@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Heldenquartett bauen: setzt die Karten aus dem gemalten Rahmen, den Porträts
-aus dem Spiel und den Werten in KARTEN zusammen.
+aus dem Spiel und den Werten in HELDEN und EINHEITEN zusammen.
 
 Aufruf (aus dem Repo):  python3 promo/heldenquartett/bau/bauen.py
 Die Karten landen eine Ebene höher in promo/heldenquartett/.
 Schriften: Cinzel und Alegreya (SIL Open Font License), Ordner schrift/.
 Beschreibung und „Im Spiel“-Zeile der Helden stammen aus index.html
-(DEF_NAMES, TRAITS) und stehen in helden.json.
+(DEF_NAMES, TRAITS → helden.json), die Werte der Einheiten aus U (→ einheiten.json);
+beide Dateien schreibt daten-holen.js neu.
 """
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -28,33 +29,71 @@ GRUPPEN = {
     3: ('Krone & Wappen', (38, 78, 150)),
     4: ('Zauber & Alchemie', (98, 58, 140)),
     5: ('Spuk & Sagen', (36, 112, 110)),
+    6: ('Die Passwächter', (78, 100, 118)),
+    7: ('Kleinvieh', (158, 110, 30)),
+    8: ('Schwere Brocken', (64, 58, 70)),
 }
 WERTE = [('Stärke', 100, ''), ('Zauberkraft', 100, ''), ('Sturheit', 100, ''), ('Bierdurst', 10, ' Maß'), ('Tempo', 100, '')]
-# Kennung, Name, Bild, [Stärke, Zauberkraft, Sturheit, Bierdurst, Tempo], (Beschreibung, Im-Spiel-Zeile) nur für Nicht-Helden
-KARTEN = [
-    ('1A', 'Juli', 'helden/juli', [88, 12, 80, 7, 55]),
-    ('1B', 'Arne', 'helden/arne', [82, 35, 70, 6, 60]),
-    ('1C', 'Stefan', 'helden/stefan', [95, 5, 85, 9, 65]),
-    ('1D', 'Heinz vom Stein', 'helden/heinz-vom-stein', [84, 8, 97, 10, 40]),
-    ('2A', 'Julebär', 'helden/julebaer', [60, 78, 66, 4, 78]),
-    ('2B', 'Wildschütz Jennerwein', 'helden/wildschuetz-jennerwein', [64, 10, 75, 6, 88]),
-    ('2C', 'Sepp der Gamsjäger', 'helden/sepp-der-gamsjaeger', [58, 30, 72, 0, 85]),
-    ('2D', 'Sennerin von der Gwirchtalm', 'helden/sennerin-von-der-gwirchtalm', [35, 80, 68, 3, 45]),
-    ('3A', 'Herzog Tassilo', 'helden/herzog-tassilo', [80, 15, 82, 5, 50]),
-    ('3B', 'Märchenkönig Ludwig', 'helden/maerchenkoenig-ludwig', [30, 55, 60, 2, 35]),
-    ('3C', 'Sisi', 'helden/sisi', [28, 74, 77, 1, 70]),
-    ('3D', 'Graf vom Inn', 'helden/graf-vom-inn', [78, 10, 65, 6, 72]),
-    ('4A', 'David', 'helden/david', [40, 92, 50, 5, 100]),
-    ('4B', 'Die Salzgräfin', 'helden/die-salzgraefin', [25, 88, 79, 2, 48]),
-    ('4C', 'Paracelsus', 'helden/paracelsus', [22, 90, 83, 1, 30]),
-    ('4D', 'Der Abt von Seeon', 'helden/der-abt-von-seeon', [30, 96, 90, 8, 38]),
-    ('5A', 'Wolferl Mozart', 'helden/wolferl-mozart', [70, 62, 45, 4, 80]),
-    ('5B', 'Andreas Hofer', 'helden/andreas-hofer', [76, 20, 94, 7, 58]),
-    ('5C', 'Percht', 'einheiten/percht', [72, 40, 55, 0, 68],
-     ('die zottige Schreckgestalt der Rauhnächte mit Glocken und Rute', 'Wilde Kreatur auf der Karte „Hinterm Berg“')),
-    ('5D', 'Kasermandl', 'einheiten/hb_kaser', [99, 70, 88, 0, 25],
-     ('der knorrige Almgeist mit Käsekelle und grüner Laterne', 'Passwächter auf der Karte „Hinterm Berg“')),
+# Helden: Kennung, Name, Bild, [Stärke, Zauberkraft, Sturheit, Bierdurst, Tempo] – frei vergeben, lose nach den Eigenschaften im Spiel
+HELDEN = [
+    ('1A', 'Juli', 'juli', [88, 12, 80, 7, 55]),
+    ('1B', 'Arne', 'arne', [82, 35, 70, 6, 60]),
+    ('1C', 'Stefan', 'stefan', [95, 5, 85, 9, 65]),
+    ('1D', 'Heinz vom Stein', 'heinz-vom-stein', [84, 8, 97, 10, 40]),
+    ('2A', 'Julebär', 'julebaer', [60, 78, 66, 4, 78]),
+    ('2B', 'Wildschütz Jennerwein', 'wildschuetz-jennerwein', [64, 10, 75, 6, 88]),
+    ('2C', 'Sepp der Gamsjäger', 'sepp-der-gamsjaeger', [58, 30, 72, 0, 85]),
+    ('2D', 'Sennerin von der Gwirchtalm', 'sennerin-von-der-gwirchtalm', [35, 80, 68, 3, 45]),
+    ('3A', 'Herzog Tassilo', 'herzog-tassilo', [80, 15, 82, 5, 50]),
+    ('3B', 'Märchenkönig Ludwig', 'maerchenkoenig-ludwig', [30, 55, 60, 2, 35]),
+    ('3C', 'Sisi', 'sisi', [28, 74, 77, 1, 70]),
+    ('3D', 'Graf vom Inn', 'graf-vom-inn', [78, 10, 65, 6, 72]),
+    ('4A', 'David', 'david', [40, 92, 50, 5, 100]),
+    ('4B', 'Die Salzgräfin', 'die-salzgraefin', [25, 88, 79, 2, 48]),
+    ('4C', 'Paracelsus', 'paracelsus', [22, 90, 83, 1, 30]),
+    ('4D', 'Der Abt von Seeon', 'der-abt-von-seeon', [30, 96, 90, 8, 38]),
+    ('5A', 'Wolferl Mozart', 'wolferl-mozart', [70, 62, 45, 4, 80]),
+    ('5B', 'Andreas Hofer', 'andreas-hofer', [76, 20, 94, 7, 74]),
 ]
+# Einheiten: Kennung, Schlüssel in U, Zauberkraft, Bierdurst (beide frei vergeben), Beschreibung.
+# Stärke, Sturheit und Tempo werden aus den echten Werten im Spiel berechnet (einheit_werte).
+EINHEITEN = [
+    ('5C', 'percht', 40, 3, 'die zottige Schreckgestalt der Rauhnächte mit Glocken und Rute'),
+    ('5D', 'vened', 75, 1, 'der Schatzsucher aus dem Süden mit Bergspiegel, Spitzhacke und Goldsack'),
+    ('6A', 'hb_riese', 10, 10, 'halb Fels, halb Moos – mit einem Fichtenstamm als Keule'),
+    ('6B', 'hb_jagd', 85, 0, 'der Geisterjäger mit Hirschgeweih auf schwarzem Ross, mit Hunden und Raben'),
+    ('6C', 'hb_drache', 55, 0, 'der türkisgrüne Wasserdrache aus dem Bergsee'),
+    ('6D', 'hb_kaser', 70, 0, 'der knorrige Almgeist mit Käsekelle und grüner Laterne'),
+    ('7A', 'spear', 0, 4, 'der brave Fußsoldat in Weiß-Blau mit Rautenschild'),
+    ('7B', 'skel', 15, 0, 'das klapprige Gerippe mit rostigem Schwert'),
+    ('7C', 'gob', 2, 5, 'der freche Grünling mit Speer und Flickenschild'),
+    ('7D', 'wolpi', 20, 1, 'der Hase mit Rehgeweih, Entenflügeln und Fangzähnen'),
+    ('8A', 'seraph', 90, 0, 'der sechsflügelige Himmelsbote mit Flammenschwert'),
+    ('8B', 'dragon', 60, 0, 'das fliegende Drachengerippe mit grünem Leuchten'),
+    ('8C', 'behe', 5, 6, 'das gehörnte Ungetüm mit Pranken wie Mühlsteine'),
+    ('8D', 'tatzel', 35, 0, 'der Alpen-Lindwurm mit Katzenkopf und zwei Vorderbeinen'),
+]
+FRAKTION = {'kingdom': 'Königreich', 'covenant': 'Grabesbund', 'stronghold': 'Horde'}
+
+def einheit_werte(u):
+    """Stärke aus Angriff + mittlerem Schaden, Sturheit aus Verteidigung und Leben, Tempo aus dem Kampftempo."""
+    st = min(99, round(12 * (u['att'] + (u['min'] + u['max']) / 2) ** .5))
+    zaeh = min(99, round(100 * ((2 * u['def'] + u['hp']) / 350) ** .5))
+    return st, zaeh, round(u['spd'] / 15 * 100)
+
+def einheit_karte(e, U):
+    kid, key, zauber, bier, desc = e
+    u = U[key]; st, zaeh, tempo = einheit_werte(u)
+    wo = 'Passwächter, Hinterm Berg' if u['boss'] else 'Hinterm Berg' if u['hb'] else FRAKTION.get(u['f'], 'wilde Kreatur')
+    schaden = str(u['min']) if u['min'] == u['max'] else f"{u['min']}–{u['max']}"
+    spiel = f"Im Spiel ({wo}): Angriff\u00a0{u['att']} · Verteidigung\u00a0{u['def']} · Schaden\u00a0{schaden} · Leben\u00a0{u['hp']} · Tempo\u00a0{u['spd']}"
+    return (kid, u['n'], 'einheiten/' + key, [st, zauber, zaeh, bier, tempo], (desc, spiel))
+
+def karten():
+    U = json.load(open(os.path.join(HIER, 'einheiten.json'), encoding='utf8'))
+    k = [(a, b, 'helden/' + c, d) for a, b, c, d in HELDEN] + [einheit_karte(e, U) for e in EINHEITEN]
+    return sorted(k, key=lambda x: x[0])
+
 BRAUN = (62, 40, 22)
 GOLD = (232, 190, 96)
 
@@ -70,7 +109,7 @@ def fit(d, text, name, size, maxw, minsize=20):
 
 def wrap(d, text, ft, maxw):
     out, cur = [], ''
-    for w in text.split():
+    for w in text.split(' '):                     # geschützte Leerzeichen halten Wert und Bezeichnung zusammen
         t = (cur + ' ' + w).strip()
         if cur and d.textlength(t, font=ft) > maxw:
             out.append(cur); cur = w
@@ -168,9 +207,10 @@ def karte(rahmen, helden, k):
     fy = ty0 + 5 * zh + 12
     d.line((lx, fy, rx, fy), fill=mix(BRAUN, (255, 255, 255), .45), width=2)
     ft = font('alegreya-latin-400-normal', 29)
-    zl = wrap(d, 'Im Spiel: ' + spiel, ft, rx - lx)
+    spiel = spiel if spiel.startswith('Im Spiel') else 'Im Spiel: ' + spiel
+    zl = wrap(d, spiel, ft, rx - lx)
     if len(zl) > 2:
-        ft = font('alegreya-latin-400-normal', 26); zl = wrap(d, 'Im Spiel: ' + spiel, ft, rx - lx + 20)
+        ft = font('alegreya-latin-400-normal', 26); zl = wrap(d, spiel, ft, rx - lx + 20)
     y = fy + 14
     for z in zl:
         d.text((cx, y), z, font=ft, fill=BRAUN, anchor='mt', features=['lnum']); y += ft.size + 3
@@ -180,18 +220,21 @@ def karte(rahmen, helden, k):
 def main():
     rahmen = Image.open(os.path.join(HIER, 'rahmen.png')).convert('RGB').resize((W, H), Image.LANCZOS)
     helden = json.load(open(os.path.join(HIER, 'helden.json'), encoding='utf8'))
-    nur = sys.argv[1:]
+    import glob, re
+    for f in glob.glob(os.path.join(AUS, '*.jpg')):            # alte Karten weg (Kennungen können sich ändern)
+        if re.match(r'^[1-9][a-d]-', os.path.basename(f)):
+            os.remove(f)
     alle = []
-    for k in KARTEN:
+    for k in karten():
         im = karte(rahmen, helden, k); alle.append(im)
-        if nur and k[0] not in nur:
-            continue
         im.save(os.path.join(AUS, f'{k[0].lower()}-{slug(k[1])}.jpg'), quality=90)
-    # Übersicht aller Karten
-    s = 384; ub = Image.new('RGB', (4 * s + 5 * 16, 5 * (s * 3 // 2) + 6 * 16), (40, 28, 18))
+    # Übersicht aller Karten: je Zeile eine Gruppe
+    s = 320; r = 14; n = (len(alle) + 3) // 4
+    ub = Image.new('RGB', (4 * s + 5 * r, n * (s * 3 // 2) + (n + 1) * r), (40, 28, 18))
     for i, im in enumerate(alle):
-        ub.paste(im.resize((s, s * 3 // 2), Image.LANCZOS), (16 + (i % 4) * (s + 16), 16 + (i // 4) * (s * 3 // 2 + 16)))
-    ub.save(os.path.join(AUS, 'uebersicht.jpg'), quality=88)
+        ub.paste(im.resize((s, s * 3 // 2), Image.LANCZOS), (r + (i % 4) * (s + r), r + (i // 4) * (s * 3 // 2 + r)))
+    ub.save(os.path.join(AUS, 'uebersicht.jpg'), quality=86)
+    print(len(alle), 'Karten')
 
 if __name__ == '__main__':
     main()

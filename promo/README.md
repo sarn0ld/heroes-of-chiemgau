@@ -36,7 +36,7 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 
 ## Heldenquartett (`heldenquartett/`)
 
-20 Sammelkarten in fünf Vierergruppen (`1a-juli.jpg` … `5d-kasermandl.jpg`), dazu `rueckseite.jpg` und `uebersicht.jpg` (alle Karten auf einem Blatt). Jede Karte lässt sich einzeln verschicken.
+32 Sammelkarten in acht Vierergruppen (`1a-juli.jpg` … `8d-tatzelwurm.jpg`), dazu `rueckseite.jpg` und `uebersicht.jpg` (alle Karten auf einem Blatt, je Zeile eine Gruppe). Jede Karte lässt sich einzeln verschicken.
 
 | Gruppe | Karten |
 |---|---|
@@ -44,8 +44,15 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 | 2 Wald & Berg | Julebär, Wildschütz Jennerwein, Sepp der Gamsjäger, Sennerin von der Gwirchtalm |
 | 3 Krone & Wappen | Herzog Tassilo, Märchenkönig Ludwig, Sisi, Graf vom Inn |
 | 4 Zauber & Alchemie | David, Die Salzgräfin, Paracelsus, Der Abt von Seeon |
-| 5 Spuk & Sagen | Wolferl Mozart, Andreas Hofer, Percht, Kasermandl |
+| 5 Spuk & Sagen | Wolferl Mozart, Andreas Hofer, Percht, Venedigermandl |
+| 6 Die Passwächter | Bergriese, Wilde Jagd, Seedrache, Kasermandl |
+| 7 Kleinvieh | Speerträger, Skelett, Goblin, Wolpertinger |
+| 8 Schwere Brocken | Seraph, Knochendrache, Behemoth, Tatzelwurm |
 
-Das sind alle 18 wählbaren Helden; weil 18 nicht in Vierergruppen aufgeht, füllen Percht und Kasermandl (Karte „Hinterm Berg“) die fünfte Gruppe. Helge fehlt absichtlich (geheimer Gast).
+Enthalten sind alle 18 wählbaren Helden und 14 Einheiten. Weil 18 nicht in Vierergruppen aufgeht, ist Gruppe 5 gemischt. Helge fehlt absichtlich (geheimer Gast).
 
-Die Karten werden nicht gemalt, sondern zusammengesetzt: `bau/bauen.py` nimmt den von Codex gemalten leeren Rahmen (`bau/rahmen.png`), die Porträts aus `heroes-of-chiemgau/img/` und die Werte aus der Liste `KARTEN` im Skript. Beschreibung und die Zeile „Im Spiel“ stammen aus dem Spiel (`DEF_NAMES`, `TRAITS`; Auszug in `bau/helden.json`). Stärke, Zauberkraft, Sturheit, Bierdurst und Tempo sind frei erfunden. Werte ändern: in `KARTEN` anpassen, dann `python3 promo/heldenquartett/bau/bauen.py` (braucht Pillow). Schriften: Cinzel und Alegreya (SIL Open Font License, `bau/schrift/`).
+Die Karten werden nicht gemalt, sondern zusammengesetzt: `bau/bauen.py` nimmt den von Codex gemalten leeren Rahmen (`bau/rahmen.png`), die Bilder aus `heroes-of-chiemgau/img/` und die Listen `HELDEN` und `EINHEITEN` im Skript.
+
+- **Helden:** Beschreibung und die Zeile „Im Spiel“ stammen aus dem Spiel (`DEF_NAMES`, `TRAITS`). Die fünf Werte sind frei vergeben, lose nach den Eigenschaften im Spiel.
+- **Einheiten:** Stärke, Sturheit und Tempo werden aus den echten Werten in `U` berechnet (`einheit_werte`: Stärke aus Angriff und mittlerem Schaden, Sturheit aus Verteidigung und Leben, Tempo aus dem Kampftempo); die echten Werte stehen in der Zeile „Im Spiel“. Zauberkraft und Bierdurst sind frei vergeben. Die vier Passwächter haben im Spiel dieselben Werte und deshalb auch auf den Karten.
+- **Neu bauen:** `node promo/heldenquartett/bau/daten-holen.js` (liest Helden und Einheiten aus `index.html` nach `bau/helden.json` und `bau/einheiten.json`), dann `python3 promo/heldenquartett/bau/bauen.py` (braucht Pillow). Schriften: Cinzel und Alegreya (SIL Open Font License, `bau/schrift/`).
