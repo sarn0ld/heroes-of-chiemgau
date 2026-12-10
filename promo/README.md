@@ -20,6 +20,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `arne-hoch-zu-ross.jpg` | Arne auf dem Schimmel vor Burghausen, Speerträger präsentiert den Prunkhelm |
 | `david-zauberbrett.jpg` | Skater-Magazin „Zauberbrett“ mit David vor Trostberg |
 | `julebaer-naturdoku.jpg` | Doku-Plakat „Unter Bären“ mit Julebär |
+| `julebaer-naturdoku-altgriechisch.jpg` | dasselbe Plakat auf Altgriechisch („ΕΝ ΑΡΚΤΟΙΣ“; Gemälde unverändert, nur die Schrift getauscht, Akut auf dem Ἥ von Hand ergänzt) |
 | `stefan-handy-zurueck.jpg` | Gegenstück zum Handyverbot: Stefan jubelt mit Handy, die Horde feiert |
 | `du-bist-am-zug.jpg` | Mahnplakat für Online-Partien: die Helden warten am Biertisch |
 | `wasserburg-kneipentour.jpg` | Karte Wasserburg als Kneipentour-Flyer mit den acht Bars (vier in der Altstadt, vier am Südufer; Vorlage war die echte Spielkarte), unten die Armee der Untoten, bewusst ohne Helden |
@@ -30,6 +31,11 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `rauhnaechte-perchten.jpg` | „Rauhnächte im Chiemgau“: Perchtenlauf und Wilde Jagd, Stil wie „Helden im Schnee“ |
 | `weihnachtskarte.jpg` | Weihnachtskarte der fünf Helden am Christbaum |
 | `silvester-vorsatz.jpg` | Silvester am Chiemsee: „Mein Vorsatz: den Chiemgau retten“ |
+| `tutorial-schultag.jpg` | Tutorial als Einschulungsbild „Julis erster Schultag“: Juli mit Schultüte in der Kinderschulbank, Julebär als Lehrer vor der Tafel mit sechs Regeln, Heinz späht durchs Fenster |
+| `fraktion-koenigreich.jpg` | Anwerbeplakat „Das Königreich braucht DICH!“ mit allen sieben Einheiten |
+| `fraktion-grabesbund.jpg` | Stellenanzeige „Der Grabesbund stellt ein!“ – „Unbefristet. Sehr unbefristet.“, alle sieben Einheiten |
+| `fraktion-horde.jpg` | selbst gemalte Einladung „Komm zur Horde! Kost nix. Gibt Haue.“, alle sieben Einheiten |
+| `glueckwunsch-arne.jpg` | „Glückwunsch, Arne!“ – erster Bezwinger der Kampagne, auf den Schultern von Juli und Stefan (zeigt nichts aus den Kapiteln II–V) |
 
 Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
