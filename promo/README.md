@@ -17,5 +17,19 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `glueckwunsch-juli.jpg` | „Glückwunsch, Juli! Der Maibaum steht!“ (Kampagne) |
 | `interview-chiemgau-tv.jpg` | Chiemgau TV live: „Wann steigt ihr endlich ein?“ |
 | `spickzettel-gruenschnaebel.jpg` | Comic-Spickzettel mit 8 Anfänger-Tipps |
+| `arne-hoch-zu-ross.jpg` | Arne auf dem Schimmel vor Burghausen, Speerträger präsentiert den Prunkhelm |
+| `david-zauberbrett.jpg` | Skater-Magazin „Zauberbrett“ mit David vor Trostberg |
+| `julebaer-naturdoku.jpg` | Doku-Plakat „Unter Bären“ mit Julebär |
+| `stefan-handy-zurueck.jpg` | Gegenstück zum Handyverbot: Stefan jubelt mit Handy, die Horde feiert |
+| `du-bist-am-zug.jpg` | Mahnplakat für Online-Partien: die Helden warten am Biertisch |
+| `wasserburg-kneipentour.jpg` | Karte Wasserburg als Kneipentour-Flyer mit den acht Bars (vier in der Altstadt, vier am Südufer; Vorlage war die echte Spielkarte), unten die Armee der Untoten, bewusst ohne Helden |
+| `hinterm-berg-urlaub.jpg` | Karte Hinterm Berg als Tourismus-Plakat der 50er: „Urlaub in Reit im Winkl“ |
+| `haberer-habsburger-laenderspiel.jpg` | Karte Haberer & Habsburger als Länderspiel Bayern – Österreich |
+| `brutal-wegweiser.jpg` | Schwierigkeit Brutal als Wanderwegweiser: „Für alle, denen schwer zu leicht ist.“ |
+| `rauhnaechte-perchten.jpg` | „Rauhnächte im Chiemgau“: Perchtenlauf und Wilde Jagd, Stil wie „Helden im Schnee“ |
+| `weihnachtskarte.jpg` | Weihnachtskarte der fünf Helden am Christbaum |
+| `silvester-vorsatz.jpg` | Silvester am Chiemsee: „Mein Vorsatz: den Chiemgau retten“ |
+
+Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
 Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-chiemgau/tools/codex-bilder-prompt.md`, Ablauf in `heroes-of-chiemgau/MESSUNGEN.md`.
