@@ -3729,7 +3729,7 @@ function tutEndScreen(win){const M=campM();UI.busy=false;if(UI.sim)return;tutOff
  const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.slice().sort((a,b)=>b.level-a.level)[0];
  if(!win){modal(`<div class="panel endp lost" style="text-align:center;width:min(520px,96vw)"><h2 style="margin:4px 0">Das ging schief</h2><p style="margin:4px 0 10px">${M.n}</p><div class="choice even endbtns" style="margin-top:12px">${B('A.tutGo()','<span>↩</span><span>Nochmal</span>')}${B('G=null;tutPage()','<span>📘</span><span>Tutorial</span>')}</div></div>`);return}/* kommt im Tutorial nicht vor (kein Zeitlimit, Juli kehrt zum Rücksetzpunkt zurück) – nur zur Sicherheit */
  modal(`<div class="panel endp won" style="text-align:center;width:min(520px,96vw)">${campEndPics(M,hs,best,Math.max(150,Math.round((innerHeight-260)*1.5)),win)/* Siegbild so breit wie möglich, quer am Handy so klein, dass die Knöpfe ohne Scrollen bleiben */}
-  <h2 style="margin:4px 0">🏆 Tutorial geschafft!</h2><p style="margin:4px 0 4px">${M.n}</p><p class="small" style="margin:0 0 10px;color:#ffd76a">Alle acht Regeln sitzen. Jetzt wartet die Kampagne.</p>
+  <h2 style="margin:4px 0">🏆 Tutorial geschafft!</h2><p class="small" style="margin:4px 0 10px;color:#ffd76a">Alle acht Regeln sitzen. Jetzt wartet die Kampagne.</p>
   <div class="choice even endbtns" style="margin-top:12px">${B(`G=null;campPage('maibaum')`,'<span>🎋</span><span>Zur Kampagne</span>')}${B('G=null;tutPage()','<span>📘</span><span>Tutorial</span>')}</div></div>`)}
 
 /* ---------------- Online-Spiel ---------------- */
