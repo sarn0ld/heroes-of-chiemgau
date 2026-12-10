@@ -50,7 +50,7 @@ Die Anleitung im Menü (`A.help`) hilft ihm nicht: eine lange Textseite, für Ma
 | 5 | Im Kampf (Kampfschule) | Höhlenbären angreifen · im Kampf in freier Reihenfolge: warten · vorgehen · schießen · angreifen · zaubern · dann gewinnen | – (erster Kampf überhaupt, ohne Auto-Kampf) |
 | 6 | Erst Stärke vergleichen – dann Heinz | Wölfe einmal antippen · Wölfe schlagen · Heinz einmal antippen · Verstärkung holen · Heinz besiegen | 5 Erst Stärke vergleichen |
 
-Danach: Heinz und Juli, Julebärs Merksatz, Julebärs Brief mit den acht Regeln, Endbildschirm „Tutorial geschafft“ mit „Zur Kampagne“. Der Endbildschirm zeigt das Siegbild `img/kampagne/tut-sieg.webp` (`winPic` an der Mission, wie bei der Kampagne); dasselbe Bild steht oben auf der Tutorialseite, sobald das Tutorial geschafft ist.
+Danach: Heinz und Juli, Julebärs Merksatz, Julebärs Brief mit fünf weiteren Kniffen (Schützen brauchen Abstand, Magiergilde und Schreine, Marktplatz, Kapitulieren, keine leere Stadt – statt die acht Regeln zu wiederholen; Wunsch des Spielers), Endbildschirm „Tutorial geschafft“ mit „Zur Kampagne“. Der Endbildschirm zeigt das Siegbild `img/kampagne/tut-sieg.webp` (`winPic` an der Mission, wie bei der Kampagne); dasselbe Bild steht oben auf der Tutorialseite, sobald das Tutorial geschafft ist.
 
 ## 3. Aufbau
 
