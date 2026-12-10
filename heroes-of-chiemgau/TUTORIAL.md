@@ -1,8 +1,8 @@
 # Tutorial – Stand und Aufbau
 
-Stand 12/2026: **gebaut** (sechs Lektionen), auf `develop` in der Vorschau, noch nicht veröffentlicht. Dieses Dokument hält fest, warum es das Tutorial gibt (Abschnitt 1), was es lehrt (2–3), wie es im Code sitzt (4), was es bewusst nicht anfasst (5) und was offen ist (6).
+Stand 12/2026: **gebaut** (sieben Lektionen: sechs nach dem Plakat, dazwischen die Kampfschule), auf `develop` in der Vorschau, noch nicht veröffentlicht. Dieses Dokument hält fest, warum es das Tutorial gibt (Abschnitt 1), was es lehrt (2–3), wie es im Code sitzt (4), was es bewusst nicht anfasst (5) und was offen ist (6).
 
-Das Tutorial ist eine eigene, sehr einfache kleine Kampagne (`CAMP.tut`) mit eigenem Knopf im Hauptmenü, direkt über „Kampagne“. Sechs kurze Lektionen, jede mit drei bis fünf kleinen Aufgaben, jede Aufgabe mit einer Anleitung in ein bis drei Sätzen. Lehrer ist Julebär, Schüler ist Juli, Ort ist Wasserburg. Die Reihenfolge folgt dem Plakat `promo/spickzettel-gruenschnaebel.jpg` („Spickzettel für Grünschnäbel“, acht Regeln).
+Das Tutorial ist eine eigene, sehr einfache kleine Kampagne (`CAMP.tut`) mit eigenem Knopf im Hauptmenü, direkt über „Kampagne“. Sieben kurze Lektionen, jede mit drei bis sieben kleinen Aufgaben, jede Aufgabe mit einer Anleitung in ein bis drei Sätzen. Lehrer ist Julebär, Schüler ist Juli, Ort ist Wasserburg. Die Reihenfolge folgt dem Plakat `promo/spickzettel-gruenschnaebel.jpg` („Spickzettel für Grünschnäbel“, acht Regeln).
 
 ## 1. Warum: so spielt ein Anfänger
 
@@ -39,7 +39,7 @@ Die Anleitung im Menü (`A.help`) hilft ihm nicht: eine lange Textseite, für Ma
 
 ## 2. Die acht Regeln und ihre Lektionen
 
-Die Lektionen gehen die Regeln in der Reihenfolge des Plakats durch.
+Die Lektionen gehen die Regeln in der Reihenfolge des Plakats durch. Dazwischen steht – auf Wunsch des Spielers (10.12.2026) – eine Kampfschule: Nach „Erst Stärke vergleichen!“ führt der Spieler einmal selbst einen Kampf.
 
 | Lektion | Name | Regel des Plakats | Fehler in den Berichten |
 |---|---|---|---|
@@ -47,8 +47,9 @@ Die Lektionen gehen die Regeln in der Reihenfolge des Plakats durch.
 | 2 | Ab zum Helden! | 2 Ab zum Helden! | freie Partie: 23 Mann bleiben in der Garnison |
 | 3 | Gold ausgeben, jeden Tag bauen! | 3 Gold ausgeben, nicht horten! · 4 Jeden Tag bauen! | 14 060 bzw. 16 100 Gold ungenutzt, kein Gebäude |
 | 4 | Erst Stärke vergleichen! | 5 Erst Stärke vergleichen! | Angriff auf „tödlich“ kostet Held und Armee |
-| 5 | Minen erobern, zweiten Helden anheuern! | 6 Minen erobern · 7 Zweiten Helden anheuern! | eine Mine gegen vier; drei Tage ohne Held |
-| 6 | Zug beenden! Und dann: Heinz | 8 Zug beenden! | – (Abschluss: alles zusammen gegen Heinz vom Stein) |
+| 5 | Im Kampf | – (Kampfschule, nicht auf dem Plakat) | – (bis dahin laufen alle Kämpfe per Auto-Kampf) |
+| 6 | Minen erobern, zweiten Helden anheuern! | 6 Minen erobern · 7 Zweiten Helden anheuern! | eine Mine gegen vier; drei Tage ohne Held |
+| 7 | Zug beenden! Und dann: Heinz | 8 Zug beenden! | – (Abschluss: alles zusammen gegen Heinz vom Stein) |
 
 ## 3. Aufbau
 
@@ -61,6 +62,7 @@ Die Lektionen gehen die Regeln in der Reihenfolge des Plakats durch.
 - **Müder Held:** Kann kein Held mehr laufen und die Aufgabe liegt auf der Karte, zeigt die Leiste „Tippe auf Zug Ende“ und der Knopf leuchtet.
 - **Kurz.** Eine Lektion dauert ein bis drei Minuten. Alle Lektionen sind von Anfang an frei wählbar und wiederholbar.
 - **Gleicher Held, gleiche Gegend, gleiche Zahlen wie Kapitel I:** Juli um Wasserburg, Startarmee 22 Speerträger, 10 Bogenschützen, 5 Sturmadler, in der Stadt 14 Speerträger und 9 Bogenschützen.
+- **Juli redet mit.** Juli antwortet auf Julebärs Briefe und Schlussworte (eigener Dialog nach dem Brief), ruft nach manchen Aufgaben dazwischen (Feld `ju` an der Aufgabe: kleine Meldung mit seinem Kopf, `tutJu`) und gibt einen wechselnden Satz ab, wenn Julebär einen Angriff verbietet (`TUT_JU`). Ton: trockener Holzfäller, der eigentlich bloß Holz machen wollte. Im Kampf gibt es keine Zwischenrufe (dort stören Meldungen).
 - **Kein Hinweis in der Kampagne.** Kapitel I weist nicht auf das Tutorial hin (Entscheidung des Spielers).
 
 ### 3.2 Die Lektionen
@@ -71,20 +73,30 @@ Die Lektionen gehen die Regeln in der Reihenfolge des Plakats durch.
 | 2 | Stadt öffnen · „Alle zum Helden“ · Wegelagerer vertreiben | 18 Haberfeldtreiber an der Brücke: ohne Garnisonstruppen „stark“ (Julebär hält ab), mit ihnen „schwach“ |
 | 3 | Behausung der Sturmadler bauen · alle Sturmadler kaufen · mitnehmen · Zug beenden · am nächsten Tag wieder bauen | zeigt: ein Gebäude pro Tag, über Nacht kommt Gold |
 | 4 | Wölfe schlagen · Sturmadler ansehen · Verstärkung holen · Sturmadler schlagen | 8 Wölfe „sehr schwach“; 17 Sturmadler erst „tödlich“ (Julebär hält ab), nach dem Einkauf „schwach“ |
-| 5 | Sägewerk erobern · Taverne bauen · zweiten Helden anheuern · mit dem Neuen die Erzmine erobern | an einem Tag machbar; Julebär: „Fällt dein Held, wartet er in der Taverne.“ |
-| 6 | rüsten (kaufen, mitnehmen, bauen) · Zug beenden · Heinz vom Stein besiegen | Heinz steht fest, bekommt bis Tag 10 täglich einen Speerträger; am ersten Tag höchstens „stark“, ab dem zweiten mit Bauen und Kaufen „ebenbürtig“ |
+| 5 | Wolpertinger angreifen · im Kampf in beliebiger Reihenfolge: schießen · vorrücken · im Nahkampf angreifen · abwehren oder warten · zaubern · dann den Kampf gewinnen | 28 Wolpertinger („schwach“); das Kampffenster bietet hier keinen Auto-Kampf; Julebär steckt Juli ein Zauberbüchl mit dem Magischen Pfeil zu; siehe 3.3 |
+| 6 | Sägewerk erobern · Taverne bauen · zweiten Helden anheuern · mit dem Neuen die Erzmine erobern | an einem Tag machbar; Julebär: „Fällt dein Held, wartet er in der Taverne.“ |
+| 7 | rüsten (kaufen, mitnehmen, bauen) · Zug beenden · Heinz vom Stein besiegen | Heinz steht fest, bekommt bis Tag 10 täglich einen Speerträger; am ersten Tag höchstens „stark“, ab dem zweiten mit Bauen und Kaufen „ebenbürtig“ |
 
-Nach Lektion 6: Brief von Julebär mit den acht Regeln, dann „Zur Kampagne“.
+Nach Lektion 7: Brief von Julebär mit den acht Regeln, dann „Zur Kampagne“.
+
+### 3.3 Die Kampfschule (Lektion 5)
+
+- **Leiste oben.** Im Kampf steht die Aufgabenleiste unter der Kopfzeile (unten stehen am Handy die eigenen Truppen), kleiner gesetzt (`.tutk`), höchstens zwei Zeilen Anleitung. Am Handy hochkant passt sie in den freien Streifen über dem Feld; quer und im Browser rückt das Kampffeld um die Leistenhöhe nach unten (`UI.tutCH`, einzige Stelle in `geo()`, nur bei `tutOn()`).
+- **Freie Reihenfolge.** Die fünf Kampfaufgaben (`frei:1`) dürfen in jeder Reihenfolge erledigt werden. Die Leiste zeigt immer die erste offene Aufgabe, die mit der Einheit am Zug geht (`can()`); geht keine, sagt sie, was diese Einheit stattdessen tun kann („Am Zug: Speerträger, noch zu weit weg. Rück vor …“).
+- **Ring und Leuchten im Kampf.** Der Ring liegt auf dem Feld bzw. Gegner (`mark()` liefert `{hex}`), es leuchten „Abwehr“/„Warten“, „Zauber“ und am Schluss „Auto“. Nach der Zauberwahl zeigt die Leiste „Jetzt das Ziel“ mit Ring auf dem größten Stapel.
+- **Gezählt wird nur, was der Spieler selbst tut** (`tutKampfSpur`: verbrauchte Schüsse, Stellungswechsel, Zeilen im Kampfprotokoll; nichts davon im Auto-Kampf).
+- **Nachschub.** Ist der Kampf vorbei, aber noch nicht alles ausprobiert (zu früh „Auto“, oder die Wolpertinger standen sofort vor den Schützen), schickt Julebär neue Wolpertinger; Armee und Mana sind wieder voll (`tutNochmal`, über `watch` der Lektion).
+- **Zauberbüchl.** `zb:['arrow']` an der Lektion; `tutTick` legt es Juli einmal ins Gepäck. Andere Lektionen, das freie Spiel und die Kampagne bekommen nichts davon.
 
 ## 4. Technik
 
 Alles steht in `index.html` im Abschnitt direkt vor „Online-Spiel“ (Funktionen `tut…`, Daten `CAMP.tut`).
 
 - **Kampagnen-Technik als Unterbau:** feste Karte aus Saat und Ausschnitt (`seed:4101`, `TUT_RECT` – 21×17 Felder um Wasserburg, alles Übrige per `TUT_CLEAR` geleert), Briefe über `campSay`, Fortschritt in `kk_camp` unter `tut`, Stand in `kk_cs_tut`, Berichte mit `meta.camp='tut:<lektion>'` und `kind:'camp:<aufgabe>'` – damit sieht man, an welcher Aufgabe Anfänger hängen bleiben.
-- **Aufgaben sind Zustandsprüfungen, keine Haken im Spiel.** Jede Aufgabe hat `ok()` (z. B. „Garnison leer“), dazu `glow()` (leuchtende Knöpfe) und `mark()` (Ring auf der Karte). `tutTick` läuft alle 350 ms, tut außerhalb des Tutorials nichts (`tutOn()`), prüft die Aufgabe, zeichnet die Leiste `#tutbar` (über `setHTML`), setzt `.tutglow` und den Ring `#tutmark`. Aktionen wie `A.recruit` oder `A.build` wurden dafür nicht angefasst.
-- **Eingriffe in bestehenden Code**, alle hinter `tutOn()`: `askFight0` und der Angriff auf Helden in `moveHero` fragen zuerst `tutFight` (Julebärs „Lieber nicht“); `campEndScreen` reicht an `tutEndScreen` weiter; `campSetup` kennt je Stadt `av` (kaufbare Truppen, nur vom Tutorial benutzt); Beschriftungen „Lektion“ statt „Kapitel“ im Seitenmenü und bei Spielständen; Knopf im Hauptmenü.
+- **Aufgaben sind Zustandsprüfungen, keine Haken im Spiel.** Jede Aufgabe hat `ok()` (z. B. „Garnison leer“), dazu `glow()` (leuchtende Knöpfe) und `mark()` (Ring auf der Karte bzw. `{hex}` im Kampf); wahlweise `how` als Funktion, `ju` (Julis Zwischenruf), `kampf`/`frei`/`can` (Kampfaufgaben). Erledigte Aufgaben stehen in `G.camp.done`. `tutTick` läuft alle 350 ms, tut außerhalb des Tutorials nichts (`tutOn()`), prüft die Aufgabe, zeichnet die Leiste `#tutbar` (über `setHTML`), setzt `.tutglow` und den Ring `#tutmark`. Aktionen wie `A.recruit` oder `A.build` wurden dafür nicht angefasst.
+- **Eingriffe in bestehenden Code**, alle hinter `tutOn()`: `askFight0` und der Angriff auf Helden in `moveHero` fragen zuerst `tutFight` (Julebärs „Lieber nicht“; in der Kampfschule Dialog ohne Auto-Kampf); `geo()` rückt das Kampffeld um `UI.tutCH` nach unten; `campEndScreen` reicht an `tutEndScreen` weiter; `campSetup` kennt je Stadt `av` (kaufbare Truppen, nur vom Tutorial benutzt); Beschriftungen „Lektion“ statt „Kapitel“ im Seitenmenü und bei Spielständen; Knopf im Hauptmenü.
 - **Seiten:** `tutPage` (Lektionsliste), `tutEndScreen` (Ende einer Lektion; schreibt kein `kk_last`), `A.tutMenu`, `A.tutGo`, `A.tutReset`.
-- **Tests** (`node tests/run.js tutorial`, 12 Stück, etwa 30 s): jede Lektion von der ersten Aufgabe bis zum Ende über die echten Aktionen; Stärkewörter gegen `strVs` geprüft; freies Spiel und Kampagne unberührt (keine Leiste, Kampffenster wie immer, Endbildschirm wie immer); eigener Fortschritt und Stand; Neubeginn löscht nur das Tutorial; kleines iPhone 375×635 mit und ohne nachgeahmtes Safari (Briefe, Warnung, Endbildschirme, Leiste verdeckt weder Aktionsleiste noch leuchtenden Knopf – gegen eine absichtlich falsch gesetzte Leiste gegengeprüft).
+- **Tests** (`node tests/run.js tutorial`, 18 Stück, etwa 40 s): Kampfschule nach Anleitung gespielt (Helfer `TUT.schule`/`TUT.zug`: bei jedem Zug passt die Leiste zwischen Kopfzeile und Kampffeld – kleines iPhone mit und ohne nachgeahmtes Safari, Handy quer, Browser; gegengeprüft mit zu großer Leiste und abgeschalteter Verschiebung), Nachschub nach sofortigem „Auto“, Julis Zwischenruf und Satz in der Warnung; jede Lektion von der ersten Aufgabe bis zum Ende über die echten Aktionen; Stärkewörter gegen `strVs` geprüft; freies Spiel und Kampagne unberührt (keine Leiste, Kampffenster wie immer, Endbildschirm wie immer); eigener Fortschritt und Stand; Neubeginn löscht nur das Tutorial; kleines iPhone 375×635 mit und ohne nachgeahmtes Safari (Briefe, Warnung, Endbildschirme, Leiste verdeckt weder Aktionsleiste noch leuchtenden Knopf – gegen eine absichtlich falsch gesetzte Leiste gegengeprüft).
 - **Karte:** Die Lektionen hängen wie die Kapitel an `genWorld`, `terrChiemgau` und `landmarksCG`. Verschiebt sich dort etwas, schlagen die Lektionstests an (Wege, Stärken) – dann Orte in `CAMP.tut` nachziehen.
 
 ## 5. Was sich nicht ändert
@@ -98,7 +110,7 @@ Entscheidung des Spielers (10.12.2026): Freies Spiel, Online-Partien und die Kam
 
 ## 6. Entscheidungen und Offenes
 
-Entschieden (10.12.2026): Name „Tutorial“; sechs kurze Lektionen in der Reihenfolge des Plakats; Lehrer Julebär; Knopf über der Kampagne; kein Hinweis in Kapitel I; Gegner am Schluss Heinz vom Stein; keine Abhakliste; die Sturmadler bleiben (Anzahl egal); das Plakat wird nicht gezeigt (dort ist Juli falsch gemalt – Juli ist der bärtige Holzfäller).
+Entschieden (10.12.2026): Name „Tutorial“; sechs kurze Lektionen in der Reihenfolge des Plakats, dazu eine Kampfschule mit kleinen Aufgaben im Kampf (auch Zaubern) und lustige Zwischenrufe von Juli; Lehrer Julebär; Knopf über der Kampagne; kein Hinweis in Kapitel I; Gegner am Schluss Heinz vom Stein; keine Abhakliste; die Sturmadler bleiben (Anzahl egal); das Plakat wird nicht gezeigt (dort ist Juli falsch gemalt – Juli ist der bärtige Holzfäller).
 
 Offen:
 
