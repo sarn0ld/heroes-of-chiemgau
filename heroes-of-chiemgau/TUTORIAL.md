@@ -48,7 +48,7 @@ Die Anleitung im Menü (`A.help`) hilft ihm nicht: eine lange Textseite, für Ma
 | 3 | Minen erobern, zweiten Helden anheuern! | Sägewerk erobern · Taverne bauen · zweiten Helden anheuern · mit dem Neuen die Erzmine erobern | 6 Minen erobern · 7 Zweiten Helden anheuern |
 | 4 | Gold ausgeben, jeden Tag bauen! | Zug beenden (heute ist schon gebaut) · Behausung der Sturmadler bauen · alle Sturmadler kaufen · mit Juli abholen | 3 Gold ausgeben · 4 Jeden Tag bauen · 8 Zug beenden |
 | 5 | Im Kampf (Kampfschule) | Höhlenbären angreifen · im Kampf in freier Reihenfolge: warten · vorgehen · schießen · angreifen · zaubern · dann gewinnen | – (erster Kampf überhaupt, ohne Auto-Kampf) |
-| 6 | Erst Stärke vergleichen – dann Heinz | Wölfe einmal antippen · Wölfe schlagen · Heinz einmal antippen · Verstärkung holen · Heinz besiegen | 5 Erst Stärke vergleichen |
+| 6 | Erst Stärke vergleichen – dann Heinz | Wölfe einmal antippen · Wölfe schlagen · Heinz einmal antippen · Verstärkung holen · Truppen des zweiten Helden holen (Heldentausch) · Heinz besiegen | 5 Erst Stärke vergleichen |
 
 Danach: Heinz und Juli, Julebärs Merksatz, Julebärs Brief mit fünf weiteren Kniffen (Schützen brauchen Abstand, Magiergilde und Schreine, Marktplatz, Kapitulieren, in der ersten Woche ist die Stadt meist sicher – statt die acht Regeln zu wiederholen; Wunsch des Spielers), Endbildschirm „Tutorial geschafft“ mit „Zur Kampagne“. Der Endbildschirm zeigt das Siegbild `img/kampagne/tut-sieg.webp` (`winPic` an der Mission, wie bei der Kampagne); dasselbe Bild steht oben auf der Tutorialseite, sobald das Tutorial geschafft ist.
 
@@ -76,12 +76,12 @@ Danach: Heinz und Juli, Julebärs Merksatz, Julebärs Brief mit fünf weiteren K
 - **Gehen ist kein Angreifen.** „Geh vor“ zeigt mit dem Ring auf ein freies Feld, das möglichst nicht neben einem Gegner liegt (`tutKVor`); „Greif an“ und „Schieß“ legen den Ring auf den Gegner selbst – angegriffen wird, indem man den Gegner antippt, nicht das Feld davor.
 - **Gezählt wird nur, was der Spieler selbst tut** (`tutKampfSpur`; nichts davon im Auto-Kampf).
 - **Nachschub.** Ist der Kampf vorbei, aber noch nicht alles ausprobiert, schickt Julebär neue Bären (`tutNochmal`).
-- **Niemand stirbt richtig.** Vor dem Kampf merkt sich das Tutorial Julis Armee (`vars.arm`); nach jedem Übungskampf und am Ende der Schule ist sie wieder vollzählig, das Mana voll (`tutHeil`). Julebär sagt das auch.
+- **Niemand stirbt richtig.** Vor dem Kampf merkt sich das Tutorial Julis Armee (`vars.arm`); nach jedem Übungskampf und am Ende der Schule ist sie wieder vollzählig, das Mana voll (`tutHeil`). Julebär sagt das auch. `tutHeil` füllt nur auf und nimmt nie etwas weg, der Merkzettel gilt für einen Kampf: Im Probespiel des Spielers (10.12., 36 Tage in der Kampfschule „Quatsch gemacht“) flohen die Bären vor der großen Armee, der Merkzettel von Tag 2 blieb liegen, und beim nächsten Nachschub waren 100 Speerträger weg. Deshalb fliehen Übungsgegner im Tutorial auch nicht mehr (`monMood`, nur bei `tutOn()` und Objekten mit `tag`).
 - **Zauberbüchl.** `zb:['arrow']` am Abschnitt: Juli bekommt den Magischen Pfeil, wenn der Abschnitt beginnt.
 
 ### 3.3 Heinz (Abschnitt 6)
 
-Heinz vom Stein gibt es bis dahin nicht auf der Karte (`remove` in der Mission); `tutHeinzKommt` stellt ihn an die Straße nach Amerang und rechnet mit der Armee, die der Spieler wirklich hat: Heinz wird so stark, dass er „tödlich“ ist (etwa gleich stark wie Juli), und in Wasserburg liegt so viel Verstärkung samt Gold bereit, dass er danach „schwach“ ist. Er steht fest und wächst nicht mehr. Die acht Wölfe an der Straße nach Süden sind „sehr schwach“ – der erste Kampf, in dem „Auto-Kampf“ erlaubt ist.
+Heinz vom Stein gibt es bis dahin nicht auf der Karte (`remove` in der Mission); `tutHeinzKommt` stellt ihn an die Straße nach Amerang und rechnet mit der Armee, die der Spieler wirklich hat: Heinz wird so stark, dass er „tödlich“ ist (etwa gleich stark wie Juli), und in Wasserburg liegt so viel Verstärkung samt Gold bereit, dass er danach – zusammen mit den Truppen, die der zweite Held abgibt (Aufgabe `tausch`: „Alle zu Juli“ im Tauschfenster, der erste Trupp bleibt beim anderen Helden; `tutH2`) – „schwach“ ist. Hat kein anderer Held mehr als einen Trupp, entfällt der Tausch. Er steht fest und wächst nicht mehr. Die acht Wölfe an der Straße nach Süden sind „sehr schwach“ – der erste Kampf, in dem „Auto-Kampf“ erlaubt ist.
 
 ## 4. Technik
 
