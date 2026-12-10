@@ -23,6 +23,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `stefan-handy-zurueck.jpg` | Gegenstück zum Handyverbot: Stefan jubelt mit Handy, die Horde feiert |
 | `du-bist-am-zug.jpg` | Mahnplakat für Online-Partien: die Helden warten am Biertisch |
 | `wasserburg-kneipentour.jpg` | Karte Wasserburg als Kneipentour-Flyer mit den acht Bars (vier in der Altstadt, vier am Südufer; Vorlage war die echte Spielkarte), unten die Armee der Untoten, bewusst ohne Helden |
+| `chiemgau-gruss.jpg` | Karte Chiemgau als alte Ansichtskarte „Gruß aus dem Chiemgau“: Wasserburg, Traunstein, Prien und Marquartstein rund um den Chiemsee, vier Heere aus Spieleinheiten laufen auf den See zu (bewusst ohne Burghausen und Rosenheim, die geografisch nicht zum Chiemgau zählen) |
 | `hinterm-berg-urlaub.jpg` | Karte Hinterm Berg als Tourismus-Plakat der 50er: „Urlaub in Reit im Winkl“ |
 | `haberer-habsburger-laenderspiel.jpg` | Karte Haberer & Habsburger als Länderspiel Bayern – Österreich |
 | `brutal-wegweiser.jpg` | Schwierigkeit Brutal als Wanderwegweiser: „Für alle, denen schwer zu leicht ist.“ |
