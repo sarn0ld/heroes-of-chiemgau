@@ -3547,7 +3547,7 @@ const TUT_PIC=[['h_juli','img/helden/juli.webp'],['u_spear','img/einheiten/spear
  TUT_HOLZ=[21,21],TUT_TRUHE=[18,23],TUT_SAEGE=[13,19],TUT_ERZ=[20,20],TUT_BAER=[11,22],TUT_WOLF=[17,24],TUT_HEINZ=[21,22];/* Weltkoordinaten */
 CAMP.tut={n:'Tutorial',tut:1,d:'Julebär zeigt dir in sechs kurzen Abschnitten, worauf es im Chiemgau ankommt. Dauert etwa zehn Minuten.',cast:CAMP.maibaum.cast,
  epi:[{s:'Julebär',brief:1,t:'Servus Juli,\n\nmehr kann ich dir nicht beibringen:\n\n1. Truppen kaufen<br>2. Ab zum Helden<br>3. Gold ausgeben<br>4. Jeden Tag bauen<br>5. Erst Stärke vergleichen<br>6. Minen erobern<br>7. Zweiten Helden anheuern<br>8. Zug beenden\n\nDer Rest ist Übung.\n\nDein Julebär'},{s:'Juli',t:'Jetzt haben wir uns aber ein Bier verdient, oder?'}],
- ms:[{n:'Julebärs Schule',seed:4101,rect:TUT_RECT,clear:TUT_CLEAR,diff:'easy',d:'Laufen, kaufen, bauen, kämpfen – und am Ende wartet Heinz vom Stein.',
+ ms:[{n:'Julebärs Schule',winPic:'tut-sieg',/* Siegbild im Enddialog und auf der Tutorialseite */seed:4101,rect:TUT_RECT,clear:TUT_CLEAR,diff:'easy',d:'Laufen, kaufen, bauen, kämpfen – und am Ende wartet Heinz vom Stein.',
    pl:[{hero:'Juli',fac:'kingdom',town:'Wasserburg',res:{gold:7000,wood:15,ore:15,crystal:4}},{hero:'Heinz vom Stein',fac:'kingdom',town:'Trostberg',ai:1,idle:1}],
    h:[{n:'Juli',at:[22,19],army:TUT_START},{n:'Heinz vom Stein',remove:1}],/* Heinz kommt erst im letzten Abschnitt (tutHeinzKommt) */
    ev:[{id:'start',on:'start'}],
@@ -3726,7 +3726,7 @@ function tutPage(){UI.page='tut';const C0=CAMP.tut,Ps=C0.ms[0].parts,cs=tutSaved
 function tutEndScreen(win){const M=campM();UI.busy=false;if(UI.sim)return;tutOff();histRec();autoReport(win?ME():-1);sfx(win?'win':'lose');try{localStorage.removeItem('kk_cp_tut')}catch(e){}
  const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.slice().sort((a,b)=>b.level-a.level)[0];
  if(!win){modal(`<div class="panel endp lost" style="text-align:center;width:min(520px,96vw)"><h2 style="margin:4px 0">Das ging schief</h2><p style="margin:4px 0 10px">${M.n}</p><div class="choice even endbtns" style="margin-top:12px">${B('A.tutGo()','<span>↩</span><span>Nochmal</span>')}${B('G=null;tutPage()','<span>📘</span><span>Tutorial</span>')}</div></div>`);return}/* kommt im Tutorial nicht vor (kein Zeitlimit, Juli kehrt zum Rücksetzpunkt zurück) – nur zur Sicherheit */
- modal(`<div class="panel endp won" style="text-align:center;width:min(520px,96vw)">${campEndPics(M,hs,best,Math.min(260,Math.round(innerHeight*0.3)),win)}
+ modal(`<div class="panel endp won" style="text-align:center;width:min(520px,96vw)">${campEndPics(M,hs,best,Math.max(150,Math.round((innerHeight-260)*1.5)),win)/* Siegbild so breit wie möglich, quer am Handy so klein, dass die Knöpfe ohne Scrollen bleiben */}
   <h2 style="margin:4px 0">🏆 Tutorial geschafft!</h2><p style="margin:4px 0 4px">${M.n}</p><p class="small" style="margin:0 0 10px;color:#ffd76a">Alle acht Regeln sitzen. Jetzt wartet die Kampagne.</p>
   <div class="choice even endbtns" style="margin-top:12px">${B(`G=null;campPage('maibaum')`,'<span>🎋</span><span>Zur Kampagne</span>')}${B('G=null;tutPage()','<span>📘</span><span>Tutorial</span>')}</div></div>`)}
 
