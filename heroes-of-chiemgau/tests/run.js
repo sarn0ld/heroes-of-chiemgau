@@ -947,7 +947,7 @@ T('online: Tracking – jedes Gerät meldet „start“ und „ende“ einmal je
  for(let k=0;k<150&&metas.length<2;k++)await pg.waitForTimeout(100);await pg.waitForTimeout(300);
  eq(metas.map(m=>m.kind).join(),'start,ende','nur je ein Start und ein Ende');const st=metas[0];
  eq(st.online,'feedbeeffeedbeef','Partie fehlt');eq(st.gid,'feedbeeffeedbeef','gid = Partie');eq(st.slot,1,'Platz fehlt');const en=metas[1];ok(en.sum&&Array.isArray(en.sum.str)&&en.sum.str.length===en.pl.length&&typeof en.sum.kw==='number','Ende ohne Zusammenfassung: '+JSON.stringify(en.sum));ok(!st.sum,'Start ohne Zusammenfassung');ok(/^[a-z0-9]{8,}$/.test(st.uid||''),'Kennung fehlt');
- ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')});
+ ok(states.length===2&&states.every(x=>x&&!x.includes('geheimertoken')),'Stand enthält den Zugangsschlüssel');ok(await pg.evaluate(()=>G.online&&G.online.token==='geheimertoken1234567890abcdefabc'),'G.online danach kaputt')},{nosw:true});/* ohne Service Worker: übernimmt er die Seite, sieht pg.route() die Berichte nicht */
 T('tracking: Berichte schicken den Stand gepackt, bei altem Server (400) ungepackt',async pg=>{
  const posts=[];let alt=false;await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/games'))posts.push(b);
   if(u.endsWith('/games')&&b.statez&&alt)return rt.fulfill({status:400,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{"error":"state"}'});
@@ -955,7 +955,7 @@ T('tracking: Berichte schicken den Stand gepackt, bei altem Server (400) ungepac
  const big=await pg.evaluate(async()=>{__start();UI.reportServer='https://bericht.test';const st=JSON.stringify(G);await sendReport(st,{kind:'test'});return st});
  eq(posts.length,1,'ein Aufruf');ok(posts[0].statez&&posts[0].state===undefined,'nicht gepackt');const un=require('zlib').gunzipSync(Buffer.from(posts[0].statez,'base64')).toString();
  ok(un===big,'Stand nicht gleich');ok(posts[0].statez.length*5<big.length,'kaum gepackt: '+posts[0].statez.length+' von '+big.length);
- alt=true;posts.length=0;await pg.evaluate(async()=>{await sendReport(JSON.stringify(G),{kind:'test'})});eq(posts.length,2,'zweiter Versuch');ok(posts[1].state&&!posts[1].statez,'Rückfall ungepackt fehlt')});
+ alt=true;posts.length=0;await pg.evaluate(async()=>{await sendReport(JSON.stringify(G),{kind:'test'})});eq(posts.length,2,'zweiter Versuch');ok(posts[1].state&&!posts[1].statez,'Rückfall ungepackt fehlt')},{nosw:true});/* ohne Service Worker: übernimmt er die Seite, sieht pg.route() die Berichte nicht */
 T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Online auch das Löschen einer Partie',async pg=>{
  const metas=[],states=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url(),b=JSON.parse(rt.request().postData()||'{}');if(u.endsWith('/reports'))metas.push(b.meta);else states.push(b.state||(b.statez?require('zlib').gunzipSync(Buffer.from(b.statez,'base64')).toString():''));
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
@@ -970,7 +970,7 @@ T('tracking: Einzelspiel und Online melden Stadt erobert und Held verloren, Onli
  const hd=await wait(m=>m.kind==='held'),ab=await wait(m=>m.kind==='abort');
  ok(hd&&hd.online==='feedbeeffeedbeef'&&hd.held==='X','Online: Held verloren fehlt');ok(!metas.some(m=>m.kind==='camp:juli'),'Online: keine Kampagnen-Ereignisse');
  ok(ab&&ab.online==='abcdabcdabcdabcd'&&ab.del===1&&ab.slot===1&&ab.day===7&&/^[a-z0-9]{8,}$/.test(ab.uid||''),'Löschen: '+JSON.stringify(ab)+' '+metas.map(m=>m.kind)+' '+await pg.evaluate(()=>myOnlineGames().length));
- ok(states.every(x=>!x.includes('geheimertoken')&&!x.includes('tttttttt')),'Stand enthält einen Zugangsschlüssel');eq(await pg.evaluate(()=>myOnlineGames().length),0,'Partie nicht gelöscht')});
+ ok(states.every(x=>!x.includes('geheimertoken')&&!x.includes('tttttttt')),'Stand enthält einen Zugangsschlüssel');eq(await pg.evaluate(()=>myOnlineGames().length),0,'Partie nicht gelöscht')},{nosw:true});/* ohne Service Worker: übernimmt er die Seite, sieht pg.route() die Berichte nicht */
 T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätekennung und Kampagnenstand an den Server',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
@@ -983,7 +983,7 @@ T('kampagne: Tracking – Start und jedes neue/erreichte Ziel gehen mit Gerätek
  await pg.evaluate(()=>{closeModal();G.blog=[{d:2,x:1,y:1,a:['held',0,1,'Der Abt von Seeon'],b:['monster',-1,'wolf',5],w:0,s:[900,880,100,0]}];G.camp.fired.push('juli','eile');G.day=22;campTurn()});eq(await clickSay(pg,2),2,'Zeitlimit-Dialog');
  for(let k=0;k<60&&!metas.some(m=>m.camp&&m.win!=null);k++)await pg.waitForTimeout(100);
  const en=metas.find(m=>m.camp&&m.win!=null);ok(en,'kein Endbericht: '+JSON.stringify(metas.map(m=>[m.kind,m.win,m.why])));eq(en&&en.why,'Zeitlimit','Endgrund');eq(en&&en.win,1,'Niederlage: Sieger ist der Computer');ok(en&&en.sum&&en.sum.kw===1&&en.sum.str.length===2&&en.sum.last.length===1,'Zusammenfassung: '+JSON.stringify(en&&en.sum));
- ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')});
+ ok(metas.every(m=>JSON.stringify(m).length<3000),'Meta zu groß für den Server')},{nosw:true});/* ohne Service Worker: übernimmt er die Seite, sieht pg.route() die Berichte nicht */
 T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehen im Bericht, Neustart der Mission schickt den alten Stand als Abbruch',async pg=>{
  const metas=[];await pg.route('https://bericht.test/**',async rt=>{const u=rt.request().url();if(u.endsWith('/reports'))try{metas.push(JSON.parse(rt.request().postData()).meta)}catch(e){}
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
@@ -1008,7 +1008,7 @@ T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehe
  const hd=metas.find(m=>m.kind==='camp:held');ok(hd&&/Abt/.test(hd.held)&&hd.by==='Julebär','Heldbericht: '+JSON.stringify(hd&&{h:hd.held,how:hd.how,by:hd.by}));
  const n0=metas.filter(m=>m.kind==='abort').length;await pg.evaluate(()=>{closeModal();autoSave();localStorage.setItem('kk_cs_maibaum',stateStr());A.campReset('maibaum')});await clickAsk(pg);
  await wait(m=>m.kind==='abort'&&metas.filter(x=>x.kind==='abort').length>n0);eq(metas.filter(m=>m.kind==='abort').length,n0+1,'Kampagne neu beginnen meldet den laufenden Stand');
- await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum')})},{timeout:60000});
+ await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum')})},{timeout:60000,nosw:true});
 T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter zählen nicht als Helden',async pg=>{
  const r=await pg.evaluate(async()=>{UI.autoplay=true;localStorage.removeItem('kk_camp');campStart('maibaum',3);await sleep(200);closeModal();
   const P=G.players[1],j=G.heroes.find(h=>h.name==='Juli');removeHero(j);P.tav=[j];P.res.gold=20000;const t=G.objs.find(o=>o.type==='town'&&o.owner===1);
