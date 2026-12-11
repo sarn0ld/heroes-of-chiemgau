@@ -19,7 +19,8 @@ const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus d
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 const tg=(env,m,body)=>fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+m,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({ok:false}));
-const holJson=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}};
+/* Zum Online-Server über die direkte Verbindung SPIEL (wrangler.toml): Zwei Worker desselben Kontos erreichen sich über die öffentliche Adresse nicht (Cloudflare-Fehler 1042). Ohne die Verbindung (Tests, lokal) normal übers Netz. */
+const holJson=async(env,u)=>{try{const r=await (env&&env.SPIEL?env.SPIEL.fetch(u):fetch(u));return r.ok?await r.json():null}catch(e){return null}};
 const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.state):g.state):null}catch(e){return null}};
 
 /* Welche Art meint der Text? '' = neueste aus Online, Kampagne, Tutorial */
@@ -29,7 +30,7 @@ export function artAus(text){const t=String(text||'').toLowerCase();
 export function teilAus(text){const t=String(text||'').toLowerCase();
   return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
 
-const holListe=async env=>{const l=await holJson((env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports};
+const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports};
 const beendet=(g,st)=>g&&g.over&&st&&(st.hist||[]).length>2;
 /* Letzte beendete Partie der Art suchen (oder genau die mit dieser Kennung) und den Bericht bauen; null = nichts gefunden */
 export async function letzterBericht(env,art,id,L){
@@ -38,9 +39,9 @@ export async function letzterBericht(env,art,id,L){
   const mit=(b,i)=>Object.assign(b,{id:i});
   /* Online-Partien stehen mit dem Tag des Anlegens in der Liste; ob und wann sie zu Ende gingen, weiß nur der Spielstand (höchstens 6 nachsehen) */
   let on=null,n=0;
-  for(const c of K.filter(c=>c.online)){if(++n>6)break;const g=await holJson(S+'/games/'+c.r.id+'?k='+k),st=stand(g);
+  for(const c of K.filter(c=>c.online)){if(++n>6)break;const g=await holJson(env,S+'/games/'+c.r.id+'?k='+k),st=stand(g);
     if(beendet(g,st)&&(!on||g.updated>on.g.updated))on={c,g,st}}
-  for(const c of K.filter(c=>!c.online)){if(on&&on.g.updated>c.t)break;const g=await holJson(S+'/games/'+c.r.id+'?t='+c.r.token),st=stand(g);if(!st)continue;
+  for(const c of K.filter(c=>!c.online)){if(on&&on.g.updated>c.t)break;const g=await holJson(env,S+'/games/'+c.r.id+'?t='+c.r.token),st=stand(g);if(!st)continue;
     return mit(bericht({meta:c.r.meta,st,D,extra:zusatz(L,c.r,null)}),c.r.id)}
   return on?mit(bericht({meta:{online:on.g.id},st:on.st,D,extra:zusatz(L,on.c.r,on.g)}),on.g.id):null}
 
@@ -51,7 +52,7 @@ export async function archiv(env,L){
     const c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
     E.push({art:a,id:r.id,t:r.t,titel:a==='kampagne'?'Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+mis.n+'“':''):a==='tutorial'?'Tutorial':'Einzelspiel · '+(D.m[m.map]||'Karte'),
       wer:pl.map(p=>p.n).join(' gegen ')+(m.day?' · '+m.day+' Tage':''),sieger:pl[m.win]?pl[m.win].n:''})}
-  const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').slice(0,6).map(async r=>{const g=await holJson(S+'/games/'+r.id+'?k='+k),st=stand(g);if(!beendet(g,st))return null;const P=st.players||[];
+  const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').slice(0,6).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k),st=stand(g);if(!beendet(g,st))return null;const P=st.players||[];
     return {art:'online',id:r.id,t:g.updated||r.t,titel:'Online-Partie · '+(D.m[st.map]||'Karte'),wer:P.map(p=>p.name).join(' gegen ')+(st.day?' · '+st.day+' Tage':''),sieger:P.filter(p=>!p.out).length<P.length?P.filter(p=>!p.out).map(p=>p.name).join(' und '):''}}));
   return E.concat(on.filter(Boolean)).sort((a,b)=>b.t-a.t)}
 

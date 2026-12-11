@@ -3,3 +3,8 @@ name = "heroes-of-chiemgau-bot"
 main = "worker.mjs"
 compatibility_date = "2025-06-01"
 # Geheimnisse (nicht hier): TELEGRAM_BOT_TOKEN, REPORT_KEY – siehe README.md
+
+# Direkte Verbindung zum Online-Server (nur lesen: Berichtsliste und Stände). Über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht.
+[[services]]
+binding = "SPIEL"
+service = "heroes-of-chiemgau"

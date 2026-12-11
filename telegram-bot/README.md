@@ -1,6 +1,6 @@
 # Telegram-Bot für Heroes of Chiemgau
 
-**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot. Gebaut und getestet, aber **noch nicht veröffentlicht**, ist der Bot-Worker mit dem Spielbericht (`/analyse`). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
+**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot. Der Bot-Worker mit dem Spielbericht (`/analyse`) ist **in Betrieb** (12/2026 von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet); alle Berichte öffentlich unter https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Den Online-Server erreicht er nur über die direkte Verbindung `SPIEL` in `wrangler.toml` – über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht (so lieferte `/b` nach dem ersten Hochladen 502). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
 
 ## Was es gibt
 
@@ -46,7 +46,7 @@ Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather
 | # | Idee | Nutzen | Aufwand | Braucht |
 |---|---|---|---|---|
 | 1 | **Sticker-Set anlegen** – alle Sticker aus `promo/sticker/` in einem Aufruf | Gruppe bekommt die Sticker mit einem Tipp | erledigt | – |
-| 1b | **Spielbericht** – `/analyse` zur letzten beendeten Partie | Gesprächsstoff, Tipps | gebaut, noch nicht veröffentlicht | Geheimnisse bei Cloudflare |
+| 1b | **Spielbericht** – `/analyse` zur letzten beendeten Partie | Gesprächsstoff, Tipps | in Betrieb | – |
 | 2 | **„Du bist am Zug“ in die Gruppe** – nach jedem Zugwechsel einer Online-Partie, auf Wunsch mit Sticker `du-bist-dran` | größter Nutzen: die Push-Benachrichtigung kommt am iPhone nur mit installierter App an | mittel | Bot-Dienst, Signal vom Online-Server, Zuordnung Partie → Gruppe |
 | 3 | **Ergebnisse melden** – Stadt erobert, Held gefallen, Partie beendet mit Sieger | Gesprächsstoff in der Gruppe | klein, sobald 2 steht | dieselbe Leitung wie 2 |
 | 4 | **Updates ankündigen** – neue Changelog-Einträge beim Veröffentlichen, dazu ein Bild (z. B. `promo/zeitung-chiemgauer-bote.jpg`) | Spieler erfahren von Neuem, ohne die App zu öffnen | klein | Schritt im Veröffentlichungs-Workflow |
