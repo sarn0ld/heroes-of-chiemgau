@@ -308,7 +308,7 @@ await T('Tipps rotieren: je Chat kommt jeder Spruch einmal, bevor sich einer wie
 await T('Sprüche: jeder feste Satz hat mindestens drei Fassungen, keine doppelt, sauberes HTML, die Auswahl wechselt',async()=>{const {SPRUCH,spruch}=await import('./sprueche.mjs');
   for(const [k,l] of Object.entries(SPRUCH)){wahr(l.length>=3&&new Set(l).size===l.length,k+': '+l.length);for(const t of l){wahr(t.replace(/<\/?b>/g,'').indexOf('<')<0&&t.length<400,k+': '+t);gleich((t.match(/<b>/g)||[]).length,(t.match(/<\/b>/g)||[]).length)}
     const gesehen=new Set();for(let i=0;i<200;i++)gesehen.add(spruch(k));gleich(gesehen.size,l.length)}
-  for(const t of SPRUCH.klemmt)wahr(t.includes('klemmt')&&t.includes('noch einmal'),t);for(const t of SPRUCH.unklar)wahr(t.includes('nicht verstanden'),t);for(const t of SPRUCH.nurAdmins)wahr(t.includes('nur die Admins'),t);for(const t of SPRUCH.nurGruppe)wahr(t.includes('nur in einer Gruppe'),t);for(const t of SPRUCH.wer)wahr(t.includes('Wolpertinger'),t)});
+  for(const t of SPRUCH.klemmt)wahr(t.includes('klemmt')&&t.includes('noch einmal'),t);for(const t of SPRUCH.unklar)wahr(t.includes('nicht verstanden'),t);for(const t of SPRUCH.ki.concat(SPRUCH.zuSchwer))wahr(/keine KI/i.test(t),t);for(const t of SPRUCH.nurAdmins)wahr(t.includes('nur die Admins'),t);for(const t of SPRUCH.nurGruppe)wahr(t.includes('nur in einer Gruppe'),t);for(const t of SPRUCH.wer)wahr(t.includes('Wolpertinger'),t)});
 await T('Kapitel und „die davor“: gezielt ein Kapitel (Zahl, römisch, Wort, Name); im Faden eine Partie zurück bis zum Boden; Nachfragen bleiben bei der gezeigten Partie',async()=>{
   const {kapAus}=await import('./worker.mjs');gleich(['Kapitel 4','wie lief kapitel IV?','das vierte Kapitel','Des Abtes Segen','Kapitel 1','Kapitel 9','Kampagne','Kapitel'].map(kapAus),[3,3,3,3,0,99,-1,-1]);
   const M=merker(),e=env2(M),S=Object.assign({},SPIELE,{k4a:SPIELE.camp1,k4b:SPIELE.camp1}),n=netz2(S),G={id:-5,type:'supergroup'};
@@ -325,5 +325,14 @@ await T('Kapitel und „die davor“: gezielt ein Kapitel (Zahl, römisch, Wort,
       /* Gruppe: eigener Faden, „vorletzte“ geht auch ohne Vorfrage; „ich bin zurück“ ist keine Analyse */
       r=await frag('Wolpi, zeig die vorletzte Partie',G);gleich(r.a,'analyse:-1');wahr(r.k.includes('k4b'),r.k);r=await frag('Wolpi, Des Abtes Segen?',G);gleich(r.a,'analyse:kampagne:k4');
       r=await frag('Wolpi, ich bin zurück',G);wahr(!r.a.startsWith('analyse'),r.a)})}finally{n.ende()}});
+await T('Keine KI: auf die Frage danach und bei zu komplizierten Fragen sagt Wolpi ehrlich, dass er nur ein einfaches Programm mit Stichwörtern ist',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
+  try{for(const t of ['Bist du eine KI?','bist du ein Bot?','Bist du ChatGPT?','bist du ein echter Mensch?','Steckt da künstliche Intelligenz dahinter?','Wolpi bist du ne AI']){const r=await frag(t);gleich(r.a,'ki');wahr(/keine KI/i.test(r.text),t+': '+r.text)}
+    let r=await frag('Wolpi, bist du eine KI?',G);gleich(r.a,'ki');
+    const lang='Kannst du mir bitte erklären, warum der Grabesbund auf der großen Karte im Süden so viel schwächer startet als das Königreich im Norden?';
+    r=await frag(lang);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text)&&r.text.includes('/analyse'),r.text);r=await frag('Wolpi, '+lang.replace('Kannst du','kannst du'),G);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text),r.text);
+    r=await frag('Kannst du jodeln?');gleich(r.a,'unklar');wahr(r.text.includes('nicht verstanden'),r.text);r=await frag('Wolpi, kannst du jodeln?',G);gleich(r.text,'');
+    /* Wörter mit „ki“ darin sind keine Frage nach der KI; ohne Ansprache in der Gruppe nichts */
+    r=await frag('Kino heute?');wahr(r.a!=='ki',r.a);const vor=M.m.get('log').length;n.tgRufe.length=0;await sag(e,'ist das eine KI?',G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor)}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

@@ -22,5 +22,13 @@ export const SPRUCH={
   unklar:['Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.','Das habe ich nicht verstanden. Lag es am Wind in meinen Ohren? Sie sind recht groß.','Das habe ich nicht verstanden – und ich habe wirklich beide Ohren aufgestellt.','Das habe ich nicht verstanden. Ich notiere es mir und frage jemanden, der klüger ist.','Hä? Das habe ich nicht verstanden. Bei Post bin ich besser als bei Rätseln.'],
   weg:['Diese Partie finde ich nicht mehr im Archiv.','Diese Partie ist aus dem Archiv verschwunden. Ich verdächtige die Mäuse.','Diese Partie finde ich nicht mehr – das Archiv hat sie wohl aussortiert.'],
   ende:['Weiter zurück reicht mein Archiv nicht – das war die älteste Partie dazu.','Davor war nichts. Oder ich war noch nicht im Dienst.','Weiter zurück geht es nicht: Hier ist der Boden der Schublade.','Älter wird es nicht. Davor gab es nur Rauchzeichen.'],
+  ki:['Nein, ich bin keine KI. Ich bin ein Wolpertinger mit einer Liste von Stichwörtern – ein ganz einfaches Programm mit Postmütze. Was ich nicht auf dem Zettel habe, verstehe ich nicht.',
+    'Keine KI, Ehrenwort. In mir steckt kein kluger Kopf, nur ein Zettelkasten: Ich suche in deinem Satz nach Wörtern, die ich kenne. Deshalb klappt „Stand“ und Philosophie eher nicht.',
+    'Ich, eine KI? Ich bin keine KI – ich bin ein einfacher Bot, der auf Stichwörter hört. Künstlich bin ich höchstens am Geweih, intelligent nach der Brotzeit.',
+    'Nein, keine KI. Ein Mensch bin ich allerdings auch nicht: Ich bin ein kleines Programm, das Spielberichte austrägt und auf feste Wörter reagiert. Mehr steckt nicht in der Tasche.'],
+  zuSchwer:['Das war mir zu kompliziert. Ich bin keine KI, nur ein Bote mit Stichwortzettel – kurze Fragen verstehe ich am besten.',
+    'Das habe ich nicht verstanden – so viele Wörter auf einmal! Ich bin keine KI, ich höre nur auf Stichwörter. Versuch es kürzer.',
+    'Das habe ich nicht verstanden. Für lange Fragen bräuchte es einen klügeren Kopf – ich bin keine KI, ich kenne nur ein paar Wörter wie „Stand“, „Analyse“ oder „Neues“.',
+    'Uff. Das habe ich nicht verstanden – ich bin keine KI, in meinem Kopf ist nur Platz für Stichwörter und Karotten. Frag mich etwas Kurzes.'],
   nichtsDrin:['Dazu steht in dieser Partie nichts im Archiv.','Zu diesem Abschnitt steht in dieser Partie nichts im Archiv.','Dazu habe ich bei dieser Partie nichts aufgeschrieben.']};
 export const spruch=k=>{const l=SPRUCH[k];return l[Math.floor(Math.random()*l.length)]};

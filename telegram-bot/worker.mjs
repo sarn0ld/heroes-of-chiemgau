@@ -199,6 +199,8 @@ async function antworteKern(env,msg,P){
   if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(hilfe())}
   /* Kleine Fragen an Wolpi selbst – gehen vor, weil ihre Wörter sonst als Bericht oder Stand gelesen würden („alle Berichte“, „Link zum Spiel“) */
   if(gem){const B=env.BASIS||BASIS,SP=env.SPIELSEITE||SPIELSEITE;
+    /* Ehrlich bleiben: Wolpi ist keine KI, sondern ein einfaches Programm mit Stichwörtern (Wunsch des Spielers) */
+    if(/(^|[^a-zäöüß])(ki|ai|k\.i\.)([^a-zäöüß]|$)|künstliche intelligenz|chat ?gpt|(^|[^a-zäöüß])gpt|claude|gemini|sprachmodell|roboter|maschine|bist du (?:ein(?:e|er)? )?(?:bot|mensch|echt|programm|computer)|(?:ein )?echter? (?:mensch|hase|wolpertinger)|wer (?:hat dich|steuert|schreibt)|lebst du/i.test(text)){P.a='ki';await klebe(env,chat,'ich-wars-nicht',true);return sende('🐰 '+spruch('ki'))}
     if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 '+spruch('wer')+'\nWas ich alles kann: /hilfe')}
     if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 '+spruch('sticker')+'\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
     if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
@@ -237,8 +239,11 @@ async function antworteKern(env,msg,P){
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
   if(!m&&text){
     if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true)){P.a='sticker:'+s;return}}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
-    else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
-  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch('unklar')+'\n\n'+hilfe())}
+    else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);
+      /* angesprochen und zu kompliziert: zum Schulterzucken ein Satz, damit keiner auf eine kluge Antwort wartet */
+      if(P.a==='unklar'&&(text.length>90||text.split(/\s+/).length>14))await sende('🐰 '+spruch('zuSchwer'));return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
+  const schwer=text.length>90||text.split(/\s+/).length>14;
+  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n\n'+hilfe())}
   if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
 
 /* Tipps rotieren (Wunsch des Spielers): je Chat eine gemischte Reihe, die erst ganz durchläuft, bevor sich einer wiederholt – und der erste der neuen Reihe ist nie der letzte der alten */
