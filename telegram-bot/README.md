@@ -27,6 +27,8 @@
 - **Regeln:** keine echten Namen (nur Helden), Gerät ja (bei iPhones klein/mittel/groß nach Bildschirmbreite). Fraktionen nur mit Spielnamen; **in Kampagne und Tutorial weder Fraktion noch Schwierigkeit**. Wolpi spricht Hochdeutsch, nicht Bairisch (Wunsch des Spielers). Gleiche Partie ergibt immer denselben Text (Sprüche werden über die Partie-Kennung ausgewählt).
 - **Ausbaustufe (noch nicht gebaut):** eigenen Code schicken, dann nennt Wolpi die eigene letzte Partie.
 
+**In der Gruppe ohne Befehl:** Wolpi reagiert auch auf seinen Namen mit einem Stichwort (Analyse/Bericht, eine Art, ein Abschnitt, Hilfe) – „Wolpi, Kämpfe der Kampagne“ – und auf Antworten auf seine Nachrichten. Dafür muss er in der Gruppe Admin sein (oder der Privatmodus bei @BotFather aus), sonst bekommt er nur Befehle. Sätze ohne seinen Namen ignoriert er.
+
 ## Einrichten und Veröffentlichen
 
 - Workflow `.github/workflows/bot-veroeffentlichen.yml`: Push auf `main` mit Änderungen in `telegram-bot/` → Tests, dann `wrangler deploy` (wrangler aus `heroes-of-chiemgau/server`). Adresse: https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev
