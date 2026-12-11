@@ -309,5 +309,21 @@ await T('Sprüche: jeder feste Satz hat mindestens drei Fassungen, keine doppelt
   for(const [k,l] of Object.entries(SPRUCH)){wahr(l.length>=3&&new Set(l).size===l.length,k+': '+l.length);for(const t of l){wahr(t.replace(/<\/?b>/g,'').indexOf('<')<0&&t.length<400,k+': '+t);gleich((t.match(/<b>/g)||[]).length,(t.match(/<\/b>/g)||[]).length)}
     const gesehen=new Set();for(let i=0;i<200;i++)gesehen.add(spruch(k));gleich(gesehen.size,l.length)}
   for(const t of SPRUCH.klemmt)wahr(t.includes('klemmt')&&t.includes('noch einmal'),t);for(const t of SPRUCH.unklar)wahr(t.includes('nicht verstanden'),t);for(const t of SPRUCH.nurAdmins)wahr(t.includes('nur die Admins'),t);for(const t of SPRUCH.nurGruppe)wahr(t.includes('nur in einer Gruppe'),t);for(const t of SPRUCH.wer)wahr(t.includes('Wolpertinger'),t)});
+await T('Kapitel und „die davor“: gezielt ein Kapitel (Zahl, römisch, Wort, Name); im Faden eine Partie zurück bis zum Boden; Nachfragen bleiben bei der gezeigten Partie',async()=>{
+  const {kapAus}=await import('./worker.mjs');gleich(['Kapitel 4','wie lief kapitel IV?','das vierte Kapitel','Des Abtes Segen','Kapitel 1','Kapitel 9','Kampagne','Kapitel'].map(kapAus),[3,3,3,3,0,99,-1,-1]);
+  const M=merker(),e=env2(M),S=Object.assign({},SPIELE,{k4a:SPIELE.camp1,k4b:SPIELE.camp1}),n=netz2(S),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a,k:g.length&&g[0].reply_markup?JSON.stringify(g[0].reply_markup):''}};
+  try{await mitListe([R('k4a',3000,{camp:'maibaum:3'}),R('k4b',2500,{camp:'maibaum:3'})],async()=>{
+      let r=await frag('Wie lief Kapitel 4?');gleich(r.a,'analyse:kampagne:k4');wahr(r.k.includes('k4a'),r.k);
+      r=await frag('und die davor?');gleich(r.a,'analyse:kampagne:k4:-1');wahr(r.k.includes('k4b'),r.k);
+      r=await frag('und die Kämpfe?');gleich(r.a,'analyse:kampagne:k4:-1:kampf');wahr(r.k.includes('k4b'),r.k);
+      r=await frag('noch eine zurück');gleich(r.a,'analyse:kampagne:k4:-2');wahr(!r.k&&/reicht mein Archiv nicht|Davor war nichts|Boden der Schublade|Rauchzeichen/.test(r.text),r.text);
+      r=await frag('und die davor?');gleich(r.a,'analyse:kampagne:k4:-2');   /* am Boden bleibt er stehen */
+      r=await frag('wie war die letzte Kampagne?');gleich(r.a,'analyse:kampagne');wahr(r.k.includes('k4a'),r.k);
+      r=await frag('und die davor?');gleich(r.a,'analyse:kampagne:-1');wahr(r.k.includes('k4b'),r.k);r=await frag('davor?');wahr(r.k.includes('camp1'),r.k);
+      r=await frag('Kapitel 2');gleich(r.a,'analyse:kampagne:k2');wahr(r.k.includes('camp1'),r.k);r=await frag('Kapitel 5');wahr(r.text.includes('in Kapitel 5'),r.text);r=await frag('Kapitel 12');wahr(r.text.includes('So viele Kapitel'),r.text);
+      /* Gruppe: eigener Faden, „vorletzte“ geht auch ohne Vorfrage; „ich bin zurück“ ist keine Analyse */
+      r=await frag('Wolpi, zeig die vorletzte Partie',G);gleich(r.a,'analyse:-1');wahr(r.k.includes('k4b'),r.k);r=await frag('Wolpi, Des Abtes Segen?',G);gleich(r.a,'analyse:kampagne:k4');
+      r=await frag('Wolpi, ich bin zurück',G);wahr(!r.a.startsWith('analyse'),r.a)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

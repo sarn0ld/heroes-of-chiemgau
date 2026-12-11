@@ -21,5 +21,6 @@ export const SPRUCH={
   nichts:['Dazu liegt nichts im Archiv:','Ich habe alle Schubladen durchgesehen, dazu liegt nichts im Archiv:','Da muss ich passen, das Archiv schweigt:','Leere Tasche, leeres Fach:'],
   unklar:['Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.','Das habe ich nicht verstanden. Lag es am Wind in meinen Ohren? Sie sind recht groß.','Das habe ich nicht verstanden – und ich habe wirklich beide Ohren aufgestellt.','Das habe ich nicht verstanden. Ich notiere es mir und frage jemanden, der klüger ist.','Hä? Das habe ich nicht verstanden. Bei Post bin ich besser als bei Rätseln.'],
   weg:['Diese Partie finde ich nicht mehr im Archiv.','Diese Partie ist aus dem Archiv verschwunden. Ich verdächtige die Mäuse.','Diese Partie finde ich nicht mehr – das Archiv hat sie wohl aussortiert.'],
+  ende:['Weiter zurück reicht mein Archiv nicht – das war die älteste Partie dazu.','Davor war nichts. Oder ich war noch nicht im Dienst.','Weiter zurück geht es nicht: Hier ist der Boden der Schublade.','Älter wird es nicht. Davor gab es nur Rauchzeichen.'],
   nichtsDrin:['Dazu steht in dieser Partie nichts im Archiv.','Zu diesem Abschnitt steht in dieser Partie nichts im Archiv.','Dazu habe ich bei dieser Partie nichts aufgeschrieben.']};
 export const spruch=k=>{const l=SPRUCH[k];return l[Math.floor(Math.random()*l.length)]};
