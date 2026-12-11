@@ -71,10 +71,10 @@ const SPIELE={camp1:{id:'camp1',state:JSON.stringify(stand({camp:{c:'maibaum',m:
   on1:{id:'on1',over:true,created:100,updated:850,devs:{},state:stand()}};
 await T('Worker: ohne oder mit falschem Kennwort kommt niemand durch, und es geht nichts an Telegram',async()=>{const n=netz(SPIELE);try{gleich((await ruf('/analyse',{})).status,403);gleich((await ruf('/analyse',{'x-telegram-bot-api-secret-token':'falsch'})).status,403);gleich(n.tgRufe.length,0)}finally{n.ende()}});
 const knopfRuf=async data=>worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(ENV.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({callback_query:{id:'c1',data,message:{chat:{id:7,type:'private'}}}})}),ENV,null);
-await T('Worker: /analyse schickt genau eine Nachricht mit Knöpfen (zuletzt beendete Partie; Online-Ende zählt, nicht das Anlegen) und den Sticker',async()=>{const n=netz(SPIELE);try{gleich((await ruf('/analyse')).status,200);
+await T('Worker: /analyse schickt genau eine Nachricht mit Knöpfen (zuletzt beendete Partie; Online-Ende zählt, nicht das Anlegen), ohne Sticker',async()=>{const n=netz(SPIELE);try{gleich((await ruf('/analyse')).status,200);
   const s=n.tgRufe.filter(r=>r[0]==='sendMessage');gleich(s.length,1,'Zahl der Nachrichten:');wahr(s[0][1].text.includes('<b>Online-Partie</b>'),'falsche Partie: '+s[0][1].text.slice(0,80));gleich(s[0][1].parse_mode,'HTML');gleich(s[0][1].chat_id,7);
   const k=s[0][1].reply_markup.inline_keyboard.flat();gleich(k.map(x=>x.callback_data),['verlauf','land','kampf','helden','momente','preise','alles'].map(t=>'w:'+t+':online:on1'));wahr(k.every(x=>x.callback_data.length<=64),'Knopfdaten zu lang');
-  gleich(n.tgRufe.filter(r=>r[0]==='sendSticker').map(r=>r[1].sticker),['st7'],'Sticker gut-gespielt:')}finally{n.ende()}});
+  gleich(n.tgRufe.filter(r=>r[0]==='sendSticker').length,0,'kein Sticker (Wunsch des Spielers):')}finally{n.ende()}});
 await T('Worker: Knopf schickt genau diesen Abschnitt genau dieser Partie, „Alles“ alle; Unsinn im Knopf bleibt folgenlos',async()=>{const n=netz(SPIELE);try{
   await knopfRuf('w:kampf:kampagne:camp1');let s=n.tgRufe.filter(r=>r[0]==='sendMessage');gleich(n.tgRufe[0][0],'answerCallbackQuery');gleich(s.length,1);wahr(s[0][1].text.startsWith('<b>⚔️ Kämpfe')&&s[0][1].disable_notification===true,s[0][1].text.slice(0,60));
   n.tgRufe.length=0;await knopfRuf('w:ziele:kampagne:camp1');wahr(n.tgRufe.filter(r=>r[0]==='sendMessage')[0][1].text.includes('Erobere Kloster Gars'),'Ziele der Kampagnenpartie');

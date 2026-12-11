@@ -8,8 +8,6 @@ import {kandidaten,zusatz,ARTEN} from './auswahl.mjs';
 import D from './spieldaten.json' with {type:'json'};
 
 const SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
-/* Reihenfolge der Sticker im Set (wie EMO in sticker-set.py) */
-const STICKER=['du-bist-dran','bin-am-zug','passt','oh-mei','i-seh-di','attacke','laeuft','gut-gespielt','revanche','aua','hehe','danke','servus','prost','gute-nacht'];
 const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter\n'+
   '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/hilfe – dieser Zettel';
@@ -42,11 +40,6 @@ export async function letzterBericht(env,art,id){
     return mit(bericht({meta:c.r.meta,st,D,extra:zusatz(L,c.r,null)}),c.r.id)}
   return on?mit(bericht({meta:{online:on.g.id},st:on.st,D,extra:zusatz(L,on.c.r,on.g)}),on.g.id):null}
 
-let stickerIds=null;
-async function stickerId(env,name){
-  if(!stickerIds){const ich=await tg(env,'getMe',{});if(!ich.ok)return null;const s=await tg(env,'getStickerSet',{name:'heroes_of_chiemgau_by_'+ich.result.username});if(!s.ok)return null;stickerIds=s.result.stickers.map(x=>x.file_id)}
-  const i=STICKER.indexOf(name);return i>=0?stickerIds[i]:null}
-
 const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.';
 const sender=(env,chat)=>async(html,leise,knoepfe)=>{const b={chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise};if(knoepfe)b.reply_markup={inline_keyboard:knoepfe};
   const r=await tg(env,'sendMessage',b);if(r.ok)return r;delete b.parse_mode;b.text=html.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');return tg(env,'sendMessage',b)};  /* notfalls ohne Auszeichnung */
@@ -65,7 +58,6 @@ export async function antworte(env,msg){
     let b;try{b=await letzterBericht(env,art)}catch(e){return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
     await sende(b.kurz,false,tasten(b));
-    const id=await stickerId(env,b.sticker);if(id)await tg(env,'sendSticker',{chat_id:chat,sticker:id,disable_notification:true});
     return schicke(env,sende,b,teil)}
   if(privat&&text)return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
 
