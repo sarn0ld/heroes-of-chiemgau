@@ -6,6 +6,7 @@
 //           teile: alle Abschnitte in fester Reihenfolge, sticker:'gut-gespielt'|'oh-mei'|…}
 // Regeln des Projekts: Fraktionen nur mit Spielnamen; in Kampagne und Tutorial weder Fraktion noch Schwierigkeit nennen; keine echten Namen.
 
+import {tempo} from './auswahl.mjs';
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const zahl=n=>{n=Math.round(n||0);const s=String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g,'.');return (n<0?'−':'')+s};
 const proz=x=>Math.round(x*100)+' %';
@@ -238,5 +239,5 @@ export function bericht({meta,st,D,extra}){
   /* Rohdaten für das Diagramm auf der Berichtsseite */
   const daten={tage:hist.map(r=>r.d),staerke:S,namen:P.map(p=>p.name||''),farben:P.map(p=>/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:null),sieger};
   return {kurz,daten,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
-teile,laune:hatGewonnen===false?'niederlage':(extra&&extra.versuche>=3)?'endlich':'sieg',sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
+teile,laune:hatGewonnen===false?'niederlage':(extra&&extra.versuche>=3)?'endlich':'sieg',tempo:hatGewonnen===false?'':tempo((meta&&meta.day)||daten.tage.length,extra&&extra.vergleich,extra&&extra.vergleichArt),sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }

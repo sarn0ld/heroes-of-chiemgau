@@ -2,8 +2,8 @@
 // Tests für Wolpi (ohne Netz, ohne Telegram): node telegram-bot/test.mjs
 // Prüft Aufbau und Regeln des Berichts, die Auswahl der letzten Partie und den Worker mit nachgebildetem Telegram und Online-Server.
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-import {bericht,geraet} from './analyse.mjs';import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';import {changelogAus,neuesText} from './neues.mjs';import {STICKER,stickerZu,stickerEnde} from './sticker.mjs';
-import worker,{hakenGeheimnis,artAus,teilAus,tasten,runde} from './worker.mjs';
+import {bericht,geraet} from './analyse.mjs';import {kandidaten,zusatz,artVon,eigen,eigenOnline,tempo} from './auswahl.mjs';import {changelogAus,neuesText} from './neues.mjs';import {STICKER,stickerZu,stickerEnde} from './sticker.mjs';
+import worker,{hakenGeheimnis,artAus,teilAus,tasten,runde,offene} from './worker.mjs';
 const D=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'spieldaten.json'),'utf8'));
 let ok=0,rot=0;const T=async(name,f)=>{try{await f();ok++;console.log('✓',name)}catch(e){rot++;console.log('✗',name,'\n   ',e.message)}};
 const gleich=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' erwartet '+JSON.stringify(b)+', war '+JSON.stringify(a))};
@@ -172,7 +172,33 @@ await T('/stand: nur wirklich laufende Online-Partien (zuletzt bewegt, alle Plä
       wahr(t.indexOf('Frisch')<t.indexOf('Arne')&&t.includes('Frisch, Heinz &lt;b&gt;')&&t.includes('seit 14 Min.')&&!t.includes('gegen'),'neueste zuerst, maskiert: '+t);for(const x of['Uralt','Offen','Allein','Test'])wahr(!t.includes(x),x+' zählt nicht');
       gleich(kleber(n),['wo-bleibst-du']);
       n.tgRufe.length=0;await sag(env2(),'Wolpi, wie ist der Stand?',{id:-5,type:'supergroup'});gleich(gesendet(n).length,1);n.tgRufe.length=0;await sag(env2(),'der Stand ist gut',{id:-5,type:'supergroup'});gleich(gesendet(n).length,0)}finally{n.ende()}});
-  const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('keine Online-Partie'),'nichts läuft');gleich(kleber(n),['schlafen'])}finally{n.ende()}});
+  const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('Gerade läuft keine Partie'),'nichts läuft');gleich(kleber(n),['schlafen']);n.tgRufe.length=0;await sag(env2(),'/stand solo');wahr(gesendet(n)[0].text.includes('Gerade läuft kein Einzelspiel'),gesendet(n)[0].text)}finally{n.ende()}});
+
+await T('Tempo: „schnell“ und „lang“ messen sich an den bisherigen Siegen (Fünftel), erst ab fünf Vergleichswerten; Kapitel geht vor Art',()=>{
+  const V=[6,9,10,11,11,12,15,16,18,20,21,21,24,31];gleich([5,6,9,10,15,21,24,31,40].map(t=>tempo(t,[],V)),['schnell','schnell','schnell','','','','lang','lang','lang']);
+  gleich([tempo(10,[1,2],[]),tempo(10,[20,21,22,23],[20,21,22,23]),tempo(0,V,V),tempo(10,undefined,undefined)],['','','','']);
+  gleich(tempo(12,[30,31,32,33,34],[1,2,3,4,5]),'schnell','Kapitel geht vor');gleich(tempo(12,[30,31],[1,2,3,4,5]),'lang','zu wenige im Kapitel: Art');
+  const z=zusatz(LISTE,LISTE[1],null);gleich(z.vergleichArt,[5],'andere Siege derselben Art');
+  const st=stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}),B=(day,o)=>bericht({meta:meta(Object.assign({camp:'maibaum:1',day},o)),st,D,extra:{art:'kampagne',versuche:1,vergleich:[],vergleichArt:V}});
+  gleich([B(6).tempo,B(15).tempo,B(40).tempo,B(6,{win:1}).tempo],['schnell','','lang',''],'im Bericht; Niederlage ohne')});
+
+await T('/stand zeigt auch offene Kampagnen-, Tutorial- und Einzelspiele: je Gerät und Art nur die neueste, ohne Ende/Abbruch, zuletzt gespielt; mit Filter und als Frage',async()=>{
+  const j=Date.now(),h=3600e3,M=(id,vor,m)=>({id,token:'t',t:j-vor*h,meta:Object.assign({kind:'save',day:4,dev:'ios',scr:'414x896@2',app:true,pl:[{n:'Juli',ai:false},{n:'Heinz <b>',ai:true}]},m)});
+  const neu=[M('a1',2,{gid:'ka',camp:'maibaum:1',uid:'u1',day:7}),M('a0',30,{gid:'ka',camp:'maibaum:1',uid:'u1',kind:'start'}),M('b1',50,{gid:'kalt',camp:'maibaum:0',uid:'u1'}),
+    M('c1',5,{gid:'kzu',camp:'maibaum:2',uid:'u2'}),M('c2',4,{gid:'kzu',camp:'maibaum:2',uid:'u2',kind:'ende',win:0}),M('d1',100,{gid:'kfern',camp:'maibaum:3',uid:'u3'}),
+    M('e1',1,{gid:'tu',camp:'tut:0',uid:'u1',kind:'camp:teil3'}),M('e2',0.5,{gid:'tu',camp:'tut:0',uid:'u1',kind:'camp:holz'}),M('f1',3,{gid:'so',map:'chiemgau',uid:'u4'}),
+    M('g1',1,{gid:'eig',camp:'maibaum:1',uid:'265zohaded'}),M('h1',1,{gid:'ab',camp:'maibaum:4',uid:'u5',kind:'abort'}),M('i1',1,{gid:'ohne',camp:'maibaum:4'})];
+  gleich(offene(neu.filter(r=>!eigen(r.meta)),['kampagne','tutorial'],j).map(g=>g.letzt.meta.gid),['tu','ka'],'neueste zuerst; alte, beendete, abgebrochene, ferne, ohne Kennung nicht');gleich(offene(neu,['solo'],j).map(g=>g.letzt.meta.gid),['so']);
+  await mitListe(neu,async()=>{const n=netz2(SPIELE),e=env2(),G={id:-5,type:'supergroup'},letzte=()=>gesendet(n).pop().text;try{
+    await sag(e,'/stand');let t=letzte();wahr(t.includes('🎒 <b>Tutorial</b> · Abschnitt 3 von 6')&&t.includes('📜 <b>Kampagne · Kapitel 2')&&t.includes('· Tag 7')&&t.includes('Zuletzt gespielt vor 2 Std.')&&t.includes('großes iPhone'),t);
+    wahr(!t.includes('Einzelspiel')&&!t.includes('Kapitel 1 ')&&!t.includes('Kapitel 3')&&t.includes('Heinz &lt;b&gt;'),'ohne Einzelspiel, maskiert: '+t);gleich(kleber(n).pop(),'bin-unterwegs');
+    await sag(e,'/stand solo');t=letzte();wahr(t.includes('⚔️ <b>Einzelspiel · ')&&t.includes('Juli · ein Computer')&&!t.includes('Kampagne'),t);
+    await sag(e,'/stand tutorial');wahr(letzte().includes('Tutorial')&&!letzte().includes('Kampagne'),'Filter');await sag(e,'/stand online');wahr(letzte().includes('keine Online-Partie'),'Online leer');
+    for(const [f,drin,raus] of [['Wolpi, gibt es gerade Solo-Partien?','Einzelspiel','Kampagne'],['Wolpi, spielt gerade jemand?','Tutorial','Einzelspiel'],['Wolpi, läuft gerade eine Kampagne?','Kampagne','Tutorial'],['Wolpi wie ist der Stand im Tutorial','Tutorial','Kampagne']]){
+      await sag(e,f,G);t=letzte();wahr(t.includes('Stand der Dinge')&&t.includes(drin)&&!t.includes(raus),f+' → '+t)}
+    n.tgRufe.length=0;for(const f of['Wolpi, wie war das letzte Spiel?','Wolpi wie lief die letzte Kampagne','Wolpi, Bericht zum Stand der Kampagne']){await sag(e,f,G);wahr(!letzte().includes('Stand der Dinge')&&gesendet(n).pop().reply_markup,'Bericht: '+f)}
+    n.tgRufe.length=0;await sag(e,'gibt es gerade Solo-Partien?',G);await sag(e,'wie war das letzte Spiel?',G);gleich(gesendet(n).length,0,'ohne Namen in der Gruppe still');
+    await sag(e,'wie war das letzte Spiel?');wahr(gesendet(n).pop().reply_markup,'Einzelchat ohne Namen');await sag(e,'gibt es gerade Solo-Partien?');wahr(letzte().includes('Einzelspiel'),'Einzelchat Stand')}finally{n.ende()}})});
 
 await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Satz; /start bleibt die Hilfe',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},letzte=()=>gesendet(n).pop().text;
   try{await sag(e,'/chiemgaubote an');wahr(letzte().includes('nur in einer Gruppe'),'privat');await sag(e,'/chiemgaubote an',G,{id:2});wahr(letzte().includes('nur die Admins')&&!M.m.has('gruppe'),'kein Admin');
@@ -192,7 +218,7 @@ await T('Sticker: welches Wort welchen Sticker bringt; ohne Ansprache nur feste 
   gleich([F('morgens ist es kalt'),F('Mistgabel'),F('der Debugger'),F('ich spiele gleich'),F('danke dir'),F('wie geht es euch'),F('')],['','','','','','',''],'ohne Ansprache still');
   gleich([F('danke Wolpi',1),F('Wolpi, bist du da?',1),F('guter Wolpi',1),F('blöder Wolpi',1),F('Wolpi, guten Morgen',1)].map((x,i)=>[['bussi','gern-gschehn'],['bin-unterwegs','sauber'],['verliebt','sauber'],['weinen','verstecken'],['guten-morgen']][i].includes(x)),[true,true,true,true,true]);
   wahr(['hae','ja-mei','denken'].includes(F('Wolpi ist ein Hase',1)),'Rest');gleich(stickerZu('Wolpi ist ein Hase',true,true),'','Einzelchat ohne Rest');
-  const T7=n=>({tage:Array(n).fill(1)});gleich([stickerEnde({laune:'niederlage',art:'online'}),stickerEnde({laune:'sieg',art:'online'}),stickerEnde({laune:'endlich',art:'kampagne',daten:T7(5)}),stickerEnde({laune:'sieg',daten:T7(6)}),stickerEnde({laune:'sieg',daten:T7(70)})],['oh-mei','gut-gespielt','na-endlich','des-ging-schnell','ausdauer']);
+  const T7=n=>({tage:Array(n).fill(1)});gleich([stickerEnde({laune:'niederlage',art:'online'}),stickerEnde({laune:'sieg',art:'online'}),stickerEnde({laune:'endlich',art:'kampagne',daten:T7(5)}),stickerEnde({laune:'sieg',tempo:'schnell'}),stickerEnde({laune:'sieg',tempo:'lang'})],['oh-mei','gut-gespielt','na-endlich','des-ging-schnell','ausdauer']);
   wahr(['glueckwunsch','eilmeldung'].includes(stickerEnde({laune:'sieg',daten:T7(20),id:'x'}))&&['glueckwunsch','eilmeldung'].includes(stickerEnde()),'sonst');
   for(const [,n] of [['',F('Servus')],['',F('x',1)],['',stickerEnde({laune:'endlich'})]])wahr(STICKER.includes(n),'im Set: '+n);gleich(STICKER.length,36);gleich(new Set(STICKER).size,36);gleich([STICKER[0],STICKER[21],STICKER[22],STICKER[35]],['extrablatt','aufgeben','oh-mei','prost'],'Reihenfolge wie im Set')});
 

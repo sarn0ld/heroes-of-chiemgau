@@ -33,8 +33,8 @@ export function stickerZu(text,gemeint,ohneRest){const t=String(text||'');
   if(gemeint)for(const [re,l] of ANREDE)if(re.test(t))return l[hash(t)%l.length];
   for(const [re,n] of CHAT)if(re.test(t))return n;
   return gemeint&&!ohneRest?['hae','ja-mei','denken'][hash(t)%3]:''}   /* angesprochen, aber nichts erkannt: Hä?, Schulterzucken oder Grübeln */
-/* Sticker vor der Eilmeldung zu einer beendeten Partie; b = Bericht (laune, art, daten.tage, id) */
-export function stickerEnde(b){b=b||{};const tage=((b.daten||{}).tage||[]).length;
+/* Sticker vor der Eilmeldung zu einer beendeten Partie; b = Bericht (laune, art, tempo, id) */
+export function stickerEnde(b){b=b||{};
   if(b.laune==='niederlage')return 'oh-mei';if(b.art==='online')return 'gut-gespielt';if(b.laune==='endlich')return 'na-endlich';
-  if(tage&&tage<=7)return 'des-ging-schnell';if(tage>=60)return 'ausdauer';
+  if(b.tempo==='schnell')return 'des-ging-schnell';if(b.tempo==='lang')return 'ausdauer';   /* gemessen an den bisherigen Siegen (tempo in auswahl.mjs) */
   return ['glueckwunsch','eilmeldung'][hash(String(b.id||''))%2]}
