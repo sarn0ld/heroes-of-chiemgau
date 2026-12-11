@@ -29,6 +29,18 @@
 
 **In der Gruppe ohne Befehl:** Wolpi reagiert auch auf seinen Namen mit einem Stichwort (Analyse/Bericht, eine Art, ein Abschnitt, Hilfe) – „Wolpi, Kämpfe der Kampagne“ – und auf Antworten auf seine Nachrichten. Dafür muss er in der Gruppe Admin sein (oder der Privatmodus bei @BotFather aus), sonst bekommt er nur Befehle. Sätze ohne seinen Namen ignoriert er.
 
+## Was Wolpi sonst noch kann (12/2026)
+
+- **Heimatgruppe (`/zuhause`, nur Admins der Gruppe; `/zuhause weg` stellt es ab):** Dorthin meldet Wolpi von selbst. Alle 5 Minuten geht er seine Runde (`runde` in `worker.mjs`, Cron in `wrangler.toml`):
+  - **beendete Partien** (Online, Kampagne, Tutorial; nur richtig beendete – keine Abbrüche, keine Einzelspiele, keine Testgeräte) als „Eilmeldung“ mit Kurzbericht und Knöpfen, höchstens 3 je Runde, jede nur einmal;
+  - **Neues im Spiel:** neue Einträge aus `CHANGELOG` der veröffentlichten Seite, mit wechselnden Sprüchen (`neues.mjs`: Anfang, Schluss, Zwischenrufe nach Stichwort; ausgewählt über die Nummer des neuesten Eintrags). Kein Schritt im Workflow nötig.
+  - Beim ersten Mal merkt er sich nur den Stand und meldet nichts nach.
+- **Gedächtnis:** Durable Object `Merker` (Bindung `MERKER`) mit `gruppe`, `zeit` (bis wohin gemeldet), `gemeldet` (letzte 200 Kennungen), `chg` (letzter Changelog-Eintrag).
+- **`/stand`:** laufende Online-Partien (höchstens 6, in den letzten 21 Tagen bewegt): Karte, Tag, wer am Zug ist und seit wann; ab zwei Tagen Wartezeit mit Spruch.
+- **`/neues`:** die letzten fünf Changelog-Einträge mit Sprüchen; zur Kontrolle auch als Text unter `/neues` der Bot-Adresse.
+- **Testgeräte bleiben draußen** (`EIGENE` in `auswahl.mjs`: Test-iPhone als App und in Safari, Vorschau-Browser des Spielers): nicht in `/analyse`, nicht in der Übersicht, nicht in den Meldungen; Online-Partien nur, wenn alle bekannten Geräte Testgeräte sind. Vorschau-Partien von anderen Geräten erkennt Wolpi nicht.
+- Kein „Du bist am Zug“ (alle haben die App) und kein „Jetzt spielen“-Knopf (öffnet nur den Browser, nicht die App) – Entscheidung des Spielers.
+
 ## Einrichten und Veröffentlichen
 
 - Workflow `.github/workflows/bot-veroeffentlichen.yml`: Push auf `main` mit Änderungen in `telegram-bot/` → Tests, dann `wrangler deploy` (wrangler aus `heroes-of-chiemgau/server`). Adresse: https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev

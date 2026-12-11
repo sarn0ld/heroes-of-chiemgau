@@ -4,17 +4,19 @@
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather), REPORT_KEY (Leseschlüssel der Spielberichte am Online-Server).
 // Der Bot liest nur (Berichtsliste und Spielstände) und schreibt nichts ins Spiel.
 import {bericht} from './analyse.mjs';
-import {kandidaten,zusatz,artVon} from './auswahl.mjs';
+import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
+import {changelogAus,neuesText} from './neues.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
 import D from './spieldaten.json' with {type:'json'};
 
 const SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 const BOT='ChiemgauerBoteBot';
+const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, Kämpfe der Kampagne“.\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – welche Online-Partien laufen und wer am Zug ist\n/neues – was zuletzt neu ins Spiel kam\n/zuhause – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; „/zuhause weg“ stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, wie ist der Stand?“.\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -31,8 +33,8 @@ export function artAus(text){const t=String(text||'').toLowerCase();
 export function teilAus(text){const t=String(text||'').toLowerCase();
   return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
 
-const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports};
-const beendet=(g,st)=>g&&g.over&&st&&(st.hist||[]).length>2;
+const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports.filter(r=>!eigen(r.meta))};   /* ohne die Testgeräte des Spielers */
+const beendet=(g,st)=>g&&g.over&&!eigenOnline(g)&&st&&(st.hist||[]).length>2;
 /* Letzte beendete Partie der Art suchen (oder genau die mit dieser Kennung) und den Bericht bauen; null = nichts gefunden */
 export async function letzterBericht(env,art,id,L){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||'');L=L||await holListe(env);
@@ -68,6 +70,53 @@ export async function seite(env,u){
   const i=E.findIndex(e=>e.id===m[2]&&e.art===m[1]),adr=e=>e?'/b/'+e.art+'/'+e.id:null;
   return html(seiteBericht(b,{aelter:i>=0?adr(E[i+1]):null,neuer:i>0?adr(E[i-1]):null}))}
 
+/* ---- Gedächtnis: ein Durable Object mit ein paar Werten (Gruppe, bis wohin gemeldet, letzter Changelog-Eintrag) ---- */
+export class Merker{constructor(state){this.s=state.storage}
+  async fetch(req){const k=new URL(req.url).searchParams.get('k')||'';if(req.method==='PUT'){await this.s.put(k,await req.json());return new Response('ok')}
+    if(req.method==='DELETE'){await this.s.delete(k);return new Response('ok')}return Response.json((await this.s.get(k))??null)}}
+/* In Tests steht env.MERK schon da (Nachbildung); sonst über das Durable Object */
+const merk=env=>{if(env.MERK)return env.MERK;if(!env.MERKER)return null;const o=env.MERKER.get(env.MERKER.idFromName('wolpi')),u=k=>'https://merker/?k='+encodeURIComponent(k);
+  return {lies:async k=>(await o.fetch(u(k))).json(),schreib:(k,v)=>o.fetch(u(k),{method:'PUT',body:JSON.stringify(v)}),vergiss:k=>o.fetch(u(k),{method:'DELETE'})}};
+
+/* ---- /stand: laufende Online-Partien, wer am Zug ist und wie lange schon ---- */
+const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const dauer=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+' Min.':m<2880?Math.round(m/60)+' Std.':Math.round(m/1440)+' Tagen'};
+const WARTEN=['Der schläft wohl im Heu.','Ich klopfe gleich mal mit dem Geweih an.','Vielleicht in einen Brunnen gefallen?','So lange brauche nicht einmal ich für einen Brief.','Die Truppen stehen sich schon die Beine in den Bauch.'];
+export async function standText(env,jetzt){
+  const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env);jetzt=jetzt||Date.now();
+  const G=(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
+    .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&jetzt-(x.g.updated||0)<21*864e5).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
+  if(!G.length)return '🐰 <b>Stand der Dinge</b>\nGerade läuft keine Online-Partie. Im Chiemgau ist es verdächtig friedlich.';
+  const z=G.map(({g,st})=>{const P=st.players||[],dran=P[st.cur]||{},seit=jetzt-(g.updated||jetzt),faul=seit>2*864e5&&!dran.ai;
+    return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(P.filter(p=>!p.out).map(p=>p.name).join(' gegen '))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
+  return '🐰 <b>Stand der Dinge</b>\n\n'+z.join('\n\n')}
+
+/* ---- Changelog der veröffentlichten Seite ---- */
+const holChangelog=async env=>{try{const r=await fetch(env.SPIELSEITE||SPIELSEITE);return r.ok?changelogAus(await r.text()):[]}catch(e){return []}};
+
+/* ---- Runde des Boten (alle 5 Minuten, wrangler.toml → crons): meldet in die Heimatgruppe, was neu ist ----
+   1. beendete Partien (Online, Kampagne, Tutorial; nur richtig beendete, keine Abbrüche, keine Testgeräte), höchstens 3 je Runde
+   2. neue Changelog-Einträge der veröffentlichten Seite
+   Beim ersten Mal wird nur der Stand gemerkt und nichts nachgemeldet. */
+export async function runde(env,jetzt){
+  const M=merk(env);if(!M||!env.TELEGRAM_BOT_TOKEN||!env.REPORT_KEY)return 'aus';const gruppe=await M.lies('gruppe');if(!gruppe)return 'keine Gruppe';
+  const sende=sender(env,gruppe),S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY);jetzt=jetzt||Date.now();let n=0;
+  try{const L=await holListe(env);let zeit=await M.lies('zeit');const gemeldet=(await M.lies('gemeldet'))||[];
+    if(!zeit){await M.schreib('zeit',jetzt)}
+    else{const neu=[];
+      for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind==='ende'&&a!=='online'&&a!=='solo'&&r.t>zeit&&!gemeldet.includes(r.id))neu.push({art:a,id:r.id,t:r.t})}
+      /* Online-Partien stehen mit dem Tag des Anlegens in der Liste – das Ende steht nur im Stand */
+      const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
+      neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
+      for(const e of neu.slice(0,3)){const b=await letzterBericht(env,e.art,e.id,L);
+        if(b){await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
+        gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
+      if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
+  }catch(e){}
+  try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
+      if(!alt)await M.schreib('chg',top);else if(top>alt){await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);n++}}}catch(e){}
+  return n}
+
 const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.';
 const sender=(env,chat)=>async(html,leise,knoepfe)=>{const b={chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise};if(knoepfe)b.reply_markup={inline_keyboard:knoepfe};
   const r=await tg(env,'sendMessage',b);if(r.ok)return r;delete b.parse_mode;b.text=html.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');return tg(env,'sendMessage',b)};  /* notfalls ohne Auszeichnung */
@@ -85,7 +134,16 @@ export async function antworte(env,msg){
   /* In der Gruppe ohne Befehl nur, wenn Wolpi angesprochen ist: sein Name im Satz oder eine Antwort auf seine Nachricht – und dazu ein Stichwort, das er kennt (Analyse/Bericht, eine Art, ein Abschnitt, Hilfe). „alles“ allein zählt nicht („Wolpi ist alles egal“). Dafür muss er in der Gruppe Admin sein, sonst bekommt er solche Sätze gar nicht. */
   const rm=msg.reply_to_message,ruf=!m&&!privat&&(/(^|[^a-zäöüß])wolpi([^a-zäöüß]|$)/i.test(text)||!!(rm&&rm.from&&rm.from.is_bot&&rm.from.username===BOT));
   const wort=ruf&&(/analy|bericht/i.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
-  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(ruf&&!wort&&/hilfe|help|was kannst/i.test(text)))return sende(HILFE);
+  const sonst=ruf&&!wort;
+  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(sonst&&/hilfe|help|was kannst/i.test(text)))return sende(HILFE);
+  if(cmd==='stand'||((sonst||(!m&&privat))&&/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug/i.test(text))){try{return sende(await standText(env))}catch(e){return sende(KLEMMT)}}
+  if(cmd==='neues'||cmd==='neu'||((sonst||(!m&&privat))&&/neues|neuigkeit|update/i.test(text))){const c=await holChangelog(env);
+    return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
+  if(cmd==='zuhause'){const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
+    const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
+    if(!admin)return sende('🐰 Das dürfen nur die Admins der Gruppe entscheiden.');if(!M)return sende(KLEMMT);
+    if(/weg|aus|stop/i.test(m[2]||'')){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 In Ordnung, ich melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
+    await M.schreib('gruppe',chat);return sende('🐰 <b>Hier bin ich jetzt daheim.</b>\nAb sofort melde ich von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt. Abstellen: /zuhause weg')}
   if(/^analy/.test(cmd)||(!m&&privat&&/analy|bericht/i.test(text))||wort){
     const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     let b;try{b=await letzterBericht(env,art)}catch(e){return sende(KLEMMT)}
@@ -108,6 +166,7 @@ export async function knopf(env,cq){
   return fenster(b.fenster[m[1]]||'Dazu steht in dieser Partie nichts im Archiv.')}
 
 export default {
+  async scheduled(ev,env,ctx){ctx.waitUntil(runde(env))},
   async fetch(req,env,ctx){
     const u=new URL(req.url);
     if(req.method==='POST'&&u.pathname==='/tg'){
@@ -117,6 +176,8 @@ export default {
       const p=cq?knopf(env,cq).catch(()=>{}):msg&&msg.chat&&msg.text?antworte(env,msg).catch(()=>{}):null;
       if(p){if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
       return new Response('ok')}
+    /* Zur Kontrolle: die letzten Neuigkeiten als reiner Text (zeigt auch, ob Wolpi die Spielseite erreicht) */
+    if(req.method==='GET'&&u.pathname==='/neues'){const c=await holChangelog(env);return new Response(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'Die Zeitung ist heute nicht gekommen.',{status:c.length?200:502,headers:{'content-type':'text/plain; charset=utf-8'}})}
     if(req.method==='GET'&&u.pathname==='/wolpi.webp')return new Response(Uint8Array.from(atob(WOLPI),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'public, max-age=604800'}});
     if(req.method==='GET'&&(u.pathname==='/b'||u.pathname.startsWith('/b/'))){
       /* Seiten kurz zwischenspeichern: beendete Partien ändern sich nicht, nur die Pfeile und die Übersicht */

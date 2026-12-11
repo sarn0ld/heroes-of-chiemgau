@@ -17,3 +17,10 @@ export function zusatz(L,r,spiel){
     versuche=Math.max(1,gids.size);
     vergleich=L.filter(x=>(x.meta||{}).camp===m.camp&&x.meta.kind==='ende'&&x.meta.win===0&&x.meta.gid!==m.gid).map(x=>x.meta.day)}
   return {art:artVon(m),zeit,versuche,vergleich}}
+
+/* Geräte, deren Berichte Wolpi übergeht (Wunsch des Spielers, 12/2026): das Test-iPhone (App und Safari) und der Browser, in dem die Vorschau läuft.
+   Die Kennungen stehen schon in heroes-of-chiemgau/MESSUNGEN.md → „Wer spielt?“; es sind Zufallswerte je Gerät, keine Namen. */
+export const EIGENE=['265zohaded','mynppp8udn','bhozkk3c9a'];
+export const eigen=m=>!!(m&&m.uid&&EIGENE.includes(m.uid));
+/* Online-Partie nur von Testgeräten? (alle bekannten Geräte gehören dazu; ohne Kennungen bleibt die Partie drin) */
+export const eigenOnline=g=>{const d=Object.values((g&&g.devs)||{}).filter(x=>x&&x.uid);return d.length>0&&d.every(x=>EIGENE.includes(x.uid))};

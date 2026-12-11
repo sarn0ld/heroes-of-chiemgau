@@ -8,3 +8,16 @@ compatibility_date = "2025-06-01"
 [[services]]
 binding = "SPIEL"
 service = "heroes-of-chiemgau"
+
+# Gedächtnis des Boten (Heimatgruppe, bis wohin gemeldet): ein Durable Object
+[[durable_objects.bindings]]
+name = "MERKER"
+class_name = "Merker"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Merker"]
+
+# Runde des Boten: alle 5 Minuten nachsehen, ob eine Partie zu Ende ging oder es Neues im Spiel gibt
+[triggers]
+crons = ["*/5 * * * *"]

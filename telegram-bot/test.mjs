@@ -2,8 +2,8 @@
 // Tests für Wolpi (ohne Netz, ohne Telegram): node telegram-bot/test.mjs
 // Prüft Aufbau und Regeln des Berichts, die Auswahl der letzten Partie und den Worker mit nachgebildetem Telegram und Online-Server.
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-import {bericht,geraet} from './analyse.mjs';import {kandidaten,zusatz,artVon} from './auswahl.mjs';
-import worker,{hakenGeheimnis,artAus,teilAus,tasten} from './worker.mjs';
+import {bericht,geraet} from './analyse.mjs';import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';import {changelogAus,neuesText} from './neues.mjs';
+import worker,{hakenGeheimnis,artAus,teilAus,tasten,runde} from './worker.mjs';
 const D=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'spieldaten.json'),'utf8'));
 let ok=0,rot=0;const T=async(name,f)=>{try{await f();ok++;console.log('✓',name)}catch(e){rot++;console.log('✗',name,'\n   ',e.message)}};
 const gleich=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' erwartet '+JSON.stringify(b)+', war '+JSON.stringify(a))};
@@ -120,6 +120,59 @@ await T('Worker: in der Gruppe hört Wolpi auf seinen Namen mit Stichwort (auch 
     a=await ant('Analyse',{from:{is_bot:true,username:'ChiemgauerBoteBot'}});gleich(a.length,1,'Antwort auf Wolpi');
     gleich((await ant('Analyse',{from:{is_bot:true,username:'AndererBot'}})).length,0,'Antwort auf fremden Bot');
     gleich((await ant('Analyse',{from:{is_bot:false,username:'jemand'}})).length,0,'Antwort auf Mensch')}finally{n.ende()}});
+/* ---- Runde des Boten, /stand, /neues, /zuhause, Testgeräte ---- */
+const CL=n=>'<script>const CHANGELOG=['+Array.from({length:n},(_,i)=>JSON.stringify([i+1,i===3?'iPhone: Fehler <b> behoben':'karte Nr. '+(i+1)+' ist neu'])).join(',')+'];/*CHANGELOG-ENDE*/</script>';
+/* Netz wie oben, dazu die Spielseite (Changelog mit n Einträgen) und wer in der Gruppe Admin ist */
+function netz2(spiele,o){const n=netz(spiele),innen=globalThis.fetch;o=o||{};globalThis.fetch=async(u,q)=>{u=String(u);
+    if(u.startsWith('https://seite.test'))return o.cl?new Response(CL(o.cl)):new Response('',{status:500});
+    if(u.endsWith('/getChatMember')){const b=JSON.parse(q.body);n.tgRufe.push(['getChatMember',b]);return new Response(JSON.stringify({ok:true,result:{status:b.user_id===1?'administrator':'member'}}))}
+    return innen(u,q)};return Object.assign(n,{o})}
+const merker=()=>{const m=new Map();return {m,lies:async k=>m.has(k)?m.get(k):null,schreib:async(k,v)=>{m.set(k,v)},vergiss:async k=>{m.delete(k)}}};
+const env2=M=>Object.assign({},ENV,{SPIELSEITE:'https://seite.test/',MERK:M||merker()});
+const sag=async(e,text,chat={id:7,type:'private'},from)=>{await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat,text,from}})}),e,null)};
+const gesendet=n=>n.tgRufe.filter(r=>r[0]==='sendMessage').map(r=>r[1]);
+const mitListe=async(mehr,f)=>{LISTE.unshift(...mehr);try{return await f()}finally{LISTE.splice(0,mehr.length)}};
+
+await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirgends auf (Analyse, Übersicht, Online-Partien nur von Testgeräten)',async()=>{
+  wahr(eigen({uid:'265zohaded'})&&eigen({uid:'bhozkk3c9a'})&&!eigen({uid:'cfkj33y3mf'})&&!eigen({})&&!eigen(null),'eigen');
+  wahr(eigenOnline({devs:{0:{uid:'mynppp8udn'},1:{uid:'bhozkk3c9a'}}})&&!eigenOnline({devs:{0:{uid:'mynppp8udn'},1:{uid:'fremd'}}})&&!eigenOnline({devs:{0:{m:'x'}}})&&!eigenOnline({}),'eigenOnline');
+  const sp=Object.assign({},SPIELE,{campT:{id:'campT',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:[],goal:[]}}))}});
+  await mitListe([R('campT',950,{camp:'maibaum:1',uid:'265zohaded'})],async()=>{const n=netz2(sp);try{await sag(env2(),'/analyse kampagne');const g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/camp1'),'nimmt camp1, nicht das Testgerät');
+    const r=await worker.fetch(new Request('https://bot.test/b'),env2(),null),t=await r.text();wahr(!t.includes('campT')&&t.includes('camp1'),'Übersicht');gleich((await worker.fetch(new Request('https://bot.test/b/kampagne/campT'),env2(),null)).status,404)}finally{n.ende()}});
+  const n=netz2(Object.assign({},SPIELE,{on1:Object.assign({},SPIELE.on1,{devs:{0:{uid:'bhozkk3c9a'},1:{uid:'265zohaded'}}})}));try{await sag(env2(),'/analyse online');wahr(gesendet(n)[0].text.includes('nichts im Archiv'),'Online nur Testgeräte')}finally{n.ende()}});
+
+await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Testgeräte)',async()=>{
+  const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))}}),{cl:3});
+  try{gleich(await runde(e,840),'keine Gruppe');gleich(n.tgRufe.length,0);M.m.set('gruppe',-5);
+    gleich(await runde(e,840),0,'erste Runde');gleich(gesendet(n).length,0);gleich([M.m.get('zeit'),M.m.get('chg')],[840,3]);
+    gleich(await runde(e,860),1,'Online-Partie, zu Ende bei 850');let g=gesendet(n);gleich(g.length,1);gleich(g[0].chat_id,-5);wahr(g[0].text.includes('Eilmeldung')&&JSON.stringify(g[0].reply_markup).includes('/b/online/on1'),'on1 gemeldet');wahr(!JSON.stringify(g[0].reply_markup).includes('w:momente'),'Knöpfe wie in der Gruppe');
+    gleich(await runde(e,870),0,'nicht doppelt');
+    n.tgRufe.length=0;await mitListe([R('soloN',1004,{}),R('campX',1003,{camp:'maibaum:1',kind:'abort'}),R('campE',1002,{camp:'maibaum:1',uid:'mynppp8udn'}),R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{
+      gleich(await runde(e,1100),1);g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/campN'),'nur campN');gleich(await runde(e,1200),0,'nicht doppelt')});
+    n.tgRufe.length=0;gleich(await runde(Object.assign({},e,{REPORT_KEY:'falsch'}),1300),0,'Server weg: still')}finally{n.ende()}});
+
+await T('Runde und /neues: neue Changelog-Einträge genau einmal, mit Wolpis Sprüchen, sauberes HTML',async()=>{
+  const M=merker(),e=env2(M),n=netz2(SPIELE,{cl:3});M.m.set('gruppe',-5);M.m.set('zeit',99999);
+  try{await runde(e,99999);gleich(gesendet(n).length,0,'erstes Mal nur merken');n.o.cl=5;gleich(await runde(e,99999),1);const g=gesendet(n);gleich(g.length,1);const t=g[0].text;
+    wahr(t.includes('Karte Nr. 5 ist neu')&&t.includes('iPhone: Fehler &lt;b&gt; behoben')&&!t.includes('Nr. 3 '),t);wahr(!/<(?!\/?[bi]>)/.test(t),'nur <b> und <i>');wahr(t.startsWith('🐰 <b>Neues im Spiel</b>')&&/<i>[^<]+<\/i>$/.test(t),'Anfang und Schluss');
+    gleich(await runde(e,99999),0,'nicht doppelt');n.o.cl=0;gleich(await runde(e,99999),0,'Seite weg: still');gleich(M.m.get('chg'),5);
+    n.o.cl=5;n.tgRufe.length=0;await sag(e,'/neues');wahr(gesendet(n)[0].text.includes('Zuletzt neu im Spiel')&&gesendet(n)[0].text.includes('Nr. 5'),'/neues');
+    n.o.cl=0;n.tgRufe.length=0;await sag(e,'/neues');wahr(gesendet(n)[0].text.includes('Zeitung ist heute nicht gekommen'),'ohne Seite')}finally{n.ende()}
+  const c=Array.from({length:30},(_,i)=>[i+1,'held '+i]);gleich(neuesText(c),neuesText(c));wahr(neuesText(c).includes('… und 18 weitere'),'gekürzt');wahr(neuesText(c.slice(0,29))!==neuesText(c),'andere Sprüche');gleich(neuesText([]),'');
+  gleich(changelogAus('kaputt'),[]);gleich(changelogAus(CL(2)).map(x=>x[0]),[1,2])});
+
+await T('/stand: nur laufende Online-Partien, wer am Zug ist und seit wann; auch „Wolpi, wie ist der Stand?“ in der Gruppe',async()=>{
+  const jetzt=Date.now(),sp=Object.assign({},SPIELE,{lauf:{id:'lauf',over:false,updated:jetzt-3*864e5,devs:{},state:stand()},test:{id:'test',over:false,updated:jetzt,devs:{0:{uid:'bhozkk3c9a'}},state:stand()}});
+  await mitListe([R('lauf',jetzt-9*864e5,{kind:'online',online:'lauf'}),R('test',jetzt,{kind:'online',online:'test'})],async()=>{const n=netz2(sp);try{await sag(env2(),'/stand');let g=gesendet(n);gleich(g.length,1);const t=g[0].text;
+      wahr(t.includes('Stand der Dinge')&&t.includes('Am Zug: <b>')&&t.includes('seit 3 Tagen')&&(t.match(/🗺️/g)||[]).length===1,t);wahr(/<i>[^<]+<\/i>/.test(t),'Spruch fürs Warten');
+      n.tgRufe.length=0;await sag(env2(),'Wolpi, wie ist der Stand?',{id:-5,type:'supergroup'});gleich(gesendet(n).length,1);n.tgRufe.length=0;await sag(env2(),'der Stand ist gut',{id:-5,type:'supergroup'});gleich(gesendet(n).length,0)}finally{n.ende()}});
+  const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('keine Online-Partie'),'nichts läuft')}finally{n.ende()}});
+
+await T('/zuhause: nur in Gruppen, nur Admins; „weg“ stellt es ab',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  try{await sag(e,'/zuhause');wahr(gesendet(n)[0].text.includes('nur in einer Gruppe'),'privat');await sag(e,'/zuhause',G,{id:2});wahr(gesendet(n)[1].text.includes('nur die Admins')&&!M.m.has('gruppe'),'kein Admin');
+    await sag(e,'/zuhause@ChiemgauerBoteBot',G,{id:1});gleich(M.m.get('gruppe'),-5);wahr(gesendet(n)[2].text.includes('daheim'),'Admin');
+    await sag(e,'/zuhause weg',{id:-9,type:'group'},{id:1});gleich(M.m.get('gruppe'),-5,'andere Gruppe stellt nichts ab');await sag(e,'/zuhause weg',G,{id:2});gleich(M.m.get('gruppe'),-5);await sag(e,'/zuhause weg',G,{id:1});wahr(!M.m.has('gruppe'),'abgestellt')}finally{n.ende()}});
+
 await T('Worker: mit der direkten Verbindung SPIEL geht nichts mehr über die öffentliche Adresse des Online-Servers',async()=>{const n=netz(SPIELE),alt=globalThis.fetch,rufe=[];globalThis.fetch=async(u,o)=>{if(!String(u).includes('api.telegram.org'))throw new Error('öffentlicher Aufruf: '+u);return alt(u,o)};
   try{const e=Object.assign({},ENV,{SPIEL:{fetch:async u=>{rufe.push(String(u));return alt(u)}}});const r=await worker.fetch(new Request('https://bot.test/b/solo/solo1'),e,null);gleich(r.status,200);wahr((await r.text()).includes('<svg'),'Bericht über SPIEL');wahr(rufe.length>=2&&rufe.every(u=>u.startsWith('https://server.test/')),'Aufrufe: '+rufe)}finally{globalThis.fetch=alt;n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
