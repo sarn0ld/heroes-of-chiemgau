@@ -1,6 +1,6 @@
 # Telegram-Bot für Heroes of Chiemgau
 
-**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot. Der Bot-Worker mit dem Spielbericht (`/analyse`) ist **in Betrieb** (12/2026 von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet); alle Berichte öffentlich unter https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Den Online-Server erreicht er nur über die direkte Verbindung `SPIEL` in `wrangler.toml` – über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht (so lieferte `/b` nach dem ersten Hochladen 502). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
+**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot. **Offen (12/2026):** 15 Monster-Sticker fürs selbe Set und ein zweites Set „Wolpi“ mit 22 Stickern liegen fertig im Repo, sind bei Telegram aber noch nicht angelegt – es fehlt die Nutzerkennung des Besitzers (siehe „Sticker-Sets“ unten). Der Bot-Worker mit dem Spielbericht (`/analyse`) ist **in Betrieb** (12/2026 von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet); alle Berichte öffentlich unter https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Den Online-Server erreicht er nur über die direkte Verbindung `SPIEL` in `wrangler.toml` – über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht (so lieferte `/b` nach dem ersten Hochladen 502). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
 
 ## Was es gibt
 
@@ -15,7 +15,7 @@
 | `test.mjs` | Tests ohne Netz: `node telegram-bot/test.mjs` |
 | `probe.mjs` | Bericht zu einem abgerufenen Stand in der Konsole ansehen |
 | `anmelden.sh` | meldet die Adresse des Workers bei Telegram an (Webhook) und setzt die Befehlsliste |
-| `sticker-set.py` | legt das Sticker-Set an |
+| `sticker-set.py` | legt die Sticker-Sets an und hängt neue Sticker an (`abgleichen`) |
 
 ## Der Spielbericht (`/analyse`)
 
@@ -46,7 +46,7 @@
 - Workflow `.github/workflows/bot-veroeffentlichen.yml`: Push auf `main` mit Änderungen in `telegram-bot/` → Tests, dann `wrangler deploy` (wrangler aus `heroes-of-chiemgau/server`). Adresse: https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev
 - Geheimnisse des Workers bei Cloudflare (Worker → Settings → Variables and Secrets, Typ „Secret“): `TELEGRAM_BOT_TOKEN` und `REPORT_KEY`. Sie bleiben beim Hochladen erhalten. Liegen sie zusätzlich als GitHub-Secrets vor, trägt der Workflow sie ein.
 - Einmal `telegram-bot/anmelden.sh` (mit `TELEGRAM_BOT_TOKEN` in der Umgebung): danach schickt Telegram Nachrichten an den Worker. Das Kennwort dafür entsteht aus dem Bot-Schlüssel (`hakenGeheimnis`), ein drittes Geheimnis gibt es nicht. Nach einem neuen Bot-Schlüssel wiederholen.
-- Solange ein Webhook angemeldet ist, sieht `sticker-set.py` im Prüfmodus niemanden mehr (`getUpdates` geht dann nicht).
+- Solange ein Webhook angemeldet ist, kann `sticker-set.py` den Besitzer der Sets nicht mehr selbst erkennen (`getUpdates` geht dann nicht) – es braucht `TELEGRAM_OWNER_ID`, siehe „Sticker-Sets“ unten. Der Prüflauf ohne Zusatz geht weiter.
 - In Gruppen hört Wolpi nur auf Befehle (`/analyse`), im Einzelchat auch auf „analysiere das letzte Spiel“.
 
 ## Wolpi
@@ -69,7 +69,7 @@ Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather
 | 7 | **Wochenrückblick** – Rangliste, meiste Siege, längste Partie | Spaß | mittel | Auswertung der Berichte (`/reports`) |
 | 8 | **Bot mit Stimme** – entschieden: der Bot spricht als Wolpi, der Wolpertinger (siehe oben) | passt zu den Promo-Bildern | nur Texte | – |
 | 9 | **Spiel als Mini-App in Telegram** | Spiel öffnet sich im Chat | groß | läuft unter eigener Umgebung, also **eigene Spielstände** – eher nicht |
-| 10 | **Neue Sticker nachschieben** – Skript um „hinzufügen“ erweitern | Set wächst mit | klein | Schlüssel |
+| 10 | **Neue Sticker nachschieben** – `sticker-set.py abgleichen` | Set wächst mit | Skript fertig, noch nicht gelaufen | Schlüssel, Nutzerkennung des Besitzers |
 
 Vorschlag für die Reihenfolge: 1 → 4 und 5 (Bot-Dienst steht, noch ohne Eingriff am Spiel) → 2 → 3.
 
@@ -95,14 +95,21 @@ Veröffentlichungs-Workflow ──(„neue Version“)──┘
 
 **Veröffentlichen:** eigener Workflow, der nur bei Änderungen in `telegram-bot/` auf `main` läuft (wie `server-veroeffentlichen.yml` für den Online-Server). Bis dahin von Hand.
 
-## Sticker-Set anlegen (`sticker-set.py`)
+## Sticker-Sets (`sticker-set.py`)
 
-1. In Telegram @BotFather öffnen, `/newbot`, Namen und Benutzernamen vergeben (endet auf „bot“). Es kommt ein Schlüssel zurück.
-2. Den neuen Bot öffnen und „Start“ tippen – daran erkennt das Skript den Besitzer des Sets. Es darf nur eine Person geschrieben haben.
-3. Schlüssel als Umgebungsvariable `TELEGRAM_BOT_TOKEN` in den Einstellungen der Cloud-Umgebung eintragen (eine neue Sitzung sieht sie).
-4. `python3 telegram-bot/sticker-set.py` prüft Verbindung und Besitzer, `python3 telegram-bot/sticker-set.py anlegen` legt das Set an und gibt den Link `https://t.me/addstickers/heroes_of_chiemgau_by_<botname>` aus.
+Zwei Sets, beide gehören dem Spieler; Sticker, Reihenfolge und Emojis stehen oben im Skript (`SETS`), die Bilder in `promo/sticker/`:
 
-Das Skript braucht `requests`. Reihenfolge und Emojis der Sticker stehen oben im Skript (`EMO`).
+| Set | Link | Ordner | Stand 12/2026 |
+|---|---|---|---|
+| Heroes of Chiemgau (Helden, Einheiten, Monster) | https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot | `promo/sticker/` | 15 von 30 bei Telegram, die 15 Monster fehlen noch |
+| Wolpi (der Bote, mit und ohne Text) | https://t.me/addstickers/wolpi_by_ChiemgauerBoteBot | `promo/sticker/wolpi/` | noch nicht angelegt, 22 Sticker liegen bereit |
+
+- `python3 telegram-bot/sticker-set.py` prüft nur: Bot erreichbar, Dateien vollständig, wie viele Sticker je Set bei Telegram liegen. Ändert nichts.
+- `python3 telegram-bot/sticker-set.py abgleichen` legt fehlende Sets an und hängt fehlende Sticker hinten an. Es vergleicht allein die Anzahl – **in den Listen neue Sticker nur hinten anhängen**, nie umsortieren oder mittendrin einfügen. Löschen und Umsortieren geht in Telegram selbst über @Stickers.
+- Braucht `requests`, `TELEGRAM_BOT_TOKEN` und die **Nutzerkennung des Besitzers** (eine Zahl): Telegram verlangt sie bei jedem neuen Set und jedem neuen Sticker. Das Skript nimmt sie aus `TELEGRAM_OWNER_ID`; fehlt die, sucht es sie in den letzten Nachrichten an den Bot (`getUpdates`) – das geht nur, solange kein Webhook angemeldet ist, also seit dem Start des Bot-Dienstes nicht mehr.
+- **Woher die Kennung nehmen (offen, entscheidet der Spieler):** entweder den Webhook kurz abmelden (`deleteWebhook`), der Spieler schreibt Wolpi im Einzelchat, Kennung aus `getUpdates` lesen, mit `anmelden.sh` wieder anmelden (Wolpi antwortet solange nicht, Nachrichten gehen nicht verloren) – oder der Spieler nennt die Zahl (Telegram zeigt sie nicht selbst an). Danach am besten als `TELEGRAM_OWNER_ID` in der Cloud-Umgebung ablegen, dann stellt sich die Frage nicht wieder. Sauberer auf Dauer: Wolpi merkt sich die Kennung selbst (z. B. beim `/start` im Einzelchat) und gibt sie dem Besitzer auf Nachfrage aus.
+
+So wurde das erste Set angelegt (vor dem Bot-Dienst): Bot bei @BotFather anlegen, ihm „Start“ schicken, Schlüssel als `TELEGRAM_BOT_TOKEN` in die Cloud-Umgebung, Skript ausführen.
 
 ## Was Telegram vorgibt
 
