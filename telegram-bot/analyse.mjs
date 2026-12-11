@@ -226,13 +226,15 @@ export function bericht({meta,st,D,extra}){
    tipps=z}
 
   /* Kurzbericht: eine einzige Nachricht (Wunsch des Spielers: stark gekürzt); alles Weitere nur auf Wunsch */
-  const rolle=i=>{const p=P[i],b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));b.push(p.ai?'Computer'+(!story&&DIFF[p.diff||st.diff]?' '+DIFF[p.diff||st.diff]:''):'Mensch');if(viele)b.push('Team '+p.team);return b.join(', ')};
+  const rolle=i=>{const p=P[i],b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));{const stufe=!story&&DIFF[p.diff||st.diff]||'';b.push(p.ai?(/^Computer/.test(p.name||'')&&stufe?stufe:'Computer'+(stufe?' '+stufe:'')):'Mensch')}   /* heißt er schon „Computer (Rot)“, reicht die Stufe */if(viele)b.push('Team '+p.team);return b.join(', ')};
   const K=['🗞️ <b>'+titel+'</b>',[tEnde?'📅 '+datum(tEnde):'',karte,'⏳ '+mz(tage,'Tag','Tage')+(tStart&&tEnde>tStart?' in '+dauer(tEnde-tStart):'')].filter(Boolean).join(' · '),ger?'📱 '+ger:'',''];
   const wegen=grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):'';
   if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1;K.push('🏁 <b>'+nm(sieger[0])+'</b> ('+rolle(sieger[0])+') gewinnt an Tag '+tage+' gegen <b>'+nm(v)+'</b> ('+rolle(v)+')'+wegen)}
-  else{P.forEach((p,i)=>K.push((gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+rolle(i)));K.push(sieger.length?'🏁 '+sieger.map(nm).join(' und ')+' gewinnt an Tag '+tage+wegen:'🏁 Kein Sieger gemeldet (Tag '+tage+')')}
+  else{P.forEach((p,i)=>K.push((gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+rolle(i)));K.push('',sieger.length?'🏁 '+sieger.map(nm).join(' und ')+' gewinnt an Tag '+tage+wegen:'🏁 Kein Sieger gemeldet (Tag '+tage+')')}
   if(P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)K.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
-  {const wer=ich!=null?[ich]:menschen.slice(0,4);wer.forEach((i,n)=>{const b=bilanz(i),v=brezen(i);K.push('⚔️ '+(wer.length>1?nm(i)+': ':'')+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen')+' · '+'🥨'.repeat(Math.floor(v))+(v%1?'½':'')+' '+String(v).replace('.',',')+' von 5')})}
+  {const wer=ich!=null?[ich]:menschen.slice(0,4);wer.forEach((i,n)=>{const b=bilanz(i),v=brezen(i);K.push('⚔️ '+(wer.length>1?nm(i)+': ':'')+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen'));
+    /* Brezen in einer eigenen Zeile (Wunsch des Spielers) */
+    K.push((v>=1?'🥨'.repeat(Math.floor(v)):'🥨')+(v%1&&v>=1?'½':'')+' '+(wer.length>1?nm(i)+': ':'')+String(v).replace('.',',')+' von 5 Brezen')})}
   if(auffaellig.length){K.push('','<b>Auffällig</b>');for(const m of auffaellig)K.push('Tag '+m.d+': '+m.t)}
   K.push('',...tipps,'','🐰 <i>'+kurzWolpi+'</i>');
   const kurz=K.filter((x,i)=>x!==''||K[i-1]!=='').join('\n');

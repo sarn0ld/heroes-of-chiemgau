@@ -28,7 +28,7 @@ const sauber=b=>{for(const t of alles(b)){wahr(t.length<=4096,'Nachricht zu lang
 const solo=()=>bericht({meta:meta(),st:stand(),D,extra:{art:'solo'}});
 
 await T('Kurzbericht: eine kurze Nachricht mit Kopf, Ergebnis, Bilanz, Auffälligem, beiden Tipps und Wolpis Satz',()=>{const k=solo().kurz;wahr(k.length<1500,'zu lang: '+k.length);wahr(k.split('\n').length<=22,'zu viele Zeilen: '+k.split('\n').length);
-  let i=-1;for(const w of ['🗞️ <b>Einzelspiel</b>','🏁 <b>Juli</b> (Königreich, Mensch) gewinnt an Tag 12 gegen <b>Heinz','📍 Wendepunkt an Tag 5','⚔️ 2 Siege, 1 Niederlage · 🥨','<b>Auffällig</b>','💡 Vor dem Angriff die Stärke vergleichen: 1 Kampf ging','🤪 Und von mir:','🐰 <i>']){const j=k.indexOf(w);wahr(j>i,'fehlt oder steht falsch: '+w+'\n'+k);i=j}
+  let i=-1;for(const w of ['🗞️ <b>Einzelspiel</b>','🏁 <b>Juli</b> (Königreich, Mensch) gewinnt an Tag 12 gegen <b>Heinz','📍 Wendepunkt an Tag 5','⚔️ 2 Siege, 1 Niederlage\n🥨🥨🥨½ 3,5 von 5 Brezen','<b>Auffällig</b>','💡 Vor dem Angriff die Stärke vergleichen: 1 Kampf ging','🤪 Und von mir:','🐰 <i>']){const j=k.indexOf(w);wahr(j>i,'fehlt oder steht falsch: '+w+'\n'+k);i=j}
   wahr(k.includes('📱 kleines iPhone (iOS 18.7), als App'),'Gerät');wahr((k.match(/^Tag \d+: /gm)||[]).length<=3,'höchstens drei Auffälligkeiten')});
 await T('Abschnitte: immer dieselben in fester Reihenfolge, jeder mit Überschrift; Knöpfe passen dazu',()=>{const b=solo();gleich(b.teile.length,KOEPFE.length);b.teile.forEach((t,i)=>wahr(t.startsWith('<b>'+KOEPFE[i]),'Abschnitt '+i+': '+t.slice(0,40)));
   gleich(b.knoepfe.map(k=>k[0]),['verlauf','land','kampf','helden','momente','preise']);for(const [k] of b.knoepfe)wahr(b.abschnitte[k],'Abschnitt fehlt: '+k);
