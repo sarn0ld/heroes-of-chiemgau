@@ -4,7 +4,7 @@
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather), REPORT_KEY (Leseschlüssel der Spielberichte am Online-Server).
 // Der Bot liest nur (Berichtsliste und Spielstände) und schreibt nichts ins Spiel.
 import {bericht,geraet,DOOF} from './analyse.mjs';
-import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
+import {kandidaten,zusatz,artVon,eigen,eigenOnline,geraetAus} from './auswahl.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
@@ -17,7 +17,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, letztes Spiel auf dem Pixel 8“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -37,9 +37,10 @@ export function teilAus(text){const t=String(text||'').toLowerCase();
 const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports.filter(r=>!eigen(r.meta))};   /* ohne die Testgeräte des Spielers */
 const beendet=(g,st)=>g&&g.over&&!eigenOnline(g)&&st&&(st.hist||[]).length>2;
 /* Letzte beendete Partie der Art suchen (oder genau die mit dieser Kennung) und den Bericht bauen; null = nichts gefunden */
-export async function letzterBericht(env,art,id,L){
+export async function letzterBericht(env,art,id,L,ger){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||'');L=L||await holListe(env);
-  const K=kandidaten(L,id?(art||'solo'):art).filter(c=>!id||c.r.id===id);
+  /* Mit Gerät: nur Berichte von dort – ohne Art dann auch Einzelspiele; Online-Partien fallen weg (ihr Eintrag in der Liste kennt kein Gerät) */
+  const K=(ger&&!art&&!id?['kampagne','tutorial','solo'].flatMap(a=>kandidaten(L,a)).sort((a,b)=>b.t-a.t):kandidaten(L,id?(art||'solo'):art)).filter(c=>(!id||c.r.id===id)&&(!ger||(!c.online&&ger.f(c.r.meta||{}))));
   const mit=(b,i)=>Object.assign(b,{id:i});
   /* Online-Partien stehen mit dem Tag des Anlegens in der Liste; ob und wann sie zu Ende gingen, weiß nur der Spielstand (höchstens 6 nachsehen) */
   let on=null,n=0;
@@ -172,7 +173,8 @@ async function antworteKern(env,msg,P){
   /* Auch als Frage: „gibt es gerade Solo-Partien?“, „spielt gerade jemand?“ → Stand; „wie war das letzte Spiel?“ → Bericht */
   const ANALYSE=/analy|bericht|wie (?:war|lief|ging)|wann (?:war|lief|endete)|(?:das|die|der) letzte[nrs]?(?:[^a-zäöüß]|$)|wer hat (?:gewonnen|verloren|gesiegt)|sieger|gewinner|ausgegangen|ergebnis|letzte[snr]? (?:spiel|partie|runde|kapitel|kampagne|online|tutorial|einzel|solo)|zuletzt gespielt/i;
   const standW=/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug|was läuft|läuft (?:gerade|grad|was)|laufen (?:gerade|grad)|laufende|gibt es (?:gerade|grad|aktuell|laufende|offene)|(?:spielt|spielen) (?:gerade|grad)|wer spielt|offene partien|(?:gerade|grad|aktuell)[^.!?]{0,30}(?:partien?|spiele?)([^a-zäöüß]|$)/i.test(text)&&!ANALYSE.test(text);
-  const wort=ruf&&!standW&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
+  const GERAET=/iphone|pixel|samsung|galaxy|android|sm-[a-z]?\d/i;
+  const wort=ruf&&!standW&&(ANALYSE.test(text)||GERAET.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
   const sonst=ruf&&!wort,gem=!m&&(privat||ruf),frei=sonst||(!m&&privat);
   /* Faden: Wolpi merkt sich je Chat zehn Minuten lang, worum es zuletzt ging (Stand oder Bericht, welche Art). Eine Nachfrage ohne Art („Wann war das letzte?“ nach „Gibt es Solo-Partien?“)
      meint dann dieselbe Art; nur eine Art („und online?“) nach einem Stand meint wieder den Stand. Gilt nur für Sätze, nicht für Befehle. */
@@ -202,10 +204,10 @@ async function antworteKern(env,msg,P){
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
-  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
+  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
     const arg=m?m[2]:text,art=artAus(arg)||(m?'':fart),teil=teilAus(arg);P.weg='analyse';P.art=art;P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'');await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
-    let b;try{b=await letzterBericht(env,art)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
-    if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
+    let b,ger=null;try{const L=await holListe(env);ger=geraetAus(arg,L);if(ger)P.a+=':@'+ger.n;b=await letzterBericht(env,art,null,L,ger)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
+    if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */

@@ -30,3 +30,19 @@ export const EIGENE=['265zohaded','mynppp8udn','bhozkk3c9a'];
 export const eigen=m=>!!(m&&m.uid&&EIGENE.includes(m.uid));
 /* Online-Partie nur von Testgeräten? (alle bekannten Geräte gehören dazu; ohne Kennungen bleibt die Partie drin) */
 export const eigenOnline=g=>{const d=Object.values((g&&g.devs)||{}).filter(x=>x&&x.uid);return d.length>0&&d.every(x=>EIGENE.includes(x.uid))};
+
+/* Welches Gerät meint der Text? („letztes Spiel auf dem Pixel 8“, „Analyse iPhone mini“.) Liefert {n: Name für die Antwort, f: Prüfung der Berichtsangaben} oder null.
+   iPhones melden kein Modell, nur die Bildschirmbreite – „mini“ heißt hier wie im Bericht „kleines iPhone“ (bis 375 Punkte). Android-Modelle kommen aus den Berichten selbst. */
+export function geraetAus(text,L){
+  const t=String(text||'').toLowerCase(),w=m=>+(String(m.scr||'').split('x')[0])||0,ios=m=>m.dev==='ios';
+  if(/iphone\s*mini|mini[- ]?iphone|klein\w*\s+iphone/.test(t))return {n:'kleines iPhone',f:m=>ios(m)&&w(m)>0&&w(m)<=375};
+  if(/gro(?:ß|ss)\w*\s+iphone|iphone\s*(?:pro\s*)?(?:max|plus)/.test(t))return {n:'großes iPhone',f:m=>ios(m)&&w(m)>=414};
+  if(/mittler\w*\s+iphone/.test(t))return {n:'mittleres iPhone',f:m=>ios(m)&&w(m)>375&&w(m)<414};
+  if(/iphone|(^|[^a-z])ios([^a-z]|$)|ipad/.test(t))return {n:'iPhone',f:ios};
+  const modelle=[...new Set((L||[]).map(r=>String((r.meta||{}).m||'')).filter(x=>x.length>=3))].sort((a,b)=>b.length-a.length);
+  for(const x of modelle)if(t.includes(x.toLowerCase())||t.replace(/[\s-]/g,'').includes(x.toLowerCase().replace(/[\s-]/g,'')))return {n:x,f:m=>m.m===x};
+  if(/samsung|galaxy/.test(t))return {n:'Samsung',f:m=>/^sm-/i.test(m.m||'')};
+  if(/pixel/.test(t))return {n:'Pixel',f:m=>/pixel/i.test(m.m||'')};
+  if(/android/.test(t))return {n:'Android-Handy',f:m=>m.dev==='android'};
+  if(/(^|[^a-zäöüß])(pc|rechner|laptop|desktop|windows)([^a-zäöüß]|$)/.test(t))return {n:'Rechner',f:m=>!!m.dev&&m.dev!=='ios'&&m.dev!=='android'};
+  return null}

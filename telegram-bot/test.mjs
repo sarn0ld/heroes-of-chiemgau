@@ -282,5 +282,19 @@ await T('Faden: Nachfrage ohne Art meint die Art von eben (zehn Minuten, je Chat
     /* nach zehn Minuten ist der Faden gerissen */
     const f=M.m.get('faden:7');gleich(f.art,'online');M.m.set('faden:7',Object.assign({},f,{t:Date.now()-11*60000}));gleich(await frag('Wann war das letzte?'),'analyse');
   }finally{n.ende()}});
+await T('Analyse nach Gerät: „letztes Spiel auf dem Pixel 8“, „iPhone mini“ – nur Berichte von dort (ohne Art auch Einzelspiele), sonst klare Absage',async()=>{
+  const M=merker(),e=env2(M),S=Object.assign({},SPIELE,{px:SPIELE.solo1,mini:SPIELE.camp1,gross:SPIELE.camp1}),n=netz2(S),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a,k:g.length&&g[0].reply_markup?JSON.stringify(g[0].reply_markup):''}};
+  try{await mitListe([R('px',2000,{dev:'android',m:'Pixel 8',os:'Android 10',scr:'412x915'}),R('mini',1900,{camp:'maibaum:1',dev:'ios',os:'iOS 18.7',scr:'375x812'}),R('gross',1800,{camp:'maibaum:1',dev:'ios',os:'iOS 18.4',scr:'430x932'})],async()=>{
+      let r=await frag('letztes Spiel auf dem Pixel 8');gleich(r.a,'analyse:@Pixel 8');wahr(r.k.includes('px'),r.k);
+      r=await frag('Wolpi, wie war das letzte auf dem iPhone mini?',G);gleich(r.a,'analyse:@kleines iPhone');wahr(r.k.includes('mini')&&!r.k.includes('gross'),r.k);
+      r=await frag('Analyse großes iPhone');gleich(r.a,'analyse:@großes iPhone');wahr(r.k.includes('gross'),r.k);
+      r=await frag('/analyse kampagne iphone');gleich(r.a,'analyse:kampagne:@iPhone');wahr(r.k.includes('mini'),r.k);
+      r=await frag('Wolpi, pixel8?',G);gleich(r.a,'analyse:@Pixel 8');
+      r=await frag('letzte Kampagne auf dem Pixel 8');wahr(r.text.includes('von diesem Gerät (Pixel 8)'),r.text);
+      r=await frag('letztes Spiel auf dem Samsung');wahr(r.text.includes('von diesem Gerät (Samsung)'),r.text);
+      r=await frag('/analyse online pixel');wahr(r.text.includes('nicht nach Gerät'),r.text);
+      /* ohne Ansprache löst ein Gerätename in der Gruppe nichts aus */
+      n.tgRufe.length=0;await sag(e,'mein Pixel 8 ist schon wieder leer',G);gleich(gesendet(n).length,0)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
