@@ -36,10 +36,37 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `fraktion-grabesbund.jpg` | Stellenanzeige „Der Grabesbund stellt ein!“ – „Unbefristet. Sehr unbefristet.“, alle sieben Einheiten |
 | `fraktion-horde.jpg` | selbst gemalte Einladung „Komm zur Horde! Kost nix. Gibt Haue.“, alle sieben Einheiten |
 | `glueckwunsch-arne.jpg` | „Glückwunsch, Arne!“ – erster Bezwinger der Kampagne, auf den Schultern von Juli und Stefan (zeigt nichts aus den Kapiteln II–V) |
+| `schulwandtafel-ungeheuer.jpg` | alte Schulwandtafel „Heimische Ungeheuer des Chiemgaus“: Wolpertinger, Tatzelwurm, Höhlenbär, Riesenspinne, Weiße Gams und Einhorn mit gelehrten Namen, Speerträger als Größenvergleich |
+| `wetterbericht-chiemgau-tv.jpg` | Wetterbericht bei Chiemgau TV (Reporter aus dem Interview-Bild): „Im Süden zäher Nebel des Krieges – Örtlich Skelette. Im Norden heiter bis brezig.“ |
+| `zeitung-chiemgauer-bote.jpg` | Titelseite der Zeitung „Chiemgauer Bote“ als Vorlage für große Updates; Beispielausgabe zum Tutorial („Julebär eröffnet Schule!“). Für eine neue Ausgabe dieses Bild als Vorlage mitgeben und nur Schlagzeile, Unterzeile und Titelbild tauschen lassen |
 
 Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
 Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-chiemgau/tools/codex-bilder-prompt.md`, Ablauf in `heroes-of-chiemgau/MESSUNGEN.md`.
+
+## Sticker (`sticker/`)
+
+15 Sticker für den Gruppenchat (Telegram): PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. `uebersicht.jpg` zeigt alle auf dunklem Chat-Hintergrund.
+
+| Datei | Motiv |
+|---|---|
+| `passt.png` | Juli mit Daumen hoch – „Passt!“ |
+| `oh-mei.png` | Julebär schlägt die Hand vor die Stirn – „Oh mei.“ |
+| `i-seh-di.png` | Heinz vom Stein späht um die Mauerecke – „I seh di!“ |
+| `du-bist-dran.png` | Speerträger zeigt auf den Betrachter, Sanduhr in der Hand – „Du bist dran!“ |
+| `bin-am-zug.png` | Stefan tippt aufs Handy – „Bin am Zug!“ |
+| `attacke.png` | Arne mit erhobenem Kriegshammer – „Attacke!“ |
+| `laeuft.png` | David auf dem Zauber-Skateboard – „Läuft.“ |
+| `gut-gespielt.png` | Mönch klatscht Beifall – „Gut gespielt!“ |
+| `revanche.png` | verbeulter Ork mit geballter Faust – „Revanche!“ |
+| `aua.png` | Skelett als Knochenhaufen – „Aua.“ |
+| `hehe.png` | Goblin reibt sich die Hände – „Hehe.“ |
+| `danke.png` | Behemoth mit Breze im Maul – „Danke!“ |
+| `servus.png` | Wolpertinger winkt – „Servus!“ |
+| `prost.png` | zwei Maßkrüge und eine Breze – „Prost!“ |
+| `gute-nacht.png` | Höhlenbär mit Zipfelmütze – „Gute Nacht!“ |
+
+**Neue Sticker:** Codex malt je Sticker ein quadratisches Bild (Vorlage aus dem Spiel mitgeben): Karikatur der Figur mit fetter gelber Comic-Schrift darunter, rundum ein reinweißer Stanzrand, Hintergrund einfarbig reines Magenta (#FF00FF), im Sticker selbst kein Magenta. `python3 promo/sticker/freistellen.py <codex-bild.png> promo/sticker/<name>.png` macht den Hintergrund durchsichtig, entfernt Farbreste und verkleinert auf 512 px (braucht Pillow, numpy, scipy).
 
 ## Heldenquartett (`heldenquartett/`)
 
