@@ -65,7 +65,7 @@ function netz(spiele){const tgRufe=[];const alt=globalThis.fetch;
     const m=u.match(/\/games\/(\w+)\?(k|t)=(.+)$/);if(m){const g=spiele[m[1]];return g&&(m[2]==='k'?m[3]==='geheim':m[3]==='tok'+m[1])?J(g):J(null)}
     return J(null)};
   return {tgRufe,ende:()=>{globalThis.fetch=alt}}}
-const ENV={TELEGRAM_BOT_TOKEN:'123:abc',REPORT_KEY:'geheim',SERVER:'https://server.test'};
+const ENV={TELEGRAM_BOT_TOKEN:'123:abc',REPORT_KEY:'geheim',SERVER:'https://server.test',STICKER_IMMER:1};   /* STICKER_IMMER: die älteren Tests prüfen, welcher Sticker zu welchem Anlass gehört; wie selten er wirklich kommt, prüft ein eigener Test */
 const ruf=async(text,kopf,chat={id:7,type:'private'})=>worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:kopf===undefined?{'x-telegram-bot-api-secret-token':await hakenGeheimnis(ENV.TELEGRAM_BOT_TOKEN)}:kopf,body:JSON.stringify({message:{chat,text}})}),ENV,null);
 const SPIELE={camp1:{id:'camp1',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:['gars']}}))},tut1:{id:'tut1',state:stand({camp:{c:'tut',m:0,done:[],goal:[]}})},solo1:{id:'solo1',state:stand()},
   on1:{id:'on1',over:true,created:100,updated:850,devs:{},state:stand()}};
@@ -476,5 +476,17 @@ await T('Fehler und Wünsche: Wolpi bestätigt lustig und legt den Text ohne Abs
     r=await frag('Wolpi, quak bims wurz',G);gleich(r.a,'unklar');gleich((r.text.match(/„Wolpi, /g)||[]).length,3);wahr(!r.text.includes('/analyse')&&r.text.length<400,r.text);
     r=await frag('Quak bims wurz');gleich(r.a,'unklar');gleich((r.text.match(/„/g)||[]).length,3);wahr(!r.text.includes('Wolpi, ')&&r.text.includes('/hilfe')&&!r.text.includes('/analyse'),r.text);gleich((await frag('/hilfe')).a,'hilfe')
   }finally{n.ende()}});
+await T('Sticker sind selten: zu Antworten und Wörtern im Chat höchstens einer in drei Stunden und nur gelegentlich; vor Eilmeldungen und beim An-/Ausschalten verlässlich',async()=>{
+  const M=merker(),e=Object.assign(env2(M),{STICKER_IMMER:0}),n=netz2(SPIELE),G={id:-5,type:'supergroup'},alt=Math.random;
+  try{/* 40 Antworten hintereinander: der Text kommt immer, ein Sticker höchstens einmal */
+    Math.random=()=>0.9;for(let i=0;i<10;i++){await sag(e,'Wolpi, hallo!',G);await sag(e,'Wolpi, quak bims wurz',G);await sag(e,'Guten Morgen!',G);await sag(e,'Zefix!',G)}
+    gleich(kleber(n).length,0,'ohne Glück kein Sticker');gleich(gesendet(n).length,20,'die Antworten kommen trotzdem');
+    Math.random=()=>0.1;n.tgRufe.length=0;for(let i=0;i<10;i++){await sag(e,'Wolpi, danke!',G);await sag(e,'Guten Morgen!',G);await sag(e,'Wolpi, erzähl einen Witz',G)}
+    gleich(kleber(n).length,1,'auch mit Glück nur einer in drei Stunden');gleich(gesendet(n).length,20);
+    M.m.set('kleb:-5',Date.now()-2*36e5);await sag(e,'Wolpi, danke!',G);gleich(kleber(n).length,1,'nach zwei Stunden noch nicht');
+    M.m.set('kleb:-5',Date.now()-4*36e5);await sag(e,'Wolpi, danke!',G);gleich(kleber(n).length,2,'nach vier Stunden wieder möglich');
+    /* fest: An-/Ausschalten kommt verlässlich (hier nach Ablauf der Viertelstunde), auch ohne Glück */
+    Math.random=()=>0.99;M.m.set('kleb:-5',Date.now()-20*60000);n.tgRufe.length=0;await sag(e,'/chiemgaubote an',G,{id:1});gleich(kleber(n),['zu-diensten'])
+  }finally{Math.random=alt;n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

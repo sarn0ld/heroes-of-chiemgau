@@ -97,14 +97,19 @@ const merk=env=>{if(env.MERK)return env.MERK;if(!env.MERKER)return null;const o=
 /* ---- Sticker aus dem Set „Wolpi“ ----
    Bremse (Wunsch des Spielers): von sich aus höchstens ein Sticker je Viertelstunde und Chat; ist Wolpi direkt angesprochen, auch öfter.
    Die Kennungen der Sticker holt er bei Telegram und merkt sie sich sechs Stunden. Geht etwas schief, bleibt der Sticker einfach weg. */
-const BREMSE=15*60000,FADEN=10*60000;
+const BREMSE=15*60000,FADEN=10*60000,SELTEN=3*36e5;
 async function stickerKennung(env,name){const i=STICKER.indexOf(name);if(i<0)return null;const M=merk(env),jetzt=Date.now();
   let c=M&&await M.lies('sticker');
   if(!c||jetzt-c.t>6*3600e3||!c.ids[i]){const r=await tg(env,'getStickerSet',{name:SET});if(!r.ok||!r.result||!r.result.stickers)return c&&c.ids[i]||null;
     c={t:jetzt,ids:r.result.stickers.map(x=>x.file_id)};if(M)await M.schreib('sticker',c)}
   return c.ids[i]||null}
 export async function klebe(env,chat,name,direkt){try{if(!name)return false;const M=merk(env),k='kleb:'+chat,jetzt=Date.now();
-    if(!direkt){if(!M)return false;const zuletzt=await M.lies(k);if(zuletzt&&jetzt-zuletzt<BREMSE)return false}
+    /* Sticker sind ein Höhepunkt, kein Dauerzustand (Wunsch des Spielers, 12/2026): zu Antworten und auf Wörter im Chat nur noch selten –
+       höchstens einer je Chat in drei Stunden (SELTEN) und auch dann nur gelegentlich (Antworten etwa jede vierte, Wörter im Chat jede zweite Gelegenheit).
+       Nur vor Wolpis eigenen Meldungen (Eilmeldung, Extrablatt) und beim An- und Ausschalten kommt er verlässlich ('fest', Bremse eine Viertelstunde).
+       env.STICKER_IMMER stellt für ältere Tests das frühere Verhalten her (angesprochen immer, sonst Viertelstunde). */
+    if(env.STICKER_IMMER){if(direkt!==true&&direkt!=='schalt'){if(!M)return false;const zuletzt=await M.lies(k);if(zuletzt&&jetzt-zuletzt<BREMSE)return false}}
+    else{if(!M)return false;const zuletzt=await M.lies(k),fest=direkt==='fest'||direkt==='schalt';if(zuletzt&&jetzt-zuletzt<(fest?BREMSE:SELTEN))return false;if(!fest&&Math.random()>=(direkt?0.25:0.5))return false}
     const id=await stickerKennung(env,name);if(!id)return false;if(M)await M.schreib(k,jetzt);
     return !!(await tg(env,'sendSticker',{chat_id:chat,sticker:id,disable_notification:true})).ok}catch(e){return false}}
 
@@ -255,12 +260,12 @@ export async function runde(env,jetzt){
       const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
       neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
       for(const e of neu.slice(0,3)){const b=await letzterBericht(env,e.art,e.id,L);
-        if(b){await klebe(env,gruppe,stickerEnde(b),false);await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
+        if(b){await klebe(env,gruppe,stickerEnde(b),'fest');await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
         gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
   }catch(e){}
   try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
-      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt',false);await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
+      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt','fest');await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
   return n}
 
 const hilfe=()=>'🐰 <b>Wolpi, der Chiemgauer Bote</b>\n'+spruch('hilfe')+HILFE_REST,klemmt=()=>'🐰 '+spruch('klemmt');
@@ -360,7 +365,7 @@ async function antworteKern(env,msg,P){
     if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Partien und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
     const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
     if(!admin)return sende('🐰 '+spruch('nurAdmins'));if(!M)return sende(klemmt());
-    await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
+    await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten','schalt');
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
