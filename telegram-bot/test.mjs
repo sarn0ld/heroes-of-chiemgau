@@ -168,13 +168,15 @@ await T('/stand: nur laufende Online-Partien, wer am Zug ist und seit wann; auch
       n.tgRufe.length=0;await sag(env2(),'Wolpi, wie ist der Stand?',{id:-5,type:'supergroup'});gleich(gesendet(n).length,1);n.tgRufe.length=0;await sag(env2(),'der Stand ist gut',{id:-5,type:'supergroup'});gleich(gesendet(n).length,0)}finally{n.ende()}});
   const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('keine Online-Partie'),'nichts läuft')}finally{n.ende()}});
 
-await T('/zuhause: nur in Gruppen, nur Admins; „weg“ stellt es ab',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
-  try{await sag(e,'/zuhause');wahr(gesendet(n)[0].text.includes('nur in einer Gruppe'),'privat');await sag(e,'/zuhause',G,{id:2});wahr(gesendet(n)[1].text.includes('nur die Admins')&&!M.m.has('gruppe'),'kein Admin');
-    await sag(e,'/zuhause@ChiemgauerBoteBot',G,{id:1});gleich(M.m.get('gruppe'),-5);wahr(gesendet(n)[2].text.includes('daheim'),'Admin');
-    await sag(e,'/zuhause weg',{id:-9,type:'group'},{id:1});gleich(M.m.get('gruppe'),-5,'andere Gruppe stellt nichts ab');await sag(e,'/zuhause weg',G,{id:2});gleich(M.m.get('gruppe'),-5);await sag(e,'/zuhause weg',G,{id:1});wahr(!M.m.has('gruppe'),'abgestellt');
-    n.tgRufe.length=0;await sag(e,'/start',G,{id:2});wahr(gesendet(n)[0].text.includes('/analyse')&&!M.m.has('gruppe'),'/start ohne Admin: nur Hilfe');await sag(e,'/start',G,{id:1});gleich(M.m.get('gruppe'),-5,'/start richtet ein');
-    await sag(e,'/stop',G,{id:2});gleich(M.m.get('gruppe'),-5);await sag(e,'/stop@ChiemgauerBoteBot',G,{id:1});wahr(!M.m.has('gruppe'),'/stop stellt ab');
-    n.tgRufe.length=0;await sag(e,'/start');wahr(gesendet(n)[0].text.includes('/analyse')&&!M.m.has('gruppe'),'/start privat: Hilfe');await sag(e,'/stop');wahr(!M.m.has('gruppe'),'/stop privat')}finally{n.ende()}});
+await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Satz; /start bleibt die Hilfe',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},letzte=()=>gesendet(n).pop().text;
+  try{await sag(e,'/chiemgaubote an');wahr(letzte().includes('nur in einer Gruppe'),'privat');await sag(e,'/chiemgaubote an',G,{id:2});wahr(letzte().includes('nur die Admins')&&!M.m.has('gruppe'),'kein Admin');
+    await sag(e,'/chiemgaubote',G,{id:1});wahr(letzte().includes('/chiemgaubote aus')&&!M.m.has('gruppe'),'ohne Zusatz nur die Erklärung');
+    await sag(e,'/chiemgaubote@ChiemgauerBoteBot an',G,{id:1});gleich(M.m.get('gruppe'),-5);wahr(letzte().includes('Chiemgaubote an.'),'an');
+    await sag(e,'/chiemgaubote aus',{id:-9,type:'group'},{id:1});gleich(M.m.get('gruppe'),-5,'andere Gruppe stellt nichts ab');await sag(e,'/chiemgaubote aus',G,{id:2});gleich(M.m.get('gruppe'),-5,'kein Admin');
+    await sag(e,'/chiemgaubote aus',G,{id:1});wahr(!M.m.has('gruppe')&&letzte().includes('Chiemgaubote aus.'),'aus');
+    await sag(e,'Chiemgaubote an',G,{id:1});gleich(M.m.get('gruppe'),-5,'als Satz');await sag(e,'Wolpi aus!',G,{id:1});wahr(!M.m.has('gruppe'),'Wolpi aus');await sag(e,'Chiemgauer Bote, an',G,{id:1});gleich(M.m.get('gruppe'),-5);M.m.delete('gruppe');
+    n.tgRufe.length=0;for(const t of['der Chiemgaubote ist an','Wolpi geht mir an die Nerven','Licht aus'])await sag(e,t,G,{id:1});gleich(gesendet(n).length,0,'andere Sätze');wahr(!M.m.has('gruppe'),'nichts geschaltet');
+    await sag(e,'/start',G,{id:1});wahr(letzte().includes('/analyse')&&!M.m.has('gruppe'),'/start in der Gruppe: Hilfe');await sag(e,'/start');wahr(letzte().includes('/chiemgaubote an'),'Hilfe nennt den Befehl')}finally{n.ende()}});
 
 await T('Worker: mit der direkten Verbindung SPIEL geht nichts mehr über die öffentliche Adresse des Online-Servers',async()=>{const n=netz(SPIELE),alt=globalThis.fetch,rufe=[];globalThis.fetch=async(u,o)=>{if(!String(u).includes('api.telegram.org'))throw new Error('öffentlicher Aufruf: '+u);return alt(u,o)};
   try{const e=Object.assign({},ENV,{SPIEL:{fetch:async u=>{rufe.push(String(u));return alt(u)}}});const r=await worker.fetch(new Request('https://bot.test/b/solo/solo1'),e,null);gleich(r.status,200);wahr((await r.text()).includes('<svg'),'Bericht über SPIEL');wahr(rufe.length>=2&&rufe.every(u=>u.startsWith('https://server.test/')),'Aufrufe: '+rufe)}finally{globalThis.fetch=alt;n.ende()}});
