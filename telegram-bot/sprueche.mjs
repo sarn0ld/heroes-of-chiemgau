@@ -41,4 +41,13 @@ export const SPRUCH={
   markeFehlt:['Dazu steht noch nichts im Archiv. Es muss erst jemand spielen, bevor ich zählen kann.','Das kann ich noch nicht sagen – dafür fehlen mir die Partien.','Leeres Fach. Fragt mich wieder, wenn ein paar Partien mehr zu Ende gespielt sind.'],
   hoc:['<b>HoC</b> heißt <b>Heroes of Chiemgau</b> – Brezen, Burgen & Barbaren. Ein Strategiespiel mit Helden, Städten und Schlachten, mitten im Chiemgau. Ich trage dort die Post aus.','<b>Heroes of Chiemgau</b>, kurz <b>HoC</b>: Helden ziehen über die Karte, erobern Städte und Minen und prügeln sich um Brezen und Burgen. Ich berichte, wie es ausgeht.','<b>HoC</b> ist <b>Heroes of Chiemgau</b>: Runde für Runde durchs Voralpenland, mit Königreich, Grabesbund und Horde – allein, in der Kampagne oder online gegeneinander.','<b>HoC</b> = <b>Heroes of Chiemgau</b>. Das Spiel, wegen dem ich überhaupt eine Postmütze trage.'],
   nichtsDrin:['Dazu steht in dieser Partie nichts im Archiv.','Zu diesem Abschnitt steht in dieser Partie nichts im Archiv.','Dazu habe ich bei dieser Partie nichts aufgeschrieben.']};
-export const spruch=k=>{const l=SPRUCH[k];return l[Math.floor(Math.random()*l.length)]};
+/* Nicht immer dasselbe (Wunsch des Spielers): je Satz ein gemischter Beutel, der erst ganz leer wird, bevor sich eine Fassung wiederholt –
+   und die erste des neuen Beutels ist nie die zuletzt gesagte. Der Stand der Beutel liegt in Wolpis Gedächtnis (der Worker lädt ihn vor jeder
+   Antwort mit beutelSetzen und sichert ihn danach, wenn beutelGeaendert), sonst finge jede Anfrage von vorn an. */
+let BEUTEL={},geaendert=false;
+export const beutelSetzen=o=>{BEUTEL=o&&typeof o==='object'?o:{};geaendert=false};
+export const beutelHolen=()=>BEUTEL,beutelGeaendert=()=>geaendert;
+export const spruch=k=>{const l=SPRUCH[k];let b=BEUTEL[k];
+  if(!b||!Array.isArray(b.r)||!b.r.length||b.n!==l.length){const r=l.map((_,i)=>i);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+    if(b&&l.length>1&&r[r.length-1]===b.z)[r[0],r[r.length-1]]=[r[r.length-1],r[0]];b=BEUTEL[k]={n:l.length,r,z:b?b.z:-1}}
+  const i=b.r.pop();b.z=i;geaendert=true;return l[i]};

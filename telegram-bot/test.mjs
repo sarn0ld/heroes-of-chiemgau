@@ -421,5 +421,11 @@ await T('„Wer ist der Beste?“: Wolpi weicht aus und nennt reihum eine Bestma
         const r=await frag(q);gleich(M.m.get('log').slice(-1)[0].a,akt);wahr(r.includes(inhalt)&&!/px-geheim|ip-geheim|Arne/.test(r)&&r.length>25,q+': '+r)}
       gleich((await (async()=>{await frag('wer hat gewonnen?');return M.m.get('log').slice(-1)[0].a})()).split(':')[0],'analyse');
       wahr((await frag('hast du einen Tipp?')).startsWith('🤪')&&(await frag('noch einen!')).startsWith('🤪'),'Nachfrage nach dem Tipp');gleich(M.m.get('log').slice(-1)[0].a,'tipp');wahr(a.includes('<b>')&&b.includes('<b>')&&new Set([a,b,c].map(x=>x.split('\n\n')[1])).size===3,'reihum eine andere Bestmarke:\n'+a+'\n'+b+'\n'+c)})}finally{n.ende()}});
+await T('Nicht immer dasselbe: jede Fassung eines Satzes kommt einmal, bevor sich eine wiederholt, nie zweimal hintereinander – auch über Anfragen hinweg (Gedächtnis)',async()=>{const {SPRUCH,spruch,beutelSetzen,beutelHolen}=await import('./sprueche.mjs');
+  beutelSetzen({});for(const k of Object.keys(SPRUCH)){const n=SPRUCH[k].length,a=[];for(let i=0;i<n*5;i++)a.push(spruch(k));for(let r=0;r<5;r++)gleich(new Set(a.slice(r*n,r*n+n)).size,n);for(let i=1;i<a.length;i++)wahr(a[i]!==a[i-1],k+': zweimal hintereinander')}
+  /* im Chat: fünfmal dieselbe Frage bringt fünf verschiedene Antworten (unklar hat fünf Fassungen), der Beutel liegt im Gedächtnis */
+  const M=merker(),e=env2(M),n=netz2(SPIELE);try{const a=[];for(let i=0;i<5;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Kannst du jodeln?');a.push(gesendet(n)[0].text.split('\n')[0])}
+    gleich(new Set(a).size,5);wahr(M.m.get('beutel')&&M.m.get('beutel').unklar,'Beutel gemerkt');
+    const b=[];for(let i=0;i<4;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Wolpi, was geht?',{id:-5,type:'supergroup'});b.push(gesendet(n)[0].text)}gleich(new Set(b).size,4)}finally{n.ende();beutelSetzen({})}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

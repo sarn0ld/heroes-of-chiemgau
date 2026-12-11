@@ -8,7 +8,7 @@ import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
 import {geraetAus,spitznamen,nenn,SPITZ_RE} from './geraete.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
-import {spruch} from './sprueche.mjs';
+import {spruch,beutelSetzen,beutelHolen,beutelGeaendert} from './sprueche.mjs';
 import {zeitAus,uhr} from './zeitraum.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
@@ -377,7 +377,9 @@ async function naechsterTipp(env,chat){const M=merk(env),zufall=()=>Math.floor(M
 async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:Date.now(),c:msg.chat.type==='private'?'p':'g',q:String(msg.text||'').trim().slice(0,300),a};
   try{const L=(await M.lies('log'))||[];L.push(e);await M.schreib('log',L.slice(-300));
     if(a==='unklar'){const U=(await M.lies('unklar'))||[];U.push(e);await M.schreib('unklar',U.slice(-200))}}catch(x){}}
-export async function antworte(env,msg){const P={a:''};try{return await antworteKern(env,msg,P)}finally{
+export async function antworte(env,msg){const P={a:''},MB=merk(env);try{beutelSetzen(MB&&await MB.lies('beutel'))}catch(e){beutelSetzen(null)}
+  try{return await antworteKern(env,msg,P)}finally{
+  if(MB&&beutelGeaendert())try{await MB.schreib('beutel',beutelHolen())}catch(e){}
   if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0})}catch(e){}}
   await notiere(env,msg,P.a)}}
 
