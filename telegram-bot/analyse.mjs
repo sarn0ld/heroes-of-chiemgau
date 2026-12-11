@@ -235,6 +235,8 @@ export function bericht({meta,st,D,extra}){
   const kurz=K.filter((x,i)=>x!==''||K[i-1]!=='').join('\n');
   const REIHE=['verlauf','land','kampf','helden','momente','ziele','preise'],teile=REIHE.filter(k=>A[k]).map(k=>A[k]);
   const KNOPF={verlauf:'📈 Verlauf',land:'🏰 Land und Geld',kampf:'⚔️ Kämpfe',helden:'🦸 Helden',momente:'📜 Momente',ziele:art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele',preise:'🥨 Urteil'};
-  return {kurz,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
+  /* Rohdaten für das Diagramm auf der Berichtsseite */
+  const daten={tage:hist.map(r=>r.d),staerke:S,namen:P.map(p=>p.name||''),farben:P.map(p=>/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:null),sieger};
+  return {kurz,daten,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
 teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }
