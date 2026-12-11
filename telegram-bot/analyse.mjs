@@ -2,7 +2,7 @@
 // Reine Rechnung ohne Netz und ohne KI – läuft im Bot-Worker genauso wie in Node (Tests, probe.mjs).
 // Eingabe: bericht({meta, st, D, extra}) – meta = Kopf des Berichts (wie in /reports), st = Spielstand (G),
 //   D = spieldaten.json (Namen aus dem Spiel), extra = {art, zeit:[{kind,t}], versuche, vergleich:[tage], online:{created,updated,devs}}
-// Ausgabe: {kurz: Kurzbericht (eine Nachricht), abschnitte:{verlauf,land,kampf,helden,momente,ziele,preise}, knoepfe:[[schlüssel,beschriftung]],
+// Ausgabe: {kurz: Kurzbericht (eine Nachricht), abschnitte:{verlauf,land,kampf,helden,momente,ziele,preise}, fenster:{…} (dieselben, nur Text, ≤200 Zeichen), knoepfe:[[schlüssel,beschriftung]],
 //           teile: alle Abschnitte in fester Reihenfolge, sticker:'gut-gespielt'|'oh-mei'|…}
 // Regeln des Projekts: Fraktionen nur mit Spielnamen; in Kampagne und Tutorial weder Fraktion noch Schwierigkeit nennen; keine echten Namen.
 
@@ -89,7 +89,13 @@ export function bericht({meta,st,D,extra}){
   /* ---------- Abschnitte ---------- */
   /* Einzelheiten je Abschnitt (kommen nur auf Wunsch, über die Knöpfe unter dem Kurzbericht): Überschrift, Zeilen, Wolpis Satz */
   const TEIL={'📈':'verlauf','🏰':'land','⚔️':'kampf','🦸':'helden','📜':'momente','🎯':'ziele','🎒':'ziele','🥨':'preise'};
-  const A={};const ab=(kopf,zeilen,wolpi)=>{const k=TEIL[kopf.split(' ')[0]];if(k)A[k]='<b>'+kopf+'</b>\n'+zeilen.filter(Boolean).join('\n')+(wolpi?'\n🐰 <i>'+wolpi+'</i>':'')};
+  /* Dazu je Abschnitt eine Fassung fürs kleine Fenster in Gruppen (nur Text, höchstens 200 Zeichen): erst die Hauptzeilen, dann – wenn Platz bleibt – die eingerückten */
+  const roh=z=>z.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
+    .replace(/ \((höchstens|am Tagesende meist) [\d.]+\)/g,'').replace(/ am Ende, höchstens \d+ zugleich/,'').replace('Größter Brocken: ','').replace('(Stärke ','(').replace(' Gold am Ende übrig)',' Gold)').replace(' eingenommen)',')')
+    .replace(/\(Angriff (\d+), Abwehr (\d+), Zauber (\d+), Wissen (\d+)\)/,'(A$1 V$2 Z$3 W$4)').replace(' der eigenen Stärke verloren',' Verlust').replace('Am weitesten gelaufen: ','').replace(/ · /g,' ').replace(/\s+/g,' ').trim();   /* fürs Fenster knapper */
+  const eng=zeilen=>{const z=zeilen.filter(Boolean),aus=[];let n=0;const nimm=x=>{const t=roh(x);if(!t||aus.includes(t))return;const frei=200-n-(aus.length?1:0);if(t.length<=frei){aus.push(t);n+=t.length+(aus.length>1?1:0)}else if(!aus.length){aus.push(t.slice(0,199)+'…');n=200}};
+    for(const x of z)if(!/^\s/.test(x))nimm(x);for(const x of z)if(/^\s/.test(x))nimm(x);return aus.join('\n')};
+  const A={},F={};const ab=(kopf,zeilen,wolpi)=>{const k=TEIL[kopf.split(' ')[0]];if(k){A[k]='<b>'+kopf+'</b>\n'+zeilen.filter(Boolean).join('\n')+(wolpi?'\n🐰 <i>'+wolpi+'</i>':'');F[k]=eng(zeilen)}};
   const PLATZ={wipfelrest:'die Wipfel',tage:'der Frist',wipfel:''},ziel=t=>esc(String(t).replace(/\{(\w+)\}/g,(m,k)=>PLATZ[k]!=null?PLATZ[k]:'…').replace(/\s+/g,' ').trim());  /* Platzhalter der Zieltexte füllt sonst das Spiel */
   const datum=t=>{try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' Uhr'}catch(e){return ''}};
   const dauer=ms=>{const m=Math.round(ms/60000);return m<1?'unter einer Minute':m<90?mz(m,'Minute','Minuten'):m<48*60?(Math.round(m/6)/10+'').replace('.',',')+' Stunden':mz(Math.round(m/1440),'Tag','Tage')};
@@ -229,6 +235,6 @@ export function bericht({meta,st,D,extra}){
   const kurz=K.filter((x,i)=>x!==''||K[i-1]!=='').join('\n');
   const REIHE=['verlauf','land','kampf','helden','momente','ziele','preise'],teile=REIHE.filter(k=>A[k]).map(k=>A[k]);
   const KNOPF={verlauf:'📈 Verlauf',land:'🏰 Land und Geld',kampf:'⚔️ Kämpfe',helden:'🦸 Helden',momente:'📜 Momente',ziele:art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele',preise:'🥨 Urteil'};
-  return {kurz,abschnitte:A,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
+  return {kurz,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
 teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }

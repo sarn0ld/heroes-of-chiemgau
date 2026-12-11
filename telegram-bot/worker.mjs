@@ -9,7 +9,7 @@ import D from './spieldaten.json' with {type:'json'};
 
 const SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
-  '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter\n'+
+  '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
   '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/hilfe – dieser Zettel';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
@@ -44,7 +44,8 @@ const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an
 const sender=(env,chat)=>async(html,leise,knoepfe)=>{const b={chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise};if(knoepfe)b.reply_markup={inline_keyboard:knoepfe};
   const r=await tg(env,'sendMessage',b);if(r.ok)return r;delete b.parse_mode;b.text=html.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');return tg(env,'sendMessage',b)};  /* notfalls ohne Auszeichnung */
 /* Knöpfe unter dem Kurzbericht, zwei je Reihe; die Kennung der Partie steckt im Knopf (w:<abschnitt>:<art>:<kennung>, höchstens 64 Zeichen) */
-export function tasten(b){const k=b.knoepfe.concat([['alles','📖 Alles']]).map(([t,n])=>({text:n,callback_data:'w:'+t+':'+b.art+':'+b.id})),z=[];for(let i=0;i<k.length;i+=2)z.push(k.slice(i,i+2));return z}
+/* In Gruppen öffnet ein Knopf nur ein kleines Fenster für den, der drückt (höchstens 200 Zeichen) – dort gibt es „Momente“ (stehen schon im Kurzbericht) und „Alles“ nicht */
+export function tasten(b,privat){const k=(privat?b.knoepfe.concat([['alles','📖 Alles']]):b.knoepfe.filter(x=>x[0]!=='momente')).map(([t,n])=>({text:n,callback_data:'w:'+t+':'+b.art+':'+b.id})),z=[];for(let i=0;i<k.length;i+=2)z.push(k.slice(i,i+2));return z}
 async function schicke(env,sende,b,teil){
   if(teil==='alles'){for(const t of b.teile)await sende(t,true);return}
   if(teil)return sende(b.abschnitte[teil]||'🐰 Dazu steht in dieser Partie nichts im Archiv.',true)}
@@ -57,17 +58,22 @@ export async function antworte(env,msg){
     const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     let b;try{b=await letzterBericht(env,art)}catch(e){return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
-    await sende(b.kurz,false,tasten(b));
+    await sende(b.kurz,false,tasten(b,privat));
     return schicke(env,sende,b,teil)}
   if(privat&&text)return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
 
-/* Tipp auf einen Knopf unter dem Kurzbericht: genau dieser Abschnitt genau dieser Partie */
+/* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
+   in einem Fenster, das nur sieht, wer gedrückt hat – der Chat bleibt sauber (Wunsch des Spielers). */
 export async function knopf(env,cq){
-  const m=String(cq.data||'').match(/^w:(\w+):(\w+):([\w-]{1,40})$/),chat=cq.message&&cq.message.chat&&cq.message.chat.id;
-  await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});if(!m||chat==null)return;
-  const sende=sender(env,chat);let b;try{b=await letzterBericht(env,m[2],m[3])}catch(e){return sende(KLEMMT,true)}
-  if(!b)return sende('🐰 Diese Partie finde ich nicht mehr im Archiv.',true);
-  return schicke(env,sende,b,m[1])}
+  const m=String(cq.data||'').match(/^w:(\w+):(\w+):([\w-]{1,40})$/),ch=cq.message&&cq.message.chat,privat=ch&&ch.type==='private';
+  const fenster=text=>tg(env,'answerCallbackQuery',{callback_query_id:cq.id,text:String(text).slice(0,200),show_alert:true});
+  if(!m||!ch){await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});return}
+  if(privat)await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});
+  const sende=sender(env,ch.id);let b;
+  try{b=await letzterBericht(env,m[2],m[3])}catch(e){return privat?sende(KLEMMT,true):fenster('Im Archiv klemmt eine Schublade. Versuch es gleich noch einmal.')}
+  if(!b)return privat?sende('🐰 Diese Partie finde ich nicht mehr im Archiv.',true):fenster('Diese Partie finde ich nicht mehr im Archiv.');
+  if(privat)return schicke(env,sende,b,m[1]);
+  return fenster(b.fenster[m[1]]||'Dazu steht in dieser Partie nichts im Archiv.')}
 
 export default {
   async fetch(req,env,ctx){
