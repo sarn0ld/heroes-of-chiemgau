@@ -109,6 +109,26 @@ Zwei Sets, beide gehören dem Spieler; Sticker, Reihenfolge und Emojis stehen ob
 - Braucht `requests`, `TELEGRAM_BOT_TOKEN` und die **Nutzerkennung des Besitzers** (eine Zahl): Telegram verlangt sie bei jedem neuen Set und jedem neuen Sticker. Das Skript nimmt sie aus `TELEGRAM_OWNER_ID`; fehlt die, sucht es sie in den letzten Nachrichten an den Bot (`getUpdates`) – das geht nur, solange kein Webhook angemeldet ist, also seit dem Start des Bot-Dienstes nicht mehr.
 - **Woher die Kennung nehmen:** Der Spieler hat sie 12/2026 selbst nachgesehen (Telegram zeigt sie nicht an; er hat dafür @userinfobot gefragt) und im Chat genannt. Sie steht absichtlich nicht im Repo. Für das nächste Mal: den Spieler danach fragen oder ihn bitten, sie als `TELEGRAM_OWNER_ID` in der Cloud-Umgebung abzulegen. Den Webhook dafür abzumelden wollte er nicht. Sauberer auf Dauer: Wolpi nennt dem Besitzer die Kennung auf Nachfrage selbst.
 
+### Sticker aktualisieren – so geht es ab 12/2026
+
+**Neue Sticker dazu (der Normalfall):**
+
+1. **Malen lassen** (Codex), je Sticker ein quadratisches Bild mit Vorlage aus dem Spiel; Vorgaben in `promo/README.md` → „Sticker“ → „Neue Sticker“. Für Wolpi immer das Profilbild `promo/telegram-bot-profilbild.jpg` als Vorlage mitgeben (Briefträgermütze, Taschenriemen). Mit Text oder ohne – beides ist erprobt.
+2. **Freistellen:** `python3 promo/sticker/freistellen.py <codex-bild.png> promo/sticker/<name>.png`, für Wolpi nach `promo/sticker/wolpi/<name>.png`. Dateiname klein, ohne Umlaute, mit Bindestrich. Ergebnis ansehen: Schrift fehlerfrei, kein Farbsaum, längere Seite 512 px, unter 500 KB.
+3. **Eintragen:** in `sticker-set.py` in der Liste des Sets (`SETS`) **hinten** anhängen, mit ein bis zwei Emojis, über die man den Sticker in Telegram findet.
+4. **Prüfen:** `python3 telegram-bot/sticker-set.py` – zeigt je Set „bei Telegram: n, Liste: m“ und meldet fehlende Dateien. Ändert nichts.
+5. **Dem Spieler zeigen und freigeben lassen** (Übersichtsbogen, siehe 7) – erst dann hochladen.
+6. **Hochladen:** `TELEGRAM_OWNER_ID=<Kennung> python3 telegram-bot/sticker-set.py abgleichen`. Danach noch einmal Schritt 4: beide Zahlen müssen gleich sein.
+7. **Übersicht und Doku:** `python3 telegram-bot/sticker-set.py uebersicht` baut je Set `uebersicht.jpg` neu; die Tabellen in `promo/README.md` ergänzen; committen und nach Freigabe auf `develop` pushen. Auf `develop` löst das nichts aus; kommt es später nach `main`, läuft wegen `telegram-bot/` der Workflow „Bot veröffentlichen“ (lädt den unveränderten Bot neu hoch, harmlos).
+
+Wer ein Set schon hinzugefügt hat, bekommt neue Sticker darin von selbst (kann einige Minuten dauern). Nur ein neues Set muss jeder einmal über seinen Link hinzufügen.
+
+**Neues Set:** in `SETS` einen Eintrag ergänzen (Kurzname, Titel, Unterordner von `promo/sticker/`, Liste) – `abgleichen` legt es an. Der Link heißt `https://t.me/addstickers/<kurzname>_by_ChiemgauerBoteBot`; der Kurzname ist danach fest.
+
+**Ersetzen, löschen, umsortieren:** kann das Skript absichtlich nicht (es zählt nur). Das macht der Besitzer in Telegram beim Bot @Stickers (`/replacesticker`, `/delsticker`, `/ordersticker`) oder man baut es über die Schnittstelle (`replaceStickerInSet`, `deleteStickerFromSet`, `setStickerPositionInSet`) – Befehle und Methoden aus dem Gedächtnis, vor Gebrauch nachlesen. **Danach die Liste in `SETS` an Telegram angleichen** (gleiche Anzahl, gleiche Reihenfolge), sonst hängt der nächste Abgleich falsch an oder bricht ab. Ein ersetztes Bild unter gleichem Namen im Repo ablegen.
+
+**Grenzen:** höchstens 120 Sticker je Set, je Sticker 1–20 Emojis, PNG oder WebP mit einer Seite genau 512 px.
+
 So wurde das erste Set angelegt (vor dem Bot-Dienst): Bot bei @BotFather anlegen, ihm „Start“ schicken, Schlüssel als `TELEGRAM_BOT_TOKEN` in die Cloud-Umgebung, Skript ausführen.
 
 ## Was Telegram vorgibt

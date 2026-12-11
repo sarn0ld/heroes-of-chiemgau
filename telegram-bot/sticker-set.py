@@ -5,12 +5,11 @@
 #          Nachrichten nur etwa einen Tag – notfalls dem Bot noch einmal schreiben oder TELEGRAM_OWNER_ID setzen).
 # Aufruf:  python3 telegram-bot/sticker-set.py              nur prüfen: Bot erreichbar? Was liegt bei Telegram, was fehlt?
 #          python3 telegram-bot/sticker-set.py abgleichen   fehlende Sets anlegen, fehlende Sticker hinten anhängen
+#          python3 telegram-bot/sticker-set.py uebersicht   je Set promo/sticker/<ordner>/uebersicht.jpg neu bauen (ohne Netz und Schlüssel, braucht Pillow)
 # Regel:   In den Listen unten neue Sticker NUR HINTEN anhängen. Das Skript vergleicht allein die Anzahl:
 #          Hat ein Set bei Telegram n Sticker, gelten die ersten n der Liste als vorhanden.
 # Ergebnis: Links https://t.me/addstickers/<setname>_by_<botname>
-import os,sys,json,requests
-T=os.environ.get('TELEGRAM_BOT_TOKEN') or sys.exit('TELEGRAM_BOT_TOKEN fehlt')
-API='https://api.telegram.org/bot%s/'%T
+import os,sys,json
 P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','promo','sticker')
 # Je Set: Kurzname, Titel, Ordner unter promo/sticker, Sticker in Reihenfolge mit Emojis (darüber findet man sie in Telegram)
 SETS=[
@@ -28,6 +27,18 @@ SETS=[
   # ohne Text
   ('lachen',['😂']),('weinen',['😭']),('verliebt',['😍']),('schlafen',['😴']),('verstecken',['🙈']),('feiern',['🥳','🍺']),('denken',['🤔']),('aufgeben',['🏳','😩'])]),
 ]
+if len(sys.argv)>1 and sys.argv[1]=='uebersicht':
+    from PIL import Image
+    for kurz,titel,ordner,liste in SETS:
+        sp,c=6,330; bog=Image.new('RGB',(sp*c,((len(liste)+sp-1)//sp)*c),(24,34,45))   # dunkler Chat-Hintergrund
+        for i,(n,_) in enumerate(liste):
+            im=Image.open(os.path.join(P,ordner,n+'.png')); im.thumbnail((300,300),Image.LANCZOS)
+            bog.paste(im,((i%sp)*c+(c-im.width)//2,(i//sp)*c+(c-im.height)//2),im)
+        z=os.path.join(P,ordner,'uebersicht.jpg'); bog.save(z,quality=88); print(os.path.normpath(z),len(liste))
+    sys.exit(0)
+import requests
+T=os.environ.get('TELEGRAM_BOT_TOKEN') or sys.exit('TELEGRAM_BOT_TOKEN fehlt')
+API='https://api.telegram.org/bot%s/'%T
 def roh(m,**kw): return requests.post(API+m,timeout=180,**kw).json()
 def ruf(m,**kw):
     r=roh(m,**kw)
