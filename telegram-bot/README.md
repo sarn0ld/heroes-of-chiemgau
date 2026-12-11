@@ -39,6 +39,12 @@
 - **`/stand`:** laufende Online-Partien (höchstens 6, in den letzten 21 Tagen bewegt): Karte, Tag, wer am Zug ist und seit wann; ab zwei Tagen Wartezeit mit Spruch.
 - **`/neues`:** die letzten fünf Changelog-Einträge mit Sprüchen; zur Kontrolle auch als Text unter `/neues` der Bot-Adresse.
 - **Testgeräte bleiben draußen** (`EIGENE` in `auswahl.mjs`: Test-iPhone als App und in Safari, Vorschau-Browser des Spielers): nicht in `/analyse`, nicht in der Übersicht, nicht in den Meldungen; Online-Partien nur, wenn alle bekannten Geräte Testgeräte sind. Vorschau-Partien von anderen Geräten erkennt Wolpi nicht.
+- **Sticker aus dem Set „Wolpi“ (`sticker.mjs`, `klebe` in `worker.mjs`):**
+  - vor seinen eigenen Meldungen (Sticker zuerst, dann der Text, damit die Knöpfe am Bericht bleiben): „Extrablatt!“ vor Neuigkeiten; vor einer Eilmeldung „Glückwunsch!“, ab dem dritten Anlauf „Na endlich!“, bei einer Niederlage der weinende Wolpi; vor `/stand` „Wer ist dran?“, wartet jemand über zwei Tage „Wo bleibst du?“, läuft nichts, schläft er;
+  - auf Wörter im Gruppenchat, auch ohne Ansprache (nur als Admin sieht er sie): Guten Morgen, Gute Nacht, Servus/Pfiat di, Zefix/Mist, Bug/Fehler/geht nicht, Brotzeit/Mahlzeit/Hunger;
+  - angesprochen (Name im Satz, Antwort auf ihn, Einzelchat): Danke → Bussi, „bist du da?“ → Bin unterwegs/Sauber, Lob, Schimpfen, sonst Schulterzucken oder Grübeln.
+  - **Bremse (Wunsch des Spielers):** von sich aus höchstens ein Sticker je Viertelstunde und Chat (`BREMSE`); direkt angesprochen auch öfter. Fällt der Sticker weg, kommt die Meldung trotzdem.
+  - Die Reihenfolge in `STICKER` muss der im Set bei Telegram entsprechen (`sticker-set.py` → `SETS`, dort nur hinten anhängen); die Kennungen holt der Bot über `getStickerSet` und merkt sie sich sechs Stunden.
 - Kein „Du bist am Zug“ (alle haben die App) und kein „Jetzt spielen“-Knopf (öffnet nur den Browser, nicht die App) – Entscheidung des Spielers.
 
 ## Einrichten und Veröffentlichen

@@ -238,5 +238,5 @@ export function bericht({meta,st,D,extra}){
   /* Rohdaten für das Diagramm auf der Berichtsseite */
   const daten={tage:hist.map(r=>r.d),staerke:S,namen:P.map(p=>p.name||''),farben:P.map(p=>/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:null),sieger};
   return {kurz,daten,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
-teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
+teile,laune:hatGewonnen===false?'niederlage':(extra&&extra.versuche>=3)?'endlich':'sieg',sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }

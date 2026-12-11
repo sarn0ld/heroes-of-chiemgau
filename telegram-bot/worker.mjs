@@ -6,6 +6,7 @@
 import {bericht} from './analyse.mjs';
 import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
+import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
 import D from './spieldaten.json' with {type:'json'};
@@ -78,6 +79,20 @@ export class Merker{constructor(state){this.s=state.storage}
 const merk=env=>{if(env.MERK)return env.MERK;if(!env.MERKER)return null;const o=env.MERKER.get(env.MERKER.idFromName('wolpi')),u=k=>'https://merker/?k='+encodeURIComponent(k);
   return {lies:async k=>(await o.fetch(u(k))).json(),schreib:(k,v)=>o.fetch(u(k),{method:'PUT',body:JSON.stringify(v)}),vergiss:k=>o.fetch(u(k),{method:'DELETE'})}};
 
+/* ---- Sticker aus dem Set „Wolpi“ ----
+   Bremse (Wunsch des Spielers): von sich aus höchstens ein Sticker je Viertelstunde und Chat; ist Wolpi direkt angesprochen, auch öfter.
+   Die Kennungen der Sticker holt er bei Telegram und merkt sie sich sechs Stunden. Geht etwas schief, bleibt der Sticker einfach weg. */
+const BREMSE=15*60000;
+async function stickerKennung(env,name){const i=STICKER.indexOf(name);if(i<0)return null;const M=merk(env),jetzt=Date.now();
+  let c=M&&await M.lies('sticker');
+  if(!c||jetzt-c.t>6*3600e3||!c.ids[i]){const r=await tg(env,'getStickerSet',{name:SET});if(!r.ok||!r.result||!r.result.stickers)return c&&c.ids[i]||null;
+    c={t:jetzt,ids:r.result.stickers.map(x=>x.file_id)};if(M)await M.schreib('sticker',c)}
+  return c.ids[i]||null}
+export async function klebe(env,chat,name,direkt){try{if(!name)return false;const M=merk(env),k='kleb:'+chat,jetzt=Date.now();
+    if(!direkt){if(!M)return false;const zuletzt=await M.lies(k);if(zuletzt&&jetzt-zuletzt<BREMSE)return false}
+    const id=await stickerKennung(env,name);if(!id)return false;if(M)await M.schreib(k,jetzt);
+    return !!(await tg(env,'sendSticker',{chat_id:chat,sticker:id,disable_notification:true})).ok}catch(e){return false}}
+
 /* ---- /stand: laufende Online-Partien, wer am Zug ist und wie lange schon ---- */
 const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const dauer=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+' Min.':m<2880?Math.round(m/60)+' Std.':Math.round(m/1440)+' Tagen'};
@@ -86,10 +101,11 @@ export async function standText(env,jetzt){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env);jetzt=jetzt||Date.now();
   const G=(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
     .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&jetzt-(x.g.updated||0)<21*864e5).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
-  if(!G.length)return '🐰 <b>Stand der Dinge</b>\nGerade läuft keine Online-Partie. Im Chiemgau ist es verdächtig friedlich.';
-  const z=G.map(({g,st})=>{const P=st.players||[],dran=P[st.cur]||{},seit=jetzt-(g.updated||jetzt),faul=seit>2*864e5&&!dran.ai;
+  if(!G.length)return {text:'🐰 <b>Stand der Dinge</b>\nGerade läuft keine Online-Partie. Im Chiemgau ist es verdächtig friedlich.',sticker:'schlafen'};
+  let lahm=false;
+  const z=G.map(({g,st})=>{const P=st.players||[],dran=P[st.cur]||{},seit=jetzt-(g.updated||jetzt),faul=seit>2*864e5&&!dran.ai;if(faul)lahm=true;
     return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(P.filter(p=>!p.out).map(p=>p.name).join(' gegen '))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
-  return '🐰 <b>Stand der Dinge</b>\n\n'+z.join('\n\n')}
+  return {text:'🐰 <b>Stand der Dinge</b>\n\n'+z.join('\n\n'),sticker:lahm?'wo-bleibst-du':'wer-ist-dran'}}
 
 /* ---- Changelog der veröffentlichten Seite ---- */
 const holChangelog=async env=>{try{const r=await fetch(env.SPIELSEITE||SPIELSEITE);return r.ok?changelogAus(await r.text()):[]}catch(e){return []}};
@@ -109,12 +125,12 @@ export async function runde(env,jetzt){
       const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
       neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
       for(const e of neu.slice(0,3)){const b=await letzterBericht(env,e.art,e.id,L);
-        if(b){await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
+        if(b){await klebe(env,gruppe,stickerEnde(b.laune),false);await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
         gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
   }catch(e){}
   try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
-      if(!alt)await M.schreib('chg',top);else if(top>alt){await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);n++}}}catch(e){}
+      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt',false);await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);n++}}}catch(e){}
   return n}
 
 const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.';
@@ -139,7 +155,7 @@ export async function antworte(env,msg){
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
   if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(sonst&&/hilfe|help|was kannst/i.test(text)))return sende(HILFE);
-  if(cmd==='stand'||((sonst||(!m&&privat))&&/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug/i.test(text))){try{return sende(await standText(env))}catch(e){return sende(KLEMMT)}}
+  if(cmd==='stand'||((sonst||(!m&&privat))&&/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug/i.test(text))){let s;try{s=await standText(env)}catch(e){return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||((sonst||(!m&&privat))&&/neues|neuigkeit|update/i.test(text))){const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
   if(schalt){const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
@@ -154,6 +170,10 @@ export async function antworte(env,msg){
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
+  /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
+  if(!m&&text){
+    if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true))return}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
+    else{const s=stickerZu(text,ruf);if(s)await klebe(env,chat,s,ruf);return}}
   if(privat&&text)return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
