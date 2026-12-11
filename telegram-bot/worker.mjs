@@ -43,14 +43,14 @@ async function stickerId(env,name){
 
 export async function antworte(env,msg){
   const chat=msg.chat.id,text=String(msg.text||'').trim(),m=text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/),privat=msg.chat.type==='private';
-  const cmd=m?m[1].toLowerCase():'',sende=html=>tg(env,'sendMessage',{chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true}});
+  const cmd=m?m[1].toLowerCase():'',sende=(html,leise)=>tg(env,'sendMessage',{chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise});
   if(cmd==='start'||cmd==='hilfe'||cmd==='help')return sende(HILFE);
   if(/^analy/.test(cmd)||(!m&&privat&&/analy|bericht/i.test(text))){
     const art=artAus(m?m[2]:text);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     let b;try{b=await letzterBericht(env,art)}catch(e){return sende('🐇 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.')}
     if(!b)return sende('🐇 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
-    for(const t of b.teile){const r=await sende(t);if(!r.ok)await tg(env,'sendMessage',{chat_id:chat,text:t.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')})}  /* notfalls ohne Auszeichnung */
-    const id=await stickerId(env,b.sticker);if(id)await tg(env,'sendSticker',{chat_id:chat,sticker:id});
+    let nr=0;for(const t of b.teile){const r=await sende(t,nr++>0);/* nur die erste Nachricht klingelt */if(!r.ok)await tg(env,'sendMessage',{chat_id:chat,disable_notification:true,text:t.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')})}  /* notfalls ohne Auszeichnung */
+    const id=await stickerId(env,b.sticker);if(id)await tg(env,'sendSticker',{chat_id:chat,sticker:id,disable_notification:true});
     return}
   if(privat&&text)return sende('🐇 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
 

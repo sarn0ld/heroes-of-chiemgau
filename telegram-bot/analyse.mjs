@@ -2,7 +2,7 @@
 // Reine Rechnung ohne Netz und ohne KI – läuft im Bot-Worker genauso wie in Node (Tests, probe.mjs).
 // Eingabe: bericht({meta, st, D, extra}) – meta = Kopf des Berichts (wie in /reports), st = Spielstand (G),
 //   D = spieldaten.json (Namen aus dem Spiel), extra = {art, zeit:[{kind,t}], versuche, vergleich:[tage], online:{created,updated,devs}}
-// Ausgabe: {teile:[html…] (je höchstens ~3800 Zeichen), sticker:'gut-gespielt'|'oh-mei'|…}
+// Ausgabe: {teile:[html…] (eine Nachricht je Abschnitt), sticker:'gut-gespielt'|'oh-mei'|…}
 // Regeln des Projekts: Fraktionen nur mit Spielnamen; in Kampagne und Tutorial weder Fraktion noch Schwierigkeit nennen; keine echten Namen.
 
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -89,7 +89,7 @@ export function bericht({meta,st,D,extra}){
   /* Überschrift, dann Wolpis Satz, dann die Einzelheiten als aufklappbares Zitat (Telegram zeigt davon drei Zeilen und klappt den Rest ein).
      opt.offen: alles sichtbar; opt.vis: so viele Zeilen stehen vor dem Zitat */
   const A=[];const ab=(kopf,zeilen,wolpi,opt)=>{opt=opt||{};const z=zeilen.filter(Boolean),v=opt.offen?z:z.slice(0,opt.vis||0),rest=opt.offen?[]:z.slice(opt.vis||0);
-    A.push('<b>'+kopf+'</b>'+(v.length?'\n'+v.join('\n'):'')+(wolpi?'\n🐇 <i>'+wolpi+'</i>':'')+(rest.length?'\n<blockquote expandable>'+rest.join('\n')+'</blockquote>':''))};
+    A.push('<b>'+kopf+'</b>'+(v.length?'\n'+v.join('\n'):'')+(wolpi?'\n🐰 <i>'+wolpi+'</i>':'')+(rest.length?'\n<blockquote expandable>'+rest.join('\n')+'</blockquote>':''))};
   const PLATZ={wipfelrest:'die Wipfel',tage:'der Frist',wipfel:''},ziel=t=>esc(String(t).replace(/\{(\w+)\}/g,(m,k)=>PLATZ[k]!=null?PLATZ[k]:'…').replace(/\s+/g,' ').trim());  /* Platzhalter der Zieltexte füllt sonst das Spiel */
   const datum=t=>{try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' Uhr'}catch(e){return ''}};
   const dauer=ms=>{const m=Math.round(ms/60000);return m<1?'unter einer Minute':m<90?mz(m,'Minute','Minuten'):m<48*60?(Math.round(m/6)/10+'').replace('.',',')+' Stunden':mz(Math.round(m/1440),'Tag','Tage')};
@@ -230,7 +230,7 @@ export function bericht({meta,st,D,extra}){
    for(const b of brezenZ)z.push(brezenZ.length>1?b:b.replace(/^.*?: /,''));
    const alt=A.length;ab('🏁 Kurz und knapp',z,kurzWolpi,{offen:1});A.splice(kurzPlatz,0,A.splice(alt,1)[0])}
 
-  /* Abschnitte zu Nachrichten bündeln (Telegram nimmt höchstens 4096 Zeichen je Nachricht) */
-  const teile=[];let akt='';for(const a of A){if(akt&&akt.length+a.length+2>3800){teile.push(akt);akt=''}akt+=(akt?'\n\n':'')+a}if(akt)teile.push(akt);
+  /* Jeder Abschnitt wird eine eigene Nachricht (Wunsch des Spielers: übersichtlicher); Telegram nimmt höchstens 4096 Zeichen */
+  const teile=A.slice();
   return {teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }
