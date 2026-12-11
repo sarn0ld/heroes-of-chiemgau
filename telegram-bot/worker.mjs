@@ -1,5 +1,6 @@
 // Wolpi, der Chiemgauer Bote – Telegram-Bot als eigener Cloudflare Worker (getrennt vom Online-Server des Spiels).
-// Telegram ruft POST /tg auf (Webhook). Wolpi kennt: /analyse [online|kampagne|tutorial|solo], /hilfe, /start.
+// Telegram ruft POST /tg auf (Webhook). Wolpi kennt: /analyse [online|kampagne|tutorial|solo] [kämpfe|helden|…|alles], /hilfe, /start
+// und die Knöpfe unter seinem Kurzbericht (callback_query).
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather), REPORT_KEY (Leseschlüssel der Spielberichte am Online-Server).
 // Der Bot liest nur (Berichtsliste und Spielstände) und schreibt nichts ins Spiel.
 import {bericht} from './analyse.mjs';
@@ -9,8 +10,9 @@ import D from './spieldaten.json' with {type:'json'};
 const SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 /* Reihenfolge der Sticker im Set (wie EMO in sticker-set.py) */
 const STICKER=['du-bist-dran','bin-am-zug','passt','oh-mei','i-seh-di','attacke','laeuft','gut-gespielt','revanche','aua','hehe','danke','servus','prost','gute-nacht'];
-const HILFE='🐇 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
-  '/analyse – Bericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial)\n/analyse online – letzte Online-Partie\n/analyse kampagne – letztes Kampagnenkapitel\n/analyse tutorial – letztes Tutorial\n/analyse solo – letztes Einzelspiel\n/hilfe – dieser Zettel';
+const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
+  '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter\n'+
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/hilfe – dieser Zettel';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -22,37 +24,58 @@ const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.st
 /* Welche Art meint der Text? '' = neueste aus Online, Kampagne, Tutorial */
 export function artAus(text){const t=String(text||'').toLowerCase();
   return /online|mehrspieler/.test(t)?'online':/kampagne|kapitel|campaign/.test(t)?'kampagne':/tutorial|schule/.test(t)?'tutorial':/solo|einzel/.test(t)?'solo':''}
+/* Welcher Abschnitt ist gemeint? '' = nur der Kurzbericht */
+export function teilAus(text){const t=String(text||'').toLowerCase();
+  return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
 
-/* Letzte beendete Partie der Art suchen und den Bericht bauen; null = nichts gefunden */
-export async function letzterBericht(env,art){
+/* Letzte beendete Partie der Art suchen (oder genau die mit dieser Kennung) und den Bericht bauen; null = nichts gefunden */
+export async function letzterBericht(env,art,id){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),liste=await holJson(S+'/reports?k='+k+'&n=3000');
   if(!liste||!liste.reports)throw new Error('Berichtsliste nicht erreichbar');
-  const L=liste.reports,K=kandidaten(L,art);
+  const L=liste.reports,K=kandidaten(L,id?(art||'solo'):art).filter(c=>!id||c.r.id===id);
+  const mit=(b,i)=>Object.assign(b,{id:i});
   /* Online-Partien stehen mit dem Tag des Anlegens in der Liste; ob und wann sie zu Ende gingen, weiß nur der Spielstand (höchstens 6 nachsehen) */
   let on=null,n=0;
   for(const c of K.filter(c=>c.online)){if(++n>6)break;const g=await holJson(S+'/games/'+c.r.id+'?k='+k),st=stand(g);
     if(g&&g.over&&st&&(st.hist||[]).length>2&&(!on||g.updated>on.g.updated))on={c,g,st}}
   for(const c of K.filter(c=>!c.online)){if(on&&on.g.updated>c.t)break;const g=await holJson(S+'/games/'+c.r.id+'?t='+c.r.token),st=stand(g);if(!st)continue;
-    return bericht({meta:c.r.meta,st,D,extra:zusatz(L,c.r,null)})}
-  return on?bericht({meta:{online:on.g.id},st:on.st,D,extra:zusatz(L,on.c.r,on.g)}):null}
+    return mit(bericht({meta:c.r.meta,st,D,extra:zusatz(L,c.r,null)}),c.r.id)}
+  return on?mit(bericht({meta:{online:on.g.id},st:on.st,D,extra:zusatz(L,on.c.r,on.g)}),on.g.id):null}
 
 let stickerIds=null;
 async function stickerId(env,name){
   if(!stickerIds){const ich=await tg(env,'getMe',{});if(!ich.ok)return null;const s=await tg(env,'getStickerSet',{name:'heroes_of_chiemgau_by_'+ich.result.username});if(!s.ok)return null;stickerIds=s.result.stickers.map(x=>x.file_id)}
   const i=STICKER.indexOf(name);return i>=0?stickerIds[i]:null}
 
+const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.';
+const sender=(env,chat)=>async(html,leise,knoepfe)=>{const b={chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise};if(knoepfe)b.reply_markup={inline_keyboard:knoepfe};
+  const r=await tg(env,'sendMessage',b);if(r.ok)return r;delete b.parse_mode;b.text=html.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');return tg(env,'sendMessage',b)};  /* notfalls ohne Auszeichnung */
+/* Knöpfe unter dem Kurzbericht, zwei je Reihe; die Kennung der Partie steckt im Knopf (w:<abschnitt>:<art>:<kennung>, höchstens 64 Zeichen) */
+export function tasten(b){const k=b.knoepfe.concat([['alles','📖 Alles']]).map(([t,n])=>({text:n,callback_data:'w:'+t+':'+b.art+':'+b.id})),z=[];for(let i=0;i<k.length;i+=2)z.push(k.slice(i,i+2));return z}
+async function schicke(env,sende,b,teil){
+  if(teil==='alles'){for(const t of b.teile)await sende(t,true);return}
+  if(teil)return sende(b.abschnitte[teil]||'🐰 Dazu steht in dieser Partie nichts im Archiv.',true)}
+
 export async function antworte(env,msg){
   const chat=msg.chat.id,text=String(msg.text||'').trim(),m=text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/),privat=msg.chat.type==='private';
-  const cmd=m?m[1].toLowerCase():'',sende=(html,leise)=>tg(env,'sendMessage',{chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise});
+  const cmd=m?m[1].toLowerCase():'',sende=sender(env,chat);
   if(cmd==='start'||cmd==='hilfe'||cmd==='help')return sende(HILFE);
   if(/^analy/.test(cmd)||(!m&&privat&&/analy|bericht/i.test(text))){
-    const art=artAus(m?m[2]:text);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
-    let b;try{b=await letzterBericht(env,art)}catch(e){return sende('🐇 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.')}
-    if(!b)return sende('🐇 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
-    let nr=0;for(const t of b.teile){const r=await sende(t,nr++>0);/* nur die erste Nachricht klingelt */if(!r.ok)await tg(env,'sendMessage',{chat_id:chat,disable_notification:true,text:t.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')})}  /* notfalls ohne Auszeichnung */
+    const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
+    let b;try{b=await letzterBericht(env,art)}catch(e){return sende(KLEMMT)}
+    if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
+    await sende(b.kurz,false,tasten(b));
     const id=await stickerId(env,b.sticker);if(id)await tg(env,'sendSticker',{chat_id:chat,sticker:id,disable_notification:true});
-    return}
-  if(privat&&text)return sende('🐇 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
+    return schicke(env,sende,b,teil)}
+  if(privat&&text)return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
+
+/* Tipp auf einen Knopf unter dem Kurzbericht: genau dieser Abschnitt genau dieser Partie */
+export async function knopf(env,cq){
+  const m=String(cq.data||'').match(/^w:(\w+):(\w+):([\w-]{1,40})$/),chat=cq.message&&cq.message.chat&&cq.message.chat.id;
+  await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});if(!m||chat==null)return;
+  const sende=sender(env,chat);let b;try{b=await letzterBericht(env,m[2],m[3])}catch(e){return sende(KLEMMT,true)}
+  if(!b)return sende('🐰 Diese Partie finde ich nicht mehr im Archiv.',true);
+  return schicke(env,sende,b,m[1])}
 
 export default {
   async fetch(req,env,ctx){
@@ -60,8 +83,9 @@ export default {
     if(req.method==='POST'&&u.pathname==='/tg'){
       if(!env.TELEGRAM_BOT_TOKEN||req.headers.get('x-telegram-bot-api-secret-token')!==await hakenGeheimnis(env.TELEGRAM_BOT_TOKEN))return new Response('nein',{status:403});
       let up=null;try{up=await req.json()}catch(e){}
-      const msg=up&&(up.message||up.edited_message);
-      if(msg&&msg.chat&&msg.text){const p=antworte(env,msg).catch(()=>{});if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
+      const msg=up&&up.message,cq=up&&up.callback_query;
+      const p=cq?knopf(env,cq).catch(()=>{}):msg&&msg.chat&&msg.text?antworte(env,msg).catch(()=>{}):null;
+      if(p){if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
       return new Response('ok')}
     return new Response('Wolpi, der Chiemgauer Bote: '+(env.TELEGRAM_BOT_TOKEN&&env.REPORT_KEY?'im Dienst':'wartet auf seine Schlüssel'),{headers:{'content-type':'text/plain; charset=utf-8'}})}
 };

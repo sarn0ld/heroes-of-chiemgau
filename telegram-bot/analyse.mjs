@@ -2,7 +2,8 @@
 // Reine Rechnung ohne Netz und ohne KI – läuft im Bot-Worker genauso wie in Node (Tests, probe.mjs).
 // Eingabe: bericht({meta, st, D, extra}) – meta = Kopf des Berichts (wie in /reports), st = Spielstand (G),
 //   D = spieldaten.json (Namen aus dem Spiel), extra = {art, zeit:[{kind,t}], versuche, vergleich:[tage], online:{created,updated,devs}}
-// Ausgabe: {teile:[html…] (eine Nachricht je Abschnitt), sticker:'gut-gespielt'|'oh-mei'|…}
+// Ausgabe: {kurz: Kurzbericht (eine Nachricht), abschnitte:{verlauf,land,kampf,helden,momente,ziele,preise}, knoepfe:[[schlüssel,beschriftung]],
+//           teile: alle Abschnitte in fester Reihenfolge, sticker:'gut-gespielt'|'oh-mei'|…}
 // Regeln des Projekts: Fraktionen nur mit Spielnamen; in Kampagne und Tutorial weder Fraktion noch Schwierigkeit nennen; keine echten Namen.
 
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -86,10 +87,9 @@ export function bericht({meta,st,D,extra}){
   const ungenutzt=p=>{let v=0;for(const t of objs)if(t.type==='town'&&t.owner===p){const us=(D.fu||{})[t.f]||[];(t.av||[]).forEach((n,i)=>{v+=n*((D.u[us[i]]||{}).v||0)});for(const x of t.gar||[])if(x)v+=x.n*((D.u[x.t]||{}).v||0)}return v};
 
   /* ---------- Abschnitte ---------- */
-  /* Überschrift, dann Wolpis Satz, dann die Einzelheiten als aufklappbares Zitat (Telegram zeigt davon drei Zeilen und klappt den Rest ein).
-     opt.offen: alles sichtbar; opt.vis: so viele Zeilen stehen vor dem Zitat */
-  const A=[];const ab=(kopf,zeilen,wolpi,opt)=>{opt=opt||{};const z=zeilen.filter(Boolean),v=opt.offen?z:z.slice(0,opt.vis||0),rest=opt.offen?[]:z.slice(opt.vis||0);
-    A.push('<b>'+kopf+'</b>'+(v.length?'\n'+v.join('\n'):'')+(wolpi?'\n🐰 <i>'+wolpi+'</i>':'')+(rest.length?'\n<blockquote expandable>'+rest.join('\n')+'</blockquote>':''))};
+  /* Einzelheiten je Abschnitt (kommen nur auf Wunsch, über die Knöpfe unter dem Kurzbericht): Überschrift, Zeilen, Wolpis Satz */
+  const TEIL={'📈':'verlauf','🏰':'land','⚔️':'kampf','🦸':'helden','📜':'momente','🎯':'ziele','🎒':'ziele','🥨':'preise'};
+  const A={};const ab=(kopf,zeilen,wolpi)=>{const k=TEIL[kopf.split(' ')[0]];if(k)A[k]='<b>'+kopf+'</b>\n'+zeilen.filter(Boolean).join('\n')+(wolpi?'\n🐰 <i>'+wolpi+'</i>':'')};
   const PLATZ={wipfelrest:'die Wipfel',tage:'der Frist',wipfel:''},ziel=t=>esc(String(t).replace(/\{(\w+)\}/g,(m,k)=>PLATZ[k]!=null?PLATZ[k]:'…').replace(/\s+/g,' ').trim());  /* Platzhalter der Zieltexte füllt sonst das Spiel */
   const datum=t=>{try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' Uhr'}catch(e){return ''}};
   const dauer=ms=>{const m=Math.round(ms/60000);return m<1?'unter einer Minute':m<90?mz(m,'Minute','Minuten'):m<48*60?(Math.round(m/6)/10+'').replace('.',',')+' Stunden':mz(Math.round(m/1440),'Tag','Tage')};
@@ -104,16 +104,7 @@ export function bericht({meta,st,D,extra}){
   const viele=new Set(P.map((_,i)=>team(i))).size<P.length;
   const grund=meta.why||(camp&&camp.why)||'',zielN=mis&&/^Ziel erreicht: (\w+)/.test(grund)?mis.goals[RegExp.$1]:'';
   const hatGewonnen=ich!=null?gewonnen(ich):null;
-  ab('🗞️ Wolpis Spielbericht',['<b>'+titel+'</b>',
-    [tEnde?'📅 '+datum(tEnde):'',karte].filter(Boolean).join(' · '),
-    '⏳ '+mz(tage,'Spieltag','Spieltage')+(tStart&&tEnde>tStart?' in '+dauer(tEnde-tStart):''),
-    ger?'📱 '+ger:'','',
-    ...P.map((p,i)=>{const b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));
-      b.push(p.ai?'Computer'+(!story&&DIFF[p.diff||st.diff]?' ('+DIFF[p.diff||st.diff]+')':''):'Mensch');if(viele)b.push('Team '+p.team);
-      return (gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+b.join(', ')})],
-    wahl(['Extrablatt! Ich habe alles gesehen. Fast alles. Bei den Kämpfen habe ich mir die Ohren zugehalten.','Frisch aus der Druckerpresse, die Tinte ist noch feucht. Nicht drauffassen.','Ich war dabei. Hinter einem Busch, aber dabei.','Hier steht, wie es wirklich war. Beschwerden bitte an die Redaktion, also an mich.'],'kopf'),{offen:1});
-  /* 2 Kurz und knapp: wird am Ende gefüllt (braucht Bilanz und Brezen) und hier eingesetzt */
-  const kurzPlatz=A.length;
+  const auffaellig=[];let tipps=[];
   const kurzWolpi=hatGewonnen===false?wahl(['Das war nichts. Ich sage es, weil es sonst keiner sagt.','Verloren. Aber immerhin mit Zuschauer.','Kopf hoch. Ich habe auch schon einmal ein Wettrennen gegen eine Schnecke verloren. Sie hatte Rückenwind.'],'erg'):
     tage<=10?wahl(['Das ging schnell. Ich hatte mir gerade erst eine Breze geholt.','Kurzer Prozess. Der Gegner sucht vermutlich noch seinen Helm.'],'erg'):
     tage>=35?wahl(['Das hat gedauert. Mir ist zwischendurch ein zweites Geweih gewachsen.','Eine lange Geschichte. Ich habe sie trotzdem gelesen, ich werde dafür bezahlt. In Karotten.'],'erg'):
@@ -176,7 +167,9 @@ export function bericht({meta,st,D,extra}){
    for(const e of einbruch)add(e.d,3,'📉 '+nm(e.p)+' verliert '+proz(1-e.b/e.a)+' der Stärke');
    if(ich!=null){const k=kaempfe(ich);const tot=new Set(evlog.filter(e=>e.ty==='fall').map(e=>e.day+'|'+esc(e.n)));for(const x of k.filter(x=>!x.sieg&&!tot.has(x.d+'|'+x.ich)))add(x.d,3,'💥 '+x.ich+' verliert gegen '+x.wer);for(const x of k.filter(x=>x.sieg&&x.art==='held'&&!tot.has(x.d+'|'+x.wer)))add(x.d,3,'🤺 '+x.ich+' besiegt '+x.wer);
      for(const x of k.filter(x=>x.sieg&&x.art==='monster').sort((a,b)=>b.gvor-a.gvor).slice(0,2))add(x.d,2,'🐲 '+x.ich+' schlägt '+x.wer)}
-   const top=M.sort((a,b)=>b.w-a.w||a.d-b.d).slice(0,12).sort((a,b)=>a.d-b.d);
+   const top=M.slice().sort((a,b)=>b.w-a.w||a.d-b.d).slice(0,12).sort((a,b)=>a.d-b.d);
+   {const g=new Set(),sorte=new Set(),kand=M.filter(m=>m.w>=3);/* erst je Art eines (Stadt, Held, Einbruch …), dann auffüllen */
+    for(const nurNeu of [1,0])for(const m of kand){const so=m.t.split(' ')[0];if(auffaellig.length>=3||g.has(m.t)||(nurNeu&&sorte.has(so)))continue;g.add(m.t);sorte.add(so);auffaellig.push(m)}auffaellig.sort((a,b)=>a.d-b.d)}
    const seen=new Set(),z=[];for(const m of top){const s='Tag '+m.d+': '+m.t;if(!seen.has(s)){seen.add(s);z.push(s)}}
    ab('📜 Schlüsselmomente',z.length?z:['Nichts, was eine Schlagzeile wert wäre.'],z.length>=8?'So viel los – ich bin mit dem Schreiben kaum hinterhergekommen.':z.length<=2?'Ruhige Partie. Ich habe nebenbei ein Kreuzworträtsel gelöst.':wahl(['Das sind die Stellen, an denen ich kurz aufgehört habe zu kauen.','Die Höhepunkte. Den Rest habe ich verschlafen, das bleibt aber unter uns.'],'moment'))}
 
@@ -202,7 +195,7 @@ export function bericht({meta,st,D,extra}){
      if(a>=0)z.push('💪 Größte Armee: '+nm(a)+' ('+zahl(spitze[a])+')');if(k>=0)z.push('🗡️ Meiste Siege: '+nm(k)+' ('+bilanz(k).w+')');if(s>=0)z.push('🚩 Eroberer: '+nm(s)+' ('+mz(P[s].st.towns,'Stadt','Städte')+' eingenommen)');
      if(g>=0)z.push('💰 Sparstrumpf: '+nm(g)+' ('+zahl(P[g].res.gold)+' Gold am Ende übrig)');if(j>=0)z.push('🤝 Kreaturenflüsterer: '+nm(j)+' ('+P[j].st.joined+' Gruppen angeschlossen)')}
    const v0=ich!=null?brezen(ich):menschen.length?Math.max(...menschen.map(brezen)):3;
-   ab('🥨 Wolpis Urteil',z,v0>=4.5?'Volle Punktzahl, oder fast. Ich ziehe die Postmütze.':v0>=3.5?'Gute Arbeit. Für die letzte Breze muss man mich bestechen.':v0>=2.5?'Ordentlich. Meine Oma sagt „ordentlich“, wenn sie etwas anderes meint.':'Die Brezen sind knapp diesmal. Ich habe schon eine davon angebissen, Entschuldigung.',{vis:brezenZ.length})}
+   ab('🥨 Wolpis Urteil',z,v0>=4.5?'Volle Punktzahl, oder fast. Ich ziehe die Postmütze.':v0>=3.5?'Gute Arbeit. Für die letzte Breze muss man mich bestechen.':v0>=2.5?'Ordentlich. Meine Oma sagt „ordentlich“, wenn sie etwas anderes meint.':'Die Brezen sind knapp diesmal. Ich habe schon eine davon angebissen, Entschuldigung.')}
 
   /* 11 Tipps: ein ernster aus den Zahlen, ein doofer von Wolpi */
   {const z=[];const tipp=i=>{const b=bilanz(i),k=b.k,nl=k.filter(x=>!x.sieg),uebermut=nl.filter(x=>x.ang&&x.gvor>x.vor),ueberfall=nl.filter(x=>!x.ang&&x.gvor>x.vor),trotz=nl.filter(x=>x.vor>=x.gvor),sw=k.filter(x=>x.sieg),hs=helden(i).concat(((P[i]||{}).tav)||[]),g=gold(i);
@@ -221,16 +214,21 @@ export function bericht({meta,st,D,extra}){
      return gewonnen(i)?'An den Zahlen ist nichts auszusetzen. '+(art==='tutorial'?'Die Schule ist geschafft – ab in die Kampagne.':story?'Weiter so im nächsten Kapitel.':'Nächstes Mal eine Stufe schwerer oder einen Tag schneller.'):'Aus den Zahlen sticht kein einzelner Fehler heraus – der Gegner war schlicht schneller gewachsen. Früher Minen und Kreaturen holen.'};
    const wer=ich!=null?[ich]:menschen.slice(0,4);for(const i of wer)z.push('💡 '+(wer.length>1||art==='online'?nm(i)+': ':'')+tipp(i));
    z.push('🤪 Und von mir: '+wahl(['Gegner, die man nicht sieht, können einen auch nicht sehen. Glaube ich.','Vor jedem Kampf eine Breze essen. Hilft nicht, schmeckt aber.','Wenn der Kampf schlecht läuft: Handy umdrehen. Dann läuft er für den anderen schlecht.','Mehr Hasen in die Armee. Ich sage das ganz uneigennützig.','Einfach nicht verlieren. Funktioniert bei mir jedes Mal.','Den Zug erst beenden, wenn man fertig ist. Klingt banal, ich habe es trotzdem aufgeschrieben.','Dem Gegner vor der Schlacht freundlich zuwinken. Verwirrt ihn. Mich jedenfalls.','Gold nicht in der Hosentasche tragen. Das zieht beim Hoppeln nach unten.','Immer bergab angreifen. Auf der Karte ist das unten. Denke ich.','Drachen meiden. Das ist kein Spieltipp, das ist Lebenserfahrung.','Nachts spielen. Da schlafen die Gegner. Der Computer leider nicht.','Bei Regen drinnen kämpfen. Nasse Federn fliegen schlecht.','Den Helden öfter loben. Er hört es nicht, aber es schadet auch nicht.','Wer zuerst zuschlägt, hat schon einmal zugeschlagen. Tiefer wird es heute nicht.','Zeitung lesen. Am besten meine.'],'doof'));
-   ab('💡 Tipps',z,'',{offen:1})}
+   tipps=z}
 
-  /* Kurz und knapp (steht gleich unter dem Kopf) */
-  {const z=[sieger.length?'🏁 <b>'+sieger.map(nm).join(' und ')+'</b> gewinnt an Tag '+tage+(grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):''):'🏁 Kein Sieger gemeldet (Tag '+tage+')'];
-   if(P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)z.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
-   for(const i of (ich!=null?[ich]:menschen.slice(0,4))){const b=bilanz(i);z.push('⚔️ '+nm(i)+': '+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen')+(gefallen(i).length?', '+gefallen(i).length+'-mal Held gefallen':''))}
-   for(const b of brezenZ)z.push(brezenZ.length>1?b:b.replace(/^.*?: /,''));
-   const alt=A.length;ab('🏁 Kurz und knapp',z,kurzWolpi,{offen:1});A.splice(kurzPlatz,0,A.splice(alt,1)[0])}
-
-  /* Jeder Abschnitt wird eine eigene Nachricht (Wunsch des Spielers: übersichtlicher); Telegram nimmt höchstens 4096 Zeichen */
-  const teile=A.slice();
-  return {teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
+  /* Kurzbericht: eine einzige Nachricht (Wunsch des Spielers: stark gekürzt); alles Weitere nur auf Wunsch */
+  const rolle=i=>{const p=P[i],b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));b.push(p.ai?'Computer'+(!story&&DIFF[p.diff||st.diff]?' '+DIFF[p.diff||st.diff]:''):'Mensch');if(viele)b.push('Team '+p.team);return b.join(', ')};
+  const K=['🗞️ <b>'+titel+'</b>',[tEnde?'📅 '+datum(tEnde):'',karte,'⏳ '+mz(tage,'Tag','Tage')+(tStart&&tEnde>tStart?' in '+dauer(tEnde-tStart):'')].filter(Boolean).join(' · '),ger?'📱 '+ger:'',''];
+  const wegen=grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):'';
+  if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1;K.push('🏁 <b>'+nm(sieger[0])+'</b> ('+rolle(sieger[0])+') gewinnt an Tag '+tage+' gegen <b>'+nm(v)+'</b> ('+rolle(v)+')'+wegen)}
+  else{P.forEach((p,i)=>K.push((gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+rolle(i)));K.push(sieger.length?'🏁 '+sieger.map(nm).join(' und ')+' gewinnt an Tag '+tage+wegen:'🏁 Kein Sieger gemeldet (Tag '+tage+')')}
+  if(P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)K.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
+  {const wer=ich!=null?[ich]:menschen.slice(0,4);wer.forEach((i,n)=>{const b=bilanz(i),v=brezen(i);K.push('⚔️ '+(wer.length>1?nm(i)+': ':'')+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen')+' · '+'🥨'.repeat(Math.floor(v))+(v%1?'½':'')+' '+String(v).replace('.',',')+' von 5')})}
+  if(auffaellig.length){K.push('','<b>Auffällig</b>');for(const m of auffaellig)K.push('Tag '+m.d+': '+m.t)}
+  K.push('',...tipps,'','🐰 <i>'+kurzWolpi+'</i>');
+  const kurz=K.filter((x,i)=>x!==''||K[i-1]!=='').join('\n');
+  const REIHE=['verlauf','land','kampf','helden','momente','ziele','preise'],teile=REIHE.filter(k=>A[k]).map(k=>A[k]);
+  const KNOPF={verlauf:'📈 Verlauf',land:'🏰 Land und Geld',kampf:'⚔️ Kämpfe',helden:'🦸 Helden',momente:'📜 Momente',ziele:art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele',preise:'🥨 Urteil'};
+  return {kurz,abschnitte:A,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
+teile,sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }

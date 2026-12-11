@@ -7,6 +7,6 @@ set -e
 URL="${1:-https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev}/tg"
 G=$(printf 'wolpi-haken:%s' "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -d' ' -f1)
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" --data-urlencode "url=$URL" --data-urlencode "secret_token=$G" \
-  --data-urlencode 'allowed_updates=["message"]' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo
+  --data-urlencode 'allowed_updates=["message","callback_query"]' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setMyCommands" -H 'content-type: application/json' \
   -d '{"commands":[{"command":"analyse","description":"Bericht zur letzten beendeten Partie (online, kampagne, tutorial, solo)"},{"command":"hilfe","description":"Was Wolpi kann"}]}' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo
