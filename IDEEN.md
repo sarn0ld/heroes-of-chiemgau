@@ -55,6 +55,7 @@ Entschieden:
 Entwurf:
 
 - Gegenstück zur Horde (die hat nur Magiergilde I): schwächere Truppen, dafür die stärkste Magie.
+- **Magiergilde in drei Stufen** (Idee des Spielers; die anderen Fraktionen haben höchstens zwei): Stufe III gibt es nur hier, mit den stärksten Zaubern.
 - Truppen aus den Alpensagen. Vieles gibt es schon als neutrale Kreatur mit Bild: Wolpertinger, Weiße Gams, Percht, Tatzelwurm, Venedigermandl, Bergriese. Die **Venedigermandl** sind in der Sage zaubernde Schatzsucher im Gebirge – die geborenen Bergmagier.
 - Wo sie zu Hause sind: Berchtesgaden, Reit im Winkl, Ruhpolding, Untersberg.
 
@@ -68,7 +69,7 @@ Was daran hängt:
 Offene Fragen:
 
 - Lehrt die Bergmagier-Gilde nur die neuen Zauber oder zusätzlich die alten?
-- Welche Zauber genau, und wie viele Stufen hat ihre Gilde?
+- Welche Zauber genau? Die Stufen in der Tabelle sind ein erster Vorschlag.
 - Wie heißt die Fraktion im Spiel?
 
 Zauber zur Auswahl – jeder soll etwas können, was es noch nicht gibt (heute: Magischer Pfeil, Eile, Verlangsamen, Segen, Steinhaut · Blitzschlag, Wiederbelebung, Inferno):
@@ -84,9 +85,9 @@ Zauber zur Auswahl – jeder soll etwas können, was es noch nicht gibt (heute: 
 | **Goaßlschnalzen** | Peitschenknall springt über bis zu 3 Gegner, jedes Mal schwächer | II |
 | **Vollrausch** | Gegner setzt aus, bis er getroffen wird | II |
 | **Wetterläuten** | nimmt alle Zauber vom Feld, eigene Truppen nehmen eine Runde keinen Zauberschaden | II |
-| **Lawine** | Schaden auf eine ganze Reihe; auf Schnee stärker | II |
-| **Wolpertinger rufen** | ruft einen Trupp Wolpertinger (Zahl nach Zaubermacht), verschwindet nach dem Kampf | II |
-| **Föhn** | alle eigenen Truppen +1 Tempo, alle Gegner −1 Moral (Föhnkopfweh) | II |
+| **Lawine** | Schaden auf eine ganze Reihe; auf Schnee stärker | III |
+| **Wolpertinger rufen** | ruft einen Trupp Wolpertinger (Zahl nach Zaubermacht), verschwindet nach dem Kampf | III |
+| **Föhn** | alle eigenen Truppen +1 Tempo, alle Gegner −1 Moral (Föhnkopfweh) | III |
 
 Für die Karte (gäbe es zum ersten Mal):
 
