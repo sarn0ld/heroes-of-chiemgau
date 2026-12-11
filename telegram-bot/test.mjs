@@ -397,10 +397,20 @@ await T('Geräte-Analyse: „Wie spielt …?“ wertet die letzten beendeten Par
       r=await frag('/gespielt diese woche');wahr(r.a.startsWith('gespielt:'),r.a)})}finally{n.ende()}});
 await T('Aus dem Merkzettel gelernt: Plauderfragen aus der Gruppe bekommen eine Antwort (was geht, bester Spieler, soll ich spielen, Meinung, Frust, „ist Wolpi echt?“)',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
   const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
-  try{for(const [t,a,inhalt] of [['Wolpi was geht?','wasgeht',''],['Ist Wolpi ein Freund von Sturmadlern?','meinung','Bot'],['Wolpi wer ist der beste HoC Spieler?','bester','Rangliste'],['Wolpi gib mir eine echte Antwort!','frust','nur ein Bot'],['Wolpi oh Mann 🤦🏻‍♂️','frust',''],['Ist Wolpi echt?','ki','keine KI'],['Wolpi! Soll ich heute noch HoC spielen!?','spielen','https://seite.test/']]){
+  try{for(const [t,a,inhalt] of [['Wolpi was geht?','wasgeht',''],['Ist Wolpi ein Freund von Sturmadlern?','meinung','Bot'],['Wolpi wer ist der beste HoC Spieler?','bester',''],['Wolpi gib mir eine echte Antwort!','frust','nur ein Bot'],['Wolpi oh Mann 🤦🏻‍♂️','frust',''],['Ist Wolpi echt?','ki','nur ein Bot'],['Wolpi! Soll ich heute noch HoC spielen!?','spielen','https://seite.test/']]){
       const r=await frag(t,G);gleich(r.a,a);wahr(r.text.includes(inhalt)&&r.text.length>20,t+': '+r.text)}
     /* die alten Wege bleiben: Stand, Sieger, gespielt */
     gleich((await frag('Wolpi, wer hat gewonnen?',G)).a.split(':')[0],'analyse');gleich((await frag('Wolpi, wer spielt gerade?',G)).a,'stand');wahr((await frag('Wolpi hat heute wer am Tutorial gespielt?',G)).a.startsWith('gespielt:heute'),'gespielt');
   }finally{n.ende()}});
+await T('„Wer ist der Beste?“: Wolpi weicht aus und nennt reihum eine Bestmarke je Gerät – ohne Namen und Kennungen; ohne Daten bleibt es beim Ausweichen',async()=>{const {bestmarken}=await import('./worker.mjs'),{spitznamen}=await import('./geraete.mjs');
+  const PX={dev:'android',m:'Pixel 8',app:true,uid:'px-geheim'},IP={dev:'ios',scr:'375x812',app:true,uid:'ip-geheim'},pl=(d)=>[{n:'Arne',ai:false},{n:'Heinz',ai:true,diff:d||'normal'}];
+  const mehr=[R('a',10,{...PX,gid:'A',camp:'maibaum:1',day:9,win:0,pl:pl()}),R('b',20,{...PX,gid:'B',camp:'maibaum:4',day:20,win:0,pl:pl()}),R('c',30,{...IP,gid:'C',camp:'maibaum:1',day:14,win:0,pl:pl()}),R('d',40,{...IP,gid:'D',map:'chiemgau',day:33,win:1,pl:pl('brutal')}),
+    R('e1',50,{...IP,gid:'E1',kind:'start',camp:'maibaum:2',pl:pl()}),R('e2',51,{...IP,gid:'E2',kind:'start',camp:'maibaum:2',pl:pl()}),R('e3',52,{...IP,gid:'E3',kind:'start',camp:'maibaum:2',pl:pl()}),R('f',60,{gid:'F',uid:'ohne-geraet',day:2,win:0,pl:pl()})];
+  const B=bestmarken(mehr,spitznamen(mehr,{}).namen),t=B.join('\n').replace(/<[^>]+>/g,'');
+  wahr(t.includes('schnellsten Sieg in der Kampagne hat Pixel 8 geholt: Kapitel 2 „Der Frevel von Chieming“ in 9 Tagen')&&t.includes('Die meisten Siege stehen bei Pixel 8: 2')&&t.includes('brutale Computer hat kleines iPhone gewagt: 1')&&t.includes('Am hartnäckigsten ist kleines iPhone: 3 Anläufe in Kapitel 3')&&t.includes('längste Partie hat kleines iPhone durchgestanden: 33 Tage')&&t.includes('ganze Kampagne geschafft hat bisher nur Pixel 8'),t);
+  wahr(!/geheim|Arne|Heinz|unbekannt/.test(B.join()),'keine Kennung, kein Name, keine Partien ohne Gerät: '+t);
+  const M=merker(),e=env2(M),n=netz2(SPIELE),frag=async q=>{n.tgRufe.length=0;await sag(e,q);return gesendet(n)[0].text};
+  try{wahr(!(await frag('Wer ist der beste Spieler?')).includes('<b>'),'ohne Gerätedaten nur der Ausweichsatz');
+    await mitListe(mehr,async()=>{const a=await frag('Wer ist der beste Spieler?'),b=await frag('Rangliste?'),c=await frag('wer führt?');wahr(a.includes('<b>')&&b.includes('<b>')&&new Set([a,b,c].map(x=>x.split('\n\n')[1])).size===3,'reihum eine andere Bestmarke:\n'+a+'\n'+b+'\n'+c)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
