@@ -1866,6 +1866,24 @@ T('ton: Gegnerzug kündigt sich an',async pg=>{
 T('zoom: nach dem Zoomen wird die Karte wieder scharf gezeichnet',async pg=>{
  const r=await pg.evaluate(async()=>{__start();await sleep(800);for(let z=1;z>0.45;z*=0.95){setZoom(z,195,400);await new Promise(r=>requestAnimationFrame(r))}const during=layer&&layer.z!==UI.z;for(let i=0;i<60&&!(layer&&layer.z===UI.z);i++)await sleep(100);return {during,sharp:!!layer&&layer.z===UI.z}});
  ok(r.sharp,'Karte nach dem Zoomen nicht scharf neu gezeichnet')});
+T('kampf: Aufstellung in der Reihenfolge der Armee (hochkant erster Platz links, quer oben)',async pg=>{
+ /* Lücken in der Armee, als Angreifer und als Verteidiger; hochkant war das Feld früher nur gedreht und die Reihenfolge damit spiegelverkehrt */
+ const pos=()=>pg.evaluate(()=>[0,1].map(si=>C.stacks.filter(s=>s.side===si).sort((a,b)=>a.slot-b.slot).map(s=>hc(s.c).map(Math.round))).concat([[!!geo().rot]]));
+ const steigt=(a,k)=>a.every((p,i)=>!i||p[k]>=a[i-1][k])&&a[a.length-1][k]>a[0][k];
+ for(const verteidigen of [false,true]){
+  await pg.setViewportSize({width:390,height:664});
+  await pg.evaluate(async vt=>{__start();const h=__h(),F=FAC.kingdom.units;h.army=emptyArmy();[0,1,3,4,6].forEach((sl,i)=>h.army[sl]={t:F[i],n:20+i});
+   const e=G.heroes.find(x=>x.owner===1);e.army=emptyArmy();[0,2,5].forEach((sl,i)=>e.army[sl]={t:FAC.covenant.units[i],n:3+i});
+   combat(...(vt?[side('hero',e),side('hero',h)]:[side('hero',h),side('hero',e)]));await sleep(400)},verteidigen);
+  const [an,ve,[rot]]=await pos(),ich=verteidigen?ve:an,wer=verteidigen?'Verteidiger':'Angreifer';
+  ok(rot,'hochkant ist das Kampffeld nicht gedreht');eq(ich.length,5,'fünf eigene Trupps');
+  ok(steigt(an,0)&&steigt(ve,0),`hochkant (${wer}): Plätze nicht von links nach rechts – Angreifer ${JSON.stringify(an)}, Verteidiger ${JSON.stringify(ve)}`);
+  ok(an[0][1]>ve[0][1],'hochkant steht der Angreifer nicht unten');
+  await pg.setViewportSize({width:750,height:342});await pg.waitForTimeout(400);
+  const [an2,ve2,[rot2]]=await pos();
+  ok(!rot2,'quer ist das Kampffeld gedreht');ok(steigt(an2,1)&&steigt(ve2,1),`quer (${wer}): Plätze nicht von oben nach unten – ${JSON.stringify(an2)} / ${JSON.stringify(ve2)}`);
+  await pg.evaluate(async()=>{C.auto=true;UI.autoNext=true;if(C.resolve)C.resolve({type:'auto'});for(let i=0;i<150&&G.mode==='combat';i++)await sleep(100);closeModal()});
+ }});
 T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
   const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.auto=true;UI.autoNext=true;if(C.resolve)C.resolve({type:'auto'});for(let i=0;i<100&&G.mode==='combat';i++)await sleep(100);return res});
