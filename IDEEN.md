@@ -48,9 +48,12 @@ Offene Fragen:
 
 Idee des Spielers: eine vierte Fraktion aus den Bergen, die die neuen Zauber mitbringt – ganz oder zum Teil.
 
+Entschieden:
+
+- **Jeder Held kann die neuen Zauber lernen, aber nur die Magiergilde einer Bergmagier-Stadt bringt sie bei.** Wer sie haben will, muss also eine solche Stadt besitzen oder erobern. Die Gilden der drei alten Fraktionen bleiben unverändert – damit bleibt auch die Kampagne unberührt.
+
 Entwurf:
 
-- **Die Zauber gehören zur Fraktion:** Nur die Magiergilde einer Bergmagier-Stadt lehrt sie. Die Gilden der drei alten Fraktionen bleiben unverändert – damit bleibt auch die Kampagne unberührt.
 - Gegenstück zur Horde (die hat nur Magiergilde I): schwächere Truppen, dafür die stärkste Magie.
 - Truppen aus den Alpensagen. Vieles gibt es schon als neutrale Kreatur mit Bild: Wolpertinger, Weiße Gams, Percht, Tatzelwurm, Venedigermandl, Bergriese. Die **Venedigermandl** sind in der Sage zaubernde Schatzsucher im Gebirge – die geborenen Bergmagier.
 - Wo sie zu Hause sind: Berchtesgaden, Reit im Winkl, Ruhpolding, Untersberg.
@@ -64,7 +67,7 @@ Was daran hängt:
 
 Offene Fragen:
 
-- Lernt die Zauber jeder, der eine Bergmagier-Stadt erobert und die Gilde besucht (macht Erobern reizvoll), oder nur Bergmagier-Helden?
+- Lehrt die Bergmagier-Gilde nur die neuen Zauber oder zusätzlich die alten?
 - Welche Zauber genau, und wie viele Stufen hat ihre Gilde?
 - Wie heißt die Fraktion im Spiel?
 
