@@ -276,7 +276,7 @@ await T('Neue Sätze: Sieger, Neues, Hilfe, wer bist du, Sticker, Archiv, Spiel-
 await T('Faden: Nachfrage ohne Art meint die Art von eben (zehn Minuten, je Chat); nur eine Art nach einem Stand meint wieder den Stand; Befehle bleiben unberührt',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
   const frag=async(t,ch)=>{await sag(e,t,ch);return M.m.get('log').slice(-1)[0].a};
   try{gleich(await frag('Gibt es gerade Solo Partien?'),'stand:solo');gleich(await frag('Wann war das letzte?'),'analyse:solo');gleich(await frag('und wer hat gewonnen?'),'analyse:solo');
-    gleich(await frag('/analyse'),'analyse');gleich(await frag('was läuft gerade?'),'stand');gleich(await frag('und Kampagne?'),'stand:kampagne');gleich(await frag('wie war die letzte?'),'analyse:kampagne');gleich(await frag('und online?'),'analyse:online');
+    gleich(await frag('/analyse'),'analyse');gleich(await frag('was läuft gerade?'),'stand');gleich(await frag('und Kampagne?'),'stand:kampagne');n.tgRufe.length=0;await sag(e,'wer spielt gerade?');gleich(M.m.get('log').slice(-1)[0].a,'stand');wahr(!gesendet(n)[0].text.includes('keine Kampagne'),'der Stand erbt keine Art: '+gesendet(n)[0].text);await sag(e,'und Kampagne?');gleich(await frag('wie war die letzte?'),'analyse:kampagne');gleich(await frag('und online?'),'analyse:online');
     /* anderer Chat: eigener Faden */
     gleich(await frag('Wolpi, wie war das letzte?',G),'analyse');gleich(await frag('Wolpi, läuft gerade was im Tutorial?',G),'stand:tutorial');gleich(await frag('Wolpi, und online?',G),'stand:online');
     /* nach zehn Minuten ist der Faden gerissen */

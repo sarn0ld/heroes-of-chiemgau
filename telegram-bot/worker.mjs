@@ -112,9 +112,10 @@ export function offene(L,arten,jetzt){const G=new Map();
   const neu=new Map();for(const g of G.values()){if(!g.uid)continue;const k=g.uid+'|'+g.art+'|'+String((g.letzt.meta.camp||'').split(':')[0]),a=neu.get(k);if(!a||g.erst>a.erst)neu.set(k,g)}
   return [...neu.values()].filter(g=>!g.zu&&arten.includes(g.art)&&jetzt-g.letzt.t<OFFEN_TAGE*864e5).sort((a,b)=>b.letzt.t-a.letzt.t).slice(0,8)}
 const offenZeile=(g,jetzt)=>{const m=g.letzt.meta,c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
-  const kopf=g.art==='kampagne'?'📜 <b>Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+escT(mis.n)+'“':'')+'</b>':g.art==='tutorial'?'🎒 <b>Tutorial</b>'+(g.teil?' · Abschnitt '+g.teil+(mis&&mis.parts?' von '+(Array.isArray(mis.parts)?mis.parts.length:mis.parts):''):''):'⚔️ <b>Einzelspiel · '+escT(D.m[m.map]||'Karte')+'</b>';
-  const wer=g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):pl.map(p=>p.n).join(' gegen '),ger=geraet(m);
-  return kopf+' · Tag '+(m.day||1)+'\n'+escT(wer)+'\nZuletzt gespielt vor '+dauer(jetzt-g.letzt.t)+(ger?' · '+escT(ger):'')};
+  const kopf=g.art==='kampagne'?'📜 <b>Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+escT(mis.n)+'“':'')+'</b>':g.art==='tutorial'?'🎒 <b>Tutorial</b>'+(mis&&mis.parts?' · Abschnitt '+(g.teil||1)+(mis&&mis.parts?' von '+(Array.isArray(mis.parts)?mis.parts.length:mis.parts):''):''):'⚔️ <b>Einzelspiel · '+escT(D.m[m.map]||'Karte')+'</b>';
+  /* Im Tutorial sagt die Aufstellung nichts (immer Juli, Heinz kommt erst am Schluss); das Gerät ohne Systemversion, damit die Zeile am Handy nicht umbricht */
+  const wer=g.art==='tutorial'?'':g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):pl.map(p=>p.n).join(' gegen '),ger=geraet(m).replace(/ \([^)]*\)/,'');
+  return kopf+' · Tag '+(m.day||1)+(wer?'\n'+escT(wer):'')+'\nZuletzt gespielt vor '+dauer(jetzt-g.letzt.t)+(ger?' · '+escT(ger):'')};
 /* art: '' = Online, Kampagne und Tutorial (Einzelspiele nur auf Wunsch, wie bei /analyse) */
 export async function standText(env,jetzt,art){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env);jetzt=jetzt||Date.now();
@@ -194,7 +195,7 @@ async function antworteKern(env,msg,P){
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>Aus meinem Archiv</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
-  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text)||(m?'':fart);P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,artAus(m?m[2]:text))}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
   if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
