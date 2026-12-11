@@ -10,7 +10,7 @@ import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {spruch,beutelSetzen,beutelHolen,beutelGeaendert} from './sprueche.mjs';
 import {zeitAus,uhr} from './zeitraum.mjs';
-import {neuesVonWolpi} from './wolpi-neues.mjs';
+import {neuesVonWolpi,WOLPI_NEU} from './wolpi-neues.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
 import D from './spieldaten.json' with {type:'json'};
@@ -145,6 +145,20 @@ export async function standText(env,jetzt,art){
 /* Spitznamen der Geräte: Zuordnung aus dem Gedächtnis holen, neue Geräte ergänzen und merken */
 async function geraeteNamen(env,L){const M=merk(env);let g={};try{g=(M&&await M.lies('spitz'))||{}}catch(e){}const r=spitznamen(L,g);if(r.neu&&M)try{await M.schreib('spitz',r.gemerkt)}catch(e){}return r.namen}
 
+/* ---- „Wolpi, was geht?“ – ab und zu erzählt er dazu, was gerade los ist (Wunsch des Spielers) ----
+   Mögliche Zusätze: gerade wird gespielt (Bericht in der letzten halben Stunde), eine Partie ging in den letzten sechs Stunden zu Ende,
+   im Spiel kam in den letzten zwei Tagen etwas Neues, Wolpi selbst hat in den letzten drei Tagen etwas gelernt. Ohne Namen und Kennungen. */
+export async function wasLos(env,jetzt){jetzt=jetzt||Date.now();const out=[];let L=[],N=null;try{L=await holListe(env);N=await geraeteNamen(env,L)}catch(e){}
+  const off=L.filter(r=>{const m=r.meta||{};return artVon(m)!=='online'&&(m.dev||m.m||m.scr)}).sort((a,b)=>b.t-a.t),ger=m=>nenn(m,N).replace(/,.*$/,'');
+  const was=m=>{const a=artVon(m),c=String(m.camp||'').split(':');return a==='kampagne'?'Kapitel '+(+c[1]+1)+' der Kampagne':a==='tutorial'?'das Tutorial':'ein Einzelspiel'};
+  const live=off.find(r=>jetzt-r.t<30*60000&&r.meta.kind!=='ende'&&r.meta.kind!=='abort');if(live)out.push('Gerade wird gespielt: auf <b>'+escT(ger(live.meta))+'</b> läuft '+escT(was(live.meta))+'.');
+  const ende=off.find(r=>r.meta.kind==='ende'&&jetzt-r.t<6*36e5);if(ende){const m=ende.meta,sieg=(m.pl||[])[m.win]&&!m.pl[m.win].ai;
+    out.push('Vor '+dauer(jetzt-ende.t)+' ist auf <b>'+escT(ger(m))+'</b> '+escT(was(m))+' zu Ende gegangen – '+(sieg?'gewonnen':'verloren')+', an Tag '+(m.day||1)+'.')}
+  try{const M=merk(env),c=M&&await M.lies('chgNeu');if(c&&c.text&&jetzt-c.t<2*864e5)out.push('Im Spiel gibt es etwas Neues: '+escT(c.text.length>140?c.text.slice(0,137)+'…':c.text))}catch(e){}
+  {const e=WOLPI_NEU[WOLPI_NEU.length-1],d=String(e[1]).match(/^(\d+)\.(\d+)\./),j=new Date(jetzt);if(d){let t=Date.UTC(j.getUTCFullYear(),+d[2]-1,+d[1]);if(t>jetzt+864e5)t=Date.UTC(j.getUTCFullYear()-1,+d[2]-1,+d[1]);
+      if(jetzt-t<3*864e5)out.push('Ich habe übrigens etwas Neues gelernt: '+escT(e[2]))}}
+  return out}
+
 /* ---- „Wer ist der Beste?“ – ausweichen und eine Bestmarke nennen (Wunsch des Spielers: keine ganze Rangliste) ----
    Einzelne Bestmarken aus der Berichtsliste, je Gerät (ohne Namen und Kennungen): schnellster Sieg, meiste Siege, meiste beendete Partien, meiste Partien
    gegen brutale Computer, meiste Anläufe in einem Kapitel, längste Partie, weitestes Kapitel. Bei jeder Frage kommt die nächste (reihum je Chat). */
@@ -246,7 +260,7 @@ export async function runde(env,jetzt){
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
   }catch(e){}
   try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
-      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt',false);await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);n++}}}catch(e){}
+      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt',false);await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
   return n}
 
 const hilfe=()=>'🐰 <b>Wolpi, der Chiemgauer Bote</b>\n'+spruch('hilfe')+HILFE_REST,klemmt=()=>'🐰 '+spruch('klemmt');
@@ -291,7 +305,10 @@ async function antworteKern(env,msg,P){
     if(/(^|[^a-zäöüß])(ki|ai|k\.i\.)([^a-zäöüß]|$)|künstliche intelligenz|chat ?gpt|(^|[^a-zäöüß])gpt|claude|gemini|sprachmodell|roboter|maschine|bist du (?:ein(?:e|er)? )?(?:bot|mensch|echt|programm|computer)|(?:ein )?echter? (?:mensch|hase|wolpertinger)|(?:bist du|ist wolpi|ist er|du bist|bist) (?:\w+ )?echt|gibt es dich|wer (?:hat dich|steuert|schreibt)|lebst du/i.test(text)){P.a='ki';await klebe(env,chat,'ich-wars-nicht',true);return sende('🐰 '+spruch('ki'))}
     /* Aus dem Merkzettel gelernt (12/2026): Plauderfragen aus der Gruppe */
     if(/echte antwort|richtige antwort|gescheite antwort|vernünftige antwort|oh mann|oh man(?:[^a-zäöüß]|$)|du verstehst (?:nichts|nix|gar nichts|mich nicht)|verstehst du (?:nichts|nix|überhaupt)|🤦/i.test(text)){P.a='frust';await klebe(env,chat,'weinen',true);return sende('🐰 '+spruch('frust'))}
-    if(/was geht|wie geht(?:'s|s| es)|alles klar|was machst du (?:gerade|grad|so)|na du|wie läuft(?:'s|s) bei dir/i.test(text)){P.a='wasgeht';return sende('🐰 '+spruch('wasGeht'))}
+    if(/was geht|wie geht(?:'s|s| es)|alles klar|was machst du (?:gerade|grad|so)|na du|wie läuft(?:'s|s) bei dir/i.test(text)){P.a='wasgeht';let z=[];if(Math.random()<0.6)try{z=await wasLos(env)}catch(e){}
+      /* reihum je Chat, damit nicht immer dieselbe Neuigkeit kommt */
+      let i=0;if(z.length){const M=merk(env);try{i=((M&&await M.lies('los:'+chat))||0)%z.length;if(M)await M.schreib('los:'+chat,i+1)}catch(e){}P.a='wasgeht:+'}
+      return sende('🐰 '+spruch('wasGeht')+(z.length?'\n\n'+z[i]:''))}
     /* Gezielt nach einer Bestmarke gefragt („Wer hat die längste Partie gespielt?“, im Faden auch „und die meisten Siege?“): genau die nennen, ohne Ausweichen */
     {const wer=/(^|[^a-zäöüß])(?:wer|welche[rs]?|wem)([^a-zäöüß]|$)/i.test(text)||(fad&&fad.weg==='bester');
       const mk=!wer?'':/längste|am längsten/i.test(text)?'lang':/schnellste|am schnellsten/i.test(text)?(/einzel|solo/i.test(text)?'schnellS':'schnellK'):/brutal/i.test(text)?'brutal':/anl[aä]uf|versuche|hartnäck/i.test(text)?'zaeh':/am weitesten|meisten kapitel|kampagne (?:geschafft|durch)|durchgespielt/i.test(text)?'weit':/meisten siege|(?:am meisten|am häufigsten|am öftesten) gewonnen/i.test(text)?'siege':/meisten (?:partien|spiele|runden)|am meisten gespielt|spielt am meisten|fleißig/i.test(text)?'fleiss':'';

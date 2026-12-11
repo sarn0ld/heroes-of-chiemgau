@@ -398,7 +398,7 @@ await T('Geräte-Analyse: „Wie spielt …?“ wertet die letzten beendeten Par
 await T('Aus dem Merkzettel gelernt: Plauderfragen aus der Gruppe bekommen eine Antwort (was geht, bester Spieler, soll ich spielen, Meinung, Frust, „ist Wolpi echt?“)',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
   const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
   try{for(const [t,a,inhalt] of [['Wolpi was geht?','wasgeht',''],['Ist Wolpi ein Freund von Sturmadlern?','meinung','Bot'],['Wolpi wer ist der beste HoC Spieler?','bester',''],['Wolpi gib mir eine echte Antwort!','frust','nur ein Bot'],['Wolpi oh Mann 🤦🏻‍♂️','frust',''],['Ist Wolpi echt?','ki','nur ein Bot'],['Wolpi! Soll ich heute noch HoC spielen!?','spielen','https://seite.test/']]){
-      const r=await frag(t,G);gleich(r.a,a);wahr(r.text.includes(inhalt)&&r.text.length>20,t+': '+r.text)}
+      const r=await frag(t,G);gleich(r.a.replace(':+',''),a);wahr(r.text.includes(inhalt)&&r.text.length>20,t+': '+r.text)}
     /* „HoC“ als Abkürzung fürs Spiel */
     for(const [t,a2,inhalt] of [['Wolpi, was ist HoC?','hoc','Heroes of Chiemgau'],['Wolpi, schick den Link zu HoC','spiel','https://seite.test/'],['Wolpi, wo finde ich Heroes of Chiemgau?','spiel','https://seite.test/'],['Wolpi, was gibt es Neues bei HoC?','neues',''],['Wolpi, hat heute jemand HoC gespielt?','gespielt:heute',''],['Wolpi, wer hat bei HoC am schnellsten gewonnen?','marke:schnellK','']]){
       const r=await frag(t,G);gleich(r.a,a2);wahr(r.text.includes(inhalt),t+': '+r.text)}
@@ -434,5 +434,17 @@ await T('„Was kannst du Neues?“: Wolpi zeigt seine letzten neuen Fähigkeite
     gleich((await frag('Wolpi, was kannst du Neues?',G)).a,'wolpi-neues');gleich((await frag('Was kannst du?')).a,'hilfe');gleich((await frag('Was gibt es Neues?')).a,'neues');
     /* von selbst sagt er dazu nichts: die Runde meldet nur Spiel-Neuigkeiten */
     M.m.set('gruppe',-5);M.m.set('zeit',99999);M.m.set('chg',3);n.tgRufe.length=0;await worker.scheduled({},e,{waitUntil:p=>p});await new Promise(r=>setTimeout(r,30));wahr(!gesendet(n).some(g=>/Kunststück|dazugelernt/.test(g.text)),'nichts von selbst')}finally{n.ende()}});
+await T('„Was geht?“ erzählt ab und zu, was los ist: gerade gespielt, eben beendet, Neues im Spiel, selbst etwas gelernt – ohne Namen und Kennungen',async()=>{const {wasLos}=await import('./worker.mjs'),{WOLPI_NEU}=await import('./wolpi-neues.mjs');
+  const J=Date.UTC(2026,11,12,12,0),PX={dev:'android',m:'Pixel 8',app:true,uid:'px-kenn',pl:[{n:'Arne',ai:false},{n:'Heinz',ai:true}]},M=merker(),e=env2(M),n=netz2(SPIELE);
+  try{const leer=await wasLos(e,Date.UTC(2027,5,1));gleich(leer.length,0);
+    await mitListe([R('x1',J-10*60000,{...PX,kind:'save',gid:'X',camp:'maibaum:3',day:5}),R('x2',J-2*36e5,{...PX,kind:'ende',gid:'Y',camp:'maibaum:2',day:11,win:0}),R('x3',J-9*36e5,{...PX,kind:'ende',gid:'Z',day:3,win:1})],async()=>{
+      M.m.set('chgNeu',{t:J-36e5,text:'Neue Karte <Hinterm Berg>'});const z=await wasLos(e,J),t=z.join('\n');
+      wahr(t.includes('Gerade wird gespielt: auf <b>Pixel 8</b> läuft Kapitel 4 der Kampagne')&&t.includes('Vor 2 Std. ist auf <b>Pixel 8</b> Kapitel 3 der Kampagne zu Ende gegangen – gewonnen, an Tag 11')&&t.includes('Im Spiel gibt es etwas Neues: Neue Karte &lt;Hinterm Berg&gt;')&&t.includes('etwas Neues gelernt: '+WOLPI_NEU[WOLPI_NEU.length-1][2]),t);
+      wahr(!/kenn|Arne|Heinz/.test(t),'keine Namen: '+t);M.m.set('chgNeu',{t:J-5*864e5,text:'alt'});wahr(!(await wasLos(e,J)).join().includes('alt'),'alte Neuigkeit fällt weg')});
+    /* im Chat: mal mit, mal ohne Zusatz – der Plaudersatz steht immer da */
+    const alt=Math.random,frag=async()=>{n.tgRufe.length=0;await sag(e,'Wolpi, was geht?',{id:-5,type:'supergroup'});return gesendet(n)[0].text};
+    try{await mitListe([R('y1',Date.now()-5*60000,{...PX,kind:'save',gid:'Q',camp:'maibaum:0',day:2})],async()=>{Math.random=()=>0.9;const ohne=await frag();wahr(!ohne.includes('\n\n')&&ohne.length>20,ohne);gleich(M.m.get('log').slice(-1)[0].a,'wasgeht');
+        Math.random=()=>0.1;const mit=await frag(),mit2=await frag();wahr(mit.includes('\n\n')&&/Gerade wird gespielt|gelernt|Neues/.test(mit),mit);gleich(M.m.get('log').slice(-1)[0].a,'wasgeht:+');wahr(mit.split('\n\n')[1]!==mit2.split('\n\n')[1],'reihum eine andere Neuigkeit')})}finally{Math.random=alt}
+  }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
