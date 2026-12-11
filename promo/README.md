@@ -47,7 +47,7 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 
 ## Sticker (`sticker/`)
 
-52 Sticker für den Gruppenchat (Telegram) in zwei Sets: PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. Direkt in `sticker/` liegen die 30 des Sets „Heroes of Chiemgau“ (Helden, Einheiten, Monster), in `sticker/wolpi/` die 22 des Sets „Wolpi“ (der Bote des Telegram-Bots, immer mit Briefträgermütze). Je Ordner zeigt `uebersicht.jpg` alle auf dunklem Chat-Hintergrund, in der Reihenfolge des Sets. Welche Sticker in welches Set gehören, mit welchen Emojis und in welcher Reihenfolge, steht in `telegram-bot/sticker-set.py` – dort neue Sticker nur hinten anhängen. **Stand 12/2026:** Bei Telegram liegen erst die 15 ersten Sticker; die 15 Monster und das Set „Wolpi“ sind noch nicht hochgeladen (Grund und Weg: `telegram-bot/README.md` → „Sticker-Sets“).
+52 Sticker für den Gruppenchat (Telegram) in zwei Sets: PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. Direkt in `sticker/` liegen die 30 des Sets „Heroes of Chiemgau“ (Helden, Einheiten, Monster), in `sticker/wolpi/` die 22 des Sets „Wolpi“ (der Bote des Telegram-Bots, immer mit Briefträgermütze). Je Ordner zeigt `uebersicht.jpg` alle auf dunklem Chat-Hintergrund, in der Reihenfolge des Sets. Welche Sticker in welches Set gehören, mit welchen Emojis und in welcher Reihenfolge, steht in `telegram-bot/sticker-set.py` – dort neue Sticker nur hinten anhängen. **Stand 12/2026:** Beide Sets liegen vollständig bei Telegram (Links und Ablauf: `telegram-bot/README.md` → „Sticker-Sets“).
 
 | Datei | Motiv |
 |---|---|
