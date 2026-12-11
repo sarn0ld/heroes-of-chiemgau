@@ -90,3 +90,24 @@ Die Karten werden nicht gemalt, sondern zusammengesetzt: `bau/bauen.py` nimmt de
 - **Helden:** Beschreibung und die Zeile „Im Spiel“ stammen aus dem Spiel (`DEF_NAMES`, `TRAITS`). Die fünf Werte sind frei vergeben, lose nach den Eigenschaften im Spiel.
 - **Einheiten:** Stärke, Sturheit und Tempo werden aus den echten Werten in `U` berechnet (`einheit_werte`: Stärke aus Angriff und mittlerem Schaden, Sturheit aus Verteidigung und Leben, Tempo aus dem Kampftempo); die echten Werte stehen in der Zeile „Im Spiel“. Zauberkraft und Bierdurst sind frei vergeben. Die vier Passwächter haben im Spiel dieselben Werte und deshalb auch auf den Karten.
 - **Neu bauen:** `node promo/heldenquartett/bau/daten-holen.js` (liest Helden und Einheiten aus `index.html` nach `bau/helden.json` und `bau/einheiten.json`), dann `python3 promo/heldenquartett/bau/bauen.py` (braucht Pillow). Schriften: Cinzel und Alegreya (SIL Open Font License, `bau/schrift/`).
+
+## Ideen für weitere Promo-Bilder (Stand 12/2026)
+
+Grundregel des Spielers: nichts zeigen, was Inhalte der Kampagnen-Kapitel II–V verrät.
+
+**Vom Spieler gewünscht ist davon nur der Wandkalender.** Alles mit „nur Idee“ hat er nicht beauftragt – nicht ohne Rückfrage malen.
+
+| Idee | Stand |
+|---|---|
+| **Wandkalender 2027** – zwölf Monatsblätter mit Jahreszeiten-Motiven (Fasching, Wolpertinger als Osterhase, Maibaumaufstellen, Badesommer am Chiemsee, Almabtrieb, Perchten) | vom Spieler gewünscht, als Nächstes dran |
+| **Zeitung „Chiemgauer Bote“**, neue Ausgabe zum nächsten großen Update | Vorlage liegt vor (`zeitung-chiemgauer-bote.jpg`); nur Schlagzeile, Unterzeile und Titelbild tauschen |
+| **Weitere Sticker** für den Gruppenchat | Set und Ablauf stehen (`sticker/`), neue Motive nach Bedarf |
+| **„Live dabei“** – Chiemgau TV überträgt einen Zug, die anderen Helden schauen im Wirtshaus zu (wirbt fürs Live-Zuschauen) | nur Idee, nicht beauftragt |
+| **Speisekarte „Brezen, Burgen & Barbaren“** – Wirtshauskarte mit Rohstoffen und Einheiten als Gerichten, Tagesempfehlung vom Grabesbund | nur Idee, nicht beauftragt |
+| **Bierdeckel-Serie** – runde Motive je Fraktion oder Held, zum Drucken | nur Idee, nicht beauftragt |
+| **Dankeschön an die Tester** – Gruppenbild der Helden mit Transparent | nur Idee, nicht beauftragt |
+| **Heldenquartett: Deckblatt und Druckbogen** | nur Idee, nicht beauftragt |
+| **Urkunden** (z. B. für gewonnene Partien) | nur Idee, nicht beauftragt |
+| **Zeugnis aus Julebärs Schule** – Abschlusszeugnis fürs Tutorial mit leerem Namensfeld | vom Spieler abgelehnt (weglassen) |
+| **Kampfansage im Box-Stil** – zwei Helden Stirn an Stirn als Einladung zur Online-Partie | vom Spieler vorerst weggelassen |
+| **Steckbrief „Gesucht: Heinz vom Stein“** | vom Spieler vorerst weggelassen |
