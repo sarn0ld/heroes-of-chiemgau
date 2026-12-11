@@ -31,7 +31,7 @@
 
 ## Was Wolpi sonst noch kann (12/2026)
 
-- **Heimatgruppe (`/zuhause`, nur Admins der Gruppe; `/zuhause weg` stellt es ab):** Dorthin meldet Wolpi von selbst. Alle 5 Minuten geht er seine Runde (`runde` in `worker.mjs`, Cron in `wrangler.toml`):
+- **Heimatgruppe (`/start` in der Gruppe, nur Admins; `/stop` stellt es ab; `/zuhause` und `/zuhause weg` gehen auch):** Dorthin meldet Wolpi von selbst. Alle 5 Minuten geht er seine Runde (`runde` in `worker.mjs`, Cron in `wrangler.toml`):
   - **beendete Partien** (Online, Kampagne, Tutorial; nur richtig beendete – keine Abbrüche, keine Einzelspiele, keine Testgeräte) als „Eilmeldung“ mit Kurzbericht und Knöpfen, höchstens 3 je Runde, jede nur einmal;
   - **Neues im Spiel:** neue Einträge aus `CHANGELOG` der veröffentlichten Seite, mit wechselnden Sprüchen (`neues.mjs`: Anfang, Schluss, Zwischenrufe nach Stichwort; ausgewählt über die Nummer des neuesten Eintrags). Kein Schritt im Workflow nötig.
   - Beim ersten Mal merkt er sich nur den Stand und meldet nichts nach.
