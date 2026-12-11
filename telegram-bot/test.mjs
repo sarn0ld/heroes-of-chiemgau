@@ -273,5 +273,14 @@ await T('Neue Sätze: Sieger, Neues, Hilfe, wer bist du, Sticker, Archiv, Spiel-
     /* ohne Ansprache löst in der Gruppe keiner der neuen Sätze etwas aus */
     const vor=M.m.get('log').length;n.tgRufe.length=0;for(const t of ['wer bist du?','hast du einen Tipp?','wo kann ich spielen?','Statistik bitte','zeig mir das Archiv'])await sag(e,t,G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor);
   }finally{n.ende()}});
+await T('Faden: Nachfrage ohne Art meint die Art von eben (zehn Minuten, je Chat); nur eine Art nach einem Stand meint wieder den Stand; Befehle bleiben unberührt',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{await sag(e,t,ch);return M.m.get('log').slice(-1)[0].a};
+  try{gleich(await frag('Gibt es gerade Solo Partien?'),'stand:solo');gleich(await frag('Wann war das letzte?'),'analyse:solo');gleich(await frag('und wer hat gewonnen?'),'analyse:solo');
+    gleich(await frag('/analyse'),'analyse');gleich(await frag('was läuft gerade?'),'stand');gleich(await frag('und Kampagne?'),'stand:kampagne');gleich(await frag('wie war die letzte?'),'analyse:kampagne');gleich(await frag('und online?'),'analyse:online');
+    /* anderer Chat: eigener Faden */
+    gleich(await frag('Wolpi, wie war das letzte?',G),'analyse');gleich(await frag('Wolpi, läuft gerade was im Tutorial?',G),'stand:tutorial');gleich(await frag('Wolpi, und online?',G),'stand:online');
+    /* nach zehn Minuten ist der Faden gerissen */
+    const f=M.m.get('faden:7');gleich(f.art,'online');M.m.set('faden:7',Object.assign({},f,{t:Date.now()-11*60000}));gleich(await frag('Wann war das letzte?'),'analyse');
+  }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

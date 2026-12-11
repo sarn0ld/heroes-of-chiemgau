@@ -82,7 +82,7 @@ const merk=env=>{if(env.MERK)return env.MERK;if(!env.MERKER)return null;const o=
 /* ---- Sticker aus dem Set „Wolpi“ ----
    Bremse (Wunsch des Spielers): von sich aus höchstens ein Sticker je Viertelstunde und Chat; ist Wolpi direkt angesprochen, auch öfter.
    Die Kennungen der Sticker holt er bei Telegram und merkt sie sich sechs Stunden. Geht etwas schief, bleibt der Sticker einfach weg. */
-const BREMSE=15*60000;
+const BREMSE=15*60000,FADEN=10*60000;
 async function stickerKennung(env,name){const i=STICKER.indexOf(name);if(i<0)return null;const M=merk(env),jetzt=Date.now();
   let c=M&&await M.lies('sticker');
   if(!c||jetzt-c.t>6*3600e3||!c.ids[i]){const r=await tg(env,'getStickerSet',{name:SET});if(!r.ok||!r.result||!r.result.stickers)return c&&c.ids[i]||null;
@@ -174,6 +174,10 @@ async function antworteKern(env,msg,P){
   const standW=/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug|was läuft|läuft (?:gerade|grad|was)|laufen (?:gerade|grad)|laufende|gibt es (?:gerade|grad|aktuell|laufende|offene)|(?:spielt|spielen) (?:gerade|grad)|wer spielt|offene partien|(?:gerade|grad|aktuell)[^.!?]{0,30}(?:partien?|spiele?)([^a-zäöüß]|$)/i.test(text)&&!ANALYSE.test(text);
   const wort=ruf&&!standW&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
   const sonst=ruf&&!wort,gem=!m&&(privat||ruf),frei=sonst||(!m&&privat);
+  /* Faden: Wolpi merkt sich je Chat zehn Minuten lang, worum es zuletzt ging (Stand oder Bericht, welche Art). Eine Nachfrage ohne Art („Wann war das letzte?“ nach „Gibt es Solo-Partien?“)
+     meint dann dieselbe Art; nur eine Art („und online?“) nach einem Stand meint wieder den Stand. Gilt nur für Sätze, nicht für Befehle. */
+  const M0=gem?merk(env):null;let fad=null;try{fad=M0&&await M0.lies('faden:'+chat)}catch(e){}if(!fad||Date.now()-fad.t>FADEN)fad=null;
+  const fart=fad&&fad.art||'',nurArt=gem&&!!fad&&fad.weg==='stand'&&!!artAus(text)&&!ANALYSE.test(text)&&!standW;
   /* In der Gruppe richtet /start Wolpi dort ein (wie /zuhause), /stop stellt es ab – im Einzelchat ist /start die Hilfe */
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
@@ -188,7 +192,7 @@ async function antworteKern(env,msg,P){
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>Aus meinem Archiv</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
-  if(cmd==='stand'||(frei&&standW)){const sa=artAus(m?m[2]:text);P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,artAus(m?m[2]:text))}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text)||(m?'':fart);P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,artAus(m?m[2]:text))}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
   if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
@@ -199,7 +203,7 @@ async function antworteKern(env,msg,P){
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
-    const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'');await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
+    const arg=m?m[2]:text,art=artAus(arg)||(m?'':fart),teil=teilAus(arg);P.weg='analyse';P.art=art;P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'');await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     let b;try{b=await letzterBericht(env,art)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
@@ -218,7 +222,9 @@ async function antworteKern(env,msg,P){
 async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:Date.now(),c:msg.chat.type==='private'?'p':'g',q:String(msg.text||'').trim().slice(0,300),a};
   try{const L=(await M.lies('log'))||[];L.push(e);await M.schreib('log',L.slice(-300));
     if(a==='unklar'){const U=(await M.lies('unklar'))||[];U.push(e);await M.schreib('unklar',U.slice(-200))}}catch(x){}}
-export async function antworte(env,msg){const P={a:''};try{return await antworteKern(env,msg,P)}finally{await notiere(env,msg,P.a)}}
+export async function antworte(env,msg){const P={a:''};try{return await antworteKern(env,msg,P)}finally{
+  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||''})}catch(e){}}
+  await notiere(env,msg,P.a)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
    in einem Fenster, das nur sieht, wer gedrückt hat – der Chat bleibt sauber (Wunsch des Spielers). */
