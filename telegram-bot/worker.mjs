@@ -7,6 +7,7 @@ import {bericht,geraet,DOOF} from './analyse.mjs';
 import {kandidaten,zusatz,artVon,eigen,eigenOnline,geraetAus} from './auswahl.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
+import {spruch} from './sprueche.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
 import D from './spieldaten.json' with {type:'json'};
@@ -15,7 +16,7 @@ const SERVER='https://heroes-of-chiemgau.heroes-of-chiemgau.workers.dev';
 const BOT='ChiemgauerBoteBot';
 const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
-const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
+const HILFE_REST='\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
   '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, letztes Spiel auf dem Pixel 8“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
@@ -122,7 +123,7 @@ export async function standText(env,jetzt,art){
   const arten=art?[art]:['online','kampagne','tutorial'],off=offene(L,arten,jetzt).map(g=>offenZeile(g,jetzt));
   const G=!arten.includes('online')?[]:(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
     .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&laeuft(x.st,jetzt-(x.g.updated||0))).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
-  if(!G.length&&!off.length)return {text:'🐰 <b>Stand der Dinge</b>\nGerade läuft '+(art?ARTWORT[art]:'keine Partie')+'. Im Chiemgau ist es verdächtig friedlich.',sticker:'schlafen'};
+  if(!G.length&&!off.length)return {text:'🐰 <b>Stand der Dinge</b>\nGerade läuft '+(art?ARTWORT[art]:'keine Partie')+'. '+spruch('friedlich'),sticker:'schlafen'};
   let lahm=false;
   const z=G.map(({g,st})=>{const P=st.players||[],dran=P[st.cur]||{},seit=jetzt-(g.updated||jetzt),faul=seit>2*864e5&&!dran.ai;if(faul)lahm=true;
     return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(aufstellung(P))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
@@ -154,7 +155,7 @@ export async function runde(env,jetzt){
       if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt',false);await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);n++}}}catch(e){}
   return n}
 
-const KLEMMT='🐰 Im Archiv klemmt eine Schublade – ich komme gerade nicht an die Spielberichte. Versuch es gleich noch einmal.';
+const hilfe=()=>'🐰 <b>Wolpi, der Chiemgauer Bote</b>\n'+spruch('hilfe')+HILFE_REST,klemmt=()=>'🐰 '+spruch('klemmt');
 const sender=(env,chat)=>async(html,leise,knoepfe)=>{const b={chat_id:chat,text:html,parse_mode:'HTML',link_preview_options:{is_disabled:true},disable_notification:!!leise};if(knoepfe)b.reply_markup={inline_keyboard:knoepfe};
   const r=await tg(env,'sendMessage',b);if(r.ok)return r;delete b.parse_mode;b.text=html.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');return tg(env,'sendMessage',b)};  /* notfalls ohne Auszeichnung */
 /* Knöpfe unter dem Kurzbericht, zwei je Reihe; die Kennung der Partie steckt im Knopf (w:<abschnitt>:<art>:<kennung>, höchstens 64 Zeichen) */
@@ -163,7 +164,7 @@ export function tasten(b,privat,basis){const k=(privat?b.knoepfe:b.knoepfe.filte
   z.push([{text:'🗞️ Ganzer Bericht',url:(basis||BASIS)+'/b/'+b.art+'/'+b.id}]);return z}   /* öffnet die Seite mit Diagramm – nur bei dem, der drückt */
 async function schicke(env,sende,b,teil){
   if(teil==='alles'){for(const t of b.teile)await sende(t,true);return}
-  if(teil)return sende(b.abschnitte[teil]||'🐰 Dazu steht in dieser Partie nichts im Archiv.',true)}
+  if(teil)return sende(b.abschnitte[teil]||'🐰 '+spruch('nichtsDrin'),true)}
 
 async function antworteKern(env,msg,P){
   const chat=msg.chat.id,text=String(msg.text||'').trim(),m=text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/),privat=msg.chat.type==='private';
@@ -184,42 +185,42 @@ async function antworteKern(env,msg,P){
   /* In der Gruppe richtet /start Wolpi dort ein (wie /zuhause), /stop stellt es ab – im Einzelchat ist /start die Hilfe */
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
-  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(HILFE)}
+  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(hilfe())}
   /* Kleine Fragen an Wolpi selbst – gehen vor, weil ihre Wörter sonst als Bericht oder Stand gelesen würden („alle Berichte“, „Link zum Spiel“) */
   if(gem){const B=env.BASIS||BASIS,SP=env.SPIELSEITE||SPIELSEITE;
-    if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 Ich bin <b>Wolpi</b>, Wolpertinger und Bote im Chiemgau: Hasenohren, Geweih, Flügel – und eine Tasche voller Spielberichte. Ich erzähle, wie Partien ausgegangen sind, wer gerade am Zug ist und was neu im Spiel ist.\nWas ich alles kann: /hilfe')}
-    if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 Meine Sticker zum Mitnehmen:\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
-    if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 Alle meine Berichte zum Nachlesen:\n'+B+'/b')}
-    if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 Hier entlang, es ist nicht weit:\n'+SP)}
+    if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 '+spruch('wer')+'\nWas ich alles kann: /hilfe')}
+    if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 '+spruch('sticker')+'\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
+    if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
+    if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
-    if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
+    if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
-      return sende('🐰 <b>Aus meinem Archiv</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
-  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+      return sende('🐰 <b>'+spruch('statistik')+'</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
+  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
-    return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
-  if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
+    return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 '+spruch('zeitung'))}
+  if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 '+spruch('nurGruppe'));
     if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Partien und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
     const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
-    if(!admin)return sende('🐰 Das dürfen nur die Admins der Gruppe entscheiden.');if(!M)return sende(KLEMMT);
+    if(!admin)return sende('🐰 '+spruch('nurAdmins'));if(!M)return sende(klemmt());
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
-    if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
-    await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
+    if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
+    await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
     const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
     let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
     if(L){ger=geraetAus(arg,L);if(!m&&!ger){if(!art)art=fart;if(fad&&fad.ger)ger=geraetAus(fad.ger,L)}}else if(!m&&!art)art=fart;
     P.art=art;P.ger=ger?ger.n:'';P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'')+(ger?':@'+ger.n:'');
-    try{if(!L)throw 0;b=await letzterBericht(env,art,null,L,ger)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
-    if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
+    try{if(!L)throw 0;b=await letzterBericht(env,art,null,L,ger)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
+    if(!b)return sende('🐰 '+spruch('nichts')+' keine beendete Partie'+(art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
   if(!m&&text){
     if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true)){P.a='sticker:'+s;return}}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
     else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
-  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
+  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch('unklar')+'\n\n'+hilfe())}
   if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
 
 /* Tipps rotieren (Wunsch des Spielers): je Chat eine gemischte Reihe, die erst ganz durchläuft, bevor sich einer wiederholt – und der erste der neuen Reihe ist nie der letzte der alten */
@@ -247,8 +248,8 @@ export async function knopf(env,cq){
   if(!m||!ch){await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});return}
   if(privat)await tg(env,'answerCallbackQuery',{callback_query_id:cq.id});
   const sende=sender(env,ch.id);let b;
-  try{b=await letzterBericht(env,m[2],m[3])}catch(e){return privat?sende(KLEMMT,true):fenster('Im Archiv klemmt eine Schublade. Versuch es gleich noch einmal.')}
-  if(!b)return privat?sende('🐰 Diese Partie finde ich nicht mehr im Archiv.',true):fenster('Diese Partie finde ich nicht mehr im Archiv.');
+  try{b=await letzterBericht(env,m[2],m[3])}catch(e){return privat?sende(klemmt(),true):fenster('Im Archiv klemmt eine Schublade. Versuch es gleich noch einmal.')}
+  if(!b)return privat?sende('🐰 '+spruch('weg'),true):fenster(spruch('weg'));
   if(privat)return schicke(env,sende,b,m[1]);
   return fenster(b.fenster[m[1]]||'Dazu steht in dieser Partie nichts im Archiv.')}
 

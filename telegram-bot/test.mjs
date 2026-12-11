@@ -79,14 +79,14 @@ await T('Worker: /analyse schickt genau eine Nachricht mit Knöpfen (zuletzt bee
 await T('Worker: Knopf schickt genau diesen Abschnitt genau dieser Partie, „Alles“ alle; Unsinn im Knopf bleibt folgenlos',async()=>{const n=netz(SPIELE);try{
   await knopfRuf('w:kampf:kampagne:camp1');let s=n.tgRufe.filter(r=>r[0]==='sendMessage');gleich(n.tgRufe[0][0],'answerCallbackQuery');gleich(s.length,1);wahr(s[0][1].text.startsWith('<b>⚔️ Kämpfe')&&s[0][1].disable_notification===true,s[0][1].text.slice(0,60));
   n.tgRufe.length=0;await knopfRuf('w:ziele:kampagne:camp1');wahr(n.tgRufe.filter(r=>r[0]==='sendMessage')[0][1].text.includes('Erobere Kloster Gars'),'Ziele der Kampagnenpartie');
-    n.tgRufe.length=0;await knopfRuf('w:kampf:kampagne:gibtsnicht');wahr(n.tgRufe.filter(r=>r[0]==='sendMessage')[0][1].text.includes('finde ich nicht mehr'),'unbekannte Partie');
+    n.tgRufe.length=0;await knopfRuf('w:kampf:kampagne:gibtsnicht');wahr(n.tgRufe.filter(r=>r[0]==='sendMessage')[0][1].text.includes('Diese Partie'),'unbekannte Partie');
   for(const d of ['','w:kampf','x:kampf:solo:solo1','w:kampf:solo:../../etc']){n.tgRufe.length=0;await knopfRuf(d);gleich(n.tgRufe.filter(r=>r[0]!=='answerCallbackQuery').length,0,'Unsinn „'+d+'“:')}}finally{n.ende()}});
 await T('Worker: in der Gruppe öffnet der Knopf nur ein Fenster für den Drücker (≤200 Zeichen, reiner Text) und schreibt nichts in den Chat',async()=>{const n=netz(SPIELE),G={id:-5,type:'supergroup'};try{
   await ruf('/analyse solo',undefined,G);const k=n.tgRufe.filter(r=>r[0]==='sendMessage')[0][1].reply_markup.inline_keyboard.flat();gleich(k.filter(x=>x.callback_data).map(x=>x.callback_data.split(':')[1]),['verlauf','land','kampf','helden','preise'],'Knöpfe in der Gruppe:');wahr(k[k.length-1].url.endsWith('/b/solo/solo1'),'Seite auch in der Gruppe');
   for(const t of ['kampf','verlauf','land','helden','preise']){n.tgRufe.length=0;await knopfRuf('w:'+t+':solo:solo1',G);gleich(n.tgRufe.map(r=>r[0]),['answerCallbackQuery'],t+': nur das Fenster:');
     const a=n.tgRufe[0][1];gleich(a.show_alert,true);wahr(a.text.length>10&&a.text.length<=200,t+': Länge '+a.text.length);wahr(!/[<>]|&lt;|&amp;/.test(a.text.replace(/<b>|<\/b>/g,'§'))||a.text.includes('Heinz <b>vom</b> Stein'),t+': Auszeichnung im Fenster: '+a.text)}
   n.tgRufe.length=0;await knopfRuf('w:kampf:solo:solo1',G);wahr(n.tgRufe[0][1].text.includes('2 gewonnen, 1 verloren'),'Inhalt: '+n.tgRufe[0][1].text);
-  n.tgRufe.length=0;await knopfRuf('w:kampf:solo:gibtsnicht',G);gleich(n.tgRufe.map(r=>r[0]),['answerCallbackQuery']);wahr(n.tgRufe[0][1].text.includes('finde ich nicht mehr'),'unbekannte Partie im Fenster')}finally{n.ende()}});
+  n.tgRufe.length=0;await knopfRuf('w:kampf:solo:gibtsnicht',G);gleich(n.tgRufe.map(r=>r[0]),['answerCallbackQuery']);wahr(n.tgRufe[0][1].text.includes('Diese Partie'),'unbekannte Partie im Fenster')}finally{n.ende()}});
 await T('Fenster: jede Fassung höchstens 200 Zeichen, auch mit sechs Spielern und langen Namen',()=>{const lang='Der überaus langnamige Erzherzog von und zu Hinterdupfing am Inn';const s=stand();s.players=[0,1,2,3,4,5].map(i=>Object.assign({},s.players[i%2],{name:lang+' '+i}));
   for(const h of s.hist){h.s=[1,2,3,4,5,6].map(x=>x*1000+h.d*100);h.g=[1,2,3,4,5,6]}const b=bericht({meta:meta(),st:s,D,extra:{art:'solo'}});for(const k in b.fenster)wahr(b.fenster[k].length<=200&&b.fenster[k].length>0,k+': '+b.fenster[k].length)});
 await T('Worker: Art und Abschnitt wählbar, auch als Befehl in der Gruppe mit Bot-Namen; Einzelspiel nur auf Wunsch',async()=>{const n=netz(SPIELE);try{
@@ -94,9 +94,9 @@ await T('Worker: Art und Abschnitt wählbar, auch als Befehl in der Gruppe mit B
     const s=n.tgRufe.filter(r=>r[0]==='sendMessage');wahr(s.length&&s[0][1].text.includes('<b>'+w),t+' → '+(s[0]?s[0][1].text.slice(0,90):'nichts'));gleich(s.length,zahl,t+' Nachrichten:')}}finally{n.ende()}});
 await T('Worker: Hilfe, unbekannter Text, Gruppe ohne Befehl, kein Treffer, Server weg',async()=>{let n=netz(SPIELE);try{await ruf('/hilfe');wahr(n.tgRufe[0][1].text.includes('/analyse online · kampagne')&&n.tgRufe[0][1].text.includes('Knöpfe'),'Hilfe');n.tgRufe.length=0;
   await ruf('wie wird das Wetter');wahr(n.tgRufe.find(r=>r[0]==='sendMessage')[1].text.includes('nicht verstanden'),'unbekannt');n.tgRufe.length=0;await ruf('analysiere das letzte Spiel',undefined,{id:-5,type:'group'});gleich(n.tgRufe.length,0,'Gruppe ohne Befehl bleibt still:')}finally{n.ende()}
-  n=netz({});try{await ruf('/analyse');wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('nichts im Archiv')),'kein Treffer')}finally{n.ende()}
+  n=netz({});try{await ruf('/analyse');wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('keine beendete Partie')),'kein Treffer')}finally{n.ende()}
   n=netz(SPIELE);try{const e=Object.assign({},ENV,{REPORT_KEY:'falsch'});await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat:{id:7,type:'private'},text:'/analyse'}})}),e,null);
-    wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('Schublade')),'Fehlermeldung')}finally{n.ende()}});
+    wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('klemmt')),'Fehlermeldung')}finally{n.ende()}});
 const hol=async(pfad,env=ENV)=>{const r=await worker.fetch(new Request('https://bot.test'+pfad),env,null);return {status:r.status,text:await r.text(),typ:r.headers.get('content-type')}};
 await T('Seite: Übersicht zeigt nur beendete Partien, neueste zuerst (Online nach Ende), mit Filter',async()=>{const n=netz(SPIELE);try{const r=await hol('/b');gleich(r.status,200);wahr(r.typ.startsWith('text/html'),r.typ);
   const ids=[...r.text.matchAll(/class="zeile" href="\/b\/(\w+)\/(\w+)"/g)].map(m=>m[1]+'/'+m[2]);gleich(ids,['solo/solo1','online/on1','kampagne/camp1','tutorial/tut1','kampagne/campAlt','kampagne/campVor']);
@@ -141,7 +141,7 @@ await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirg
   const sp=Object.assign({},SPIELE,{campT:{id:'campT',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:[],goal:[]}}))}});
   await mitListe([R('campT',950,{camp:'maibaum:1',uid:'265zohaded'})],async()=>{const n=netz2(sp);try{await sag(env2(),'/analyse kampagne');const g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/camp1'),'nimmt camp1, nicht das Testgerät');
     const r=await worker.fetch(new Request('https://bot.test/b'),env2(),null),t=await r.text();wahr(!t.includes('campT')&&t.includes('camp1'),'Übersicht');gleich((await worker.fetch(new Request('https://bot.test/b/kampagne/campT'),env2(),null)).status,404)}finally{n.ende()}});
-  const n=netz2(Object.assign({},SPIELE,{on1:Object.assign({},SPIELE.on1,{devs:{0:{uid:'bhozkk3c9a'},1:{uid:'265zohaded'}}})}));try{await sag(env2(),'/analyse online');wahr(gesendet(n)[0].text.includes('nichts im Archiv'),'Online nur Testgeräte')}finally{n.ende()}});
+  const n=netz2(Object.assign({},SPIELE,{on1:Object.assign({},SPIELE.on1,{devs:{0:{uid:'bhozkk3c9a'},1:{uid:'265zohaded'}}})}));try{await sag(env2(),'/analyse online');wahr(gesendet(n)[0].text.includes('keine beendete Partie'),'Online nur Testgeräte')}finally{n.ende()}});
 
 await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Testgeräte)',async()=>{
   const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))}}),{cl:3});
@@ -159,7 +159,7 @@ await T('Runde und /neues: neue Changelog-Einträge genau einmal, mit Wolpis Spr
     wahr(t.includes('Karte Nr. 5 ist neu')&&t.includes('iPhone: Fehler &lt;b&gt; behoben')&&!t.includes('Nr. 3 '),t);wahr(!/<(?!\/?[bi]>)/.test(t),'nur <b> und <i>');wahr(t.startsWith('🐰 <b>Neues im Spiel</b>')&&/<i>[^<]+<\/i>$/.test(t),'Anfang und Schluss');
     gleich(await runde(e,99999),0,'nicht doppelt');n.o.cl=0;gleich(await runde(e,99999),0,'Seite weg: still');gleich(M.m.get('chg'),5);
     n.o.cl=5;n.tgRufe.length=0;await sag(e,'/neues');wahr(gesendet(n)[0].text.includes('Zuletzt neu im Spiel')&&gesendet(n)[0].text.includes('Nr. 5'),'/neues');
-    n.o.cl=0;n.tgRufe.length=0;await sag(e,'/neues');wahr(gesendet(n)[0].text.includes('Zeitung ist heute nicht gekommen'),'ohne Seite')}finally{n.ende()}
+    n.o.cl=0;n.tgRufe.length=0;await sag(e,'/neues');wahr(gesendet(n)[0].text.includes('Zeitung'),'ohne Seite')}finally{n.ende()}
   const c=Array.from({length:30},(_,i)=>[i+1,'held '+i]);gleich(neuesText(c),neuesText(c));wahr(neuesText(c).includes('… und 18 weitere'),'gekürzt');wahr(neuesText(c.slice(0,29))!==neuesText(c),'andere Sprüche');gleich(neuesText([]),'');
   gleich(changelogAus('kaputt'),[]);gleich(changelogAus(CL(2)).map(x=>x[0]),[1,2])});
 
@@ -305,5 +305,9 @@ await T('Tipps rotieren: je Chat kommt jeder Spruch einmal, bevor sich einer wie
   try{const alle=[];for(let i=0;i<DOOF.length*2;i++){n.tgRufe.length=0;await sag(e,'hast du einen Tipp?');alle.push(gesendet(n)[0].text)}
     gleich(new Set(alle.slice(0,DOOF.length)).size,DOOF.length);gleich(new Set(alle.slice(DOOF.length)).size,DOOF.length);wahr(alle[DOOF.length-1]!==alle[DOOF.length],'kein Spruch zweimal hintereinander');
     wahr(alle.every(t=>DOOF.includes(t.replace('🤪 ',''))),'nur bekannte Sprüche')}finally{n.ende()}});
+await T('Sprüche: jeder feste Satz hat mindestens drei Fassungen, keine doppelt, sauberes HTML, die Auswahl wechselt',async()=>{const {SPRUCH,spruch}=await import('./sprueche.mjs');
+  for(const [k,l] of Object.entries(SPRUCH)){wahr(l.length>=3&&new Set(l).size===l.length,k+': '+l.length);for(const t of l){wahr(t.replace(/<\/?b>/g,'').indexOf('<')<0&&t.length<400,k+': '+t);gleich((t.match(/<b>/g)||[]).length,(t.match(/<\/b>/g)||[]).length)}
+    const gesehen=new Set();for(let i=0;i<200;i++)gesehen.add(spruch(k));gleich(gesehen.size,l.length)}
+  for(const t of SPRUCH.klemmt)wahr(t.includes('klemmt')&&t.includes('noch einmal'),t);for(const t of SPRUCH.unklar)wahr(t.includes('nicht verstanden'),t);for(const t of SPRUCH.nurAdmins)wahr(t.includes('nur die Admins'),t);for(const t of SPRUCH.nurGruppe)wahr(t.includes('nur in einer Gruppe'),t);for(const t of SPRUCH.wer)wahr(t.includes('Wolpertinger'),t)});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
