@@ -11,19 +11,25 @@ Stand: 12/2026. Ausgangspunkt war ein Vergleich mit den Klassikern des Genres �
 - **Achtung Zufallsfolge:** Neue Zauber und Artefakte dürfen auf den alten Karten nicht mit ausgelost werden (wie die Einheiten mit `hb:1`), sonst verschieben sich die Kampagnenkarten.
 - **Wenig Zufall.** Nichts, was eine Partie durch Würfelglück entscheidet.
 
-## In Planung
+## Die drei großen Vorhaben
 
-### Belagerung (Mauern)
+Reihenfolge noch offen. Jedes ist für sich groß und braucht einen eigenen Plan, bevor gebaut wird.
+
+### 1. Belagerung (Mauern)
 
 Ziel: Städte mit Mauern sind echte Festungen. Kommt frühestens mit einer zweiten Kampagne und über den Schalter.
 
-Erster Entwurf, bewusst einfach und **ohne Kriegsgerät**:
+Entschieden:
+
+- **Kein Kriegsgerät zum Kaufen, keine Geräte als eigene Einheiten.** Wie im Vorbild gehört das Belagerungsgerät von selbst zum Angreifer.
+
+Entwurf:
 
 - Mauern hat nur eine Stadt mit **Zitadelle** (das Gebäude gibt es schon, heute +3 Verteidigung) und die neutralen Festungen (Burghausen, Kufstein …).
 - Im Kampf steht vor dem Verteidiger eine Mauer mit einem **Tor** in der Mitte.
 - Flieger kommen drüber. Fernkämpfer schießen drüber, machen hinter der Mauer aber nur halben Schaden.
 - Fußtruppen müssen durchs Tor. Das Tor hat Lebenspunkte; jede Einheit kann es einschlagen.
-- Der Angreifer hat **Böllerschützen** dabei: ein Schuss aufs Tor je Runde, von selbst, nichts zu kaufen.
+- Der Angreifer hat **Böllerschützen** dabei: ein Schuss aufs Tor je Runde, von selbst.
 - Keine Türme, kein Graben (erst einmal).
 
 Was daran hängt:
@@ -35,35 +41,34 @@ Was daran hängt:
 Offene Fragen:
 
 - Mauer schon mit der Zitadelle oder als eigenes, teureres Gebäude?
-- Bekommt der Verteidiger etwas Eigenes (z. B. Pech vom Tor)?
+- Bekommt der Verteidiger etwas Eigenes (im Vorbild schossen Türme von selbst mit)?
 - Im freien Spiel als Auswahl beim Anlegen oder fest auf neuen Karten?
 
-### Karte „Chiemsee“ (nur auf dem Schiff)
+### 2. Neue Fraktion: Bergmagier (mit eigenen Zaubern)
 
-Idee des Spielers: Man bewegt sich nur auf dem Wasser und nimmt die Orte rund um den See ein.
+Idee des Spielers: eine vierte Fraktion aus den Bergen, die die neuen Zauber mitbringt – ganz oder zum Teil.
 
-Erster Entwurf:
+Entwurf:
 
-- Eigene Karte mit eigenen Funktionen (wie „Wasserburg“ und „Hinterm Berg“) – berührt weder die große Karte noch die Kampagne.
-- **Der See ist das begehbare Gelände, das Land ist gesperrt.** Helden werden als Chiemsee-Plätte gezeichnet. Kein Ein- und Aussteigen, die Wegfindung bleibt, wie sie ist.
-- Orte am Ufer sind Häfen: Prien-Stock, Gstadt, Seebruck, Chieming, Übersee-Feldwies, Bernau-Felden, Rimsting, Breitbrunn.
-- Mitte: Herreninsel (Schloss, großer Schatz), Fraueninsel (Kloster), Krautinsel.
-- Auf dem Wasser: Treibgut (Rohstoffe), Fässer (Truhen), Fischerhütten auf Pfählen (Minen), Seeungeheuer als Wächter (Waller, Nixen, Seedrache).
-- Gelände auf dem See: Schilf (bremst wie Sumpf), Untiefen (gesperrt), Mündung der Tiroler Achen, Abfluss der Alz bei Seebruck.
+- **Die Zauber gehören zur Fraktion:** Nur die Magiergilde einer Bergmagier-Stadt lehrt sie. Die Gilden der drei alten Fraktionen bleiben unverändert – damit bleibt auch die Kampagne unberührt.
+- Gegenstück zur Horde (die hat nur Magiergilde I): schwächere Truppen, dafür die stärkste Magie.
+- Truppen aus den Alpensagen. Vieles gibt es schon als neutrale Kreatur mit Bild: Wolpertinger, Weiße Gams, Percht, Tatzelwurm, Venedigermandl, Bergriese. Die **Venedigermandl** sind in der Sage zaubernde Schatzsucher im Gebirge – die geborenen Bergmagier.
+- Wo sie zu Hause sind: Berchtesgaden, Reit im Winkl, Ruhpolding, Untersberg.
+
+Was daran hängt:
+
+- Sieben Stufen mit Aufwertung, Stadtbilder, Helden, Bilder für alles.
+- Jede Paarung gegen die drei anderen Fraktionen messen (`tests/duell.js`), dazu die Schwierigkeit.
+- Die KI muss jeden neuen Zauber einsetzen können.
+- Werden neutrale Kreaturen zu Fraktionstruppen, dürfen sich ihre Werte nicht ändern – sie stehen auch auf den Kampagnenkarten.
 
 Offene Fragen:
 
-- Kämpfe auf Deck (eigener Hintergrund, gleiche Einheiten) oder am Ufer?
-- Wie viele Spieler? Vier Startorte böten sich an: Prien (West), Seebruck (Nord), Chieming (Ost), Übersee (Süd).
-- Der echte See ist nicht symmetrisch → Fairness je Startort messen wie bei den anderen Karten.
+- Lernt die Zauber jeder, der eine Bergmagier-Stadt erobert und die Gilde besucht (macht Erobern reizvoll), oder nur Bergmagier-Helden?
+- Welche Zauber genau, und wie viele Stufen hat ihre Gilde?
+- Wie heißt die Fraktion im Spiel?
 
-## Vorschläge zur Auswahl
-
-### Neue Zauber
-
-Heute: 8 Kampfzauber in zwei Stufen (Magischer Pfeil, Eile, Verlangsamen, Segen, Steinhaut · Blitzschlag, Wiederbelebung, Inferno).
-
-Vorschläge – jeder soll etwas können, was es noch nicht gibt:
+Zauber zur Auswahl – jeder soll etwas können, was es noch nicht gibt (heute: Magischer Pfeil, Eile, Verlangsamen, Segen, Steinhaut · Blitzschlag, Wiederbelebung, Inferno):
 
 | Zauber | Wirkung | Stufe |
 |---|---|---|
@@ -85,7 +90,33 @@ Für die Karte (gäbe es zum ersten Mal):
 - **Heimweg:** Held steht sofort in der nächsten eigenen Stadt, der Tag ist für ihn vorbei.
 - **Gipfelblick:** deckt einen großen Umkreis auf.
 
-Zu bedenken: Die Magiergilde lost aus allen Zaubern einer Stufe aus – mehr Zauber heißt mehr Abwechslung, aber auch mehr Unterschied zwischen zwei Partien. Die KI muss jeden neuen Zauber einsetzen können. Die Horde hat nur Magiergilde I.
+### 3. Karte „Chiemsee“ (nur auf dem Schiff)
+
+Idee des Spielers: Man bewegt sich nur auf dem Wasser und nimmt die Orte rund um den See ein.
+
+Entschieden:
+
+- **Neue feste Karte**, berührt die Kampagne nicht.
+- **Geografisch korrekt, nicht symmetrisch.**
+- **Kämpfe dort, wo man gerade ist:** auf offenem See an Deck, in Ufernähe am Ufer, an einer Stadt vor der Stadt.
+
+Entwurf:
+
+- Eigene Funktionen wie bei „Wasserburg“ und „Hinterm Berg“.
+- **Der See ist das begehbare Gelände, das Land ist gesperrt.** Helden werden als Chiemsee-Plätte gezeichnet. Kein Ein- und Aussteigen, die Wegfindung bleibt, wie sie ist.
+- Orte am Ufer sind Häfen: Prien-Stock, Gstadt, Seebruck, Chieming, Übersee-Feldwies, Bernau-Felden, Rimsting, Breitbrunn.
+- Mitte: Herreninsel (Schloss, großer Schatz), Fraueninsel (Kloster), Krautinsel.
+- Auf dem Wasser: Treibgut (Rohstoffe), Fässer (Truhen), Fischerhütten auf Pfählen (Minen), Seeungeheuer als Wächter (Waller, Nixen, Seedrache).
+- Gelände auf dem See: Schilf (bremst wie Sumpf), Untiefen (gesperrt), Mündung der Tiroler Achen, Abfluss der Alz bei Seebruck.
+- Drei Kampfhintergründe: Deck, Ufer, Hafen.
+
+Offene Fragen:
+
+- Wie viele Spieler? Vier Startorte böten sich an: Prien (West), Seebruck (Nord), Chieming (Ost), Übersee (Süd).
+- Weil die Karte nicht symmetrisch ist: Fairness je Startort messen und über Startgold ausgleichen, wie bei „Wasserburg“.
+- Unterscheiden sich die Kämpfe an Deck (weniger Platz, andere Hindernisse) oder ist nur der Hintergrund anders?
+
+## Kleinigkeiten
 
 ### Neue Artefakte (Tracht)
 
@@ -124,13 +155,12 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 ## Hinten angestellt
 
 - **Andere Bilder für Truhen und Schatzorte** (Fass, Schmugglerkiste, Opferstock …) – nur Optik.
-- **Vierte Fraktion „Bergvolk“** aus den Sagenwesen (Wolpertinger, Gams, Percht, Tatzelwurm, Venedigermandl, Bergriese). Im Hinterkopf behalten; jede Paarung müsste neu gemessen werden.
 - **Anwerben auf der Karte:** Almhütten oder Wolpertinger-Bauten, die jede Woche Kreaturen stellen. Noch nicht entschieden.
-- **Kriegsgerät** (Marketenderin, Brotzeitwagen, Böllerkanone zum Kaufen). Für die Belagerung nicht nötig; nur falls die einfache Fassung zu flach ist.
 - **Aufstellung vor dem Kampf, Zustände wie Gift oder Furcht.** Noch nicht besprochen.
 
 ## Verworfen
 
+- **Kriegsgerät zum Kaufen** (Marketenderin, Brotzeitwagen, Böllerkanone als eigene Einheiten): wird zu komplex; bei der Belagerung gehört das Gerät von selbst dazu.
 - **Wochenereignisse:** bringen zu viel Zufall.
 - **Schatzsuche** (Kartenstücke sammeln, Schatz ausgraben): gefällt nicht.
 - **Bewachte Schatzorte:** gibt es im Kern schon.
