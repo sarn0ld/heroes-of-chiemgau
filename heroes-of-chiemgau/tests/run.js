@@ -842,6 +842,14 @@ T('kampagne: kompakter Spielstand ist klein, nur Latin-1, lädt identisch; eigen
   const back=JSON.stringify({terr:G.terr,fog:G.fog,objs:G.objs,heroes:G.heroes,players:G.players,camp:G.camp,labels:G.labels,day:G.day});
   return {full,cs:cs.length,cz:/"cz":1/.test(cs),latin:!/[^\x00-\xff]/.test(cs),same:ref===back,free:auto1===free0&&!/"camp":\{/.test(auto1)}});
  ok(r.cz,'kompakt gespeichert');ok(r.latin,'nur Latin-1');ok(r.cs<r.full/2,`nicht kleiner: ${r.cs} von ${r.full}`);ok(r.same,'geladener Stand weicht ab');ok(r.free,'Einzelspiel in kk_auto verändert')});
+T('kampagne: Endbericht geht schon beim Sieg raus, nicht erst nach den Abschlussdialogen – und nur einmal (Kapitel und Tutorial)',async pg=>{
+ for(const c of ['maibaum','tut']){const r=await pg.evaluate(async c=>{localStorage.removeItem('kk_cs_'+c);localStorage.removeItem('kk_cp_tut');closeModal();const seq=[];const orig=window.autoReport,cs=window.campSay;
+   campStart(c,c==='tut'?0:4);/* Kapitel V: mit Schlusswort und Nachwort */G.camp.fired.push('start');await sleep(400);closeModal();
+   window.autoReport=(w,k)=>{if(!k||k==='ende')seq.push('ende:'+w)};window.campSay=function(a){if(a&&a.length)seq.push('say');return cs.apply(this,arguments)};
+   const p=campEnd(true,false,'Test');
+   for(let i=0;i<80&&!document.querySelector('#modal .endp');i++){const g=document.getElementById('sayGo');if(g){const pn=performance.now;performance.now=()=>pn.call(performance)+1e6;try{g.click()}finally{performance.now=pn}}await sleep(100)}await p;
+   window.autoReport=orig;window.campSay=cs;return {seq:seq.join(),endp:!!document.querySelector('#modal .endp')}},c);
+  ok(r.endp,c+': Endbildschirm fehlt');ok(/^ende:0(,say)+$/.test(r.seq),c+': Endbericht zuerst und genau einmal, dann die Dialoge – ist '+r.seq)}});
 T('kampagne: Einzelspiel läuft neben der Kampagne weiter – Hauptmenü bietet es an, Kampagne hat eigenes Weiterspielen, kein Abbruchbericht; alter Kampagnenstand in kk_auto wird übernommen',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_cs_maibaum');const reps=[];const orig=window.autoReport;window.autoReport=(w,k)=>{reps.push(k||'ende')};
   __start();const d0=G.day=7;autoSave();A.menu();await sleep(200);
