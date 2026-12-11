@@ -4,7 +4,8 @@
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather), REPORT_KEY (Leseschlüssel der Spielberichte am Online-Server).
 // Der Bot liest nur (Berichtsliste und Spielstände) und schreibt nichts ins Spiel.
 import {bericht,geraet,DOOF} from './analyse.mjs';
-import {kandidaten,zusatz,artVon,eigen,eigenOnline,geraetAus} from './auswahl.mjs';
+import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
+import {geraetAus,spitznamen,nenn,SPITZ_RE} from './geraete.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {spruch} from './sprueche.mjs';
@@ -19,7 +20,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE_REST='\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -123,15 +124,15 @@ export function offene(L,arten,jetzt){const G=new Map();
     if(r.t<g.erst)g.erst=r.t;if(r.t>g.letzt.t)g.letzt=r;if(m.kind==='ende'||m.kind==='abort')g.zu=true;const t=String(m.kind||'').match(/^camp:teil(\d+)$/);if(t)g.teil=Math.max(g.teil,+t[1])}
   const neu=new Map();for(const g of G.values()){if(!g.uid)continue;const k=g.uid+'|'+g.art+'|'+String((g.letzt.meta.camp||'').split(':')[0]),a=neu.get(k);if(!a||g.erst>a.erst)neu.set(k,g)}
   return [...neu.values()].filter(g=>!g.zu&&arten.includes(g.art)&&jetzt-g.letzt.t<OFFEN_TAGE*864e5).sort((a,b)=>b.letzt.t-a.letzt.t).slice(0,8)}
-const offenZeile=(g,jetzt)=>{const m=g.letzt.meta,c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
+const offenZeile=(g,jetzt,N)=>{const m=g.letzt.meta,c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
   const kopf=g.art==='kampagne'?'📜 <b>Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+escT(mis.n)+'“':'')+'</b>':g.art==='tutorial'?'🎒 <b>Tutorial</b>'+(mis&&mis.parts?' · Abschnitt '+(g.teil||1)+(mis&&mis.parts?' von '+(Array.isArray(mis.parts)?mis.parts.length:mis.parts):''):''):'⚔️ <b>Einzelspiel · '+escT(D.m[m.map]||'Karte')+'</b>';
   /* Im Tutorial sagt die Aufstellung nichts (immer Juli, Heinz kommt erst am Schluss); das Gerät ohne Systemversion, damit die Zeile am Handy nicht umbricht */
-  const wer=g.art==='tutorial'?'':g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):pl.map(p=>p.n).join(' gegen '),ger=geraet(m).replace(/ \([^)]*\)/,'');
+  const wer=g.art==='tutorial'?'':g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):pl.map(p=>p.n).join(' gegen '),ger=nenn(m,N);
   return kopf+' · Tag '+(m.day||1)+(wer?'\n'+escT(wer):'')+'\nZuletzt gespielt vor '+dauer(jetzt-g.letzt.t)+(ger?' · '+escT(ger):'')};
 /* art: '' = Online, Kampagne und Tutorial (Einzelspiele nur auf Wunsch, wie bei /analyse) */
 export async function standText(env,jetzt,art){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env);jetzt=jetzt||Date.now();
-  const arten=art?[art]:['online','kampagne','tutorial'],off=offene(L,arten,jetzt).map(g=>offenZeile(g,jetzt));
+  const arten=art?[art]:['online','kampagne','tutorial'],N=await geraeteNamen(env,L),off=offene(L,arten,jetzt).map(g=>offenZeile(g,jetzt,N));
   const G=!arten.includes('online')?[]:(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
     .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&laeuft(x.st,jetzt-(x.g.updated||0))).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
   if(!G.length&&!off.length)return {text:'🐰 <b>Stand der Dinge</b>\nGerade läuft '+(art?ARTWORT[art]:'keine Partie')+'. '+spruch('friedlich'),sticker:'schlafen'};
@@ -140,12 +141,48 @@ export async function standText(env,jetzt,art){
     return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(aufstellung(P))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
   return {text:'🐰 <b>Stand der Dinge</b>\n\n'+z.concat(off).join('\n\n'),sticker:!G.length?'bin-unterwegs':lahm?'wo-bleibst-du':'wer-ist-dran'}}
 
+/* Spitznamen der Geräte: Zuordnung aus dem Gedächtnis holen, neue Geräte ergänzen und merken */
+async function geraeteNamen(env,L){const M=merk(env);let g={};try{g=(M&&await M.lies('spitz'))||{}}catch(e){}const r=spitznamen(L,g);if(r.neu&&M)try{await M.schreib('spitz',r.gemerkt)}catch(e){}return r.namen}
+
+/* ---- „Wie spielt das Pixel 8?“ – Auswertung über mehrere Partien eines Geräts ----
+   Die letzten zehn beendeten Partien (nicht online) genau eines Geräts: Bilanz, Kämpfe, gefallene Helden, wann Niederlagen enden, ob es besser wird, ein Tipp.
+   Trifft die Angabe mehrere Geräte („iPhone“), nimmt er das zuletzt aktive und nennt die anderen beim Spitznamen. Keine Namen, keine Kennungen. */
+const mittelw=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,komma=v=>(Math.round(v*10)/10+'').replace('.',',');
+export async function geraeteBericht(env,L,N,ger,art,z,tipp){
+  const S=env.SERVER||SERVER,ARTN={kampagne:'Kampagne',tutorial:'Tutorial',solo:'Einzelspiel'};
+  let E=L.filter(r=>{const m=r.meta||{},a=artVon(m);return m.kind==='ende'&&a!=='online'&&ger.f(m)&&(!art||a===art)&&(!z||(r.t>=z.von&&r.t<z.bis))}).sort((a,b)=>b.t-a.t);
+  const uids=[...new Set(E.map(r=>r.meta.uid).filter(Boolean))];let andere=[];
+  if(!ger.uid&&uids.length>1){const u=uids[0];andere=uids.slice(1).map(x=>N.get(x)).filter(Boolean).map(e=>e.spitz);E=E.filter(r=>r.meta.uid===u)}
+  const wo=(art?' · '+ARTN[art]:'')+(z?' · '+escT(z.n):'');
+  if(!E.length)return {text:'🐰 '+spruch('nichts')+' keine beendete Partie von diesem Gerät ('+escT(ger.n)+')'+(art||z?' mit dieser Einschränkung':'')+' gefunden.',knoepfe:null};
+  const name=nenn(E[0].meta,ger.uid||andere.length?new Map([[E[0].meta.uid,{...(N.get(E[0].meta.uid)||{spitz:''}),zeig:!!N.get(E[0].meta.uid)}]]):N),alle=E.length;E=E.slice(0,10);
+  const B=(await Promise.all(E.map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?t='+r.token),st=stand(g);if(!st)return null;try{const b=bericht({meta:r.meta,st,D,extra:zusatz(L,r,null)});return b.kenn?{r,k:b.kenn,art:b.art}:null}catch(e){return null}}))).filter(Boolean);
+  if(!B.length)throw new Error('keine Stände');
+  const n=B.length,sg=B.filter(x=>x.k.sieg).length,w=B.reduce((a,x)=>a+x.k.w,0),l=B.reduce((a,x)=>a+x.k.l,0),ueb=B.reduce((a,x)=>a+x.k.uebermut,0),gef=B.reduce((a,x)=>a+x.k.gefallen,0),gefP=B.filter(x=>x.k.gefallen).length;
+  const verl=B.filter(x=>x.k.sieg===false).map(x=>x.k.tage).sort((a,b)=>a-b),br=mittelw(B.map(x=>x.k.brezen)),datum=t=>{const d=new Date(t+36e5);return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.'};
+  const Z=['🐰 <b>Wie spielt: '+escT(name)+'</b>'+wo,(n===1?'Eine beendete Partie':'Die letzten '+n+' beendeten Partien')+(alle>n?' von '+alle:'')+' · '+datum(B[n-1].r.t)+(n>1?' bis '+datum(B[0].r.t):''),''];
+  Z.push('🏆 '+sg+' gewonnen, '+(n-sg)+' verloren');
+  {const kap=L.filter(r=>{const m=r.meta||{};return m.kind==='ende'&&m.uid===E[0].meta.uid&&artVon(m)==='kampagne'&&(m.pl||[])[m.win]&&!m.pl[m.win].ai}).map(r=>+String(r.meta.camp).split(':')[1]).filter(x=>x>=0);
+    if(kap.length&&(!art||art==='kampagne'))Z.push('📜 Kampagne: bis Kapitel '+(Math.max(...kap)+1)+' geschafft')}
+  if(w+l)Z.push('⚔️ Kämpfe: '+w+' gewonnen, '+l+' verloren ('+Math.round(100*w/(w+l))+' %)'+(ueb?' · '+ueb+'-mal einen Stärkeren angegriffen und verloren':''));
+  Z.push(gef?'⚰️ Held gefallen: '+gef+'-mal, in '+gefP+' von '+n+' Partien':'🛡️ Kein Held gefallen');
+  if(verl.length>=2)Z.push('🏁 Niederlagen enden meist um Tag '+verl[verl.length>>1]+(verl[0]!==verl[verl.length-1]?' (Tag '+verl[0]+' bis '+verl[verl.length-1]+')':''));
+  Z.push('🥨 Im Schnitt '+komma(br)+' von 5 Brezen');
+  if(n>=4){const h=n>>1,neu2=mittelw(B.slice(0,h).map(x=>x.k.brezen)),alt2=mittelw(B.slice(n-h).map(x=>x.k.brezen)),d=neu2-alt2;
+    Z.push('📈 Entwicklung: '+(d>=0.4?'wird besser':d<=-0.4?'lässt nach':'bleibt gleich')+' – zuletzt '+komma(neu2)+', davor '+komma(alt2)+' Brezen')}
+  const ernst=l&&ueb>=Math.max(2,l*0.4)?'Vor dem Angriff die Stärke vergleichen – viele der verlorenen Kämpfe gingen gegen Stärkere.':gef>=n?'Der Held fällt zu oft. Erst Truppen sammeln, dann losziehen – und schwache Zweithelden nicht in Reichweite stehen lassen.':verl.length>=2&&verl[verl.length>>1]<=8?'Die Partien kippen früh. In der ersten Woche lieber Minen und Truppen holen als den Gegner suchen.':sg===n?'An den Zahlen ist nichts auszusetzen. Zeit für die nächste Stufe.':w+l&&w/(w+l)<0.7?'Zu viele Kämpfe gehen verloren. Lieber einen weniger führen und den mit voller Armee.':'Solide. Wer jetzt noch Verluste in gewonnenen Kämpfen drückt, holt die letzte Breze.';
+  Z.push('','💡 '+ernst);if(tipp)Z.push('🤪 Und von mir: '+escT(tipp));
+  if(andere.length)Z.push('','<i>Davon gibt es mehrere. Das war das zuletzt aktive; die anderen: '+andere.map(x=>'„'+escT(x)+'“').join(', ')+'.</i>');
+  const B0=env.BASIS||BASIS,kn=B.slice(0,4).map(x=>{const c=String(x.r.meta.camp||'').split(':');return {text:(x.art==='kampagne'?'Kap. '+(+c[1]+1):x.art==='tutorial'?'Tutorial':'Einzelspiel')+' · '+datum(x.r.t)+(x.k.sieg?' 🏆':''),url:B0+'/b/'+x.art+'/'+x.r.id}}),reihen=[];
+  for(let i=0;i<kn.length;i+=2)reihen.push(kn.slice(i,i+2));
+  return {text:Z.join('\n'),knoepfe:reihen,name}}
+
 /* ---- „Hat gestern nach 20 Uhr jemand gespielt?“ ----
    Alle Partien, zu denen im Zeitraum ein Bericht kam, je Gerät (ohne Namen – Wunsch des Spielers): von wann bis wann, was, welcher Tag, wie es steht.
    Abbrüche werden nicht eigens ausgewiesen (laut Spieler nicht interessant); bei Kampagne und Tutorial steht der wievielte Anlauf des Geräts im Kapitel es war.
    Online-Partien kennen kein Gerät: Sie stehen am Schluss, wenn im Zeitraum zuletzt gezogen wurde. */
 export async function gespieltText(env,z,art,ger,jetzt){
-  const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env),G=new Map();jetzt=jetzt||Date.now();
+  const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env),G=new Map(),N=await geraeteNamen(env,L);jetzt=jetzt||Date.now();
   for(const r of L){const m=r.meta||{},a=artVon(m);if(!m.gid||a==='online')continue;let g=G.get(m.gid);if(!g)G.set(m.gid,g={gid:m.gid,art:a,uid:m.uid||'',camp:m.camp||'',erst:r.t,von:0,bis:0,letzt:null,ende:null,teil:0});
     if(r.t<g.erst)g.erst=r.t;if(m.kind==='ende')g.ende=r;const t=String(m.kind||'').match(/^camp:teil(\d+)$/);if(t)g.teil=Math.max(g.teil,+t[1]);
     if(m.kind!=='abort'&&r.t>=z.von&&r.t<z.bis){if(!g.von||r.t<g.von)g.von=r.t;if(r.t>g.bis)g.bis=r.t;if(!g.letzt||r.t>g.letzt.t)g.letzt=r}}
@@ -156,7 +193,7 @@ export async function gespieltText(env,z,art,ger,jetzt){
     const was=g.art==='kampagne'?'📜 Kapitel '+(+c[1]+1)+(mis?' „'+escT(mis.n)+'“':''):g.art==='tutorial'?'🎒 Tutorial'+(mis&&mis.parts?' · Abschnitt '+(g.teil||1):''):'⚔️ Einzelspiel · '+escT(D.m[m.map]||'Karte');
     const aus=g.ende&&g.ende.t<z.bis?(pl[m.win]&&!pl[m.win].ai?' · <b>gewonnen</b>':' · verloren'):'';
     return uhr(g.von,mehrTage)+(g.bis-g.von>5*60000?'–'+uhr(g.bis):'')+' · '+was+' · Tag '+(m.day||1)+aus+(g.anlauf>1?' · '+g.anlauf+'. Anlauf':'')};
-  const jeGeraet=new Map();for(const g of da.sort((a,b)=>a.von-b.von)){const key=g.uid||geraet(g.letzt.meta);if(!jeGeraet.has(key))jeGeraet.set(key,{n:geraet(g.letzt.meta).replace(/ \([^)]*\)/,'')||'unbekanntes Gerät',l:[],bis:0});const e=jeGeraet.get(key);e.l.push(g);e.bis=Math.max(e.bis,g.bis)}
+  const jeGeraet=new Map();for(const g of da.sort((a,b)=>a.von-b.von)){const key=g.uid||geraet(g.letzt.meta);if(!jeGeraet.has(key))jeGeraet.set(key,{n:nenn(g.letzt.meta,N),l:[],bis:0});const e=jeGeraet.get(key);e.l.push(g);e.bis=Math.max(e.bis,g.bis)}
   const B=[...jeGeraet.values()].sort((a,b)=>b.bis-a.bis).slice(0,8).map(e=>'📱 <b>'+escT(e.n)+'</b>\n'+e.l.slice(-6).map(zeile).join('\n')+(e.l.length>6?'\n… und '+(e.l.length-6)+' frühere':''));
   let on=[];if((!art||art==='online')&&!ger)on=(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
     .map(g=>({g,st:stand(g)})).filter(x=>x.g&&x.st&&!eigenOnline(x.g)&&x.g.updated>=z.von&&x.g.updated<z.bis&&(x.st.players||[]).filter(p=>!p.ai).length>=2).sort((a,b)=>b.g.updated-a.g.updated).slice(0,4)
@@ -211,10 +248,12 @@ async function antworteKern(env,msg,P){
   /* „Stand“ geht vor: „Wolpi, Stand der Kampagne“ ist keine Analyse – außer es steht ausdrücklich Analyse oder Bericht da */
   /* Auch als Frage: „gibt es gerade Solo-Partien?“, „spielt gerade jemand?“ → Stand; „wie war das letzte Spiel?“ → Bericht */
   const DAVOR=/davor|vorletzt|vorherige|vorige|(?:eine[ns]?|noch) (?:weiter )?zurück/i;
-  const ANALYSE=/analy|bericht|davor|vorletzt|vorherige|vorige|(?:eine[ns]?|noch) (?:weiter )?zurück|wie (?:war|lief|ging)|wann (?:war|lief|endete)|(?:das|die|der) letzte[nrs]?(?:[^a-zäöüß]|$)|wer hat (?:gewonnen|verloren|gesiegt)|sieger|gewinner|ausgegangen|ergebnis|letzte[snr]? (?:spiel|partie|runde|kapitel|kampagne|online|tutorial|einzel|solo)|zuletzt gespielt/i;
+  const ANALYSE=/analy|bericht|wie spiel(?:t|en) (?:das|der|die|dein|mein|unser)|spielweise|davor|vorletzt|vorherige|vorige|(?:eine[ns]?|noch) (?:weiter )?zurück|wie (?:war|lief|ging)|wann (?:war|lief|endete)|(?:das|die|der) letzte[nrs]?(?:[^a-zäöüß]|$)|wer hat (?:gewonnen|verloren|gesiegt)|sieger|gewinner|ausgegangen|ergebnis|letzte[snr]? (?:spiel|partie|runde|kapitel|kampagne|online|tutorial|einzel|solo)|zuletzt gespielt/i;
   const standW=/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug|was läuft|läuft (?:gerade|grad|was)|laufen (?:gerade|grad)|laufende|gibt es (?:gerade|grad|aktuell|laufende|offene)|(?:spielt|spielen) (?:gerade|grad)|wer spielt|offene partien|(?:gerade|grad|aktuell)[^.!?]{0,30}(?:partien?|spiele?)([^a-zäöüß]|$)/i.test(text)&&!ANALYSE.test(text);
-  const GERAET=/iphone|pixel|samsung|galaxy|android|sm-[a-z]?\d/i;
-  const wort=ruf&&!standW&&(ANALYSE.test(text)||GERAET.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
+  const GERAET={test:t=>/iphone|pixel|samsung|galaxy|android|sm-[a-z]?\d/i.test(t)||SPITZ_RE.test(t)};
+  /* Auswertung über mehrere Partien eines Geräts: „Wie spielt …?“, „Überblick“, „alle Partien“, „insgesamt“ */
+  const GESAMT=/wie spiel(?:t|en)|spielweise|gesamt|insgesamt|überblick|übersicht|über mehrere|alle (?:spiele|partien)|mehrere (?:spiele|partien)|letzten (?:\d+|[a-zäöüß]+) (?:spiele|partien)|profil/i;
+  const wort=ruf&&!standW&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
   const sonst=ruf&&!wort,gem=!m&&(privat||ruf),frei=sonst||(!m&&privat);
   /* Faden: Wolpi merkt sich je Chat zehn Minuten lang, worum es zuletzt ging (Stand oder Bericht, welche Art). Eine Nachfrage ohne Art („Wann war das letzte?“ nach „Gibt es Solo-Partien?“)
      meint dann dieselbe Art; nur eine Art („und online?“) nach einem Stand meint wieder den Stand. Gilt nur für Sätze, nicht für Befehle. */
@@ -230,7 +269,7 @@ async function antworteKern(env,msg,P){
     if(/(^|[^a-zäöüß])(ki|ai|k\.i\.)([^a-zäöüß]|$)|künstliche intelligenz|chat ?gpt|(^|[^a-zäöüß])gpt|claude|gemini|sprachmodell|roboter|maschine|bist du (?:ein(?:e|er)? )?(?:bot|mensch|echt|programm|computer)|(?:ein )?echter? (?:mensch|hase|wolpertinger)|wer (?:hat dich|steuert|schreibt)|lebst du/i.test(text)){P.a='ki';await klebe(env,chat,'ich-wars-nicht',true);return sende('🐰 '+spruch('ki'))}
     if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 '+spruch('wer')+'\nWas ich alles kann: /hilfe')}
     if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 '+spruch('sticker')+'\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
-    if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
+    if(!GERAET.test(text)&&/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
@@ -238,9 +277,9 @@ async function antworteKern(env,msg,P){
       return sende('🐰 <b>'+spruch('statistik')+'</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
   /* Wer hat wann gespielt? Zeitangabe + „gespielt/jemand/los“ – oder /gespielt [Zeitraum] (ohne Angabe: die letzten 24 Stunden). Geht vor Stand und Bericht, außer es ist ausdrücklich nach einer Analyse gefragt. */
   {const zt=m?m[2]||'':text,zr=(m||gem)?zeitAus(zt):null,GESP=/gespielt|gezockt|(?:spielt|spielte|spielten)(?:[^a-zäöüß]|$)|jemand|(?:^|[^a-zäöüß])los(?:[^a-zäöüß]|$)|aktiv|partien|runden?(?:[^a-zäöüß]|$)|unterwegs/i;
-    if(cmd==='gespielt'||(gem&&!/analy|bericht|wie (?:war|lief|ging)/i.test(text)&&((zr&&GESP.test(text))||(!standW&&/(?:hat|haben|wer hat)[^.!?]{0,40}(?:gespielt|gezockt)/i.test(text))))){
+    if(cmd==='gespielt'||(gem&&!/analy|bericht|wie (?:war|lief|ging)/i.test(text)&&!(GESAMT.test(text)&&GERAET.test(text))&&((zr&&GESP.test(text))||(!standW&&/(?:hat|haben|wer hat)[^.!?]{0,40}(?:gespielt|gezockt)/i.test(text))))){
       const z=zr||{von:Date.now()-864e5,bis:Date.now(),n:'in den letzten 24 Stunden'},ga=artAus(zt);P.a='gespielt:'+z.n+(ga?':'+ga:'');
-      let s;try{const L=await holListe(env),gg=geraetAus(zt,L);if(gg)P.a+=':@'+gg.n;s=await gespieltText(env,z,ga,gg)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
+      let s;try{const L=await holListe(env),gg=geraetAus(zt,L,await geraeteNamen(env,L));if(gg)P.a+=':@'+gg.n;s=await gespieltText(env,z,ga,gg)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       await klebe(env,chat,s.sticker,true);return sende(s.text)}}
   if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
@@ -252,14 +291,20 @@ async function antworteKern(env,msg,P){
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
-  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
+  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
     const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
     let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
     /* „Kapitel 4“ meint die Kampagne; „und die davor?“ blättert im Faden eine Partie zurück (gleiche Art, gleiches Gerät, gleiches Kapitel), „vorletzte“ geht auch ohne Faden */
     let kap=kapAus(arg);const weiter=!m&&DAVOR.test(text),fa=fad&&fad.weg==='analyse'?fad:null,neuArt=!!art,neuKap=kap>=0;if(kap>=0)art='kampagne';let neuGer=false;
     if(kap===99)return sende('🐰 So viele Kapitel hat die Kampagne nicht – es sind '+D.c[KAP_C].ms.length+'.');
-    if(L){ger=geraetAus(arg,L);neuGer=!!ger;if(!m&&!ger){if(!art)art=fart;if(fad&&fad.ger)ger=geraetAus(fad.ger,L)}}else if(!m&&!art)art=fart;
+    const N=L?await geraeteNamen(env,L):null,gesamt=GESAMT.test(arg||'');
+    if(L){ger=geraetAus(arg,L,N);neuGer=!!ger;if(!m&&!ger){if(!art&&!gesamt)art=fart;if(fad&&fad.ger)ger=geraetAus(fad.ger,L,N)}}else if(!m&&!art)art=fart;
+    if(L&&gesamt){P.weg='analyse';P.art=art;P.ger=ger?ger.n:'';
+      if(!ger){P.a='geraet:?';const liste=[...N.entries()].sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(([uid,e])=>nenn({...(L.find(r=>(r.meta||{}).uid===uid)||{}).meta},N).replace(/,.*$/,''));
+        return sende('🐰 Von welchem Gerät? Zum Beispiel: „Wie spielt '+escT(liste[0]||'das Pixel 8')+'?“\n\nIch kenne gerade: '+[...new Set(liste)].map(escT).join(' · '))}
+      P.a='geraet:'+ger.n+(art?':'+art:'');let g;try{g=await geraeteBericht(env,L,N,ger,art,zeitAus(arg||''),DOOF[await naechsterTipp(env,chat)])}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
+      if(g.name)P.ger=g.name.replace(/,.*$/,'');return sende(g.text,false,g.knoepfe&&g.knoepfe.length?g.knoepfe:undefined)}
     if(!m&&kap<0&&fa&&fa.kap>=0&&!neuArt&&art==='kampagne')kap=fa.kap;
     /* eine Nachfrage ohne neue Angabe bleibt bei der Partie, die gerade gezeigt wird („und die Kämpfe?“ nach „die davor“) */
     const zurueck=weiter?(fa?(fa.zurueck||0)+1:1):!m&&fa&&!neuArt&&!neuKap&&!neuGer&&!/letzte|neueste|zuletzt/i.test(text)?(fa.zurueck||0):0;

@@ -368,5 +368,32 @@ await T('„Wer hat gespielt?“: Partien im Zeitraum je Gerät ohne Namen, mit 
       r=await frag('hat jemand gespielt?');gleich(r.a,'gespielt:in den letzten 24 Stunden');
       r=await frag('wie war das Spiel gestern?');wahr(r.a.startsWith('analyse'),r.a);r=await frag('spielt gerade jemand?');gleich(r.a,'stand');
       const vor=M.m.get('log').length;n.tgRufe.length=0;await sag(e2,'hat gestern jemand gespielt?',G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor)})}finally{n.ende()}});
+await T('Geräte unterscheiden: fester Spitzname je Kennung, gezeigt nur bei Verwechslungsgefahr, nie die Kennung; Frage nach dem Spitznamen trifft genau ein Gerät',async()=>{const {spitznamen,nenn,geraetAus,SPITZ}=await import('./geraete.mjs');
+  const A={dev:'ios',os:'iOS 18.7',scr:'375x812',app:true,uid:'geheim-aaa'},B={dev:'ios',os:'iOS 17.1',scr:'375x667',app:true,uid:'geheim-bbb'},C={dev:'android',m:'Pixel 8',os:'Android 10',app:true,uid:'geheim-ccc'},Dv={...A,app:false,uid:'geheim-ddd'};
+  const L=[R('1',10,A),R('2',20,B),R('3',30,C),R('4',40,Dv),R('5',50,{})],r=spitznamen(L,{}),N=r.namen;wahr(r.neu&&N.size===4,'vier Geräte');
+  const sp=[...N.values()].map(e=>e.spitz);gleich(new Set(sp).size,4);wahr(sp.every(x=>SPITZ.includes(x)),sp.join());
+  wahr(N.get('geheim-aaa').zeig&&N.get('geheim-bbb').zeig&&!N.get('geheim-ccc').zeig&&!N.get('geheim-ddd').zeig,'nur die zwei gleichen iPhone-Apps brauchen den Namen');
+  gleich(nenn(A,N),'kleines iPhone „'+N.get('geheim-aaa').spitz+'“, als App');gleich(nenn(C,N),'Pixel 8, als App');gleich(nenn(Dv,N),'kleines iPhone, im Browser');wahr(!/geheim/.test([A,B,C,Dv].map(m=>nenn(m,N)).join()),'keine Kennung');
+  /* Zuordnung bleibt, auch wenn alte Berichte wegfallen und neue Geräte dazukommen */
+  const r2=spitznamen([R('9',5,{...C,uid:'geheim-eee'}),R('2',20,B)],r.gemerkt);gleich(r2.namen.get('geheim-bbb').spitz,N.get('geheim-bbb').spitz);wahr(!sp.includes(r2.namen.get('geheim-eee').spitz),'neues Gerät, neuer Name');
+  const g=geraetAus('Wie spielt der '+N.get('geheim-bbb').spitz+'?',L,N);wahr(g&&g.uid==='geheim-bbb'&&g.f(B)&&!g.f(A)&&g.n==='kleines iPhone „'+N.get('geheim-bbb').spitz+'“',JSON.stringify(g));
+  const g2=geraetAus('kleines iPhone',L,N);wahr(g2&&!g2.uid&&g2.f(A)&&g2.f(B),'Größe trifft beide')});
+await T('Geräte-Analyse: „Wie spielt …?“ wertet die letzten beendeten Partien eines Geräts aus (Bilanz, Kämpfe, Helden, Brezen, Tipp, Knöpfe zu den Berichten), ohne Namen und Kennungen',async()=>{
+  const PX={dev:'android',m:'Pixel 8',os:'Android 10',app:true,uid:'px-geheim'},I1={dev:'ios',os:'iOS 18.7',scr:'375x812',app:true,uid:'i1-geheim'},I2={...I1,uid:'i2-geheim'};
+  const S=Object.assign({},SPIELE,{g1:SPIELE.camp1,g2:SPIELE.camp1,g3:SPIELE.solo1,g4:SPIELE.camp1,h1:SPIELE.camp1,h2:SPIELE.camp1}),M=merker(),e=env2(M),n=netz2(S),G={id:-5,type:'supergroup'};
+  const frag=async(q,ch)=>{n.tgRufe.length=0;await sag(e,q,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:(M.m.get('log')||[]).slice(-1)[0]?.a||'',k:g.length&&g[0].reply_markup?JSON.stringify(g[0].reply_markup):''}};
+  try{await mitListe([R('g1',5000,{...PX,camp:'maibaum:1'}),R('g2',4900,{...PX,camp:'maibaum:1',win:1}),R('g3',4800,{...PX}),R('g4',4700,{...PX,camp:'maibaum:0',kind:'abort'}),R('h1',4600,{...I1,camp:'maibaum:1'}),R('h2',4500,{...I2,camp:'maibaum:1'})],async()=>{
+      let r=await frag('Wie spielt das Pixel 8?');gleich(r.a,'geraet:Pixel 8');const t=r.text.replace(/<[^>]+>/g,'');
+      wahr(t.includes('Wie spielt: Pixel 8, als App')&&t.includes('Die letzten 3 beendeten Partien')&&/🏆 \d gewonnen, \d verloren/.test(t)&&t.includes('Brezen')&&t.includes('💡')&&t.includes('🤪'),t);
+      wahr(!/geheim|px-|Juli|Stefan|abgebrochen/.test(r.text+r.k),'keine Kennung, kein Name');wahr(r.k.includes('/b/kampagne/g1')&&r.k.includes('/b/solo/g3')&&!r.k.includes('g4'),r.k);
+      r=await frag('Wolpi, Überblick Pixel 8 Kampagne',G);gleich(r.a,'geraet:Pixel 8:kampagne');wahr(r.text.includes('letzten 2 beendeten')&&!r.k.includes('g3'),r.text);
+      /* zwei gleiche iPhones: das zuletzt aktive, das andere wird beim Spitznamen genannt – und ist darüber einzeln abfragbar */
+      r=await frag('wie spielt das kleine iPhone?');const sp=M.m.get('spitz');wahr(r.text.includes('„'+sp['i1-geheim']+'“')&&r.text.includes('die anderen: „'+sp['i2-geheim']+'“')&&r.k.includes('h1')&&!r.k.includes('h2'),r.text);
+      r=await frag('und wie spielt der '+sp['i2-geheim']+'?');wahr(r.k.includes('h2')&&!r.k.includes('h1')&&!/geheim/.test(r.text),r.text+r.k);
+      /* ohne Gerät fragt er nach und nennt, welche er kennt; die normale Analyse und „wer hat gespielt“ bleiben */
+      r=await frag('Zeig mir einen Überblick über alle Partien',{id:99,type:'private'});gleich(r.a,'geraet:?');   /* frischer Chat: im alten gälte das Gerät aus dem Faden weiter */
+      r=await frag('Zeig mir einen Überblick über alle Partien');wahr(r.a.startsWith('geraet:kleines iPhone'),r.a);r=await frag('Zeig mir einen Überblick über alle Partien',{id:99,type:'private'});wahr(r.text.includes('Von welchem Gerät')&&r.text.includes('Pixel 8'),r.text);
+      r=await frag('letztes Spiel auf dem Pixel 8');gleich(r.a,'analyse:@Pixel 8');r=await frag('wer spielt gerade?');gleich(r.a,'stand');
+      r=await frag('/gespielt diese woche');wahr(r.a.startsWith('gespielt:'),r.a)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

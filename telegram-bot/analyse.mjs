@@ -242,6 +242,9 @@ export function bericht({meta,st,D,extra}){
   const KNOPF={verlauf:'📈 Verlauf',land:'🏰 Land und Geld',kampf:'⚔️ Kämpfe',helden:'🦸 Helden',momente:'📜 Momente',ziele:art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele',preise:'🥨 Urteil'};
   /* Rohdaten für das Diagramm auf der Berichtsseite */
   const daten={tage:hist.map(r=>r.d),staerke:S,namen:P.map(p=>p.name||''),farben:P.map(p=>/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:null),sieger};
-  return {kurz,daten,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
+  /* Kennzahlen des Menschen (offline) für Auswertungen über mehrere Partien */
+  const kenn=(()=>{const i=ich!=null?ich:menschen[0];if(i==null)return null;const b=bilanz(i);return {sieg:hatGewonnen,tage,w:b.w,l:b.l,brezen:brezen(i),gefallen:gefallen(i).length,
+    uebermut:b.k.filter(x=>!x.sieg&&x.ang&&x.gvor>x.vor*1.3).length,held:(P[i]||{}).name||''}})();
+  return {kenn,kurz,daten,abschnitte:A,fenster:F,knoepfe:REIHE.filter(k=>A[k]).map(k=>[k,KNOPF[k]]),
 teile,laune:hatGewonnen===false?'niederlage':(extra&&extra.versuche>=3)?'endlich':'sieg',tempo:hatGewonnen===false?'':tempo((meta&&meta.day)||daten.tage.length,extra&&extra.vergleich,extra&&extra.vergleichArt),sticker:hatGewonnen===false?'oh-mei':hatGewonnen===true?'gut-gespielt':art==='online'?'gut-gespielt':'passt',art,titel};
 }
