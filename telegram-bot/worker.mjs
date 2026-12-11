@@ -9,7 +9,7 @@ import {geraetAus,spitznamen,nenn,SPITZ_RE} from './geraete.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {spruch,beutelSetzen,beutelHolen,beutelGeaendert} from './sprueche.mjs';
-import {zeitAus,uhr} from './zeitraum.mjs';
+import {zeitAus,uhr,berlin} from './zeitraum.mjs';
 import {neuesVonWolpi,WOLPI_NEU} from './wolpi-neues.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
@@ -21,7 +21,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE_REST='\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFehler oder Wünsche fürs Spiel? Sag es mir („Wolpi, ich habe einen Bug gefunden: …“), ich schreibe es für den Baumeister auf. Für Witze, Orakel und Geplauder bin ich auch zu haben.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -301,6 +301,11 @@ async function antworteKern(env,msg,P){
   if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(hilfe())}
   /* Kleine Fragen an Wolpi selbst – gehen vor, weil ihre Wörter sonst als Bericht oder Stand gelesen würden („alle Berichte“, „Link zum Spiel“) */
   if(gem){const B=env.BASIS||BASIS,SP=env.SPIELSEITE||SPIELSEITE;
+    /* Fehler und Wünsche fürs Spiel: lustig bestätigen und auf einen eigenen Zettel legen (wie der Merkzettel ohne Absender; lesen über /log → zettel) */
+    {const bug=/(^|[^a-zäöüß])bugs?([^a-zäöüß]|$)|fehler (?:gefunden|entdeckt|im spiel|gemeldet|melden)|abgestürzt|absturz|stürzt (?:dauernd |immer |ständig )?ab|hängt sich auf|(?:spiel|app|es|hoc) (?:hängt|spinnt|ist kaputt|geht nicht|lädt nicht|funktioniert nicht)|funktioniert nicht|(^|[^a-zäöüß])kaputt/i.test(text);
+      const wunsch=!bug&&/feature|(^|[^a-zäöüß])w[uü]nsch|ich hätte gerne?|bitte einbauen|einbauen|vorschlag|idee fürs? (?:das )?spiel|verbesserung|es wäre (?:cool|toll|schön|super|praktisch)|was (?:noch )?fehlt|sollte es geben|könnt(?:et)? ihr/i.test(text);
+      if(bug||wunsch){P.a=bug?'bug':'wunsch';const M=merk(env);try{if(M){const Z=(await M.lies('zettel'))||[];Z.push({t:Date.now(),c:privat?'p':'g',art:P.a,q:text.slice(0,500)});await M.schreib('zettel',Z.slice(-200))}}catch(e){}
+        await klebe(env,chat,bug?'ich-wars-nicht':'sauber',true);return sende('🐰 '+spruch(P.a))}}
     /* Ehrlich bleiben: Wolpi ist keine KI, sondern ein einfaches Programm mit Stichwörtern (Wunsch des Spielers) */
     if(/(^|[^a-zäöüß])(ki|ai|k\.i\.)([^a-zäöüß]|$)|künstliche intelligenz|chat ?gpt|(^|[^a-zäöüß])gpt|claude|gemini|sprachmodell|roboter|maschine|bist du (?:ein(?:e|er)? )?(?:bot|mensch|echt|programm|computer)|(?:ein )?echter? (?:mensch|hase|wolpertinger)|(?:bist du|ist wolpi|ist er|du bist|bist) (?:\w+ )?echt|gibt es dich|wer (?:hat dich|steuert|schreibt)|lebst du/i.test(text)){P.a='ki';await klebe(env,chat,'ich-wars-nicht',true);return sende('🐰 '+spruch('ki'))}
     /* Aus dem Merkzettel gelernt (12/2026): Plauderfragen aus der Gruppe */
@@ -316,6 +321,7 @@ async function antworteKern(env,msg,P){
         const t=B.find(x=>x.k===mk)||(mk==='schnellK'&&B.find(x=>x.k==='schnellS'));return sende('🐰 '+(t?t.t:spruch('markeFehlt')))}}
     /* „Und wer ist das mit dem Pixel?“ – wer hinter einem Gerät steckt, verrät Wolpi nicht (er weiß es auch nicht) */
     if(!/gespielt|gezockt/i.test(text)&&/wer (?:ist|war|steckt)[^.!?]{0,40}(?:pixel|iphone|samsung|handy|gerät|android|sm-)|wem gehört|wer ist das(?:[^a-zäöüß]|$)|wer ist (?:der|die) (?:mit|am|vom)|wer steckt dahinter|welcher spieler ist/i.test(text)||(SPITZ_RE.test(text)&&/wer ist|wem gehört/i.test(text))){P.a='werIstDas';return sende('🐰 '+spruch('werIstDas'))}
+    if(/schlechteste|am schlechtesten|größte (?:niete|lusche|flasche)|verliert am meisten|wer ist (?:die|der) (?:niete|lusche|flasche)/i.test(text)){P.a='schlechtester';return sende('🐰 '+spruch('schlechtester'))}
     /* Nachfrage im Faden: „noch eine“, „und sonst?“, „weiter“ nach einer Bestmarke oder einem Tipp bringt die nächste */
     const NOCH=/noch (?:eine[nrs]?|was|mehr|etwas)|und (?:sonst|weiter|wer noch|was noch|noch)|(?:^|[^a-zäöüß])(?:weiter|mehr|nächste[rs]?|sonst noch|was noch|wer noch)(?:[^a-zäöüß]|$)/i,nach=fad&&NOCH.test(text)&&!ANALYSE.test(text)&&!standW?fad.weg:'';
     if(nach==='bester'||/(?:wer|welcher)[^.!?]{0,30}(?:beste|stärkste|bester|stärkster)[^.!?]{0,20}(?:spieler|held)?|rangliste|bestenliste|wer führt|wer ist vorn/i.test(text)){P.a='bester';P.weg='bester';await klebe(env,chat,'denken',true);let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
@@ -323,6 +329,9 @@ async function antworteKern(env,msg,P){
       return sende('🐰 '+spruch('besterVor')+'\n\n'+B[i]+'\n\n<i>'+spruch('besterNach')+'</i>')}
     if(/soll(?:en)? (?:ich|wir)[^.!?]{0,30}(?:spielen|zocken|runde)|lust auf (?:eine )?(?:runde|partie)|(?:spielen|zocken) wir/i.test(text)){P.a='spielen';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spielen')+'\n'+SP)}
     if(/(?:ein )?freund von|magst du|mag wolpi|was hältst du von|was hält wolpi von|findest du|lieblings/i.test(text)){P.a='meinung';return sende('🐰 '+spruch('meinung'))}
+    /* Fragen über Wolpi selbst */
+    {const k=/was für ein tier|welches tier|was bist du für|bist du ein (?:hase|hirsch|vogel|reh)/i.test(text)?'tier':/wie alt|dein alter|wann (?:bist du|wurdest du) geboren|geburtstag/i.test(text)?'alter':/wo wohnst|wo lebst|woher kommst|wo kommst du her|dein zuhause|wo schläfst/i.test(text)?'wohnen':/was (?:isst|frisst|futterst|magst du essen)|lieblingsessen|dein leibgericht|hast du hunger|magst du (?:karotten|brezen)/i.test(text)?'essen':/kannst du (?:wirklich |echt |denn )?fliegen|fliegst du/i.test(text)?'fliegen':/hast du (?:eine )?(?:familie|freunde|kinder|geschwister|eltern|frau|freundin)|deine (?:familie|oma|eltern)/i.test(text)?'familie':'';
+      if(k){P.a='selbst:'+k;return sende('🐰 '+spruch(k))}}
     if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 '+spruch('wer')+'\nWas ich alles kann: /hilfe')}
     if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 '+spruch('sticker')+'\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
     if(!GERAET.test(text)&&/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
@@ -331,7 +340,10 @@ async function antworteKern(env,msg,P){
     if(HOC.test(text)&&/was ist|was bedeutet|was heißt|wofür steht|worum geht|kennst du|erklär/i.test(text)){P.a='hoc';return sende('🐰 '+spruch('hoc')+'\n'+SP)}
     if(HOC.test(text)&&/link|adresse|wo (?:ist|gibt|finde)|öffnen|starten|zeig|her damit/i.test(text)&&!/bericht|analy/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
-    if(nach==='tipp'||/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
+    if(nach==='witz'||/witz|bring mich zum lachen|(?:erzähl|sag) (?:mir )?(?:et)?was lustiges|was zum lachen/i.test(text)){P.a='witz';P.weg='witz';await klebe(env,chat,'lachen',true);return sende('🐰 '+spruch('witz'))}
+    /* Hilfe im Spiel gibt es von Wolpi nur als doofen Tipp (Wunsch des Spielers: keine ernsten Ratschläge im Geplauder) */
+    if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb)[a-zäöüß]*|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)])}
+    if(nach==='tipp'||/weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>'+spruch('statistik')+'</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
@@ -374,15 +386,30 @@ async function antworteKern(env,msg,P){
     if(!b)return sende('🐰 '+spruch('nichts')+' keine beendete Partie'+(kap>=0?' in Kapitel '+(kap+1):art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
+  /* Geplauder: erst wenn sonst nichts gepasst hat. Gruß zur Uhrzeit, Dank, Lob, Frotzelei, „Kannst du …?“ und die Zauberkugel für Ja-Nein-Fragen. Lange Fragen bleiben „zu kompliziert“. */
+  const schwer=text.length>90||text.split(/\s+/).length>14;
+  if(!m&&text&&(privat||ruf)&&!schwer){const h=berlin(Date.now()).h,kern=text.replace(/^[\s,!.:]*(?:(?:hey|he|ach|oh|na)[\s,]+)?wolpi[\s,!.:]*/i,'');let k='';
+    if(/gute nacht|guad nacht|schlaf (?:gut|schön)|geh(?:e)? (?:jetzt |dann )?(?:ins bett|schlafen)/i.test(text))k='guteNacht';
+    else if(/tschüss|tschau|ciao|pfiat|bis (?:morgen|später|bald|dann|gleich)|mach.?s gut|bin (?:dann )?(?:mal )?weg|auf wiedersehen|servus beinand/i.test(text))k='tschuess';
+    else if(/danke|dankschön|dankeschön|merci|vergelt/i.test(text))k='danke';
+    else if(/(^|[^a-zäöüß])(?:hallo|hi|hey|servus|moin|huhu|grüß (?:gott|dich|euch)|griaß|guten (?:morgen|tag|abend)|guad moing|morgen)([^a-zäöüß]|$)/i.test(text)&&kern.split(/\s+/).length<=4)k=h>=5&&h<10?'grussFrueh':h>=18&&h<22?'grussAbend':h>=22||h<5?'grussNacht':'gruss';
+    else if(/guter bot|gut gemacht|super|toll|klasse|spitze|(^|[^a-zäöüß])brav|bist der beste|du bist (?:so )?(?:gut|cool|lustig|witzig|süß|lieb|nett|schlau|klug)|mag dich|hab dich lieb|sei lieb|respekt|bravo|sauber|❤|👍|😍/i.test(text))k='lob';
+    else if(/doof|blöd|dumm|depp|nervst|nervig|halt (?:die|den|dein(?:e|en)?) (?:klappe|mund|schnabel|maul)|schlechter bot|idiot|trottel|langweilig|nutzlos|kannst (?:nix|nichts|gar nichts)|hässlich|stinkst|bist (?:so )?(?:schlecht|lahm|unnütz)/i.test(text))k='frech';
+    else if(/^(?:kannst du|kann wolpi|könntest du|kann er)([^a-zäöüß]|$)/i.test(kern))k='kannstDu';
+    else if(/\?\s*$/.test(text)&&/^(?:und |aber |ob )?(?:soll|sollen|sollte|kann|darf|wird|werde|werden|ist|sind|bin|hat|habe|haben|gewinne|gewinnt|schaffe|schafft|muss|gibt|glaubst|meinst|lohnt|wäre|würde|klappt|geht|bist|hast|magst|willst|kommt|war|wars|stimmt)([^a-zäöüß]|$)/i.test(kern))k='orakel';
+    if(k){P.a='plauder:'+k;const s=stickerZu(text,true,true);if(s)await klebe(env,chat,s,true);return sende('🐰 '+spruch(k))}}
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
   if(!m&&text){
     if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true)){P.a='sticker:'+s;return}}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
     else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);
       /* angesprochen und zu kompliziert: zum Schulterzucken ein Satz, damit keiner auf eine kluge Antwort wartet */
-      if(P.a==='unklar'&&(text.length>90||text.split(/\s+/).length>14))await sende('🐰 '+spruch('zuSchwer'));return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
-  const schwer=text.length>90||text.split(/\s+/).length>14;
-  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n\n'+hilfe())}
+      if(P.a==='unklar')await sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n'+vorschlag(false));return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
+  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n'+vorschlag(true)+'\n\nAlles, was ich kann: /hilfe')}
   if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
+
+/* Statt der langen Hilfe: drei wechselnde Fragen, die Wolpi sicher beantworten kann */
+const BEISPIELE=['Stand','wer hat gewonnen?','hat heute jemand gespielt?','wie spielt das Pixel 8?','was gibt es Neues?','hast du einen Tipp?','erzähl einen Witz','wer ist der Beste?','was kannst du Neues?','wie lief Kapitel 4?'];
+const vorschlag=privat=>{const a=BEISPIELE.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return spruch('probier')+' '+a.slice(0,3).map(x=>'„'+(privat?x[0].toUpperCase()+x.slice(1):'Wolpi, '+x)+'“').join(' · ')};
 
 /* Tipps rotieren (Wunsch des Spielers): je Chat eine gemischte Reihe, die erst ganz durchläuft, bevor sich einer wiederholt – und der erste der neuen Reihe ist nie der letzte der alten */
 async function naechsterTipp(env,chat){const M=merk(env),zufall=()=>Math.floor(Math.random()*DOOF.length);if(!M)return zufall();
@@ -429,7 +456,7 @@ export default {
       return new Response('ok')}
     /* Zur Kontrolle: die letzten Neuigkeiten als reiner Text (zeigt auch, ob Wolpi die Spielseite erreicht) */
     if(req.method==='GET'&&u.pathname==='/log'){const k=u.searchParams.get('k')||'';if(!env.REPORT_KEY||k!==env.REPORT_KEY)return new Response('nein',{status:403});
-      const M=merk(env),nur=u.searchParams.get('nur')==='unklar';return Response.json({unklar:M&&await M.lies('unklar')||[],log:nur||!M?[]:await M.lies('log')||[]},{headers:{'cache-control':'no-store'}})}
+      const M=merk(env),nur=u.searchParams.get('nur')==='unklar';return Response.json({unklar:M&&await M.lies('unklar')||[],zettel:M&&await M.lies('zettel')||[],log:nur||!M?[]:await M.lies('log')||[]},{headers:{'cache-control':'no-store'}})}
     if(req.method==='GET'&&u.pathname==='/neues'){const c=await holChangelog(env);return new Response(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'Die Zeitung ist heute nicht gekommen.',{status:c.length?200:502,headers:{'content-type':'text/plain; charset=utf-8'}})}
     if(req.method==='GET'&&u.pathname==='/wolpi.webp')return new Response(Uint8Array.from(atob(WOLPI),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'public, max-age=604800'}});
     if(req.method==='GET'&&(u.pathname==='/b'||u.pathname.startsWith('/b/'))){

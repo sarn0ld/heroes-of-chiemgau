@@ -112,7 +112,9 @@ await T('Seite: Namen bleiben maskiert, kein Skript, unbekannte oder krumme Adre
   gleich((await hol('/b/solo/gibtsnicht')).status,404);for(const p of ['/b/solo/../x','/b/boese/solo1','/b/solo/solo1/mehr']){const x=await hol(p);wahr(!x.text.includes('<svg'),p+' liefert einen Bericht')}
   gleich((await hol('/b',{TELEGRAM_BOT_TOKEN:'123:abc'})).status,503);const bild=await worker.fetch(new Request('https://bot.test/wolpi.webp'),ENV,null);gleich(bild.headers.get('content-type'),'image/webp');wahr((await bild.arrayBuffer()).byteLength>5000,'Bild')}finally{n.ende()}});
 await T('Worker: in der Gruppe hört Wolpi auf seinen Namen mit Stichwort (auch als Antwort auf seine Nachricht), sonst schweigt er',async()=>{const n=netz(SPIELE),G={id:-5,type:'supergroup'};const ant=async(text,rm)=>{n.tgRufe.length=0;await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(ENV.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat:G,text,reply_to_message:rm}})}),ENV,null);return n.tgRufe.filter(r=>r[0]==='sendMessage').map(r=>r[1])};
-  try{for(const t of['meine Analyse ist, dass das zu schwer war','Wolpi ist ein Hase','Wolpi ist alles egal','Wolpilein, Analyse','die Kämpfe waren hart'])gleich((await ant(t)).length,0,t);
+  try{for(const t of['meine Analyse ist, dass das zu schwer war','Wolpilein, Analyse','die Kämpfe waren hart'])gleich((await ant(t)).length,0,t);
+    /* angesprochen ohne Stichwort: kein Bericht, nur ein kurzes „nicht verstanden“ mit Vorschlägen */
+    for(const t of['Wolpi ist ein Hase','Wolpi ist alles egal']){const a0=await ant(t);gleich(a0.length,1,t);wahr(a0[0].text.includes('nicht verstanden')&&!a0[0].reply_markup,t+': '+a0[0].text)}
     let a=await ant('Wolpi, Analyse bitte');gleich(a.length,1);wahr(a[0].reply_markup,'Knöpfe');
     a=await ant('wolpi zeig die kämpfe');gleich(a.length,2,'Kurzbericht und Abschnitt');
     a=await ant('Hey Wolpi, Bericht zum Tutorial');gleich(a.length,1);wahr(a[0].reply_markup.inline_keyboard.flat().some(k=>(k.url||'').includes('/b/tutorial/')),'Art Tutorial');
@@ -207,7 +209,7 @@ await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Sat
     await sag(e,'/chiemgaubote aus',{id:-9,type:'group'},{id:1});gleich(M.m.get('gruppe'),-5,'andere Gruppe stellt nichts ab');await sag(e,'/chiemgaubote aus',G,{id:2});gleich(M.m.get('gruppe'),-5,'kein Admin');
     await sag(e,'/chiemgaubote aus',G,{id:1});wahr(!M.m.has('gruppe')&&letzte().includes('Chiemgaubote aus.'),'aus');
     await sag(e,'Chiemgaubote an',G,{id:1});gleich(M.m.get('gruppe'),-5,'als Satz');await sag(e,'Wolpi aus!',G,{id:1});wahr(!M.m.has('gruppe'),'Wolpi aus');await sag(e,'Chiemgauer Bote, an',G,{id:1});gleich(M.m.get('gruppe'),-5);M.m.delete('gruppe');
-    n.tgRufe.length=0;for(const t of['der Chiemgaubote ist an','Wolpi geht mir an die Nerven','Licht aus'])await sag(e,t,G,{id:1});gleich(gesendet(n).length,0,'andere Sätze');wahr(!M.m.has('gruppe'),'nichts geschaltet');
+    n.tgRufe.length=0;for(const t of['der Chiemgaubote ist an','Wolpi geht mir an die Nerven','Licht aus'])await sag(e,t,G,{id:1});wahr(gesendet(n).length<=1&&!gesendet(n).some(g=>/Chiemgaubote/.test(g.text)),'andere Sätze schalten nichts');wahr(!M.m.has('gruppe'),'nichts geschaltet');
     await sag(e,'/start',G,{id:1});wahr(letzte().includes('/analyse')&&!M.m.has('gruppe'),'/start in der Gruppe: Hilfe');await sag(e,'/start');wahr(letzte().includes('/chiemgaubote an'),'Hilfe nennt den Befehl')}finally{n.ende()}});
 
 /* ---- Sticker ---- */
@@ -229,7 +231,7 @@ await T('Sticker im Chat: von sich aus höchstens einer je Viertelstunde und Gru
     await sag(e,'Wolpi, danke!',G);await sag(e,'Wolpi?',G);gleich(kleber(n).length,4,'angesprochen trotz Bremse');wahr(['bussi','gern-gschehn'].includes(kleber(n)[2]),'Danke');
     await sag(e,'Antwort',G,undefined);gleich(kleber(n).length,4);
     M.m.set('kleb:-5',Date.now()-16*60000);await sag(e,'Brotzeit!',G);gleich(kleber(n).pop(),'brotzeit','nach einer Viertelstunde wieder');
-    gleich(gesendet(n).length,0,'nie Text dazu');gleich(n.tgRufe.filter(r=>r[0]==='getStickerSet').length,1,'Kennungen gemerkt');
+    gleich(gesendet(n).length,2,'Text nur zu den beiden Sätzen, die an ihn gingen (Danke, „Wolpi?“)');gleich(n.tgRufe.filter(r=>r[0]==='getStickerSet').length,1,'Kennungen gemerkt');
     n.tgRufe.length=0;await sag(e,'servus');gleich(kleber(n),['servus'],'Einzelchat');await sag(e,'wie wird das Wetter');wahr(gesendet(n).pop().text.includes('nicht verstanden'),'Einzelchat ohne Treffer: Hilfe');gleich(kleber(n).pop(),'hae','mit Hä?');
     n.tgRufe.length=0;await sag(e,'Wolpi, Analyse',G);gleich(kleber(n).length,0,'Stichwort geht vor');gleich(gesendet(n).length,1)}finally{n.ende()}
   const n2=netz2(SPIELE,{ohneSet:1});try{await sag(env2(),'Guten Morgen!',G);gleich(kleber(n2).length,0);gleich(gesendet(n2).length,0)}finally{n2.ende()}
@@ -251,10 +253,10 @@ await T('Sticker zu Chiemgaubote an/aus und wenn das Archiv klemmt',async()=>{co
 await T('Worker: mit der direkten Verbindung SPIEL geht nichts mehr über die öffentliche Adresse des Online-Servers',async()=>{const n=netz(SPIELE),alt=globalThis.fetch,rufe=[];globalThis.fetch=async(u,o)=>{if(!String(u).includes('api.telegram.org'))throw new Error('öffentlicher Aufruf: '+u);return alt(u,o)};
   try{const e=Object.assign({},ENV,{SPIEL:{fetch:async u=>{rufe.push(String(u));return alt(u)}}});const r=await worker.fetch(new Request('https://bot.test/b/solo/solo1'),e,null);gleich(r.status,200);wahr((await r.text()).includes('<svg'),'Bericht über SPIEL');wahr(rufe.length>=2&&rufe.every(u=>u.startsWith('https://server.test/')),'Aufrufe: '+rufe)}finally{globalThis.fetch=alt;n.ende()}});
 await T('Merkzettel: nur an Wolpi Gerichtetes, ohne Absender; Unverstandenes eigens; in der Gruppe sonst nichts; lesbar nur mit Schlüssel',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},wer={id:4711,username:'geheimer_name',first_name:'Vorname'};
-  try{await sag(e,'/stand',G,wer);await sag(e,'Wolpi, wie war das letzte Spiel?',G,wer);await sag(e,'Wolpi, kannst du jodeln?',G,wer);await sag(e,'servus beinand, ich bin der Vorname',G,wer);await sag(e,'heute Abend Analyse der Lage?',G,wer);
-    await sag(e,'/wetter',G,wer);await sag(e,'/wetter@ChiemgauerBoteBot',G,wer);await sag(e,'Kannst du jodeln?',undefined,wer);await sag(e,'servus',undefined,wer);await sag(e,'x'.repeat(900),undefined,wer);
-    const L=M.m.get('log'),U=M.m.get('unklar');gleich(L.map(x=>x.c+':'+x.a.split(':')[0]).join(' '),'g:stand g:analyse g:unklar g:unklar p:unklar p:sticker p:unklar');
-    gleich(U.map(x=>x.q.slice(0,24)).join('|'),'Wolpi, kannst du jodeln?|/wetter@ChiemgauerBoteBo|Kannst du jodeln?|xxxxxxxxxxxxxxxxxxxxxxxx');wahr(U[3].q.length===300,'gekürzt');
+  try{await sag(e,'/stand',G,wer);await sag(e,'Wolpi, wie war das letzte Spiel?',G,wer);await sag(e,'Wolpi, quak bims wurz',G,wer);await sag(e,'servus beinand, ich bin der Vorname',G,wer);await sag(e,'heute Abend Analyse der Lage?',G,wer);
+    await sag(e,'/wetter',G,wer);await sag(e,'/wetter@ChiemgauerBoteBot',G,wer);await sag(e,'Quak bims wurz',undefined,wer);await sag(e,'servus',undefined,wer);await sag(e,'x'.repeat(900),undefined,wer);
+    const L=M.m.get('log'),U=M.m.get('unklar');gleich(L.map(x=>x.c+':'+x.a.split(':')[0]).join(' '),'g:stand g:analyse g:unklar g:unklar p:unklar p:plauder p:unklar');
+    gleich(U.map(x=>x.q.slice(0,24)).join('|'),'Wolpi, quak bims wurz|/wetter@ChiemgauerBoteBo|Quak bims wurz|xxxxxxxxxxxxxxxxxxxxxxxx');wahr(U[3].q.length===300,'gekürzt');
     const alles=JSON.stringify([L,U]);wahr(!/4711|geheimer_name|Vorname|beinand|Abend|-5/.test(alles),'kein Absender, kein Chat, nichts Ungerichtetes: '+alles);wahr(L.every(x=>Object.keys(x).join()==='t,c,q,a'),'nur vier Felder');
     const hol2=async q=>worker.fetch(new Request('https://bot.test/log'+q),e,null);gleich((await hol2('')).status,403);gleich((await hol2('?k=falsch')).status,403);
     gleich((await worker.fetch(new Request('https://bot.test/log?k='),Object.assign({},e,{REPORT_KEY:''}),null)).status,403);
@@ -267,7 +269,7 @@ await T('Neue Sätze: Sieger, Neues, Hilfe, wer bist du, Sticker, Archiv, Spiel-
   try{for(const ch of [undefined,G]){const W=ch?'Wolpi, ':'';
       for(const [t,a,inhalt] of [['wer hat gewonnen?','analyse',''],['wie ist es ausgegangen?','analyse',''],['Wann war das letzte?','analyse',''],['und die letzte Kampagne?','analyse:kampagne',''],['was gibt es Neues?','neues','neu im Spiel'],['was hat sich geändert?','neues',''],['welche Befehle kennst du?','hilfe','/analyse'],
         ['wer bist du?','wer','Wolpertinger'],['wo gibt es deine Sticker?','sticker-sets','t.me/addstickers/wolpi_by_ChiemgauerBoteBot'],['wo finde ich alle Berichte?','archiv','/b'],['zeig mir das Archiv','archiv','/b'],
-        ['wo kann ich spielen?','spiel','https://seite.test/'],['schick mal den Link zum Spiel','spiel','https://seite.test/'],['hast du einen Tipp?','tipp','🤪'],['erzähl einen Witz','tipp','🤪'],['Statistik bitte','statistik','beendete Partien'],['wie viele Partien gab es schon?','statistik','Online:'],
+        ['wo kann ich spielen?','spiel','https://seite.test/'],['schick mal den Link zum Spiel','spiel','https://seite.test/'],['hast du einen Tipp?','tipp','🤪'],['erzähl einen Witz','witz',''],['Statistik bitte','statistik','beendete Partien'],['wie viele Partien gab es schon?','statistik','Online:'],
         ['wie viele Partien laufen gerade?','stand',''],['Stand','stand',''],['Analyse','analyse',''],['Kämpfe der Kampagne','analyse:kampagne:kampf','']]){
         const r=await frag(W+t,ch);wahr(r.a===a||(!a.includes(':')&&r.a.split(':')[0]===a),(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a+' statt '+a);wahr(r.text.includes(inhalt),'„'+t+'“: '+r.text.slice(0,120))}}
     /* ohne Ansprache löst in der Gruppe keiner der neuen Sätze etwas aus */
@@ -330,8 +332,8 @@ await T('Keine KI: auf die Frage danach und bei zu komplizierten Fragen sagt Wol
   try{for(const t of ['Bist du eine KI?','bist du ein Bot?','Bist du ChatGPT?','bist du ein echter Mensch?','Steckt da künstliche Intelligenz dahinter?','Wolpi bist du ne AI']){const r=await frag(t);gleich(r.a,'ki');wahr(/keine KI/i.test(r.text),t+': '+r.text)}
     let r=await frag('Wolpi, bist du eine KI?',G);gleich(r.a,'ki');
     const lang='Kannst du mir bitte erklären, warum der Grabesbund auf der großen Karte im Süden so viel schwächer startet als das Königreich im Norden?';
-    r=await frag(lang);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text)&&r.text.includes('/analyse'),r.text);r=await frag('Wolpi, '+lang.replace('Kannst du','kannst du'),G);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text),r.text);
-    r=await frag('Kannst du jodeln?');gleich(r.a,'unklar');wahr(r.text.includes('nicht verstanden'),r.text);r=await frag('Wolpi, kannst du jodeln?',G);gleich(r.text,'');
+    r=await frag(lang);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text)&&r.text.includes('/hilfe')&&r.text.includes('„'),r.text);r=await frag('Wolpi, '+lang.replace('Kannst du','kannst du'),G);gleich(r.a,'unklar');wahr(/keine KI/i.test(r.text),r.text);
+    r=await frag('Quak bims wurz');gleich(r.a,'unklar');wahr(r.text.includes('nicht verstanden'),r.text);r=await frag('Wolpi, quak bims wurz',G);wahr(r.text.includes('nicht verstanden')&&r.text.includes('„Wolpi, ')&&!r.text.includes('/analyse'),'in der Gruppe kurz mit Vorschlägen: '+r.text);
     /* Wörter mit „ki“ darin sind keine Frage nach der KI; ohne Ansprache in der Gruppe nichts */
     r=await frag('Kino heute?');wahr(r.a!=='ki',r.a);const vor=M.m.get('log').length;n.tgRufe.length=0;await sag(e,'ist das eine KI?',G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor)}finally{n.ende()}});
 await T('Zeitangaben: deutsche Zeit mit Sommerzeit, Tageszeiten, Uhrzeiten, Wochen; nichts in der Zukunft; Grüße sind keine Zeitangabe',async()=>{const {zeitAus,ausBerlin,berlin,uhr}=await import('./zeitraum.mjs');
@@ -424,7 +426,7 @@ await T('„Wer ist der Beste?“: Wolpi weicht aus und nennt reihum eine Bestma
 await T('Nicht immer dasselbe: jede Fassung eines Satzes kommt einmal, bevor sich eine wiederholt, nie zweimal hintereinander – auch über Anfragen hinweg (Gedächtnis)',async()=>{const {SPRUCH,spruch,beutelSetzen,beutelHolen}=await import('./sprueche.mjs');
   beutelSetzen({});for(const k of Object.keys(SPRUCH)){const n=SPRUCH[k].length,a=[];for(let i=0;i<n*5;i++)a.push(spruch(k));for(let r=0;r<5;r++)gleich(new Set(a.slice(r*n,r*n+n)).size,n);for(let i=1;i<a.length;i++)wahr(a[i]!==a[i-1],k+': zweimal hintereinander')}
   /* im Chat: fünfmal dieselbe Frage bringt fünf verschiedene Antworten (unklar hat fünf Fassungen), der Beutel liegt im Gedächtnis */
-  const M=merker(),e=env2(M),n=netz2(SPIELE);try{const a=[];for(let i=0;i<5;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Kannst du jodeln?');a.push(gesendet(n)[0].text.split('\n')[0])}
+  const M=merker(),e=env2(M),n=netz2(SPIELE);try{const a=[];for(let i=0;i<5;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Quak bims wurz');a.push(gesendet(n)[0].text.split('\n')[0])}
     gleich(new Set(a).size,5);wahr(M.m.get('beutel')&&M.m.get('beutel').unklar,'Beutel gemerkt');
     const b=[];for(let i=0;i<4;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Wolpi, was geht?',{id:-5,type:'supergroup'});b.push(gesendet(n)[0].text)}gleich(new Set(b).size,4)}finally{n.ende();beutelSetzen({})}});
 await T('„Was kannst du Neues?“: Wolpi zeigt seine letzten neuen Fähigkeiten – nur auf Nachfrage, nie von selbst; Hilfe und Spiel-Neuigkeiten bleiben getrennt',async()=>{const {WOLPI_NEU}=await import('./wolpi-neues.mjs');
@@ -445,6 +447,34 @@ await T('„Was geht?“ erzählt ab und zu, was los ist: gerade gespielt, eben 
     const alt=Math.random,frag=async()=>{n.tgRufe.length=0;await sag(e,'Wolpi, was geht?',{id:-5,type:'supergroup'});return gesendet(n)[0].text};
     try{await mitListe([R('y1',Date.now()-5*60000,{...PX,kind:'save',gid:'Q',camp:'maibaum:0',day:2})],async()=>{Math.random=()=>0.9;const ohne=await frag();wahr(!ohne.includes('\n\n')&&ohne.length>20,ohne);gleich(M.m.get('log').slice(-1)[0].a,'wasgeht');
         Math.random=()=>0.1;const mit=await frag(),mit2=await frag();wahr(mit.includes('\n\n')&&/Gerade wird gespielt|gelernt|Neues/.test(mit),mit);gleich(M.m.get('log').slice(-1)[0].a,'wasgeht:+');wahr(mit.split('\n\n')[1]!==mit2.split('\n\n')[1],'reihum eine andere Neuigkeit')})}finally{Math.random=alt}
+  }finally{n.ende()}});
+await T('Geplauder: Gruß zur Uhrzeit, Dank, Lob, Frotzelei, über sich selbst, Witz, Orakel, „Kannst du …?“, Spielhilfe nur als doofer Tipp – im Einzelchat und angesprochen in der Gruppe',async()=>{
+  const {SPRUCH}=await import('./sprueche.mjs'),{DOOF}=await import('./analyse.mjs'),M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},aus=(t,...ks)=>ks.some(k=>SPRUCH[k].includes(t.replace('🐰 ','')));
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:(M.m.get('log')||[]).slice(-1)[0]?.a||'',n:g.length}};
+  try{for(const ch of [undefined,G]){const W=ch?'Wolpi, ':'';
+      for(const [t,a,ks] of [['hallo!','plauder:gruss',['gruss','grussFrueh','grussAbend','grussNacht']],['guten Morgen','plauder:gruss',['gruss','grussFrueh','grussAbend','grussNacht']],['gute Nacht!','plauder:guteNacht',['guteNacht']],['tschüss, bis morgen','plauder:tschuess',['tschuess']],['danke dir','plauder:danke',['danke']],
+        ['guter Bot!','plauder:lob',['lob']],['du bist doof','plauder:frech',['frech']],['was für ein Tier bist du?','selbst:tier',['tier']],['wie alt bist du?','selbst:alter',['alter']],['wo wohnst du?','selbst:wohnen',['wohnen']],['was isst du am liebsten?','selbst:essen',['essen']],['kannst du fliegen?','selbst:fliegen',['fliegen']],['hast du Familie?','selbst:familie',['familie']],
+        ['erzähl einen Witz','witz',['witz']],['wer ist am schlechtesten?','schlechtester',['schlechtester']],['gewinne ich heute?','plauder:orakel',['orakel']],['soll ich angreifen?','plauder:orakel',['orakel']],['kannst du jodeln?','plauder:kannstDu',['kannstDu']]]){
+        const r=await frag(W+t,ch);wahr(r.a.startsWith(a),(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a);wahr(r.n===1&&aus(r.text,...ks),'„'+t+'“: '+r.text)}
+      /* Spielhilfe: wichtigtuerischer Einstieg und ein doofer Tipp – kein ernster Rat */
+      for(const t of ['wie schaffe ich Kapitel 4?','ich komme nicht weiter','was soll ich bauen?']){const r=await frag(W+t,ch),[vor,tipp]=r.text.split('\n\n');gleich(r.a,'spielhilfe');wahr(aus(vor,'hilfeVor')&&DOOF.includes(tipp.replace('🤪 ','')),t+': '+r.text)}
+      /* Nachfrage nach dem Witz bringt den nächsten; die alten Wege bleiben */
+      const w1=(await frag(W+'erzähl einen Witz',ch)).text,w2=await frag(W+'noch einen',ch);gleich(w2.a,'witz');wahr(w1!==w2.text,'anderer Witz');
+      gleich((await frag(W+'wer hat gewonnen?',ch)).a.split(':')[0],'analyse');gleich((await frag(W+'soll ich heute noch spielen?',ch)).a,'spielen');gleich((await frag(W+'bist du eine KI?',ch)).a,'ki');gleich((await frag(W+'was geht?',ch)).a.replace(':+',''),'wasgeht');gleich((await frag(W+'hast du einen Tipp?',ch)).a,'tipp')}
+    /* ohne Ansprache löst in der Gruppe nichts davon einen Text aus */
+    const vor=M.m.get('log').length;n.tgRufe.length=0;for(const t of ['danke dir','du bist doof','gewinne ich heute?','erzähl einen Witz','kannst du jodeln?','wie schaffe ich Kapitel 4?','ich habe einen Bug gefunden'])await sag(e,t,G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor);
+    /* alles Neue ist kurz und sauber: keine Fassung über 300 Zeichen, kein HTML */
+    for(const k of ['grussFrueh','gruss','grussAbend','grussNacht','guteNacht','tschuess','danke','lob','frech','tier','alter','wohnen','essen','fliegen','familie','hilfeVor','witz','schlechtester','orakel','kannstDu','bug','wunsch','probier'])for(const t of SPRUCH[k])wahr(t.length<=300&&!/[<>]/.test(t),k+': '+t);wahr(SPRUCH.witz.length>=12&&SPRUCH.orakel.length>=12,'genug Witze und Orakel')
+  }finally{n.ende()}});
+await T('Fehler und Wünsche: Wolpi bestätigt lustig und legt den Text ohne Absender auf einen Zettel, lesbar nur mit Schlüssel; „nicht verstanden“ schlägt drei Fragen vor',async()=>{const {SPRUCH}=await import('./sprueche.mjs');
+  const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},wer={id:4711,username:'geheimer_name',first_name:'Vorname'},frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch,wer);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
+  try{let r=await frag('Wolpi, ich habe einen Bug gefunden: im Kampf fehlt der Knopf',G);gleich(r.a,'bug');wahr(SPRUCH.bug.includes(r.text.replace('🐰 ','')),r.text);
+    r=await frag('Das Spiel hängt sich beim Laden auf');gleich(r.a,'bug');r=await frag('Wolpi, ich wünsche mir eine neue Karte',G);gleich(r.a,'wunsch');wahr(SPRUCH.wunsch.includes(r.text.replace('🐰 ','')),r.text);r=await frag('Feature Request: Helden tauschen');gleich(r.a,'wunsch');
+    const Z=M.m.get('zettel');gleich(Z.map(z=>z.c+':'+z.art).join(' '),'g:bug p:bug g:wunsch p:wunsch');wahr(Z[0].q.includes('im Kampf fehlt der Knopf')&&Z.every(z=>Object.keys(z).join()==='t,c,art,q')&&!/4711|geheimer_name|Vorname|-5/.test(JSON.stringify(Z)),'nur Text, kein Absender: '+JSON.stringify(Z));
+    gleich((await worker.fetch(new Request('https://bot.test/log'),e,null)).status,403);gleich((await (await worker.fetch(new Request('https://bot.test/log?k='+e.REPORT_KEY),e,null)).json()).zettel.length,4);
+    /* nicht verstanden: kurz, mit drei Vorschlägen; im Einzelchat ohne „Wolpi, “ und mit Verweis auf /hilfe statt der ganzen Liste */
+    r=await frag('Wolpi, quak bims wurz',G);gleich(r.a,'unklar');gleich((r.text.match(/„Wolpi, /g)||[]).length,3);wahr(!r.text.includes('/analyse')&&r.text.length<400,r.text);
+    r=await frag('Quak bims wurz');gleich(r.a,'unklar');gleich((r.text.match(/„/g)||[]).length,3);wahr(!r.text.includes('Wolpi, ')&&r.text.includes('/hilfe')&&!r.text.includes('/analyse'),r.text);gleich((await frag('/hilfe')).a,'hilfe')
   }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
