@@ -334,5 +334,39 @@ await T('Keine KI: auf die Frage danach und bei zu komplizierten Fragen sagt Wol
     r=await frag('Kannst du jodeln?');gleich(r.a,'unklar');wahr(r.text.includes('nicht verstanden'),r.text);r=await frag('Wolpi, kannst du jodeln?',G);gleich(r.text,'');
     /* Wörter mit „ki“ darin sind keine Frage nach der KI; ohne Ansprache in der Gruppe nichts */
     r=await frag('Kino heute?');wahr(r.a!=='ki',r.a);const vor=M.m.get('log').length;n.tgRufe.length=0;await sag(e,'ist das eine KI?',G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor)}finally{n.ende()}});
+await T('Zeitangaben: deutsche Zeit mit Sommerzeit, Tageszeiten, Uhrzeiten, Wochen; nichts in der Zukunft; Grüße sind keine Zeitangabe',async()=>{const {zeitAus,ausBerlin,berlin,uhr}=await import('./zeitraum.mjs');
+  const J=Date.UTC(2026,11,11,16,50),f=t=>new Date(t).toISOString().slice(5,16),z=q=>{const r=zeitAus(q,J);return r?f(r.von)+'/'+f(r.bis)+'/'+r.n:null};   /* Freitag, 17:50 in Deutschland */
+  gleich(z('Hat gestern nach 20 Uhr jemand gespielt?'),'12-10T19:00/12-11T02:00/gestern nach 20 Uhr');gleich(z('hat heute jemand gespielt'),'12-10T23:00/12-11T16:50/heute');gleich(z('gestern Abend'),'12-10T17:00/12-11T02:00/gestern Abend');
+  gleich(z('heute Abend'),null);gleich(z('diese Woche'),'12-06T23:00/12-11T16:50/diese Woche');gleich(z('letzte Woche'),'11-29T23:00/12-06T23:00/letzte Woche');gleich(z('am Wochenende'),'12-04T23:00/12-06T23:00/am Wochenende');
+  gleich(z('in den letzten 3 Tagen'),'12-08T16:50/12-11T16:50/in den letzten 3 Tagen');gleich(z('am Mittwoch'),'12-08T23:00/12-09T23:00/am Mittwoch');gleich(z('zwischen 18 und 22 Uhr'),'12-10T17:00/12-10T21:00/gestern zwischen 18 und 22 Uhr');
+  gleich(z('letzte Nacht'),'12-10T21:00/12-11T05:00/letzte Nacht');gleich(z('gestern vor 12 Uhr'),'12-09T23:00/12-10T11:00/gestern vor 12 Uhr');
+  gleich(['wer spielt gerade','guten morgen','bis morgen','gute nacht','Stand','um 99 Uhr'].map(z),[null,null,null,null,null,null]);
+  /* Sommerzeit, Umstellung, Jahreswechsel */
+  gleich([ausBerlin(2026,7,1,0),ausBerlin(2026,1,1,0),ausBerlin(2026,3,29,3),ausBerlin(2026,10,25,3),ausBerlin(2026,12,31,27)].map(t=>new Date(t).toISOString().slice(0,16)),['2026-06-30T22:00','2025-12-31T23:00','2026-03-29T01:00','2026-10-25T02:00','2027-01-01T02:00']);
+  gleich(berlin(Date.UTC(2026,6,1,22,30)).h,0);gleich(uhr(J),'17:50');gleich(uhr(J,true),'Fr 17:50')});
+await T('„Wer hat gespielt?“: Partien im Zeitraum je Gerät ohne Namen, mit Ausgang und Anlauf; Abbrüche und Testgeräte bleiben draußen; Befehl, Frage, Filter',async()=>{
+  const {gespieltText}=await import('./worker.mjs'),J=Date.UTC(2026,11,11,16,50),h=(tag,std,min=0)=>Date.UTC(2026,11,tag,std-1,min);   /* h(10,21) = 10.12., 21:00 deutscher Zeit */
+  const PX={dev:'android',m:'Pixel 8',os:'Android 10',app:true,uid:'px',pl:[{n:'Juli',ai:false},{n:'Heinz',ai:true}]},IP={dev:'ios',os:'iOS 18.4',scr:'430x932',app:true,uid:'ip',pl:[{n:'Juli',ai:false},{n:'Heinz',ai:true}]};
+  const mehr=[R('a1',h(9,19),{...PX,kind:'start',gid:'A',camp:'maibaum:3',day:1}),R('a2',h(9,19,30),{...PX,kind:'abort',gid:'A',camp:'maibaum:3',day:4}),
+    R('b1',h(10,20,10),{...PX,kind:'start',gid:'B',camp:'maibaum:3',day:1}),R('b2',h(10,20,53),{...PX,kind:'ende',gid:'B',camp:'maibaum:3',day:10,win:0}),
+    R('c1',h(10,21,42),{...IP,kind:'start',gid:'C',camp:'maibaum:0',day:1}),R('c2',h(10,21,48),{...IP,kind:'ende',gid:'C',camp:'maibaum:0',day:6,win:1}),
+    R('d1',h(10,22),{...IP,kind:'start',gid:'D',day:1,map:'chiemgau'}),R('d2',h(11,9),{...IP,kind:'abort',gid:'D',day:1,map:'chiemgau'}),
+    R('e1',h(10,23),{...PX,uid:'mynppp8udn',kind:'start',gid:'E',camp:'maibaum:1',day:1}),R('f1',h(11,8,34),{...IP,kind:'camp:teil3',gid:'F',camp:'tut:0',day:2})];
+  const n=netz2(SPIELE),e=env2(),zr=(von,bis,nn)=>({von,bis,n:nn});
+  try{await mitListe(mehr,async()=>{let s=await gespieltText(e,zr(h(10,20),h(11,3),'gestern nach 20 Uhr'),'',null,J),t=s.text.replace(/<[^>]+>/g,'');
+      wahr(t.includes('Gespielt gestern nach 20 Uhr')&&t.includes('📱 Pixel 8, als App\n20:10–20:53 · 📜 Kapitel 4 „Des Abtes Segen“ · Tag 10 · gewonnen · 2. Anlauf'),t);
+      wahr(t.includes('📱 großes iPhone, als App\n21:42–21:48 · 📜 Kapitel 1 „Holz vor der Hüttn“ · Tag 6 · verloren\n22:00 · ⚔️ Einzelspiel · Chiemgau · Tag 1'),t);
+      wahr(!/abgebrochen|Abbruch|19:00|Juli|Heinz|Kapitel 2|Tutorial/.test(t),'keine Abbrüche, kein Testgerät, nichts außerhalb, keine Namen: '+t);wahr(t.indexOf('großes iPhone')<t.indexOf('Pixel 8'),'zuletzt Aktive zuerst');
+      s=await gespieltText(e,zr(h(10,20),h(11,3),'x'),'kampagne',null,J);wahr(!s.text.includes('Einzelspiel')&&s.text.includes('(Kampagne)'),s.text);
+      s=await gespieltText(e,zr(h(9,0),h(11,17),'diese Woche'),'',null,J);wahr(/Mi 19:00 · 📜 Kapitel 4/.test(s.text)&&/Fr 08:34 · 🎒 Tutorial · Abschnitt 3/.test(s.text)&&!/09:00/.test(s.text),'Wochentag davor, der Abbruch-Bericht zählt nicht als Spielzeit: '+s.text);
+      s=await gespieltText(e,zr(h(8,0),h(8,5),'vorgestern'),'',null,J);wahr(s.text.includes('Niemand.')&&s.sticker==='schlafen',s.text);
+      /* im Chat: Frage, Befehl, Gruppe nur mit Ansprache; „wie war das Spiel gestern“ bleibt die Analyse; „spielt gerade jemand“ bleibt der Stand */
+      const M=merker(),e2=env2(M),G={id:-5,type:'supergroup'},frag=async(q,ch)=>{n.tgRufe.length=0;await sag(e2,q,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:(M.m.get('log')||[]).slice(-1)[0]?.a||''}};
+      let r=await frag('Hat diese Woche jemand gespielt?');gleich(r.a,'gespielt:diese Woche');wahr(r.text.includes('Gespielt diese Woche'),r.text);
+      r=await frag('/gespielt');gleich(r.a,'gespielt:in den letzten 24 Stunden');r=await frag('/gespielt letzte woche kampagne');gleich(r.a,'gespielt:letzte Woche:kampagne');
+      r=await frag('Wolpi, wer hat in den letzten 3 Tagen auf dem Pixel 8 gespielt?',G);gleich(r.a,'gespielt:in den letzten 3 Tagen:@Pixel 8');wahr(!r.text.includes('iPhone'),r.text);
+      r=await frag('hat jemand gespielt?');gleich(r.a,'gespielt:in den letzten 24 Stunden');
+      r=await frag('wie war das Spiel gestern?');wahr(r.a.startsWith('analyse'),r.a);r=await frag('spielt gerade jemand?');gleich(r.a,'stand');
+      const vor=M.m.get('log').length;n.tgRufe.length=0;await sag(e2,'hat gestern jemand gespielt?',G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
