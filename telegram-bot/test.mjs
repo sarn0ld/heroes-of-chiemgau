@@ -395,5 +395,12 @@ await T('Geräte-Analyse: „Wie spielt …?“ wertet die letzten beendeten Par
       r=await frag('Zeig mir einen Überblick über alle Partien');wahr(r.a.startsWith('geraet:kleines iPhone'),r.a);r=await frag('Zeig mir einen Überblick über alle Partien',{id:99,type:'private'});wahr(r.text.includes('Von welchem Gerät')&&r.text.includes('Pixel 8'),r.text);
       r=await frag('letztes Spiel auf dem Pixel 8');gleich(r.a,'analyse:@Pixel 8');r=await frag('wer spielt gerade?');gleich(r.a,'stand');
       r=await frag('/gespielt diese woche');wahr(r.a.startsWith('gespielt:'),r.a)})}finally{n.ende()}});
+await T('Aus dem Merkzettel gelernt: Plauderfragen aus der Gruppe bekommen eine Antwort (was geht, bester Spieler, soll ich spielen, Meinung, Frust, „ist Wolpi echt?“)',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
+  try{for(const [t,a,inhalt] of [['Wolpi was geht?','wasgeht',''],['Ist Wolpi ein Freund von Sturmadlern?','meinung','Bot'],['Wolpi wer ist der beste HoC Spieler?','bester','Rangliste'],['Wolpi gib mir eine echte Antwort!','frust','nur ein Bot'],['Wolpi oh Mann 🤦🏻‍♂️','frust',''],['Ist Wolpi echt?','ki','keine KI'],['Wolpi! Soll ich heute noch HoC spielen!?','spielen','https://seite.test/']]){
+      const r=await frag(t,G);gleich(r.a,a);wahr(r.text.includes(inhalt)&&r.text.length>20,t+': '+r.text)}
+    /* die alten Wege bleiben: Stand, Sieger, gespielt */
+    gleich((await frag('Wolpi, wer hat gewonnen?',G)).a.split(':')[0],'analyse');gleich((await frag('Wolpi, wer spielt gerade?',G)).a,'stand');wahr((await frag('Wolpi hat heute wer am Tutorial gespielt?',G)).a.startsWith('gespielt:heute'),'gespielt');
+  }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
