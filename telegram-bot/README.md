@@ -1,18 +1,48 @@
 # Telegram-Bot für Heroes of Chiemgau
 
-**Stand 12/2026: Ideensammlung.** Es gibt noch keinen Bot. Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot), tut aber noch nichts von allein. Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
+**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot. Gebaut und getestet, aber **noch nicht veröffentlicht**, ist der Bot-Worker mit dem Spielbericht (`/analyse`). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
 
-Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather angelegt und über einen Schlüssel (Token) bedient. Von allein tut er nichts – jede Funktion unten muss gebaut werden.
+## Was es gibt
+
+| Datei | Zweck |
+|---|---|
+| `worker.mjs` | Cloudflare Worker `heroes-of-chiemgau-bot`: nimmt Telegram-Nachrichten an (`POST /tg`), kennt `/analyse [online\|kampagne\|tutorial\|solo]`, `/hilfe`, `/start` |
+| `analyse.mjs` | macht aus einem Spielstand Wolpis Bericht (reine Rechnung, keine KI, kein Netz) |
+| `auswahl.mjs` | sucht in der Berichtsliste die letzte beendete Partie einer Art, zählt Anläufe und Vergleichswerte |
+| `spieldaten.json` | Namen aus dem Spiel (Einheiten, Fraktionen, Karten, Kapitel, Aufgaben); erzeugt von `daten-bauen.js` – **nach neuen Einheiten, Kapiteln oder Tutorial-Aufgaben neu erzeugen** (`node telegram-bot/daten-bauen.js`, braucht Playwright); unbekannte Schlüssel erscheinen sonst roh |
+| `test.mjs` | Tests ohne Netz: `node telegram-bot/test.mjs` |
+| `probe.mjs` | Bericht zu einem abgerufenen Stand in der Konsole ansehen |
+| `anmelden.sh` | meldet die Adresse des Workers bei Telegram an (Webhook) und setzt die Befehlsliste |
+| `sticker-set.py` | legt das Sticker-Set an |
+
+## Der Spielbericht (`/analyse`)
+
+- **Welche Partie:** die zuletzt **beendete**. Ohne Zusatz die neueste aus Online, Kampagne und Tutorial, egal von wem; mit `online`, `kampagne`, `tutorial` oder `solo` die neueste dieser Art. Einzelspiele nur auf Wunsch. Laufende Partien nie (würde Mitspielern etwas verraten). Online-Partien stehen mit dem Tag des Anlegens in der Liste; ob sie zu Ende sind, liest der Bot aus dem Stand (höchstens die 6 neuesten).
+- **Immer gleich aufgebaut:** Kopf (Art, Datum, Dauer, Gerät) · Wer gegen wen · Ergebnis · Verlauf der Truppenstärke · Land und Geld · Kämpfe · Helden · Schlüsselmomente · Ziele bzw. Aufgaben (nur Kampagne/Tutorial) · Wolpis Urteil (Brezen, Auszeichnungen) · Tipps (ein ernster aus den Zahlen, ein doofer von Wolpi). Danach ein Sticker aus dem Set (Sieg `gut-gespielt`, Niederlage `oh-mei`).
+- **Woher die Zahlen kommen:** `G.hist` (Stärke, Gold, Besitz, Heldenpositionen je Tag), `G.blog` (Kampfprotokoll, nur offline), `G.evlog` (gefallene/geflohene Helden, Ausscheiden), `players[].st`, dazu aus der Berichtsliste die Zeitachse der Partie (`gid`), die Anläufe desselben Geräts und die Tage anderer Siege im selben Kapitel.
+- **Regeln:** keine echten Namen (nur Helden), Gerät ja (bei iPhones klein/mittel/groß nach Bildschirmbreite). Fraktionen nur mit Spielnamen; **in Kampagne und Tutorial weder Fraktion noch Schwierigkeit**. Wolpi spricht Hochdeutsch, nicht Bairisch (Wunsch des Spielers). Gleiche Partie ergibt immer denselben Text (Sprüche werden über die Partie-Kennung ausgewählt).
+- **Ausbaustufe (noch nicht gebaut):** eigenen Code schicken, dann nennt Wolpi die eigene letzte Partie.
+
+## Einrichten und Veröffentlichen
+
+- Workflow `.github/workflows/bot-veroeffentlichen.yml`: Push auf `main` mit Änderungen in `telegram-bot/` → Tests, dann `wrangler deploy` (wrangler aus `heroes-of-chiemgau/server`). Adresse: https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev
+- Geheimnisse des Workers bei Cloudflare (Worker → Settings → Variables and Secrets, Typ „Secret“): `TELEGRAM_BOT_TOKEN` und `REPORT_KEY`. Sie bleiben beim Hochladen erhalten. Liegen sie zusätzlich als GitHub-Secrets vor, trägt der Workflow sie ein.
+- Einmal `telegram-bot/anmelden.sh` (mit `TELEGRAM_BOT_TOKEN` in der Umgebung): danach schickt Telegram Nachrichten an den Worker. Das Kennwort dafür entsteht aus dem Bot-Schlüssel (`hakenGeheimnis`), ein drittes Geheimnis gibt es nicht. Nach einem neuen Bot-Schlüssel wiederholen.
+- Solange ein Webhook angemeldet ist, sieht `sticker-set.py` im Prüfmodus niemanden mehr (`getUpdates` geht dann nicht).
+- In Gruppen hört Wolpi nur auf Befehle (`/analyse`), im Einzelchat auch auf „analysiere das letzte Spiel“.
 
 ## Wolpi
 
-Der Bot spricht als **Wolpi**, ein Wolpertinger und Bote des Chiemgaus (Entscheidung des Spielers, 12/2026). Bild: `wolpi.jpg` – Hase mit Geweih, Flügeln und großen Schneidezähnen, blaue Postmütze mit goldenem Posthorn, lederne Umhängetasche, in der Pfote eine zusammengerollte Zeitung. Er bringt Neuigkeiten wie ein Zeitungsbote: frech, fröhlich, bairisch gefärbt.
+Der Bot spricht als **Wolpi**, ein Wolpertinger und Bote des Chiemgaus (Entscheidung des Spielers, 12/2026). Bild: `wolpi.jpg` – Hase mit Geweih, Flügeln und großen Schneidezähnen, blaue Postmütze mit goldenem Posthorn, lederne Umhängetasche, in der Pfote eine zusammengerollte Zeitung. Er bringt Neuigkeiten wie ein Zeitungsbote: frech und fröhlich, auf Hochdeutsch.
+
+Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather angelegt und über einen Schlüssel (Token) bedient. Von allein tut er nichts – jede Funktion unten muss gebaut werden.
 
 ## Ideen
 
 | # | Idee | Nutzen | Aufwand | Braucht |
 |---|---|---|---|---|
-| 1 | **Sticker-Set anlegen** – alle Sticker aus `promo/sticker/` in einem Aufruf | Gruppe bekommt die Sticker mit einem Tipp | fertig (`sticker-set.py`) | nur den Schlüssel |
+| 1 | **Sticker-Set anlegen** – alle Sticker aus `promo/sticker/` in einem Aufruf | Gruppe bekommt die Sticker mit einem Tipp | erledigt | – |
+| 1b | **Spielbericht** – `/analyse` zur letzten beendeten Partie | Gesprächsstoff, Tipps | gebaut, noch nicht veröffentlicht | Geheimnisse bei Cloudflare |
 | 2 | **„Du bist am Zug“ in die Gruppe** – nach jedem Zugwechsel einer Online-Partie, auf Wunsch mit Sticker `du-bist-dran` | größter Nutzen: die Push-Benachrichtigung kommt am iPhone nur mit installierter App an | mittel | Bot-Dienst, Signal vom Online-Server, Zuordnung Partie → Gruppe |
 | 3 | **Ergebnisse melden** – Stadt erobert, Held gefallen, Partie beendet mit Sieger | Gesprächsstoff in der Gruppe | klein, sobald 2 steht | dieselbe Leitung wie 2 |
 | 4 | **Updates ankündigen** – neue Changelog-Einträge beim Veröffentlichen, dazu ein Bild (z. B. `promo/zeitung-chiemgauer-bote.jpg`) | Spieler erfahren von Neuem, ohne die App zu öffnen | klein | Schritt im Veröffentlichungs-Workflow |

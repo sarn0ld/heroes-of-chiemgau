@@ -1,0 +1,5 @@
+# Wolpi, der Chiemgauer Bote – eigener Worker, getrennt vom Online-Server (heroes-of-chiemgau/server)
+name = "heroes-of-chiemgau-bot"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+# Geheimnisse (nicht hier): TELEGRAM_BOT_TOKEN, REPORT_KEY – siehe README.md
