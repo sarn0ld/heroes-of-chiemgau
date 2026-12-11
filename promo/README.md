@@ -47,7 +47,7 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 
 ## Sticker (`sticker/`)
 
-15 Sticker für den Gruppenchat (Telegram): PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. `uebersicht.jpg` zeigt alle auf dunklem Chat-Hintergrund.
+52 Sticker für den Gruppenchat (Telegram) in zwei Sets: PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. Direkt in `sticker/` liegen die 30 des Sets „Heroes of Chiemgau“ (Helden, Einheiten, Monster), in `sticker/wolpi/` die 22 des Sets „Wolpi“ (der Bote des Telegram-Bots, immer mit Briefträgermütze). Je Ordner zeigt `uebersicht.jpg` alle auf dunklem Chat-Hintergrund, in der Reihenfolge des Sets. Welche Sticker in welches Set gehören, mit welchen Emojis und in welcher Reihenfolge, steht in `telegram-bot/sticker-set.py` – dort neue Sticker nur hinten anhängen. **Stand 12/2026:** Bei Telegram liegen erst die 15 ersten Sticker; die 15 Monster und das Set „Wolpi“ sind noch nicht hochgeladen (Grund und Weg: `telegram-bot/README.md` → „Sticker-Sets“).
 
 | Datei | Motiv |
 |---|---|
@@ -66,8 +66,44 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 | `servus.png` | Wolpertinger winkt – „Servus!“ |
 | `prost.png` | zwei Maßkrüge und eine Breze – „Prost!“ |
 | `gute-nacht.png` | Höhlenbär mit Zipfelmütze – „Gute Nacht!“ |
+| `zisch-ab.png` | Tatzelwurm weist streng zur Seite – „Zisch ab!“ |
+| `i-wart.png` | Riesenspinne trommelt gelangweilt im Netz, Sanduhr am Faden – „I wart.“ |
+| `hae.png` | Oger kratzt sich ratlos am Kopf – „Hä?“ |
+| `augenblick.png` | Zyklop hebt den Finger und reibt sich das eine Auge – „Augenblick!“ |
+| `buh.png` | Percht springt mit ausgebreiteten Armen heran – „Buh!“ |
+| `donnerwetter.png` | Donnervogel staunt zwischen zwei Blitzen – „Donnerwetter!“ |
+| `zauberhaft.png` | Einhorn wirft eitel die Mähne zurück – „Zauberhaft!“ |
+| `auuuu.png` | Wolf heult mit Träne den Mond an – „Auuuu!“ |
+| `obacht.png` | Haberfeldtreiber mit Laterne und erhobenem Finger – „Obacht!“ |
+| `hab-dich.png` | Riesenspinne mit eingesponnenem Päckchen, aus dem Stiefel zappeln – „Hab dich!“ |
+| `hunger.png` | Wolf mit Serviette, Messer und Gabel – „Hunger!“ |
+| `umarmung.png` | Höhlenbär breitet die Arme aus, Herz (ohne Text) |
+| `schnurren.png` | Tatzelwurm schläft eingerollt wie eine Katze (ohne Text) |
+| `zuschauen.png` | Goblin mit Popcorn schaut schadenfroh zu (ohne Text) |
+| `zwinkern.png` | Zyklop zwinkert und zeigt mit beiden Fingern (ohne Text) |
 
-**Neue Sticker:** Codex malt je Sticker ein quadratisches Bild (Vorlage aus dem Spiel mitgeben): Karikatur der Figur mit fetter gelber Comic-Schrift darunter, rundum ein reinweißer Stanzrand, Hintergrund einfarbig reines Magenta (#FF00FF), im Sticker selbst kein Magenta. `python3 promo/sticker/freistellen.py <codex-bild.png> promo/sticker/<name>.png` macht den Hintergrund durchsichtig, entfernt Farbreste und verkleinert auf 512 px (braucht Pillow, numpy, scipy).
+**Set „Wolpi“ (`sticker/wolpi/`)** – Vorlage für die Figur ist das Profilbild `telegram-bot-profilbild.jpg`:
+
+| Datei | Motiv |
+|---|---|
+| `extrablatt.png` | ruft und schwenkt die Zeitung – „Extrablatt!“ |
+| `wer-ist-dran.png` | tippt ungeduldig auf die Taschenuhr – „Wer ist dran?“ |
+| `wo-bleibst-du.png` | verschränkte Arme, tippt mit dem Fuß – „Wo bleibst du?“ |
+| `na-endlich.png` | reißt erleichtert die Arme hoch – „Na endlich!“ |
+| `bin-unterwegs.png` | rennt mit flatternder Botentasche – „Bin unterwegs!“ |
+| `guten-morgen.png` | verschlafen mit Kaffeebecher – „Guten Morgen!“ |
+| `brotzeit.png` | beißt in eine riesige Breze – „Brotzeit!“ |
+| `glueckwunsch.png` | bläst Konfetti aus dem Posthorn – „Glückwunsch!“ |
+| `sauber.png` | zwinkert und zeigt auf den Betrachter – „Sauber!“ |
+| `ja-mei.png` | zuckt mit den Schultern – „Ja mei.“ |
+| `zefix.png` | fuchsteufelswild, Dampf aus den Ohren – „Zefix!“ |
+| `ich-wars-nicht.png` | pfeift unschuldig, Heiligenschein – „Ich war’s nicht.“ |
+| `bussi.png` | wirft einen Kuss mit Herzen – „Bussi!“ |
+| `pfiat-di.png` | flattert davon und winkt – „Pfiat di!“ |
+| `lachen.png`, `weinen.png`, `verliebt.png`, `schlafen.png` | ohne Text: kugelt sich vor Lachen · heult Tränenbögen · Herzaugen · schläft auf der Botentasche |
+| `verstecken.png`, `feiern.png`, `denken.png`, `aufgeben.png` | ohne Text: lugt über die Zeitung · springt mit Maßkrug · grübelt mit Zahnrädern · schwenkt die weiße Fahne |
+
+**Neue Sticker:** Codex malt je Sticker ein quadratisches Bild (Vorlage aus dem Spiel mitgeben): Karikatur der Figur mit fetter gelber Comic-Schrift darunter, rundum ein reinweißer Stanzrand, Hintergrund einfarbig reines Magenta (#FF00FF), im Sticker selbst kein Magenta. Ohne Text geht es genauso gut (12/2026 ausprobiert): im Auftrag statt der Schrift „keine Schrift, das Gefühl muss ohne Worte klar sein“ verlangen – die Figur wird dadurch größer. Faustregel: Text, wo der Spruch der Witz ist; ohne Text bei reinen Gefühlen. `python3 promo/sticker/freistellen.py <codex-bild.png> promo/sticker/<name>.png` macht den Hintergrund durchsichtig, entfernt Farbreste und verkleinert auf 512 px (braucht Pillow, numpy, scipy).
 
 ## Heldenquartett (`heldenquartett/`)
 
