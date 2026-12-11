@@ -29,7 +29,7 @@ const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.st
 
 /* Welche Art meint der Text? '' = neueste aus Online, Kampagne, Tutorial */
 export function artAus(text){const t=String(text||'').toLowerCase();
-  return /online|mehrspieler/.test(t)?'online':/kampagne|kapitel|campaign/.test(t)?'kampagne':/tutorial|schule/.test(t)?'tutorial':/solo|einzel/.test(t)?'solo':''}
+  return /online|mehrspieler|multiplayer/.test(t)?'online':/kamp[aeo]\w*n|kapitel|campaign/.test(t)?'kampagne':/tutor|schule/.test(t)?'tutorial':/solo|einzel|singleplayer/.test(t)?'solo':''}   /* auch vertippt: „Kampanien“, „Kampange“ – „Kampf“ zählt nicht */
 /* Welcher Abschnitt ist gemeint? '' = nur der Kurzbericht */
 export function teilAus(text){const t=String(text||'').toLowerCase();
   return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
@@ -205,8 +205,12 @@ async function antworteKern(env,msg,P){
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
-    const arg=m?m[2]:text,art=artAus(arg)||(m?'':fart),teil=teilAus(arg);P.weg='analyse';P.art=art;P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'');await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
-    let b,ger=null;try{const L=await holListe(env);ger=geraetAus(arg,L);if(ger)P.a+=':@'+ger.n;b=await letzterBericht(env,art,null,L,ger)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
+    const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
+    /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
+    let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
+    if(L){ger=geraetAus(arg,L);if(!m&&!ger){if(!art)art=fart;if(fad&&fad.ger)ger=geraetAus(fad.ger,L)}}else if(!m&&!art)art=fart;
+    P.art=art;P.ger=ger?ger.n:'';P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'')+(ger?':@'+ger.n:'');
+    try{if(!L)throw 0;b=await letzterBericht(env,art,null,L,ger)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
@@ -225,7 +229,7 @@ async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:
   try{const L=(await M.lies('log'))||[];L.push(e);await M.schreib('log',L.slice(-300));
     if(a==='unklar'){const U=(await M.lies('unklar'))||[];U.push(e);await M.schreib('unklar',U.slice(-200))}}catch(x){}}
 export async function antworte(env,msg){const P={a:''};try{return await antworteKern(env,msg,P)}finally{
-  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||''})}catch(e){}}
+  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||''})}catch(e){}}
   await notiere(env,msg,P.a)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
