@@ -20,6 +20,7 @@ cd heroes-of-chiemgau
 python3 -m http.server 8000             # Spiel lokal: http://127.0.0.1:8000/index.html (file:// geht auch, aber ohne Service Worker)
 node tests/run.js                       # alle Tests (~2,5 min, 4 parallel; JOBS=1 für nacheinander; Playwright + Chromium nötig)
 node tests/run.js stadt kampf           # nur Tests, deren Name einen der Begriffe enthält
+SHARD=2/4 node tests/run.js             # nur jeden vierten Test ab dem zweiten (so verteilen die Workflows die Reihe auf vier Rechner); LISTE=1 zeigt nur die Namen
 node tests/server.js                    # Online-Server (worker.js) ohne Browser, Speicher nachgebildet, <1 s; läuft in jedem Workflow vor den Spieltests und vor dem Hochladen des Servers
 LOG=1 node tests/run.js online         # dazu Browser-Ausgaben (console.log) anzeigen
 node tests/schwierigkeit.js 200 300 200 # Siegquoten messen (Partien je Stufe leicht/normal/schwer), ~2,5 min
@@ -72,8 +73,9 @@ git rebase gh/develop          # bzw. eigene Commits per cherry-pick obenauf set
 Nie force-pushen. Nach jedem Push prüfen, dass er wirklich angekommen ist (`git ls-remote https://github.com/sarn0ld/heroes-of-chiemgau.git` muss den eigenen Commit zeigen; ein abgelehnter Push meldet nur einen „fast-forward“-Hinweis). Changelog-Nummern können schon vergeben sein – beim Zusammenführen weiterzählen.
 
 **Workflows (GitHub Actions, `.github/workflows/`):**
-- `vorschau.yml`: Push auf **`develop`** (Änderungen unter `heroes-of-chiemgau/`) → ganze Testreihe, dann `wrangler pages deploy --branch develop` → https://develop.heroes-of-chiemgau.pages.dev. Zwischenstände dürfen hierher (keine Spieler betroffen).
-- `spiel-veroeffentlichen.yml`: Push auf **`main`** → Tests, dann Job `cloudflare` (Cloudflare Pages, Projekt `heroes-of-chiemgau`, Zweig `main`, danach `tools/live-pruefen.js`). Baut mit `tools/seite-bauen.sh` (stempelt `APP_VER` und Bild-Prüfsummen). Nach etwa 4–5 Minuten sieht der Spieler den Update-Hinweis.
+- **Tests in den Workflows:** die Reihe läuft auf vier Rechnern zugleich (Matrix `teil` 1–4, `SHARD=<teil>/4`; `tests/server.js` nur in Teil 1) – rund 2 statt 5 Minuten. Der Testblock steht gleich in `vorschau.yml`, `spiel-veroeffentlichen.yml` und `spiel-testen.yml`; Änderungen in allen dreien nachziehen.
+- `vorschau.yml`: Push auf **`develop`** (Änderungen unter `heroes-of-chiemgau/`) → ganze Testreihe (Job `tests`), dann Job `vorschau`: `wrangler pages deploy --branch develop` → https://develop.heroes-of-chiemgau.pages.dev. Zwischenstände dürfen hierher (keine Spieler betroffen).
+- `spiel-veroeffentlichen.yml`: Push auf **`main`** → Job `vorab` fragt, ob genau dieser Commit im Workflow `vorschau.yml` schon grün gelaufen ist; wenn ja, werden die Tests übersprungen (veröffentlichen = `develop` nach `main`, es wären dieselben), sonst Tests; dann Job `cloudflare` (Cloudflare Pages, Projekt `heroes-of-chiemgau`, Zweig `main`, danach `tools/live-pruefen.js`). Baut mit `tools/seite-bauen.sh` (stempelt `APP_VER` und Bild-Prüfsummen). Der Spieler sieht den Update-Hinweis nach etwa 1 Minute, wenn der Stand auf der Vorschau schon grün war (also erst veröffentlichen, wenn der Vorschau-Lauf durch ist), sonst nach etwa 3 Minuten.
 - `gitlab-sicherung.yml`: jeder Push auf `main`/`develop` wird nach GitLab gespiegelt (ohne force).
 - `spiel-testen.yml`: Tests nur von Hand.
 - Secrets im GitHub-Repo: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITLAB_TOKEN`. GitHub-Minuten sind für das öffentliche Repo unbegrenzt. GitLab hat keine Pipeline.

@@ -18,9 +18,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  vorschau:
+  tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    # Die Testreihe läuft auf vier Rechnern zugleich (je ein Viertel, SHARD in tests/run.js) – rund 2 statt 5 Minuten
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4]
+    name: Tests (Teil ${{ matrix.teil }} von 4)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +41,21 @@ jobs:
         working-directory: heroes-of-chiemgau
         env:
           CI: '1'
-        run: node --no-warnings tests/server.js && node tests/run.js
+          SHARD: ${{ matrix.teil }}/4
+        run: |
+          if [ "${{ matrix.teil }}" = "1" ]; then node --no-warnings tests/server.js; fi
+          node tests/run.js
+
+  # hochgeladen wird nur, wenn alle vier Teile grün sind
+  vorschau:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Seite zusammenstellen
         run: bash heroes-of-chiemgau/tools/seite-bauen.sh "$GITHUB_WORKSPACE/_site" "${GITHUB_SHA::7}"
       - name: wrangler installieren

@@ -1886,7 +1886,7 @@ T('kampf: Aufstellung in der Reihenfolge der Armee (hochkant erster Platz links,
  }});
 T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
-  const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.auto=true;UI.autoNext=true;if(C.resolve)C.resolve({type:'auto'});for(let i=0;i<100&&G.mode==='combat';i++)await sleep(100);return res});
+  const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await pr;G.mode='map';/* Kampf ohne Animation zu Ende rechnen (combat() allein verlässt den Kampfmodus nicht – früher 10 s Wartezeit) */return res});
  eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
 T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
  const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
@@ -1934,7 +1934,11 @@ T('pwa: fällt die Spielseite aus (404/503), zeigt der Service Worker die gespei
 // Ablauf
 // =====================================================================
 (async()=>{const srv=await serve();const base=`http://127.0.0.1:${srv.address().port}/index.html`;
- const sel=tests.filter(t=>!filt.length||filt.some(f=>t.name.toLowerCase().includes(f)));
+ let sel=tests.filter(t=>!filt.length||filt.some(f=>t.name.toLowerCase().includes(f)));
+ /* SHARD=2/4: nur jeden vierten Test, beginnend beim zweiten – die Workflows verteilen die Reihe so auf mehrere Rechner (benachbarte, ähnlich lange Tests landen auf verschiedenen) */
+ const shard=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');if(process.env.SHARD&&!(shard&&+shard[1]>=1&&+shard[1]<=+shard[2])){console.error('SHARD muss wie 2/4 aussehen');process.exit(2)}
+ if(shard){const all=sel.length;sel=sel.filter((t,i)=>i%+shard[2]===+shard[1]-1);console.log(`Teil ${shard[1]} von ${shard[2]}: ${sel.length} von ${all} Tests`)}
+ if(process.env.LISTE){sel.forEach(t=>console.log(t.name));process.exit(0)}/* LISTE=1: nur die Namen der ausgewählten Tests zeigen */
  const b=sel.some(t=>!t.opt.static)?await chromium.launch():null;let pass=0;const fails=[];const t0=Date.now();
  /* parallel in mehreren Seiten (Kerne ausnutzen); zeitempfindliche Tests (Tempo, Pixelvergleich, Zoom) danach einzeln */
  const JOBS=+(process.env.JOBS||Math.min(4,require('os').cpus().length));const solo=t=>t.opt.serial||/^(tempo|darstellung|zoom):/.test(t.name);

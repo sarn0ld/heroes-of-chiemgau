@@ -23,10 +23,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Erst testen – veröffentlicht wird nur, wenn alle Tests grün sind
+  # Ist genau dieser Stand (derselbe Commit) schon auf der Vorschau grün gelaufen, wird nicht noch einmal getestet:
+  # veröffentlichen = develop nach main übernehmen, die Tests wären dieselben. Sonst (oder wenn die Abfrage scheitert) wird getestet.
+  vorab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      getestet: ${{ steps.pruefen.outputs.getestet }}
+    steps:
+      - name: Schon auf der Vorschau getestet?
+        id: pruefen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/vorschau.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count' 2>/dev/null || echo 0)
+          if [ "$n" -ge 1 ] 2>/dev/null; then
+            echo "getestet=true" >> "$GITHUB_OUTPUT"
+            echo "Stand ${GITHUB_SHA::7} ist auf der Vorschau schon grün gelaufen – Tests werden übersprungen."
+          else
+            echo "getestet=false" >> "$GITHUB_OUTPUT"
+            echo "Stand ${GITHUB_SHA::7} ist auf der Vorschau noch nicht grün gelaufen – es wird getestet."
+          fi
+
+  # Erst testen – veröffentlicht wird nur, wenn alle Tests grün sind (hier oder schon auf der Vorschau)
   tests:
+    needs: vorab
+    if: ${{ !cancelled() && needs.vorab.outputs.getestet != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Die Testreihe läuft auf vier Rechnern zugleich (je ein Viertel, SHARD in tests/run.js) – rund 2 statt 5 Minuten
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4]
+    name: Tests (Teil ${{ matrix.teil }} von 4)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,11 +73,16 @@ jobs:
         working-directory: heroes-of-chiemgau
         env:
           CI: '1'
-        run: node --no-warnings tests/server.js && node tests/run.js
+          SHARD: ${{ matrix.teil }}/4
+        run: |
+          if [ "${{ matrix.teil }}" = "1" ]; then node --no-warnings tests/server.js; fi
+          node tests/run.js
 
   # Cloudflare Pages
   cloudflare:
-    needs: tests
+    needs: [vorab, tests]
+    # nur bei grünen Tests – oder wenn sie übersprungen wurden, weil derselbe Stand auf der Vorschau schon grün war
+    if: ${{ !cancelled() && (needs.tests.result == 'success' || (needs.tests.result == 'skipped' && needs.vorab.outputs.getestet == 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
