@@ -1,6 +1,6 @@
 # Telegram-Bot für Heroes of Chiemgau
 
-**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Zwei Sticker-Sets sind angelegt (`sticker-set.py`): „Heroes of Chiemgau“ mit 30 Stickern, https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot, und „Wolpi“ mit 22, https://t.me/addstickers/wolpi_by_ChiemgauerBoteBot. Der Bot-Worker mit dem Spielbericht (`/analyse`) ist **in Betrieb** (12/2026 von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet); alle Berichte öffentlich unter https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Den Online-Server erreicht er nur über die direkte Verbindung `SPIEL` in `wrangler.toml` – über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht (so lieferte `/b` nach dem ersten Hochladen 502). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
+**Stand 12/2026:** Der Bot heißt **Wolpi, der Chiemgauer Bote** (Anzeigename „Wolpi“, @ChiemgauerBoteBot). Zwei Sticker-Sets sind angelegt (`sticker-set.py`): „Heroes of Chiemgau“ mit 30 Stickern, https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot, und „Wolpi“ mit 36, https://t.me/addstickers/wolpi_by_ChiemgauerBoteBot. Der Bot-Worker mit dem Spielbericht (`/analyse`) ist **in Betrieb** (12/2026 von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet); alle Berichte öffentlich unter https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Den Online-Server erreicht er nur über die direkte Verbindung `SPIEL` in `wrangler.toml` – über die öffentliche Adresse erreichen sich zwei Worker desselben Kontos nicht (so lieferte `/b` nach dem ersten Hochladen 502). Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
 
 ## Was es gibt
 
@@ -75,7 +75,7 @@ Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather
 | 7 | **Wochenrückblick** – Rangliste, meiste Siege, längste Partie | Spaß | mittel | Auswertung der Berichte (`/reports`) |
 | 8 | **Bot mit Stimme** – entschieden: der Bot spricht als Wolpi, der Wolpertinger (siehe oben) | passt zu den Promo-Bildern | nur Texte | – |
 | 9 | **Spiel als Mini-App in Telegram** | Spiel öffnet sich im Chat | groß | läuft unter eigener Umgebung, also **eigene Spielstände** – eher nicht |
-| 10 | **Neue Sticker nachschieben** – `sticker-set.py abgleichen` | Set wächst mit | erledigt (12/2026: 15 Monster angehängt, Set „Wolpi“ angelegt) | Schlüssel, Nutzerkennung des Besitzers |
+| 10 | **Neue Sticker nachschieben** – `sticker-set.py abgleichen` | Set wächst mit | erledigt (12/2026: 15 Monster angehängt, Set „Wolpi“ angelegt und um 14 Sticker von der Wunschliste des Bots erweitert) | Schlüssel, Nutzerkennung des Besitzers |
 
 Vorschlag für die Reihenfolge: 1 → 4 und 5 (Bot-Dienst steht, noch ohne Eingriff am Spiel) → 2 → 3.
 
@@ -108,7 +108,7 @@ Zwei Sets, beide gehören dem Spieler; Sticker, Reihenfolge und Emojis stehen ob
 | Set | Link | Ordner | Stand 12/2026 |
 |---|---|---|---|
 | Heroes of Chiemgau (Helden, Einheiten, Monster) | https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot | `promo/sticker/` | vollständig bei Telegram (30), über die Schnittstelle nachgeprüft |
-| Wolpi (der Bote, mit und ohne Text) | https://t.me/addstickers/wolpi_by_ChiemgauerBoteBot | `promo/sticker/wolpi/` | vollständig bei Telegram (22), über die Schnittstelle nachgeprüft |
+| Wolpi (der Bote, mit und ohne Text) | https://t.me/addstickers/wolpi_by_ChiemgauerBoteBot | `promo/sticker/wolpi/` | vollständig bei Telegram (36), über die Schnittstelle nachgeprüft; Position 23–36 = Wunschliste des Bots (12/2026), in `sticker.mjs` noch einzutragen |
 
 - `python3 telegram-bot/sticker-set.py` prüft nur: Bot erreichbar, Dateien vollständig, wie viele Sticker je Set bei Telegram liegen. Ändert nichts.
 - `python3 telegram-bot/sticker-set.py abgleichen` legt fehlende Sets an und hängt fehlende Sticker hinten an. Es vergleicht allein die Anzahl – **in den Listen neue Sticker nur hinten anhängen**, nie umsortieren oder mittendrin einfügen. Löschen und Umsortieren geht in Telegram selbst über @Stickers.

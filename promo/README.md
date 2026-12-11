@@ -47,7 +47,7 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 
 ## Sticker (`sticker/`)
 
-52 Sticker für den Gruppenchat (Telegram) in zwei Sets: PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. Direkt in `sticker/` liegen die 30 des Sets „Heroes of Chiemgau“ (Helden, Einheiten, Monster), in `sticker/wolpi/` die 22 des Sets „Wolpi“ (der Bote des Telegram-Bots, immer mit Briefträgermütze). Je Ordner zeigt `uebersicht.jpg` alle auf dunklem Chat-Hintergrund, in der Reihenfolge des Sets. Welche Sticker in welches Set gehören, mit welchen Emojis und in welcher Reihenfolge, steht in `telegram-bot/sticker-set.py` – dort neue Sticker nur hinten anhängen. **Stand 12/2026:** Beide Sets liegen vollständig bei Telegram (Links und Ablauf: `telegram-bot/README.md` → „Sticker-Sets“).
+66 Sticker für den Gruppenchat (Telegram) in zwei Sets: PNG mit durchsichtigem Hintergrund, längere Seite genau 512 px, je unter 400 KB. Direkt in `sticker/` liegen die 30 des Sets „Heroes of Chiemgau“ (Helden, Einheiten, Monster), in `sticker/wolpi/` die 36 des Sets „Wolpi“ (der Bote des Telegram-Bots, immer mit Briefträgermütze). Je Ordner zeigt `uebersicht.jpg` alle auf dunklem Chat-Hintergrund, in der Reihenfolge des Sets. Welche Sticker in welches Set gehören, mit welchen Emojis und in welcher Reihenfolge, steht in `telegram-bot/sticker-set.py` – dort neue Sticker nur hinten anhängen. **Stand 12/2026:** Beide Sets liegen vollständig bei Telegram (Links und Ablauf: `telegram-bot/README.md` → „Sticker-Sets“).
 
 | Datei | Motiv |
 |---|---|
@@ -102,6 +102,20 @@ Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-
 | `pfiat-di.png` | flattert davon und winkt – „Pfiat di!“ |
 | `lachen.png`, `weinen.png`, `verliebt.png`, `schlafen.png` | ohne Text: kugelt sich vor Lachen · heult Tränenbögen · Herzaugen · schläft auf der Botentasche |
 | `verstecken.png`, `feiern.png`, `denken.png`, `aufgeben.png` | ohne Text: lugt über die Zeitung · springt mit Maßkrug · grübelt mit Zahnrädern · schwenkt die weiße Fahne |
+| `oh-mei.png` | schlägt die Pfote vors Gesicht – „Oh mei.“ (Bot: normale Niederlage) |
+| `gut-gespielt.png` | klatscht Beifall – „Gut gespielt!“ (Bot: Ende einer Online-Partie) |
+| `servus.png` | lüpft die Mütze und winkt – „Servus!“ (Begrüßung) |
+| `hae.png` | kratzt sich ratlos am Kopf, zwei Fragezeichen – „Hä?“ |
+| `guad-nacht.png` | Schlafmütze, Kerze, gähnt – „Guad Nacht!“ |
+| `des-ging-schnell.png` | starrt verblüfft auf die Stoppuhr – „Des ging schnell!“ (Bot: Sieg in wenigen Tagen) |
+| `ausdauer.png` | langer weißer Bart, Spinnweben im Geweih, Faust oben – „Ausdauer!“ (Bot: sehr lange Partie) |
+| `auf-gehts.png` | marschiert los, Posthorn erhoben – „Auf geht’s!“ (Bot: neue Partie) |
+| `eilmeldung.png` | bläst ins Posthorn, Zeitungsblatt in der Pfote – „Eilmeldung!“ |
+| `schublade-klemmt.png` | zerrt am Aktenschrank – „Schublade klemmt.“ (Bot: Archiv nicht erreichbar) |
+| `gern-gschehn.png` | Verbeugung mit Mütze in der Pfote – „Gern gschehn!“ |
+| `zu-diensten.png` | salutiert mit Zeitung unterm Arm – „Zu Diensten!“ (Bot: Meldungen an) |
+| `bin-still.png` | hält sich das Maul zu – „Bin still.“ (Bot: Meldungen aus) |
+| `prost.png` | hebt den Maßkrug – „Prost!“ |
 
 **Neue Sticker** (der ganze Ablauf bis ins Set bei Telegram steht in `telegram-bot/README.md` → „Sticker aktualisieren“): Codex malt je Sticker ein quadratisches Bild (Vorlage aus dem Spiel mitgeben): Karikatur der Figur mit fetter gelber Comic-Schrift darunter, rundum ein reinweißer Stanzrand, Hintergrund einfarbig reines Magenta (#FF00FF), im Sticker selbst kein Magenta. Ohne Text geht es genauso gut (12/2026 ausprobiert): im Auftrag statt der Schrift „keine Schrift, das Gefühl muss ohne Worte klar sein“ verlangen – die Figur wird dadurch größer. Faustregel: Text, wo der Spruch der Witz ist; ohne Text bei reinen Gefühlen. `python3 promo/sticker/freistellen.py <codex-bild.png> promo/sticker/<name>.png` macht den Hintergrund durchsichtig, entfernt Farbreste und verkleinert auf 512 px (braucht Pillow, numpy, scipy).
 

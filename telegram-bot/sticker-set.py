@@ -25,7 +25,11 @@ SETS=[
   ('guten-morgen',['☕','🥱']),('brotzeit',['🥨']),('glueckwunsch',['🎉']),('sauber',['👌','😉']),('ja-mei',['🤷']),('zefix',['😡','🤬']),
   ('ich-wars-nicht',['😇']),('bussi',['😘']),('pfiat-di',['👋']),
   # ohne Text
-  ('lachen',['😂']),('weinen',['😭']),('verliebt',['😍']),('schlafen',['😴']),('verstecken',['🙈']),('feiern',['🥳','🍺']),('denken',['🤔']),('aufgeben',['🏳','😩'])]),
+  ('lachen',['😂']),('weinen',['😭']),('verliebt',['😍']),('schlafen',['😴']),('verstecken',['🙈']),('feiern',['🥳','🍺']),('denken',['🤔']),('aufgeben',['🏳','😩']),
+  # 12/2026, Wunschliste des Bots (Anlässe in sticker.mjs) – mit Text
+  ('oh-mei',['🤦']),('gut-gespielt',['👏']),('servus',['👋','😀']),('hae',['❓','😕']),('guad-nacht',['🌙','😴']),
+  ('des-ging-schnell',['⏱','💨']),('ausdauer',['🧓','💪']),('auf-gehts',['📯','👉']),('eilmeldung',['📯','📰']),('schublade-klemmt',['🗄','😖']),
+  ('gern-gschehn',['🙇','😊']),('zu-diensten',['🫡']),('bin-still',['🤐','🤫']),('prost',['🍻'])]),
 ]
 if len(sys.argv)>1 and sys.argv[1]=='uebersicht':
     from PIL import Image
