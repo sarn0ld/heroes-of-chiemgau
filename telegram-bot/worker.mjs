@@ -3,7 +3,7 @@
 // und die Knöpfe unter seinem Kurzbericht (callback_query). Dazu die öffentliche Webseite /b (Übersicht) und /b/<art>/<kennung> (ein Bericht).
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather), REPORT_KEY (Leseschlüssel der Spielberichte am Online-Server).
 // Der Bot liest nur (Berichtsliste und Spielstände) und schreibt nichts ins Spiel.
-import {bericht,geraet} from './analyse.mjs';
+import {bericht,geraet,DOOF} from './analyse.mjs';
 import {kandidaten,zusatz,artVon,eigen,eigenOnline} from './auswahl.mjs';
 import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
@@ -17,7 +17,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE='🐰 <b>Wolpi, der Chiemgauer Bote</b>\nIch trage Neuigkeiten aus dem Chiemgau aus. Das kann ich schon:\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“.\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -163,42 +163,62 @@ async function schicke(env,sende,b,teil){
   if(teil==='alles'){for(const t of b.teile)await sende(t,true);return}
   if(teil)return sende(b.abschnitte[teil]||'🐰 Dazu steht in dieser Partie nichts im Archiv.',true)}
 
-export async function antworte(env,msg){
+async function antworteKern(env,msg,P){
   const chat=msg.chat.id,text=String(msg.text||'').trim(),m=text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/),privat=msg.chat.type==='private';
   const cmd=m?m[1].toLowerCase():'',sende=sender(env,chat);
   /* In der Gruppe ohne Befehl nur, wenn Wolpi angesprochen ist: sein Name im Satz oder eine Antwort auf seine Nachricht – und dazu ein Stichwort, das er kennt (Analyse/Bericht, eine Art, ein Abschnitt, Hilfe). „alles“ allein zählt nicht („Wolpi ist alles egal“). Dafür muss er in der Gruppe Admin sein, sonst bekommt er solche Sätze gar nicht. */
   const rm=msg.reply_to_message,ruf=!m&&!privat&&(/(^|[^a-zäöüß])wolpi([^a-zäöüß]|$)/i.test(text)||!!(rm&&rm.from&&rm.from.is_bot&&rm.from.username===BOT));
   /* „Stand“ geht vor: „Wolpi, Stand der Kampagne“ ist keine Analyse – außer es steht ausdrücklich Analyse oder Bericht da */
   /* Auch als Frage: „gibt es gerade Solo-Partien?“, „spielt gerade jemand?“ → Stand; „wie war das letzte Spiel?“ → Bericht */
-  const ANALYSE=/analy|bericht|wie (?:war|lief|ging)|letzte[snr]? (?:spiel|partie|runde|kapitel|kampagne|online|tutorial|einzel|solo)|zuletzt gespielt/i;
+  const ANALYSE=/analy|bericht|wie (?:war|lief|ging)|wer hat (?:gewonnen|verloren|gesiegt)|sieger|gewinner|ausgegangen|ergebnis|letzte[snr]? (?:spiel|partie|runde|kapitel|kampagne|online|tutorial|einzel|solo)|zuletzt gespielt/i;
   const standW=/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug|was läuft|läuft (?:gerade|grad|was)|laufen (?:gerade|grad)|laufende|gibt es (?:gerade|grad|aktuell|laufende|offene)|(?:spielt|spielen) (?:gerade|grad)|wer spielt|offene partien|(?:gerade|grad|aktuell)[^.!?]{0,30}(?:partien?|spiele?)([^a-zäöüß]|$)/i.test(text)&&!ANALYSE.test(text);
   const wort=ruf&&!standW&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
-  const sonst=ruf&&!wort;
+  const sonst=ruf&&!wort,gem=!m&&(privat||ruf),frei=sonst||(!m&&privat);
   /* In der Gruppe richtet /start Wolpi dort ein (wie /zuhause), /stop stellt es ab – im Einzelchat ist /start die Hilfe */
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
-  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(sonst&&/hilfe|help|was kannst/i.test(text)))return sende(HILFE);
-  if(cmd==='stand'||((sonst||(!m&&privat))&&standW)){let s;try{s=await standText(env,0,artAus(m?m[2]:text))}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
-  if(cmd==='neues'||cmd==='neu'||((sonst||(!m&&privat))&&/neues|neuigkeit|update/i.test(text))){const c=await holChangelog(env);
+  if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(HILFE)}
+  /* Kleine Fragen an Wolpi selbst – gehen vor, weil ihre Wörter sonst als Bericht oder Stand gelesen würden („alle Berichte“, „Link zum Spiel“) */
+  if(gem){const B=env.BASIS||BASIS,SP=env.SPIELSEITE||SPIELSEITE;
+    if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 Ich bin <b>Wolpi</b>, Wolpertinger und Bote im Chiemgau: Hasenohren, Geweih, Flügel – und eine Tasche voller Spielberichte. Ich erzähle, wie Partien ausgegangen sind, wer gerade am Zug ist und was neu im Spiel ist.\nWas ich alles kann: /hilfe')}
+    if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 Meine Sticker zum Mitnehmen:\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
+    if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 Alle meine Berichte zum Nachlesen:\n'+B+'/b')}
+    if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 Hier entlang, es ist nicht weit:\n'+SP)}
+    if(/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[Math.floor(Math.random()*DOOF.length)])}
+    if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
+      const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
+      return sende('🐰 <b>Aus meinem Archiv</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
+  if(cmd==='stand'||(frei&&standW)){const sa=artAus(m?m[2]:text);P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,artAus(m?m[2]:text))}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+  if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
-  if(schalt){const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
+  if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
     if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Partien und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
     const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
     if(!admin)return sende('🐰 Das dürfen nur die Admins der Gruppe entscheiden.');if(!M)return sende(KLEMMT);
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
-  if(/^analy/.test(cmd)||(!m&&privat&&ANALYSE.test(text))||wort){
-    const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
+  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
+    const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);P.a='analyse'+(art?':'+art:'')+(teil?':'+teil:'');await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     let b;try{b=await letzterBericht(env,art)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
   if(!m&&text){
-    if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true))return}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
-    else{const s=stickerZu(text,ruf);if(s)await klebe(env,chat,s,ruf);return}}
-  if(privat&&text){await klebe(env,chat,'hae',true);return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}}
+    if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true)){P.a='sticker:'+s;return}}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
+    else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
+  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
+  if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
+
+/* ---- Merkzettel (Wunsch des Spielers) ----
+   Was an Wolpi gerichtet war (Einzelchat, sein Name, Antwort auf ihn, Befehl) und was er daraus gemacht hat: die letzten 300 Einträge unter „log“;
+   was er nicht verstanden hat, zusätzlich unter „unklar“ (letzte 200) – daraus lernt er neue Sätze. Nur Text, Uhrzeit, Chat-Art (p = Einzelchat, g = Gruppe),
+   kein Absender, kein Chat. Was in der Gruppe nicht an ihn geht, wird in keinem Fall aufgehoben. Lesen: GET /log?k=<REPORT_KEY> (&nur=unklar). */
+async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:Date.now(),c:msg.chat.type==='private'?'p':'g',q:String(msg.text||'').trim().slice(0,300),a};
+  try{const L=(await M.lies('log'))||[];L.push(e);await M.schreib('log',L.slice(-300));
+    if(a==='unklar'){const U=(await M.lies('unklar'))||[];U.push(e);await M.schreib('unklar',U.slice(-200))}}catch(x){}}
+export async function antworte(env,msg){const P={a:''};try{return await antworteKern(env,msg,P)}finally{await notiere(env,msg,P.a)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
    in einem Fenster, das nur sieht, wer gedrückt hat – der Chat bleibt sauber (Wunsch des Spielers). */
@@ -225,6 +245,8 @@ export default {
       if(p){if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
       return new Response('ok')}
     /* Zur Kontrolle: die letzten Neuigkeiten als reiner Text (zeigt auch, ob Wolpi die Spielseite erreicht) */
+    if(req.method==='GET'&&u.pathname==='/log'){const k=u.searchParams.get('k')||'';if(!env.REPORT_KEY||k!==env.REPORT_KEY)return new Response('nein',{status:403});
+      const M=merk(env),nur=u.searchParams.get('nur')==='unklar';return Response.json({unklar:M&&await M.lies('unklar')||[],log:nur||!M?[]:await M.lies('log')||[]},{headers:{'cache-control':'no-store'}})}
     if(req.method==='GET'&&u.pathname==='/neues'){const c=await holChangelog(env);return new Response(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'Die Zeitung ist heute nicht gekommen.',{status:c.length?200:502,headers:{'content-type':'text/plain; charset=utf-8'}})}
     if(req.method==='GET'&&u.pathname==='/wolpi.webp')return new Response(Uint8Array.from(atob(WOLPI),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'public, max-age=604800'}});
     if(req.method==='GET'&&(u.pathname==='/b'||u.pathname.startsWith('/b/'))){

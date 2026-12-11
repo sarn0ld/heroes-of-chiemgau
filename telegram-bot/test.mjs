@@ -250,5 +250,28 @@ await T('Sticker zu Chiemgaubote an/aus und wenn das Archiv klemmt',async()=>{co
 
 await T('Worker: mit der direkten Verbindung SPIEL geht nichts mehr über die öffentliche Adresse des Online-Servers',async()=>{const n=netz(SPIELE),alt=globalThis.fetch,rufe=[];globalThis.fetch=async(u,o)=>{if(!String(u).includes('api.telegram.org'))throw new Error('öffentlicher Aufruf: '+u);return alt(u,o)};
   try{const e=Object.assign({},ENV,{SPIEL:{fetch:async u=>{rufe.push(String(u));return alt(u)}}});const r=await worker.fetch(new Request('https://bot.test/b/solo/solo1'),e,null);gleich(r.status,200);wahr((await r.text()).includes('<svg'),'Bericht über SPIEL');wahr(rufe.length>=2&&rufe.every(u=>u.startsWith('https://server.test/')),'Aufrufe: '+rufe)}finally{globalThis.fetch=alt;n.ende()}});
+await T('Merkzettel: nur an Wolpi Gerichtetes, ohne Absender; Unverstandenes eigens; in der Gruppe sonst nichts; lesbar nur mit Schlüssel',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},wer={id:4711,username:'geheimer_name',first_name:'Vorname'};
+  try{await sag(e,'/stand',G,wer);await sag(e,'Wolpi, wie war das letzte Spiel?',G,wer);await sag(e,'Wolpi, kannst du jodeln?',G,wer);await sag(e,'servus beinand, ich bin der Vorname',G,wer);await sag(e,'heute Abend Analyse der Lage?',G,wer);
+    await sag(e,'/wetter',G,wer);await sag(e,'/wetter@ChiemgauerBoteBot',G,wer);await sag(e,'Kannst du jodeln?',undefined,wer);await sag(e,'servus',undefined,wer);await sag(e,'x'.repeat(900),undefined,wer);
+    const L=M.m.get('log'),U=M.m.get('unklar');gleich(L.map(x=>x.c+':'+x.a.split(':')[0]).join(' '),'g:stand g:analyse g:unklar g:unklar p:unklar p:sticker p:unklar');
+    gleich(U.map(x=>x.q.slice(0,24)).join('|'),'Wolpi, kannst du jodeln?|/wetter@ChiemgauerBoteBo|Kannst du jodeln?|xxxxxxxxxxxxxxxxxxxxxxxx');wahr(U[3].q.length===300,'gekürzt');
+    const alles=JSON.stringify([L,U]);wahr(!/4711|geheimer_name|Vorname|beinand|Abend|-5/.test(alles),'kein Absender, kein Chat, nichts Ungerichtetes: '+alles);wahr(L.every(x=>Object.keys(x).join()==='t,c,q,a'),'nur vier Felder');
+    const hol2=async q=>worker.fetch(new Request('https://bot.test/log'+q),e,null);gleich((await hol2('')).status,403);gleich((await hol2('?k=falsch')).status,403);
+    gleich((await worker.fetch(new Request('https://bot.test/log?k='),Object.assign({},e,{REPORT_KEY:''}),null)).status,403);
+    const r=await hol2('?k='+e.REPORT_KEY),j=await r.json();gleich(r.status,200);gleich(j.log.length,7);gleich(j.unklar.length,4);gleich((await (await hol2('?nur=unklar&k='+e.REPORT_KEY)).json()).log.length,0);
+    /* nur die letzten 300 bzw. 200 */
+    for(let i=0;i<305;i++)await sag(e,'/wetter');gleich(M.m.get('log').length,300);gleich(M.m.get('unklar').length,200);
+  }finally{n.ende()}});
+await T('Neue Sätze: Sieger, Neues, Hilfe, wer bist du, Sticker, Archiv, Spiel-Link, Tipp, Statistik – im Einzelchat und angesprochen in der Gruppe; alte Wege bleiben',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE,{cl:12}),G={id:-5,type:'supergroup'};
+  const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:(M.m.get('log')||[]).slice(-1)[0].a}};
+  try{for(const ch of [undefined,G]){const W=ch?'Wolpi, ':'';
+      for(const [t,a,inhalt] of [['wer hat gewonnen?','analyse',''],['wie ist es ausgegangen?','analyse',''],['was gibt es Neues?','neues','neu im Spiel'],['was hat sich geändert?','neues',''],['welche Befehle kennst du?','hilfe','/analyse'],
+        ['wer bist du?','wer','Wolpertinger'],['wo gibt es deine Sticker?','sticker-sets','t.me/addstickers/wolpi_by_ChiemgauerBoteBot'],['wo finde ich alle Berichte?','archiv','/b'],['zeig mir das Archiv','archiv','/b'],
+        ['wo kann ich spielen?','spiel','https://seite.test/'],['schick mal den Link zum Spiel','spiel','https://seite.test/'],['hast du einen Tipp?','tipp','🤪'],['erzähl einen Witz','tipp','🤪'],['Statistik bitte','statistik','beendete Partien'],['wie viele Partien gab es schon?','statistik','Online:'],
+        ['wie viele Partien laufen gerade?','stand',''],['Stand','stand',''],['Analyse','analyse',''],['Kämpfe der Kampagne','analyse:kampagne:kampf','']]){
+        const r=await frag(W+t,ch);wahr(r.a===a||(!a.includes(':')&&r.a.split(':')[0]===a),(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a+' statt '+a);wahr(r.text.includes(inhalt),'„'+t+'“: '+r.text.slice(0,120))}}
+    /* ohne Ansprache löst in der Gruppe keiner der neuen Sätze etwas aus */
+    const vor=M.m.get('log').length;n.tgRufe.length=0;for(const t of ['wer bist du?','hast du einen Tipp?','wo kann ich spielen?','Statistik bitte','zeig mir das Archiv'])await sag(e,t,G);gleich(gesendet(n).length,0);gleich(M.m.get('log').length,vor);
+  }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
