@@ -54,7 +54,7 @@ export function bericht({meta,st,D,extra}){
   const spitze=S.map(a=>a.reduce((m,v)=>Math.max(m,v),0));
   const fuehrt=hist.map((r,i)=>{let b=-1,bv=0;P.forEach((_,p)=>{if(S[p][i]>bv){bv=S[p][i];b=p}});return b});
   const wechsel=[];for(let i=1;i<fuehrt.length;i++)if(fuehrt[i]>=0&&fuehrt[i-1]>=0&&team(fuehrt[i])!==team(fuehrt[i-1]))wechsel.push({d:hist[i].d,p:fuehrt[i]});
-  const linie=p=>{const a=S[p],n=Math.min(16,a.length),mx=Math.max(1,...spitze);let s='';for(let k=0;k<n;k++){const v=a[n===1?0:Math.round(k*(a.length-1)/(n-1))];s+=v<=0?'·':BALKEN[Math.min(7,Math.floor(v/mx*7.999))]}return s};
+  const linie=p=>{const a=S[p],n=Math.min(14,a.length),mx=Math.max(1,...spitze);let s='';for(let k=0;k<n;k++){const v=a[n===1?0:Math.round(k*(a.length-1)/(n-1))];s+=v<=0?'·':BALKEN[Math.min(7,Math.floor(v/mx*7.999))]}return s};
   const einbruch=[];P.forEach((_,p)=>{for(let i=1;i<hist.length;i++){const a=S[p][i-1],b=S[p][i];if(a>=3000&&b>=a*0.05&&b<a*0.65)einbruch.push({d:hist[i].d,p,a,b})}});
   /* seit wann liegt der Sieger vorn? */
   let vornAb=null;if(sieger.length&&P.length>1){const t=team(sieger[0]);let i=fuehrt.length-1;while(i>=0&&fuehrt[i]>=0&&team(fuehrt[i])===t)i--;vornAb=i<0?0:(hist[i+1]||{}).d}
@@ -86,45 +86,42 @@ export function bericht({meta,st,D,extra}){
   const ungenutzt=p=>{let v=0;for(const t of objs)if(t.type==='town'&&t.owner===p){const us=(D.fu||{})[t.f]||[];(t.av||[]).forEach((n,i)=>{v+=n*((D.u[us[i]]||{}).v||0)});for(const x of t.gar||[])if(x)v+=x.n*((D.u[x.t]||{}).v||0)}return v};
 
   /* ---------- Abschnitte ---------- */
-  const A=[];const ab=(kopf,zeilen,wolpi)=>A.push('<b>'+kopf+'</b>\n'+zeilen.filter(Boolean).join('\n')+(wolpi?'\n🐇 <i>Wolpi: '+wolpi+'</i>':''));
+  /* Überschrift, dann Wolpis Satz, dann die Einzelheiten als aufklappbares Zitat (Telegram zeigt davon drei Zeilen und klappt den Rest ein).
+     opt.offen: alles sichtbar; opt.vis: so viele Zeilen stehen vor dem Zitat */
+  const A=[];const ab=(kopf,zeilen,wolpi,opt)=>{opt=opt||{};const z=zeilen.filter(Boolean),v=opt.offen?z:z.slice(0,opt.vis||0),rest=opt.offen?[]:z.slice(opt.vis||0);
+    A.push('<b>'+kopf+'</b>'+(v.length?'\n'+v.join('\n'):'')+(wolpi?'\n🐇 <i>'+wolpi+'</i>':'')+(rest.length?'\n<blockquote expandable>'+rest.join('\n')+'</blockquote>':''))};
+  const PLATZ={wipfelrest:'die Wipfel',tage:'der Frist',wipfel:''},ziel=t=>esc(String(t).replace(/\{(\w+)\}/g,(m,k)=>PLATZ[k]!=null?PLATZ[k]:'…').replace(/\s+/g,' ').trim());  /* Platzhalter der Zieltexte füllt sonst das Spiel */
   const datum=t=>{try{return new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' Uhr'}catch(e){return ''}};
   const dauer=ms=>{const m=Math.round(ms/60000);return m<1?'unter einer Minute':m<90?mz(m,'Minute','Minuten'):m<48*60?(Math.round(m/6)/10+'').replace('.',',')+' Stunden':mz(Math.round(m/1440),'Tag','Tage')};
   const zeit=(extra.zeit||[]).slice().sort((a,b)=>a.t-b.t),tEnde=meta.at||(zeit.length?zeit[zeit.length-1].t:0)||(extra.online||{}).updated||0;
   const tStart=art==='online'?(extra.online||{}).created:(zeit.find(z=>z.kind==='start')||{}).t;
   const kap=camp&&D.c[camp.c]?D.c[camp.c]:null,mis=kap?kap.ms[camp.m]:null;
 
-  /* 1 Kopf */
+  /* 1 Kopf: Art, Datum, Dauer, Gerät, wer gegen wen */
   const titel=art==='online'?'Online-Partie':art==='tutorial'?'Tutorial'+(mis?' „'+esc(mis.n)+'“':''):art==='kampagne'?'Kampagne'+(kap?' „'+esc(kap.n)+'“':'')+(mis?', Kapitel '+(camp.m+1)+' „'+esc(mis.n)+'“':''):'Einzelspiel';
-  const karte=story?'':'🗺️ Karte: '+esc(D.m[st.map]||D.m[meta.map]||st.map||'unbekannt');
+  const karte=story?'':'🗺️ '+esc(D.m[st.map]||D.m[meta.map]||st.map||'unbekannte Karte');
   const ger=art==='online'?Object.entries((extra.online||{}).devs||{}).map(([s,d])=>nm(+s)+': '+esc(geraet(d))).filter(x=>!/: $/.test(x)).join(' · '):esc(geraet(meta));
-  ab('🗞️ Wolpis Spielbericht – '+titel,[
-    tEnde?'📅 Beendet: '+datum(tEnde):'',karte,
-    '⏳ Dauer: '+mz(tage,'Spieltag','Spieltage')+(tStart&&tEnde>tStart?' · '+dauer(tEnde-tStart)+(art==='online'?' vom Anlegen bis zum Ende':' vom Start bis zum Ende'):''),
-    ger?'📱 Gerät: '+ger:''],
-    wahl(['Extrablatt! Ich habe alles gesehen. Fast alles. Bei den Kämpfen habe ich mir die Ohren zugehalten.','Frisch aus der Druckerpresse, die Tinte ist noch feucht. Nicht drauffassen.','Ich war dabei. Hinter einem Busch, aber dabei.','Hier steht, wie es wirklich war. Beschwerden bitte an die Redaktion, also an mich.'],'kopf'));
-
-  /* 2 Wer gegen wen */
   const viele=new Set(P.map((_,i)=>team(i))).size<P.length;
-  ab('👥 Wer gegen wen',P.map((p,i)=>{const b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));
-      b.push(p.ai?'Computer'+(!story&&DIFF[p.diff||st.diff]?' ('+DIFF[p.diff||st.diff]+')':''):'Mensch');if(viele)b.push('Team '+p.team);
-      return (gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+b.join(', ')}),
-    P.length===1?'Einer allein gegen den Chiemgau. Mutig. Oder es wollte sonst keiner.':menschen.length>1?wahl(['Menschen gegeneinander – da wird es persönlich. Das mag ich.','Freunde am Anfang. Mal sehen, wie lange.'],'wer'):wahl(['Der Computer hat sich nicht beschwert. Er beschwert sich nie. Unheimlich.','Mensch gegen Maschine. Ich habe auf den Hasen gesetzt, aber es spielte keiner mit.'],'wer'));
-
-  /* 3 Ergebnis */
   const grund=meta.why||(camp&&camp.why)||'',zielN=mis&&/^Ziel erreicht: (\w+)/.test(grund)?mis.goals[RegExp.$1]:'';
   const hatGewonnen=ich!=null?gewonnen(ich):null;
-  ab('🏁 Ergebnis',[
-    sieger.length?'🏆 Sieger: <b>'+sieger.map(nm).join(' und ')+'</b> an Tag '+tage:'Kein Sieger gemeldet (Tag '+tage+')',
-    grund?'📌 Grund: '+esc(zielN?'Ziel erreicht – '+zielN.replace(/\{\w+\}/g,'…'):grund):'',
-    P.length>1&&letzter>=0?'💪 Stärke am Ende: '+P.map((p,i)=>nm(i)+' '+zahl(S[i][letzter])).join(' · '):''],
-    hatGewonnen===false?wahl(['Das war nichts. Ich sage es, weil es sonst keiner sagt.','Verloren. Aber immerhin mit Zuschauer.','Kopf hoch. Ich habe auch schon einmal ein Wettrennen gegen eine Schnecke verloren. Sie hatte Rückenwind.'],'erg'):
+  ab('🗞️ Wolpis Spielbericht',['<b>'+titel+'</b>',
+    [tEnde?'📅 '+datum(tEnde):'',karte].filter(Boolean).join(' · '),
+    '⏳ '+mz(tage,'Spieltag','Spieltage')+(tStart&&tEnde>tStart?' in '+dauer(tEnde-tStart):''),
+    ger?'📱 '+ger:'','',
+    ...P.map((p,i)=>{const b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));
+      b.push(p.ai?'Computer'+(!story&&DIFF[p.diff||st.diff]?' ('+DIFF[p.diff||st.diff]+')':''):'Mensch');if(viele)b.push('Team '+p.team);
+      return (gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+b.join(', ')})],
+    wahl(['Extrablatt! Ich habe alles gesehen. Fast alles. Bei den Kämpfen habe ich mir die Ohren zugehalten.','Frisch aus der Druckerpresse, die Tinte ist noch feucht. Nicht drauffassen.','Ich war dabei. Hinter einem Busch, aber dabei.','Hier steht, wie es wirklich war. Beschwerden bitte an die Redaktion, also an mich.'],'kopf'),{offen:1});
+  /* 2 Kurz und knapp: wird am Ende gefüllt (braucht Bilanz und Brezen) und hier eingesetzt */
+  const kurzPlatz=A.length;
+  const kurzWolpi=hatGewonnen===false?wahl(['Das war nichts. Ich sage es, weil es sonst keiner sagt.','Verloren. Aber immerhin mit Zuschauer.','Kopf hoch. Ich habe auch schon einmal ein Wettrennen gegen eine Schnecke verloren. Sie hatte Rückenwind.'],'erg'):
     tage<=10?wahl(['Das ging schnell. Ich hatte mir gerade erst eine Breze geholt.','Kurzer Prozess. Der Gegner sucht vermutlich noch seinen Helm.'],'erg'):
     tage>=35?wahl(['Das hat gedauert. Mir ist zwischendurch ein zweites Geweih gewachsen.','Eine lange Geschichte. Ich habe sie trotzdem gelesen, ich werde dafür bezahlt. In Karotten.'],'erg'):
-    wahl(['Sauber zu Ende gebracht. Das kommt auf die Titelseite.','Ein Sieg ist ein Sieg. Ich schreibe trotzdem „knapp“, das verkauft sich besser.'],'erg'));
+    wahl(['Sauber zu Ende gebracht. Das kommt auf die Titelseite.','Ein Sieg ist ein Sieg. Ich schreibe trotzdem „knapp“, das verkauft sich besser.'],'erg');
 
   /* 4 Verlauf */
   if(hist.length>1){
-    const z=P.map((p,i)=>'<code>'+linie(i)+'</code> '+nm(i)+' (Spitze '+zahl(spitze[i])+')');
+    const z=[];P.forEach((p,i)=>z.push(nm(i)+' (Spitze '+zahl(spitze[i])+')','<code>'+linie(i)+'</code>'));
     if(P.length>1){
       z.push(wechsel.length?'🔀 Führungswechsel: '+wechsel.length+' (Tag '+wechsel.slice(0,5).map(w=>w.d).join(', ')+(wechsel.length>5?' …':'')+')':'🔀 Führungswechsel: keiner');
       if(sieger.length&&vornAb!=null)z.push(vornAb<=1?'📍 '+sieger.map(nm).join(' und ')+' lag vom ersten Tag an vorn':'📍 Wendepunkt: ab Tag '+vornAb+' lag '+sieger.map(nm).join(' und ')+' durchgehend vorn');
@@ -166,7 +163,7 @@ export function bericht({meta,st,D,extra}){
        z.push('   • '+esc(h.name)+', Stufe '+(h.level||1)+' (Angriff '+(h.att|0)+', Abwehr '+(h.def|0)+', Zauber '+(h.pow|0)+', Wissen '+(h.know|0)+')'+((h.arts||[]).length?', '+mz(h.arts.length,'Artefakt','Artefakte'):''));
        if(!P[i].ai){if(sk.length)z.push('     📚 '+esc(sk.join(', ')));if(a.length)z.push('     🛡️ '+a.slice(0,3).map(x=>x.n+'× '+esc(uname(x.t))).join(', ')+(a.length>3?' …':''));
          if(weg[h.id]!=null)z.push('     👣 '+zahl(weg[h.id])+' Felder gelaufen'+(still[h.id]?', an '+still[h.id]+' von '+dabei[h.id]+' Tagen nicht vom Fleck gekommen':''))}}}
-   for(const id in weg){const m=HH[id];if(!m)continue;if(!laeufer||weg[id]>weg[laeufer])laeufer=id;if(dabei[id]>=6&&(still[id]||0)/dabei[id]>=0.5&&(!faul||still[id]>still[faul]))faul=id}
+   for(const id in weg){const m=HH[id];if(!m)continue;if(!laeufer||weg[id]>weg[laeufer])laeufer=id;if(dabei[id]>=6&&P[m.o]&&!P[m.o].ai&&(still[id]||0)/dabei[id]>=0.5&&(!faul||still[id]>still[faul]))faul=id}
    if(laeufer)z.push('🏃 Am weitesten gelaufen: '+esc(HH[laeufer].n)+' mit '+zahl(weg[laeufer])+' Feldern');
    if(faul)z.push('🛋️ Am liebsten daheim: '+esc(HH[faul].n)+' ('+still[faul]+' von '+dabei[faul]+' Tagen ohne Bewegung)');
    ab('🦸 Helden',z,faul?'Ein Held, der nur herumsteht, ist eine Statue. Statuen bekommen bei mir keine Schlagzeile.':ich!=null&&heldenMax(ich)<=1&&tage>=10?'Ein einziger Held für alles. Der arme Kerl. Ich habe ihm zugewinkt, er hatte keine Zeit.':wahl(['Tapfere Leute. Ich hätte mich an ihrer Stelle unter dem Bett versteckt.','Die Helden haben geliefert. Ich übrigens auch: diesen Bericht.','Beeindruckende Lebensläufe. In meinem steht nur „Bote“ und „kann hoppeln“.'],'held'))}
@@ -174,7 +171,7 @@ export function bericht({meta,st,D,extra}){
   /* 8 Schlüsselmomente */
   {const M=[];const add=(d,w,t)=>M.push({d,w,t});
    for(const w of wechselOrt)add(w.d,w.von>=0?(w.ob.cap?5:4):1,'🏰 '+nm(w.an)+' nimmt '+esc(w.ob.name)+(w.von>=0?' von '+nm(w.von):''));
-   for(const e of evlog){if(e.ty==='out')add(e.day,6,'💀 '+nm(e.o)+' scheidet aus');else if(e.ty==='fall')add(e.day,3,'⚰️ '+esc(e.n)+(esc(e.n)===nm(e.o)?'':' ('+nm(e.o)+')')+' fällt gegen '+esc(e.by||'unbekannt'));else if(e.n)add(e.day,2,'🏳️ '+esc(e.n)+(esc(e.n)===nm(e.o)?'':' ('+nm(e.o)+')')+' flieht vor '+esc(e.by||'unbekannt'))}
+   for(const e of evlog){if(e.ty==='out')add(e.day,6,'💀 '+nm(e.o)+' scheidet aus');else if(e.ty==='fall')add(e.day,3,'⚰️ '+esc(e.n)+(esc(e.n)===nm(e.o)?'':' ('+nm(e.o)+')')+' fällt gegen '+esc(String(e.by||'unbekannt').replace(/^wilden /,'wilde ')));else if(e.n)add(e.day,2,'🏳️ '+esc(e.n)+(esc(e.n)===nm(e.o)?'':' ('+nm(e.o)+')')+' flieht vor '+esc(e.by||'unbekannt'))}
    for(const w of wechsel)add(w.d,2,'🔀 '+nm(w.p)+' übernimmt die Führung');
    for(const e of einbruch)add(e.d,3,'📉 '+nm(e.p)+' verliert '+proz(1-e.b/e.a)+' der Stärke');
    if(ich!=null){const k=kaempfe(ich);const tot=new Set(evlog.filter(e=>e.ty==='fall').map(e=>e.day+'|'+esc(e.n)));for(const x of k.filter(x=>!x.sieg&&!tot.has(x.d+'|'+x.ich)))add(x.d,3,'💥 '+x.ich+' verliert gegen '+x.wer);for(const x of k.filter(x=>x.sieg&&x.art==='held'&&!tot.has(x.d+'|'+x.wer)))add(x.d,3,'🤺 '+x.ich+' besiegt '+x.wer);
@@ -185,26 +182,27 @@ export function bericht({meta,st,D,extra}){
 
   /* 9 Kampagne und Tutorial: Ziele, Aufgaben, Zeiten, Anläufe */
   if(story){const z=[],done=new Set(camp.done||[]);
-   if(art==='kampagne'&&mis){for(const [id,t] of Object.entries(mis.goals||{}))if(done.has(id)||(camp.goal||[]).includes(id))z.push((done.has(id)||(hatGewonnen&&/^Gegner ausgeschaltet/.test(grund))?'✅ ':'⬜ ')+esc(t.replace(/\{\w+\}/g,'…')));
+   if(art==='kampagne'&&mis){for(const [id,t] of Object.entries(mis.goals||{}))if(done.has(id)||(camp.goal||[]).includes(id))z.push((done.has(id)||(hatGewonnen&&/^Gegner ausgeschaltet/.test(grund))?'✅ ':'⬜ ')+ziel(t));
      const lv=(meta.prog||{}).lv||{};if(Object.keys(lv).length)z.push('🎓 Heldenstufen in der Kampagne: '+Object.entries(lv).map(([n,l])=>esc(n)+' '+l).join(', '))}
    if(art==='tutorial'&&mis){const t0=(zeit.find(x=>x.kind==='start')||{}).t;let vor=t0,lahm=null;
      mis.parts.forEach((p,i)=>{const ids=p.steps.map(s=>s[0]),ok=ids.filter(id=>done.has(id)).length;let bis=null;for(const x of zeit)if(ids.includes(String(x.kind).replace('camp:',''))){bis=x.t;const dt=x.t-(vor||x.t);const s=p.steps.find(s=>'camp:'+s[0]===x.kind);if(vor&&(!lahm||dt>lahm.dt))lahm={dt,t:s?s[1]:x.kind};vor=x.t}
        z.push((ok===ids.length?'✅ ':ok?'🔶 ':'⬜ ')+'Abschnitt '+(i+1)+' „'+esc(p.n)+'“: '+ok+' von '+ids.length+' Aufgaben')});
      if(lahm&&lahm.dt>20000)z.push('🐌 Am längsten gedauert: „'+esc(lahm.t)+'“ ('+dauer(lahm.dt)+')')}
-   if(extra.versuche>1)z.push('🔁 Geschafft im '+extra.versuche+'. Anlauf');else if(extra.versuche===1&&hatGewonnen)z.push('🎯 Gleich im ersten Anlauf');
+   if(extra.versuche>1)z.push(hatGewonnen?'🔁 Geschafft im '+extra.versuche+'. Anlauf':'🔁 Das war Anlauf Nr. '+extra.versuche+' – noch nicht geschafft');else if(extra.versuche===1&&hatGewonnen)z.push('🎯 Gleich im ersten Anlauf');
    const v=(extra.vergleich||[]).filter(x=>x>0);if(v.length>=3&&hatGewonnen&&art==='kampagne'){const m=mittel(v);z.push('⏱️ '+tage+' Tage – '+(tage<m?'schneller als üblich':tage>m?'langsamer als üblich':'genau wie üblich')+' (andere Siege in diesem Kapitel: meist '+m+' Tage, schnellster '+Math.min(...v)+')')}
-   if(z.length)ab(art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele des Kapitels',z,art==='tutorial'?'Julebär ist ein strenger Lehrer. Bei mir hätte es nach jeder Aufgabe eine Karotte gegeben.':extra.versuche>2?'Dranbleiben zahlt sich aus. Sagt meine Oma, und die hat noch jedes Rennen gewonnen.':wahl(['Auftrag erledigt? Das klären die Häkchen. Ich bin nur der Bote.','Die Geschichte geht weiter. Ich weiß schon, wie – verrate aber nichts.'],'ziel'))}
+   if(z.length)ab(art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele des Kapitels',z,art==='tutorial'?'Julebär ist ein strenger Lehrer. Bei mir hätte es nach jeder Aufgabe eine Karotte gegeben.':hatGewonnen===false?'Das Kapitel läuft nicht weg. Ich übrigens auch nicht, ich warte hier.':extra.versuche>2?'Dranbleiben zahlt sich aus. Sagt meine Oma, und die hat noch jedes Rennen gewonnen.':wahl(['Auftrag erledigt? Das klären die Häkchen. Ich bin nur der Bote.','Die Geschichte geht weiter. Ich weiß schon, wie – verrate aber nichts.'],'ziel'))}
 
   /* 10 Urteil: Brezen und Auszeichnungen */
   const brezen=i=>{const b=bilanz(i),n=b.w+b.l,sw=b.k.filter(x=>x.sieg);let v=gewonnen(i)?3:1.5;if(n){const r=b.w/n;v+=r>=0.95?1:r>=0.85?0.5:r<0.6?-0.5:0}
     if(!gefallen(i).length)v+=0.5;if(sw.length&&sw.reduce((s,x)=>s+verlust(x),0)/sw.length<0.08)v+=0.5;return Math.max(1,Math.min(5,Math.round(v*2)/2))};
-  {const z=[];for(const i of (ich!=null?[ich]:menschen)){const v=brezen(i);z.push(nm(i)+': '+'🥨'.repeat(Math.floor(v))+(v%1?'½':'')+' ('+String(v).replace('.',',')+' von 5 Brezen)')}
+  const brezenZ=(ich!=null?[ich]:menschen).map(i=>{const v=brezen(i);return nm(i)+': '+'🥨'.repeat(Math.floor(v))+(v%1?'½':'')+' ('+String(v).replace('.',',')+' von 5 Brezen)'});
+  {const z=brezenZ.slice();
    const best=(f,min)=>{let b=-1,bv=min;P.forEach((_,i)=>{const v=f(i);if(v>bv){bv=v;b=i}});return b};
    if(P.length>1){const a=best(i=>spitze[i],0),g=best(i=>(P[i].res||{}).gold||0,2000),k=best(i=>bilanz(i).w,2),j=best(i=>((P[i].st||{}).joined)||0,0),s=best(i=>((P[i].st||{}).towns)||0,0);
      if(a>=0)z.push('💪 Größte Armee: '+nm(a)+' ('+zahl(spitze[a])+')');if(k>=0)z.push('🗡️ Meiste Siege: '+nm(k)+' ('+bilanz(k).w+')');if(s>=0)z.push('🚩 Eroberer: '+nm(s)+' ('+mz(P[s].st.towns,'Stadt','Städte')+' eingenommen)');
      if(g>=0)z.push('💰 Sparstrumpf: '+nm(g)+' ('+zahl(P[g].res.gold)+' Gold am Ende übrig)');if(j>=0)z.push('🤝 Kreaturenflüsterer: '+nm(j)+' ('+P[j].st.joined+' Gruppen angeschlossen)')}
    const v0=ich!=null?brezen(ich):menschen.length?Math.max(...menschen.map(brezen)):3;
-   ab('🥨 Wolpis Urteil',z,v0>=4.5?'Volle Punktzahl, oder fast. Ich ziehe die Postmütze.':v0>=3.5?'Gute Arbeit. Für die letzte Breze muss man mich bestechen.':v0>=2.5?'Ordentlich. Meine Oma sagt „ordentlich“, wenn sie etwas anderes meint.':'Die Brezen sind knapp diesmal. Ich habe schon eine davon angebissen, Entschuldigung.')}
+   ab('🥨 Wolpis Urteil',z,v0>=4.5?'Volle Punktzahl, oder fast. Ich ziehe die Postmütze.':v0>=3.5?'Gute Arbeit. Für die letzte Breze muss man mich bestechen.':v0>=2.5?'Ordentlich. Meine Oma sagt „ordentlich“, wenn sie etwas anderes meint.':'Die Brezen sind knapp diesmal. Ich habe schon eine davon angebissen, Entschuldigung.',{vis:brezenZ.length})}
 
   /* 11 Tipps: ein ernster aus den Zahlen, ein doofer von Wolpi */
   {const z=[];const tipp=i=>{const b=bilanz(i),k=b.k,nl=k.filter(x=>!x.sieg),uebermut=nl.filter(x=>x.ang&&x.gvor>x.vor),ueberfall=nl.filter(x=>!x.ang&&x.gvor>x.vor),trotz=nl.filter(x=>x.vor>=x.gvor),sw=k.filter(x=>x.sieg),hs=helden(i).concat(((P[i]||{}).tav)||[]),g=gold(i);
@@ -223,7 +221,14 @@ export function bericht({meta,st,D,extra}){
      return gewonnen(i)?'An den Zahlen ist nichts auszusetzen. '+(art==='tutorial'?'Die Schule ist geschafft – ab in die Kampagne.':story?'Weiter so im nächsten Kapitel.':'Nächstes Mal eine Stufe schwerer oder einen Tag schneller.'):'Aus den Zahlen sticht kein einzelner Fehler heraus – der Gegner war schlicht schneller gewachsen. Früher Minen und Kreaturen holen.'};
    const wer=ich!=null?[ich]:menschen.slice(0,4);for(const i of wer)z.push('💡 '+(wer.length>1||art==='online'?nm(i)+': ':'')+tipp(i));
    z.push('🤪 Und von mir: '+wahl(['Gegner, die man nicht sieht, können einen auch nicht sehen. Glaube ich.','Vor jedem Kampf eine Breze essen. Hilft nicht, schmeckt aber.','Wenn der Kampf schlecht läuft: Handy umdrehen. Dann läuft er für den anderen schlecht.','Mehr Hasen in die Armee. Ich sage das ganz uneigennützig.','Einfach nicht verlieren. Funktioniert bei mir jedes Mal.','Den Zug erst beenden, wenn man fertig ist. Klingt banal, ich habe es trotzdem aufgeschrieben.','Dem Gegner vor der Schlacht freundlich zuwinken. Verwirrt ihn. Mich jedenfalls.','Gold nicht in der Hosentasche tragen. Das zieht beim Hoppeln nach unten.','Immer bergab angreifen. Auf der Karte ist das unten. Denke ich.','Drachen meiden. Das ist kein Spieltipp, das ist Lebenserfahrung.','Nachts spielen. Da schlafen die Gegner. Der Computer leider nicht.','Bei Regen drinnen kämpfen. Nasse Federn fliegen schlecht.','Den Helden öfter loben. Er hört es nicht, aber es schadet auch nicht.','Wer zuerst zuschlägt, hat schon einmal zugeschlagen. Tiefer wird es heute nicht.','Zeitung lesen. Am besten meine.'],'doof'));
-   ab('💡 Tipps',z,'')}
+   ab('💡 Tipps',z,'',{offen:1})}
+
+  /* Kurz und knapp (steht gleich unter dem Kopf) */
+  {const z=[sieger.length?'🏁 <b>'+sieger.map(nm).join(' und ')+'</b> gewinnt an Tag '+tage+(grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):''):'🏁 Kein Sieger gemeldet (Tag '+tage+')'];
+   if(P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)z.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
+   for(const i of (ich!=null?[ich]:menschen.slice(0,4))){const b=bilanz(i);z.push('⚔️ '+nm(i)+': '+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen')+(gefallen(i).length?', '+gefallen(i).length+'-mal Held gefallen':''))}
+   for(const b of brezenZ)z.push(brezenZ.length>1?b:b.replace(/^.*?: /,''));
+   const alt=A.length;ab('🏁 Kurz und knapp',z,kurzWolpi,{offen:1});A.splice(kurzPlatz,0,A.splice(alt,1)[0])}
 
   /* Abschnitte zu Nachrichten bündeln (Telegram nimmt höchstens 4096 Zeichen je Nachricht) */
   const teile=[];let akt='';for(const a of A){if(akt&&akt.length+a.length+2>3800){teile.push(akt);akt=''}akt+=(akt?'\n\n':'')+a}if(akt)teile.push(akt);
