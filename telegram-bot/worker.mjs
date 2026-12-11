@@ -10,6 +10,7 @@ import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {spruch,beutelSetzen,beutelHolen,beutelGeaendert} from './sprueche.mjs';
 import {zeitAus,uhr} from './zeitraum.mjs';
+import {neuesVonWolpi} from './wolpi-neues.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
 import D from './spieldaten.json' with {type:'json'};
@@ -281,6 +282,8 @@ async function antworteKern(env,msg,P){
   /* In der Gruppe richtet /start Wolpi dort ein (wie /zuhause), /stop stellt es ab – im Einzelchat ist /start die Hilfe */
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
+  /* Was Wolpi selbst dazugelernt hat – nur auf Nachfrage, nie von selbst (Wunsch des Spielers); geht vor Hilfe („was kannst du“) und Spiel-Neuigkeiten („neues“) */
+  if(gem&&/was kannst du (?:jetzt |denn |inzwischen )?(?:neues|neu|alles neues)|was hast du (?:neues |neu |dazu ?|so )?gelernt|dazugelernt|neue (?:tricks|kunststücke|fähigkeiten)|was (?:ist|gibt(?:'s| es)) (?:neu(?:es)?) (?:bei|von|an) (?:dir|wolpi)|was kann wolpi neues|kannst du (?:was|etwas) neues/i.test(text)){P.a='wolpi-neues';await klebe(env,chat,'sauber',true);return sende(neuesVonWolpi('🐰 '+spruch('wolpiNeu'),6))}
   if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(frei&&/hilfe|help|was kannst|was machst du|befehle|anleitung|wie funktionierst|wie geht das/i.test(text))){P.a='hilfe';return sende(hilfe())}
   /* Kleine Fragen an Wolpi selbst – gehen vor, weil ihre Wörter sonst als Bericht oder Stand gelesen würden („alle Berichte“, „Link zum Spiel“) */
   if(gem){const B=env.BASIS||BASIS,SP=env.SPIELSEITE||SPIELSEITE;

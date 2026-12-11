@@ -427,5 +427,12 @@ await T('Nicht immer dasselbe: jede Fassung eines Satzes kommt einmal, bevor sic
   const M=merker(),e=env2(M),n=netz2(SPIELE);try{const a=[];for(let i=0;i<5;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Kannst du jodeln?');a.push(gesendet(n)[0].text.split('\n')[0])}
     gleich(new Set(a).size,5);wahr(M.m.get('beutel')&&M.m.get('beutel').unklar,'Beutel gemerkt');
     const b=[];for(let i=0;i<4;i++){n.tgRufe.length=0;beutelSetzen({});await sag(e,'Wolpi, was geht?',{id:-5,type:'supergroup'});b.push(gesendet(n)[0].text)}gleich(new Set(b).size,4)}finally{n.ende();beutelSetzen({})}});
+await T('„Was kannst du Neues?“: Wolpi zeigt seine letzten neuen Fähigkeiten – nur auf Nachfrage, nie von selbst; Hilfe und Spiel-Neuigkeiten bleiben getrennt',async()=>{const {WOLPI_NEU}=await import('./wolpi-neues.mjs');
+  gleich(WOLPI_NEU.map(e=>e[0]),WOLPI_NEU.map((_,i)=>i+1));wahr(WOLPI_NEU.every(e=>e[2].length>15&&e[2].length<200&&!/[<>&]/.test(e[2])),'kurze Sätze ohne HTML-Zeichen');
+  const M=merker(),e=env2(M),n=netz2(SPIELE,{cl:3}),G={id:-5,type:'supergroup'},frag=async(q,ch)=>{n.tgRufe.length=0;await sag(e,q,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
+  try{for(const q of ['Was kannst du Neues?','was hast du gelernt?','Hast du was dazugelernt?','Was gibt es Neues bei dir?']){const r=await frag(q);gleich(r.a,'wolpi-neues');wahr(r.text.includes(WOLPI_NEU[WOLPI_NEU.length-1][2])&&r.text.split('• ').length===7&&r.text.includes('ältere Kunststücke'),r.text)}
+    gleich((await frag('Wolpi, was kannst du Neues?',G)).a,'wolpi-neues');gleich((await frag('Was kannst du?')).a,'hilfe');gleich((await frag('Was gibt es Neues?')).a,'neues');
+    /* von selbst sagt er dazu nichts: die Runde meldet nur Spiel-Neuigkeiten */
+    M.m.set('gruppe',-5);M.m.set('zeit',99999);M.m.set('chg',3);n.tgRufe.length=0;await worker.scheduled({},e,{waitUntil:p=>p});await new Promise(r=>setTimeout(r,30));wahr(!gesendet(n).some(g=>/Kunststück|dazugelernt/.test(g.text)),'nichts von selbst')}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
