@@ -306,6 +306,10 @@ async function antworteKern(env,msg,P){
     if(/wer bist du|was bist du|stell dich (?:mal )?vor|wie hei(?:ß|ss)t du/i.test(text)){P.a='wer';await klebe(env,chat,'servus',true);return sende('🐰 '+spruch('wer')+'\nWas ich alles kann: /hilfe')}
     if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 '+spruch('sticker')+'\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
     if(!GERAET.test(text)&&/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 '+spruch('archiv')+'\n'+B+'/b')}
+    /* „HoC“ = Heroes of Chiemgau: die Abkürzung steht überall für „das Spiel“; „Was ist HoC?“ erklärt es */
+    const HOC=/(^|[^a-zäöüß])(?:hoc|heroes(?: of chiemgau)?)([^a-zäöüß]|$)/i;
+    if(HOC.test(text)&&/was ist|was bedeutet|was heißt|wofür steht|worum geht|kennst du|erklär/i.test(text)){P.a='hoc';return sende('🐰 '+spruch('hoc')+'\n'+SP)}
+    if(HOC.test(text)&&/link|adresse|wo (?:ist|gibt|finde)|öffnen|starten|zeig|her damit/i.test(text)&&!/bericht|analy/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(nach==='tipp'||/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}

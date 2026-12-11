@@ -399,6 +399,9 @@ await T('Aus dem Merkzettel gelernt: Plauderfragen aus der Gruppe bekommen eine 
   const frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
   try{for(const [t,a,inhalt] of [['Wolpi was geht?','wasgeht',''],['Ist Wolpi ein Freund von Sturmadlern?','meinung','Bot'],['Wolpi wer ist der beste HoC Spieler?','bester',''],['Wolpi gib mir eine echte Antwort!','frust','nur ein Bot'],['Wolpi oh Mann 🤦🏻‍♂️','frust',''],['Ist Wolpi echt?','ki','nur ein Bot'],['Wolpi! Soll ich heute noch HoC spielen!?','spielen','https://seite.test/']]){
       const r=await frag(t,G);gleich(r.a,a);wahr(r.text.includes(inhalt)&&r.text.length>20,t+': '+r.text)}
+    /* „HoC“ als Abkürzung fürs Spiel */
+    for(const [t,a2,inhalt] of [['Wolpi, was ist HoC?','hoc','Heroes of Chiemgau'],['Wolpi, schick den Link zu HoC','spiel','https://seite.test/'],['Wolpi, wo finde ich Heroes of Chiemgau?','spiel','https://seite.test/'],['Wolpi, was gibt es Neues bei HoC?','neues',''],['Wolpi, hat heute jemand HoC gespielt?','gespielt:heute',''],['Wolpi, wer hat bei HoC am schnellsten gewonnen?','marke:schnellK','']]){
+      const r=await frag(t,G);gleich(r.a,a2);wahr(r.text.includes(inhalt),t+': '+r.text)}
     /* die alten Wege bleiben: Stand, Sieger, gespielt */
     gleich((await frag('Wolpi, wer hat gewonnen?',G)).a.split(':')[0],'analyse');gleich((await frag('Wolpi, wer spielt gerade?',G)).a,'stand');wahr((await frag('Wolpi hat heute wer am Tutorial gespielt?',G)).a.startsWith('gespielt:heute'),'gespielt');
   }finally{n.ende()}});
