@@ -411,6 +411,7 @@ await T('„Wer ist der Beste?“: Wolpi weicht aus und nennt reihum eine Bestma
   wahr(!/geheim|Arne|Heinz|unbekannt/.test(B.join()),'keine Kennung, kein Name, keine Partien ohne Gerät: '+t);
   const M=merker(),e=env2(M),n=netz2(SPIELE),frag=async q=>{n.tgRufe.length=0;await sag(e,q);return gesendet(n)[0].text};
   try{wahr(!(await frag('Wer ist der beste Spieler?')).includes('<b>'),'ohne Gerätedaten nur der Ausweichsatz');
-    await mitListe(mehr,async()=>{const a=await frag('Wer ist der beste Spieler?'),b=await frag('Rangliste?'),c=await frag('wer führt?');wahr(a.includes('<b>')&&b.includes('<b>')&&new Set([a,b,c].map(x=>x.split('\n\n')[1])).size===3,'reihum eine andere Bestmarke:\n'+a+'\n'+b+'\n'+c)})}finally{n.ende()}});
+    await mitListe(mehr,async()=>{const a=await frag('Wer ist der beste Spieler?'),b=await frag('und sonst?'),c=await frag('noch eine');gleich(M.m.get('log').slice(-2).map(x=>x.a),['bester','bester']);
+      wahr((await frag('hast du einen Tipp?')).startsWith('🤪')&&(await frag('noch einen!')).startsWith('🤪'),'Nachfrage nach dem Tipp');gleich(M.m.get('log').slice(-1)[0].a,'tipp');wahr(a.includes('<b>')&&b.includes('<b>')&&new Set([a,b,c].map(x=>x.split('\n\n')[1])).size===3,'reihum eine andere Bestmarke:\n'+a+'\n'+b+'\n'+c)})}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
