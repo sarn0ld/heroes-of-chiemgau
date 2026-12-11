@@ -36,7 +36,7 @@
   - **Neues im Spiel:** neue Einträge aus `CHANGELOG` der veröffentlichten Seite, mit wechselnden Sprüchen (`neues.mjs`: Anfang, Schluss, Zwischenrufe nach Stichwort; ausgewählt über die Nummer des neuesten Eintrags). Kein Schritt im Workflow nötig.
   - Beim ersten Mal merkt er sich nur den Stand und meldet nichts nach.
 - **Gedächtnis:** Durable Object `Merker` (Bindung `MERKER`) mit `gruppe`, `zeit` (bis wohin gemeldet), `gemeldet` (letzte 200 Kennungen), `chg` (letzter Changelog-Eintrag).
-- **`/stand`:** laufende Online-Partien (höchstens 6, in den letzten 21 Tagen bewegt): Karte, Tag, wer am Zug ist und seit wann; ab zwei Tagen Wartezeit mit Spruch.
+- **`/stand`:** wirklich laufende Online-Partien (höchstens 6): in den letzten 7 Tagen bewegt, alle Plätze besetzt (keiner „wählt noch“), mindestens zwei Menschen noch im Spiel – liegen gelassene Partien zählen nicht (`laeuft` in `worker.mjs`). Zeigt Karte, Tag, die Menschen und die Zahl der Computer, wer am Zug ist und seit wann; ab zwei Tagen Wartezeit mit Spruch.
 - **`/neues`:** die letzten fünf Changelog-Einträge mit Sprüchen; zur Kontrolle auch als Text unter `/neues` der Bot-Adresse.
 - **Testgeräte bleiben draußen** (`EIGENE` in `auswahl.mjs`: Test-iPhone als App und in Safari, Vorschau-Browser des Spielers): nicht in `/analyse`, nicht in der Übersicht, nicht in den Meldungen; Online-Partien nur, wenn alle bekannten Geräte Testgeräte sind. Vorschau-Partien von anderen Geräten erkennt Wolpi nicht.
 - **Sticker aus dem Set „Wolpi“ (`sticker.mjs`, `klebe` in `worker.mjs`):**

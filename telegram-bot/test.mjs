@@ -132,6 +132,7 @@ const merker=()=>{const m=new Map();return {m,lies:async k=>m.has(k)?m.get(k):nu
 const env2=M=>Object.assign({},ENV,{SPIELSEITE:'https://seite.test/',MERK:M||merker()});
 const sag=async(e,text,chat={id:7,type:'private'},from)=>{await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat,text,from}})}),e,null)};
 const gesendet=n=>n.tgRufe.filter(r=>r[0]==='sendMessage').map(r=>r[1]);
+const kleber=n=>n.tgRufe.filter(r=>r[0]==='sendSticker').map(r=>r[1].sticker.replace('id-',''));
 const mitListe=async(mehr,f)=>{LISTE.unshift(...mehr);try{return await f()}finally{LISTE.splice(0,mehr.length)}};
 
 await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirgends auf (Analyse, Übersicht, Online-Partien nur von Testgeräten)',async()=>{
@@ -162,12 +163,16 @@ await T('Runde und /neues: neue Changelog-Einträge genau einmal, mit Wolpis Spr
   const c=Array.from({length:30},(_,i)=>[i+1,'held '+i]);gleich(neuesText(c),neuesText(c));wahr(neuesText(c).includes('… und 18 weitere'),'gekürzt');wahr(neuesText(c.slice(0,29))!==neuesText(c),'andere Sprüche');gleich(neuesText([]),'');
   gleich(changelogAus('kaputt'),[]);gleich(changelogAus(CL(2)).map(x=>x[0]),[1,2])});
 
-await T('/stand: nur laufende Online-Partien, wer am Zug ist und seit wann; auch „Wolpi, wie ist der Stand?“ in der Gruppe',async()=>{
-  const jetzt=Date.now(),sp=Object.assign({},SPIELE,{lauf:{id:'lauf',over:false,updated:jetzt-3*864e5,devs:{},state:stand()},test:{id:'test',over:false,updated:jetzt,devs:{0:{uid:'bhozkk3c9a'}},state:stand()}});
-  await mitListe([R('lauf',jetzt-9*864e5,{kind:'online',online:'lauf'}),R('test',jetzt,{kind:'online',online:'test'})],async()=>{const n=netz2(sp);try{await sag(env2(),'/stand');let g=gesendet(n);gleich(g.length,1);const t=g[0].text;
-      wahr(t.includes('Stand der Dinge')&&t.includes('Am Zug: <b>')&&t.includes('seit 3 Tagen')&&(t.match(/🗺️/g)||[]).length===1,t);wahr(/<i>[^<]+<\/i>/.test(t),'Spruch fürs Warten');
+await T('/stand: nur wirklich laufende Online-Partien (zuletzt bewegt, alle Plätze besetzt, zwei Menschen im Spiel); wer am Zug ist und seit wann',async()=>{
+  const jetzt=Date.now(),P=(...l)=>({players:l.map(x=>typeof x==='string'?{name:x,ai:false,out:false}:x),cur:0,day:4,map:'hh'}),C={name:'Computer (Grün)',ai:true,out:false};
+  const S=(id,tage,st,devs)=>({id,over:false,updated:jetzt-tage*864e5,devs:devs||{},state:stand(st)}),
+    sp=Object.assign({},SPIELE,{lauf:S('lauf',3,P('Arne','Stefan',C,C)),alt:S('alt',8,P('Uralt','Stefan')),offen:S('offen',1,P('Offen','Rot (wählt noch)',C)),allein:S('allein',1,P('Allein',C,{name:'Raus',ai:false,out:true})),test:S('test',0,P('Test','Stefan'),{0:{uid:'bhozkk3c9a'}}),frisch:S('frisch',0.01,P('Frisch','Heinz <b>'))});
+  await mitListe(['lauf','alt','offen','allein','test','frisch'].map((id,i)=>R(id,jetzt-9*864e5-i,{kind:'online',online:id})),async()=>{const n=netz2(sp);try{await sag(env2(),'/stand');let g=gesendet(n);gleich(g.length,1);const t=g[0].text;
+      wahr(t.includes('Stand der Dinge')&&(t.match(/🗺️/g)||[]).length===2,t);wahr(t.includes('Arne, Stefan · 2 Computer')&&t.includes('Am Zug: <b>Arne</b>, seit 3 Tagen')&&/seit 3 Tagen\. <i>[^<]+<\/i>/.test(t),t);
+      wahr(t.indexOf('Frisch')<t.indexOf('Arne')&&t.includes('Frisch, Heinz &lt;b&gt;')&&t.includes('seit 14 Min.')&&!t.includes('gegen'),'neueste zuerst, maskiert: '+t);for(const x of['Uralt','Offen','Allein','Test'])wahr(!t.includes(x),x+' zählt nicht');
+      gleich(kleber(n),['wo-bleibst-du']);
       n.tgRufe.length=0;await sag(env2(),'Wolpi, wie ist der Stand?',{id:-5,type:'supergroup'});gleich(gesendet(n).length,1);n.tgRufe.length=0;await sag(env2(),'der Stand ist gut',{id:-5,type:'supergroup'});gleich(gesendet(n).length,0)}finally{n.ende()}});
-  const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('keine Online-Partie'),'nichts läuft')}finally{n.ende()}});
+  const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('keine Online-Partie'),'nichts läuft');gleich(kleber(n),['schlafen'])}finally{n.ende()}});
 
 await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Satz; /start bleibt die Hilfe',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},letzte=()=>gesendet(n).pop().text;
   try{await sag(e,'/chiemgaubote an');wahr(letzte().includes('nur in einer Gruppe'),'privat');await sag(e,'/chiemgaubote an',G,{id:2});wahr(letzte().includes('nur die Admins')&&!M.m.has('gruppe'),'kein Admin');
@@ -180,7 +185,6 @@ await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Sat
     await sag(e,'/start',G,{id:1});wahr(letzte().includes('/analyse')&&!M.m.has('gruppe'),'/start in der Gruppe: Hilfe');await sag(e,'/start');wahr(letzte().includes('/chiemgaubote an'),'Hilfe nennt den Befehl')}finally{n.ende()}});
 
 /* ---- Sticker ---- */
-const kleber=n=>n.tgRufe.filter(r=>r[0]==='sendSticker').map(r=>r[1].sticker.replace('id-',''));
 await T('Sticker: welches Wort welchen Sticker bringt; ohne Ansprache nur feste Wörter, angesprochen notfalls Schulterzucken',()=>{
   const F=(t,g)=>stickerZu(t,g);gleich([F('Guten Morgen zusammen'),F('so, gute Nacht'),F('Pfiat di!'),F('Servus'),F('Zefix, schon wieder verloren'),F('da ist ein Bug'),F('das geht nicht'),F('Mahlzeit!'),F('ich hab Hunger')],
     ['guten-morgen','schlafen','pfiat-di','pfiat-di','zefix','ich-wars-nicht','ich-wars-nicht','brotzeit','brotzeit']);

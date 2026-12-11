@@ -97,14 +97,19 @@ export async function klebe(env,chat,name,direkt){try{if(!name)return false;cons
 const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const dauer=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+' Min.':m<2880?Math.round(m/60)+' Std.':Math.round(m/1440)+' Tagen'};
 const WARTEN=['Der schläft wohl im Heu.','Ich klopfe gleich mal mit dem Geweih an.','Vielleicht in einen Brunnen gefallen?','So lange brauche nicht einmal ich für einen Brief.','Die Truppen stehen sich schon die Beine in den Bauch.'];
+/* Läuft die Partie wirklich? Liegen gelassene zählen nicht (12/2026: /stand zeigte vier davon, 8–14 Tage alt):
+   in den letzten 7 Tagen bewegt, alle Plätze besetzt (keiner „wählt noch“), mindestens zwei Menschen noch im Spiel */
+const STAND_TAGE=7;
+const laeuft=(st,seit)=>{const P=(st.players||[]).filter(p=>!p.out);return seit<STAND_TAGE*864e5&&!(st.players||[]).some(p=>/wählt noch/.test(p.name||''))&&P.filter(p=>!p.ai).length>=2};
+const aufstellung=P=>{const M=P.filter(p=>!p.out&&!p.ai).map(p=>p.name),c=P.filter(p=>!p.out&&p.ai).length;return M.join(', ')+(c?' · '+(c===1?'ein Computer':c+' Computer'):'')};
 export async function standText(env,jetzt){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),L=await holListe(env);jetzt=jetzt||Date.now();
   const G=(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').sort((a,b)=>b.t-a.t).slice(0,12).map(r=>holJson(env,S+'/games/'+r.id+'?k='+k))))
-    .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&jetzt-(x.g.updated||0)<21*864e5).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
+    .map(g=>({g,st:stand(g)})).filter(x=>x.g&&!x.g.over&&x.st&&!eigenOnline(x.g)&&laeuft(x.st,jetzt-(x.g.updated||0))).sort((a,b)=>b.g.updated-a.g.updated).slice(0,6);
   if(!G.length)return {text:'🐰 <b>Stand der Dinge</b>\nGerade läuft keine Online-Partie. Im Chiemgau ist es verdächtig friedlich.',sticker:'schlafen'};
   let lahm=false;
   const z=G.map(({g,st})=>{const P=st.players||[],dran=P[st.cur]||{},seit=jetzt-(g.updated||jetzt),faul=seit>2*864e5&&!dran.ai;if(faul)lahm=true;
-    return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(P.filter(p=>!p.out).map(p=>p.name).join(' gegen '))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
+    return '🗺️ <b>'+escT(D.m[st.map]||'Karte')+'</b> · Tag '+(st.day||1)+'\n'+escT(aufstellung(P))+'\n'+(dran.ai?'Der Computer rechnet.':'Am Zug: <b>'+escT(dran.name||'?')+'</b>, seit '+dauer(seit)+'.')+(faul?' <i>'+WARTEN[Math.floor(seit/864e5)%WARTEN.length]+'</i>':'')});
   return {text:'🐰 <b>Stand der Dinge</b>\n\n'+z.join('\n\n'),sticker:lahm?'wo-bleibst-du':'wer-ist-dran'}}
 
 /* ---- Changelog der veröffentlichten Seite ---- */
