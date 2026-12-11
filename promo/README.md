@@ -39,6 +39,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `schulwandtafel-ungeheuer.jpg` | alte Schulwandtafel „Heimische Ungeheuer des Chiemgaus“: Wolpertinger, Tatzelwurm, Höhlenbär, Riesenspinne, Weiße Gams und Einhorn mit gelehrten Namen, Speerträger als Größenvergleich |
 | `wetterbericht-chiemgau-tv.jpg` | Wetterbericht bei Chiemgau TV (Reporter aus dem Interview-Bild): „Im Süden zäher Nebel des Krieges – Örtlich Skelette. Im Norden heiter bis brezig.“ |
 | `zeitung-chiemgauer-bote.jpg` | Titelseite der Zeitung „Chiemgauer Bote“ als Vorlage für große Updates; Beispielausgabe zum Tutorial („Julebär eröffnet Schule!“). Für eine neue Ausgabe dieses Bild als Vorlage mitgeben und nur Schlagzeile, Unterzeile und Titelbild tauschen lassen |
+| `telegram-bot-profilbild.jpg` | Profilbild des Telegram-Bots @ChiemgauerBoteBot („Wolpi“): der Wolpertinger als Zeitungsbote mit Briefträgermütze und gerollter Zeitung; quadratisch, für den runden Ausschnitt gemalt, ohne Schrift |
 
 Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
