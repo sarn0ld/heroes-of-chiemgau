@@ -300,5 +300,10 @@ await T('Analyse nach Gerät: „letztes Spiel auf dem Pixel 8“, „iPhone min
       r=await frag('und auf dem Pixel 8?');gleich(r.a,'analyse:@Pixel 8');r=await frag('/analyse');gleich(r.a,'analyse');
       /* ohne Ansprache löst ein Gerätename in der Gruppe nichts aus */
       n.tgRufe.length=0;await sag(e,'mein Pixel 8 ist schon wieder leer',G);gleich(gesendet(n).length,0)})}finally{n.ende()}});
+await T('Tipps rotieren: je Chat kommt jeder Spruch einmal, bevor sich einer wiederholt; mindestens 50 verschiedene, keiner doppelt',async()=>{const {DOOF}=await import('./analyse.mjs');
+  wahr(DOOF.length>=50&&new Set(DOOF).size===DOOF.length,'Anzahl '+DOOF.length);const M=merker(),e=env2(M),n=netz2(SPIELE);
+  try{const alle=[];for(let i=0;i<DOOF.length*2;i++){n.tgRufe.length=0;await sag(e,'hast du einen Tipp?');alle.push(gesendet(n)[0].text)}
+    gleich(new Set(alle.slice(0,DOOF.length)).size,DOOF.length);gleich(new Set(alle.slice(DOOF.length)).size,DOOF.length);wahr(alle[DOOF.length-1]!==alle[DOOF.length],'kein Spruch zweimal hintereinander');
+    wahr(alle.every(t=>DOOF.includes(t.replace('🤪 ',''))),'nur bekannte Sprüche')}finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

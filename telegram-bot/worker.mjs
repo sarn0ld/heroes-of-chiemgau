@@ -191,7 +191,7 @@ async function antworteKern(env,msg,P){
     if(/sticker|aufkleber/i.test(text)){P.a='sticker-sets';return sende('🐰 Meine Sticker zum Mitnehmen:\n<a href="https://t.me/addstickers/'+SET+'">Wolpi</a>\n<a href="https://t.me/addstickers/heroes_of_chiemgau_by_'+BOT+'">Heroes of Chiemgau</a>')}
     if(/alle berichte|archiv|übersicht|webseite|internetseite|wo (?:finde|stehen|sind|gibt)[^.!?]{0,30}berichte/i.test(text)){P.a='archiv';return sende('🐰 Alle meine Berichte zum Nachlesen:\n'+B+'/b')}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 Hier entlang, es ist nicht weit:\n'+SP)}
-    if(/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[Math.floor(Math.random()*DOOF.length)])}
+    if(/witz|weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>Aus meinem Archiv</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
@@ -221,6 +221,12 @@ async function antworteKern(env,msg,P){
     else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
   if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
   if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
+
+/* Tipps rotieren (Wunsch des Spielers): je Chat eine gemischte Reihe, die erst ganz durchläuft, bevor sich einer wiederholt – und der erste der neuen Reihe ist nie der letzte der alten */
+async function naechsterTipp(env,chat){const M=merk(env),zufall=()=>Math.floor(Math.random()*DOOF.length);if(!M)return zufall();
+  try{let r=await M.lies('tipp:'+chat);if(!r||!Array.isArray(r.rest)||!r.rest.length||r.n!==DOOF.length){const a=DOOF.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+      if(r&&a[a.length-1]===r.zuletzt)[a[0],a[a.length-1]]=[a[a.length-1],a[0]];r={n:DOOF.length,rest:a}}
+    const i=r.rest.pop();r.zuletzt=i;await M.schreib('tipp:'+chat,r);return i}catch(e){return zufall()}}
 
 /* ---- Merkzettel (Wunsch des Spielers) ----
    Was an Wolpi gerichtet war (Einzelchat, sein Name, Antwort auf ihn, Befehl) und was er daraus gemacht hat: die letzten 300 Einträge unter „log“;
