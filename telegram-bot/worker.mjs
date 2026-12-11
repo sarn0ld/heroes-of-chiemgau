@@ -151,16 +151,16 @@ export function bestmarken(L,N){const G=new Map(),kap=c=>{const x=String(c||'').
   for(const r of L){const m=r.meta||{},a=artVon(m);if(!m.gid||!m.uid||a==='online'||!(m.dev||m.m||m.scr))continue;let g=G.get(m.gid);if(!g)G.set(m.gid,g={uid:m.uid,art:a,camp:m.camp||'',m,ende:null,brutal:false});
     if((m.pl||[]).some(p=>p.ai&&p.diff==='brutal'))g.brutal=true;if(m.kind==='ende'){g.ende=m;g.sieg=!!((m.pl||[])[m.win]&&!m.pl[m.win].ai)}}
   const spiele=[...G.values()],name=uid=>{const g=spiele.find(x=>x.uid===uid);return nenn(g.m,N).replace(/,.*$/,'')},zaehl=(liste,key)=>{const z=new Map();for(const g of liste){const k=key(g);z.set(k,(z.get(k)||0)+1)}return [...z].sort((a,b)=>b[1]-a[1])};
-  const out=[],siege=spiele.filter(g=>g.ende&&g.sieg),fertig=spiele.filter(g=>g.ende);
-  {const k=siege.filter(g=>g.art==='kampagne'&&g.ende.day>0).sort((a,b)=>a.ende.day-b.ende.day)[0];if(k)out.push('Den schnellsten Sieg in der Kampagne hat <b>'+escT(name(k.uid))+'</b> geholt: '+escT(kap(k.camp))+' in '+k.ende.day+' Tagen.')}
-  {const k=siege.filter(g=>g.art==='solo'&&g.ende.day>0).sort((a,b)=>a.ende.day-b.ende.day)[0];if(k)out.push('Das schnellste gewonnene Einzelspiel kommt von <b>'+escT(name(k.uid))+'</b>: '+escT(D.m[k.ende.map]||'Karte')+' in '+k.ende.day+' Tagen.')}
-  {const z=zaehl(siege,g=>g.uid)[0];if(z&&z[1]>1)out.push('Die meisten Siege stehen bei <b>'+escT(name(z[0]))+'</b>: '+z[1]+'.')}
-  {const z=zaehl(fertig,g=>g.uid)[0];if(z&&z[1]>1)out.push('Am fleißigsten ist <b>'+escT(name(z[0]))+'</b>: '+z[1]+' Partien zu Ende gespielt.')}
-  {const z=zaehl(spiele.filter(g=>g.brutal),g=>g.uid)[0];if(z)out.push('Die meisten Partien gegen brutale Computer hat <b>'+escT(name(z[0]))+'</b> gewagt: '+z[1]+'.')}
-  {const z=zaehl(spiele.filter(g=>g.art==='kampagne'),g=>g.uid+'|'+g.camp)[0];if(z&&z[1]>2){const [u,c]=z[0].split('|');out.push('Am hartnäckigsten ist <b>'+escT(name(u))+'</b>: '+z[1]+' Anläufe in '+escT(kap(c))+'.')}}
-  {const k=fertig.filter(g=>g.ende.day>0).sort((a,b)=>b.ende.day-a.ende.day)[0];if(k)out.push('Die längste Partie hat <b>'+escT(name(k.uid))+'</b> durchgestanden: '+k.ende.day+' Tage.')}
+  const out=[],zu=(k,t)=>out.push({k,t}),siege=spiele.filter(g=>g.ende&&g.sieg),fertig=spiele.filter(g=>g.ende);
+  {const k=siege.filter(g=>g.art==='kampagne'&&g.ende.day>0).sort((a,b)=>a.ende.day-b.ende.day)[0];if(k)zu('schnellK','Den schnellsten Sieg in der Kampagne hat <b>'+escT(name(k.uid))+'</b> geholt: '+escT(kap(k.camp))+' in '+k.ende.day+' Tagen.')}
+  {const k=siege.filter(g=>g.art==='solo'&&g.ende.day>0).sort((a,b)=>a.ende.day-b.ende.day)[0];if(k)zu('schnellS','Das schnellste gewonnene Einzelspiel kommt von <b>'+escT(name(k.uid))+'</b>: '+escT(D.m[k.ende.map]||'Karte')+' in '+k.ende.day+' Tagen.')}
+  {const z=zaehl(siege,g=>g.uid)[0];if(z&&z[1]>1)zu('siege','Die meisten Siege stehen bei <b>'+escT(name(z[0]))+'</b>: '+z[1]+'.')}
+  {const z=zaehl(fertig,g=>g.uid)[0];if(z&&z[1]>1)zu('fleiss','Am fleißigsten ist <b>'+escT(name(z[0]))+'</b>: '+z[1]+' Partien zu Ende gespielt.')}
+  {const z=zaehl(spiele.filter(g=>g.brutal),g=>g.uid)[0];if(z)zu('brutal','Die meisten Partien gegen brutale Computer hat <b>'+escT(name(z[0]))+'</b> gewagt: '+z[1]+'.')}
+  {const z=zaehl(spiele.filter(g=>g.art==='kampagne'),g=>g.uid+'|'+g.camp)[0];if(z&&z[1]>2){const [u,c]=z[0].split('|');zu('zaeh','Am hartnäckigsten ist <b>'+escT(name(u))+'</b>: '+z[1]+' Anläufe in '+escT(kap(c))+'.')}}
+  {const k=fertig.filter(g=>g.ende.day>0).sort((a,b)=>b.ende.day-a.ende.day)[0];if(k)zu('lang','Die längste Partie hat <b>'+escT(name(k.uid))+'</b> durchgestanden: '+k.ende.day+' Tage.')}
   {const k=siege.filter(g=>g.art==='kampagne').sort((a,b)=>+String(b.camp).split(':')[1]-+String(a.camp).split(':')[1])[0],ms=D.c.maibaum.ms.length;
-    if(k){const i=+String(k.camp).split(':')[1],wer=[...new Set(siege.filter(g=>g.art==='kampagne'&&+String(g.camp).split(':')[1]===i).map(g=>g.uid))];out.push(i+1>=ms?'Die ganze Kampagne geschafft '+(wer.length===1?'hat bisher nur <b>'+escT(name(wer[0]))+'</b>.':'haben schon '+wer.length+' Geräte: '+wer.map(u=>'<b>'+escT(name(u))+'</b>').join(', ')+'.'):'Am weitesten in der Kampagne ist <b>'+escT(name(k.uid))+'</b>: Kapitel '+(i+1)+' geschafft.')}}
+    if(k){const i=+String(k.camp).split(':')[1],wer=[...new Set(siege.filter(g=>g.art==='kampagne'&&+String(g.camp).split(':')[1]===i).map(g=>g.uid))];zu('weit',i+1>=ms?'Die ganze Kampagne geschafft '+(wer.length===1?'hat bisher nur <b>'+escT(name(wer[0]))+'</b>.':'haben schon '+wer.length+' Geräte: '+wer.map(u=>'<b>'+escT(name(u))+'</b>').join(', ')+'.'):'Am weitesten in der Kampagne ist <b>'+escT(name(k.uid))+'</b>: Kapitel '+(i+1)+' geschafft.')}}
   return out}
 
 /* ---- „Wie spielt das Pixel 8?“ – Auswertung über mehrere Partien eines Geräts ----
@@ -289,10 +289,17 @@ async function antworteKern(env,msg,P){
     /* Aus dem Merkzettel gelernt (12/2026): Plauderfragen aus der Gruppe */
     if(/echte antwort|richtige antwort|gescheite antwort|vernünftige antwort|oh mann|oh man(?:[^a-zäöüß]|$)|du verstehst (?:nichts|nix|gar nichts|mich nicht)|verstehst du (?:nichts|nix|überhaupt)|🤦/i.test(text)){P.a='frust';await klebe(env,chat,'weinen',true);return sende('🐰 '+spruch('frust'))}
     if(/was geht|wie geht(?:'s|s| es)|alles klar|was machst du (?:gerade|grad|so)|na du|wie läuft(?:'s|s) bei dir/i.test(text)){P.a='wasgeht';return sende('🐰 '+spruch('wasGeht'))}
+    /* Gezielt nach einer Bestmarke gefragt („Wer hat die längste Partie gespielt?“, im Faden auch „und die meisten Siege?“): genau die nennen, ohne Ausweichen */
+    {const wer=/(^|[^a-zäöüß])(?:wer|welche[rs]?|wem)([^a-zäöüß]|$)/i.test(text)||(fad&&fad.weg==='bester');
+      const mk=!wer?'':/längste|am längsten/i.test(text)?'lang':/schnellste|am schnellsten/i.test(text)?(/einzel|solo/i.test(text)?'schnellS':'schnellK'):/brutal/i.test(text)?'brutal':/anl[aä]uf|versuche|hartnäck/i.test(text)?'zaeh':/am weitesten|meisten kapitel|kampagne (?:geschafft|durch)|durchgespielt/i.test(text)?'weit':/meisten siege|(?:am meisten|am häufigsten|am öftesten) gewonnen/i.test(text)?'siege':/meisten (?:partien|spiele|runden)|am meisten gespielt|spielt am meisten|fleißig/i.test(text)?'fleiss':'';
+      if(mk){P.a='marke:'+mk;P.weg='bester';let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
+        const t=B.find(x=>x.k===mk)||(mk==='schnellK'&&B.find(x=>x.k==='schnellS'));return sende('🐰 '+(t?t.t:spruch('markeFehlt')))}}
+    /* „Und wer ist das mit dem Pixel?“ – wer hinter einem Gerät steckt, verrät Wolpi nicht (er weiß es auch nicht) */
+    if(!/gespielt|gezockt/i.test(text)&&/wer (?:ist|war|steckt)[^.!?]{0,40}(?:pixel|iphone|samsung|handy|gerät|android|sm-)|wem gehört|wer ist das(?:[^a-zäöüß]|$)|wer ist (?:der|die) (?:mit|am|vom)|wer steckt dahinter|welcher spieler ist/i.test(text)||(SPITZ_RE.test(text)&&/wer ist|wem gehört/i.test(text))){P.a='werIstDas';return sende('🐰 '+spruch('werIstDas'))}
     /* Nachfrage im Faden: „noch eine“, „und sonst?“, „weiter“ nach einer Bestmarke oder einem Tipp bringt die nächste */
     const NOCH=/noch (?:eine[nrs]?|was|mehr|etwas)|und (?:sonst|weiter|wer noch|was noch|noch)|(?:^|[^a-zäöüß])(?:weiter|mehr|nächste[rs]?|sonst noch|was noch|wer noch)(?:[^a-zäöüß]|$)/i,nach=fad&&NOCH.test(text)&&!ANALYSE.test(text)&&!standW?fad.weg:'';
     if(nach==='bester'||/(?:wer|welcher)[^.!?]{0,30}(?:beste|stärkste|bester|stärkster)[^.!?]{0,20}(?:spieler|held)?|rangliste|bestenliste|wer führt|wer ist vorn/i.test(text)){P.a='bester';P.weg='bester';await klebe(env,chat,'denken',true);let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
-      if(!B.length)return sende('🐰 '+spruch('bester'));const M=merk(env);let i=0;try{i=((M&&await M.lies('marke:'+chat))||0)%B.length;if(M)await M.schreib('marke:'+chat,i+1)}catch(e){}
+      if(!B.length)return sende('🐰 '+spruch('bester'));B=B.map(x=>x.t);const M=merk(env);let i=0;try{i=((M&&await M.lies('marke:'+chat))||0)%B.length;if(M)await M.schreib('marke:'+chat,i+1)}catch(e){}
       return sende('🐰 '+spruch('besterVor')+'\n\n'+B[i]+'\n\n<i>'+spruch('besterNach')+'</i>')}
     if(/soll(?:en)? (?:ich|wir)[^.!?]{0,30}(?:spielen|zocken|runde)|lust auf (?:eine )?(?:runde|partie)|(?:spielen|zocken) wir/i.test(text)){P.a='spielen';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spielen')+'\n'+SP)}
     if(/(?:ein )?freund von|magst du|mag wolpi|was hältst du von|was hält wolpi von|findest du|lieblings/i.test(text)){P.a='meinung';return sende('🐰 '+spruch('meinung'))}
