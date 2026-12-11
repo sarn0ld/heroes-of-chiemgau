@@ -1,6 +1,6 @@
 # Telegram-Bot für Heroes of Chiemgau
 
-**Stand 12/2026: Ideensammlung.** Es gibt noch keinen Bot. Fertig ist nur das Skript `sticker-set.py`, mit echtem Schlüssel aber noch nicht ausgeführt. Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
+**Stand 12/2026: Ideensammlung.** Es gibt noch keinen Bot. Der Bot heißt **Chiemgauer Bote** (@ChiemgauerBoteBot), tut aber noch nichts von allein. Das Sticker-Set ist angelegt (`sticker-set.py`, 15 Sticker): https://t.me/addstickers/heroes_of_chiemgau_by_ChiemgauerBoteBot Dieser Ordner liegt absichtlich außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen weder Tests noch Vorschau noch Veröffentlichung des Spiels aus.
 
 Ein Telegram-Bot ist ein Konto, das ein Programm steuert. Er wird bei @BotFather angelegt und über einen Schlüssel (Token) bedient. Von allein tut er nichts – jede Funktion unten muss gebaut werden.
 
@@ -67,7 +67,6 @@ Aus dem Gedächtnis, vor dem Bauen nachlesen:
 
 ## Offen (entscheidet der Spieler)
 
-- Name und Benutzername des Bots.
 - In welche Gruppe(n) er postet, und ob jede Partie einzeln angemeldet wird.
 - Welche Ereignisse gemeldet werden (nur „du bist dran“ oder auch Eroberungen und Kämpfe) – und wie viel davon Mitspielern etwas verrät, das sie im Spiel nicht sehen würden.
 - Ob der Bot als Figur spricht (Idee 8).
