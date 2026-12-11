@@ -130,7 +130,7 @@ export async function runde(env,jetzt){
       const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
       neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
       for(const e of neu.slice(0,3)){const b=await letzterBericht(env,e.art,e.id,L);
-        if(b){await klebe(env,gruppe,stickerEnde(b.laune),false);await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
+        if(b){await klebe(env,gruppe,stickerEnde(b),false);await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
         gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
   }catch(e){}
@@ -160,18 +160,19 @@ export async function antworte(env,msg){
   /* Ein- und Ausschalten der Meldungen: „/chiemgaubote an“ und „/chiemgaubote aus“ – auch als Satz ohne Schrägstrich („Chiemgaubote an“, „Wolpi aus“), wenn Wolpi in der Gruppe Admin ist */
   const satz=!m&&text.match(/^(?:chiemgau(?:er)?[ -]?bote|wolpi)[,:]?\s+(an|aus)[.! ]*$/i),schalt=satz?satz[1].toLowerCase():/^(chiemgaubote|bote|zuhause)$/.test(cmd)?(/^\s*(aus|weg|stop)/i.test(m[2]||'')?'aus':/^\s*an\b/i.test(m[2]||'')||cmd==='zuhause'?'an':'?'):'';
   if(cmd==='start'||cmd==='hilfe'||cmd==='help'||(sonst&&/hilfe|help|was kannst/i.test(text)))return sende(HILFE);
-  if(cmd==='stand'||((sonst||(!m&&privat))&&/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug/i.test(text))){let s;try{s=await standText(env)}catch(e){return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+  if(cmd==='stand'||((sonst||(!m&&privat))&&/(^|[^a-zäöüß])stand([^a-zäöüß]|$)|wer ist dran|am zug/i.test(text))){let s;try{s=await standText(env)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}await klebe(env,chat,s.sticker,true);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||((sonst||(!m&&privat))&&/neues|neuigkeit|update/i.test(text))){const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 Die Zeitung ist heute nicht gekommen. Versuch es später noch einmal.')}
   if(schalt){const M=merk(env);if(privat)return sende('🐰 Das geht nur in einer Gruppe: Dort melde ich dann von selbst beendete Partien und Neues im Spiel.');
     if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Partien und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
     const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
     if(!admin)return sende('🐰 Das dürfen nur die Admins der Gruppe entscheiden.');if(!M)return sende(KLEMMT);
+    await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten',true);
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\nIch melde hier nichts mehr von selbst. Fragen könnt ihr mich weiterhin.')}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\nAb sofort melde ich hier von selbst, wenn eine Partie zu Ende geht (Online, Kampagne, Tutorial) und wenn es Neues im Spiel gibt.\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&/analy|bericht/i.test(text))||wort){
     const arg=m?m[2]:text,art=artAus(arg),teil=teilAus(arg);await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
-    let b;try{b=await letzterBericht(env,art)}catch(e){return sende(KLEMMT)}
+    let b;try{b=await letzterBericht(env,art)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(KLEMMT)}
     if(!b)return sende('🐰 Dazu liegt nichts im Archiv: keine beendete Partie'+(art?' dieser Art':'')+' gefunden.');
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
@@ -179,7 +180,7 @@ export async function antworte(env,msg){
   if(!m&&text){
     if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true))return}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
     else{const s=stickerZu(text,ruf);if(s)await klebe(env,chat,s,ruf);return}}
-  if(privat&&text)return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}
+  if(privat&&text){await klebe(env,chat,'hae',true);return sende('🐰 Das habe ich nicht verstanden – ich bin Bote, kein Gelehrter.\n\n'+HILFE)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
    in einem Fenster, das nur sieht, wer gedrückt hat – der Chat bleibt sauber (Wunsch des Spielers). */

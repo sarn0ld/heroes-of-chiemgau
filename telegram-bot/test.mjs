@@ -93,7 +93,7 @@ await T('Worker: Art und Abschnitt wählbar, auch als Befehl in der Gruppe mit B
   for(const [t,w,zahl] of [['/analyse kampagne','Kampagne „Die Maibäume des Schicksals“, Kapitel 2',1],['/analyse@ChiemgauerBoteBot tutorial','Tutorial',1],['/analyse solo','Einzelspiel',1],['Analysiere das letzte Online-Spiel','Online-Partie',1],['/analyse solo kämpfe','Einzelspiel',2],['/analyse solo alles','Einzelspiel',7]]){n.tgRufe.length=0;await ruf(t,undefined,t.includes('@')?{id:-5,type:'group'}:{id:7,type:'private'});
     const s=n.tgRufe.filter(r=>r[0]==='sendMessage');wahr(s.length&&s[0][1].text.includes('<b>'+w),t+' → '+(s[0]?s[0][1].text.slice(0,90):'nichts'));gleich(s.length,zahl,t+' Nachrichten:')}}finally{n.ende()}});
 await T('Worker: Hilfe, unbekannter Text, Gruppe ohne Befehl, kein Treffer, Server weg',async()=>{let n=netz(SPIELE);try{await ruf('/hilfe');wahr(n.tgRufe[0][1].text.includes('/analyse online · kampagne')&&n.tgRufe[0][1].text.includes('Knöpfe'),'Hilfe');n.tgRufe.length=0;
-  await ruf('wie wird das Wetter');wahr(n.tgRufe[0][1].text.includes('nicht verstanden'),'unbekannt');n.tgRufe.length=0;await ruf('analysiere das letzte Spiel',undefined,{id:-5,type:'group'});gleich(n.tgRufe.length,0,'Gruppe ohne Befehl bleibt still:')}finally{n.ende()}
+  await ruf('wie wird das Wetter');wahr(n.tgRufe.find(r=>r[0]==='sendMessage')[1].text.includes('nicht verstanden'),'unbekannt');n.tgRufe.length=0;await ruf('analysiere das letzte Spiel',undefined,{id:-5,type:'group'});gleich(n.tgRufe.length,0,'Gruppe ohne Befehl bleibt still:')}finally{n.ende()}
   n=netz({});try{await ruf('/analyse');wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('nichts im Archiv')),'kein Treffer')}finally{n.ende()}
   n=netz(SPIELE);try{const e=Object.assign({},ENV,{REPORT_KEY:'falsch'});await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat:{id:7,type:'private'},text:'/analyse'}})}),e,null);
     wahr(n.tgRufe.some(r=>r[0]==='sendMessage'&&r[1].text.includes('Schublade')),'Fehlermeldung')}finally{n.ende()}});
@@ -187,22 +187,24 @@ await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Sat
 /* ---- Sticker ---- */
 await T('Sticker: welches Wort welchen Sticker bringt; ohne Ansprache nur feste Wörter, angesprochen notfalls Schulterzucken',()=>{
   const F=(t,g)=>stickerZu(t,g);gleich([F('Guten Morgen zusammen'),F('so, gute Nacht'),F('Pfiat di!'),F('Servus'),F('Zefix, schon wieder verloren'),F('da ist ein Bug'),F('das geht nicht'),F('Mahlzeit!'),F('ich hab Hunger')],
-    ['guten-morgen','schlafen','pfiat-di','pfiat-di','zefix','ich-wars-nicht','ich-wars-nicht','brotzeit','brotzeit']);
+    ['guten-morgen','guad-nacht','pfiat-di','servus','zefix','ich-wars-nicht','ich-wars-nicht','brotzeit','brotzeit']);
+  gleich([F('Prost!'),F('wer spielt mit?'),F('Auf geht’s'),F('Hallo zusammen'),F('Hallo Wolpi',1),F('Wolpi, Feierabend!',1)],['prost','auf-gehts','auf-gehts','servus','servus','prost']);
   gleich([F('morgens ist es kalt'),F('Mistgabel'),F('der Debugger'),F('ich spiele gleich'),F('danke dir'),F('wie geht es euch'),F('')],['','','','','','',''],'ohne Ansprache still');
-  gleich([F('danke Wolpi',1),F('Wolpi, bist du da?',1),F('guter Wolpi',1),F('blöder Wolpi',1),F('Wolpi, guten Morgen',1)].map((x,i)=>[['bussi'],['bin-unterwegs','sauber'],['verliebt','sauber'],['weinen','verstecken'],['guten-morgen']][i].includes(x)),[true,true,true,true,true]);
-  wahr(['ja-mei','denken'].includes(F('Wolpi ist ein Hase',1)),'Rest');gleich(stickerZu('Wolpi ist ein Hase',true,true),'','Einzelchat ohne Rest');
-  gleich([stickerEnde('sieg'),stickerEnde('endlich'),stickerEnde('niederlage'),stickerEnde()],['glueckwunsch','na-endlich','weinen','glueckwunsch']);
-  for(const [,n] of [['',F('Servus')],['',F('x',1)],['',stickerEnde('endlich')]])wahr(STICKER.includes(n),'im Set: '+n);gleich(STICKER.length,22);gleich(new Set(STICKER).size,22)});
+  gleich([F('danke Wolpi',1),F('Wolpi, bist du da?',1),F('guter Wolpi',1),F('blöder Wolpi',1),F('Wolpi, guten Morgen',1)].map((x,i)=>[['bussi','gern-gschehn'],['bin-unterwegs','sauber'],['verliebt','sauber'],['weinen','verstecken'],['guten-morgen']][i].includes(x)),[true,true,true,true,true]);
+  wahr(['hae','ja-mei','denken'].includes(F('Wolpi ist ein Hase',1)),'Rest');gleich(stickerZu('Wolpi ist ein Hase',true,true),'','Einzelchat ohne Rest');
+  const T7=n=>({tage:Array(n).fill(1)});gleich([stickerEnde({laune:'niederlage',art:'online'}),stickerEnde({laune:'sieg',art:'online'}),stickerEnde({laune:'endlich',art:'kampagne',daten:T7(5)}),stickerEnde({laune:'sieg',daten:T7(6)}),stickerEnde({laune:'sieg',daten:T7(70)})],['oh-mei','gut-gespielt','na-endlich','des-ging-schnell','ausdauer']);
+  wahr(['glueckwunsch','eilmeldung'].includes(stickerEnde({laune:'sieg',daten:T7(20),id:'x'}))&&['glueckwunsch','eilmeldung'].includes(stickerEnde()),'sonst');
+  for(const [,n] of [['',F('Servus')],['',F('x',1)],['',stickerEnde({laune:'endlich'})]])wahr(STICKER.includes(n),'im Set: '+n);gleich(STICKER.length,36);gleich(new Set(STICKER).size,36);gleich([STICKER[0],STICKER[21],STICKER[22],STICKER[35]],['extrablatt','aufgeben','oh-mei','prost'],'Reihenfolge wie im Set')});
 
 await T('Sticker im Chat: von sich aus höchstens einer je Viertelstunde und Gruppe, angesprochen auch öfter; ohne Set bleibt er weg',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},H={id:-6,type:'group'};
   try{await sag(e,'Guten Morgen!',G);gleich(kleber(n),['guten-morgen']);wahr(n.tgRufe.find(r=>r[0]==='sendSticker')[1].disable_notification===true,'leise');
     await sag(e,'Zefix!',G);await sag(e,'Mahlzeit',G);gleich(kleber(n),['guten-morgen'],'Bremse');
     await sag(e,'Zefix!',H);gleich(kleber(n),['guten-morgen','zefix'],'andere Gruppe hat ihre eigene Bremse');
-    await sag(e,'Wolpi, danke!',G);await sag(e,'Wolpi?',G);gleich(kleber(n).length,4,'angesprochen trotz Bremse');gleich(kleber(n)[2],'bussi');
+    await sag(e,'Wolpi, danke!',G);await sag(e,'Wolpi?',G);gleich(kleber(n).length,4,'angesprochen trotz Bremse');wahr(['bussi','gern-gschehn'].includes(kleber(n)[2]),'Danke');
     await sag(e,'Antwort',G,undefined);gleich(kleber(n).length,4);
     M.m.set('kleb:-5',Date.now()-16*60000);await sag(e,'Brotzeit!',G);gleich(kleber(n).pop(),'brotzeit','nach einer Viertelstunde wieder');
     gleich(gesendet(n).length,0,'nie Text dazu');gleich(n.tgRufe.filter(r=>r[0]==='getStickerSet').length,1,'Kennungen gemerkt');
-    n.tgRufe.length=0;await sag(e,'servus');gleich(kleber(n),['pfiat-di'],'Einzelchat');await sag(e,'wie wird das Wetter');wahr(gesendet(n).pop().text.includes('nicht verstanden'),'Einzelchat ohne Treffer: Hilfe');
+    n.tgRufe.length=0;await sag(e,'servus');gleich(kleber(n),['servus'],'Einzelchat');await sag(e,'wie wird das Wetter');wahr(gesendet(n).pop().text.includes('nicht verstanden'),'Einzelchat ohne Treffer: Hilfe');gleich(kleber(n).pop(),'hae','mit Hä?');
     n.tgRufe.length=0;await sag(e,'Wolpi, Analyse',G);gleich(kleber(n).length,0,'Stichwort geht vor');gleich(gesendet(n).length,1)}finally{n.ende()}
   const n2=netz2(SPIELE,{ohneSet:1});try{await sag(env2(),'Guten Morgen!',G);gleich(kleber(n2).length,0);gleich(gesendet(n2).length,0)}finally{n2.ende()}
   const n3=netz2(SPIELE);try{await sag(Object.assign({},ENV),'Guten Morgen!',G);gleich(kleber(n3).length,0,'ohne Gedächtnis von sich aus nichts')}finally{n3.ende()}});
@@ -212,9 +214,13 @@ await T('Sticker vor Wolpis Meldungen: Eilmeldung, Extrablatt, /stand – Sticke
   const folge=()=>n.tgRufe.filter(r=>/^send/.test(r[0])).map(r=>r[0]==='sendSticker'?r[1].sticker.replace('id-',''):'T');
   try{await runde(e,900);gleich(folge(),[]);n.o.cl=4;gleich(await runde(e,910),1);gleich(folge(),['extrablatt','T']);
     n.tgRufe.length=0;await mitListe([R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{gleich(await runde(e,1100),1)});gleich(folge(),['T'],'Bremse: Meldung ohne Sticker');
-    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:1',uid:'u8'})],async()=>{await runde(e,1300)});wahr(['glueckwunsch','na-endlich'].includes(folge()[0])&&folge()[1]==='T'&&folge().length===2,folge().join());
+    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:1',uid:'u8'})],async()=>{await runde(e,1300)});wahr(['glueckwunsch','eilmeldung','na-endlich','des-ging-schnell'].includes(folge()[0])&&folge()[1]==='T'&&folge().length===2,folge().join());
     n.tgRufe.length=0;await sag(e,'/stand',{id:-5,type:'supergroup'});gleich(folge(),['schlafen','T'],'/stand ist direkt: trotz Bremse (nichts läuft: Wolpi schläft)')}finally{n.ende()}
   gleich(bericht({meta:meta({win:1}),st:stand(),D,extra:{art:'solo'}}).laune,'niederlage');gleich(bericht({meta:meta({camp:'maibaum:1'}),st:stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}),D,extra:{art:'kampagne',versuche:3}}).laune,'endlich');gleich(bericht({meta:meta(),st:stand(),D,extra:{art:'solo'}}).laune,'sieg')});
+
+await T('Sticker zu Chiemgaubote an/aus und wenn das Archiv klemmt',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  try{await sag(e,'/chiemgaubote an',G,{id:1});await sag(e,'/chiemgaubote aus',G,{id:1});gleich(kleber(n),['zu-diensten','bin-still']);await sag(e,'/chiemgaubote an',G,{id:2});gleich(kleber(n).length,2,'kein Admin: kein Sticker');
+    n.tgRufe.length=0;const k=Object.assign({},e,{REPORT_KEY:'falsch'});await sag(k,'/analyse');await sag(k,'/stand');gleich(kleber(n),['schublade-klemmt','schublade-klemmt']);gleich(gesendet(n).length,2)}finally{n.ende()}});
 
 await T('Worker: mit der direkten Verbindung SPIEL geht nichts mehr über die öffentliche Adresse des Online-Servers',async()=>{const n=netz(SPIELE),alt=globalThis.fetch,rufe=[];globalThis.fetch=async(u,o)=>{if(!String(u).includes('api.telegram.org'))throw new Error('öffentlicher Aufruf: '+u);return alt(u,o)};
   try{const e=Object.assign({},ENV,{SPIEL:{fetch:async u=>{rufe.push(String(u));return alt(u)}}});const r=await worker.fetch(new Request('https://bot.test/b/solo/solo1'),e,null);gleich(r.status,200);wahr((await r.text()).includes('<svg'),'Bericht über SPIEL');wahr(rufe.length>=2&&rufe.every(u=>u.startsWith('https://server.test/')),'Aufrufe: '+rufe)}finally{globalThis.fetch=alt;n.ende()}});
