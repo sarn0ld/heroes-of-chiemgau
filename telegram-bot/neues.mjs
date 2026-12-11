@@ -54,4 +54,4 @@ export function neuesText(eintraege,kopf){
     if(rufe<2)for(let i=0;i<RUFE.length;i++){if(benutzt.has(i)||!RUFE[i][0].test(t))continue;if(hash(n+':ruf')%3===0)break;   /* nicht zu jedem Treffer etwas sagen */
       benutzt.add(i);rufe++;z+='\n   <i>– '+esc(w(RUFE[i][1],'r'+i))+'</i>';break}
     return z});
-  return '🐰 <b>'+esc(kopf||'Neues im Spiel')+'</b>\n'+esc(w(ANFANG,'a'))+'\n\n'+zeilen.join('\n')+(mehr>0?'\n… und '+mehr+' weitere Kleinigkeiten.':'')+'\n\n<i>'+esc(w(ENDE,'e'))+'</i>'}
+  return '🐰 <b>'+esc(kopf||'Neues im Spiel')+'</b>\n'+esc(w(ANFANG,'a'))+'\n\n'+zeilen.join(zeilen.length<=6?'\n\n':'\n')+(mehr>0?'\n… und '+mehr+' weitere Kleinigkeiten.':'')+'\n\n<i>'+esc(w(ENDE,'e'))+'</i>'}
