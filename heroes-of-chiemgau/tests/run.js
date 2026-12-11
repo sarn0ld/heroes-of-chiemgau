@@ -1138,6 +1138,20 @@ for(const safari of [false,true])T(`darstellung: kleines iPhone 375×635${safari
   for(const w of [0,1]){showEnd(w?ME():1);await chk(w?'Sieg':'Niederlage');closeModal()}
   return bad});
  eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+T('online: kleines iPhone 375×635 – Spiel-Link im Browser fragt „Wo willst du spielen?“, Knöpfe gleich groß und nicht gequetscht, „In der App“ erklärt den Weg',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{IOS=true;STANDALONE=false;linkWahl('abc123','tok456');await sleep(400);
+  const m=document.getElementById('modal'),pn=m.querySelector('.panel'),pw=pn.clientWidth-parseFloat(getComputedStyle(pn).paddingLeft)-parseFloat(getComputedStyle(pn).paddingRight);
+  const bs=[...m.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(b);const c=rg.getBoundingClientRect();
+   return {t:b.innerText.trim(),w:Math.round(q.width),h:Math.round(q.height),oben:Math.round(c.top-q.top),unten:Math.round(q.bottom-c.bottom),imBild:q.bottom<=innerHeight&&q.right<=innerWidth&&q.left>=0}});
+  const titel=m.innerText;[...m.querySelectorAll('button')].find(b=>/In der App/.test(b.innerText)).click();const ohne=m.innerText,feld0=!!document.getElementById('appLink');await sleep(200);/* hier ohne Schreibrecht auf die Zwischenablage: der Dialog zeigt den Link zum Kopieren von Hand */
+  const f=document.getElementById('appLink');
+  return {bs,pw:Math.round(pw),titel,link:UI.pendingLink,ohne,feld0,feld:f?f.value:null,app:m.innerText,appKnopf:[...m.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return q.bottom<=innerHeight&&q.right<=innerWidth&&q.left>=0})}});
+ ok(/Wo willst du spielen/.test(r.titel),'Frage fehlt: '+r.titel.slice(0,80));eq(r.bs.map(b=>b.t).join('|'),'In der App|Hier im Browser','Knöpfe');
+ for(const b of r.bs){ok(b.imBild,b.t+': außerhalb des Bildschirms');ok(b.oben>=4&&b.unten>=4,b.t+': Inhalt ragt aus dem Knopf '+JSON.stringify(b));ok(Math.abs(b.oben-b.unten)<=4,b.t+': Inhalt nicht mittig '+JSON.stringify(b));ok(b.w>=r.pw-2,b.t+': Knopf füllt die Breite nicht ('+b.w+' von '+r.pw+')')}
+ eq(r.bs[0].w,r.bs[1].w,'gleich breit');eq(r.bs[0].h,r.bs[1].h,'gleich hoch');
+ ok(/[?&]g=abc123&t=tok456/.test(r.link),'Link gemerkt: '+r.link);ok(/Spiel aus Link öffnen/.test(r.app)&&/Zum Home-Bildschirm/.test(r.app),'Anleitung fehlt: '+r.app.slice(0,160));ok(r.appKnopf.length===1&&r.appKnopf[0],'„Doch hier im Browser“ nicht sichtbar');
+ ok(/Link kopiert/.test(r.ohne)&&!r.feld0,'zuerst „Link kopiert“ ohne Feld');eq(r.feld,r.link,'Kopieren abgelehnt: Link steht im Feld');ok(/Link kopieren/.test(r.app)&&!/Link kopiert/.test(r.app),'Überschrift nach abgelehntem Kopieren: '+r.app.slice(0,60))});
 T('menü: auf dem iPhone ohne App zeigt das Hauptmenü „Als App installieren“ mit Anleitung',async pg=>{
  const r=await pg.evaluate(async()=>{const has=()=>[...document.querySelectorAll('#modal button')].some(b=>/Als App installieren/.test(b.innerText));
   IOS=false;startScreen(false);const vorher=has();IOS=true;STANDALONE=false;navigator.share=navigator.share||(async()=>{});startScreen(false);const ios=has();
