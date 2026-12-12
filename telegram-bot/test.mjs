@@ -29,7 +29,7 @@ const solo=()=>bericht({meta:meta(),st:stand(),D,extra:{art:'solo'}});
 
 await T('Kurzbericht: eine kurze Nachricht mit Kopf, Ergebnis, Bilanz, Auffälligem, beiden Tipps und Wolpis Satz',()=>{const k=solo().kurz;wahr(k.length<1500,'zu lang: '+k.length);wahr(k.split('\n').length<=22,'zu viele Zeilen: '+k.split('\n').length);
   let i=-1;for(const w of ['🗞️ <b>Einzelspiel</b>','🏁 <b>Juli</b> (Königreich, Mensch) gewinnt an Tag 12 gegen <b>Heinz','📍 Wendepunkt an Tag 5','⚔️ 2 Siege, 1 Niederlage\n🥨🥨🥨½ 3,5 von 5 Brezen','<b>Auffällig</b>','💡 Vor dem Angriff die Stärke vergleichen: 1 Kampf ging','🤪 Und von mir:','🐰 <i>']){const j=k.indexOf(w);wahr(j>i,'fehlt oder steht falsch: '+w+'\n'+k);i=j}
-  wahr(k.includes('📱 kleines iPhone (iOS 18.7), als App'),'Gerät');wahr((k.match(/^Tag \d+: /gm)||[]).length<=3,'höchstens drei Auffälligkeiten')});
+  wahr(/\n\n<i>📅 \d\d\.\d\d\., \d\d:\d\d Uhr · 🗺️ Chiemgau · ⏳ 12 Tage · 📱 kleines iPhone, als App<\/i>$/.test(k),'Rahmendaten als eine kleine Zeile ganz unten: '+k);wahr(k.split('\n')[1]===''&&k.split('\n')[2].startsWith('🏁'),'gleich nach der Überschrift das Ergebnis');wahr((k.match(/^Tag \d+: /gm)||[]).length<=3,'höchstens drei Auffälligkeiten')});
 await T('Abschnitte: immer dieselben in fester Reihenfolge, jeder mit Überschrift; Knöpfe passen dazu',()=>{const b=solo();gleich(b.teile.length,KOEPFE.length);b.teile.forEach((t,i)=>wahr(t.startsWith('<b>'+KOEPFE[i]),'Abschnitt '+i+': '+t.slice(0,40)));
   gleich(b.knoepfe.map(k=>k[0]),['verlauf','land','kampf','helden','momente','preise']);for(const [k] of b.knoepfe)wahr(b.abschnitte[k],'Abschnitt fehlt: '+k);
   const c=bericht({meta:meta({camp:'maibaum:0'}),st:stand({camp:{c:'maibaum',m:0,done:['holz'],goal:[]}}),D,extra:{}});wahr(c.knoepfe.some(k=>k[0]==='ziele')&&c.abschnitte.ziele.startsWith('<b>🎯 Ziele des Kapitels'),'Kampagne hat Ziele')});
@@ -488,5 +488,12 @@ await T('Sticker sind selten: zu Antworten und Wörtern im Chat höchstens einer
     /* fest: An-/Ausschalten kommt verlässlich (hier nach Ablauf der Viertelstunde), auch ohne Glück */
     Math.random=()=>0.99;M.m.set('kleb:-5',Date.now()-20*60000);n.tgRufe.length=0;await sag(e,'/chiemgaubote an',G,{id:1});gleich(kleber(n),['zu-diensten'])
   }finally{Math.random=alt;n.ende()}});
+await T('Kein Bericht aus Versehen: eine Frage, in der nur „Helden“, „Gold“ oder „Kampagne“ vorkommt, löst keine Analyse aus; die kurze Bitte schon; Geheimnisse verrät Wolpi nicht',async()=>{const {SPRUCH}=await import('./sprueche.mjs');
+  const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a,n:g.length,k:g.some(x=>x.reply_markup)}};
+  try{let r=await frag('Wolpi im Spiel gibts einen geheimen Helden, Helge. Wie findet man den?',G);gleich(r.a,'geheim');wahr(r.n===1&&!r.k&&SPRUCH.geheim.includes(r.text.replace('🐰 ','')),r.text);
+    for(const ch of [undefined,G]){const W=ch?'Wolpi, ':'';
+      for(const t of ['wie komme ich an mehr Gold?','warum sind die Helden so langsam?','ist die Kampagne schwer?','wo finde ich die Minen?','gibt es online viele Spieler?']){r=await frag(W+t,ch);wahr(!r.a.startsWith('analyse')&&!r.k,(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a)}
+      for(const [t,a] of [['Kämpfe der Kampagne','analyse:kampagne:kampf'],['zeig die Helden','analyse:kampagne:helden'],['Kampagne','analyse:kampagne'],['Analyse','analyse'],['wie war das letzte Spiel?','analyse'],['wie lief Kapitel 2?','analyse:kampagne:k2']]){r=await frag(W+t,ch);wahr(r.a.startsWith(a),(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a);wahr(r.k,'mit Knöpfen')}}
+  }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

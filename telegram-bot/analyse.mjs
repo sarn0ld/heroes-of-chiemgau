@@ -160,9 +160,12 @@ export function bericht({meta,st,D,extra}){
    for(const i of P.map((_,i)=>i)){const hs=helden(i).sort((a,b)=>(b.level||0)-(a.level||0));if(!hs.length&&P[i].out)continue;
      z.push((ich===i||(!P[i].ai&&art==='online')?'🦸 ':'▫️ ')+'<b>'+nm(i)+'</b>: '+mz(hs.length,'Held','Helden')+' am Ende, höchstens '+heldenMax(i)+' zugleich'+(gefallen(i).length?', '+gefallen(i).length+'-mal gefallen':'')+(geflohen(i).length?', '+geflohen(i).length+'-mal geflohen':''));
      for(const h of hs.slice(0,P[i].ai?1:3)){const a=armee(h),sk=Object.entries(h.sk||{}).map(([k,v])=>(D.sk[k]||k)+' '+v);
-       z.push('   • '+esc(h.name)+', Stufe '+(h.level||1)+' (Angriff '+(h.att|0)+', Abwehr '+(h.def|0)+', Zauber '+(h.pow|0)+', Wissen '+(h.know|0)+')'+((h.arts||[]).length?', '+mz(h.arts.length,'Artefakt','Artefakte'):''));
-       if(!P[i].ai){if(sk.length)z.push('     📚 '+esc(sk.join(', ')));if(a.length)z.push('     🛡️ '+a.slice(0,3).map(x=>x.n+'× '+esc(uname(x.t))).join(', ')+(a.length>3?' …':''));
-         if(weg[h.id]!=null)z.push('     👣 '+zahl(weg[h.id])+' Felder gelaufen'+(still[h.id]?', an '+still[h.id]+' von '+dabei[h.id]+' Tagen nicht vom Fleck gekommen':''))}}}
+       /* je Held ein kleiner Block mit Leerzeile davor: Name und Stufe, Werte in einer Zeile, dann Fähigkeiten, Armee, Laufweg (Wunsch des Spielers: übersichtlicher) */
+       z.push(' ','<b>'+esc(h.name)+'</b> · Stufe '+(h.level||1)+((h.arts||[]).length?' · '+mz(h.arts.length,'Artefakt','Artefakte'):''));
+       z.push('⚔️ '+(h.att|0)+' · 🛡️ '+(h.def|0)+' · ✨ '+(h.pow|0)+' · 📖 '+(h.know|0)+(!P[i].ai&&sk.length?' · '+esc(sk.join(', ')):''));
+       if(!P[i].ai){if(a.length)z.push('🪖 '+a.slice(0,3).map(x=>x.n+'× '+esc(uname(x.t))).join(', ')+(a.length>3?' …':''));
+         if(weg[h.id]!=null)z.push('👣 '+zahl(weg[h.id])+' Felder'+(still[h.id]?' · '+still[h.id]+' von '+dabei[h.id]+' Tagen ohne Bewegung':''))}}}
+   z.push(' ');
    for(const id in weg){const m=HH[id];if(!m)continue;if(!laeufer||weg[id]>weg[laeufer])laeufer=id;if(dabei[id]>=6&&P[m.o]&&!P[m.o].ai&&(still[id]||0)/dabei[id]>=0.5&&(!faul||still[id]>still[faul]))faul=id}
    if(laeufer)z.push('🏃 Am weitesten gelaufen: '+esc(HH[laeufer].n)+' mit '+zahl(weg[laeufer])+' Feldern');
    if(faul)z.push('🛋️ Am liebsten daheim: '+esc(HH[faul].n)+' ('+still[faul]+' von '+dabei[faul]+' Tagen ohne Bewegung)');
@@ -227,16 +230,20 @@ export function bericht({meta,st,D,extra}){
 
   /* Kurzbericht: eine einzige Nachricht (Wunsch des Spielers: stark gekürzt); alles Weitere nur auf Wunsch */
   const rolle=i=>{const p=P[i],b=[];if(!story&&D.f[p.f])b.push(esc(D.f[p.f]));{const stufe=!story&&DIFF[p.diff||st.diff]||'';b.push(p.ai?(/^Computer/.test(p.name||'')&&stufe?stufe:'Computer'+(stufe?' '+stufe:'')):'Mensch')}   /* heißt er schon „Computer (Rot)“, reicht die Stufe */if(viele)b.push('Team '+p.team);return b.join(', ')};
-  const K=['🗞️ <b>'+titel+'</b>',[tEnde?'📅 '+datum(tEnde):'',karte,'⏳ '+mz(tage,'Tag','Tage')+(tStart&&tEnde>tStart?' in '+dauer(tEnde-tStart):'')].filter(Boolean).join(' · '),ger?'📱 '+ger:'',''];
+  /* Aufbau (Wunsch des Spielers, 12/2026: übersichtlicher): Überschrift, dann das Ergebnis, Bilanz und Brezen; Auffälliges; Tipps; Wolpis Satz –
+     und die Rahmendaten (wann, wie lang, welches Gerät) als eine kleine Zeile ganz unten statt als Block über dem Ergebnis. */
+  const datumKurz=t=>datum(t).replace(/\.\d{4}/,'.'),fuss=[tEnde?'📅 '+datumKurz(tEnde):'',karte,'⏳ '+mz(tage,'Tag','Tage'),ger?'📱 '+ger.replace(/ \([^)]*\)/,''):''].filter(Boolean).join(' · ');
+  const K=['🗞️ <b>'+titel+'</b>',''];
   const wegen=grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):'';
-  if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1;K.push('🏁 <b>'+nm(sieger[0])+'</b> ('+rolle(sieger[0])+') gewinnt an Tag '+tage+' gegen <b>'+nm(v)+'</b> ('+rolle(v)+')'+wegen)}
+  /* In Kampagne und Tutorial stehen keine Rollen dabei („Mensch“, „Computer“ sagt dort nichts); im Tutorial auch kein Gegner (Heinz kommt erst am Schluss) */
+  if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1,kl=i=>story?'':' ('+rolle(i)+')';K.push('🏁 <b>'+nm(sieger[0])+'</b>'+kl(sieger[0])+' gewinnt an Tag '+tage+(art==='tutorial'?'':' gegen <b>'+nm(v)+'</b>'+kl(v))+wegen)}
   else{P.forEach((p,i)=>K.push((gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+rolle(i)));K.push('',sieger.length?'🏁 '+sieger.map(nm).join(' und ')+' gewinnt an Tag '+tage+wegen:'🏁 Kein Sieger gemeldet (Tag '+tage+')')}
-  if(P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)K.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
+  if(art!=='tutorial'&&P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)K.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
   {const wer=ich!=null?[ich]:menschen.slice(0,4);wer.forEach((i,n)=>{const b=bilanz(i),v=brezen(i);K.push('⚔️ '+(wer.length>1?nm(i)+': ':'')+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen'));
     /* Brezen in einer eigenen Zeile (Wunsch des Spielers) */
     K.push((v>=1?'🥨'.repeat(Math.floor(v)):'🥨')+(v%1&&v>=1?'½':'')+' '+(wer.length>1?nm(i)+': ':'')+String(v).replace('.',',')+' von 5 Brezen')})}
   if(auffaellig.length){K.push('','<b>Auffällig</b>');for(const m of auffaellig)K.push('Tag '+m.d+': '+m.t)}
-  K.push('',...tipps,'','🐰 <i>'+kurzWolpi+'</i>');
+  K.push('',...tipps,'','🐰 <i>'+kurzWolpi+'</i>');if(fuss)K.push('','<i>'+fuss+'</i>');
   const kurz=K.filter((x,i)=>x!==''||K[i-1]!=='').join('\n');
   const REIHE=['verlauf','land','kampf','helden','momente','ziele','preise'],teile=REIHE.filter(k=>A[k]).map(k=>A[k]);
   const KNOPF={verlauf:'📈 Verlauf',land:'🏰 Land und Geld',kampf:'⚔️ Kämpfe',helden:'🦸 Helden',momente:'📜 Momente',ziele:art==='tutorial'?'🎒 Aufgaben':'🎯 Ziele',preise:'🥨 Urteil'};

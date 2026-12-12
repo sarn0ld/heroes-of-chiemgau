@@ -292,7 +292,10 @@ async function antworteKern(env,msg,P){
   const GERAET={test:t=>/iphone|pixel|samsung|galaxy|android|sm-[a-z]?\d/i.test(t)||SPITZ_RE.test(t)};
   /* Auswertung über mehrere Partien eines Geräts: „Wie spielt …?“, „Überblick“, „alle Partien“, „insgesamt“ */
   const GESAMT=/wie spiel(?:t|en)|spielweise|gesamt|insgesamt|überblick|übersicht|über mehrere|alle (?:spiele|partien)|mehrere (?:spiele|partien)|letzten (?:\d+|[a-zäöüß]+) (?:spiele|partien)|profil/i;
-  const wort=ruf&&!standW&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'));
+  /* Eine Art oder ein Abschnitt allein („Kämpfe der Kampagne“) zählt nur in einem kurzen Satz ohne Fragewort als Bitte um den Bericht –
+     sonst löst jede Frage, in der „Helden“ oder „Gold“ vorkommt, eine Analyse aus (12/2026 passiert: „… einen geheimen Helden, Helge. Wie findet man den?“). */
+  const kernS=text.replace(/^[\s,!.:]*wolpi[\s,!.:]*/i,'').trim(),stich=(!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles'))&&kernS.split(/\s+/).length<=6&&!/(^|[^a-zäöüß])(?:wie|warum|wieso|weshalb|wo|woher|wohin|wann|wer|gibt|gibts|gibt's|findet|finde|kann|soll|darf|muss|ist|sind|hat|haben)([^a-zäöüß]|$)/i.test(kernS);
+  const wort=ruf&&!standW&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||stich);
   const sonst=ruf&&!wort,gem=!m&&(privat||ruf),frei=sonst||(!m&&privat);
   /* Faden: Wolpi merkt sich je Chat zehn Minuten lang, worum es zuletzt ging (Stand oder Bericht, welche Art). Eine Nachfrage ohne Art („Wann war das letzte?“ nach „Gibt es Solo-Partien?“)
      meint dann dieselbe Art; nur eine Art („und online?“) nach einem Stand meint wieder den Stand. Gilt nur für Sätze, nicht für Befehle. */
@@ -346,8 +349,10 @@ async function antworteKern(env,msg,P){
     if(HOC.test(text)&&/link|adresse|wo (?:ist|gibt|finde)|öffnen|starten|zeig|her damit/i.test(text)&&!/bericht|analy/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(nach==='witz'||/witz|bring mich zum lachen|(?:erzähl|sag) (?:mir )?(?:et)?was lustiges|was zum lachen/i.test(text)){P.a='witz';P.weg='witz';await klebe(env,chat,'lachen',true);return sende('🐰 '+spruch('witz'))}
+    /* Geheimnisse des Spiels (versteckte Helden, Tricks, Cheats) verrät er nicht */
+    if(/geheim|versteckt|easter ?egg|cheat|(?:gibt es|gibts|gibt's|kennst du) (?:einen |ein(?:en)? )?(?:trick|kniff)|verrat/i.test(text)){P.a='geheim';return sende('🐰 '+spruch('geheim'))}
     /* Hilfe im Spiel gibt es von Wolpi nur als doofen Tipp (Wunsch des Spielers: keine ernsten Ratschläge im Geplauder) */
-    if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb)[a-zäöüß]*|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)])}
+    if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb|find|bekomm|krieg|erreich|hol)[a-zäöüß]*|wo (?:find|bekomm|krieg|gibt)[a-zäöüß]* (?:ich|man|es)|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(nach==='tipp'||/weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
@@ -368,7 +373,7 @@ async function antworteKern(env,msg,P){
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten','schalt');
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
-  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||!!artAus(text)||(teilAus(text)&&teilAus(text)!=='alles')))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
+  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||stich))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
     const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
     let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
