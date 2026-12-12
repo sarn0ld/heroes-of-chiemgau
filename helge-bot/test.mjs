@@ -40,13 +40,13 @@ await T('gemeint: /helge ja, /helge@AndererBot nicht, /frag nicht',()=>{muss(gem
 await T('frage: Anrede und Befehl weg',()=>{muss(frageAus('Helge, was ist Moral?')==='was ist Moral?','Anrede');muss(frageAus('/helge@HelgeBot was ist Moral?')==='was ist Moral?','Befehl')});
 
 /* Antwort aufräumen */
-await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=401,'zu lang: '+g.length)});
-await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','Jau','kein Dialekt','Digger','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
+await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=501,'zu lang: '+g.length)});
+await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','zwei bis drei','Jau','kein Dialekt','Digger','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
 
 /* Modell: bekommt Wissen und Frage; Fehler werden abgefangen */
 const env0=(run)=>({AI:{run},MODELL:'test'});
 await T('denke: Wissen geht ans Modell',async()=>{let got;const r=await denke(env0(async(mo,b)=>{got=b;return {response:'**Sechzig Gold**, Kollege.'}}),'Was kostet ein Speerträger?',[]);
-  muss(got.messages[0].content.includes('60 Gold'),'Wissen fehlt im Auftrag');muss(got.max_tokens<=150,'zu lange Antworten erlaubt');muss(got.chat_template_kwargs&&got.chat_template_kwargs.enable_thinking===false,'Modell denkt erst nach (kostet)');muss(r.text==='Sechzig Gold, Kollege.','Antwort: '+r.text)});
+  muss(got.messages[0].content.includes('60 Gold'),'Wissen fehlt im Auftrag');muss(got.max_tokens<=200,'zu lange Antworten erlaubt');muss(got.chat_template_kwargs&&got.chat_template_kwargs.enable_thinking===false,'Modell denkt erst nach (kostet)');muss(r.text==='Sechzig Gold, Kollege.','Antwort: '+r.text)});
 await T('denke: Antwort im OpenAI-Format',async()=>{const r=await denke(env0(async()=>({choices:[{message:{content:'Jo.'}}]})),'Was ist Moral?',[]);muss(r.text==='Jo.',r.text)});
 await T('denke: Verlauf geht mit',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und der Vampir?',[{q:'Was kostet ein Skelett?',a:'Wenig.'}]);muss(got.messages.length===4,'Verlauf fehlt')});
 await T('denke: Rückfrage findet Wissen über die Frage davor',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und wie viel Leben hat der?',[{q:'Was kostet ein Vampir?',a:'Teuer.'}]);muss(got.messages[0].content.includes('[Einheit Vampir]'),'Vampir fehlt im Wissen')});

@@ -50,7 +50,7 @@ export async function frageWolpi(env,M,chat,frage){const out=[];
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
 export function glatt(s){s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
-  if(s.length>400){const c=s.slice(0,400),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
+  if(s.length>500){const c=s.slice(0,500),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
 export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?limit|429/i.test(String(e&&(e.message||e)));
 
@@ -64,7 +64,7 @@ export async function denke(env,frage,verlauf,opt={}){
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   messages.push({role:'user',content:wo?frage+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
-  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||120,temperature:0.7,chat_template_kwargs:{enable_thinking:false}});
+  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.7,chat_template_kwargs:{enable_thinking:false}});
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
 /* Grenzen: insgesamt pro Tag (Gratis-Kontingent) und pro Chat und Stunde (gegen Zuspammen) */

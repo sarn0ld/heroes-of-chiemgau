@@ -39,5 +39,5 @@ export const GESPRAECHE=[
   ['Wie lief die letzte Partie?','Und die davor?'],
   ['Spielt gerade jemand?','Was ist zuletzt neu im Spiel?','Was ist Hinterm Berg für eine Karte?'],
   ['Hat gestern jemand gespielt?','Wer ist der Beste?'],
-  ['Wer bist du?','Und was hältst du von Wolpi?','Bist du eine KI?'],
+  ['Wer bist du?','Und was hältst du von Wolpi?','Bist du eine KI?','Wie funktioniert Moral?','Hast du einen Tipp für Anfänger?','Kann der Vampir fliegen?'],
 ];
