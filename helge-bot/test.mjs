@@ -41,7 +41,7 @@ await T('frage: Anrede und Befehl weg',()=>{muss(frageAus('Helge, was ist Moral?
 
 /* Antwort aufräumen */
 await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=401,'zu lang: '+g.length)});
-await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','Ruhrpott','Kein Bairisch','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
+await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','Jau','kein Dialekt','Digger','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
 
 /* Modell: bekommt Wissen und Frage; Fehler werden abgefangen */
 const env0=(run)=>({AI:{run},MODELL:'test'});
@@ -62,9 +62,10 @@ await T('ablauf: Frage → Antwort, Merkzettel ohne Absender',async()=>{const M=
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};
-  await antworte(env,m('Was ist Moral?','private'));const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/morgen/i.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
+  await antworte(env,m('Was ist Moral?','private'));const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/morgen/i.test(s[1].text)&&/Frage/.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
 await T('grenze: pro Chat und Stunde, pro Tag',async()=>{const M=gedaechtnis(),j=Date.UTC(2026,11,12,12);let r;for(let i=0;i<21;i++)r=await darf(M,7,j);muss(r==='zuviel','pro Chat: '+r);
   muss(await darf(M,8,j)==='ok','anderer Chat');muss(await darf(M,7,j+36e5)==='ok','nächste Stunde');
-  const z=await M.lies('zaehler');z.n=300;await M.schreib('zaehler',z);muss(await darf(M,9,j)==='muede','Tagesgrenze');muss(await darf(M,9,j+864e5)==='ok','neuer Tag')});
+  const z=await M.lies('zaehler');z.n=600;await M.schreib('zaehler',z);muss(await darf(M,9,j)==='muede','Tagesgrenze');
+  const t=tgNach();await antworte({MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}},m('Was ist Moral?','private'),j);muss(/600 Fragen/.test(t.L.find(x=>x[0]==='sendMessage')[1].text),'Zahl fehlt im Satz');muss(await darf(M,9,j+864e5)==='ok','neuer Tag')});
 
 console.log((fehl?'✗ ':'✓ ')+ok+' Tests in Ordnung'+(fehl?', '+fehl+' fehlgeschlagen':''));process.exit(fehl?1:0);

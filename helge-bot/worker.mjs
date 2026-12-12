@@ -10,7 +10,7 @@ import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
 export const MODELL='@cf/google/gemma-4-26b-a4b-it';
-const GRENZE_TAG=300,GRENZE_CHAT=20,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
+export const GRENZE_TAG=600;const GRENZE_CHAT=20,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
 const I=index(W);
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel (wie bei Wolpi, anderer Zusatz) */
@@ -84,11 +84,11 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const sende=text=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
   const frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
-  const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok));return ok}
+  const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok,null,GRENZE_TAG));return ok}
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
   let a,q=[],aw='';try{const wo=await frageWolpi(env,M,chat,frage.slice(0,300));const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
-  catch(e){a=satz(aufgebraucht(e)?'muede':'kaputt');aw='fehler:'+String(e&&e.message||e).slice(0,120)}
+  catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n);   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
   if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}

@@ -5,8 +5,8 @@
 ## Figur (Wünsche des Spielers, 12/2026)
 
 - Helge ist der geheime Gast aus der Taverne (im Spiel `HELGE`): drahtiges Echsenwesen, Flussritter vom Inn. Er ist der coolste Held und weiß das. Er redet **trocken, lustig, schräg und selbstbewusst**, ist im Herzen aber freundlich.
-- **Hochdeutsch mit leichtem Ruhrpott-Einschlag** („dat“, „wat“, „hömma“, „Kollege“; sparsam). **Kein Bairisch.**
-- **Kurz und kess, wie im Chat unterwegs:** am liebsten ein Halbsatz, höchstens ein kurzer Satz, nur selten zwei. Das Modell darf nur 120 Token schreiben, `glatt` kürzt auf 400 Zeichen. Das Nachdenken des Modells ist abgeschaltet (`enable_thinking:false`), das spart Zeit und rund drei Viertel der Neurons.
+- **Lockeres Hochdeutsch, kein Dialekt** (Ruhrpott ausprobiert und wieder weg, Wunsch des Spielers). Ab und zu spricht er die Leute an: „Kollege“, „mein Lieber“, „Digger“, „Alter“, „Meister“, abwechselnd.
+- **Kurz und kess, wie im Chat unterwegs:** oft nur ein Wort oder ein Halbsatz („Jau.“, „Nö.“, „Nie nicht.“, „Gern.“, „Ok, cool.“), höchstens ein kurzer Satz, nur selten zwei. Das Modell darf nur 120 Token schreiben, `glatt` kürzt auf 400 Zeichen. Das Nachdenken des Modells ist abgeschaltet (`enable_thinking:false`), das spart Zeit und rund drei Viertel der Neurons.
 - **Wolpi:** Helge kennt ihn und ist ihm gegenüber ein bisschen überheblich, aber gutmütig. **Die beiden reagieren nicht aufeinander** (sonst schaukelt es sich hoch). Bots sehen sich in Telegram ohnehin nicht, und Helge schweigt außerdem auf Antworten an Wolpi und auf Sätze, die Wolpi zuerst ansprechen („Wolpi, wer ist Helge?“). Wolpi nennt Helge nicht beim Namen. Höchstens deutet er an, dass „ein gewisses Echsenwesen“ sich für klüger hält (eine Fassung von `zuSchwer` in `sprueche.mjs`).
 - **Ehrlich:** Auf Nachfrage sagt Helge, dass er eine KI ist.
 - **Geheimnisse (Wunsch des Spielers):** Mechanik im Prinzip ja, versteckte Einzelheiten nicht genau. Er sagt also „mit Glück in der Taverne, selten“, aber keine 0,5 %. Ebenso keine Zufallschancen, internen Formeln, Schwellen der Computer-Gegner, Fundorte oder Kampagnenlösungen, nur ungefähr. Was man im Spiel ohnehin sieht (Kosten, Werte, Zauber), nennt er genau.
@@ -36,9 +36,9 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 ## Modell, Kosten, Grenzen
 
 - Modell in `wrangler.toml` → `MODELL` (Start: `@cf/google/gemma-4-26b-a4b-it`). Andere zum Vergleichen: `@cf/qwen/qwen3-30b-a3b-fp8`, `@cf/openai/gpt-oss-20b`, `@cf/mistralai/mistral-small-3.1-24b-instruct`.
-- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026) kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 10 Neurons. Gratis wären also rund 900 Fragen am Tag, unsere eigene Grenze liegt bei 300. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
+- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026) kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 10 Neurons. Gratis wären also rund 900 Fragen am Tag, unsere eigene Grenze liegt bei 600. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
 - **Ist das Kontingent aufgebraucht:** Mit dem Gratis-Tarif schlagen weitere Anfragen fehl, ohne dass Kosten entstehen. Helge sagt dann seinen Satz „müde“ (`aufgebraucht` erkennt den Fehler 4006). Mit dem Bezahl-Tarif würde weitergerechnet (0,011 $ je 1000 Neurons).
-- Eigene Grenzen (`darf`): **300 Fragen pro Tag** insgesamt, **20 pro Chat und Stunde**.
+- Eigene Grenzen (`darf`): **600 Fragen pro Tag** insgesamt (`GRENZE_TAG`), **20 pro Chat und Stunde**. Ist die Tagesgrenze erreicht, nennt Helge die Zahl („Das waren heute 600 Fragen. Feierabend …“). Ist Cloudflares Kontingent schon früher leer, nennt er die bis dahin gezählten Fragen.
 - Gesprächsfaden: die letzten zwei Fragen und Antworten je Chat, 15 Minuten lang (für Nachfragen wie „und der Vampir?“).
 
 ## Merkzettel und Ausprobieren
