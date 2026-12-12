@@ -20,7 +20,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
   const W=await pg.evaluate(()=>{
     const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
     const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+({gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Kristall',salt:'Salz',gem:'Edelsteine',sulfur:'Schwefel',merc:'Quecksilber'}[k]||k)).join(', ');
-    const out=[],add=(t,x,a)=>out.push({t,x:txt(x),a:a||'daten'});
+    const out=[],add=(t,x,a)=>out.push({t,x:a==='grund'?x:txt(x),a:a||'daten'});   /* Grundwissen behält seine Zeilen (Tabelle) */
     /* Einheiten */
     const BASIS={};for(const k in UPG)BASIS[UPG[k]]=k;
     for(const k in U){const T=U[k],F=FAC[T.f];
@@ -75,6 +75,19 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
     for(const k in CAMP){if(k==='tut')continue;const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(String).join('; '):'';
       add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}
+    /* Grundwissen: der Überblick, den Helge bei jeder Frage mitbekommt (kompakt, ~8000 Zeichen) */
+    {const ab=T=>[T.fly?'fliegt':'',T.shots?'Fernkampf':'',T.dbl?'2×':'',T.drain?'Lebensentzug':'',T.undead?'untot':'',T.noRet?'ohne Rückschlag':''].filter(Boolean).join(' ');
+     const zeile=k=>{const T=U[k],F=FAC[T.f];return `${T.n}|${F?F.n:T.boss?'Boss':'neutral'}|${T.tier}|${T.att}/${T.def}|${T.min}-${T.max}|${T.hp}|${T.spd}|${F?kost(T.cost):'nicht kaufbar'}${ab(T)?'|'+ab(T):''}`};
+     const fr=Object.keys(FAC).map(f=>`${FAC[f].n}: `+FAC[f].units.map(u=>U[u].n+(UPG[u]?'→'+U[UPG[u]].n:'')).join(', ')).join('\n');
+     add('Grundwissen',[
+      'ZIEL: Alle feindlichen Städte erobern und alle gegnerischen Helden besiegen. Rundenbasiert: Helden ziehen über die Karte, sammeln Rohstoffe, erobern Minen und Städte; Städte bauen pro Tag ein Gebäude, Truppen wachsen wöchentlich nach. Kampf auf einem Feld: Einheiten handeln nach Tempo, Fernkämpfer schießen, jeder Trupp schlägt einmal pro Runde zurück, der Held zaubert einmal pro Runde. Moral (ein Heer aus einem Volk +1, gemischte Heere weniger, Untote egal) lässt manchmal nochmal handeln, Glück macht manchmal doppelten Schaden. Nach einem Sieg kehren 30 % der Gefallenen verwundet zurück.',
+      'FRAKTIONEN (Einheiten Stufe 1–7, → = aufgewertet):\n'+fr,
+      'EINHEITEN (Name|Fraktion|Stufe|Angriff/Verteidigung|Schaden|Leben|Tempo|Preis|Besonderes); kaufbar nur in Städten der eigenen Fraktion in der Behausung der Stufe, aufgewertete erst nach Ausbau; neutrale Wesen schließen sich manchmal an, Bosse nie:\n'+Object.keys(U).map(zeile).join('\n'),
+      'GEBÄUDE: '+Object.values(BLD).map(B=>B.n+' ('+kost(B.cost)+')').join(', ')+'. Behausungen Stufe 1–7: '+DWC.map(kost).join(' / ')+'; Ausbau: '+(typeof UPC!=='undefined'?UPC.map(kost).join(' / '):'')+'.',
+      'ZAUBER: '+Object.values(SP).map(S=>S.n+' (Stufe '+S.l+', '+S.cost+' Mana)').join(', ')+'.',
+      'FÄHIGKEITEN: '+Object.values(SK).map(S=>S.n).join(', ')+'. ARTEFAKTE: '+Object.values(ART).filter(a=>!a.q).map(a=>a.n).join(', ')+'.',
+      'KARTEN: '+Object.keys(MAPN).map(k=>txt(MAPN[k])).join(', ')+'. HELDEN zum Auswählen: '+(DEF_NAMES.ally||[]).map(h=>h.split(' – ')[0]).join(', ')+'; Gegner u. a. '+(DEF_NAMES.enemy||[]).map(h=>h.split(' – ')[0]).join(', ')+'.'
+     ].join('\n\n'),'grund')}
     return out});
   await b.close();
   /* Code: erlaubte Abschnitte, Zeile für Zeile zu Stücken bis ~1500 Zeichen */
@@ -87,6 +100,6 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
   weg();
   const alle=W.concat(code);
   fs.writeFileSync(path.join(__dirname,'wissen.json'),JSON.stringify(alle));
-  const z=a=>alle.filter(e=>e.a===a).length;
-  console.log('wissen.json:',alle.length,'Stücke,',Math.round(JSON.stringify(alle).length/1024),'KB – Daten',z('daten'),'Anleitung',z('anleitung'),'Neu',z('neu'),'Kampagne',z('kampagne'),'Code',z('code'));
+  const z=a=>alle.filter(e=>e.a===a).length,g=alle.find(e=>e.a==='grund');
+  console.log('wissen.json:',alle.length,'Stücke,',Math.round(JSON.stringify(alle).length/1024),'KB – Daten',z('daten'),'Anleitung',z('anleitung'),'Neu',z('neu'),'Kampagne',z('kampagne'),'Code',z('code'),'– Grundwissen',g?g.x.length:0,'Zeichen');
 })();

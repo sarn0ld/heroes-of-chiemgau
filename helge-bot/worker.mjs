@@ -11,7 +11,7 @@ import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
 export const MODELL='@cf/google/gemma-4-26b-a4b-it';
 export const GRENZE_TAG=600;const GRENZE_CHAT=20,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
-const I=index(W);
+const I=index(W),GRUND=(W.find(e=>e.a==='grund')||{x:''}).x;   /* Überblick, bei jeder Frage dabei */
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel (wie bei Wolpi, anderer Zusatz) */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('helge-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -60,10 +60,10 @@ export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?lim
 /* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
   const wo=opt.wolpi||'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
-  let wissen=suche(I,frage,wo?1500:6000);
-  if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,2500).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,12)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
+  let wissen=suche(I,frage,wo?4000:10000);
+  if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,3000).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,18)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
   const W1=wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)';
-  const kontext='WISSEN:\n'+W1;
+  const kontext='GRUNDWISSEN (Überblick):\n'+GRUND+'\n\nWISSEN (Einzelheiten zur Frage):\n'+W1;
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';

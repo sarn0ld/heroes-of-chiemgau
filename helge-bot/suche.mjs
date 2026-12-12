@@ -27,11 +27,11 @@ function erweitert(I,frage){const q=new Set(woerter(frage));
 export function suche(I,frage,budget=7000,opt={}){
   const q=I.roh?erweitert(I,frage):[...new Set(woerter(frage))],code=opt.code!=null?opt.code:technisch(frage);if(!q.length)return [];
   const k1=1.2,b=0.75,S=[];
-  for(const d of I.docs){if(d.e.a==='code'&&!code)continue;let s=0;
+  for(const d of I.docs){if(d.e.a==='code'&&!code||d.e.a==='grund')continue;let s=0;   /* Grundwissen kommt immer, nicht über die Suche */
     for(const w of q){const f=d.tf.get(w);if(!f)continue;const idf=Math.log(1+(I.N-I.df.get(w)+0.5)/(I.df.get(w)+0.5));
       s+=idf*f*(k1+1)/(f+k1*(1-b+b*d.n/I.avg));if(d.tt.has(w))s+=idf*1.5}   /* Treffer im Titel zählen extra */
     if(d.e.a==='code')s*=0.7;if(d.e.a==='neu'&&!/neu|geändert|änderung|version|update|seit wann/i.test(frage))s*=0.6;
     if(s>0)S.push([s,d.e])}
   S.sort((a,b)=>b[0]-a[0]);const out=[];let n=0,codeN=0;
-  for(const [s,e] of S){if(s<S[0][0]*0.25)break;if(e.a==='code'&&++codeN>2)continue;if(n+e.x.length>budget)continue;out.push(e);n+=e.x.length;if(out.length>=12)break}
+  for(const [s,e] of S){if(s<S[0][0]*0.25)break;if(e.a==='code'&&++codeN>2)continue;if(n+e.x.length>budget)continue;out.push(e);n+=e.x.length;if(out.length>=18)break}
   return out}

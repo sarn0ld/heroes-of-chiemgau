@@ -13,7 +13,9 @@ const muss=(b,m)=>{if(!b)throw new Error(m)};
 await T('wissen: alle Arten vorhanden',()=>{for(const a of ['daten','anleitung','neu','code'])muss(W.some(e=>e.a===a),'keine Stücke der Art '+a);muss(W.length>300,'zu wenig Wissen: '+W.length)});
 await T('wissen: keine Helge-Chance, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>/HELGE_P|0[,.]5 ?%|0\.005|Tavernenplatz|REPORT_KEY|kk_|token|tutOn|workers\.dev/i.test(e.x.replace('https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b','')) /* das öffentliche Archiv darf er nennen */||e.a==='code'&&/helge/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
 await T('wissen: Helge kennt sich (Taverne, selten)',()=>{const e=W.find(e=>e.t==='Helge, der geheime Gast');muss(e&&/Taverne/.test(e.x)&&/selten/.test(e.x),'fehlt')});
-await T('wissen: Stücke nicht zu groß',()=>{const g=W.filter(e=>e.x.length>1600);muss(!g.length,'zu groß: '+g.map(e=>e.t).join(', '))});
+await T('wissen: Grundwissen da, kompakt, mit allen Einheiten',()=>{const g=W.find(e=>e.a==='grund');muss(g,'fehlt');muss(g.x.length<9500,'zu lang: '+g.x.length);for(const n of ['Seraph','Bergriese','nicht kaufbar','Grabesbund'])muss(g.x.includes(n),n+' fehlt')});
+await T('denke: Grundwissen bei jeder Frage dabei',async()=>{let got;await denke({AI:{run:async(m,b)=>{got=b;return {response:'x'}}}},'Hallo',[]);muss(got.messages[0].content.includes('GRUNDWISSEN')&&got.messages[0].content.includes('Bergriese'),'fehlt')});
+await T('wissen: Stücke nicht zu groß',()=>{const g=W.filter(e=>e.a!=='grund'&&e.x.length>1600);muss(!g.length,'zu groß: '+g.map(e=>e.t).join(', '))});
 /* Suche: die Probefragen finden ihr Wissen */
 for(const f of FRAGEN){await T('suche: '+f.q,()=>{const r=suche(I,f.q),x=r.map(e=>e.t+' '+e.x).join('\n');
   if(f.geheim)muss(!f.geheim.test(x),'Wissen verrät das Geheimnis');

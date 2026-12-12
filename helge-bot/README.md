@@ -21,7 +21,8 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 | Datei | Zweck |
 |---|---|
 | `wissen-bauen.js` | baut `wissen.json` aus dem Spiel (braucht Playwright): Einheiten mit Werten und Fähigkeiten, Fraktionen, Gebäude, Behausungen, Zauber, Artefakte, Heldenfähigkeiten, Gelände, Helden, Karten, die Anleitung aus dem Spiel, alle `CHANGELOG`-Einträge, Kapitelnamen und -ziele der Kampagne, dazu Code aus den Abschnitten Daten, Helden, Rundenablauf, Bewegung, Kampf, KI, Stadt, Aktionen |
-| `suche.mjs` | Stichwortsuche (BM25) im Worker selbst, also ohne Vektor-Datenbank. Sie liefert je Frage die besten Stücke bis ~7000 Zeichen. Code kommt nur bei „technischen“ Fragen dazu (Formel, berechnen, warum, Computer …), höchstens zwei Stücke |
+| Grundwissen | ein Stück `a:'grund'` in `wissen.json` (~6000 Zeichen): Kernregeln, Fraktionen mit Einheiten, **alle Einheiten als Tabelle** (Fraktion, Stufe, Werte, Leben, Tempo, Preis oder „nicht kaufbar“, Besonderheiten), Gebäude, Behausungen mit Ausbau, Zauber, Fähigkeiten, Artefakte, Karten, Helden. Geht **bei jeder Frage** mit (Wunsch des Spielers: mehr Überblick), damit er vergleichen kann und Rückfragen auflöst, auch wenn die Suche danebenliegt |
+| `suche.mjs` | Stichwortsuche (BM25) im Worker selbst, also ohne Vektor-Datenbank. Sie liefert je Frage zusätzlich zum Grundwissen die besten Stücke bis ~10 000 Zeichen (mit Wolpi-Auswertung 4000). Code kommt nur bei „technischen“ Fragen dazu (Formel, berechnen, warum, Computer …), höchstens zwei Stücke |
 | `persona.mjs` | Anweisung fürs Modell (`ANWEISUNG`) und feste Sätze (Begrüßung, müde, zu viele Fragen, Fehler) |
 | `worker.mjs` | Telegram-Webhook `POST /tg`, Prüfung, ob er gemeint ist, Grenzen, Gesprächsfaden, Merkzettel |
 | `fragen.mjs` | 30 Probefragen mit Wörtern, die im gefundenen Wissen stehen müssen, zwei Geheimnis-Fragen, dazu Gespräche mit Rückfragen (`GESPRAECHE`) |
@@ -36,7 +37,7 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 ## Modell, Kosten, Grenzen
 
 - Modell in `wrangler.toml` → `MODELL` (Start: `@cf/google/gemma-4-26b-a4b-it`). Andere zum Vergleichen: `@cf/qwen/qwen3-30b-a3b-fp8`, `@cf/openai/gpt-oss-20b`, `@cf/mistralai/mistral-small-3.1-24b-instruct`.
-- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026) kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 10 Neurons. Gratis wären also rund 900 Fragen am Tag, unsere eigene Grenze liegt bei 600. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
+- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026): Seit dem Grundwissen kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 50 Neurons (vorher 10). Gratis sind damit rund 200 Fragen am Tag. Die eigene Grenze steht bei 600 und greift also erst danach, falls das Konto bezahlt wird. Im Gratis-Tarif sagt Helge nach etwa 200 Fragen „müde“ und nennt die Zahl. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
 - **Ist das Kontingent aufgebraucht:** Mit dem Gratis-Tarif schlagen weitere Anfragen fehl, ohne dass Kosten entstehen. Helge sagt dann seinen Satz „müde“ (`aufgebraucht` erkennt den Fehler 4006). Mit dem Bezahl-Tarif würde weitergerechnet (0,011 $ je 1000 Neurons).
 - Eigene Grenzen (`darf`): **600 Fragen pro Tag** insgesamt (`GRENZE_TAG`), **20 pro Chat und Stunde**. Ist die Tagesgrenze erreicht, nennt Helge die Zahl („Das waren heute 600 Fragen. Feierabend …“). Ist Cloudflares Kontingent schon früher leer, nennt er die bis dahin gezählten Fragen.
 - Gesprächsfaden: die letzten zwei Fragen und Antworten je Chat, 15 Minuten lang (für Nachfragen wie „und der Vampir?“).
