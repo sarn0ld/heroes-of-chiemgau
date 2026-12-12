@@ -5,7 +5,7 @@
 // (dieselbe Antwort, die Wolpi im Einzelchat gäbe, aber nicht gesendet) – so kann er alles, was Wolpi kann, und erzählt es nur kürzer.
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather, eigener Bot), REPORT_KEY (Leseschlüssel der Spielberichte).
 import {index,suche} from './suche.mjs';
-import {ANWEISUNG,satz} from './persona.mjs';
+import {ANWEISUNG,satz,anrede} from './persona.mjs';
 import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
@@ -49,7 +49,7 @@ export async function frageWolpi(env,M,chat,frage){const out=[];
   return WOLPI_JA.test(a)?ohneHtml(out.join('\n\n')).replace(/^🐰\s*/gm,'').slice(0,3500):''}
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
-export function glatt(s){s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
+export function glatt(s){s=String(s||'').replace(/\s*\((?:Anrede[^)]*|[^()]{1,25})\)\s*$/,'').replace(/\[Hinweis[^\]]*\]/g,'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
   if(s.length>500){const c=s.slice(0,500),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
 export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?limit|429/i.test(String(e&&(e.message||e)));
@@ -63,7 +63,8 @@ export async function denke(env,frage,verlauf,opt={}){
   const kontext='WISSEN:\n'+W1;
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
-  messages.push({role:'user',content:wo?frage+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
+  const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';
+  messages.push({role:'user',content:wo?frage+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
   const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}});
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
@@ -87,7 +88,7 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok,null,GRENZE_TAG));return ok}
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
-  let a,q=[],aw='';try{const wo=await frageWolpi(env,M,chat,frage.slice(0,300));const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
+  let a,q=[],aw='';try{const wo=await frageWolpi(env,M,chat,frage.slice(0,300));const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n);   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
   if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}

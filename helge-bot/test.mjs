@@ -41,7 +41,7 @@ await T('frage: Anrede und Befehl weg',()=>{muss(frageAus('Helge, was ist Moral?
 
 /* Antwort aufräumen */
 await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=501,'zu lang: '+g.length)});
-await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','zwei bis drei','Jau','kein Dialekt','Digger','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
+await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','zwei bis drei','Jau','kein Dialekt','Anrede','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
 
 /* Modell: bekommt Wissen und Frage; Fehler werden abgefangen */
 const env0=(run)=>({AI:{run},MODELL:'test'});
@@ -52,6 +52,10 @@ await T('denke: Verlauf geht mit',async()=>{let got;await denke(env0(async(mo,b)
 await T('denke: Rückfrage findet Wissen über die eigene Antwort davor',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'Wie stark ist der?',[{q:'Was ist die stärkste Einheit?',a:'Der Bergriese ist das dickste Teil.'}]);muss(got.messages[0].content.includes('[Einheit Bergriese]'),'Bergriese fehlt im Wissen')});
 await T('wissen: kaufbar oder nicht steht bei jeder Einheit',()=>{const L=W.filter(e=>e.t.startsWith('Einheit ')&&!/Kaufbar in Städten|Nicht kaufbar/.test(e.x));muss(!L.length,'fehlt bei: '+L.map(e=>e.t).join(', '));muss(!/kostet/.test(W.find(e=>e.t==='Einheit Bergriese').x),'Boss mit Preis')});
 await T('denke: Rückfrage findet Wissen über die Frage davor',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und wie viel Leben hat der?',[{q:'Was kostet ein Vampir?',a:'Teuer.'}]);muss(got.messages[0].content.includes('[Einheit Vampir]'),'Vampir fehlt im Wissen')});
+await T('glatt: angehängte Anrede in Klammern weg',()=>{muss(glatt('Glück bringt doppelten Schaden. 🍀\n(Digger)')==='Glück bringt doppelten Schaden. 🍀','blieb: '+glatt('Glück bringt doppelten Schaden. 🍀\n(Digger)'))});
+await T('anrede: reihum, jede zweite ohne, alle kommen dran',async()=>{const {anrede,ANREDEN}=await import('./persona.mjs');const L=[...Array(32)].map((_,i)=>anrede(i));
+  muss(L.filter(x=>!x).length===16,'ohne Anrede: '+L.filter(x=>!x).length);for(const a of ANREDEN)muss(L.includes(a),a+' fehlt');for(let i=2;i<L.length;i++)muss(!L[i]||L[i]!==L[i-2],'zweimal hintereinander: '+L[i]);
+  let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'Was ist Moral?',[],{anrede:'Alter'});muss(got.messages.at(-1).content.includes('„Alter“'),'Anrede fehlt im Auftrag')});
 await T('fehler: Kontingent aufgebraucht erkannt',()=>muss(aufgebraucht(new Error('AiError: 4006: you have used up your daily free allocation of 10,000 neurons')),'nicht erkannt'));
 
 /* Ganzer Ablauf mit nachgebildetem Gedächtnis und Telegram */
