@@ -41,11 +41,14 @@ export const frageAus=t=>String(t||'').replace(/^\/\w+(@\w+)?\s*/,'').replace(/^
 /* Was Wolpi zu der Frage sagen würde: seine Antwort im Einzelchat, abgefangen statt gesendet. Nur Antworten mit Inhalt aus dem Archiv zählen
    (Bericht, Stand, wer wann gespielt hat, Neues, Bestmarken, Statistik …) – Geplauder, Witze, „nicht verstanden“ und seine Sätze über sich selbst nicht. */
 const ohneHtml=s=>String(s||'').replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|wasgeht|werIstDas)(:|$)/;
+export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas)(:|$)/;   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
+/* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
+export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
 export async function frageWolpi(env,M,chat,frage){const out=[];
   const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text)out.push(b.text);
     return {json:async()=>m==='getStickerSet'?{ok:false}:{ok:true,result:{message_id:1}}}}});
   let a='';try{a=await wolpiAntwort(wenv,{chat:{id:'h'+chat,type:'private'},from:{is_bot:false},message_id:1,text:frage})||''}catch(e){return ''}
+  if(/^analyse/.test(a)&&!BERICHT_FRAGE.test(frage))return '';
   return WOLPI_JA.test(a)?ohneHtml(out.join('\n\n')).replace(/^🐰\s*/gm,'').slice(0,3500):''}
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */

@@ -14,11 +14,18 @@ export const technisch=t=>/code|quelltext|formel|berechn|rechne|warum|wieso|wie 
 export function index(W){
   const docs=W.map(e=>{const tf=new Map(),tt=new Set(woerter(e.t));for(const w of woerter(e.t+' '+e.x))tf.set(w,(tf.get(w)||0)+1);let n=0;for(const v of tf.values())n+=v;return {e,tf,tt,n}});
   const df=new Map();for(const d of docs)for(const w of d.tf.keys())df.set(w,(df.get(w)||0)+1);
-  const avg=docs.reduce((s,d)=>s+d.n,0)/Math.max(1,docs.length);return {docs,df,avg,N:docs.length}}
+  /* Zusammengesetzte Wörter: „Adler“ soll „Sturmadler“ finden – dafür die ungekürzten Wörter mit ihrer gekürzten Form merken */
+  const roh=new Map();for(const e of W)for(const w of (String(e.t+' '+e.x).match(/[a-zäöüß]{5,}/gi)||[]))roh.set(w.toLowerCase(),wort(w));
+  const avg=docs.reduce((s,d)=>s+d.n,0)/Math.max(1,docs.length);return {docs,df,avg,N:docs.length,roh}}
+/* Erweitert die Suchwörter um Komposita, die das Wort enthalten (nur ab 4 Buchstaben, höchstens 4 je Wort) */
+function erweitert(I,frage){const q=new Set(woerter(frage));
+  for(const r of (String(frage).match(/[a-zäöüß]{4,}/gi)||[])){const k=r.toLowerCase().replace(/(n|en|s)$/,'');if(STOP.has(k)||k.length<4)continue;let n=0;
+    for(const [w,st] of I.roh)if(w!==k&&w.length>k.length+2&&(w.endsWith(k)||w.endsWith(k+'n')||w.endsWith(k+'en'))&&!q.has(st)){q.add(st);if(++n>=4)break}}
+  return [...q]}
 
 /* Die besten Stücke zur Frage; budget = höchstens so viele Zeichen Wissen */
 export function suche(I,frage,budget=7000,opt={}){
-  const q=[...new Set(woerter(frage))],code=opt.code!=null?opt.code:technisch(frage);if(!q.length)return [];
+  const q=I.roh?erweitert(I,frage):[...new Set(woerter(frage))],code=opt.code!=null?opt.code:technisch(frage);if(!q.length)return [];
   const k1=1.2,b=0.75,S=[];
   for(const d of I.docs){if(d.e.a==='code'&&!code)continue;let s=0;
     for(const w of q){const f=d.tf.get(w);if(!f)continue;const idf=Math.log(1+(I.N-I.df.get(w)+0.5)/(I.df.get(w)+0.5));

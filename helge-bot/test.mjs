@@ -25,7 +25,8 @@ await T('suche: Wortformen',()=>{muss(woerter('Speerträgern')[0]===woerter('Spe
 const leerServer={fetch:async u=>new Response(JSON.stringify(/reports/.test(u)?{reports:[]}:null),{status:/reports/.test(u)?200:404})};
 await T('wolpi: Bericht-Frage liefert Wolpis Text',async()=>{const t=await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Wie war das letzte Spiel?');muss(t.length>10&&!/</.test(t),'Text: '+t)});
 await T('wolpi: Geplauder und Unverstandenes zählen nicht',async()=>{for(const q of ['Erzähl mir einen Witz','Was kostet ein Speerträger?','Wer bist du?'])muss(await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,q)==='','„'+q+'“ geht an Wolpi')});
-await T('wolpi: Aktionen mit Inhalt',()=>{for(const a of ['analyse','stand','gespielt:heute','marke:schnell','neues','statistik'])muss(WOLPI_JA.test(a),a);for(const a of ['unklar','witz','plauder:gruss','selbst:tier','ki','geheim'])muss(!WOLPI_JA.test(a),a)});
+await T('wolpi: Aktionen mit Inhalt',()=>{for(const a of ['analyse','stand','gespielt:heute','marke:schnell','neues','statistik'])muss(WOLPI_JA.test(a),a);for(const a of ['unklar','witz','plauder:gruss','selbst:tier','ki','geheim','wasgeht'])muss(!WOLPI_JA.test(a),a)});
+await T('wolpi: Bericht nur bei Fragen nach einer Partie',async()=>{muss(await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Was macht die Einheiten stärker?')==='','Bericht bei „stärker“')});
 
 /* Wann ist Helge gemeint? */
 const m=(text,typ,x)=>Object.assign({text,chat:{id:1,type:typ||'group'},from:{is_bot:false},message_id:5},x||{});
