@@ -174,7 +174,7 @@ export async function wasLos(env,jetzt){jetzt=jetzt||Date.now();const out=[];let
 /* ---- „Wer ist der Beste?“ – ausweichen und eine Bestmarke nennen (Wunsch des Spielers: keine ganze Rangliste) ----
    Einzelne Bestmarken aus der Berichtsliste, je Gerät (ohne Namen und Kennungen): schnellster Sieg, meiste Siege, meiste beendete Partien, meiste Partien
    gegen brutale Computer, meiste Anläufe in einem Kapitel, längste Partie, weitestes Kapitel. Bei jeder Frage kommt die nächste (reihum je Chat). */
-export function bestmarken(L,N){const G=new Map(),kap=c=>{const x=String(c||'').split(':'),k=D.c[x[0]],mi=k&&k.ms[+x[1]];return x[0]==='tut'?'das Tutorial':'Kapitel '+(+x[1]+1)+(mi?' „'+mi.n+'“':'')};
+export function bestmarken(L,N,karte){if(karte)L=L.filter(r=>(r.meta||{}).map===karte);const G=new Map(),kap=c=>{const x=String(c||'').split(':'),k=D.c[x[0]],mi=k&&k.ms[+x[1]];return x[0]==='tut'?'das Tutorial':'Kapitel '+(+x[1]+1)+(mi?' „'+mi.n+'“':'')};
   for(const r of L){const m=r.meta||{},a=artVon(m);if(!m.gid||!m.uid||a==='online'||!(m.dev||m.m||m.scr))continue;let g=G.get(m.gid);if(!g)G.set(m.gid,g={uid:m.uid,art:a,camp:m.camp||'',m,ende:null,brutal:false});
     if((m.pl||[]).some(p=>p.ai&&p.diff==='brutal'))g.brutal=true;if(m.kind==='ende'){g.ende=m;g.sieg=!!((m.pl||[])[m.win]&&!m.pl[m.win].ai)}}
   const spiele=[...G.values()],name=uid=>{const g=spiele.find(x=>x.uid===uid);return nenn(g.m,N).replace(/,.*$/,'')},zaehl=(liste,key)=>{const z=new Map();for(const g of liste){const k=key(g);z.set(k,(z.get(k)||0)+1)}return [...z].sort((a,b)=>b[1]-a[1])};
@@ -183,6 +183,9 @@ export function bestmarken(L,N){const G=new Map(),kap=c=>{const x=String(c||'').
   {const k=siege.filter(g=>g.art==='solo'&&g.ende.day>0).sort((a,b)=>a.ende.day-b.ende.day)[0];if(k)zu('schnellS','Das schnellste gewonnene Einzelspiel kommt von <b>'+escT(name(k.uid))+'</b>: '+escT(D.m[k.ende.map]||'Karte')+' in '+k.ende.day+' Tagen.')}
   {const z=zaehl(siege,g=>g.uid)[0];if(z&&z[1]>1)zu('siege','Die meisten Siege stehen bei <b>'+escT(name(z[0]))+'</b>: '+z[1]+'.')}
   {const z=zaehl(fertig,g=>g.uid)[0];if(z&&z[1]>1)zu('fleiss','Am fleißigsten ist <b>'+escT(name(z[0]))+'</b>: '+z[1]+' Partien zu Ende gespielt.')}
+  {const z=zaehl(siege.filter(g=>g.brutal),g=>g.uid);const v=zaehl(spiele.filter(g=>g.brutal),g=>g.uid)[0];
+    const ak=karte?' auf '+(D.m[karte]||'dieser Karte'):'';
+    zu('brutalSieg',z.length?'Gegen brutale Computer'+ak+' gewonnen '+(z.length===1?'hat bisher nur <b>'+escT(name(z[0][0]))+'</b>'+(z[0][1]>1?' ('+z[0][1]+'-mal)':'')+'.':'haben schon '+z.length+' Geräte: '+z.map(x=>'<b>'+escT(name(x[0]))+'</b>'+(x[1]>1?' ('+x[1]+'-mal)':'')).join(', ')+'.'):v?'Gegen brutale Computer'+ak+' hat noch keiner gewonnen'+' – <b>'+escT(name(v[0]))+'</b> hat es '+v[1]+'-mal versucht.':'Gegen brutale Computer'+ak+' hat noch keiner gespielt'+'.')}
   {const z=zaehl(spiele.filter(g=>g.brutal),g=>g.uid)[0];if(z)zu('brutal','Die meisten Partien gegen brutale Computer hat <b>'+escT(name(z[0]))+'</b> gewagt: '+z[1]+'.')}
   {const z=zaehl(spiele.filter(g=>g.art==='kampagne'),g=>g.uid+'|'+g.camp)[0];if(z&&z[1]>2){const [u,c]=z[0].split('|');zu('zaeh','Am hartnäckigsten ist <b>'+escT(name(u))+'</b>: '+z[1]+' Anläufe in '+escT(kap(c))+'.')}}
   {const k=fertig.filter(g=>g.ende.day>0).sort((a,b)=>b.ende.day-a.ende.day)[0];if(k)zu('lang','Die längste Partie hat <b>'+escT(name(k.uid))+'</b> durchgestanden: '+k.ende.day+' Tage.')}
@@ -331,8 +334,8 @@ async function antworteKern(env,msg,P){
       return sende('🐰 '+spruch('wasGeht')+(z.length?'\n\n'+z[i]:''))}
     /* Gezielt nach einer Bestmarke gefragt („Wer hat die längste Partie gespielt?“, im Faden auch „und die meisten Siege?“): genau die nennen, ohne Ausweichen */
     {const wer=/(^|[^a-zäöüß])(?:wer|welche[rs]?|wem)([^a-zäöüß]|$)/i.test(text)||(fad&&fad.weg==='bester');
-      const mk=!wer?'':/längste|am längsten/i.test(text)?'lang':/schnellste|am schnellsten/i.test(text)?(/einzel|solo/i.test(text)?'schnellS':'schnellK'):/brutal/i.test(text)?'brutal':/anl[aä]uf|versuche|hartnäck/i.test(text)?'zaeh':/am weitesten|meisten kapitel|kampagne (?:geschafft|durch)|durchgespielt/i.test(text)?'weit':/meisten siege|(?:am meisten|am häufigsten|am öftesten) gewonnen/i.test(text)?'siege':/meisten (?:partien|spiele|runden)|am meisten gespielt|spielt am meisten|fleißig/i.test(text)?'fleiss':'';
-      if(mk){P.a='marke:'+mk;P.weg='bester';let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
+      const mk=!wer?'':/längste|am längsten/i.test(text)?'lang':/schnellste|am schnellsten/i.test(text)?(/einzel|solo/i.test(text)?'schnellS':'schnellK'):/brutal/i.test(text)?(/gepackt|geschafft|gewonnen|gewinnt|besiegt|geknackt|geschlagen|gepackt|sieg/i.test(text)||(fad&&fad.mk==='brutalSieg')?'brutalSieg':'brutal'):/anl[aä]uf|versuche|hartnäck/i.test(text)?'zaeh':/am weitesten|meisten kapitel|kampagne (?:geschafft|durch)|durchgespielt/i.test(text)?'weit':/meisten siege|(?:am meisten|am häufigsten|am öftesten) gewonnen/i.test(text)?'siege':/meisten (?:partien|spiele|runden)|am meisten gespielt|spielt am meisten|fleißig/i.test(text)?'fleiss':'';
+      if(mk){P.a='marke:'+mk;P.weg='bester';P.mk=mk;let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L),karteAus(text))}catch(e){}
         const t=B.find(x=>x.k===mk)||(mk==='schnellK'&&B.find(x=>x.k==='schnellS'));return sende('🐰 '+(t?t.t:spruch('markeFehlt')))}}
     /* „Und wer ist das mit dem Pixel?“ – wer hinter einem Gerät steckt, verrät Wolpi nicht (er weiß es auch nicht) */
     if(!/gespielt|gezockt/i.test(text)&&/wer (?:ist|war|steckt)[^.!?]{0,40}(?:pixel|iphone|samsung|handy|gerät|android|sm-)|wem gehört|wer ist das(?:[^a-zäöüß]|$)|wer ist (?:der|die) (?:mit|am|vom)|wer steckt dahinter|welcher spieler ist/i.test(text)||(SPITZ_RE.test(text)&&/wer ist|wem gehört/i.test(text))){P.a='werIstDas';return sende('🐰 '+spruch('werIstDas'))}
@@ -361,7 +364,7 @@ async function antworteKern(env,msg,P){
     /* Hilfe im Spiel gibt es von Wolpi nur als doofen Tipp (Wunsch des Spielers: keine ernsten Ratschläge im Geplauder) */
     if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb|find|bekomm|krieg|erreich|hol)[a-zäöüß]*|wo (?:find|bekomm|krieg|gibt)[a-zäöüß]* (?:ich|man|es)|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)])}
     if(nach==='tipp'||/weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
-    if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
+    if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW&&!/(^|[^a-zäöüß])(held|helden|helge|einheit|einheiten|zauber|artefakt)/i.test(text)){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>'+spruch('statistik')+'</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
   /* Wer hat wann gespielt? Zeitangabe + „gespielt/jemand/los“ – oder /gespielt [Zeitraum] (ohne Angabe: die letzten 24 Stunden). Geht vor Stand und Bericht, außer es ist ausdrücklich nach einer Analyse gefragt. */
@@ -444,7 +447,7 @@ async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:
 export async function antworte(env,msg){const P={a:''},MB=merk(env);try{beutelSetzen(MB&&await MB.lies('beutel'))}catch(e){beutelSetzen(null)}
   try{await antworteKern(env,msg,P);return P.a}finally{   /* liefert, was Wolpi getan hat (Helge braucht das) */
   if(MB&&beutelGeaendert())try{await MB.schreib('beutel',beutelHolen())}catch(e){}
-  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0,karte:P.karte||''})}catch(e){}}
+  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0,karte:P.karte||'',mk:P.mk||''})}catch(e){}}
   await notiere(env,msg,P.a)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts

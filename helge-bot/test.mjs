@@ -73,6 +73,10 @@ await T('ablauf: Frage → Antwort, Merkzettel ohne Absender',async()=>{const M=
   const a=await antworte(env,m('Helge, was kostet ein Speerträger?',null,{from:{is_bot:false,id:42,first_name:'Hans'}}),Date.UTC(2026,11,12,12));
   muss(a==='antwort','Ergebnis '+a);const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&s[1].text==='Sechzig Gold.','gesendet: '+JSON.stringify(s));
   const log=M.S.get('log');muss(log&&log.length===1&&!JSON.stringify(log).match(/Hans|42/),'Merkzettel: '+JSON.stringify(log))});
+await T('ablauf: kurze Nachfrage zu Wolpis Auswertung („Wie schwer war da gestellt?“) geht mit dem Gespräch davor an Wolpi, sonst nicht',async()=>{
+  for(const w of [1,0]){const M=gedaechtnis(),t=tgNach(),j=Date.UTC(2026,11,12,12),env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',SPIEL:leerServer,REPORT_KEY:'k',AI:{run:async()=>({response:'Normal.'})}};
+    await M.schreib('faden:1',[Object.assign({t:j-6e4,q:'Wie war mein letztes Spiel?',a:'Gewonnen.'},w?{w:1}:{})]);
+    await antworte(env,m('Wie schwer war da gestellt?','private'),j);const x=M.S.get('log')[0].x;muss(w?x==='wolpi':x==='','w='+w+': '+x);muss(!w||M.S.get('faden:1').at(-1).w===1,'Wolpi-Antwort nicht gemerkt')}});
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};

@@ -13,6 +13,7 @@ export const WOLPI_NEU=[
   [9,'11.12.','Ich plaudere ein bisschen: „Was geht?“, „Soll ich heute noch spielen?“ – und ich weiß, dass HoC das Spiel ist.'],
   [10,'12.12.','Diese Liste hier: „Wolpi, was kannst du Neues?“'],
   [11,'12.12.','Fehler und Wünsche fürs Spiel schreibe ich auf: „Wolpi, ich habe einen Bug gefunden: …“ oder „Wolpi, ich wünsche mir …“'],
-  [12,'12.12.','Mehr Geplauder: Witze, Orakel für Ja-Nein-Fragen („Gewinne ich heute?“) und Fragen über mich („Was für ein Tier bist du?“)']];
+  [12,'12.12.','Mehr Geplauder: Witze, Orakel für Ja-Nein-Fragen („Gewinne ich heute?“) und Fragen über mich („Was für ein Tier bist du?“)'],
+  [13,'12.12.','Ich weiß, wer schon gegen brutale Computer gewonnen hat – auch je Karte: „Hat es schon wer auf brutal gepackt?“, „Auch hinterm Berg?“']];
 export const neuesVonWolpi=(kopf,n)=>{const l=WOLPI_NEU.slice(-(n||6)).reverse(),mehr=WOLPI_NEU.length-l.length;
   return kopf+'\n\n'+l.map(e=>'• '+e[2]).join('\n\n')+(mehr>0?'\n\n… und '+mehr+' ältere Kunststücke. Alles, was ich kann: /hilfe':'')};
