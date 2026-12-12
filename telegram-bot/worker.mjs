@@ -380,7 +380,7 @@ async function antworteKern(env,msg,P){
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten','schalt');
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
-  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||stich))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
+  if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||stich||((karteAus(text)||LAENGSTE.test(text))&&/\bmein|gespielt|partie|\d+ tage|letzt/i.test(text))))||wort){   /* „mein Berg-Spiel“, „das wo ich so lang gespielt hab“ */   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
     const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg),karte=karteAus(arg)||(!m&&fad&&fad.weg==='analyse'&&!artAus(arg)&&fad.karte)||'';const lang=LAENGSTE.test(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
     let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
