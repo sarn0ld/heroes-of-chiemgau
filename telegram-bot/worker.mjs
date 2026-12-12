@@ -21,7 +21,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE_REST='\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Partien und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFehler oder Wünsche fürs Spiel? Sag es mir („Wolpi, ich habe einen Bug gefunden: …“), ich schreibe es für den Baumeister auf. Für Witze, Orakel und Geplauder bin ich auch zu haben.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Online-Partien und Kampagnenkapitel und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFehler oder Wünsche fürs Spiel? Sag es mir („Wolpi, ich habe einen Bug gefunden: …“), ich schreibe es für den Baumeister auf. Für Witze, Orakel und Geplauder bin ich auch zu haben.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -253,7 +253,7 @@ export async function gespieltText(env,z,art,ger,jetzt){
 const holChangelog=async env=>{try{const r=await fetch(env.SPIELSEITE||SPIELSEITE);return r.ok?changelogAus(await r.text()):[]}catch(e){return []}};
 
 /* ---- Runde des Boten (alle 5 Minuten, wrangler.toml → crons): meldet in die Heimatgruppe, was neu ist ----
-   1. beendete Partien (Online, Kampagne, Tutorial; nur richtig beendete, keine Abbrüche, keine Testgeräte), höchstens 3 je Runde
+   1. beendete Partien (Online und Kampagne; kein Tutorial, keine Einzelspiele, nur richtig beendete, keine Abbrüche, keine Testgeräte), höchstens 3 je Runde
    2. neue Changelog-Einträge der veröffentlichten Seite
    Beim ersten Mal wird nur der Stand gemerkt und nichts nachgemeldet. */
 export async function runde(env,jetzt){
@@ -262,7 +262,7 @@ export async function runde(env,jetzt){
   try{const L=await holListe(env);let zeit=await M.lies('zeit');const gemeldet=(await M.lies('gemeldet'))||[];
     if(!zeit){await M.schreib('zeit',jetzt)}
     else{const neu=[];
-      for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind==='ende'&&a!=='online'&&a!=='solo'&&r.t>zeit&&!gemeldet.includes(r.id))neu.push({art:a,id:r.id,t:r.t})}
+      for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind==='ende'&&a==='kampagne'&&r.t>zeit&&!gemeldet.includes(r.id))neu.push({art:a,id:r.id,t:r.t})}
       /* Online-Partien stehen mit dem Tag des Anlegens in der Liste – das Ende steht nur im Stand */
       const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
       neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
@@ -374,7 +374,7 @@ async function antworteKern(env,msg,P){
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 '+spruch('zeitung'))}
   if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 '+spruch('nurGruppe'));
-    if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Partien und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
+    if(schalt==='?')return sende('🐰 „/chiemgaubote an“ – ich melde hier von selbst beendete Online-Partien und Kampagnenkapitel und Neues im Spiel.\n„/chiemgaubote aus“ – ich melde nichts mehr von selbst.');
     const wer=msg.from&&await tg(env,'getChatMember',{chat_id:chat,user_id:msg.from.id}),admin=wer&&wer.ok&&['creator','administrator'].includes(wer.result.status);
     if(!admin)return sende('🐰 '+spruch('nurAdmins'));if(!M)return sende(klemmt());
     await klebe(env,chat,schalt==='aus'?'bin-still':'zu-diensten','schalt');

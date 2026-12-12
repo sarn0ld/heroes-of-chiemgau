@@ -38,7 +38,7 @@
 ## Was Wolpi sonst noch kann (12/2026)
 
 - **Heimatgruppe (`/chiemgaubote an` in der Gruppe, nur Admins; `/chiemgaubote aus` stellt es ab; als Satz „Chiemgaubote an“ / „Wolpi aus“, wenn Wolpi dort Admin ist – Name vom Spieler gewählt):** Dorthin meldet Wolpi von selbst. Alle 5 Minuten geht er seine Runde (`runde` in `worker.mjs`, Cron in `wrangler.toml`):
-  - **beendete Partien** (Online, Kampagne, Tutorial; nur richtig beendete – keine Abbrüche, keine Einzelspiele, keine Testgeräte) als „Eilmeldung“ mit Kurzbericht und Knöpfen, höchstens 3 je Runde, jede nur einmal;
+  - **beendete Partien** (Online und Kampagne; nur richtig beendete – keine Abbrüche, keine Einzelspiele, keine Tutorials, keine Testgeräte) als „Eilmeldung“ mit Kurzbericht und Knöpfen, höchstens 3 je Runde, jede nur einmal;
   - **Neues im Spiel:** neue Einträge aus `CHANGELOG` der veröffentlichten Seite, mit wechselnden Sprüchen (`neues.mjs`: Anfang, Schluss, Zwischenrufe nach Stichwort; ausgewählt über die Nummer des neuesten Eintrags). Kein Schritt im Workflow nötig.
   - Beim ersten Mal merkt er sich nur den Stand und meldet nichts nach.
 - **Gedächtnis:** Durable Object `Merker` (Bindung `MERKER`) mit `gruppe`, `zeit` (bis wohin gemeldet), `gemeldet` (letzte 200 Kennungen), `chg` (letzter Changelog-Eintrag).

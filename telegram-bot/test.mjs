@@ -145,13 +145,13 @@ await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirg
     const r=await worker.fetch(new Request('https://bot.test/b'),env2(),null),t=await r.text();wahr(!t.includes('campT')&&t.includes('camp1'),'Übersicht');gleich((await worker.fetch(new Request('https://bot.test/b/kampagne/campT'),env2(),null)).status,404)}finally{n.ende()}});
   const n=netz2(Object.assign({},SPIELE,{on1:Object.assign({},SPIELE.on1,{devs:{0:{uid:'bhozkk3c9a'},1:{uid:'265zohaded'}}})}));try{await sag(env2(),'/analyse online');wahr(gesendet(n)[0].text.includes('keine beendete Partie'),'Online nur Testgeräte')}finally{n.ende()}});
 
-await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Testgeräte)',async()=>{
-  const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))}}),{cl:3});
+await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Tutorials, Testgeräte)',async()=>{
+  const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))},tutN:{id:'tutN',state:JSON.stringify(stand({camp:{c:'tut',m:0,done:[],goal:[]}}))}}),{cl:3});
   try{gleich(await runde(e,840),'keine Gruppe');gleich(n.tgRufe.length,0);M.m.set('gruppe',-5);
     gleich(await runde(e,840),0,'erste Runde');gleich(gesendet(n).length,0);gleich([M.m.get('zeit'),M.m.get('chg')],[840,3]);
     gleich(await runde(e,860),1,'Online-Partie, zu Ende bei 850');let g=gesendet(n);gleich(g.length,1);gleich(g[0].chat_id,-5);wahr(g[0].text.includes('Eilmeldung')&&JSON.stringify(g[0].reply_markup).includes('/b/online/on1'),'on1 gemeldet');wahr(!JSON.stringify(g[0].reply_markup).includes('w:momente'),'Knöpfe wie in der Gruppe');
     gleich(await runde(e,870),0,'nicht doppelt');
-    n.tgRufe.length=0;await mitListe([R('soloN',1004,{}),R('campX',1003,{camp:'maibaum:1',kind:'abort'}),R('campE',1002,{camp:'maibaum:1',uid:'mynppp8udn'}),R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{
+    n.tgRufe.length=0;await mitListe([R('soloN',1004,{}),R('tutN',1005,{camp:'tut:0',uid:'u9'}),R('campX',1003,{camp:'maibaum:1',kind:'abort'}),R('campE',1002,{camp:'maibaum:1',uid:'mynppp8udn'}),R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{
       gleich(await runde(e,1100),1);g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/campN'),'nur campN');gleich(await runde(e,1200),0,'nicht doppelt')});
     n.tgRufe.length=0;gleich(await runde(Object.assign({},e,{REPORT_KEY:'falsch'}),1300),0,'Server weg: still')}finally{n.ende()}});
 
