@@ -37,10 +37,10 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 ## Modell, Kosten, Grenzen
 
 - Modell in `wrangler.toml` → `MODELL` (Start: `@cf/google/gemma-4-26b-a4b-it`). Andere zum Vergleichen: `@cf/qwen/qwen3-30b-a3b-fp8`, `@cf/openai/gpt-oss-20b`, `@cf/mistralai/mistral-small-3.1-24b-instruct`.
-- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026): Seit dem Grundwissen kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 50 Neurons (vorher 10). Gratis sind damit rund 200 Fragen am Tag. Die eigene Grenze steht bei 600 und greift also erst danach, falls das Konto bezahlt wird. Im Gratis-Tarif sagt Helge nach etwa 200 Fragen „müde“ und nennt die Zahl. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
+- Workers AI: **10 000 Neurons pro Tag gratis** (um 0 Uhr Weltzeit wieder voll: im Winter 1 Uhr, im Sommer 2 Uhr deutscher Zeit). Gemessen (12/2026): Seit dem Grundwissen kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 50 Neurons (vorher 10). Gratis sind damit rund 200 Fragen am Tag. Die eigene Grenze steht bei 600 und greift also erst danach, falls das Konto bezahlt wird. Im Gratis-Tarif sagt Helge nach etwa 200 Fragen „müde“ und nennt die Zahl. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
 - **Ist das Kontingent aufgebraucht:** Mit dem Gratis-Tarif schlagen weitere Anfragen fehl, ohne dass Kosten entstehen. Helge sagt dann seinen Satz „müde“ (`aufgebraucht` erkennt den Fehler 4006). Mit dem Bezahl-Tarif würde weitergerechnet (0,011 $ je 1000 Neurons).
 - Eigene Grenzen (`darf`): **600 Fragen pro Tag** insgesamt (`GRENZE_TAG`), **100 pro Chat und Stunde** (volle Uhrzeit-Stunde; danach beantwortet er auf „Bitte“ einmal pro Stunde die liegengebliebene Frage, `offen:<chat>` – darauf hinweisen tut er nicht; bei beiden Grenzen nennt er die Uhrzeit, ab der es weitergeht, `weiterUm`). Ist die Tagesgrenze erreicht, nennt Helge die Zahl („Das waren heute 600 Fragen. Feierabend …“). Ist Cloudflares Kontingent schon früher leer, nennt er die bis dahin gezählten Fragen.
-- Gesprächsfaden: die letzten zwei Fragen und Antworten je Chat, 15 Minuten lang (für Nachfragen wie „und der Vampir?“).
+- Gesprächsfaden: die letzten vier Fragen und Antworten je Chat, 30 Minuten lang (`VERLAUF`, `VERLAUF_N`; für Nachfragen wie „und der Vampir?“). Fehlersätze kommen nicht hinein.
 
 ## Merkzettel und Ausprobieren
 
@@ -60,3 +60,7 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 - Helge bekommt jedes Mal das heutige Datum und kann so „gestern“ oder „am 11.12.“ sagen. Bei Fragen nach Neuem sind die neuesten Änderungen immer im Wissen dabei.
 - Was Helge selbst neu kann, steht in `HELGE_NEU` (`persona.mjs`) – er nennt es nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen.
 - Kurze Rückfragen: findet Wolpi zu „Und Kampagnen?“ nichts, fragt Helge ihn mit der Frage davor zusammen; „Wie stark ist der?“ nach mehreren Namen meint die zuerst genannte Einheit.
+
+## Merkzettel
+
+`/log?k=$REPORT_KEY` liefert `log` (Fragen und Antworten ohne Absender), `zettel` (Fehler und Wünsche fürs Spiel, die jemand Helge gesagt hat – erkannt von Wolpis Code) und `zaehler`. Bekannte Grenze: Zähler und Merkzettel werden gelesen und dann geschrieben; kommen zwei Nachrichten genau gleichzeitig, kann ein Eintrag verloren gehen (für einen Chat-Bot dieser Größe hingenommen).

@@ -41,7 +41,7 @@ export const frageAus=t=>String(t||'').replace(/^\/\w+(@\w+)?\s*/,'').replace(/^
 /* Was Wolpi zu der Frage sagen würde: seine Antwort im Einzelchat, abgefangen statt gesendet. Nur Antworten mit Inhalt aus dem Archiv zählen
    (Bericht, Stand, wer wann gespielt hat, Neues, Bestmarken, Statistik …) – Geplauder, Witze, „nicht verstanden“ und seine Sätze über sich selbst nicht. */
 const ohneHtml=s=>String(s||'').replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,(m,u,t)=>t.replace(/<[^>]+>/g,'').trim()===u?u:t+' ('+u+')').replace(/<br\s*\/?>/g,'\n')   /* Links behalten: „Text (Adresse)“ */.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas)(:|$)/;   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
+export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas|bug|wunsch)(:|$)/;   /* bug/wunsch: Wolpis Code legt Fehler und Wünsche auf den Zettel (w:zettel, über /log) */   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
 export async function frageWolpi(env,M,chat,frage){const out=[];
@@ -52,8 +52,9 @@ export async function frageWolpi(env,M,chat,frage){const out=[];
   return WOLPI_JA.test(a)?ohneHtml(out.join('\n\n')).replace(/^🐰\s*/gm,'').slice(0,3500):''}
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
-export function glatt(s){s=String(s||'').replace(/\s*\((?:Anrede[^)]*|[^()]{1,25})\)\s*$/,'').replace(/\[Hinweis[^\]]*\]/g,'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
-  s=s.replace(/\s*\((?:Kollege|Alter|mein Lieber|Digger|Diggie|Meister|Chef|Freundchen)\)/gi,'');{const t=[];for(const x of s.split(/(?<=[.!?…])\s+/))if(t.length&&!/\p{L}/u.test(x))t[t.length-1]+=' '+x;else t.push(x);if(t.length>3)s=t.slice(0,3).join(' ')}   /* höchstens drei Sätze, Anrede in Klammern weg */
+export function glatt(s){s=String(s||'').replace(/\s*\(Anrede[^)]*\)/gi,'').replace(/\[Hinweis[^\]]*\]/g,'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
+  s=s.replace(/\s*\((?:Kollege|Alter|mein Lieber|Digger|Diggie|Meister|Chef|Freundchen)\)/gi,'');{const t=[];const ABK=/(\d\.|\b(?:Nr|z|B|u|d|ca|bzw|usw|vgl|St|Std|max|min|evtl)\.|(?:^|\s)\p{L}\.)$/u;   /* „Nr. 5“, „am 11.12.“, „z. B.“ sind kein Satzende */
+  for(const x of s.split(/(?<=[.!?…])\s+/))if(t.length&&(!/\p{L}/u.test(x)||ABK.test(t[t.length-1])))t[t.length-1]+=' '+x;else t.push(x);if(t.length>3)s=t.slice(0,3).join(' ')}   /* höchstens drei Sätze, Anrede in Klammern weg */
   if(s.length>500){const c=s.slice(0,500),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
 export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?limit|429/i.test(String(e&&(e.message||e)));
@@ -61,7 +62,8 @@ export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?lim
 /* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
   const wo=opt.wolpi||'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
-  if(L.length&&/\b(der|die|den|dem|er|sie|ihn|ihm|das|dieser|diese|welcher)\b/i.test(frage)&&frage.split(/\s+/).length<=8&&!EINHEITEN.some(n=>frage.toLowerCase().includes(n.toLowerCase()))){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit */
+  const nennt=n=>new RegExp('(^|[^\\p{L}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\p{L}]|$)','iu').test(frage);
+  if(L.length&&frage.split(/\s+/).length<=8&&(/(^|\s)(er|ihn|ihm)(\s|[?!.,]|$)/i.test(frage)||/(^|\s)(der|die|das|den|dem|dieser|diese|denen)(\s+(denn|eigentlich|so|genau|da|jetzt|überhaupt))*\s*[?!.]*$/i.test(frage))&&!EINHEITEN.some(nennt)){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit – nur bei echtem Fürwort, nicht bei „Was kostet das Rathaus?“ */
     const la=L[L.length-1].a||'';let best=null,pos=1e9;for(const n of EINHEITEN){const i=la.indexOf(n);if(i>=0&&i<pos){pos=i;best=n}}
     if(best)frage=frage+' [gemeint ist wohl: '+best+']'}
   let wissen=suche(I,frage,wo?4000:10000);
@@ -99,7 +101,7 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const sende=text=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
   let frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
-  const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
+  const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(ok_&&!bitte)await M.schreib('offen:'+chat,null);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
   const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG,weiterUm(ok,jetzt)));return ok}
   if(bitte)await M.schreib('offen:'+chat,null);
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
@@ -109,7 +111,7 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
     const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
-  if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
+  if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}
 
 export default {
@@ -125,6 +127,6 @@ export default {
       try{const q=String(u.searchParams.get('q')||'').slice(0,500),wo=await frageWolpi(env,null,'probe',q),r=await denke(env,q,[],{wolpi:wo,modell:u.searchParams.get('modell')||undefined});return Response.json(Object.assign(r,{ms:Date.now()-t0,modell:u.searchParams.get('modell')||env.MODELL||MODELL}))}
       catch(e){return Response.json({fehler:String(e&&e.message||e),aufgebraucht:aufgebraucht(e)},{status:500})}}
     if(req.method==='GET'&&u.pathname==='/log'){if(!schluessel())return new Response('nein',{status:403});const M=merk(env);
-      return Response.json({log:M&&await M.lies('log')||[],zaehler:M&&await M.lies('zaehler')||null},{headers:{'cache-control':'no-store'}})}
+      return Response.json({log:M&&await M.lies('log')||[],zettel:M&&await M.lies('w:zettel')||[],zaehler:M&&await M.lies('zaehler')||null},{headers:{'cache-control':'no-store'}})}
     return new Response('Helge, der geheime Held aus der Taverne: '+(env.TELEGRAM_BOT_TOKEN&&env.AI?'bereit':'wartet auf seine Schlüssel'),{headers:{'content-type':'text/plain; charset=utf-8'}})}
 };

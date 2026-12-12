@@ -86,4 +86,13 @@ await T('grenze: mit „Bitte“ einmal pro Stunde die liegengebliebene Frage',a
   await antworte(env,m('Bitte!','private'),j+6e4);muss(fr.length===1&&fr[0].startsWith('Was ist Moral?'),'liegengebliebene Frage nicht beantwortet: '+fr[0]);muss(letzte()==='Antwort.','gesendet: '+letzte());
   await antworte(env,m('Und Glück?','private'),j+12e4);muss(await antworte(env,m('bitte','private'),j+18e4)==='bitteNein','zweite Ausnahme');muss(fr.length===1,'Modell trotzdem gefragt')});
 
+/* Aus dem Code-Review (12/2026) */
+await T('wissen: Tempo wie im Spiel (Kampftempo), Behausung Stufe 1/2 steht von Anfang an, keine Platzhalter',()=>{const e=W.find(e=>e.t==='Einheit Erzengel'),b=W.find(e=>e.t==='Behausungen Königreich'),k=W.filter(e=>e.a==='kampagne');
+  muss(/Tempo 8\b/.test(e.x),'Tempo: '+e.x.slice(0,120));muss(/Stufe 2 Bogenschütze – steht von Anfang an/.test(b.x)&&/Magiergilde I/.test(b.x),'Behausungen: '+b.x.slice(0,300));muss(!k.some(e=>/\{/.test(e.x)),'Platzhalter in der Kampagne')});
+await T('wissen: Gebäudenamen je Fraktion und Kriegsgeschrei der Horde',()=>{muss(W.some(e=>e.t.startsWith('Gebäude Taverne')&&/Grogstube/.test(e.x)),'Grogstube fehlt');muss(/Kriegsgeschrei/.test(W.find(e=>e.t==='Fraktion Horde').x),'Kriegsgeschrei fehlt')});
+await T('suche: Mehrzahl auf -s, „Wissen“ als Heldenwert, Gebäude unter Fraktionsnamen',()=>{const t=q=>suche(I,q,10000).map(e=>e.t);muss(t('Was kosten Goblins?')[0]==='Einheit Goblin','Goblins: '+t('Was kosten Goblins?'));muss(/Weisheit|Magus/.test(t('Was bringt Wissen?')[0]),'Wissen: '+t('Was bringt Wissen?'));muss(/Grogstube/.test(t('Was kostet die Grogstube?')[0]),'Grogstube')});
+await T('glatt: Abkürzungen und Daten sind kein Satzende, Klammern mit Inhalt bleiben',()=>{const g=glatt('Änderung Nr. 150 kam am 11.12. ins Spiel. Seitdem stehen die Truppen richtig. Gut so.');muss(/Seitdem/.test(g),'abgeschnitten: '+g);muss(glatt('Kostet 3000 Gold (plus 1 Salz)')==='Kostet 3000 Gold (plus 1 Salz)','Klammer weg')});
+await T('denke: Fürwort nur bei echtem „der?“, nicht bei „Was kostet das Rathaus?“ oder „eigentlich“',async()=>{let got;const env={AI:{run:async(m,b)=>{got=b.messages[b.messages.length-1].content;return {response:'x'}}}},v=[{q:'Stärkste?',a:'Erzengel und Urbehemoth.'}];
+  await denke(env,'Was kostet das Rathaus?',v);muss(!/gemeint/.test(got),'Rathaus aufgelöst');await denke(env,'Und die Taverne?',v);muss(!/gemeint/.test(got),'Taverne aufgelöst');await denke(env,'Wie stark ist der eigentlich?',v);muss(/gemeint ist wohl: Erzengel/.test(got),'nicht aufgelöst: '+got.slice(0,80))});
+
 console.log((fehl?'✗ ':'✓ ')+ok+' Tests in Ordnung'+(fehl?', '+fehl+' fehlgeschlagen':''));process.exit(fehl?1:0);

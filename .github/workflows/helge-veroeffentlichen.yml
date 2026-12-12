@@ -70,4 +70,4 @@ jobs:
         run: |
           sleep 5
           curl -s https://heroes-of-chiemgau-helge.heroes-of-chiemgau.workers.dev/ | tee /tmp/helge.txt; echo
-          grep -q "Helge" /tmp/helge.txt
+          grep -q "bereit" /tmp/helge.txt

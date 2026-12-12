@@ -1,10 +1,11 @@
 // Helges Gedächtnis: Stichwortsuche (BM25) über wissen.json – ohne Vektor-Datenbank, ohne Netz, im Worker selbst.
 // Liefert zu einer Frage die passendsten Stücke, bis ein Zeichenbudget voll ist.
 
-const STOP=new Set('der die das den dem des ein eine einen einem einer eines und oder aber wie was wer wo wann warum wieso weshalb ist sind war waren wird werden hat haben hab habe kann können kannst muss musst soll sollte ich du er sie es wir ihr mir mich dir dich man mal noch schon auch nur nicht kein keine im in am an auf aus bei mit nach von vor zu zum zur für über unter um bis so dass da denn dann gibt gib es helge bitte eigentlich genau mehr viel viele welche welcher welches dieser diese dieses jetzt hier dort sag sagen erklär erklären weißt wissen'.split(' '));
+const STOP=new Set('der die das den dem des ein eine einen einem einer eines und oder aber wie was wer wo wann warum wieso weshalb ist sind war waren wird werden hat haben hab habe kann können kannst muss musst soll sollte ich du er sie es wir ihr mir mich dir dich man mal noch schon auch nur nicht kein keine im in am an auf aus bei mit nach von vor zu zum zur für über unter um bis so dass da denn dann gibt gib es helge bitte eigentlich genau mehr viel viele welche welcher welches dieser diese dieses jetzt hier dort sag sagen erklär erklären macht bringt bringen kostet kosten koste'.split(' '));
 
 /* Wörter vereinfachen: klein, Umlaute ausschreiben, gängige Endungen ab – „Speerträgern“ = „Speerträger“ */
 export function wort(w){w=w.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+  if(w.length>5&&w.endsWith('s')&&!w.endsWith('ss'))w=w.slice(0,-1);   /* Mehrzahl auf -s zuerst: „Goblins“ = „Goblin“ */
   for(const e of ['ungen','innen','ern','en','er','es','em','e','n','s'])if(w.length>e.length+3&&w.endsWith(e))return w.slice(0,-e.length);return w}
 export const woerter=t=>(String(t||'').match(/[a-zäöüß0-9]+/gi)||[]).filter(w=>(w.length>1||/\d/.test(w))&&!STOP.has(w.toLowerCase())).map(wort);
 
