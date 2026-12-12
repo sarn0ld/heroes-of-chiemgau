@@ -53,6 +53,7 @@ export async function frageWolpi(env,M,chat,frage){const out=[];
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
 export function glatt(s){s=String(s||'').replace(/\s*\((?:Anrede[^)]*|[^()]{1,25})\)\s*$/,'').replace(/\[Hinweis[^\]]*\]/g,'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
+  s=s.replace(/\s*\((?:Kollege|Alter|mein Lieber|Digger|Diggie|Meister|Chef|Freundchen)\)/gi,'');{const t=[];for(const x of s.split(/(?<=[.!?…])\s+/))if(t.length&&!/\p{L}/u.test(x))t[t.length-1]+=' '+x;else t.push(x);if(t.length>3)s=t.slice(0,3).join(' ')}   /* höchstens drei Sätze, Anrede in Klammern weg */
   if(s.length>500){const c=s.slice(0,500),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
 export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?limit|429/i.test(String(e&&(e.message||e)));

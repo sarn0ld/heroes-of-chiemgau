@@ -56,7 +56,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     for(const g of ['ally','enemy','austria'])for(const h of DEF_NAMES[g]||[]){const n=h.split(' – ')[0];
       add('Held '+n,`Held ${h}. ${g==='austria'?'Gehört zu den untoten Österreichern (Karte „Haberer & Habsburger“). ':''}Eigenschaften: ${PR(h).list.join('; ')||'keine besonderen'}.`)}
     /* Helge selbst: dass es ihn gibt und wo, aber nicht, wie oft (keine Chance, keine Prozente) */
-    {const h=typeof HELGE==='string'?HELGE:'';add('Helge, der geheime Gast',`Helge ist der geheime Held des Spiels: ${h.split(' – ').slice(1).join(' – ')}. Man kann ihn nicht auswählen; er taucht nur selten als Gast in einer Taverne auf und lässt sich dort anheuern. Eigenschaften: ${PR(h).list.join('; ')}.`)}
+    {const h=typeof HELGE==='string'?HELGE:'';add('Helge, der geheime Gast – Echse, Kröte, Eidechse mit Geige und Skateboard',`Helge ist der geheime Held des Spiels: ${h.split(' – ').slice(1).join(' – ')}. Man kann ihn nicht auswählen; er taucht nur selten als Gast in einer Taverne auf und lässt sich dort anheuern. Eigenschaften: ${PR(h).list.join('; ')}.`)}
     /* Adressen, nach denen gefragt wird */
     add('Links – Spiel, Archiv, Berichte, Adresse, spielen, installieren',`Das Spiel läuft im Browser unter https://heroes-of-chiemgau.pages.dev (am iPhone über Teilen → „Zum Home-Bildschirm“ als App installieren). Alle Spielberichte von Wolpi zum Blättern (Archiv): https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Wolpi in Telegram: @ChiemgauerBoteBot.`);
     /* Karten */
