@@ -86,6 +86,8 @@ export async function denke(env,frage,verlauf,opt={}){
    jedes mit eigenem Tageslimit. Sind alle leer, kommt ein Kontingent-Fehler heraus → Helge sagt „Feierabend“. */
 export const GROQ=['openai/gpt-oss-120b','qwen/qwen3.8-27b','openai/gpt-oss-20b'];
 export async function groq(env,messages,max){let letzter='';
+  /* Groq zählt Tokens: je Modell etwa 8000 pro Minute und 200 000 pro Tag – das Wissen zur Frage deshalb kürzen (das Grundwissen bleibt) */
+  messages=messages.map((m,i)=>{if(i||m.role!=='system')return m;const k=m.content.indexOf('WISSEN (Einzelheiten zur Frage):');return k<0?m:{role:'system',content:m.content.slice(0,k+3200)}});
   for(const m of GROQ){const oss=/gpt-oss/.test(m);
     const body={model:m,messages,temperature:0.5,max_completion_tokens:oss?max+400:max,...(oss?{reasoning_effort:'low',include_reasoning:false}:{reasoning_effort:'none'})};   /* gpt-oss denkt immer ein wenig: Platz dafür lassen, Gedanken nicht mitschicken */
     let res;try{res=await (env.GROQ_FETCH||fetch)('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+env.GROQ_API_KEY,'content-type':'application/json'},body:JSON.stringify(body)})}catch(e){letzter=String(e);continue}
