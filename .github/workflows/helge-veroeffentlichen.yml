@@ -1,0 +1,72 @@
+name: Helge veröffentlichen
+
+# Push auf main mit Änderungen an Helge, an Wolpis Rechenteil (Helge benutzt ihn) oder am Spiel selbst (Helges Wissen)
+#   → Wissen neu bauen, testen, Helge als eigenen Cloudflare Worker hochladen: https://heroes-of-chiemgau-helge.heroes-of-chiemgau.workers.dev
+# Vom Spiel, vom Online-Server und von Wolpi getrennt: Dieser Workflow lädt nur Helge hoch.
+#
+# Benötigte Secrets: CLOUDFLARE_API_TOKEN (Rechte Workers Scripts · Edit und Workers AI · Read), CLOUDFLARE_ACCOUNT_ID
+# Helges Geheimnisse (TELEGRAM_BOT_TOKEN, REPORT_KEY) liegen bei Cloudflare und bleiben beim Hochladen erhalten.
+# Steht HELGE_TELEGRAM_TOKEN als GitHub-Secret da, trägt der Workflow ihn bei Cloudflare ein und meldet die Adresse bei Telegram an.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'helge-bot/**'
+      - 'telegram-bot/**'
+      - 'heroes-of-chiemgau/index.html'
+      - '.github/workflows/helge-veroeffentlichen.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helge-veroeffentlichen
+  cancel-in-progress: false
+
+jobs:
+  helge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright installieren (für das Wissen aus dem Spiel)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Wissen aus dem Spiel bauen
+        run: node helge-bot/wissen-bauen.js
+      - name: Helge testen
+        run: node --no-warnings helge-bot/test.mjs
+      - name: wrangler installieren
+        working-directory: heroes-of-chiemgau/server
+        run: npm ci --no-audit --no-fund
+      - name: Worker hochladen
+        working-directory: heroes-of-chiemgau/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --no-install wrangler deploy --config ../../helge-bot/wrangler.toml || { echo "::error::Hochladen gescheitert – hat CLOUDFLARE_API_TOKEN die Rechte „Workers Scripts · Edit“ und „Workers AI · Read“?"; exit 1; }
+      - name: Geheimnisse eintragen und bei Telegram anmelden (nur wenn als GitHub-Secrets vorhanden)
+        working-directory: heroes-of-chiemgau/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.HELGE_TELEGRAM_TOKEN }}
+          REPORT_KEY: ${{ secrets.REPORT_KEY }}
+        run: |
+          if [ -n "$REPORT_KEY" ]; then printf '%s' "$REPORT_KEY" | npx --no-install wrangler secret put REPORT_KEY --config ../../helge-bot/wrangler.toml; fi
+          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --no-install wrangler secret put TELEGRAM_BOT_TOKEN --config ../../helge-bot/wrangler.toml
+            ../../helge-bot/anmelden.sh
+          else echo "Kein HELGE_TELEGRAM_TOKEN – die Geheimnisse bei Cloudflare bleiben, wie sie sind."; fi
+      - name: Helge antwortet?
+        run: |
+          sleep 5
+          curl -s https://heroes-of-chiemgau-helge.heroes-of-chiemgau.workers.dev/ | tee /tmp/helge.txt; echo
+          grep -q "Helge" /tmp/helge.txt

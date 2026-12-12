@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// Baut Helges Wissen (wissen.json) aus dem Spiel: Daten-Tabellen, Anleitung, Changelog und ausgewählte Code-Abschnitte.
+// Nur, was hier steht, kann Helge wissen – und damit auch nur das ausplaudern. Was geheim bleibt, kommt gar nicht erst hinein:
+// Kampagnen- und Tutorial-Abläufe, Online-Spiel, Server, Berichte, Spielstände, Kartenaufbau (Schatzorte) und alles über Helge selbst.
+// Braucht Playwright + Chromium (wie die Spieltests). Aufruf: node helge-bot/wissen-bauen.js
+const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
+const DATEI=path.join(__dirname,'..','heroes-of-chiemgau','index.html');
+
+/* Code-Abschnitte, die Helge lesen darf (Überschriften aus index.html); alles andere bleibt draußen */
+const CODE_JA=['Daten','Helden','Rundenablauf','Bewegung & Interaktion','Kampf','KI','Stadtbildschirm','Aktionen'];
+/* Suchwörter je Abschnitt (der Code selbst ist englisch-knapp und enthält die Wörter der Fragen nicht) */
+const CODE_WORT={'Daten':'Werte Tabellen','Helden':'Held Erfahrung Stufe Eigenschaften','Rundenablauf':'Runde Tag Woche Einkommen Wachstum Zug','Bewegung & Interaktion':'Bewegung laufen Karte Objekte aufheben Mine Stadt erobern',
+  'Kampf':'Kampf Schaden Angriff Verteidigung Rückschlag Moral Glück Fernkampf Zauber','KI':'Computer Gegner KI entscheidet Ziel angreifen rekrutieren','Stadtbildschirm':'Stadt bauen Gebäude rekrutieren','Aktionen':'kaufen bauen anwerben aufwerten'};
+/* Zeilen mit diesen Wörtern fliegen raus, auch in erlaubten Abschnitten */
+const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|repMeta|devInfo|uid\b|kk_|tutOn|tut[A-Z]|camp[A-Z]|CAMP|G\.camp/;
+
+(async()=>{
+  const b=await chromium.launch(),pg=await b.newPage();
+  await pg.goto('file://'+DATEI);
+  const W=await pg.evaluate(()=>{
+    const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
+    const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+({gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Kristall',salt:'Salz',gem:'Edelsteine',sulfur:'Schwefel',merc:'Quecksilber'}[k]||k)).join(', ');
+    const out=[],add=(t,x,a)=>out.push({t,x:txt(x),a:a||'daten'});
+    /* Einheiten */
+    const BASIS={};for(const k in UPG)BASIS[UPG[k]]=k;
+    for(const k in U){const T=U[k],F=FAC[T.f];
+      const fa=T.hb?'kommt nur auf der Karte „Hinterm Berg“ vor (neutral)':F?'Fraktion '+F.n:'neutral';
+      let s=`${T.n}: Einheit der Stufe ${T.tier}, ${fa}${T.boss?', Boss':''}. Angriff ${T.att}, Verteidigung ${T.def}, Schaden ${T.min}–${T.max}, Leben ${T.hp}, Tempo ${T.spd}`;
+      if(T.shots)s+=`, ${T.shots} Schuss`;if(T.grow)s+=`, Zuwachs ${T.grow} pro Woche`;if(T.cost)s+=`, kostet ${kost(T.cost)}`;
+      const ab=typeof abil==='function'?abil(T):'';if(ab)s+='. Besonderheiten: '+ab;
+      if(UPG[k])s+=`. Aufgewertet wird daraus: ${U[UPG[k]].n}`;if(BASIS[k])s+=`. Aufgewertete Form von: ${U[BASIS[k]].n}`;
+      add('Einheit '+T.n,s+'.')}
+    /* Fraktionen */
+    for(const k in FAC){const F=FAC[k];add('Fraktion '+F.n,`Fraktion ${F.n}. Einheiten (Stufe 1 bis 7): ${F.units.map(u=>U[u].n).join(', ')}. Aufgewertet: ${F.units.map(u=>UPG[u]?U[UPG[u]].n:'').filter(Boolean).join(', ')}. Heldenklassen: ${Object.values(F.cls||{}).map(c=>c.n).join(' und ')}. Städte heißen zum Beispiel ${(F.towns||[]).join(', ')}.`)}
+    /* Gebäude und Behausungen */
+    for(const k in BLD){const B=BLD[k];add('Gebäude '+B.n,`Gebäude ${B.n}: ${B.d||''}. Kosten: ${kost(B.cost)}${B.req&&B.req.length?'. Braucht vorher: '+B.req.map(r=>BLD[r]?BLD[r].n:r).join(', '):''}.`)}
+    if(typeof DWC!=='undefined')add('Behausungen',`Behausungen (eine je Einheitenstufe 1 bis 7) kosten: ${Object.keys(DWC).map(k=>'Stufe '+(+k+1)+': '+kost(DWC[k])).join('; ')}. Pro Tag kann in einer Stadt ein Gebäude gebaut werden. Ausbau einer Behausung erlaubt die aufgewertete Einheit.`);
+    /* Zauber, Artefakte, Fähigkeiten, Gelände */
+    for(const k in SP){const S=SP[k];add('Zauber '+S.n,`Zauber ${S.n} (Zauberstufe ${S.l}, kostet ${S.cost} Mana, Ziel: ${({enemy:'Gegner',ally:'eigene Einheit',all:'alle'}[S.tg]||S.tg)}): ${S.d}.`)}
+    for(const k in ART){const a=ART[k];add('Artefakt '+a.n,`Artefakt ${a.n}: ${typeof artDesc==='function'?artDesc(k):''}${a.q?' (Belohnung einer Aufgabe)':''}.`)}
+    for(const k in SK){const S=SK[k];let d='';try{d=[1,2,3].map(l=>['Grundlagen','Fortgeschritten','Experte'][l-1]+': '+(typeof S.d==='function'?S.d(l):S.d)).join('; ')}catch(e){}add('Fähigkeit '+S.n,`Heldenfähigkeit ${S.n}. ${d}.`)}
+    add('Gelände',`Bewegungskosten je Gelände auf der Karte (Wiese = 100): ${Object.values(TER).map(T=>T.n+' '+(T.p===0?'unpassierbar':T.cost)).join(', ')}.`);
+    /* Helden und ihre Eigenschaften (ohne den geheimen Gast) */
+    const PR=typeof perksOf==='function'?perksOf:()=>({list:[]});
+    for(const g of ['ally','enemy','austria'])for(const h of DEF_NAMES[g]||[]){const n=h.split(' – ')[0];
+      add('Held '+n,`Held ${h}. ${g==='austria'?'Gehört zu den untoten Österreichern (Karte „Haberer & Habsburger“). ':''}Eigenschaften: ${PR(h).list.join('; ')||'keine besonderen'}.`)}
+    /* Karten */
+    for(const k in MAPN)add('Karte '+txt(MAPN[k]),`Karte „${txt(MAPN[k])}“ – Spieler: ${{chiemgau:'bis 4',hh:'bis 6',wasserburg:'bis 4',hinterm:'bis 4',random:'bis 4'}[k]||'?'}.`);
+    /* Anleitung aus dem Spiel, Absatz für Absatz */
+    const hp=document.createElement('div');try{const alt=window.modal;window.modal=h=>{hp.innerHTML=h};A.help();window.modal=alt}catch(e){}
+    hp.querySelectorAll('p,li').forEach(p=>{const x=txt(p.innerHTML);if(x.length>20)add('Anleitung: '+x.split(':')[0].slice(0,40),x,'anleitung')});
+    /* Changelog: was wann neu kam */
+    for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}: ${x}`,'neu');
+    /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
+    for(const k in CAMP){if(k==='tut')continue;const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(String).join('; '):'';
+      add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}
+    return out});
+  await b.close();
+  /* Code: erlaubte Abschnitte, Zeile für Zeile zu Stücken bis ~1500 Zeichen */
+  const src=fs.readFileSync(DATEI,'utf8'),zeilen=src.split('\n');let ab='',stueck=[],n=0;const code=[];
+  const weg=()=>{if(!stueck.length)return;const x=stueck.join('\n'),fn=[...x.matchAll(/function (\w+)|^\s*(\w+)\(\)?[^)]*\)\s*\{/gm)].map(m=>m[1]||m[2]).filter(f=>f&&!/^(if|for|while|switch|return|else|catch|function)$/.test(f)).slice(0,4);
+    code.push({t:'Code '+ab+(fn.length?': '+fn.join(', '):'')+' ('+(CODE_WORT[ab]||'')+')',x,a:'code'});stueck=[];n=0};
+  for(const z of zeilen){const m=z.match(/^\/\* -{5,} (.+?) -{5,}/);if(m){weg();ab=m[1].trim();continue}
+    if(!CODE_JA.includes(ab)||GEHEIM.test(z)||!z.trim())continue;
+    for(let i=0;i<z.length;i+=1500){const t=z.slice(i,i+1500);if(n+t.length>1500)weg();stueck.push(t);n+=t.length}}
+  weg();
+  const alle=W.concat(code);
+  fs.writeFileSync(path.join(__dirname,'wissen.json'),JSON.stringify(alle));
+  const z=a=>alle.filter(e=>e.a===a).length;
+  console.log('wissen.json:',alle.length,'Stücke,',Math.round(JSON.stringify(alle).length/1024),'KB – Daten',z('daten'),'Anleitung',z('anleitung'),'Neu',z('neu'),'Kampagne',z('kampagne'),'Code',z('code'));
+})();

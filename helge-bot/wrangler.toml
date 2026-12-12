@@ -1,0 +1,26 @@
+# Helge, der geheime Held aus der Taverne – zweiter Telegram-Bot mit Sprachmodell; eigener Worker, getrennt von Wolpi und vom Online-Server
+name = "heroes-of-chiemgau-helge"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+# Geheimnisse (nicht hier): TELEGRAM_BOT_TOKEN (eigener Bot von @BotFather), REPORT_KEY – siehe README.md
+
+# Sprachmodell von Cloudflare (Workers AI); täglich 10 000 Neurons gratis
+[ai]
+binding = "AI"
+
+[vars]
+MODELL = "@cf/google/gemma-4-26b-a4b-it"
+
+# Direkte Verbindung zum Online-Server (nur lesen: Berichtsliste und Stände für die Auswertungen)
+[[services]]
+binding = "SPIEL"
+service = "heroes-of-chiemgau"
+
+# Gedächtnis: Zähler fürs Tageslimit, Gesprächsfaden je Chat, Merkzettel
+[[durable_objects.bindings]]
+name = "GEDAECHTNIS"
+class_name = "Gedaechtnis"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Gedaechtnis"]
