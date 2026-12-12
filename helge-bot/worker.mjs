@@ -107,7 +107,7 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
   let a,q=[],aw='';try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300));
-    if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5)wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300));   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen */
+    if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5&&/\?/.test(frage))wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300));   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei echter Frage, nicht bei „Krass“ */
     const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
