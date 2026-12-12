@@ -1,6 +1,6 @@
 # Helge – der geheime Held aus der Taverne (Telegram-Bot mit Sprachmodell)
 
-**Stand 12/2026: gebaut, noch nicht in Betrieb.** Zweiter Telegram-Bot neben Wolpi. Wolpi ist ein Stichwort-Programm, Helge antwortet über ein kleines Sprachmodell bei Cloudflare (Workers AI) auf echte Fragen zum Spiel und erzählt Auswertungen, die Wolpis Code ausrechnet. Eigener Worker `heroes-of-chiemgau-helge`, eigener Ordner, eigener Workflow. Der Ordner liegt außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen beim Spiel nichts aus.
+**Stand 12/2026: in Betrieb als @HelgeOfChiemgauBot** (von Hand aus dem Sitzungs-Zweig hochgeladen, Geheimnisse bei Cloudflare eingetragen, Webhook angemeldet). Zweiter Telegram-Bot neben Wolpi. Wolpi ist ein Stichwort-Programm, Helge antwortet über ein kleines Sprachmodell bei Cloudflare (Workers AI) auf echte Fragen zum Spiel und erzählt Auswertungen, die Wolpis Code ausrechnet. Eigener Worker `heroes-of-chiemgau-helge`, eigener Ordner, eigener Workflow. Der Ordner liegt außerhalb von `heroes-of-chiemgau/`: Änderungen hier lösen beim Spiel nichts aus.
 
 ## Figur (Wünsche des Spielers, 12/2026)
 
