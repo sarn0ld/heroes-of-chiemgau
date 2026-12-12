@@ -114,12 +114,17 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}
 
+/* Jemand nimmt Helge in eine Gruppe auf: einmal kurz melden */
+export async function begruesse(env,msg){const M=merk(env),ich=await ichName(env,M),neu=msg.new_chat_members||[];
+  if(!msg.group_chat_created&&!neu.some(u=>u&&u.is_bot&&u.username&&u.username.toLowerCase()===String(ich).toLowerCase()))return null;
+  await tg(env,'sendMessage',{chat_id:msg.chat.id,text:satz('dazu')});return 'dazu'}
+
 export default {
   async fetch(req,env,ctx){const u=new URL(req.url);
     if(req.method==='POST'&&u.pathname==='/tg'){
       if(!env.TELEGRAM_BOT_TOKEN||req.headers.get('x-telegram-bot-api-secret-token')!==await hakenGeheimnis(env.TELEGRAM_BOT_TOKEN))return new Response('nein',{status:403});
       let up=null;try{up=await req.json()}catch(e){}
-      const msg=up&&up.message;if(msg&&msg.chat&&msg.text){const p=antworte(env,msg).catch(()=>{});if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
+      const msg=up&&up.message;if(msg&&msg.chat&&(msg.text||msg.new_chat_members||msg.group_chat_created)){const p=(msg.text?antworte(env,msg):begruesse(env,msg)).catch(()=>{});if(ctx&&ctx.waitUntil)ctx.waitUntil(p);else await p}
       return new Response('ok')}
     const schluessel=()=>env.REPORT_KEY&&u.searchParams.get('k')===env.REPORT_KEY;
     /* Ausprobieren ohne Telegram: /frage?k=…&q=…[&modell=…] → Antwort, benutzte Wissensstücke, Auswertung, Dauer */

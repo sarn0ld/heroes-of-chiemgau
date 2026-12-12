@@ -31,6 +31,7 @@ Wolpi: Du kennst Wolpi, den Chiemgauer Boten – einen Wolpertinger mit Postmüt
 const S={
   start:['Helge hier, der Coolste im Chiemgau, frisch aus der Taverne. Frag mich was übers Spiel – Einheiten, Zauber, Regeln oder wie die letzte Partie lief.',
     'Na, Kollege? Helge hier. Frag einfach – mit /helge oder meinem Namen.'],
+  dazu:['Mein Typ wird verlangt?'],
   leer:['Ja?','Helge hört. Was willst du wissen?','Du musst schon was fragen, mein Lieber.'],
   muede:['{fragen} heute, Digger – mein Kopf ist voll. Ab {um} Uhr wieder.',
     'Das waren heute {fragen}. Feierabend, ab {um} Uhr bin ich wieder da.',
