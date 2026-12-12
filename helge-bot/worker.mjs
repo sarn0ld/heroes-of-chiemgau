@@ -40,7 +40,7 @@ export const frageAus=t=>String(t||'').replace(/^\/\w+(@\w+)?\s*/,'').replace(/^
 
 /* Was Wolpi zu der Frage sagen würde: seine Antwort im Einzelchat, abgefangen statt gesendet. Nur Antworten mit Inhalt aus dem Archiv zählen
    (Bericht, Stand, wer wann gespielt hat, Neues, Bestmarken, Statistik …) – Geplauder, Witze, „nicht verstanden“ und seine Sätze über sich selbst nicht. */
-const ohneHtml=s=>String(s||'').replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+const ohneHtml=s=>String(s||'').replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,(m,u,t)=>t.replace(/<[^>]+>/g,'').trim()===u?u:t+' ('+u+')').replace(/<br\s*\/?>/g,'\n')   /* Links behalten: „Text (Adresse)“ */.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas)(:|$)/;   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;

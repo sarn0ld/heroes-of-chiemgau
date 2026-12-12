@@ -57,6 +57,8 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
       add('Held '+n,`Held ${h}. ${g==='austria'?'Gehört zu den untoten Österreichern (Karte „Haberer & Habsburger“). ':''}Eigenschaften: ${PR(h).list.join('; ')||'keine besonderen'}.`)}
     /* Helge selbst: dass es ihn gibt und wo, aber nicht, wie oft (keine Chance, keine Prozente) */
     {const h=typeof HELGE==='string'?HELGE:'';add('Helge, der geheime Gast',`Helge ist der geheime Held des Spiels: ${h.split(' – ').slice(1).join(' – ')}. Man kann ihn nicht auswählen; er taucht nur selten als Gast in einer Taverne auf und lässt sich dort anheuern. Eigenschaften: ${PR(h).list.join('; ')}.`)}
+    /* Adressen, nach denen gefragt wird */
+    add('Links – Spiel, Archiv, Berichte, Adresse, spielen, installieren',`Das Spiel läuft im Browser unter https://heroes-of-chiemgau.pages.dev (am iPhone über Teilen → „Zum Home-Bildschirm“ als App installieren). Alle Spielberichte von Wolpi zum Blättern (Archiv): https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b. Wolpi in Telegram: @ChiemgauerBoteBot.`);
     /* Karten */
     const KB={chiemgau:'Der Chiemgau zwischen Inn, Chiemsee und Alpen mit Städten wie Wasserburg, Traunstein, Rosenheim, Prien und der Festung Burghausen; Fähren zu den Chiemsee-Inseln.',
       hh:'Die große Karte: Bayern im Norden gegen die untoten Österreicher im Süden, mit Bergen, Salzbergwerken und Fähren.',

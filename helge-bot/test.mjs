@@ -11,7 +11,7 @@ const muss=(b,m)=>{if(!b)throw new Error(m)};
 
 /* Wissen: vollständig und ohne Geheimnisse */
 await T('wissen: alle Arten vorhanden',()=>{for(const a of ['daten','anleitung','neu','code'])muss(W.some(e=>e.a===a),'keine Stücke der Art '+a);muss(W.length>300,'zu wenig Wissen: '+W.length)});
-await T('wissen: keine Helge-Chance, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>/HELGE_P|0[,.]5 ?%|0\.005|Tavernenplatz|REPORT_KEY|kk_|token|tutOn|workers\.dev/i.test(e.x)||e.a==='code'&&/helge/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
+await T('wissen: keine Helge-Chance, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>/HELGE_P|0[,.]5 ?%|0\.005|Tavernenplatz|REPORT_KEY|kk_|token|tutOn|workers\.dev/i.test(e.x.replace('https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b','')) /* das öffentliche Archiv darf er nennen */||e.a==='code'&&/helge/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
 await T('wissen: Helge kennt sich (Taverne, selten)',()=>{const e=W.find(e=>e.t==='Helge, der geheime Gast');muss(e&&/Taverne/.test(e.x)&&/selten/.test(e.x),'fehlt')});
 await T('wissen: Stücke nicht zu groß',()=>{const g=W.filter(e=>e.x.length>1600);muss(!g.length,'zu groß: '+g.map(e=>e.t).join(', '))});
 /* Suche: die Probefragen finden ihr Wissen */
@@ -25,6 +25,7 @@ await T('suche: Wortformen',()=>{muss(woerter('Speerträgern')[0]===woerter('Spe
 const leerServer={fetch:async u=>new Response(JSON.stringify(/reports/.test(u)?{reports:[]}:null),{status:/reports/.test(u)?200:404})};
 await T('wolpi: Bericht-Frage liefert Wolpis Text',async()=>{const t=await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Wie war das letzte Spiel?');muss(t.length>10&&!/</.test(t),'Text: '+t)});
 await T('wolpi: Geplauder und Unverstandenes zählen nicht',async()=>{for(const q of ['Erzähl mir einen Witz','Was kostet ein Speerträger?','Wer bist du?'])muss(await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,q)==='','„'+q+'“ geht an Wolpi')});
+await T('wolpi: Links bleiben erhalten',async()=>{const t=await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Wo sind alle Berichte?');muss(/https:\/\/\S+\/b/.test(t),'Link fehlt: '+t)});
 await T('wolpi: Aktionen mit Inhalt',()=>{for(const a of ['analyse','stand','gespielt:heute','marke:schnell','neues','statistik'])muss(WOLPI_JA.test(a),a);for(const a of ['unklar','witz','plauder:gruss','selbst:tier','ki','geheim','wasgeht'])muss(!WOLPI_JA.test(a),a)});
 await T('wolpi: Bericht nur bei Fragen nach einer Partie',async()=>{muss(await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Was macht die Einheiten stärker?')==='','Bericht bei „stärker“')});
 
