@@ -79,9 +79,9 @@ export async function denke(env,frage,verlauf,opt={}){
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
 /* Grenzen: insgesamt pro Tag (Gratis-Kontingent) und pro Chat und Stunde (gegen Zuspammen) */
-export async function darf(M,chat,jetzt){if(!M)return 'ok';const tag=new Date(jetzt).toISOString().slice(0,10),z=(await M.lies('zaehler'))||{};
+export async function darf(M,chat,jetzt,bitte){if(!M)return 'ok';const tag=new Date(jetzt).toISOString().slice(0,10),z=(await M.lies('zaehler'))||{};
   if(z.tag!==tag){z.tag=tag;z.n=0;z.c={}}const h=Math.floor(jetzt/36e5),c=z.c[chat]&&z.c[chat].h===h?z.c[chat]:{h,n:0};
-  if(z.n>=GRENZE_TAG)return 'muede';if(c.n>=GRENZE_CHAT)return 'zuviel';
+  if(z.n>=GRENZE_TAG)return 'muede';if(c.n>=GRENZE_CHAT){if(!bitte)return 'zuviel';if(c.b)return 'bitteNein';c.b=1}   /* mit „Bitte“ einmal pro Stunde eine Ausnahme */
   z.n++;c.n++;z.c[chat]=c;await M.schreib('zaehler',z);return 'ok'}
 
 /* Merkzettel: Frage und Antwort ohne Absender (letzte 300) – daraus lernt man, wo Helge danebenliegt */
@@ -94,8 +94,10 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const chat=msg.chat.id,privat=msg.chat.type==='private',raw=String(msg.text||'').trim();
   const sende=text=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
-  const frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
-  const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok,null,GRENZE_TAG));return ok}
+  let frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
+  const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
+  const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG));return ok}
+  if(bitte)await M.schreib('offen:'+chat,null);
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
   let a,q=[],aw='';try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300));

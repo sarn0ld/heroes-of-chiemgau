@@ -35,7 +35,8 @@ const S={
   muede:['{fragen} heute, Digger – mein Kopf ist voll. Morgen wieder.',
     'Das waren heute {fragen}. Feierabend, morgen bin ich wieder da.',
     '{fragen} an einem Tag? Selbst ich brauch mal Pause. Morgen, Alter.'],
-  zuviel:['Langsam, Kollege – gib mir eine Stunde.','Ich bin cool, aber kein Fließband. In einer Stunde wieder.'],
+  zuviel:['Langsam, Kollege – gib mir eine Stunde. Außer du sagst nett Bitte.','Ich bin cool, aber kein Fließband. In einer Stunde wieder – mit einem Bitte mach ich für die Frage eine Ausnahme.'],
+  bitteNein:['Netter Versuch. Eine Ausnahme pro Stunde, Kollege.','Bitte zieht nur einmal pro Stunde, Digger.'],
   kaputt:['Da ist mir grad was durchgebrannt. Frag gleich nochmal.','Mein Kopf hakt grad. Gleich nochmal, mein Lieber.'],
   archiv:['Die Berichte kann ich grad nicht holen – Wolpis Schublade klemmt mal wieder.'],
 };

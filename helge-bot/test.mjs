@@ -80,5 +80,9 @@ await T('grenze: pro Chat und Stunde, pro Tag',async()=>{const M=gedaechtnis(),j
   muss(await darf(M,8,j)==='ok','anderer Chat');muss(await darf(M,7,j+36e5)==='ok','nächste Stunde');
   const z=await M.lies('zaehler');z.n=600;await M.schreib('zaehler',z);muss(await darf(M,9,j)==='muede','Tagesgrenze');
   const t=tgNach();await antworte({MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}},m('Was ist Moral?','private'),j);muss(/600 Fragen/.test(t.L.find(x=>x[0]==='sendMessage')[1].text),'Zahl fehlt im Satz');muss(await darf(M,9,j+864e5)==='ok','neuer Tag')});
+await T('grenze: mit „Bitte“ einmal pro Stunde die liegengebliebene Frage',async()=>{const M=gedaechtnis(),j=Date.UTC(2026,11,12,12);for(let i=0;i<100;i++)await darf(M,1,j);const t=tgNach();let fr=[];const env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async(mo,b)=>{fr.push(b.messages[b.messages.length-1].content);return {response:'Antwort.'}}}};const letzte=()=>t.L.filter(x=>x[0]==='sendMessage').pop()[1].text;
+  muss(await antworte(env,m('Was ist Moral?','private'),j)==='zuviel','keine Pause');muss(/Bitte/.test(letzte()),'kein Hinweis auf Bitte: '+letzte());
+  await antworte(env,m('Bitte!','private'),j+6e4);muss(fr.length===1&&fr[0].startsWith('Was ist Moral?'),'liegengebliebene Frage nicht beantwortet: '+fr[0]);muss(letzte()==='Antwort.','gesendet: '+letzte());
+  await antworte(env,m('Und Glück?','private'),j+12e4);muss(await antworte(env,m('bitte','private'),j+18e4)==='bitteNein','zweite Ausnahme');muss(fr.length===1,'Modell trotzdem gefragt')});
 
 console.log((fehl?'✗ ':'✓ ')+ok+' Tests in Ordnung'+(fehl?', '+fehl+' fehlgeschlagen':''));process.exit(fehl?1:0);
