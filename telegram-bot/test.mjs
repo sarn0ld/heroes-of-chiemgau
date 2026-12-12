@@ -3,7 +3,7 @@
 // Prüft Aufbau und Regeln des Berichts, die Auswahl der letzten Partie und den Worker mit nachgebildetem Telegram und Online-Server.
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 import {bericht,geraet} from './analyse.mjs';import {kandidaten,zusatz,artVon,eigen,eigenOnline,tempo} from './auswahl.mjs';import {changelogAus,neuesText} from './neues.mjs';import {STICKER,stickerZu,stickerEnde} from './sticker.mjs';
-import worker,{hakenGeheimnis,artAus,teilAus,tasten,runde,offene} from './worker.mjs';
+import worker,{hakenGeheimnis,artAus,teilAus,tasten,runde,offene,karteAus,LAENGSTE} from './worker.mjs';
 const D=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'spieldaten.json'),'utf8'));
 let ok=0,rot=0;const T=async(name,f)=>{try{await f();ok++;console.log('✓',name)}catch(e){rot++;console.log('✗',name,'\n   ',e.message)}};
 const gleich=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' erwartet '+JSON.stringify(b)+', war '+JSON.stringify(a))};
@@ -496,4 +496,6 @@ await T('Kein Bericht aus Versehen: eine Frage, in der nur „Helden“, „Gold
       for(const [t,a] of [['Kämpfe der Kampagne','analyse:kampagne:kampf'],['zeig die Helden','analyse:kampagne:helden'],['Kampagne','analyse:kampagne'],['Analyse','analyse'],['wie war das letzte Spiel?','analyse'],['wie lief Kapitel 2?','analyse:kampagne:k2']]){r=await frag(W+t,ch);wahr(r.a.startsWith(a),(ch?'Gruppe':'Einzel')+' „'+t+'“ → '+r.a);wahr(r.k,'mit Knöpfen')}}
   }finally{n.ende()}});
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
+await T('Karte und längste Partie aus der Frage (Helges Merkzettel, 12/2026)',()=>{gleich(['Analysier mal mein berg spiel','Nein hinter dem Berg meine ich','Analyse Wasserburg','die Haberer-Karte','Wie war das Spiel?'].map(karteAus),['hinterm','hinterm','wasserburg','hh','']);
+  wahr(LAENGSTE.test('das wo ich so lang gespielt hab')&&LAENGSTE.test('mein längstes Spiel')&&!LAENGSTE.test('erzähl alles lang'),'längste');gleich(teilAus('das wo ich so lang gespielt hab'),'');gleich(teilAus('erzähl alles'),'alles')});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

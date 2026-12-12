@@ -34,8 +34,13 @@ const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.st
 /* Welche Art meint der Text? '' = neueste aus Online, Kampagne, Tutorial */
 export function artAus(text){const t=String(text||'').toLowerCase();
   return /online|mehrspieler|multiplayer/.test(t)?'online':/kamp[aeo]\w*n|kapitel|campaign/.test(t)?'kampagne':/tutor|schule/.test(t)?'tutorial':/solo|einzel|singleplayer/.test(t)?'solo':''}   /* auch vertippt: „Kampanien“, „Kampange“ – „Kampf“ zählt nicht */
+/* Welche Karte? (meta.map) – „mein Berg-Spiel“, „hinter dem Berg“, „in Wasserburg“ */
+export function karteAus(text){const t=String(text||'').toLowerCase();
+  return /\bberg\b|hinter(m| dem) berg|bergspiel|berg-?partie/.test(t)?'hinterm':/wasserburg/.test(t)?'wasserburg':/haberer|habsburg|große karte|grosse karte/.test(t)?'hh':/zufallskarte|zufällige karte/.test(t)?'random':/chiemgau-?karte|karte chiemgau|auf (der )?chiemgau/.test(t)?'chiemgau':''}
+/* „das längste Spiel“, „das wo ich so lang gespielt hab“: die Partie mit den meisten Tagen */
+export const LAENGSTE=/längst|am längsten|lang(e)? gespielt|meisten tage/i;
 /* Welcher Abschnitt ist gemeint? '' = nur der Kurzbericht */
-export function teilAus(text){const t=String(text||'').toLowerCase();
+export function teilAus(text){const t=String(text||'').toLowerCase().replace(/längst\w*|lang(e)? gespielt/g,'');
   return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
 
 const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports.filter(r=>!eigen(r.meta))};   /* ohne die Testgeräte des Spielers */
@@ -53,12 +58,14 @@ export function kapAus(text){const t=String(text||'').toLowerCase(),ms=D.c[KAP_C
 export async function letzterBericht(env,art,id,L,ger,W){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),kap=W&&W.kap>=0?KAP_C+':'+W.kap:'';L=L||await holListe(env);if(kap)art='kampagne';
   /* Mit Gerät: nur Berichte von dort – ohne Art dann auch Einzelspiele; Online-Partien fallen weg (ihr Eintrag in der Liste kennt kein Gerät) */
-  const K=(ger&&!art&&!id?['kampagne','tutorial','solo'].flatMap(a=>kandidaten(L,a)).sort((a,b)=>b.t-a.t):kandidaten(L,id?(art||'solo'):art)).filter(c=>(!id||c.r.id===id)&&(!ger||(!c.online&&ger.f(c.r.meta||{})))&&(!kap||(c.r.meta||{}).camp===kap));
+  const karte=W&&W.karte||'';   /* mit Karte ohne Art: auch Einzelspiele (Hinterm Berg, Wasserburg … sind fast immer Einzelspiele) */
+  const K=((ger||karte)&&!art&&!id?['kampagne','tutorial','solo',...(karte?['online']:[])].flatMap(a=>kandidaten(L,a)).sort((a,b)=>b.t-a.t):kandidaten(L,id?(art||'solo'):art)).filter(c=>(!id||c.r.id===id)&&(!ger||(!c.online&&ger.f(c.r.meta||{})))&&(!kap||(c.r.meta||{}).camp===kap)&&(!karte||(!c.online&&(c.r.meta||{}).map===karte)));
   const mit=(b,i)=>Object.assign(b,{id:i});
   /* Online-Partien stehen mit dem Tag des Anlegens in der Liste; ob und wann sie zu Ende gingen, weiß nur der Spielstand (höchstens 6 nachsehen) */
   const alle=K.filter(c=>!c.online).map(c=>({c,t:c.t}));let n=0,rest=W&&W.zurueck>0?W.zurueck:0;
   for(const c of K.filter(c=>c.online)){if(++n>6)break;const g=await holJson(env,S+'/games/'+c.r.id+'?k='+k),st=stand(g);if(beendet(g,st))alle.push({c,t:g.updated,g,st})}
-  for(const e of alle.sort((a,b)=>b.t-a.t)){if(rest>0){rest--;continue}
+  const tage=e=>(e.c.r.meta||{}).day||(e.st&&e.st.day)||0;   /* „die längste“: die meisten Tage zuerst */
+  for(const e of alle.sort((a,b)=>W&&W.lang?tage(b)-tage(a)||b.t-a.t:b.t-a.t)){if(rest>0){rest--;continue}
     if(e.g)return mit(bericht({meta:{online:e.g.id},st:e.st,D,extra:zusatz(L,e.c.r,e.g)}),e.g.id);
     const g=await holJson(env,S+'/games/'+e.c.r.id+'?t='+e.c.r.token),st=stand(g);if(!st)continue;
     return mit(bericht({meta:e.c.r.meta,st,D,extra:zusatz(L,e.c.r,null)}),e.c.r.id)}
@@ -374,7 +381,7 @@ async function antworteKern(env,msg,P){
     if(schalt==='aus'){if(await M.lies('gruppe')===chat)await M.vergiss('gruppe');return sende('🐰 <b>Chiemgaubote aus.</b>\n'+spruch('aus'))}
     await M.schreib('gruppe',chat);return sende('🐰 <b>Chiemgaubote an.</b>\n'+spruch('an')+'\nAbstellen: /chiemgaubote aus · Was ich sonst kann: /hilfe')}
   if(/^analy/.test(cmd)||(!m&&privat&&(ANALYSE.test(text)||GERAET.test(text)||GESAMT.test(text)||kapAus(text)>=0||stich))||wort){   /* im Einzelchat reicht wie in der Gruppe eine Art oder ein Abschnitt („Kämpfe der Kampagne“) */
-    const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
+    const arg=m?m[2]:text,teil=teilAus(arg);let art=artAus(arg),karte=karteAus(arg)||(!m&&fad&&fad.weg==='analyse'&&!artAus(arg)&&fad.karte)||'';const lang=LAENGSTE.test(arg);P.weg='analyse';await tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
     /* Faden: ohne eigene Angabe gelten Art und Gerät von eben; wer ein Gerät neu nennt, fängt bei der Art neu an („auf dem Pixel“ meint alle Arten) */
     let b,ger=null,L=null;try{L=await holListe(env)}catch(e){}
     /* „Kapitel 4“ meint die Kampagne; „und die davor?“ blättert im Faden eine Partie zurück (gleiche Art, gleiches Gerät, gleiches Kapitel), „vorletzte“ geht auch ohne Faden */
@@ -390,10 +397,10 @@ async function antworteKern(env,msg,P){
     if(!m&&kap<0&&fa&&fa.kap>=0&&!neuArt&&art==='kampagne')kap=fa.kap;
     /* eine Nachfrage ohne neue Angabe bleibt bei der Partie, die gerade gezeigt wird („und die Kämpfe?“ nach „die davor“) */
     const zurueck=weiter?(fa?(fa.zurueck||0)+1:1):!m&&fa&&!neuArt&&!neuKap&&!neuGer&&!/letzte|neueste|zuletzt/i.test(text)?(fa.zurueck||0):0;
-    P.art=art;P.ger=ger?ger.n:'';P.kap=kap;P.zurueck=zurueck;P.a='analyse'+(art?':'+art:'')+(kap>=0?':k'+(kap+1):'')+(zurueck?':-'+zurueck:'')+(teil?':'+teil:'')+(ger?':@'+ger.n:'');
-    try{if(!L)throw 0;b=await letzterBericht(env,art,null,L,ger,{kap,zurueck})}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
+    P.art=art;P.ger=ger?ger.n:'';P.kap=kap;P.zurueck=zurueck;P.karte=karte;P.a='analyse'+(art?':'+art:'')+(kap>=0?':k'+(kap+1):'')+(karte?':karte='+karte:'')+(lang?':laengste':'')+(zurueck?':-'+zurueck:'')+(teil?':'+teil:'')+(ger?':@'+ger.n:'');
+    try{if(!L)throw 0;b=await letzterBericht(env,art,null,L,ger,{kap,zurueck,karte,lang})}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
     if(!b&&zurueck){P.zurueck=zurueck-1;return sende('🐰 '+spruch('ende'))}
-    if(!b)return sende('🐰 '+spruch('nichts')+' keine beendete Partie'+(kap>=0?' in Kapitel '+(kap+1):art?' dieser Art':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
+    if(!b)return sende('🐰 '+spruch('nichts')+' keine beendete Partie'+(kap>=0?' in Kapitel '+(kap+1):art?' dieser Art':'')+(karte?' auf dieser Karte':'')+(ger?' von diesem Gerät ('+ger.n+')':'')+' gefunden.'+(ger&&art==='online'?' Bei Online-Partien kann ich nicht nach Gerät suchen.':''));
     await sende(b.kurz,false,tasten(b,privat,env.BASIS));
     return schicke(env,sende,b,teil)}
   /* Geplauder: erst wenn sonst nichts gepasst hat. Gruß zur Uhrzeit, Dank, Lob, Frotzelei, „Kannst du …?“ und die Zauberkugel für Ja-Nein-Fragen. Lange Fragen bleiben „zu kompliziert“. */
@@ -437,7 +444,7 @@ async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:
 export async function antworte(env,msg){const P={a:''},MB=merk(env);try{beutelSetzen(MB&&await MB.lies('beutel'))}catch(e){beutelSetzen(null)}
   try{await antworteKern(env,msg,P);return P.a}finally{   /* liefert, was Wolpi getan hat (Helge braucht das) */
   if(MB&&beutelGeaendert())try{await MB.schreib('beutel',beutelHolen())}catch(e){}
-  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0})}catch(e){}}
+  if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0,karte:P.karte||''})}catch(e){}}
   await notiere(env,msg,P.a)}}
 
 /* Tipp auf einen Knopf unter dem Kurzbericht. Einzelchat: der ganze Abschnitt als Nachricht. Gruppe: Kurzfassung des Abschnitts
