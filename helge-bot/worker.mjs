@@ -44,11 +44,12 @@ const ohneHtml=s=>String(s||'').replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)
 export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas|bug|wunsch)(:|$)/;   /* bug/wunsch: Wolpis Code legt Fehler und Wünsche auf den Zettel (w:zettel, über /log) */   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
-export async function frageWolpi(env,M,chat,frage){const out=[];
-  const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text)out.push(b.text);
+export async function frageWolpi(env,M,chat,frage,links){const out=[],lk=[];   /* links: hier landen Wolpis Knöpfe mit Adresse („Ganzer Bericht“) */
+  const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text){out.push(b.text);for(const k of ((b.reply_markup||{}).inline_keyboard||[]).flat())if(k&&k.url&&/Bericht/.test(k.text||''))lk.push({text:k.text,url:k.url})}
     return {json:async()=>m==='getStickerSet'?{ok:false}:{ok:true,result:{message_id:1}}}}});
   let a='';try{a=await wolpiAntwort(wenv,{chat:{id:'h'+chat,type:'private'},from:{is_bot:false},message_id:1,text:frage})||''}catch(e){return ''}
   if(/^analyse/.test(a)&&!BERICHT_FRAGE.test(frage))return '';
+  if(links&&WOLPI_JA.test(a))links.push(...lk);
   return WOLPI_JA.test(a)?ohneHtml(out.join('\n\n')).replace(/^🐰\s*/gm,'').slice(0,3500):''}
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
@@ -98,7 +99,7 @@ async function ichName(env,M){if(env.BOT_NAME)return env.BOT_NAME;let n=M&&await
 export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const M=merk(env),ich=await ichName(env,M);if(!gemeint(msg,ich))return null;
   const chat=msg.chat.id,privat=msg.chat.type==='private',raw=String(msg.text||'').trim();
-  const sende=text=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
+  const sende=(text,kn)=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},kn&&kn.length?{reply_markup:{inline_keyboard:[kn.slice(0,1)]}}:{},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
   let frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
   const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(ok_&&!bitte)await M.schreib('offen:'+chat,null);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
@@ -106,11 +107,11 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   if(bitte)await M.schreib('offen:'+chat,null);
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
-  let a,q=[],aw='';try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300));
-    if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5&&/\?/.test(frage))wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300));   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei echter Frage, nicht bei „Krass“ */
+  let a,q=[],aw='';const links=[];try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300),links);
+    if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5&&/\?/.test(frage)&&/^(und|aber|auch|was ist mit|wie ist es mit|wie sieht'?s)\b/i.test(frage))wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300),links);   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei Anschlussfragen („Und …?“), nicht bei „Krass“ oder einer neuen Frage wie „Was kostet ein Vampir?“ */
     const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
-  await sende(a);
+  await sende(a,aw==='wolpi'?links:null);   /* Spielbericht: Knopf zum ganzen Bericht, wie bei Wolpi */
   if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}
 
