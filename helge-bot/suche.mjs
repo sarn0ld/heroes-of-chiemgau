@@ -9,7 +9,7 @@ export function wort(w){w=w.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe'
 export const woerter=t=>(String(t||'').match(/[a-zäöüß0-9]+/gi)||[]).filter(w=>(w.length>1||/\d/.test(w))&&!STOP.has(w.toLowerCase())).map(wort);
 
 /* Fragt jemand nach dem Innenleben (Formel, Berechnung, Code)? Nur dann darf Quellcode ins Wissen */
-export const technisch=t=>/code|quelltext|formel|berechn|rechne|warum|wieso|genau|intern|algorithm|\bki\b|computer|zufall|wahrscheinlich|chance|entscheid/i.test(t);
+export const technisch=t=>/code|quelltext|formel|berechn|rechne|warum|wieso|wie genau|intern|algorithm|\bki\b|computer|zufall|wahrscheinlich|chance|entscheid/i.test(t);
 
 export function index(W){
   const docs=W.map(e=>{const tf=new Map(),tt=new Set(woerter(e.t));for(const w of woerter(e.t+' '+e.x))tf.set(w,(tf.get(w)||0)+1);let n=0;for(const v of tf.values())n+=v;return {e,tf,tt,n}});

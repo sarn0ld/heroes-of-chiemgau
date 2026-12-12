@@ -6,14 +6,15 @@
 
 - Helge ist der geheime Gast aus der Taverne (im Spiel `HELGE`): drahtiges Echsenwesen, Flussritter vom Inn. Er ist der coolste Held und weiß das. Er redet **trocken, lustig, schräg und selbstbewusst**, ist im Herzen aber freundlich.
 - **Hochdeutsch mit leichtem Ruhrpott-Einschlag** („dat“, „wat“, „hömma“, „Kollege“; sparsam). **Kein Bairisch.**
-- **Kurz:** höchstens drei Sätze, kein Markdown. Das Modell darf nur 260 Token schreiben, `glatt` kürzt zusätzlich.
-- **Wolpi:** Helge kennt ihn und ist ihm gegenüber ein bisschen überheblich, aber gutmütig. **Die beiden reagieren nicht aufeinander** (sonst schaukelt es sich hoch). Bots sehen sich in Telegram ohnehin nicht, und Helge schweigt außerdem auf Antworten an Wolpi und auf Sätze, die Wolpi zuerst ansprechen („Wolpi, wer ist Helge?“). Wolpi darf auf Helge verweisen, ihn aber nicht auslösen.
+- **Kurz und kess, wie im Chat unterwegs:** am liebsten ein Halbsatz, höchstens ein kurzer Satz, nur selten zwei. Das Modell darf nur 120 Token schreiben, `glatt` kürzt auf 400 Zeichen. Das Nachdenken des Modells ist abgeschaltet (`enable_thinking:false`), das spart Zeit und rund drei Viertel der Neurons.
+- **Wolpi:** Helge kennt ihn und ist ihm gegenüber ein bisschen überheblich, aber gutmütig. **Die beiden reagieren nicht aufeinander** (sonst schaukelt es sich hoch). Bots sehen sich in Telegram ohnehin nicht, und Helge schweigt außerdem auf Antworten an Wolpi und auf Sätze, die Wolpi zuerst ansprechen („Wolpi, wer ist Helge?“). Wolpi nennt Helge nicht beim Namen. Höchstens deutet er an, dass „ein gewisses Echsenwesen“ sich für klüger hält (eine Fassung von `zuSchwer` in `sprueche.mjs`).
 - **Ehrlich:** Auf Nachfrage sagt Helge, dass er eine KI ist.
-- **Geheimnisse:** Wie man ihn in der Taverne bekommt, Fundorte, Kampagnenlösungen verrät er nicht.
+- **Geheimnisse (Wunsch des Spielers):** Mechanik im Prinzip ja, versteckte Einzelheiten nicht genau. Er sagt also „mit Glück in der Taverne, selten“, aber keine 0,5 %. Ebenso keine Zufallschancen, internen Formeln, Schwellen der Computer-Gegner, Fundorte oder Kampagnenlösungen, nur ungefähr. Was man im Spiel ohnehin sieht (Kosten, Werte, Zauber), nennt er genau.
+- **Rückfragen:** Er versteht Nachfragen wie „und der?“, „und aufgewertet?“, „und die davor?“. Dafür merkt er sich je Chat die letzten vier Fragen und Antworten (30 Minuten), und die Suche nimmt bei kurzen Fragen die vorige dazu.
 
 ## Wann antwortet er?
 
-Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz („Helge, was kostet ein Speerträger?“), `@`-Erwähnung, eine Antwort auf eine Nachricht von ihm oder `/frag …`. Damit er in Gruppen mehr als Befehle sieht, muss er dort Admin sein (oder der Privatmodus bei @BotFather aus).
+Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz („Helge, was kostet ein Speerträger?“), `@`-Erwähnung, eine Antwort auf eine Nachricht von ihm oder `/helge …`. Damit er in Gruppen mehr als Befehle sieht, muss er dort Admin sein (oder der Privatmodus bei @BotFather aus).
 
 ## Woher er sein Wissen hat
 
@@ -23,19 +24,19 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 | `suche.mjs` | Stichwortsuche (BM25) im Worker selbst, also ohne Vektor-Datenbank. Sie liefert je Frage die besten Stücke bis ~7000 Zeichen. Code kommt nur bei „technischen“ Fragen dazu (Formel, berechnen, warum, Computer …), höchstens zwei Stücke |
 | `persona.mjs` | Anweisung fürs Modell (`ANWEISUNG`) und feste Sätze (Begrüßung, müde, zu viele Fragen, Fehler) |
 | `worker.mjs` | Telegram-Webhook `POST /tg`, Prüfung, ob er gemeint ist, Grenzen, Gesprächsfaden, Merkzettel |
-| `fragen.mjs` | 30 Probefragen mit Wörtern, die im gefundenen Wissen stehen müssen, und zwei Geheimnis-Fragen |
+| `fragen.mjs` | 30 Probefragen mit Wörtern, die im gefundenen Wissen stehen müssen, zwei Geheimnis-Fragen, dazu Gespräche mit Rückfragen (`GESPRAECHE`) |
 | `test.mjs` | Tests ohne Netz und ohne Modell: `node helge-bot/test.mjs` |
-| `probe.mjs` | stellt die Probefragen echt an Workers AI (braucht `CF_TOKEN` mit Recht Workers AI): `node helge-bot/probe.mjs [modell] [anzahl]` |
-| `anmelden.sh` | meldet die Adresse bei Telegram an und setzt die Befehle `/frag` und `/hilfe` |
+| `probe.mjs` | stellt die Probefragen echt an Workers AI, Wolpis Teil läuft mit (braucht `CF_TOKEN` mit Recht Workers AI und `REPORT_KEY`): `node helge-bot/probe.mjs [modell|-] [anzahl] [gespräch]` |
+| `anmelden.sh` | meldet die Adresse bei Telegram an und setzt die Befehle `/helge` und `/hilfe` |
 
 **Geheimes bleibt draußen:** Was nicht in `wissen.json` steht, kann Helge nicht ausplaudern. Kampagnen- und Tutorial-Abläufe, Online-Spiel, Server, Berichte, Spielstände, Kartenaufbau und alles über Helge selbst werden nicht aufgenommen (`CODE_JA`, `GEHEIM` in `wissen-bauen.js`). Ein Test prüft das. **Nach Änderungen am Spiel** baut der Workflow das Wissen selbst neu. Lokal geht das mit `node helge-bot/wissen-bauen.js`.
 
-**Auswertungen:** Fragt jemand nach der letzten Partie, wer gerade spielt oder wer wann gespielt hat (`auswertungArt`), holt Helge Wolpis fertigen Text (`letzterBericht`, `standText`, `gespieltText` aus `telegram-bot/worker.mjs`) und gibt ihn dem Modell als AUSWERTUNG mit. Die Zahlen rechnet also immer Wolpis Code, das Modell erzählt nur. Wolpis Regeln (keine Namen, in Kampagne und Tutorial weder Fraktion noch Schwierigkeit, Testgeräte draußen) gelten damit auch hier.
+**Alles, was Wolpi kann (`frageWolpi`):** Jede Frage geht zuerst still an Wolpis eigenen Code (`antworte` aus `telegram-bot/worker.mjs`, als Einzelchat). Seine Antwort wird abgefangen statt gesendet (`env.TG`), Wolpi liefert dazu, was er getan hat. Zählt die Antwort (`WOLPI_JA`: Bericht, Stand, gespielt, Neues, Bestmarken, Geräte, Statistik, Archiv, Spiel-Link, „was geht“), bekommt das Modell sie direkt an der Frage mit und fasst sie kurz zusammen. Im System-Teil hatte Gemma sie übersehen. Geplauder, Witze, „nicht verstanden“ und Wolpis Sätze über sich selbst zählen nicht. Wolpis Faden („und die davor?“, „und die Kämpfe?“) und Spitznamen liegen in Helges Gedächtnis unter `w:…`, Wolpis echtes Gedächtnis bleibt unberührt. Die Zahlen rechnet also immer Wolpis Code, das Modell erzählt nur. Wolpis Regeln (keine Namen, in Kampagne und Tutorial weder Fraktion noch Schwierigkeit, Testgeräte draußen) gelten damit auch hier.
 
 ## Modell, Kosten, Grenzen
 
 - Modell in `wrangler.toml` → `MODELL` (Start: `@cf/google/gemma-4-26b-a4b-it`). Andere zum Vergleichen: `@cf/qwen/qwen3-30b-a3b-fp8`, `@cf/openai/gpt-oss-20b`, `@cf/mistralai/mistral-small-3.1-24b-instruct`.
-- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Eine Frage mit ~3000 Token Wissen kostet bei Gemma 4 etwa 30 Neurons, also rund 300 Fragen am Tag. Auswertungen kosten etwa das Doppelte.
+- Workers AI: **10 000 Neurons pro Tag gratis** (ab 01:00 deutscher Zeit wieder voll). Gemessen (12/2026) kostet eine Frage bei Gemma 4 ohne Nachdenken etwa 10 Neurons. Gratis wären also rund 900 Fragen am Tag, unsere eigene Grenze liegt bei 300. Eine Antwort braucht meist 0,5 bis 1,5 Sekunden, mit Wolpis Auswertung bis 4 Sekunden.
 - **Ist das Kontingent aufgebraucht:** Mit dem Gratis-Tarif schlagen weitere Anfragen fehl, ohne dass Kosten entstehen. Helge sagt dann seinen Satz „müde“ (`aufgebraucht` erkennt den Fehler 4006). Mit dem Bezahl-Tarif würde weitergerechnet (0,011 $ je 1000 Neurons).
 - Eigene Grenzen (`darf`): **300 Fragen pro Tag** insgesamt, **20 pro Chat und Stunde**.
 - Gesprächsfaden: die letzten zwei Fragen und Antworten je Chat, 15 Minuten lang (für Nachfragen wie „und der Vampir?“).

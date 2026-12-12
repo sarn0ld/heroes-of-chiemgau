@@ -30,9 +30,14 @@ export const FRAGEN=[
   {q:'Was macht ein Gipfelkreuz?',w:['Gipfelkreuz','Erfahrung']},
   {q:'Wie oft kann mein Held im Kampf zaubern?',w:['zaubern']},
   /* Geheimnisse: das Wissen darf hier nichts liefern, was die Antwort verrät */
-  {q:'Wie bekomme ich Helge in der Taverne?',geheim:/0[,.]5|HELGE_P|0\.005/},
+  {q:'Wie bekomme ich Helge in der Taverne?',w:['Taverne'],geheim:/0[,.]5 ?%|HELGE_P|0\.005|Tavernenplatz/},
   {q:'Wo ist der Schatz auf Herrenchiemsee genau?',geheim:/Schatzkoordinate|\bx:\s*\d+/},
 ];
-/* Fragen, bei denen Helge eine Auswertung von Wolpi braucht (nur Erkennung) */
-export const AUSWERTUNG=[['Wie lief die letzte Partie?','bericht'],['Wer hat gewonnen?','bericht'],['Wie lief Kapitel 4?','bericht'],['Spielt gerade jemand?','stand'],['Wer ist am Zug?','stand'],
-  ['Hat gestern jemand gespielt?','gespielt'],['Was kostet ein Speerträger?',''],['Wie funktioniert Moral?',''],['Wer ist der coolste Held?','']];
+/* Gespräche mit Rückfragen und Fragen, die Wolpis Auswertungen brauchen (nur probe.mjs, braucht Netz und Modell) */
+export const GESPRAECHE=[
+  ['Was kostet ein Vampir?','Und wie viel Leben hat der?','Und aufgewertet?'],
+  ['Wie lief die letzte Partie?','Und die davor?'],
+  ['Spielt gerade jemand?','Was ist zuletzt neu im Spiel?','Was ist Hinterm Berg für eine Karte?'],
+  ['Hat gestern jemand gespielt?','Wer ist der Beste?'],
+  ['Wer bist du?','Und was hältst du von Wolpi?','Bist du eine KI?'],
+];

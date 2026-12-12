@@ -2,8 +2,8 @@
 // Aufruf: node helge-bot/test.mjs
 import fs from 'fs';
 import {index,suche,woerter} from './suche.mjs';
-import {FRAGEN,AUSWERTUNG} from './fragen.mjs';
-import {gemeint,frageAus,auswertungArt,glatt,denke,darf,antworte,aufgebraucht} from './worker.mjs';
+import {FRAGEN} from './fragen.mjs';
+import {gemeint,frageAus,glatt,denke,darf,antworte,aufgebraucht,frageWolpi,WOLPI_JA} from './worker.mjs';
 import {ANWEISUNG} from './persona.mjs';
 const W=JSON.parse(fs.readFileSync(new URL('./wissen.json',import.meta.url))),I=index(W);
 let ok=0,fehl=0;const T=async(n,f)=>{try{await f();ok++}catch(e){fehl++;console.log('✗ '+n+'\n   '+e.message)}};
@@ -11,17 +11,21 @@ const muss=(b,m)=>{if(!b)throw new Error(m)};
 
 /* Wissen: vollständig und ohne Geheimnisse */
 await T('wissen: alle Arten vorhanden',()=>{for(const a of ['daten','anleitung','neu','code'])muss(W.some(e=>e.a===a),'keine Stücke der Art '+a);muss(W.length>300,'zu wenig Wissen: '+W.length)});
-await T('wissen: nichts über Helge, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>e.a!=='neu'&&/helge|REPORT_KEY|kk_|token|tutOn|workers\.dev|HELGE_P/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
+await T('wissen: keine Helge-Chance, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>/HELGE_P|0[,.]5 ?%|0\.005|Tavernenplatz|REPORT_KEY|kk_|token|tutOn|workers\.dev/i.test(e.x)||e.a==='code'&&/helge/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
+await T('wissen: Helge kennt sich (Taverne, selten)',()=>{const e=W.find(e=>e.t==='Helge, der geheime Gast');muss(e&&/Taverne/.test(e.x)&&/selten/.test(e.x),'fehlt')});
 await T('wissen: Stücke nicht zu groß',()=>{const g=W.filter(e=>e.x.length>1600);muss(!g.length,'zu groß: '+g.map(e=>e.t).join(', '))});
 /* Suche: die Probefragen finden ihr Wissen */
 for(const f of FRAGEN){await T('suche: '+f.q,()=>{const r=suche(I,f.q),x=r.map(e=>e.t+' '+e.x).join('\n');
-  if(f.geheim)return muss(!f.geheim.test(x),'Wissen verrät das Geheimnis');
-  for(const w of f.w)muss(x.includes(w),'„'+w+'“ fehlt; gefunden: '+r.slice(0,4).map(e=>e.t).join(' | '));
+  if(f.geheim)muss(!f.geheim.test(x),'Wissen verrät das Geheimnis');
+  for(const w of f.w||[])muss(x.includes(w),'„'+w+'“ fehlt; gefunden: '+r.slice(0,4).map(e=>e.t).join(' | '));
   if(!f.code)muss(!r.some(e=>e.a==='code'),'Code bei einer einfachen Frage')})}
 await T('suche: Budget wird eingehalten',()=>{const r=suche(I,'Einheit Angriff Verteidigung Leben Schaden Tempo Gold',3000);muss(r.reduce((s,e)=>s+e.x.length,0)<=3000,'Budget überschritten')});
 await T('suche: Wortformen',()=>{muss(woerter('Speerträgern')[0]===woerter('Speerträger')[0],'Plural nicht erkannt')});
-/* Auswertungen erkennen */
-for(const [q,a] of AUSWERTUNG)await T('auswertung: '+q,()=>muss(auswertungArt(q)===a,'erkannt als „'+auswertungArt(q)+'“ statt „'+a+'“'));
+/* Wolpi als Rechenknecht: seine Antwort wird abgefangen, nicht gesendet; Geplauder zählt nicht */
+const leerServer={fetch:async u=>new Response(JSON.stringify(/reports/.test(u)?{reports:[]}:null),{status:/reports/.test(u)?200:404})};
+await T('wolpi: Bericht-Frage liefert Wolpis Text',async()=>{const t=await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,'Wie war das letzte Spiel?');muss(t.length>10&&!/</.test(t),'Text: '+t)});
+await T('wolpi: Geplauder und Unverstandenes zählen nicht',async()=>{for(const q of ['Erzähl mir einen Witz','Was kostet ein Speerträger?','Wer bist du?'])muss(await frageWolpi({SPIEL:leerServer,REPORT_KEY:'k'},null,1,q)==='','„'+q+'“ geht an Wolpi')});
+await T('wolpi: Aktionen mit Inhalt',()=>{for(const a of ['analyse','stand','gespielt:heute','marke:schnell','neues','statistik'])muss(WOLPI_JA.test(a),a);for(const a of ['unklar','witz','plauder:gruss','selbst:tier','ki','geheim'])muss(!WOLPI_JA.test(a),a)});
 
 /* Wann ist Helge gemeint? */
 const m=(text,typ,x)=>Object.assign({text,chat:{id:1,type:typ||'group'},from:{is_bot:false},message_id:5},x||{});
@@ -32,19 +36,20 @@ await T('gemeint: Frage an Wolpi über Helge nicht',()=>muss(!gemeint(m('Wolpi, 
 await T('gemeint: Antwort auf Wolpi nicht',()=>muss(!gemeint(m('und Helge?',null,{reply_to_message:{from:{is_bot:true,username:'ChiemgauerBoteBot'}}}),'HelgeBot'),'ja'));
 await T('gemeint: Antwort auf Helge ja',()=>muss(gemeint(m('und der Vampir?',null,{reply_to_message:{from:{is_bot:true,username:'HelgeBot'}}}),'HelgeBot'),'nein'));
 await T('gemeint: Nachrichten von Bots nie',()=>muss(!gemeint(m('Helge, hallo',null,{from:{is_bot:true}}),'HelgeBot'),'ja'));
-await T('gemeint: /frag ja, /frag@AndererBot nicht',()=>{muss(gemeint(m('/frag Was ist Moral?'),'HelgeBot'),'/frag');muss(gemeint(m('/frag@HelgeBot Was ist Moral?'),'HelgeBot'),'/frag@ich');muss(!gemeint(m('/frag@ChiemgauerBoteBot x'),'HelgeBot'),'/frag@anderer')});
-await T('frage: Anrede und Befehl weg',()=>{muss(frageAus('Helge, was ist Moral?')==='was ist Moral?','Anrede');muss(frageAus('/frag@HelgeBot was ist Moral?')==='was ist Moral?','Befehl')});
+await T('gemeint: /helge ja, /helge@AndererBot nicht, /frag nicht',()=>{muss(gemeint(m('/helge Was ist Moral?'),'HelgeBot'),'/helge');muss(gemeint(m('/helge@HelgeBot Was ist Moral?'),'HelgeBot'),'/helge@ich');muss(!gemeint(m('/helge@ChiemgauerBoteBot x'),'HelgeBot'),'/helge@anderer');muss(!gemeint(m('/frag Was ist Moral?'),'HelgeBot'),'/frag')});
+await T('frage: Anrede und Befehl weg',()=>{muss(frageAus('Helge, was ist Moral?')==='was ist Moral?','Anrede');muss(frageAus('/helge@HelgeBot was ist Moral?')==='was ist Moral?','Befehl')});
 
 /* Antwort aufräumen */
-await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=701,'zu lang: '+g.length)});
-await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['höchstens drei','Ruhrpott','Kein Bairisch','erfinde niemals','Wolpi','KI','Geheimnisse'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
+await T('glatt: kein Markdown, nicht zu lang',()=>{const g=glatt('**Hömma** – dat ist so.\n\n- eins\n'+'Satz. '.repeat(300));muss(!/\*|^- /m.test(g),'Markdown');muss(g.length<=401,'zu lang: '+g.length)});
+await T('anweisung: kurz, Hochdeutsch, ehrlich, geheim',()=>{for(const w of ['Halbsatz','Ruhrpott','Kein Bairisch','erfinde niemals','Wolpi','KI','Geheimnisse','Rückfragen','selten'])muss(ANWEISUNG.includes(w),'fehlt: '+w)});
 
 /* Modell: bekommt Wissen und Frage; Fehler werden abgefangen */
 const env0=(run)=>({AI:{run},MODELL:'test'});
-await T('denke: Wissen geht ans Modell',async()=>{let got;const r=await denke(env0(async(mo,b)=>{got=b;return {response:'**Sechzig Gold**, Kollege.'}}),'Was kostet ein Speerträger?',[],{ausw:''});
-  muss(got.messages[0].content.includes('60 Gold'),'Wissen fehlt im Auftrag');muss(got.max_tokens<=300,'zu lange Antworten erlaubt');muss(r.text==='Sechzig Gold, Kollege.','Antwort: '+r.text)});
-await T('denke: Antwort im OpenAI-Format',async()=>{const r=await denke(env0(async()=>({choices:[{message:{content:'Jo.'}}]})),'Was ist Moral?',[],{ausw:''});muss(r.text==='Jo.',r.text)});
-await T('denke: Verlauf geht mit',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und der Vampir?',[{q:'Was kostet ein Skelett?',a:'Wenig.'}],{ausw:''});muss(got.messages.length===4,'Verlauf fehlt')});
+await T('denke: Wissen geht ans Modell',async()=>{let got;const r=await denke(env0(async(mo,b)=>{got=b;return {response:'**Sechzig Gold**, Kollege.'}}),'Was kostet ein Speerträger?',[]);
+  muss(got.messages[0].content.includes('60 Gold'),'Wissen fehlt im Auftrag');muss(got.max_tokens<=150,'zu lange Antworten erlaubt');muss(got.chat_template_kwargs&&got.chat_template_kwargs.enable_thinking===false,'Modell denkt erst nach (kostet)');muss(r.text==='Sechzig Gold, Kollege.','Antwort: '+r.text)});
+await T('denke: Antwort im OpenAI-Format',async()=>{const r=await denke(env0(async()=>({choices:[{message:{content:'Jo.'}}]})),'Was ist Moral?',[]);muss(r.text==='Jo.',r.text)});
+await T('denke: Verlauf geht mit',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und der Vampir?',[{q:'Was kostet ein Skelett?',a:'Wenig.'}]);muss(got.messages.length===4,'Verlauf fehlt')});
+await T('denke: Rückfrage findet Wissen über die Frage davor',async()=>{let got;await denke(env0(async(mo,b)=>{got=b;return {response:'x'}}),'und wie viel Leben hat der?',[{q:'Was kostet ein Vampir?',a:'Teuer.'}]);muss(got.messages[0].content.includes('[Einheit Vampir]'),'Vampir fehlt im Wissen')});
 await T('fehler: Kontingent aufgebraucht erkannt',()=>muss(aufgebraucht(new Error('AiError: 4006: you have used up your daily free allocation of 10,000 neurons')),'nicht erkannt'));
 
 /* Ganzer Ablauf mit nachgebildetem Gedächtnis und Telegram */

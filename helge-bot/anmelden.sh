@@ -8,4 +8,4 @@ G=$(printf 'helge-haken:%s' "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -d' ' -f1)
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" --data-urlencode "url=$URL" --data-urlencode "secret_token=$G" \
   --data-urlencode 'allowed_updates=["message"]' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setMyCommands" -H 'content-type: application/json' \
-  -d '{"commands":[{"command":"frag","description":"Frag Helge etwas zum Spiel"},{"command":"hilfe","description":"Wer ist Helge?"}]}' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo
+  -d '{"commands":[{"command":"helge","description":"Frag Helge etwas zum Spiel"},{"command":"hilfe","description":"Wer ist Helge?"}]}' | sed "s/$TELEGRAM_BOT_TOKEN/***/g"; echo

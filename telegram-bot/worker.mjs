@@ -26,7 +26,7 @@ const HILFE_REST='\n\n'+
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-const tg=(env,m,body)=>fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+m,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({ok:false}));
+const tg=(env,m,body)=>(env.TG||fetch)('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+m,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({ok:false}));
 /* Zum Online-Server über die direkte Verbindung SPIEL (wrangler.toml): Zwei Worker desselben Kontos erreichen sich über die öffentliche Adresse nicht (Cloudflare-Fehler 1042). Ohne die Verbindung (Tests, lokal) normal übers Netz. */
 const holJson=async(env,u)=>{try{const r=await (env&&env.SPIEL?env.SPIEL.fetch(u):fetch(u));return r.ok?await r.json():null}catch(e){return null}};
 const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.state):g.state):null}catch(e){return null}};
@@ -435,7 +435,7 @@ async function notiere(env,msg,a){const M=merk(env);if(!M||!a)return;const e={t:
   try{const L=(await M.lies('log'))||[];L.push(e);await M.schreib('log',L.slice(-300));
     if(a==='unklar'){const U=(await M.lies('unklar'))||[];U.push(e);await M.schreib('unklar',U.slice(-200))}}catch(x){}}
 export async function antworte(env,msg){const P={a:''},MB=merk(env);try{beutelSetzen(MB&&await MB.lies('beutel'))}catch(e){beutelSetzen(null)}
-  try{return await antworteKern(env,msg,P)}finally{
+  try{await antworteKern(env,msg,P);return P.a}finally{   /* liefert, was Wolpi getan hat (Helge braucht das) */
   if(MB&&beutelGeaendert())try{await MB.schreib('beutel',beutelHolen())}catch(e){}
   if(P.weg){const M=merk(env);try{if(M)await M.schreib('faden:'+msg.chat.id,{t:Date.now(),weg:P.weg,art:P.art||'',ger:P.ger||'',kap:P.kap>=0?P.kap:-1,zurueck:P.zurueck||0})}catch(e){}}
   await notiere(env,msg,P.a)}}

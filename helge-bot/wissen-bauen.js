@@ -44,13 +44,21 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     const PR=typeof perksOf==='function'?perksOf:()=>({list:[]});
     for(const g of ['ally','enemy','austria'])for(const h of DEF_NAMES[g]||[]){const n=h.split(' – ')[0];
       add('Held '+n,`Held ${h}. ${g==='austria'?'Gehört zu den untoten Österreichern (Karte „Haberer & Habsburger“). ':''}Eigenschaften: ${PR(h).list.join('; ')||'keine besonderen'}.`)}
+    /* Helge selbst: dass es ihn gibt und wo, aber nicht, wie oft (keine Chance, keine Prozente) */
+    {const h=typeof HELGE==='string'?HELGE:'';add('Helge, der geheime Gast',`Helge ist der geheime Held des Spiels: ${h.split(' – ').slice(1).join(' – ')}. Man kann ihn nicht auswählen; er taucht nur selten als Gast in einer Taverne auf und lässt sich dort anheuern. Eigenschaften: ${PR(h).list.join('; ')}.`)}
     /* Karten */
-    for(const k in MAPN)add('Karte '+txt(MAPN[k]),`Karte „${txt(MAPN[k])}“ – Spieler: ${{chiemgau:'bis 4',hh:'bis 6',wasserburg:'bis 4',hinterm:'bis 4',random:'bis 4'}[k]||'?'}.`);
+    const KB={chiemgau:'Der Chiemgau zwischen Inn, Chiemsee und Alpen mit Städten wie Wasserburg, Traunstein, Rosenheim, Prien und der Festung Burghausen; Fähren zu den Chiemsee-Inseln.',
+      hh:'Die große Karte: Bayern im Norden gegen die untoten Österreicher im Süden, mit Bergen, Salzbergwerken und Fähren.',
+      wasserburg:'Die Stadt Wasserburg am Inn im Kleinen: Altstadt in der Innschleife, Gassen und Pflaster, die Städte sind Bars und Wirtshäuser; über den Inn geht es nur über Brücken und Fähre.',
+      hinterm:'Vier gleich gebaute Täler der Chiemgauer Alpen; jedes Tal ist nur über einen schmalen Pass mit Wächter mit der verschneiten Mitte verbunden, wo eine leere Festung und viele Schätze warten. Eigene Wesen wie Gams, Percht und Venedigermandl.',
+      random:'Jedes Mal neu erzeugt.'};
+    for(const k in MAPN)add('Karte '+txt(MAPN[k]),`Karte „${txt(MAPN[k])}“ – Spieler: ${{chiemgau:'bis 4',hh:'bis 6',wasserburg:'bis 4',hinterm:'bis 4',random:'bis 4'}[k]||'?'}. ${KB[k]||''}`);
     /* Anleitung aus dem Spiel, Absatz für Absatz */
     const hp=document.createElement('div');try{const alt=window.modal;window.modal=h=>{hp.innerHTML=h};A.help();window.modal=alt}catch(e){}
     hp.querySelectorAll('p,li').forEach(p=>{const x=txt(p.innerHTML);if(x.length>20)add('Anleitung: '+x.split(':')[0].slice(0,40),x,'anleitung')});
     /* Changelog: was wann neu kam */
     for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}: ${x}`,'neu');
+    add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+': '+x).join(' · ')}`,'daten');
     /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
     for(const k in CAMP){if(k==='tut')continue;const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(String).join('; '):'';
       add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}

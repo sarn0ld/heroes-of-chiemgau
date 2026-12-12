@@ -1,16 +1,16 @@
 // Helge, der geheime Held aus der Taverne – zweiter Telegram-Bot, mit Sprachmodell (Workers AI). Eigener Worker, getrennt von Wolpi und vom Spiel.
 // Telegram ruft POST /tg auf (Webhook). Helge antwortet im Einzelchat auf alles, in Gruppen nur, wenn er gemeint ist
-// (sein Name, Antwort auf ihn, /frag). Auf Wolpi reagiert er nie (Bots sehen sich in Telegram ohnehin nicht).
-// Wissen: wissen.json (aus dem Spiel gebaut, wissen-bauen.js) über eine Stichwortsuche; Auswertungen rechnet Wolpis Code, Helge erzählt sie nur.
+// (sein Name, Antwort auf ihn, /helge). Auf Wolpi reagiert er nie (Bots sehen sich in Telegram ohnehin nicht).
+// Wissen: wissen.json (aus dem Spiel gebaut, wissen-bauen.js) über eine Stichwortsuche. Dazu fragt er bei jeder Frage still Wolpis Code
+// (dieselbe Antwort, die Wolpi im Einzelchat gäbe, aber nicht gesendet) – so kann er alles, was Wolpi kann, und erzählt es nur kürzer.
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather, eigener Bot), REPORT_KEY (Leseschlüssel der Spielberichte).
 import {index,suche} from './suche.mjs';
 import {ANWEISUNG,satz} from './persona.mjs';
 import W from './wissen.json' with {type:'json'};
-import {letzterBericht,standText,gespieltText,artAus,teilAus,kapAus} from '../telegram-bot/worker.mjs';
-import {zeitAus} from '../telegram-bot/zeitraum.mjs';
+import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
 export const MODELL='@cf/google/gemma-4-26b-a4b-it';
-const GRENZE_TAG=300,GRENZE_CHAT=20,VERLAUF=15*60e3;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 15 Minuten */
+const GRENZE_TAG=300,GRENZE_CHAT=20,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
 const I=index(W);
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel (wie bei Wolpi, anderer Zusatz) */
@@ -21,51 +21,51 @@ const tg=(env,m,body)=>(env.TG||fetch)('https://api.telegram.org/bot'+env.TELEGR
 export class Gedaechtnis{constructor(state){this.s=state.storage}
   async fetch(req){const u=new URL(req.url),k=u.searchParams.get('k');
     if(req.method==='GET')return Response.json(await this.s.get(k)??null);
+    if(req.method==='DELETE'){await this.s.delete(k);return new Response('ok')}
     await this.s.put(k,await req.json());return new Response('ok')}}
 const merk=env=>{if(env.MERK)return env.MERK;if(!env.GEDAECHTNIS)return null;const o=env.GEDAECHTNIS.get(env.GEDAECHTNIS.idFromName('helge')),u=k=>'https://g/?k='+encodeURIComponent(k);
-  return {lies:k=>o.fetch(u(k)).then(r=>r.json()),schreib:(k,v)=>o.fetch(u(k),{method:'PUT',body:JSON.stringify(v)})}};
+  return {lies:k=>o.fetch(u(k)).then(r=>r.json()),schreib:(k,v)=>o.fetch(u(k),{method:'PUT',body:JSON.stringify(v)}),vergiss:k=>o.fetch(u(k),{method:'DELETE'})}};
+/* Wolpis Gedächtnis innerhalb von Helges (eigene Schlüssel „w:…“): Wolpis Faden, Spitznamen usw. – Wolpis echtes Gedächtnis bleibt unberührt */
+const wolpiMerk=M=>M&&{lies:k=>M.lies('w:'+k),schreib:(k,v)=>M.schreib('w:'+k,v),vergiss:k=>M.vergiss?M.vergiss('w:'+k):M.schreib('w:'+k,null)};
 
-/* Ist Helge gemeint? Einzelchat immer; in Gruppen sein Name, eine Antwort auf ihn oder /frag. Wer Wolpi anspricht, meint nicht Helge. */
+/* Ist Helge gemeint? Einzelchat immer; in Gruppen sein Name, eine Antwort auf ihn oder /helge. Wer Wolpi anspricht, meint nicht Helge. */
 export function gemeint(msg,ich){const t=String(msg.text||''),privat=msg.chat&&msg.chat.type==='private';
   if(!t||(msg.from&&msg.from.is_bot))return false;if(privat)return true;
-  if(/^\/frag(@\w+)?(\s|$)/i.test(t))return !/@/.test(t.split(/\s/)[0])||ich&&new RegExp('@'+ich+'$','i').test(t.split(/\s/)[0]);
+  if(/^\/helge(@\w+)?(\s|$)/i.test(t))return !/@/.test(t.split(/\s/)[0])||ich&&new RegExp('@'+ich+'$','i').test(t.split(/\s/)[0]);
   const r=msg.reply_to_message;if(r&&r.from&&r.from.is_bot)return !!ich&&r.from.username===ich;   /* Antwort auf einen Bot: nur, wenn ich das bin */
   const h=t.search(/\bhelge\b/i);if(h<0)return ich?new RegExp('@'+ich+'\\b','i').test(t):false;
   const w=t.search(/\bwolpi\b/i);return w<0||h<w}   /* „Wolpi, wer ist Helge?“ geht an Wolpi */
 /* Die eigentliche Frage: Befehl und Anrede weg */
 export const frageAus=t=>String(t||'').replace(/^\/\w+(@\w+)?\s*/,'').replace(/^\s*(hey|hallo|hi|hömma|na)?\s*,?\s*@?helge\w*\s*[,:!?]?\s*/i,'').trim();
 
-/* Auswertungen: Wolpi rechnet, Helge erzählt. Liefert reinen Text oder '' (keine Auswertung gefragt) */
+/* Was Wolpi zu der Frage sagen würde: seine Antwort im Einzelchat, abgefangen statt gesendet. Nur Antworten mit Inhalt aus dem Archiv zählen
+   (Bericht, Stand, wer wann gespielt hat, Neues, Bestmarken, Statistik …) – Geplauder, Witze, „nicht verstanden“ und seine Sätze über sich selbst nicht. */
 const ohneHtml=s=>String(s||'').replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-export function auswertungArt(t){t=String(t||'').toLowerCase();
-  if(/spielt (gerade|grad|jetzt)|wer ist (gerade )?(am zug|dran)|läuft (gerade|grad|was)|offene partien|stand der dinge/.test(t))return 'stand';
-  if(/(hat|haben) .{0,30}gespielt|wer (hat|war) .{0,20}(gestern|heute|vorgestern|woche|wochenende)|wann .{0,20}gespielt/.test(t))return 'gespielt';
-  if(/letzte[nrs]? (partie|spiel|runde|online|kampagne|tutorial)|vorletzte|wie (war|lief|ging|ist) (das|die) .{0,25}(partie|spiel|kapitel|tutorial|runde)|wie lief kapitel|wer hat gewonnen|wer gewann|ausgegangen|analyse|spielbericht|bericht/.test(t))return 'bericht';
-  return ''}
-export async function auswertung(env,t){const a=auswertungArt(t);if(!a)return '';
-  try{if(a==='stand')return ohneHtml((await standText(env,Date.now(),artAus(t))).text);
-    if(a==='gespielt')return ohneHtml((await gespieltText(env,zeitAus(t,Date.now()),artAus(t),null,Date.now())).text);
-    const k=kapAus(t),b=await letzterBericht(env,artAus(t),null,null,null,{kap:k,zurueck:/vorletzte/i.test(t)?1:0});if(!b)return 'Keine passende beendete Partie gefunden.';
-    const teil=teilAus(t);return ohneHtml(b.kurz+(teil&&teil!=='alles'&&b.abschnitte&&b.abschnitte[teil]?'\n\n'+b.abschnitte[teil]:'')).slice(0,3500)}
-  catch(e){return 'ARCHIV_FEHLT'}}
+export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|wasgeht|werIstDas)(:|$)/;
+export async function frageWolpi(env,M,chat,frage){const out=[];
+  const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text)out.push(b.text);
+    return {json:async()=>m==='getStickerSet'?{ok:false}:{ok:true,result:{message_id:1}}}}});
+  let a='';try{a=await wolpiAntwort(wenv,{chat:{id:'h'+chat,type:'private'},from:{is_bot:false},message_id:1,text:frage})||''}catch(e){return ''}
+  return WOLPI_JA.test(a)?ohneHtml(out.join('\n\n')).replace(/^🐰\s*/gm,'').slice(0,3500):''}
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
 export function glatt(s){s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
-  if(s.length>700){const c=s.slice(0,700),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>200?c.slice(0,p+1):c+'…'}return s}
+  if(s.length>400){const c=s.slice(0,400),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
 export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?limit|429/i.test(String(e&&(e.message||e)));
 
-/* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats. Liefert {text, quellen, ausw} */
+/* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
-  const ausw=opt.ausw!=null?opt.ausw:await auswertung(env,frage);
-  if(ausw==='ARCHIV_FEHLT')return {text:satz('archiv'),quellen:[],ausw:''};
-  const wissen=suche(I,(verlauf&&verlauf.length?verlauf[verlauf.length-1].q+' ':'')+frage,ausw?3500:7000);
-  const kontext='WISSEN:\n'+(wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)')+(ausw?'\n\nAUSWERTUNG (von Wolpi berechnet):\n'+ausw:'');
+  const wo=opt.wolpi||'',vor=(verlauf||[]).slice(-2).map(v=>v.q).join(' ');
+  let wissen=suche(I,frage,wo?1500:6000);
+  if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,2500).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,12)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
+  const W1=wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)';
+  const kontext='WISSEN:\n'+W1;
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
-  messages.push({role:'user',content:frage});
-  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||260,temperature:0.6});
-  return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),ausw}}
+  messages.push({role:'user',content:wo?frage+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
+  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||120,temperature:0.7,chat_template_kwargs:{enable_thinking:false}});
+  return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
 /* Grenzen: insgesamt pro Tag (Gratis-Kontingent) und pro Chat und Stunde (gegen Zuspammen) */
 export async function darf(M,chat,jetzt){if(!M)return 'ok';const tag=new Date(jetzt).toISOString().slice(0,10),z=(await M.lies('zaehler'))||{};
@@ -86,10 +86,11 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
   const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok));return ok}
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
-  const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-2);
-  let a,q=[],aw='';try{const r=await denke(env,frage.slice(0,500),verlauf);a=r.text;q=r.quellen;aw=r.ausw?'ja':''}catch(e){a=satz(aufgebraucht(e)?'muede':'kaputt');aw='fehler:'+String(e&&e.message||e).slice(0,120)}
+  const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
+  let a,q=[],aw='';try{const wo=await frageWolpi(env,M,chat,frage.slice(0,300));const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
+  catch(e){a=satz(aufgebraucht(e)?'muede':'kaputt');aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
-  if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,600)}]).slice(-2));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
+  if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}
 
 export default {
@@ -102,7 +103,7 @@ export default {
     const schluessel=()=>env.REPORT_KEY&&u.searchParams.get('k')===env.REPORT_KEY;
     /* Ausprobieren ohne Telegram: /frage?k=…&q=…[&modell=…] → Antwort, benutzte Wissensstücke, Auswertung, Dauer */
     if(req.method==='GET'&&u.pathname==='/frage'){if(!schluessel())return new Response('nein',{status:403});const t0=Date.now();
-      try{const r=await denke(env,String(u.searchParams.get('q')||'').slice(0,500),[],{modell:u.searchParams.get('modell')||undefined});return Response.json(Object.assign(r,{ms:Date.now()-t0,modell:u.searchParams.get('modell')||env.MODELL||MODELL}))}
+      try{const q=String(u.searchParams.get('q')||'').slice(0,500),wo=await frageWolpi(env,null,'probe',q),r=await denke(env,q,[],{wolpi:wo,modell:u.searchParams.get('modell')||undefined});return Response.json(Object.assign(r,{ms:Date.now()-t0,modell:u.searchParams.get('modell')||env.MODELL||MODELL}))}
       catch(e){return Response.json({fehler:String(e&&e.message||e),aufgebraucht:aufgebraucht(e)},{status:500})}}
     if(req.method==='GET'&&u.pathname==='/log'){if(!schluessel())return new Response('nein',{status:403});const M=merk(env);
       return Response.json({log:M&&await M.lies('log')||[],zaehler:M&&await M.lies('zaehler')||null},{headers:{'cache-control':'no-store'}})}
