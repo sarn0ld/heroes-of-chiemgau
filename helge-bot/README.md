@@ -68,3 +68,7 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 ## Sparsam testen
 
 Der Spieler will beim Gratis-Tarif bleiben (12/2026). Tests mit dem echten Modell verbrauchen dasselbe Tageskontingent wie die Spieler (etwa 50 Neurons je Frage, rund 200 Fragen am Tag). Deshalb: zuerst `node helge-bot/test.mjs` (offline, kostenlos), danach live nur wenige gezielte Fragen; `probe.mjs` mit allen Probefragen (~40 Fragen ≈ 2000 Neurons) nur, wenn wirklich nötig.
+
+## Ersatz: Groq
+
+Ist Cloudflares Gratis-Kontingent für den Tag leer (Fehler 4006), fragt Helge Groq (https://console.groq.com, kostenlos, ohne Karte; Wunsch des Spielers 12/2026, kein Notbetrieb ohne Modell). Modelle der Reihe nach (`GROQ` in `worker.mjs`): `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b` – jedes hat ein eigenes Tageslimit (etwa 1000 Anfragen). Sind alle leer, sagt Helge „Feierabend“ mit Uhrzeit. Der Schlüssel liegt als Cloudflare-Geheimnis `GROQ_API_KEY` beim Worker (`printf '%s' "$GROQ_API_KEY" | npx wrangler secret put GROQ_API_KEY --config ../../helge-bot/wrangler.toml`), fehlt er, gibt es keinen Ersatz. Im Merkzettel steht dann bei `x` z. B. `groq:qwen/qwen3.8-27b`. Probe ohne Cloudflare-Verbrauch: `/frage?k=…&q=…&groq=1`. Groq speichert Anfragen standardmäßig nicht (Server in den USA).

@@ -78,8 +78,20 @@ export async function denke(env,frage,verlauf,opt={}){
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';
   messages.push({role:'user',content:wo?frage+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
-  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}});
-  return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
+  let r,von='';try{if(opt.groq)throw new Error('4006 (Probe: gleich Groq)');r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}})}
+  catch(e){if(!aufgebraucht(e)||!env.GROQ_API_KEY)throw e;const g=await groq(env,messages,opt.max||160);r=g.r;von=g.modell}   /* Cloudflare-Kontingent leer: Groq (kostenlos, ohne Karte) */
+  return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo,von}}
+
+/* Ersatz, wenn Cloudflares Gratis-Kontingent für heute leer ist: Groq (OpenAI-Schnittstelle), Modelle der Reihe nach,
+   jedes mit eigenem Tageslimit. Sind alle leer, kommt ein Kontingent-Fehler heraus → Helge sagt „Feierabend“. */
+export const GROQ=['openai/gpt-oss-120b','qwen/qwen3.8-27b','openai/gpt-oss-20b'];
+export async function groq(env,messages,max){let letzter='';
+  for(const m of GROQ){const oss=/gpt-oss/.test(m);
+    const body={model:m,messages,temperature:0.5,max_completion_tokens:oss?max+400:max,...(oss?{reasoning_effort:'low',include_reasoning:false}:{reasoning_effort:'none'})};   /* gpt-oss denkt immer ein wenig: Platz dafür lassen, Gedanken nicht mitschicken */
+    let res;try{res=await (env.GROQ_FETCH||fetch)('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+env.GROQ_API_KEY,'content-type':'application/json'},body:JSON.stringify(body)})}catch(e){letzter=String(e);continue}
+    if(res.ok){const j=await res.json();if(textVon(j).trim())return {r:j,modell:'groq:'+m};letzter='leer';continue}
+    letzter=res.status+' '+(await res.text()).slice(0,200)}
+  throw new Error('rate limit: Groq leer ('+letzter+')')}
 
 /* Ab wann es weitergeht, als deutsche Uhrzeit: Tagesgrenze und Gratis-Kontingent um 0 Uhr UTC, Stundengrenze zur nächsten vollen Stunde */
 export const weiterUm=(ok,jetzt)=>{const t=ok==='zuviel'||ok==='bitteNein'?(Math.floor(jetzt/36e5)+1)*36e5:(Math.floor(jetzt/864e5)+1)*864e5;
@@ -109,9 +121,9 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
   let a,q=[],aw='';const links=[];try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300),links);
     if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5&&/\?/.test(frage)&&/^(und|aber|auch|was ist mit|wie ist es mit|wie sieht'?s)\b/i.test(frage))wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300),links);   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei Anschlussfragen („Und …?“), nicht bei „Krass“ oder einer neuen Frage wie „Was kostet ein Vampir?“ */
-    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
+    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=[wo?'wolpi':'',r.von||''].filter(Boolean).join(' ')}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
-  await sende(a,aw==='wolpi'?links:null);   /* Spielbericht: Knopf zum ganzen Bericht, wie bei Wolpi */
+  await sende(a,/wolpi/.test(aw)?links:null);   /* Spielbericht: Knopf zum ganzen Bericht, wie bei Wolpi */
   if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}
 
@@ -130,7 +142,7 @@ export default {
     const schluessel=()=>env.REPORT_KEY&&u.searchParams.get('k')===env.REPORT_KEY;
     /* Ausprobieren ohne Telegram: /frage?k=…&q=…[&modell=…] → Antwort, benutzte Wissensstücke, Auswertung, Dauer */
     if(req.method==='GET'&&u.pathname==='/frage'){if(!schluessel())return new Response('nein',{status:403});const t0=Date.now();
-      try{const q=String(u.searchParams.get('q')||'').slice(0,500),wo=await frageWolpi(env,null,'probe',q),r=await denke(env,q,[],{wolpi:wo,modell:u.searchParams.get('modell')||undefined});return Response.json(Object.assign(r,{ms:Date.now()-t0,modell:u.searchParams.get('modell')||env.MODELL||MODELL}))}
+      try{const q=String(u.searchParams.get('q')||'').slice(0,500),wo=await frageWolpi(env,null,'probe',q),r=await denke(env,q,[],{wolpi:wo,modell:u.searchParams.get('modell')||undefined,groq:u.searchParams.get('groq')==='1'});return Response.json(Object.assign(r,{ms:Date.now()-t0,modell:u.searchParams.get('modell')||env.MODELL||MODELL}))}
       catch(e){return Response.json({fehler:String(e&&e.message||e),aufgebraucht:aufgebraucht(e)},{status:500})}}
     if(req.method==='GET'&&u.pathname==='/log'){if(!schluessel())return new Response('nein',{status:403});const M=merk(env);
       return Response.json({log:M&&await M.lies('log')||[],zettel:M&&await M.lies('w:zettel')||[],zaehler:M&&await M.lies('zaehler')||null},{headers:{'cache-control':'no-store'}})}
