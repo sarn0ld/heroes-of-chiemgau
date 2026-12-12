@@ -56,7 +56,7 @@ export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?lim
 
 /* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
-  const wo=opt.wolpi||'',vor=(verlauf||[]).slice(-2).map(v=>v.q).join(' ');
+  const wo=opt.wolpi||'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
   let wissen=suche(I,frage,wo?1500:6000);
   if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,2500).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,12)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
   const W1=wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)';

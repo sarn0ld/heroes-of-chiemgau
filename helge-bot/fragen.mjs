@@ -22,6 +22,9 @@ export const FRAGEN=[
   {q:'Was ist das Ziel von Kapitel 1?',w:['Kapitel 1','Holz']},
   {q:'Was ist zuletzt neu im Spiel?',w:['Änderung Nr.']},
   {q:'Was macht der Seraph?',w:['Seraph']},
+  {q:'Was ist die stärkste Einheit?',w:['Stärkste Einheiten','kaufen']},
+  {q:'Kann man den Bergriesen kaufen?',w:['Bergriese','Nicht kaufbar']},
+  {q:'Wo kaufe ich Vampire?',w:['Vampir','Kaufbar in Städten der Fraktion Grabesbund']},
   {q:'Wie stark ist der Sturmadler und kann er fliegen?',w:['Sturmadler','fliegt']},
   {q:'Was bringt die Klinge des Mutes?',w:['Klinge des Mutes','Angriff']},
   {q:'Wie berechnet sich der Schaden im Kampf?',w:['Code Kampf'],code:1},
@@ -36,6 +39,7 @@ export const FRAGEN=[
 /* Gespräche mit Rückfragen und Fragen, die Wolpis Auswertungen brauchen (nur probe.mjs, braucht Netz und Modell) */
 export const GESPRAECHE=[
   ['Was kostet ein Vampir?','Und wie viel Leben hat der?','Und aufgewertet?'],
+  ['Was ist die stärkste Einheit?','Wie stark ist der?','Wie viel kostet er?','Und welche kann man kaufen?'],
   ['Wie lief die letzte Partie?','Und die davor?'],
   ['Spielt gerade jemand?','Was ist zuletzt neu im Spiel?','Was ist Hinterm Berg für eine Karte?'],
   ['Hat gestern jemand gespielt?','Wer ist der Beste?'],

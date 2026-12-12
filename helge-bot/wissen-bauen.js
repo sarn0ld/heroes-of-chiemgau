@@ -26,10 +26,17 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     for(const k in U){const T=U[k],F=FAC[T.f];
       const fa=T.hb?'kommt nur auf der Karte „Hinterm Berg“ vor (neutral)':F?'Fraktion '+F.n:'neutral';
       let s=`${T.n}: Einheit der Stufe ${T.tier}, ${fa}${T.boss?', Boss':''}. Angriff ${T.att}, Verteidigung ${T.def}, Schaden ${T.min}–${T.max}, Leben ${T.hp}, Tempo ${T.spd}`;
-      if(T.shots)s+=`, ${T.shots} Schuss`;if(T.grow)s+=`, Zuwachs ${T.grow} pro Woche`;if(T.cost)s+=`, kostet ${kost(T.cost)}`;
+      if(T.shots)s+=`, ${T.shots} Schuss`;
+      /* Kaufbar? Nur Einheiten einer Fraktion, in deren Städten; neutrale Wesen und Bosse nie (ihr Preis ist nur ein Rechenwert) */
+      if(F){const st=F.units.indexOf(BASIS[k]||k)+1;s+=`. Kaufbar in Städten der Fraktion ${F.n} ${BASIS[k]?'nach dem Ausbau der Behausung der Stufe '+st:'in der Behausung der Stufe '+st} für ${kost(T.cost)}, Zuwachs ${T.grow} pro Woche`}
+      else if(T.boss)s+='. Nicht kaufbar: ein Boss, der einen Weg bewacht; schließt sich nie an und flieht nie';
+      else s+='. Nicht kaufbar (in keiner Stadt): ein neutrales Wesen, das auf der Karte lebt; manchmal schließt es sich einem Helden an (teils gegen Gold) oder flieht';
       const ab=typeof abil==='function'?abil(T):'';if(ab)s+='. Besonderheiten: '+ab;
       if(UPG[k])s+=`. Aufgewertet wird daraus: ${U[UPG[k]].n}`;if(BASIS[k])s+=`. Aufgewertete Form von: ${U[BASIS[k]].n}`;
       add('Einheit '+T.n,s+'.')}
+    /* Überblick: die stärksten Einheiten, getrennt nach kaufbar und nicht kaufbar */
+    {const st=k=>U[k].aiv||0,kauf=Object.keys(U).filter(k=>FAC[U[k].f]).sort((a,b)=>st(b)-st(a)),neu=Object.keys(U).filter(k=>!FAC[U[k].f]).sort((a,b)=>st(b)-st(a));
+     add('Stärkste Einheiten – beste, stärkste, kaufbar, neutral, Boss',`Die stärksten Einheiten, die man kaufen kann: ${kauf.slice(0,8).map(k=>U[k].n+' ('+FAC[U[k].f].n+')').join(', ')}. Die stärkste kaufbare je Fraktion: ${Object.keys(FAC).map(f=>{const k=kauf.find(k=>U[k].f===f);return FAC[f].n+': '+U[k].n}).join('; ')}. Nicht kaufbar und am stärksten (neutral oder Boss): ${neu.slice(0,6).map(k=>U[k].n+(U[k].boss?' (Boss)':'')).join(', ')}.`)}
     /* Fraktionen */
     for(const k in FAC){const F=FAC[k];add('Fraktion '+F.n,`Fraktion ${F.n}. Einheiten (Stufe 1 bis 7): ${F.units.map(u=>U[u].n).join(', ')}. Aufgewertet: ${F.units.map(u=>UPG[u]?U[UPG[u]].n:'').filter(Boolean).join(', ')}. Heldenklassen: ${Object.values(F.cls||{}).map(c=>c.n).join(' und ')}. Städte heißen zum Beispiel ${(F.towns||[]).join(', ')}.`)}
     /* Gebäude und Behausungen */
