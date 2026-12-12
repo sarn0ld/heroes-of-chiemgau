@@ -64,3 +64,7 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 ## Merkzettel
 
 `/log?k=$REPORT_KEY` liefert `log` (Fragen und Antworten ohne Absender), `zettel` (Fehler und Wünsche fürs Spiel, die jemand Helge gesagt hat – erkannt von Wolpis Code) und `zaehler`. Bekannte Grenze: Zähler und Merkzettel werden gelesen und dann geschrieben; kommen zwei Nachrichten genau gleichzeitig, kann ein Eintrag verloren gehen (für einen Chat-Bot dieser Größe hingenommen).
+
+## Sparsam testen
+
+Der Spieler will beim Gratis-Tarif bleiben (12/2026). Tests mit dem echten Modell verbrauchen dasselbe Tageskontingent wie die Spieler (etwa 50 Neurons je Frage, rund 200 Fragen am Tag). Deshalb: zuerst `node helge-bot/test.mjs` (offline, kostenlos), danach live nur wenige gezielte Fragen; `probe.mjs` mit allen Probefragen (~40 Fragen ≈ 2000 Neurons) nur, wenn wirklich nötig.
