@@ -10,7 +10,7 @@ import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
 export const MODELL='@cf/google/gemma-4-26b-a4b-it';
-export const GRENZE_TAG=600;const GRENZE_CHAT=60,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
+export const GRENZE_TAG=600;const GRENZE_CHAT=100,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
 const I=index(W),GRUND=(W.find(e=>e.a==='grund')||{x:''}).x;   /* Überblick, bei jeder Frage dabei */
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel (wie bei Wolpi, anderer Zusatz) */
