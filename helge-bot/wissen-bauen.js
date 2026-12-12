@@ -22,7 +22,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     for(const l of log.split('\n')){if(l.startsWith('@@20')){d=l.slice(2,12);continue}if(l[0]==='+'&&!l.startsWith('+++'))for(const m of l.matchAll(/\[(\d+),"/g))if(!DAT[m[1]])DAT[m[1]]=d}}catch(e){console.warn('ohne Datum:',e.message)}
   const W=await pg.evaluate((DAT)=>{
     const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
-    const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+({gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Kristall',salt:'Salz',gem:'Edelsteine',sulfur:'Schwefel',merc:'Quecksilber'}[k]||k)).join(', ');
+    const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+((typeof RNAME==='object'&&RNAME[k])||k)).join(', ');
     const out=[],add=(t,x,a)=>out.push({t,x:a==='grund'?x:txt(x),a:a||'daten'});   /* Grundwissen behält seine Zeilen (Tabelle) */
     /* Einheiten */
     const BASIS={};for(const k in UPG)BASIS[UPG[k]]=k;

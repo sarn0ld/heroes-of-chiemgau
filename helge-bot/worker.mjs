@@ -78,6 +78,10 @@ export async function denke(env,frage,verlauf,opt={}){
   const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}});
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
+/* Ab wann es weitergeht, als deutsche Uhrzeit: Tagesgrenze und Gratis-Kontingent um 0 Uhr UTC, Stundengrenze zur nächsten vollen Stunde */
+export const weiterUm=(ok,jetzt)=>{const t=ok==='zuviel'||ok==='bitteNein'?(Math.floor(jetzt/36e5)+1)*36e5:(Math.floor(jetzt/864e5)+1)*864e5;
+  return String(parseInt(new Date(t).toLocaleTimeString('de-DE',{hour:'numeric',timeZone:'Europe/Berlin'}),10)||0)};
+
 /* Grenzen: insgesamt pro Tag (Gratis-Kontingent) und pro Chat und Stunde (gegen Zuspammen) */
 export async function darf(M,chat,jetzt,bitte){if(!M)return 'ok';const tag=new Date(jetzt).toISOString().slice(0,10),z=(await M.lies('zaehler'))||{};
   if(z.tag!==tag){z.tag=tag;z.n=0;z.c={}}const h=Math.floor(jetzt/36e5),c=z.c[chat]&&z.c[chat].h===h?z.c[chat]:{h,n:0};
@@ -96,14 +100,14 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
   let frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
   const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
-  const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG));return ok}
+  const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG,weiterUm(ok,jetzt)));return ok}
   if(bitte)await M.schreib('offen:'+chat,null);
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
   let a,q=[],aw='';try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300));
     if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5)wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300));   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen */
     const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
-  catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n);   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
+  catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
   if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}
   return 'antwort'}

@@ -12,6 +12,7 @@ const muss=(b,m)=>{if(!b)throw new Error(m)};
 /* Wissen: vollständig und ohne Geheimnisse */
 await T('wissen: alle Arten vorhanden',()=>{for(const a of ['daten','anleitung','neu','code'])muss(W.some(e=>e.a===a),'keine Stücke der Art '+a);muss(W.length>300,'zu wenig Wissen: '+W.length)});
 await T('wissen: keine Helge-Chance, Berichte, Schlüssel, Tutorial-Abläufe',()=>{const L=W.filter(e=>/HELGE_P|0[,.]5 ?%|0\.005|Tavernenplatz|REPORT_KEY|kk_|token|tutOn|workers\.dev/i.test(e.x.replace('https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev/b','')) /* das öffentliche Archiv darf er nennen */||e.a==='code'&&/helge/i.test(e.x));muss(!L.length,'verrät: '+L.map(e=>e.t).join(', '))});
+await T('wissen: Rohstoffe heißen wie im Spiel (Salz, nicht Kristall)',()=>{const e=W.find(e=>e.t==='Einheit Erzengel');muss(/Salz/.test(e.x)&&!W.some(e=>/^Einheit /.test(e.t)&&/Kristall/.test(e.x)),'Kristall: '+e.x)});
 await T('wissen: Helge kennt sich (Taverne, selten)',()=>{const e=W.find(e=>e.t.startsWith('Helge, der geheime Gast'));muss(e&&/Taverne/.test(e.x)&&/selten/.test(e.x),'fehlt')});
 await T('wissen: Grundwissen da, kompakt, mit allen Einheiten',()=>{const g=W.find(e=>e.a==='grund');muss(g,'fehlt');muss(g.x.length<9500,'zu lang: '+g.x.length);for(const n of ['Seraph','Bergriese','nicht kaufbar','Grabesbund'])muss(g.x.includes(n),n+' fehlt')});
 await T('denke: Grundwissen bei jeder Frage dabei',async()=>{let got;await denke({AI:{run:async(m,b)=>{got=b;return {response:'x'}}}},'Hallo',[]);muss(got.messages[0].content.includes('GRUNDWISSEN')&&got.messages[0].content.includes('Bergriese'),'fehlt')});
@@ -75,13 +76,13 @@ await T('ablauf: Frage → Antwort, Merkzettel ohne Absender',async()=>{const M=
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};
-  await antworte(env,m('Was ist Moral?','private'));const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/morgen/i.test(s[1].text)&&/Frage/.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
+  await antworte(env,m('Was ist Moral?','private'));const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/ab \d+ Uhr/i.test(s[1].text)&&/Frage/.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
 await T('grenze: pro Chat und Stunde, pro Tag',async()=>{const M=gedaechtnis(),j=Date.UTC(2026,11,12,12);let r;for(let i=0;i<101;i++)r=await darf(M,7,j);muss(r==='zuviel','pro Chat: '+r);
   muss(await darf(M,8,j)==='ok','anderer Chat');muss(await darf(M,7,j+36e5)==='ok','nächste Stunde');
   const z=await M.lies('zaehler');z.n=600;await M.schreib('zaehler',z);muss(await darf(M,9,j)==='muede','Tagesgrenze');
-  const t=tgNach();await antworte({MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}},m('Was ist Moral?','private'),j);muss(/600 Fragen/.test(t.L.find(x=>x[0]==='sendMessage')[1].text),'Zahl fehlt im Satz');muss(await darf(M,9,j+864e5)==='ok','neuer Tag')});
+  const t=tgNach();await antworte({MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}},m('Was ist Moral?','private'),j);muss(/600 Fragen/.test(t.L.find(x=>x[0]==='sendMessage')[1].text)&&/ab 1 Uhr/i.test(t.L.find(x=>x[0]==='sendMessage')[1].text),'Zahl oder Uhrzeit fehlt: '+t.L.find(x=>x[0]==='sendMessage')[1].text);muss(await darf(M,9,j+864e5)==='ok','neuer Tag')});
 await T('grenze: mit „Bitte“ einmal pro Stunde die liegengebliebene Frage',async()=>{const M=gedaechtnis(),j=Date.UTC(2026,11,12,12);for(let i=0;i<100;i++)await darf(M,1,j);const t=tgNach();let fr=[];const env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async(mo,b)=>{fr.push(b.messages[b.messages.length-1].content);return {response:'Antwort.'}}}};const letzte=()=>t.L.filter(x=>x[0]==='sendMessage').pop()[1].text;
-  muss(await antworte(env,m('Was ist Moral?','private'),j)==='zuviel','keine Pause');muss(/Bitte/.test(letzte()),'kein Hinweis auf Bitte: '+letzte());
+  muss(await antworte(env,m('Was ist Moral?','private'),j)==='zuviel','keine Pause');muss(!/Bitte/i.test(letzte())&&/ab 14 Uhr/i.test(letzte()),'Pause-Satz: '+letzte());
   await antworte(env,m('Bitte!','private'),j+6e4);muss(fr.length===1&&fr[0].startsWith('Was ist Moral?'),'liegengebliebene Frage nicht beantwortet: '+fr[0]);muss(letzte()==='Antwort.','gesendet: '+letzte());
   await antworte(env,m('Und Glück?','private'),j+12e4);muss(await antworte(env,m('bitte','private'),j+18e4)==='bitteNein','zweite Ausnahme');muss(fr.length===1,'Modell trotzdem gefragt')});
 

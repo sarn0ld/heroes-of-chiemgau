@@ -32,15 +32,15 @@ const S={
   start:['Helge hier, der Coolste im Chiemgau, frisch aus der Taverne. Frag mich was übers Spiel – Einheiten, Zauber, Regeln oder wie die letzte Partie lief.',
     'Na, Kollege? Helge hier. Frag einfach – mit /helge oder meinem Namen.'],
   leer:['Ja?','Helge hört. Was willst du wissen?','Du musst schon was fragen, mein Lieber.'],
-  muede:['{fragen} heute, Digger – mein Kopf ist voll. Morgen wieder.',
-    'Das waren heute {fragen}. Feierabend, morgen bin ich wieder da.',
-    '{fragen} an einem Tag? Selbst ich brauch mal Pause. Morgen, Alter.'],
-  zuviel:['Langsam, Kollege – gib mir eine Stunde. Außer du sagst nett Bitte.','Ich bin cool, aber kein Fließband. In einer Stunde wieder – mit einem Bitte mach ich für die Frage eine Ausnahme.'],
+  muede:['{fragen} heute, Digger – mein Kopf ist voll. Ab {um} Uhr wieder.',
+    'Das waren heute {fragen}. Feierabend, ab {um} Uhr bin ich wieder da.',
+    '{fragen} an einem Tag? Selbst ich brauch mal Pause. Ab {um} Uhr, Alter.'],
+  zuviel:['Langsam, Kollege – ab {um} Uhr wieder.','Ich bin cool, aber kein Fließband. Ab {um} Uhr wieder.'],
   bitteNein:['Netter Versuch. Eine Ausnahme pro Stunde, Kollege.','Bitte zieht nur einmal pro Stunde, Digger.'],
   kaputt:['Da ist mir grad was durchgebrannt. Frag gleich nochmal.','Mein Kopf hakt grad. Gleich nochmal, mein Lieber.'],
   archiv:['Die Berichte kann ich grad nicht holen – Wolpis Schublade klemmt mal wieder.'],
 };
-export function satz(k,i,n){const L=S[k]||S.kaputt;return L[(i==null?Math.floor(Math.random()*L.length):i)%L.length].replace(/\{fragen\}/g,n==null?'So viele Fragen':n==1?'Eine Frage':n+' Fragen')}
+export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.floor(Math.random()*L.length):i)%L.length].replace(/\{fragen\}/g,n==null?'So viele Fragen':n==1?'Eine Frage':n+' Fragen').replace(/\{um\}/g,um||'morgen')}   /* um = Uhrzeit, ab der es weitergeht */
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
