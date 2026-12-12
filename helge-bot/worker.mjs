@@ -64,7 +64,7 @@ export async function denke(env,frage,verlauf,opt={}){
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   messages.push({role:'user',content:wo?frage+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
-  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.7,chat_template_kwargs:{enable_thinking:false}});
+  const r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}});
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo}}
 
 /* Grenzen: insgesamt pro Tag (Gratis-Kontingent) und pro Chat und Stunde (gegen Zuspammen) */
