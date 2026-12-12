@@ -53,3 +53,10 @@ Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz 
 2. Den Cloudflare-Token (`CLOUDFLARE_API_TOKEN` in GitHub, für Tests hier auch `CF_TOKEN`) um das Recht **Account → Workers AI → Read** erweitern.
 3. Helges Bot-Schlüssel als GitHub-Secret **`HELGE_TELEGRAM_TOKEN`** eintragen. `REPORT_KEY` steht als GitHub-Secret schon für Wolpi da.
 4. Auf `main` übernehmen. Der Workflow „Helge veröffentlichen“ lädt hoch, trägt die Geheimnisse ein und meldet den Webhook an.
+
+## Neuerungen und Datum
+
+- `wissen-bauen.js` holt das Datum jeder `CHANGELOG`-Nummer aus dem Git-Verlauf (erster Commit, der den Eintrag hinzufügt). Braucht die volle Geschichte (`git fetch --unshallow`; im Workflow `fetch-depth: 0`), sonst fehlt das Datum.
+- Helge bekommt jedes Mal das heutige Datum und kann so „gestern“ oder „am 11.12.“ sagen. Bei Fragen nach Neuem sind die neuesten Änderungen immer im Wissen dabei.
+- Was Helge selbst neu kann, steht in `HELGE_NEU` (`persona.mjs`) – er nennt es nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen.
+- Kurze Rückfragen: findet Wolpi zu „Und Kampagnen?“ nichts, fragt Helge ihn mit der Frage davor zusammen; „Wie stark ist der?“ nach mehreren Namen meint die zuerst genannte Einheit.

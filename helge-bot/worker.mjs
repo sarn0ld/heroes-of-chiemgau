@@ -5,13 +5,13 @@
 // (dieselbe Antwort, die Wolpi im Einzelchat gäbe, aber nicht gesendet) – so kann er alles, was Wolpi kann, und erzählt es nur kürzer.
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather, eigener Bot), REPORT_KEY (Leseschlüssel der Spielberichte).
 import {index,suche} from './suche.mjs';
-import {ANWEISUNG,satz,anrede} from './persona.mjs';
+import {ANWEISUNG,HELGE_NEU,satz,anrede} from './persona.mjs';
 import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
 export const MODELL='@cf/google/gemma-4-26b-a4b-it';
 export const GRENZE_TAG=600;const GRENZE_CHAT=100,VERLAUF=30*60e3,VERLAUF_N=4;   /* Fragen pro Tag insgesamt · pro Chat und Stunde · Gesprächsfaden 30 Minuten, letzte 4 Fragen */
-const I=index(W),GRUND=(W.find(e=>e.a==='grund')||{x:''}).x;   /* Überblick, bei jeder Frage dabei */
+const EINHEITEN=W.filter(e=>e.t.startsWith('Einheit ')).map(e=>e.t.slice(8)).sort((a,b)=>b.length-a.length),I=index(W),NEUESTE=W.find(e=>e.t.startsWith('Neueste Änderungen')),GRUND=(W.find(e=>e.a==='grund')||{x:''}).x;   /* Überblick, bei jeder Frage dabei */
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel (wie bei Wolpi, anderer Zusatz) */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('helge-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -61,11 +61,17 @@ export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?lim
 /* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
   const wo=opt.wolpi||'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
+  if(L.length&&/\b(der|die|den|dem|er|sie|ihn|ihm|das|dieser|diese|welcher)\b/i.test(frage)&&frage.split(/\s+/).length<=8&&!EINHEITEN.some(n=>frage.toLowerCase().includes(n.toLowerCase()))){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit */
+    const la=L[L.length-1].a||'';let best=null,pos=1e9;for(const n of EINHEITEN){const i=la.indexOf(n);if(i>=0&&i<pos){pos=i;best=n}}
+    if(best)frage=frage+' [gemeint ist wohl: '+best+']'}
   let wissen=suche(I,frage,wo?4000:10000);
   if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,3000).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,18)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
+  if(/\bneu|update|änderung|zuletzt|aktuell/i.test(frage)&&NEUESTE&&!wissen.includes(NEUESTE))wissen=[NEUESTE].concat(wissen).slice(0,18);   /* „Was gibt's Neues?“: die neuesten Änderungen immer dabei (die Stichwortsuche findet sonst zufällige alte) */
   const W1=wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)';
   const kontext='GRUNDWISSEN (Überblick):\n'+GRUND+'\n\nWISSEN (Einzelheiten zur Frage):\n'+W1;
-  const messages=[{role:'system',content:ANWEISUNG+'\n\n'+kontext}];
+  const heute=new Date(opt.jetzt||Date.now()),dat=d=>(+d.slice(8))+'.'+(+d.slice(5,7))+'.';
+  const ich='DEINE NEUERUNGEN (nur auf Nachfrage, neueste zuerst): '+HELGE_NEU.map(([d,x])=>'am '+dat(d)+' '+x).join(' · ')+'\n\nHEUTE ist der '+heute.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Europe/Berlin'})+'.';
+  const messages=[{role:'system',content:ANWEISUNG+'\n\n'+ich+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';
   messages.push({role:'user',content:wo?frage+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
@@ -92,7 +98,9 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const ok=await darf(M,chat,jetzt);if(ok!=='ok'){await sende(satz(ok,null,GRENZE_TAG));return ok}
   tg(env,'sendChatAction',{chat_id:chat,action:'typing'});
   const fk='faden:'+chat,f=(M&&await M.lies(fk))||[],verlauf=f.filter(v=>jetzt-v.t<VERLAUF).slice(-VERLAUF_N);
-  let a,q=[],aw='';try{const wo=await frageWolpi(env,M,chat,frage.slice(0,300));const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
+  let a,q=[],aw='';try{let wo=await frageWolpi(env,M,chat,frage.slice(0,300));
+    if(!wo&&verlauf.length&&frage.split(/\s+/).length<=5)wo=await frageWolpi(env,M,chat,(verlauf[verlauf.length-1].q+' – '+frage).slice(0,300));   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen */
+    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=wo?'wolpi':''}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n);   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a);
   if(M){await M.schreib(fk,verlauf.concat([{t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)}]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}

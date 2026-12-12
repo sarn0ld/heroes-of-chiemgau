@@ -17,7 +17,10 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
 (async()=>{
   const b=await chromium.launch(),pg=await b.newPage();
   await pg.goto('file://'+DATEI);
-  const W=await pg.evaluate(()=>{
+  /* Wann kam welche Neuerung? Erste Zeile im Git-Verlauf, die den CHANGELOG-Eintrag hinzufügt (braucht die volle Geschichte, sonst ohne Datum) */
+  const DAT={};try{let d=null;const log=require('child_process').execSync(`git log --reverse --format=@@%as -p -U0 -G'\\[[0-9]+,"' -- heroes-of-chiemgau/index.html`,{cwd:path.join(__dirname,'..'),maxBuffer:1<<28}).toString();
+    for(const l of log.split('\n')){if(l.startsWith('@@20')){d=l.slice(2,12);continue}if(l[0]==='+'&&!l.startsWith('+++'))for(const m of l.matchAll(/\[(\d+),"/g))if(!DAT[m[1]])DAT[m[1]]=d}}catch(e){console.warn('ohne Datum:',e.message)}
+  const W=await pg.evaluate((DAT)=>{
     const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
     const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+({gold:'Gold',wood:'Holz',ore:'Erz',crystal:'Kristall',salt:'Salz',gem:'Edelsteine',sulfur:'Schwefel',merc:'Quecksilber'}[k]||k)).join(', ');
     const out=[],add=(t,x,a)=>out.push({t,x:a==='grund'?x:txt(x),a:a||'daten'});   /* Grundwissen behält seine Zeilen (Tabelle) */
@@ -70,8 +73,9 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     const hp=document.createElement('div');try{const alt=window.modal;window.modal=h=>{hp.innerHTML=h};A.help();window.modal=alt}catch(e){}
     hp.querySelectorAll('p,li').forEach(p=>{const x=txt(p.innerHTML);if(x.length>20)add('Anleitung: '+x.split(':')[0].slice(0,40),x,'anleitung')});
     /* Changelog: was wann neu kam */
-    for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}: ${x}`,'neu');
-    add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+': '+x).join(' · ')}`,'daten');
+    const wann=n=>{const d=DAT[n];return d?' (am '+(+d.slice(8))+'.'+(+d.slice(5,7))+'.'+d.slice(0,4)+')':''};
+    for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}${wann(n)}: ${x}`,'neu');
+    add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+wann(n)+': '+x).join(' · ')}`,'daten');
     /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
     for(const k in CAMP){if(k==='tut')continue;const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(String).join('; '):'';
       add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}
@@ -88,7 +92,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
       'FÄHIGKEITEN: '+Object.values(SK).map(S=>S.n).join(', ')+'. ARTEFAKTE: '+Object.values(ART).filter(a=>!a.q).map(a=>a.n).join(', ')+'.',
       'KARTEN: '+Object.keys(MAPN).map(k=>txt(MAPN[k])).join(', ')+'. HELDEN zum Auswählen: '+(DEF_NAMES.ally||[]).map(h=>h.split(' – ')[0]).join(', ')+'; Gegner u. a. '+(DEF_NAMES.enemy||[]).map(h=>h.split(' – ')[0]).join(', ')+'.'
      ].join('\n\n'),'grund')}
-    return out});
+    return out},DAT);
   await b.close();
   /* Code: erlaubte Abschnitte, Zeile für Zeile zu Stücken bis ~1500 Zeichen */
   const src=fs.readFileSync(DATEI,'utf8'),zeilen=src.split('\n');let ab='',stueck=[],n=0;const code=[];

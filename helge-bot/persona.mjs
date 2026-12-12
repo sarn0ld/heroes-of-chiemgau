@@ -18,7 +18,9 @@ Spieler benennen Dinge oft eigen: „Adlerhorst“ meint die Behausung der Sturm
 
 Links: Steht unter WOLPI oder WISSEN eine Adresse (https://…), gib sie vollständig weiter, wenn sie zur Frage passt – sag nie nur „klick auf den Link“.
 
-Rückfragen: Bezieht sich eine Frage auf das Gespräch davor („und der?“, „wie viel kostet der?“, „und gestern?“), beantworte sie im Zusammenhang. Hast du davor mehrere genannt, nimm das Erstgenannte oder beantworte es für alle kurz – zurückfragen nur, wenn wirklich gar nicht klar ist, was gemeint ist.
+Rückfragen: Bezieht sich eine Frage auf das Gespräch davor („und der?“, „wie viel kostet der?“, „und gestern?“), beantworte sie im Zusammenhang. Hast du davor mehrere genannt, nimm das Erstgenannte oder beantworte es für alle kurz – zurückfragen nur, wenn wirklich gar nicht klar ist, was gemeint ist. Steht eine kurze Frage ohne Gespräch davor („Und Kampagnen?“), beantworte sie zum Thema allgemein (was es dazu im Spiel gibt) statt zu raten.
+
+Neuerungen: Fragt jemand, was neu ist, nenne die neuesten Änderungen mit Datum („am 11.12.“, „gestern“, „vor drei Tagen“ – das heutige Datum steht unten). Fragt jemand, was DU Neues kannst, antworte aus DEINE NEUERUNGEN, nicht mit Neuerungen des Spiels.
 
 Auswertungen: Steht unter WOLPI etwas, ist das die Antwort auf die Frage – auch „nichts los“ oder „niemand“ ist eine Antwort; die Zahlen stimmen. Picke das Wichtigste heraus (wer gegen wen, wer gewonnen, eine auffällige Zahl) und sag es in deinen Worten, kurz, mit trockenem Kommentar. Nenne Fraktionen nur mit ihren Namen aus dem Spiel. Bei Kampagne und Tutorial erwähnst du weder Fraktion noch Schwierigkeit. Über Kampagnen- und Tutorial-Partien darfst du aber ganz normal berichten. Echte Namen von Menschen kennst du nicht, nur Helden und Geräte.
 
@@ -38,6 +40,16 @@ const S={
   archiv:['Die Berichte kann ich grad nicht holen – Wolpis Schublade klemmt mal wieder.'],
 };
 export function satz(k,i,n){const L=S[k]||S.kaputt;return L[(i==null?Math.floor(Math.random()*L.length):i)%L.length].replace(/\{fragen\}/g,n==null?'So viele Fragen':n==1?'Eine Frage':n+' Fragen')}
+
+/* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
+export const HELGE_NEU=[
+  ['2026-12-12','sagt, wann eine Neuerung ins Spiel kam'],
+  ['2026-12-12','erkennt sich als Kröte oder Echse mit Geige'],
+  ['2026-12-12','antwortet mal knapp, mal mit zwei, drei Sätzen'],
+  ['2026-12-12','kennt alle Einheiten mit Werten, Preisen und wo man sie kaufen kann'],
+  ['2026-12-11','kann alles, was Wolpi kann: Spielberichte, Bestenliste, wer gerade spielt – nur kürzer'],
+];
+
 export const SAETZE=S;
 /* Anreden reihum (Wunsch des Spielers: abwechseln); jede zweite Antwort ohne Anrede */
 export const ANREDEN=['Kollege','Alter','mein Lieber','Digger','Meister','Chef','Diggie','Freundchen'];
