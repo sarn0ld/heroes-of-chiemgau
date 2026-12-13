@@ -1699,7 +1699,7 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
-T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten)',async pg=>{
+T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten), hinter dem Boss ist man vor Feinden auf der anderen Seite sicher',async pg=>{
  const r=await pg.evaluate(()=>{window.HB_FEST=1;__start({map:'hinterm',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',diff:'normal'},{ai:true,fac:'stronghold',diff:'normal'},{ai:true,fac:'kingdom',diff:'normal'}]});delete window.HB_FEST;
   const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p),c={};
   const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),b=bosses.reduce((a,x)=>Math.hypot(x.x-t.x,x.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?x:a),base=b.n*U[b.t].aiv;
@@ -1712,8 +1712,14 @@ T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für
   /* bündeln: jeder Held allein zu schwach, zusammen reicht es */
   const h2=G.heroes.find(x=>x.owner===p&&x!==h);h.army=army(1.0,2);h2.army=army(1.0,2);t.gar=emptyArmy();G.day=4;c.plan=aiPassBoss(p);c.planM=c.plan&&c.plan.m.id===h.id||c.plan&&c.plan.m.id===h2.id;c.planB=c.plan&&c.plan.b===b;
   h.army=army(0.6,2);h2.army=army(0.6,2);G.day=5;c.ohne=aiPassBoss(p);h.army=army(3.2,2);G.day=6;c.allein=aiPassBoss(p);
+  /* Reichweite eines Feindes endet am Boss: vor dem Pass erreichbar, dahinter nicht */
+  {const ring=[];for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++)if(Math.max(Math.abs(xx),Math.abs(yy))===2&&TER[G.terr[idx(b.x+xx,b.y+yy)]].p&&!objAt(idx(b.x+xx,b.y+yy)))ring.push([b.x+xx,b.y+yy]);const cd=([x,y])=>Math.hypot(x-(G.W>>1),y-(G.H>>1));ring.sort((u,v)=>cd(u)-cd(v));/* Pass: das passierbare Feld zwei vor dem Boss (zur Mitte) und zwei dahinter (zum Tal) */
+   const e=G.heroes.find(x=>x.owner===0),vo=ring[0],q=ring[ring.length-1];e.x=vo[0];e.y=vo[1];const dx=Math.sign(vo[0]-b.x),dy=Math.sign(vo[1]-b.y);
+   c.passFrei=TER[G.terr[idx(e.x,e.y)]].p&&TER[G.terr[idx(q[0],q[1])]].p;const R=aiReachMap(e);c.vorn=R[idx(b.x+dx,b.y+dy)];c.hinten=R[idx(q[0],q[1])];
+   const keep=G.objs;G.objs=G.objs.filter(o=>o!==b);c.ohneBoss=aiReachMap(e)[idx(q[0],q[1])];G.objs=keep;e.x=G.W>>1;e.y=G.H>>1}
   P.diff='easy';G.day=7;h.army=army(1.6,2);h2.army=army(1.6,2);c.leicht=aiPassBoss(p);delete c.plan;return c});
  eq(r.start,6,'Boss auf normal');eq(r.wachs,'6,7,7,8','Boss wächst nur jede zweite Woche');ok(r.monWachs,'andere Kreaturen wachsen nicht mehr jede Woche');
+ ok(r.passFrei,'Pass nicht gerade');eq(r.vorn,1,'Feld vor dem Boss');eq(r.hinten,0,'Feld hinter dem Boss gilt als erreichbar');eq(r.ohneBoss,1,'ohne Boss nicht erreichbar');
  eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
  eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2');eq(r.capCG,1,'andere Karte unverändert');eq(r.angeheuert,1,'zweiter Held nicht angeheuert');
  ok(r.planM&&r.planB,'nicht gebündelt');eq(r.ohne,null,'gebündelt, obwohl es nicht reicht');eq(r.allein,null,'gebündelt, obwohl der Haupt-Held allein reicht');eq(r.leicht,null,'leicht bündelt')});

@@ -2203,9 +2203,11 @@ function objValue(h,o,P){
 function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e)}))}
 function aiDanger(th,i){return th.some(e=>e.m[i])}
 /* Wohin kommt ein Held im nächsten Zug wirklich (echte Geländekosten, volle Bewegung) – und wen kann er von dort angreifen (Nachbarfelder)? Je Tag zwischengespeichert. */
-function aiReachMap(e,f=1){const key=e.id+':'+e.x+','+e.y+':'+f;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
+function aiReachMap(e,f=1){const bs=G.objs.filter(o=>o.type==='mon'&&o.boss),key=e.id+':'+e.x+','+e.y+':'+f+':'+bs.length;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
  const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e)*f;d[s0]=0;hp.push(0,s0);
- while(hp.size){const [c,u]=hp.pop();if(c>d[u])continue;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p)continue;
+ /* Pass-Bosse („Hinterm Berg“): wer neben einen Boss tritt, muss kämpfen und bleibt stehen – hinter dem Boss ist man vor einem Feind auf der anderen Seite diesen Zug sicher (Wunsch des Spielers, 12/2026). Schlägt er den Boss, sieht der Computer im nächsten Zug seine geschwächte Armee. Andere Monster zählen wie bisher nicht. */
+ const halt=new Uint8Array(N);for(const b of bs)for(const [dx,dy] of D8)if(inMap(b.x+dx,b.y+dy))halt[idx(b.x+dx,b.y+dy)]=1;
+ while(hp.size){const [c,u]=hp.pop();if(c>d[u])continue;if(halt[u]&&u!==s0)continue;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p)continue;
   const nc=c+tcost(e,v)*(dx&&dy?1.414:1);if(nc<=mp&&nc<d[v]){d[v]=nc;hp.push(nc,v)}}}
  const r=new Uint8Array(N);for(let k=0;k<N;k++)if(d[k]<Infinity){r[k]=1;const x=k%W,y=(k/W)|0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy))r[idx(x+dx,y+dy)]=1}
  return UI.aiRC[key]=r}
