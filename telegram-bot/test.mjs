@@ -145,13 +145,13 @@ await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirg
     const r=await worker.fetch(new Request('https://bot.test/b'),env2(),null),t=await r.text();wahr(!t.includes('campT')&&t.includes('camp1'),'Übersicht');gleich((await worker.fetch(new Request('https://bot.test/b/kampagne/campT'),env2(),null)).status,404)}finally{n.ende()}});
   const n=netz2(Object.assign({},SPIELE,{on1:Object.assign({},SPIELE.on1,{devs:{0:{uid:'bhozkk3c9a'},1:{uid:'265zohaded'}}})}));try{await sag(env2(),'/analyse online');wahr(gesendet(n)[0].text.includes('keine beendete Partie'),'Online nur Testgeräte')}finally{n.ende()}});
 
-await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Tutorials, Testgeräte)',async()=>{
-  const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))},tutN:{id:'tutN',state:JSON.stringify(stand({camp:{c:'tut',m:0,done:[],goal:[]}}))}}),{cl:3});
+await T('Runde: ohne Heimatgruppe nichts; beim ersten Mal nur merken; dann genau die neu beendeten Partien einmal (keine Abbrüche, Einzelspiele, Tutorials, Testgeräte; Kampagne nur ganz geschafft)',async()=>{
+  const M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:{id:'campN',state:JSON.stringify(stand({camp:{c:'maibaum',m:4,done:['tatort'],goal:[]}}))},tutN:{id:'tutN',state:JSON.stringify(stand({camp:{c:'tut',m:0,done:[],goal:[]}}))},campK:{id:'campK',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))},campV:{id:'campV',state:JSON.stringify(stand({camp:{c:'maibaum',m:4,done:[],goal:[]}}))}}),{cl:3});
   try{gleich(await runde(e,840),'keine Gruppe');gleich(n.tgRufe.length,0);M.m.set('gruppe',-5);
     gleich(await runde(e,840),0,'erste Runde');gleich(gesendet(n).length,0);gleich([M.m.get('zeit'),M.m.get('chg')],[840,3]);
     gleich(await runde(e,860),1,'Online-Partie, zu Ende bei 850');let g=gesendet(n);gleich(g.length,1);gleich(g[0].chat_id,-5);wahr(g[0].text.includes('Eilmeldung')&&JSON.stringify(g[0].reply_markup).includes('/b/online/on1'),'on1 gemeldet');wahr(!JSON.stringify(g[0].reply_markup).includes('w:momente'),'Knöpfe wie in der Gruppe');
     gleich(await runde(e,870),0,'nicht doppelt');
-    n.tgRufe.length=0;await mitListe([R('soloN',1004,{}),R('tutN',1005,{camp:'tut:0',uid:'u9'}),R('campX',1003,{camp:'maibaum:1',kind:'abort'}),R('campE',1002,{camp:'maibaum:1',uid:'mynppp8udn'}),R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{
+    n.tgRufe.length=0;await mitListe([R('soloN',1004,{}),R('tutN',1005,{camp:'tut:0',uid:'u9'}),R('campX',1003,{camp:'maibaum:1',kind:'abort'}),R('campE',1002,{camp:'maibaum:4',uid:'mynppp8udn',pl:[{ai:false}]}),R('campK',1006,{camp:'maibaum:1',uid:'u9',pl:[{ai:false}]}),R('campV',1007,{camp:'maibaum:4',uid:'u9',win:1,pl:[{ai:false},{ai:true}]}),R('campN',1001,{camp:'maibaum:4',uid:'u9',pl:[{ai:false}]})],async()=>{
       gleich(await runde(e,1100),1);g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/campN'),'nur campN');gleich(await runde(e,1200),0,'nicht doppelt')});
     n.tgRufe.length=0;gleich(await runde(Object.assign({},e,{REPORT_KEY:'falsch'}),1300),0,'Server weg: still')}finally{n.ende()}});
 
@@ -238,11 +238,11 @@ await T('Sticker im Chat: von sich aus höchstens einer je Viertelstunde und Gru
   const n3=netz2(SPIELE);try{await sag(Object.assign({},ENV),'Guten Morgen!',G);gleich(kleber(n3).length,0,'ohne Gedächtnis von sich aus nichts')}finally{n3.ende()}});
 
 await T('Sticker vor Wolpis Meldungen: Eilmeldung, Extrablatt, /stand – Sticker zuerst, dann der Text; mit Bremse fällt nur der Sticker weg',async()=>{
-  const K=()=>({state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}))}),M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:Object.assign({id:'campN'},K()),campM:Object.assign({id:'campM'},K())}),{cl:3});M.m.set('gruppe',-5);
+  const K=()=>({state:JSON.stringify(stand({camp:{c:'maibaum',m:4,done:['tatort'],goal:[]}}))}),M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:Object.assign({id:'campN'},K()),campM:Object.assign({id:'campM'},K())}),{cl:3});M.m.set('gruppe',-5);
   const folge=()=>n.tgRufe.filter(r=>/^send/.test(r[0])).map(r=>r[0]==='sendSticker'?r[1].sticker.replace('id-',''):'T');
   try{await runde(e,900);gleich(folge(),[]);n.o.cl=4;gleich(await runde(e,910),1);gleich(folge(),['extrablatt','T']);
-    n.tgRufe.length=0;await mitListe([R('campN',1001,{camp:'maibaum:1',uid:'u9'})],async()=>{gleich(await runde(e,1100),1)});gleich(folge(),['T'],'Bremse: Meldung ohne Sticker');
-    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:1',uid:'u8'})],async()=>{await runde(e,1300)});wahr(['glueckwunsch','eilmeldung','na-endlich','des-ging-schnell'].includes(folge()[0])&&folge()[1]==='T'&&folge().length===2,folge().join());
+    n.tgRufe.length=0;await mitListe([R('campN',1001,{camp:'maibaum:4',uid:'u9',pl:[{ai:false}]})],async()=>{gleich(await runde(e,1100),1)});gleich(folge(),['T'],'Bremse: Meldung ohne Sticker');
+    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:4',uid:'u8',pl:[{ai:false}]})],async()=>{await runde(e,1300)});wahr(['glueckwunsch','eilmeldung','na-endlich','des-ging-schnell'].includes(folge()[0])&&folge()[1]==='T'&&folge().length===2,folge().join());
     n.tgRufe.length=0;await sag(e,'/stand',{id:-5,type:'supergroup'});gleich(folge(),['schlafen','T'],'/stand ist direkt: trotz Bremse (nichts läuft: Wolpi schläft)')}finally{n.ende()}
   gleich(bericht({meta:meta({win:1}),st:stand(),D,extra:{art:'solo'}}).laune,'niederlage');gleich(bericht({meta:meta({camp:'maibaum:1'}),st:stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}),D,extra:{art:'kampagne',versuche:3}}).laune,'endlich');gleich(bericht({meta:meta(),st:stand(),D,extra:{art:'solo'}}).laune,'sieg')});
 
