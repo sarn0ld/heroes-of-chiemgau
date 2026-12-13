@@ -2133,7 +2133,7 @@ function leaveForHuman(o,p){if(!G.players[p]||G.players[p].ai===false)return fal
 function aiTownTurn(t){
  const P=G.players[t.owner];
  /* ohne Helden 2500 Gold fürs Anheuern zurückhalten (nicht verbauen, nicht verrekrutieren) */
- const reserve=()=>!G.heroes.some(h=>h.owner===t.owner)&&G.objs.some(o=>o.type==='town'&&o.owner===t.owner&&o.b.tavern)?Math.min(2500,P.res.gold):0;
+ const reserve=()=>(!G.heroes.some(h=>h.owner===t.owner)||aiHbHire(t))&&G.objs.some(o=>o.type==='town'&&o.owner===t.owner&&o.b.tavern)?Math.min(2500,P.res.gold):0;/* Hinterm Berg: auch für den zweiten und dritten Helden */
  let keep=reserve();P.res.gold-=keep;
  if(!t.built){const pr=pDiff(t.owner)==='easy'?PRIO:PRIO_M;for(const id of pr){if(t.b[id])continue;const b=townBuilds(t).find(x=>x.id===id);if(!b||!b.req.every(r=>t.b[r]))continue;
   if(!canAfford(P,b.cost))aiMarket(P,t.owner,b.cost);if(canAfford(P,b.cost)){doBuild(t,id);break}if(['d3','d4','hall2','d5','d6'].includes(id)&&G.day>3)break}}
@@ -2148,13 +2148,15 @@ function aiTownTurn(t){
   if(addUnits(t.gar,u,n)){t.av[k]-=n;pay(P,{gold:U[u].cost.gold*n,crystal:(U[u].cost.crystal||0)*n})}}
  P.res.gold+=keep;
  const nh=G.heroes.filter(h=>h.owner===t.owner&&!h.stay).length;
- if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<aiHeroCap(t.owner)&&P.res.gold>=3500&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
+ if(t.b.tavern&&!(pDiff(t.owner)!=='easy'&&aiTownDanger(t))&&nh<aiHeroCap(t.owner)&&P.res.gold>=(aiHbHire(t)?2500:3500)&&!heroAt(idx(t.x,t.y))){if(P.tav&&P.tav.length)rehireHero(t,P.tav[0]);else hireHero(t)}
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)aiTakeGar(t,h);
  if(P.res.gold>4000)for(const arr of [t.gar,h&&h.owner===t.owner?h.army:null])if(arr)for(let i=6;i>=0;i--)upgradeStack(t,arr,i,P);
  aiStock(P,t.owner);
 }
+/* Hinterm Berg: fehlt dem Computer ein Held bis zur Höchstzahl, hält diese Stadt (mit Taverne, ohne Helden darin) das Gold fürs Anheuern zurück – sonst ist es jeden Tag verbaut (in den Partien der Spieler gab es den zweiten Helden erst an Tag 17) */
+function aiHbHire(t){return G.map==='hinterm'&&!!t.b.tavern&&pDiff(t.owner)!=='easy'&&G.players[t.owner].bot&&!heroAt(idx(t.x,t.y))&&G.heroes.filter(h=>h.owner===t.owner&&!h.stay).length<aiHeroCap(t.owner)}
 /* Höchstzahl Helden der KI: brutal sofort bis 5; schwer bis 3 – bei viel Gold (ab 20 000) auch vor Tag 20 (10 000 war in der Simulation zu stark: 4 % statt 1/8 Siege); sonst langsam mehr */
-function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10)));if(d==='brutal'){const base=Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7)));return aiMoreHeroesUseful(p)?5:base}if(d==='hard'&&G.players[p].res.gold>=20000)return 3;return slow}
+function aiHeroCap(p){const d=pDiff(p),slow=Math.min(3,1+Math.floor(G.day/(G.map==='hh'?6:10))+(G.map==='hinterm'&&d!=='easy'&&G.day>=2?1:0)/* Hinterm Berg: zweiter Held ab Tag 2 – im eigenen Tal gibt es viel einzusammeln, mit einem Helden blieben Minen und Schätze bis zum Durchbruch liegen */);if(d==='brutal'){const base=Math.min(4,1+Math.floor(G.day/(G.map==='hh'?4:7)));return aiMoreHeroesUseful(p)?5:base}if(d==='hard'&&G.players[p].res.gold>=20000)return 3;return slow}
 /* schwer: liegt der Computer ab Tag 5 weit zurück (stärkster menschlicher Gegner mehr als 1,75-mal so stark, Helden + Garnisonen; andere Computer zählen nicht), holt sein Haupt-Held zuerst die ganze Garnison und nimmt dann die nächste schlagbare neutrale Stadt (aiBehindGoal) – damit er nach einer Niederlage nicht sofort rausfliegt. Gleichauf oder vorn ändert sich nichts (gegen „Spaziergänge“, damit schwer gleichmäßig schwer ist). Ein früherer zweiter Held half nicht (MESSUNGEN.md) */
 let AI_BEHIND_F=1.75,AI_BEHIND_DAY=5;/* let: Messungen schalten die Regel mit AI_BEHIND_DAY=9999 ab *//* let: Messungen schalten per SET ab */
 /* Haupt-Held eines weit zurückliegenden Computers (schwer) mit nur einer Stadt: liefert diese Stadt, sonst null */
@@ -2190,7 +2192,7 @@ function objValue(h,o,P){
   case 'well':return h.mana<maxMana(h)*0.4&&!h.vis['w'+G.day]&&h.spells.length?300:0;
   case 'shrine':return h.spells.includes(o.sp)?0:700;
   case 'stone':return h.vis['s'+o.id]?0:o.view?500:1600;
-  case 'mon':{const base=o.n*U[o.t].aiv,ok=hardish(h.owner)?hs>monThreat(o)*(UI.aiMainId===h.id?1.9:1.5)/* schwer/brutal: vorsichtig, Hauptheld trägt die ganze Armee */:hs>base*1.6;return ok?base*0.4+400:0}
+  case 'mon':{const base=o.n*U[o.t].aiv;if(U[o.t].boss)return hs>base*AI_BOSS_F?AI_BOSS_V+base*0.4:0;/* Pass-Boss („Hinterm Berg“): Angriff und Verteidigung 22 – der übliche Wert unterschätzt ihn stark (mit 1,6-facher Stärke verloren Computer in den Partien der Spieler jedes Mal die ganze Armee); dafür ist der Durchbruch dann das wichtigste Ziel */const ok=hardish(h.owner)?hs>monThreat(o)*(UI.aiMainId===h.id?1.9:1.5)/* schwer/brutal: vorsichtig, Hauptheld trägt die ganze Armee */:hs>base*1.6;return ok?base*0.4+400:0}
   case 'town':
    if(o.owner===h.owner){const gs=armyStr(o.gar);return gs>hs*0.15&&gs>300?gs*0.9:0}
    if(ally(o.owner,h.owner))return 0;
@@ -2252,6 +2254,7 @@ async function aiHeroTurn(h){
   if(th.length&&aiDanger(th,here))for(const t of G.objs)if(t.type==='town'&&t.owner===h.owner)consider(idx(t.x,t.y),30000,'r'+t.id);
   {const m=aiMain(h.owner),br=pDiff(h.owner)==='brutal',bg=br&&m&&m!==h?aiBundleGoal(h.owner):null;/* brutal: nur bündeln, wenn der Haupt-Held damit eine Garnison schlagen kann, die er allein nicht schafft */
    if(m&&m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(m.x,m.y))&&(!br||bg))consider(idx(m.x,m.y),br?12000+hs:5000+hs*0.5,'m'+m.id,findPaths(h,true))}
+  {const pb=aiPassBoss(h.owner);if(pb&&pb.m!==h&&h.army.filter(Boolean).length>1&&!aiDanger(th,idx(pb.m.x,pb.m.y)))consider(idx(pb.m.x,pb.m.y),20000+hs,'m'+pb.m.id,findPaths(h,true))}/* Hinterm Berg: Truppen zum Haupt-Helden bringen, damit er den Pass-Boss schlägt */
   {const home=aiBehindGoal(h);if(home){/* weit zurück: oberste Priorität – erst die Garnison holen, dann die nächste schlagbare neutrale Stadt */
    const gs=armyStr(home.gar);if(gs>300&&gs>hs*0.1&&idx(home.x,home.y)!==here)consider(idx(home.x,home.y),50000,'o'+home.id);
    else for(const o of G.objs){if(o.type!=='town'||o.owner>=0||townGrace(o,h.owner)||leaveForHuman(o,h.owner))continue;if(hs>armyStr(o.gar)*1.15*1.3)consider(idx(o.x,o.y),50000,'o'+o.id)}}}
@@ -2293,6 +2296,18 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
  const safe=i=>ownTownAt(i,h.owner)||(!aiDanger(th,i)&&!objAt(i)&&!heroAt(i));
  for(let k=j;k>=0;k--)if(safe(steps[k]))return steps.slice(0,k+1);
  return null}
+/* „Hinterm Berg“ (Wunsch des Spielers, 12/2026): Ein Computer kam oft nie durch den Pass – allein war kein Held stark genug für den Boss, zusammengelegt wurde nicht.
+   Steht der Boss vor dem eigenen Tal noch und reichen alle Helden und Garnisonen zusammen (90 %) für die nötige Übermacht AI_BOSS_F, der Haupt-Held allein aber nicht,
+   liefert das {m:Haupt-Held,b:Boss}: die anderen Helden bringen ihm dann ihre Truppen (aiHeroTurn), die Garnison holt er wie sonst auch in der Stadt ab. Sonst null. Alle Stufen außer leicht, je Tag einmal. */
+let AI_BOSS_F=2.6,AI_BOSS_V=15000,AI_HB_BUND=true;/* let: Messungen schalten um */
+function aiPassBoss(p){const P=G.players[p];if(G.map!=='hinterm'||!AI_HB_BUND||!P.bot||pDiff(p)==='easy')return null;const key=G.day+':'+G.heroes.length;if(P._pb&&P._pb.k===key)return P._pb.v;let v=null;
+ const hs=G.heroes.filter(h=>h.owner===p&&!h.stay);let m=null,ms=-1;for(const h of hs){const s=armyStr(h.army,h)*(1+0.1*h.level);if(s>ms){ms=s;m=h}}
+ if(m){const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),near=(t,b)=>Math.max(Math.abs(t.x-b.x),Math.abs(t.y-b.y));
+  const mine=new Set();for(const t of G.objs)if(t.type==='town'&&t.owner===p&&Math.max(Math.abs(t.x-(G.W>>1)),Math.abs(t.y-(G.H>>1)))>12&&bosses.length)/* Talstädte, nicht die Festung in der Mitte */{const b=bosses.reduce((a,c)=>near(t,c)<near(t,a)?c:a);if(near(t,b)<=24)mine.add(b)}/* der Boss vor dem eigenen Tal (jedem eigenen Tal) */
+  if(mine.size){const PP=findPaths(m,true);let b=null,bd=Infinity;for(const c of mine){const d=Math.min(...D8.map(([dx,dy])=>inMap(c.x+dx,c.y+dy)?PP.dist[idx(c.x+dx,c.y+dy)]:Infinity));if(d<bd){bd=d;b=c}}
+   if(b&&bd<Infinity){const need=b.n*U[b.t].aiv*AI_BOSS_F,all=hs.reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0);
+    if(armyStr(m.army,m)<=need&&all*0.9>need)v={m,b}}}}
+ Object.defineProperty(P,'_pb',{value:{k:key,v},configurable:true,enumerable:false});return v}/* nicht im Spielstand */
 /* merkt sich den Tag, seit dem die KI keinen Helden mehr hat (für das Anheuern nach spätestens 3 Tagen) */
 function aiNoHero(p){const P=G.players[p];if(G.heroes.some(h=>h.owner===p))delete P.noHero;else if(P.noHero==null)P.noHero=G.day}
 /* Kampagne: wichtige Gegner (respawn) sitzen nie in der Taverne fest – zu Beginn ihres Zuges stehen sie kostenlos in einer eigenen Stadt mit Taverne wieder auf, ohne Heldengrenze und Gefahrenprüfung (Wunsch des Spielers) */

@@ -6,7 +6,7 @@
    MENSCH_H: Helden ab Tag 2. Ohne Gold-Zuschlag der Stufe (Spieler 0 gilt in der Simulation als Computer). Bewährt: MENSCH=6,0.7.
    MENSCH_BOSS: eigene Übermacht für Pass-Bosse („Hinterm Berg“) – ein Boss ist kein Gelegenheitskampf, den greift man gezielt an, sobald es sicher reicht.
    MENSCH_ALLE=1: das Modell gilt für alle Spieler (vier „Menschen“ gegeneinander, z. B. tests/fairness-hb.js). */
-{const mm=p=>p===0||(window.MENSCH_ALLE&&p>=0);const _ov=objValue;objValue=function(h,o,P){const v=_ov(h,o,P);if(!mm(h.owner)||v<=0)return v;const hs=armyStr(h.army,h);
+{const mm=p=>p===0||(window.MENSCH_ALLE&&p>=0);const _ov=objValue;objValue=function(h,o,P){if(o.type==='mon'&&U[o.t].boss&&window.MENSCH_BOSS&&mm(h.owner)){const b=o.n*U[o.t].aiv;return armyStr(h.army,h)>=b*window.MENSCH_BOSS?b*0.4+400:0}/* Pass-Boss: nur die eigene Übermacht zählt, nicht die der KI (AI_BOSS_F) */const v=_ov(h,o,P);if(!mm(h.owner)||v<=0)return v;const hs=armyStr(h.army,h);
   if(o.type==='mon'&&hs<o.n*U[o.t].aiv*(U[o.t].boss&&window.MENSCH_BOSS||window.MENSCH_MON))return 0;return v};
  const _cap=aiHeroCap;aiHeroCap=function(p){const c=_cap(p);return mm(p)&&G.day>=2?Math.max(c,window.MENSCH_H||2):c};
  const _inc=income;income=function(p){const r=_inc(p);if(mm(p)&&G.players[p].ai&&pDiff(p)==='hard')r.gold-=500;if(mm(p)&&G.players[p].ai&&pDiff(p)==='brutal')r.gold-=1000;return r};
