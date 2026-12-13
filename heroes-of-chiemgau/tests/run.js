@@ -1703,6 +1703,7 @@ T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für
  const r=await pg.evaluate(()=>{window.HB_FEST=1;__start({map:'hinterm',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',diff:'normal'},{ai:true,fac:'stronghold',diff:'normal'},{ai:true,fac:'kingdom',diff:'normal'}]});delete window.HB_FEST;
   const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p),c={};
   const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),b=bosses.reduce((a,x)=>Math.hypot(x.x-t.x,x.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?x:a),base=b.n*U[b.t].aiv;
+  c.start=b.n;const mon=G.objs.find(o=>o.type==='mon'&&!o.boss),m0=mon.n;UI.sim=true;const wachs=[];for(const d of [7,14,21,28]){G.day=d;newDay();wachs.push(b.n)}c.wachs=wachs.join();c.monWachs=mon.n>m0+2;b.n=c.start;/* Bosse wachsen nur jede zweite Woche (Tag 15, 29), andere Kreaturen jede */
   const army=(f,k)=>{const a=emptyArmy(),n=Math.max(1,Math.ceil(f*base/k/U.wraith.aiv));for(let i=0;i<k;i++)a[i]={t:i?'skel2':'wraith',n:i?Math.ceil(n*U.wraith.aiv/U.skel2.aiv):n};return a};
   h.army=army(1.2,1);c.zuSchwach=objValue(h,b,P);h.army=army(3.2,1);c.stark=objValue(h,b,P);
   G.day=1;c.cap1=aiHeroCap(p);G.day=2;c.cap2=aiHeroCap(p);G.map='chiemgau';c.capCG=aiHeroCap(p);G.map='hinterm';
@@ -1712,6 +1713,7 @@ T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für
   const h2=G.heroes.find(x=>x.owner===p&&x!==h);h.army=army(1.0,2);h2.army=army(1.0,2);t.gar=emptyArmy();G.day=4;c.plan=aiPassBoss(p);c.planM=c.plan&&c.plan.m.id===h.id||c.plan&&c.plan.m.id===h2.id;c.planB=c.plan&&c.plan.b===b;
   h.army=army(0.6,2);h2.army=army(0.6,2);G.day=5;c.ohne=aiPassBoss(p);h.army=army(3.2,2);G.day=6;c.allein=aiPassBoss(p);
   P.diff='easy';G.day=7;h.army=army(1.6,2);h2.army=army(1.6,2);c.leicht=aiPassBoss(p);delete c.plan;return c});
+ eq(r.start,6,'Boss auf normal');eq(r.wachs,'6,7,7,8','Boss wächst nur jede zweite Woche');ok(r.monWachs,'andere Kreaturen wachsen nicht mehr jede Woche');
  eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
  eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2');eq(r.capCG,1,'andere Karte unverändert');eq(r.angeheuert,1,'zweiter Held nicht angeheuert');
  ok(r.planM&&r.planB,'nicht gebündelt');eq(r.ohne,null,'gebündelt, obwohl es nicht reicht');eq(r.allein,null,'gebündelt, obwohl der Haupt-Held allein reicht');eq(r.leicht,null,'leicht bündelt')});

@@ -1052,7 +1052,7 @@ const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,/* Festung Reit im Winkl in der
   {k:'sued',q:3,n:'Tirol',tn:'Walchsee',kurz:'Walchsee',pn:'Eggenalm',boss:'hb_kaser',gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn'],an:['Gwirchtalm','Stallenalm'],see:'Walchsee',orte:[['Kössen',43,60],['Waidring',64,67]]}],
  zier:[[50.5,33,1.5,.9,'Lödensee',50.5,31.6],[50.5,39.2,1.5,.9,'Weitsee',50.5,41]],/* Zierseen im Fels neben dem Ostpass (nicht begehbar, ändern nichts) */
  mitteAlm:['Hindenburghütte','Nattersbergalm','Winklmoosalm','Hemmersuppenalm'],schatz:['Schmugglergold vom Klobenstein','Zollkasse am Masererpass','Flößerschatz vom Weitsee','Säumerschatz der Eggenalm']};
-let HB_BOSS=4;/* Bosse je Pass auf „normal“ (wachsen wie alle Kreaturen wöchentlich); gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
+let HB_BOSS=6;/* Bosse je Pass auf „normal“ – seit 13.12.2026 6 statt 4 und sie wachsen nur jede zweite Woche (Tag 15, 29, …), Wunsch des Spielers: Arne brach mit 4 schon an Tag 4 durch; ab Woche 4 so stark wie vorher (KARTE-HINTERM-BERG.md). Früher gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
 /* Feld (x,y) um q Vierteldrehungen im Uhrzeigersinn um die Festung drehen */
 function hbRot(x,y,q){for(;q>0;q--)[x,y]=[HB.W-1-y,x];return [x,y]}
 /* Wegkosten von Feld s zu allen Feldern (nur Gelände, ohne Objekte); ok(i) kann Felder ausschließen */
@@ -1381,7 +1381,7 @@ function newDay(){
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
  for(const t of G.objs){if(t.type!=='town')continue;t.built=false;
   if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
- if(week){for(const o of G.objs)if(o.type==='mon')o.n=Math.ceil(o.n*1.08);toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
+ if(week){for(const o of G.objs)if(o.type==='mon'&&(!o.boss||Math.floor((G.day-1)/7)%2===0))o.n=Math.ceil(o.n*1.08);/* Pass-Bosse nur jede zweite Woche */toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
