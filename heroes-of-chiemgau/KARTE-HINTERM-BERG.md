@@ -179,7 +179,11 @@ und `node tests/fairness-hb.js 64 normal 100 dreh`: vier Computer). Je Computer:
 
 Mit 2,6 wartet die KI zu lange (früher schwächten ihre verlorenen Angriffe den Boss, der nächste klappte dann). 2,0 kommt fast so oft durch wie vorher,
 verliert dabei kaum noch Armeen, hat doppelt so viele Helden und mehr Minen. Die Simulation bildet einen Menschen, der wie Arne an Tag 4 durchbricht,
-nicht nach – sie zeigt nur, ob die Computer klüger aufbauen. Brutal: siehe unten.
+nicht nach – sie zeigt nur, ob die Computer klüger aufbauen.
+
+**Messung brutal** (gleiche Aufrufe mit `brutal`): 1 gegen 3 – Computer durch den Pass vorher 76–85 % an Tag 24–25, jetzt 78–84 % an Tag 15–16,
+der „Mensch“ gewinnt vorher 3 %, jetzt 0 % (Partie im Schnitt an Tag 26 vorbei). Vier Computer – vorher 88–97 % an Tag 35–37, jetzt 84–92 % an Tag 25–29,
+Festung vorher Tag 30, jetzt Tag 21. Brutal bricht also gut eine Woche früher durch.
 
 ## Offen
 
