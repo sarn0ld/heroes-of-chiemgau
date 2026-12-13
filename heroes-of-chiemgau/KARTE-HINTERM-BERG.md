@@ -152,6 +152,35 @@ die Unterschiede in den Siegquoten sind Streuung (bei 128 Partien etwa ±4 Punkt
 
 - **Täler zufällig (07.12.2026, Wunsch des Spielers):** Bis dahin bekam Spieler 1 immer das linke Tal (Aschau). Jetzt lost `genWorld` die Täler aus; `HB_FEST=1` stellt die feste Reihenfolge wieder her (Test, `tests/fairness-hb.js` mit „dreh“).
 
+### KI auf dieser Karte (13.12.2026, nach Arnes Partien)
+
+**Anlass:** In Arnes Partien (Königreich gegen dreimal Grabesbund, normal; einmal mit Juli als Starthelden auf brutal) kam auf normal kein Computer
+und auf brutal nur einer von drei in die Mitte, und die Täler der Computer blieben halb voll (Minen, Haufen, Truhen). Ausgewertet (Stände vom Server):
+- Jeder Computer hatte auf normal bis Tag 17 nur **einen Helden** (zweiter erst ab Tag 10 und mit 3500 Gold, das Gold war aber jeden Tag verbaut).
+- Auf normal griff die KI den Boss schon mit 1,6-facher Stärke an (Bosse haben Angriff/Verteidigung 22, ihr Wert unterschätzt sie) und verlor
+  in fünf Partien fünfmal die ganze Armee.
+- Auf brutal saßen fünf Helden mit zusammen ~100 000 Stärke tagelang tatenlos im leer geräumten Tal: allein schaffte keiner den Boss, gebündelt wurde nur für Städte und Helden.
+- Wer zuerst in der Mitte steht, sperrt die anderen aus (die KI zieht nicht in Reichweite eines übermächtigen Feindes). Arne war auf normal
+  zweimal an Tag 4–5 durch (der Boss hat dort erst 4 Mann). Nicht geändert.
+
+**Geändert (nur diese Karte, nicht leicht):** Pass-Boss erst ab doppelter Stärke (`AI_BOSS_F=2.0`, Rohwert `aiv` ohne Bedrohungsfaktor), dann aber wichtigstes Ziel
+(`AI_BOSS_V`); `aiPassBoss`: reicht keiner allein, aber alle Helden und Garnisonen zusammen (90 %), bringen die anderen Helden dem stärksten ihre Truppen;
+zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`aiHbHire`, `aiHeroCap`).
+
+**Messung normal** (`EIN=1 TEAM=1 MENSCH=6,0.7,1.7 node tests/fairness-hb.js 100 normal 50`: ein „Mensch“ mit Königreich gegen drei verbündete Computer, je 100 Partien;
+und `node tests/fairness-hb.js 64 normal 100 dreh`: vier Computer). Je Computer: selbst durch den Pass / verlorene Boss-Angriffe je Partie / Minen Tag 14:
+
+| Boss-Faktor | 1 gegen 3: Pass | Boss verloren | Minen T14 | Helden T7 | Mensch gewinnt | 4 Computer: Pass (Tag) | Boss verloren | Festung fällt |
+|---|---|---|---|---|---|---|---|---|
+| vorher (1,6) | 86–89 % (Tag 28–30) | 0,5–0,6 | 4,0–4,2 | 1,0 | 68 % | 97–100 % (24–27) | 0,7–0,8 | Tag 20 |
+| 2,6 | 58–80 % (28–33) | 0,0 | 4,5–5,4 | 2,0 | 37 % | 77–86 % (31–37) | 0,0 | Tag 29 |
+| 2,2 | 73–91 % (20–30) | 0,0–0,15 | 4,6–5,3 | 2,0 | 47 % | 78–92 % (25–32) | 0,0–0,1 | Tag 24 |
+| **2,0 (gewählt)** | 75–93 % (21–27) | 0,1–0,3 | 4,5–4,9 | 2,0 | 52 % | 88–94 % (25–30) | 0,1–0,2 | Tag 23 |
+
+Mit 2,6 wartet die KI zu lange (früher schwächten ihre verlorenen Angriffe den Boss, der nächste klappte dann). 2,0 kommt fast so oft durch wie vorher,
+verliert dabei kaum noch Armeen, hat doppelt so viele Helden und mehr Minen. Die Simulation bildet einen Menschen, der wie Arne an Tag 4 durchbricht,
+nicht nach – sie zeigt nur, ob die Computer klüger aufbauen. Brutal: siehe unten.
+
 ## Offen
 
 - **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.

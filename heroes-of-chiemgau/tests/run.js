@@ -1699,20 +1699,20 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
-T('ki: hinterm berg – Pass-Boss erst ab 2,6-facher Stärke, Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten)',async pg=>{
+T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten)',async pg=>{
  const r=await pg.evaluate(()=>{window.HB_FEST=1;__start({map:'hinterm',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',diff:'normal'},{ai:true,fac:'stronghold',diff:'normal'},{ai:true,fac:'kingdom',diff:'normal'}]});delete window.HB_FEST;
   const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p),c={};
   const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),b=bosses.reduce((a,x)=>Math.hypot(x.x-t.x,x.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?x:a),base=b.n*U[b.t].aiv;
   const army=(f,k)=>{const a=emptyArmy(),n=Math.max(1,Math.ceil(f*base/k/U.wraith.aiv));for(let i=0;i<k;i++)a[i]={t:i?'skel2':'wraith',n:i?Math.ceil(n*U.wraith.aiv/U.skel2.aiv):n};return a};
-  h.army=army(1.5,1);c.zuSchwach=objValue(h,b,P);h.army=army(3.2,1);c.stark=objValue(h,b,P);
+  h.army=army(1.2,1);c.zuSchwach=objValue(h,b,P);h.army=army(3.2,1);c.stark=objValue(h,b,P);
   G.day=1;c.cap1=aiHeroCap(p);G.day=2;c.cap2=aiHeroCap(p);G.map='chiemgau';c.capCG=aiHeroCap(p);G.map='hinterm';
   /* Gold zurückhalten: 3000 Gold, Held unterwegs – die Stadt baut nicht alles weg, sondern heuert den zweiten an */
   G.day=3;t.b.tavern=1;t.built=false;/* Taverne steht (baut die KI als Zweites); heute darf noch gebaut werden – das Gold fürs Anheuern bleibt trotzdem */h.x=t.x+3;h.y=t.y;P.res.gold=3000;const n0=G.heroes.filter(x=>x.owner===p).length;aiTownTurn(t);c.angeheuert=G.heroes.filter(x=>x.owner===p).length-n0;
   /* bündeln: jeder Held allein zu schwach, zusammen reicht es */
-  const h2=G.heroes.find(x=>x.owner===p&&x!==h);h.army=army(1.3,2);h2.army=army(1.3,2);t.gar=emptyArmy();G.day=4;c.plan=aiPassBoss(p);c.planM=c.plan&&c.plan.m.id===h.id||c.plan&&c.plan.m.id===h2.id;c.planB=c.plan&&c.plan.b===b;
+  const h2=G.heroes.find(x=>x.owner===p&&x!==h);h.army=army(1.0,2);h2.army=army(1.0,2);t.gar=emptyArmy();G.day=4;c.plan=aiPassBoss(p);c.planM=c.plan&&c.plan.m.id===h.id||c.plan&&c.plan.m.id===h2.id;c.planB=c.plan&&c.plan.b===b;
   h.army=army(0.6,2);h2.army=army(0.6,2);G.day=5;c.ohne=aiPassBoss(p);h.army=army(3.2,2);G.day=6;c.allein=aiPassBoss(p);
   P.diff='easy';G.day=7;h.army=army(1.6,2);h2.army=army(1.6,2);c.leicht=aiPassBoss(p);delete c.plan;return c});
- eq(r.zuSchwach,0,'Boss mit 1,5-facher Stärke (mit Heldenbonus unter 2,6) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
+ eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
  eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2');eq(r.capCG,1,'andere Karte unverändert');eq(r.angeheuert,1,'zweiter Held nicht angeheuert');
  ok(r.planM&&r.planB,'nicht gebündelt');eq(r.ohne,null,'gebündelt, obwohl es nicht reicht');eq(r.allein,null,'gebündelt, obwohl der Haupt-Held allein reicht');eq(r.leicht,null,'leicht bündelt')});
 const SPL2=['bolt','heal','inferno'];/* die starken Zauber (Stufe 2) */
