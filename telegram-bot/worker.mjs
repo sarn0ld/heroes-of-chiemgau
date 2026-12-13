@@ -110,7 +110,9 @@ async function stickerKennung(env,name){const i=STICKER.indexOf(name);if(i<0)ret
   if(!c||jetzt-c.t>6*3600e3||!c.ids[i]){const r=await tg(env,'getStickerSet',{name:SET});if(!r.ok||!r.result||!r.result.stickers)return c&&c.ids[i]||null;
     c={t:jetzt,ids:r.result.stickers.map(x=>x.file_id)};if(M)await M.schreib('sticker',c)}
   return c.ids[i]||null}
-export async function klebe(env,chat,name,direkt){try{if(!name)return false;const M=merk(env),k='kleb:'+chat,jetzt=Date.now();
+/* Zu langen Antworten (Berichte, Listen, Eilmeldungen) kein Sticker – Sticker nur mit einem kurzen Satz oder ganz allein (Wunsch des Spielers, 12/2026) */
+export const zuLang=t=>{const p=String(t||'').replace(/<[^>]+>/g,'').trim();return p.length>160||p.split('\n').filter(x=>x.trim()).length>2};
+export async function klebe(env,chat,name,direkt,text){try{if(!name||(text!=null&&zuLang(text)))return false;const M=merk(env),k='kleb:'+chat,jetzt=Date.now();
     /* Sticker sind ein Höhepunkt, kein Dauerzustand (Wunsch des Spielers, 12/2026): zu Antworten und auf Wörter im Chat nur noch selten –
        höchstens einer je Chat in drei Stunden (SELTEN) und auch dann nur gelegentlich (Antworten etwa jede vierte, Wörter im Chat jede zweite Gelegenheit).
        Nur vor Wolpis eigenen Meldungen (Eilmeldung, Extrablatt) und beim An- und Ausschalten kommt er verlässlich ('fest', Bremse eine Viertelstunde).
@@ -272,12 +274,12 @@ export async function runde(env,jetzt){
       const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&jetzt-r.t<90*864e5&&!gemeldet.includes(r.id)).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>zeit?{art:'online',id:r.id,t:g.updated}:null}));
       neu.push(...on.filter(Boolean));neu.sort((a,b)=>a.t-b.t);
       for(const e of neu.slice(0,3)){const b=await letzterBericht(env,e.art,e.id,L);
-        if(b){await klebe(env,gruppe,stickerEnde(b),'fest');await sende('📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz,false,tasten(b,false,env.BASIS));n++}
+        if(b){const t='📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz;await klebe(env,gruppe,stickerEnde(b),'fest',t);await sende(t,false,tasten(b,false,env.BASIS));n++}
         gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
   }catch(e){}
   try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
-      if(!alt)await M.schreib('chg',top);else if(top>alt){await klebe(env,gruppe,'extrablatt','fest');await sende(neuesText(c.filter(x=>x[0]>alt)));await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
+      if(!alt)await M.schreib('chg',top);else if(top>alt){const t=neuesText(c.filter(x=>x[0]>alt));await klebe(env,gruppe,'extrablatt','fest',t);await sende(t);await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
   return n}
 
 const hilfe=()=>'🐰 <b>Wolpi, der Chiemgauer Bote</b>\n'+spruch('hilfe')+HILFE_REST,klemmt=()=>'🐰 '+spruch('klemmt');
@@ -325,11 +327,11 @@ async function antworteKern(env,msg,P){
     {const bug=/(^|[^a-zäöüß])bugs?([^a-zäöüß]|$)|fehler (?:gefunden|entdeckt|im spiel|gemeldet|melden)|abgestürzt|absturz|stürzt (?:dauernd |immer |ständig )?ab|hängt sich auf|(?:spiel|app|es|hoc) (?:hängt|spinnt|ist kaputt|geht nicht|lädt nicht|funktioniert nicht)|funktioniert nicht|(^|[^a-zäöüß])kaputt/i.test(text);
       const wunsch=!bug&&/feature|(^|[^a-zäöüß])w[uü]nsch|ich hätte gerne?|bitte einbauen|einbauen|vorschlag|idee fürs? (?:das )?spiel|verbesserung|es wäre (?:cool|toll|schön|super|praktisch)|was (?:noch )?fehlt|sollte es geben|könnt(?:et)? ihr/i.test(text);
       if(bug||wunsch){P.a=bug?'bug':'wunsch';const M=merk(env);try{if(M){const Z=(await M.lies('zettel'))||[];Z.push({t:Date.now(),c:privat?'p':'g',art:P.a,q:text.slice(0,500)});await M.schreib('zettel',Z.slice(-200))}}catch(e){}
-        await klebe(env,chat,bug?'ich-wars-nicht':'sauber',true);return sende('🐰 '+spruch(P.a))}}
+        {const t='🐰 '+spruch(P.a);await klebe(env,chat,bug?'ich-wars-nicht':'sauber',true,t);return sende(t)}}}
     /* Ehrlich bleiben: Wolpi ist keine KI, sondern ein einfaches Programm mit Stichwörtern (Wunsch des Spielers) */
     if(/(^|[^a-zäöüß])(ki|ai|k\.i\.)([^a-zäöüß]|$)|künstliche intelligenz|chat ?gpt|(^|[^a-zäöüß])gpt|claude|gemini|sprachmodell|roboter|maschine|bist du (?:ein(?:e|er)? )?(?:bot|mensch|echt|programm|computer)|(?:ein )?echter? (?:mensch|hase|wolpertinger)|(?:bist du|ist wolpi|ist er|du bist|bist) (?:\w+ )?echt|gibt es dich|wer (?:hat dich|steuert|schreibt)|lebst du/i.test(text)){P.a='ki';await klebe(env,chat,'ich-wars-nicht',true);return sende('🐰 '+spruch('ki'))}
     /* Aus dem Merkzettel gelernt (12/2026): Plauderfragen aus der Gruppe */
-    if(/echte antwort|richtige antwort|gescheite antwort|vernünftige antwort|oh mann|oh man(?:[^a-zäöüß]|$)|du verstehst (?:nichts|nix|gar nichts|mich nicht)|verstehst du (?:nichts|nix|überhaupt)|🤦/i.test(text)){P.a='frust';await klebe(env,chat,'weinen',true);return sende('🐰 '+spruch('frust'))}
+    if(/echte antwort|richtige antwort|gescheite antwort|vernünftige antwort|oh mann|oh man(?:[^a-zäöüß]|$)|du verstehst (?:nichts|nix|gar nichts|mich nicht)|verstehst du (?:nichts|nix|überhaupt)|🤦/i.test(text)){P.a='frust';const t='🐰 '+spruch('frust');await klebe(env,chat,'weinen',true,t);return sende(t)}
     if(/was geht|wie geht(?:'s|s| es)|alles klar|was machst du (?:gerade|grad|so)|na du|wie läuft(?:'s|s) bei dir/i.test(text)){P.a='wasgeht';let z=[];if(Math.random()<0.6)try{z=await wasLos(env)}catch(e){}
       /* reihum je Chat, damit nicht immer dieselbe Neuigkeit kommt */
       let i=0;if(z.length){const M=merk(env);try{i=((M&&await M.lies('los:'+chat))||0)%z.length;if(M)await M.schreib('los:'+chat,i+1)}catch(e){}P.a='wasgeht:+'}
@@ -344,7 +346,7 @@ async function antworteKern(env,msg,P){
     if(/schlechteste|am schlechtesten|größte (?:niete|lusche|flasche)|verliert am meisten|wer ist (?:die|der) (?:niete|lusche|flasche)/i.test(text)){P.a='schlechtester';return sende('🐰 '+spruch('schlechtester'))}
     /* Nachfrage im Faden: „noch eine“, „und sonst?“, „weiter“ nach einer Bestmarke oder einem Tipp bringt die nächste */
     const NOCH=/noch (?:eine[nrs]?|was|mehr|etwas)|und (?:sonst|weiter|wer noch|was noch|noch)|(?:^|[^a-zäöüß])(?:weiter|mehr|nächste[rs]?|sonst noch|was noch|wer noch)(?:[^a-zäöüß]|$)/i,nach=fad&&NOCH.test(text)&&!ANALYSE.test(text)&&!standW?fad.weg:'';
-    if(nach==='bester'||/(?:wer|welcher)[^.!?]{0,30}(?:beste|stärkste|bester|stärkster)[^.!?]{0,20}(?:spieler|held)?|rangliste|bestenliste|wer führt|wer ist vorn/i.test(text)){P.a='bester';P.weg='bester';await klebe(env,chat,'denken',true);let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
+    if(nach==='bester'||/(?:wer|welcher)[^.!?]{0,30}(?:beste|stärkste|bester|stärkster)[^.!?]{0,20}(?:spieler|held)?|rangliste|bestenliste|wer führt|wer ist vorn/i.test(text)){P.a='bester';P.weg='bester';let B=[];try{const L=await holListe(env);B=bestmarken(L,await geraeteNamen(env,L))}catch(e){}
       if(!B.length)return sende('🐰 '+spruch('bester'));B=B.map(x=>x.t);const M=merk(env);let i=0;try{i=((M&&await M.lies('marke:'+chat))||0)%B.length;if(M)await M.schreib('marke:'+chat,i+1)}catch(e){}
       return sende('🐰 '+spruch('besterVor')+'\n\n'+B[i]+'\n\n<i>'+spruch('besterNach')+'</i>')}
     if(/soll(?:en)? (?:ich|wir)[^.!?]{0,30}(?:spielen|zocken|runde)|lust auf (?:eine )?(?:runde|partie)|(?:spielen|zocken) wir/i.test(text)){P.a='spielen';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spielen')+'\n'+SP)}
@@ -364,8 +366,8 @@ async function antworteKern(env,msg,P){
     /* Geheimnisse des Spiels (versteckte Helden, Tricks, Cheats) verrät er nicht */
     if(/geheim|versteckt|easter ?egg|cheat|(?:gibt es|gibts|gibt's|kennst du) (?:einen |ein(?:en)? )?(?:trick|kniff)|verrat/i.test(text)){P.a='geheim';return sende('🐰 '+spruch('geheim'))}
     /* Hilfe im Spiel gibt es von Wolpi nur als doofen Tipp (Wunsch des Spielers: keine ernsten Ratschläge im Geplauder) */
-    if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb|find|bekomm|krieg|erreich|hol)[a-zäöüß]*|wo (?:find|bekomm|krieg|gibt)[a-zäöüß]* (?:ich|man|es)|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)])}
-    if(nach==='tipp'||/weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';await klebe(env,chat,'denken',true);return sende('🤪 '+DOOF[await naechsterTipp(env,chat)])}
+    if(/wie (?:schaff|gewinn|besieg|schlag|pack|überleb|find|bekomm|krieg|erreich|hol)[a-zäöüß]*|wo (?:find|bekomm|krieg|gibt)[a-zäöüß]* (?:ich|man|es)|komm[et]? (?:ich |da |hier )?nicht weiter|(?:ist |viel )?zu schwer|keine chance|was soll ich (?:bauen|kaufen|machen|tun|zuerst)|welche (?:fraktion|einheit|einheiten|truppen?|stadt)|wie (?:geht|funktioniert) (?:das |der |die )?(?:kampf|kämpfen|bauen|zaubern|spiel)|hilf mir|ich verliere (?:immer|dauernd|ständig)/i.test(text)){P.a='spielhilfe';P.weg='tipp';const t='🐰 '+spruch('hilfeVor')+'\n\n🤪 '+DOOF[await naechsterTipp(env,chat)];await klebe(env,chat,'denken',true,t);return sende(t)}
+    if(nach==='tipp'||/weisheit|ratschlag|einen? (?:guten |klugen |doofen )?tipp|tipp von dir|dein(?:en)? (?:bester |besten )?tipp|tipp für mich|(?:^|[^a-zäöüß])(?:einen )?rat(?:[^a-zäöüß]|$)/i.test(text)){P.a='tipp';P.weg='tipp';const t='🤪 '+DOOF[await naechsterTipp(env,chat)];await klebe(env,chat,'denken',true,t);return sende(t)}
     if(/statistik|wie ?viele|wie oft|zahlen/i.test(text)&&!standW&&!/(^|[^a-zäöüß])(held|helden|helge|einheit|einheiten|zauber|artefakt)/i.test(text)){P.a='statistik';let E;try{E=await archiv(env)}catch(e){E=null}if(!E){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
       const z=a=>E.filter(e=>e.art===a).length,tage=E.length?Math.max(1,Math.round((Date.now()-Math.min(...E.map(e=>e.t)))/864e5)):0;
       return sende('🐰 <b>'+spruch('statistik')+'</b>\n'+E.length+' beendete Partien'+(tage?' in '+tage+' Tagen':'')+':\n⚔️ Online: '+z('online')+'\n📜 Kampagne: '+z('kampagne')+'\n🎓 Tutorial: '+z('tutorial')+'\n🗺️ Einzelspiel: '+z('solo')+'\n\nAlles zum Nachlesen: '+B+'/b')}}
@@ -374,8 +376,8 @@ async function antworteKern(env,msg,P){
     if(cmd==='gespielt'||(gem&&!/analy|bericht|wie (?:war|lief|ging)/i.test(text)&&!(GESAMT.test(text)&&GERAET.test(text))&&((zr&&GESP.test(text))||(!standW&&/(?:hat|haben|wer hat)[^.!?]{0,40}(?:gespielt|gezockt)/i.test(text))))){
       const z=zr||{von:Date.now()-864e5,bis:Date.now(),n:'in den letzten 24 Stunden'},ga=artAus(zt);P.a='gespielt:'+z.n+(ga?':'+ga:'');
       let s;try{const L=await holListe(env),gg=geraetAus(zt,L,await geraeteNamen(env,L));if(gg)P.a+=':@'+gg.n;s=await gespieltText(env,z,ga,gg)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}
-      await klebe(env,chat,s.sticker,true);return sende(s.text)}}
-  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}await klebe(env,chat,s.sticker,true);return sende(s.text)}
+      await klebe(env,chat,s.sticker,true,s.text);return sende(s.text)}}
+  if(cmd==='stand'||(frei&&standW)||nurArt){const sa=artAus(m?m[2]:text);   /* der Stand erbt keine Art aus dem Faden: „spielt gerade jemand?“ meint immer alles */P.weg='stand';P.art=sa;P.a='stand'+(sa?':'+sa:'');let s;try{s=await standText(env,0,sa)}catch(e){await klebe(env,chat,'schublade-klemmt',true);return sende(klemmt())}await klebe(env,chat,s.sticker,true,s.text);return sende(s.text)}
   if(cmd==='neues'||cmd==='neu'||(frei&&/neues|neuigkeit|neuerung|update|was ist neu|neue version|changelog|geändert|ändert/i.test(text))){P.a='neues';const c=await holChangelog(env);
     return sende(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel'):'🐰 '+spruch('zeitung'))}
   if(schalt){P.a='schalt:'+schalt;const M=merk(env);if(privat)return sende('🐰 '+spruch('nurGruppe'));
@@ -419,14 +421,14 @@ async function antworteKern(env,msg,P){
     else if(/doof|blöd|dumm|depp|nervst|nervig|halt (?:die|den|dein(?:e|en)?) (?:klappe|mund|schnabel|maul)|schlechter bot|idiot|trottel|langweilig|nutzlos|kannst (?:nix|nichts|gar nichts)|hässlich|stinkst|bist (?:so )?(?:schlecht|lahm|unnütz)/i.test(text))k='frech';
     else if(/^(?:kannst du|kann wolpi|könntest du|kann er)([^a-zäöüß]|$)/i.test(kern))k='kannstDu';
     else if(/\?\s*$/.test(text)&&/^(?:und |aber |ob )?(?:soll|sollen|sollte|kann|darf|wird|werde|werden|ist|sind|bin|hat|habe|haben|gewinne|gewinnt|schaffe|schafft|muss|gibt|glaubst|meinst|lohnt|wäre|würde|klappt|geht|bist|hast|magst|willst|kommt|war|wars|stimmt)([^a-zäöüß]|$)/i.test(kern))k='orakel';
-    if(k){P.a='plauder:'+k;const s=stickerZu(text,true,true);if(s)await klebe(env,chat,s,true);return sende('🐰 '+spruch(k))}}
+    if(k){P.a='plauder:'+k;const s=stickerZu(text,true,true);const t='🐰 '+spruch(k);if(s)await klebe(env,chat,s,true,t);return sende(t)}}
   /* Kein Befehl, kein Stichwort: mit einem Sticker reagieren – angesprochen immer, sonst nur auf bestimmte Wörter und mit Bremse */
   if(!m&&text){
     if(privat){const s=stickerZu(text,true,true);if(s&&await klebe(env,chat,s,true)){P.a='sticker:'+s;return}}   /* im Einzelchat nur bei erkanntem Wort; sonst die Hilfe unten */
     else{const s=stickerZu(text,ruf);if(ruf)P.a=stickerZu(text,true,true)?'sticker:'+s:'unklar';if(s)await klebe(env,chat,s,ruf);
       /* angesprochen und zu kompliziert: zum Schulterzucken ein Satz, damit keiner auf eine kluge Antwort wartet */
       if(P.a==='unklar')await sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n'+vorschlag(false));return}}   /* nicht an Wolpi gerichtet: P.a bleibt leer, nichts wird aufgehoben */
-  if(privat&&text){P.a='unklar';await klebe(env,chat,'hae',true);return sende('🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n'+vorschlag(true)+'\n\nAlles, was ich kann: /hilfe')}
+  if(privat&&text){P.a='unklar';const t='🐰 '+spruch(schwer?'zuSchwer':'unklar')+'\n'+vorschlag(true)+'\n\nAlles, was ich kann: /hilfe';await klebe(env,chat,'hae',true,t);return sende(t)}
   if(m&&new RegExp('^/\\w+@'+BOT+'(\\s|$)','i').test(text))P.a='unklar'}
 
 /* Statt der langen Hilfe: drei wechselnde Fragen, die Wolpi sicher beantworten kann */

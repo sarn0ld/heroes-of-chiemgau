@@ -172,7 +172,7 @@ await T('/stand: nur wirklich laufende Online-Partien (zuletzt bewegt, alle Plä
   await mitListe(['lauf','alt','offen','allein','test','frisch'].map((id,i)=>R(id,jetzt-9*864e5-i,{kind:'online',online:id})),async()=>{const n=netz2(sp);try{await sag(env2(),'/stand');let g=gesendet(n);gleich(g.length,1);const t=g[0].text;
       wahr(t.includes('Stand der Dinge')&&(t.match(/🗺️/g)||[]).length===2,t);wahr(t.includes('Arne, Stefan · 2 Computer')&&t.includes('Am Zug: <b>Arne</b>, seit 3 Tagen')&&/seit 3 Tagen\. <i>[^<]+<\/i>/.test(t),t);
       wahr(t.indexOf('Frisch')<t.indexOf('Arne')&&t.includes('Frisch, Heinz &lt;b&gt;')&&t.includes('seit 14 Min.')&&!t.includes('gegen'),'neueste zuerst, maskiert: '+t);for(const x of['Uralt','Offen','Allein','Test'])wahr(!t.includes(x),x+' zählt nicht');
-      gleich(kleber(n),['wo-bleibst-du']);
+      gleich(kleber(n),[],'langer Stand: kein Sticker');
       n.tgRufe.length=0;await sag(env2(),'Wolpi, wie ist der Stand?',{id:-5,type:'supergroup'});gleich(gesendet(n).length,1);n.tgRufe.length=0;await sag(env2(),'der Stand ist gut',{id:-5,type:'supergroup'});gleich(gesendet(n).length,0)}finally{n.ende()}});
   const n=netz2(SPIELE);try{await sag(env2(),'/stand');wahr(gesendet(n)[0].text.includes('Gerade läuft keine Partie'),'nichts läuft');gleich(kleber(n),['schlafen']);n.tgRufe.length=0;await sag(env2(),'/stand solo');wahr(gesendet(n)[0].text.includes('Gerade läuft kein Einzelspiel'),gesendet(n)[0].text)}finally{n.ende()}});
 
@@ -193,7 +193,7 @@ await T('/stand zeigt auch offene Kampagnen-, Tutorial- und Einzelspiele: je Ger
   gleich(offene(neu.filter(r=>!eigen(r.meta)),['kampagne','tutorial'],j).map(g=>g.letzt.meta.gid),['tu','ka'],'neueste zuerst; alte, beendete, abgebrochene, ferne, ohne Kennung nicht');gleich(offene(neu,['solo'],j).map(g=>g.letzt.meta.gid),['so']);
   await mitListe(neu,async()=>{const n=netz2(SPIELE),e=env2(),G={id:-5,type:'supergroup'},letzte=()=>gesendet(n).pop().text;try{
     await sag(e,'/stand');let t=letzte();wahr(t.includes('🎒 <b>Tutorial</b> · Abschnitt 3 von 6')&&t.includes('📜 <b>Kampagne · Kapitel 2')&&t.includes('· Tag 7')&&t.includes('Zuletzt gespielt vor 2 Std.')&&t.includes('großes iPhone'),t);
-    wahr(!t.includes('Einzelspiel')&&!t.includes('Kapitel 1 ')&&!t.includes('Kapitel 3')&&t.includes('Heinz &lt;b&gt;'),'ohne Einzelspiel, maskiert: '+t);gleich(kleber(n).pop(),'bin-unterwegs');
+    wahr(!t.includes('Einzelspiel')&&!t.includes('Kapitel 1 ')&&!t.includes('Kapitel 3')&&t.includes('Heinz &lt;b&gt;'),'ohne Einzelspiel, maskiert: '+t);gleich(kleber(n).pop(),undefined,'langer Stand: kein Sticker');
     await sag(e,'/stand solo');t=letzte();wahr(t.includes('⚔️ <b>Einzelspiel · ')&&t.includes('Juli · ein Computer')&&!t.includes('Kampagne'),t);
     await sag(e,'/stand tutorial');wahr(letzte().includes('Tutorial')&&!letzte().includes('Kampagne'),'Filter');await sag(e,'/stand online');wahr(letzte().includes('keine Online-Partie'),'Online leer');
     for(const [f,drin,raus] of [['Wolpi, gibt es gerade Solo-Partien?','Einzelspiel','Kampagne'],['Wolpi, spielt gerade jemand?','Tutorial','Einzelspiel'],['Wolpi, läuft gerade eine Kampagne?','Kampagne','Tutorial'],['Wolpi wie ist der Stand im Tutorial','Tutorial','Kampagne']]){
@@ -213,6 +213,10 @@ await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Sat
     await sag(e,'/start',G,{id:1});wahr(letzte().includes('/analyse')&&!M.m.has('gruppe'),'/start in der Gruppe: Hilfe');await sag(e,'/start');wahr(letzte().includes('/chiemgaubote an'),'Hilfe nennt den Befehl')}finally{n.ende()}});
 
 /* ---- Sticker ---- */
+await T('Sticker nur mit kurzem Satz oder allein: zu langen Antworten (Bericht, Liste, mehr als zwei Zeilen) keiner',async()=>{const {zuLang,klebe}=await import('./worker.mjs');
+  wahr(!zuLang('🐰 Danke, gern geschehen!')&&!zuLang('🐰 Servus!\nWas ich kann: /hilfe')&&zuLang('a\nb\nc')&&zuLang('x'.repeat(161))&&!zuLang('<b>'+'x'.repeat(150)+'</b>'),'Grenze');
+  const n=netz2(SPIELE);try{const e=Object.assign(env2(merker()),{STICKER_IMMER:1});wahr(!(await klebe(e,7,'servus',true,'🐰 Bericht\n\nZeile\nZeile')),'langer Text');gleich(kleber(n).length,0);
+    wahr(await klebe(e,7,'servus',true,'🐰 Servus!'),'kurzer Satz');gleich(kleber(n),['servus'])}finally{n.ende()}});
 await T('Sticker: welches Wort welchen Sticker bringt; ohne Ansprache nur feste Wörter, angesprochen notfalls Schulterzucken',()=>{
   const F=(t,g)=>stickerZu(t,g);gleich([F('Guten Morgen zusammen'),F('so, gute Nacht'),F('Pfiat di!'),F('Servus'),F('Zefix, schon wieder verloren'),F('da ist ein Bug'),F('das geht nicht'),F('Mahlzeit!'),F('ich hab Hunger')],
     ['guten-morgen','guad-nacht','pfiat-di','servus','zefix','ich-wars-nicht','ich-wars-nicht','brotzeit','brotzeit']);
@@ -232,17 +236,17 @@ await T('Sticker im Chat: von sich aus höchstens einer je Viertelstunde und Gru
     await sag(e,'Antwort',G,undefined);gleich(kleber(n).length,4);
     M.m.set('kleb:-5',Date.now()-16*60000);await sag(e,'Brotzeit!',G);gleich(kleber(n).pop(),'brotzeit','nach einer Viertelstunde wieder');
     gleich(gesendet(n).length,2,'Text nur zu den beiden Sätzen, die an ihn gingen (Danke, „Wolpi?“)');gleich(n.tgRufe.filter(r=>r[0]==='getStickerSet').length,1,'Kennungen gemerkt');
-    n.tgRufe.length=0;await sag(e,'servus');gleich(kleber(n),['servus'],'Einzelchat');await sag(e,'wie wird das Wetter');wahr(gesendet(n).pop().text.includes('nicht verstanden'),'Einzelchat ohne Treffer: Hilfe');gleich(kleber(n).pop(),'hae','mit Hä?');
+    n.tgRufe.length=0;await sag(e,'servus');gleich(kleber(n),['servus'],'Einzelchat');await sag(e,'wie wird das Wetter');wahr(gesendet(n).pop().text.includes('nicht verstanden'),'Einzelchat ohne Treffer: Hilfe');wahr(kleber(n).pop()!=='hae','Hilfe ist lang: kein Hä-Sticker');
     n.tgRufe.length=0;await sag(e,'Wolpi, Analyse',G);gleich(kleber(n).length,0,'Stichwort geht vor');gleich(gesendet(n).length,1)}finally{n.ende()}
   const n2=netz2(SPIELE,{ohneSet:1});try{await sag(env2(),'Guten Morgen!',G);gleich(kleber(n2).length,0);gleich(gesendet(n2).length,0)}finally{n2.ende()}
   const n3=netz2(SPIELE);try{await sag(Object.assign({},ENV),'Guten Morgen!',G);gleich(kleber(n3).length,0,'ohne Gedächtnis von sich aus nichts')}finally{n3.ende()}});
 
-await T('Sticker vor Wolpis Meldungen: Eilmeldung, Extrablatt, /stand – Sticker zuerst, dann der Text; mit Bremse fällt nur der Sticker weg',async()=>{
+await T('Sticker nur zu kurzen Sätzen: Eilmeldung und Extrablatt (lang) ohne Sticker, /stand ohne laufende Partie (kurz) mit Sticker zuerst',async()=>{
   const K=()=>({state:JSON.stringify(stand({camp:{c:'maibaum',m:4,done:['tatort'],goal:[]}}))}),M=merker(),e=env2(M),n=netz2(Object.assign({},SPIELE,{campN:Object.assign({id:'campN'},K()),campM:Object.assign({id:'campM'},K())}),{cl:3});M.m.set('gruppe',-5);
   const folge=()=>n.tgRufe.filter(r=>/^send/.test(r[0])).map(r=>r[0]==='sendSticker'?r[1].sticker.replace('id-',''):'T');
-  try{await runde(e,900);gleich(folge(),[]);n.o.cl=4;gleich(await runde(e,910),1);gleich(folge(),['extrablatt','T']);
-    n.tgRufe.length=0;await mitListe([R('campN',1001,{camp:'maibaum:4',uid:'u9',pl:[{ai:false}]})],async()=>{gleich(await runde(e,1100),1)});gleich(folge(),['T'],'Bremse: Meldung ohne Sticker');
-    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:4',uid:'u8',pl:[{ai:false}]})],async()=>{await runde(e,1300)});wahr(['glueckwunsch','eilmeldung','na-endlich','des-ging-schnell'].includes(folge()[0])&&folge()[1]==='T'&&folge().length===2,folge().join());
+  try{await runde(e,900);gleich(folge(),[]);n.o.cl=4;gleich(await runde(e,910),1);gleich(folge(),['T'],'Extrablatt ist lang');
+    n.tgRufe.length=0;await mitListe([R('campN',1001,{camp:'maibaum:4',uid:'u9',pl:[{ai:false}]})],async()=>{gleich(await runde(e,1100),1)});gleich(folge(),['T'],'Eilmeldung ist lang');
+    M.m.delete('kleb:-5');n.tgRufe.length=0;await mitListe([R('campM',1201,{camp:'maibaum:4',uid:'u8',pl:[{ai:false}]})],async()=>{await runde(e,1300)});gleich(folge(),['T'],'auch ohne Bremse kein Sticker');
     n.tgRufe.length=0;await sag(e,'/stand',{id:-5,type:'supergroup'});gleich(folge(),['schlafen','T'],'/stand ist direkt: trotz Bremse (nichts läuft: Wolpi schläft)')}finally{n.ende()}
   gleich(bericht({meta:meta({win:1}),st:stand(),D,extra:{art:'solo'}}).laune,'niederlage');gleich(bericht({meta:meta({camp:'maibaum:1'}),st:stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}),D,extra:{art:'kampagne',versuche:3}}).laune,'endlich');gleich(bericht({meta:meta(),st:stand(),D,extra:{art:'solo'}}).laune,'sieg')});
 
