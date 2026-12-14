@@ -927,7 +927,7 @@ function genWorld(o){
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(pl.pick&&pl.pick.h){G.usedNames=G.usedNames.filter(n=>n!==h.name);h.name=`Unbekannt (${PCOLN[k]})`;h.pend=1;h.traits=[];h.title='Unbekannter Held';pl.name=`${PCOLN[k]} (wählt noch)`;loadImg('h_unbekannt','img/helden/unbekannt.webp')}if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
- if(hb)G.players.forEach((pl,k)=>{const c=capOf(k);if(!c||!pl.bot||o.diff!=='brutal')return;HB_BRUTAL_GAR.forEach(([s,n])=>addUnits(c.gar,FAC[pl.f].units[s],n))});/* Hinterm Berg, brutal: mehr Truppen in der Startstadt – Ausgleich für den stärkeren Pass-Boss (Wunsch des Spielers, 12/2026) */
+ if(hb)G.players.forEach((pl,k)=>{const c0=capOf(k),c=c0&&G.objs.find(x=>x.type==='town'&&x.x===c0.x&&x.y===c0.y);if(!c||!pl.bot||(pl.diff||o.diff)!=='brutal')return;if(!c.gar)c.gar=emptyArmy();HB_BRUTAL_GAR.forEach(([s,n])=>addUnits(c.gar,FAC[pl.f].units[s],n))});/* Hinterm Berg, brutal: mehr Truppen in der Startstadt – Ausgleich für den stärkeren Pass-Boss (Wunsch des Spielers, 12/2026) */
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  ferryLanding();
  fixReach();
