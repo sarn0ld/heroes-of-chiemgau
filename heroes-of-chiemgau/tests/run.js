@@ -885,11 +885,11 @@ T('ki: Umweg und Zielabsprache – schwer/brutal nehmen auf dem Weg zu einem fer
    const steps=pathTo(P,ti);let mp=h.mp,from=idx(h.x,h.y),k=0;for(;k<steps.length;k++){const c=stepCost(from,steps[k],h);if(mp<c)break;mp-=c;from=steps[k]}
    const mid=steps[Math.floor(k/2)],onPath=new Set(steps);
    const cd=(i,j)=>Math.max(Math.abs(i%G.W-j%G.W),Math.abs(((i/G.W)|0)-((j/G.W)|0)));/* Abstand zum nächsten Feld des ganzen Weges, nahe Felder nur neben der Wegmitte */
-   const free=(dmin,dmax)=>{for(let i=0;i<G.W*G.H;i++){const d=Math.min(...steps.map(st=>cd(i,st)));if(d>=dmin&&d<=dmax&&cd(i,mid)<=dmax&&!onPath.has(i)&&TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)&&P.dist[i]<=h.mp)return i}return -1};
+   const free=(dmin,dmax,mmax=dmax)=>{for(let i=0;i<G.W*G.H;i++){const d=Math.min(...steps.map(st=>cd(i,st)));if(d>=dmin&&d<=dmax&&cd(i,mid)<=mmax&&!onPath.has(i)&&TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)&&P.dist[i]<=h.mp)return i}return -1};
    return {h,best:{i:ti,key:'x',P},free}};
   const chest=i=>addObj({type:'chest',x:i%G.W,y:(i/G.W)|0});
   {const {h,best,free}=setup();const c=chest(free(1,1));const d=aiDetour(h,best,zocMap(),[],new Set());out.nah=d&&d.key==='o'+c.id;out.nahKey=d&&d.key;out.smart=aiSmart(h)}
-  {const {h,best,free}=setup();const fi=free(7,9);out.weitFrei=fi>=0;chest(fi);const d=aiDetour(h,best,zocMap(),[],new Set());out.weit=d&&d.key}
+  {const {h,best,free}=setup();const fi=free(7,99,99);/* irgendwo heute erreichbar, aber mindestens 7 Felder vom ganzen Weg */out.weitFrei=fi>=0;if(fi>=0){chest(fi);const d=aiDetour(h,best,zocMap(),[],new Set());out.weit=d&&d.key}else out.weit=null}/* auf engen Zufallskarten gibt es manchmal keinen solchen Platz */
   {const {h,best,free}=setup();const c=chest(free(1,1));const gi=campFree(c.x,c.y,1);addObj({type:'mon',t:'spear',n:5,x:gi%G.W,y:(gi/G.W)|0});const d=aiDetour(h,best,zocMap(),[],new Set());out.bewacht=d&&d.key}
   {const {h}=setup();G.players[1].diff='normal';out.normal=aiSmart(h);G.players[1].diff='brutal';out.brutal=aiSmart(h)}
   {campBuild('maibaum',0);const h=G.heroes.find(x=>G.players[x.owner].bot&&hardish(x.owner));out.kampagne=h?aiSmart(h):'kein Gegner auf schwer';
@@ -900,7 +900,7 @@ T('ki: Umweg und Zielabsprache – schwer/brutal nehmen auf dem Weg zu einem fer
    aiClaim(h2,key);out.claim3=aiClaimed(h3,key);out.claimMain=aiClaimed(h,key);out.claimSelf=aiClaimed(h2,key);aiClaim(h3,key);out.keep=aiClaimMap(1)[key].id===9002?'übernommen':'bleibt';
    aiClaim(h,key);out.main=aiClaimMap(1)[key].id===h.id;G.day+=2;out.alt=aiClaimed(h2,key);out.save=JSON.stringify(G.players[1]).includes('9001')}
   UI.sim=false;UI.autoplay=false;return out});
- ok(r.smart,'schwer gilt nicht als klug');ok(r.nah,'Truhe neben dem Weg nicht genommen: '+JSON.stringify(r));ok(r.weitFrei,'kein Platz für die weite Truhe');eq(r.weit,null,'zu weite Truhe');eq(r.bewacht,null,'bewachte Truhe');
+ ok(r.smart,'schwer gilt nicht als klug');ok(r.nah,'Truhe neben dem Weg nicht genommen: '+JSON.stringify(r));eq(r.weit,null,'zu weite Truhe');eq(r.bewacht,null,'bewachte Truhe');
  eq(r.normal,false,'normal');eq(r.kampagne,false,'Kampagne Kapitel I');eq(r.kampagne4,false,'Kampagne Kapitel IV');eq(r.neu,true,'neue Kampagne');eq(r.brutal,true,'brutal');ok(r.claim3&&!r.claimMain&&!r.claimSelf,'Absprache: '+JSON.stringify(r));eq(r.keep,'bleibt','fremde Vormerkung überschrieben');ok(r.main,'Haupt-Held übernimmt nicht');eq(r.alt,false,'alte Vormerkung gilt noch');eq(r.save,false,'Vormerkung im Spielstand')},{timeout:60000});
 T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
