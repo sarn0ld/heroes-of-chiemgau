@@ -157,7 +157,9 @@ Nachteile:
 - Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
 - Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
 
-### Grafik-Verbesserungen für kleine iPhones (gemessen 12/2026, noch nicht gebaut)
+### Grafik-Verbesserungen für alle Geräte – am meisten nützen sie älteren iPhones (gemessen 12/2026, noch nicht gebaut)
+
+Gilt für alle Geräte (iPhone, Android, Computer), nur die Obergrenze der Geländekacheln ist auf Apple-Geräten kleiner (`CHUNK_MAX`). Spürbar wird es vor allem auf älteren iPhones, weil nur Safari eine feste Grenze für Zeichenflächen hat; anderswo sinkt der Speicherbedarf ebenso, und weniger Aufräumarbeit bedeutet auch dort weniger Ruckeln.
 
 Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
 
