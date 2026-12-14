@@ -877,7 +877,7 @@ T('ki: Raubzug – Held (in der eigenen Stadt oder unterwegs) nimmt eine Mine, w
   UI.sim=false;UI.autoplay=false;return out});
  ok(r.nah.r0&&r.nah.owner===1&&r.nah.home,'nahe Mine: '+JSON.stringify(r.nah));ok(!r.weit.r0&&r.weit.owner===0,'zu weite Mine: '+JSON.stringify(r.weit));ok(!r.bewacht.r0&&r.bewacht.owner===0,'bewachte Mine: '+JSON.stringify(r.bewacht));
  ok(!r.unterwegs.r0||(r.unterwegs.owner===1&&r.unterwegs.home),'unterwegs nicht zurück: '+JSON.stringify(r.unterwegs));/* ob er losgeht, entscheidet der genaue Rückweg; wenn, dann muss er heimkommen */eq(r.leicht,false,'Raubzug auf leicht')},{timeout:60000});
-T('ki: Umweg und Zielabsprache – schwer/brutal nehmen auf dem Weg zu einem fernen Ziel Dinge neben dem Weg mit (nicht zu weit, nicht bewacht), andere Helden laufen einem vorgemerkten Ziel nicht hinterher; nicht auf normal und nicht in der Kampagne',async pg=>{
+T('ki: Umweg und Zielabsprache – schwer/brutal nehmen auf dem Weg zu einem fernen Ziel Dinge neben dem Weg mit (nicht zu weit, nicht bewacht), andere Helden laufen einem vorgemerkten Ziel nicht hinterher; nicht auf normal und nicht in den bestehenden Kampagnen (neue bekommen es)',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const out={};
   const setup=()=>{__start();const h=G.heroes.find(x=>x.owner===1);h.mp=maxMp(h);G.players[1].diff='hard';
    G.objs=G.objs.filter(o=>!['mon','res','chest','camp','art','shrine','stone','chapel','maypole','mine'].includes(o.type)||Math.hypot(o.x-h.x,o.y-h.y)>30);
@@ -894,13 +894,14 @@ T('ki: Umweg und Zielabsprache – schwer/brutal nehmen auf dem Weg zu einem fer
   {const {h}=setup();G.players[1].diff='normal';out.normal=aiSmart(h);G.players[1].diff='brutal';out.brutal=aiSmart(h)}
   {campBuild('maibaum',0);const h=G.heroes.find(x=>G.players[x.owner].bot&&hardish(x.owner));out.kampagne=h?aiSmart(h):'kein Gegner auf schwer';
    campBuild('maibaum',3);const h4=G.heroes.find(x=>G.players[x.owner].bot&&hardish(x.owner));out.kampagne4=h4?aiSmart(h4):'kein Gegner auf schwer'}
+  {const {h}=setup();G.camp={c:'neue_kampagne',m:0};out.neu=aiSmart(h);G.camp=null}
   {const {h}=setup();const t=G.objs.find(o=>o.type==='town'&&o.owner<0)||G.objs.find(o=>o.type==='town'&&o.owner===0);
    const h2=Object.assign({},h,{id:9001}),h3=Object.assign({},h,{id:9002});G.heroes.push(h2,h3);UI.aiMainId=h.id;const key='o'+t.id;
    aiClaim(h2,key);out.claim3=aiClaimed(h3,key);out.claimMain=aiClaimed(h,key);out.claimSelf=aiClaimed(h2,key);aiClaim(h3,key);out.keep=aiClaimMap(1)[key].id===9002?'übernommen':'bleibt';
    aiClaim(h,key);out.main=aiClaimMap(1)[key].id===h.id;G.day+=2;out.alt=aiClaimed(h2,key);out.save=JSON.stringify(G.players[1]).includes('9001')}
   UI.sim=false;UI.autoplay=false;return out});
  ok(r.smart,'schwer gilt nicht als klug');ok(r.nah,'Truhe neben dem Weg nicht genommen: '+JSON.stringify(r));ok(r.weitFrei,'kein Platz für die weite Truhe');eq(r.weit,null,'zu weite Truhe');eq(r.bewacht,null,'bewachte Truhe');
- eq(r.normal,false,'normal');eq(r.kampagne,false,'Kampagne Kapitel I');eq(r.kampagne4,false,'Kampagne Kapitel IV');eq(r.brutal,true,'brutal');ok(r.claim3&&!r.claimMain&&!r.claimSelf,'Absprache: '+JSON.stringify(r));eq(r.keep,'bleibt','fremde Vormerkung überschrieben');ok(r.main,'Haupt-Held übernimmt nicht');eq(r.alt,false,'alte Vormerkung gilt noch');eq(r.save,false,'Vormerkung im Spielstand')},{timeout:60000});
+ eq(r.normal,false,'normal');eq(r.kampagne,false,'Kampagne Kapitel I');eq(r.kampagne4,false,'Kampagne Kapitel IV');eq(r.neu,true,'neue Kampagne');eq(r.brutal,true,'brutal');ok(r.claim3&&!r.claimMain&&!r.claimSelf,'Absprache: '+JSON.stringify(r));eq(r.keep,'bleibt','fremde Vormerkung überschrieben');ok(r.main,'Haupt-Held übernimmt nicht');eq(r.alt,false,'alte Vormerkung gilt noch');eq(r.save,false,'Vormerkung im Spielstand')},{timeout:60000});
 T('kampagne: Wächter bleiben stehen, untätige Partei tut nichts, Tavernen bieten keine Figuren der Geschichte an',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('maibaum',3,{});const g0=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');
   for(let k=0;k<3;k++){G.cur=1;await aiTurn(1)}const g1=G.heroes.filter(h=>h.stay).map(h=>h.x+','+h.y).join(' ');

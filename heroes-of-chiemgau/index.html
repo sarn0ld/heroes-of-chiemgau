@@ -2281,10 +2281,11 @@ async function aiHeroTurn(h){
    aiDetour: Ist das Ziel heute nicht erreichbar, nimmt der Held unterwegs mit, was höchstens AI_UMWEG seiner Bewegung als Umweg kostet (unbewacht, nicht in Reichweite
    eines übermächtigen Feindes). Der Umweg wird geschätzt: Weg zum Ding + Luftlinie zurück zum nächsten Feld des heutigen Weges − Weg bis zu diesem Feld.
    aiClaim/aiClaimed: Ein Held, der auf eine ferne Stadt oder einen Feindhelden zuläuft, merkt sie vor; für die anderen eigenen Helden zählt sie dann nur AI_CLAIM_F
-   (der Haupt-Held ist davon ausgenommen und übernimmt das Ziel). Nur gegen Menschen (bot), nur auf den Stufen in AI_UMWEG_D und nicht in der Kampagne (auch nicht im Tutorial). */
+   (der Haupt-Held ist davon ausgenommen und übernimmt das Ziel). Nur gegen Menschen (bot), nur auf den Stufen in AI_UMWEG_D und nicht in den bestehenden Kampagnen AI_UMWEG_OHNE (Maibäume, Tutorial); neue Kampagnen bekommen sie. */
+const AI_UMWEG_OHNE=['maibaum','tut'];/* Kampagnen ohne Umweg und Zielabsprache: nur die vor der Regel abgestimmten */
 let AI_UMWEG_D=['hard','brutal'],AI_UMWEG=0.2,AI_CLAIM_F=0.3;/* let: Messungen schalten um */
 const AI_UMWEG_T=['res','chest','camp','art','shrine','stone','chapel','maypole','mine'];
-function aiSmart(h){const P=G.players[h.owner];return !!(P&&P.bot&&!G.camp&&AI_UMWEG_D.includes(pDiff(h.owner)))}/* nicht in der Kampagne (Wunsch des Spielers, 12/2026): dort machte die Regel Heinz in Kapitel I und Juli in Kapitel IV deutlich stärker, die Kapitel sind probegespielt */
+function aiSmart(h){const P=G.players[h.owner];return !!(P&&P.bot&&!(G.camp&&AI_UMWEG_OHNE.includes(G.camp.c))&&AI_UMWEG_D.includes(pDiff(h.owner)))}/* nicht in den bestehenden Kampagnen (Wunsch des Spielers, 12/2026): dort machte die Regel Heinz in Kapitel I und Juli in Kapitel IV deutlich stärker, die Kapitel sind probegespielt. Neue Kampagnen bekommen die Regel (Wunsch des Spielers) – also nicht in AI_UMWEG_OHNE eintragen */
 function aiClaimMap(p){const P=G.players[p];if(!P._cl)Object.defineProperty(P,'_cl',{value:{},configurable:true,enumerable:false,writable:true});return P._cl}/* nicht im Spielstand */
 function aiClaim(h,key){if(key[0]!=='h'&&!(key[0]==='o'&&(objById(+key.slice(1))||{}).type==='town'))return;const c=aiClaimMap(h.owner),o=c[key];if(o&&o.id!==h.id&&o.day>=G.day-1&&UI.aiMainId!==h.id&&G.heroes.some(x=>x.id===o.id&&x.owner===h.owner))return;c[key]={id:h.id,day:G.day}}
 function aiClaimed(h,key){if(UI.aiMainId===h.id||(key[0]!=='h'&&key[0]!=='o'))return false;const o=aiClaimMap(h.owner)[key];return !!(o&&o.id!==h.id&&o.day>=G.day-1&&G.heroes.some(x=>x.id===o.id&&x.owner===h.owner))}
