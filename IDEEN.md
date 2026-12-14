@@ -11,6 +11,48 @@ Stand: 12/2026. Ausgangspunkt war ein Vergleich mit den Klassikern des Genres �
 - **Achtung Zufallsfolge:** Neue Zauber und Artefakte dürfen auf den alten Karten nicht mit ausgelost werden (wie die Einheiten mit `hb:1`), sonst verschieben sich die Kampagnenkarten.
 - **Wenig Zufall.** Nichts, was eine Partie durch Würfelglück entscheidet.
 
+## Mit hoher Priorität (Wunsch des Spielers, 12/2026)
+
+Beide Punkte haben sehr hohe Priorität – vor den großen Vorhaben. Sie nützen allen Partien und sind Voraussetzung für jede größere Karte.
+
+### A. Grafik-Verbesserungen für alle Geräte – am meisten nützen sie älteren iPhones (gemessen 12/2026, noch nicht gebaut)
+
+Gilt für alle Geräte (iPhone, Android, Computer), nur die Obergrenze der Geländekacheln ist auf Apple-Geräten kleiner (`CHUNK_MAX`). Spürbar wird es vor allem auf älteren iPhones, weil nur Safari eine feste Grenze für Zeichenflächen hat; anderswo sinkt der Speicherbedarf ebenso, und weniger Aufräumarbeit bedeutet auch dort weniger Ruckeln.
+
+Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
+
+| Teil | nach dem Start | nach Zoomen und Scrollen |
+|---|---|---|
+| Umrandete Symbole (`outlined`/`IMGO`, je 256 px) | 27 MB | 59 MB |
+| Alte Kartenbilder (`buildLayer`), beim Zoomen verworfen, nicht freigegeben | 0 | 48 MB |
+| Geländekacheln (gedeckelt, `CHUNK_MAX`) | 40 MB | 39 MB |
+| Geländeübergänge (`BLC`, nur nach Anzahl begrenzt: 700) | 6 MB | 25 MB |
+| Symbole (`IMG`-Getter, 256 px) | 9 MB | 18 MB |
+| Vorskalierte Texturen (`SCL`, je Zoomstufe, nie verworfen) | 3 MB | 13 MB |
+| Kartenbild und Bildschirm | 14 MB | 14 MB |
+| **Gesamt** | **100 MB** | **219 MB** |
+
+Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“):
+
+1. **Altes Kartenbild beim Zoomen sofort freigeben** (`cvFree` wie bei den Kacheln) – bis zu ~50 MB; wichtigster Punkt, kleiner Aufwand.
+2. **Umrandete Symbole kleiner** (128–160 statt 256 px; auf der Karte werden sie klein gezeichnet) – 59 → etwa 15–25 MB; Schärfe der Hindernisse im Kampf prüfen.
+3. **Geländeübergänge nach Fläche statt Anzahl begrenzen**, beim Wechsel der Zoomstufe leeren – 25 → etwa 6 MB.
+4. **Vorskalierte Texturen nicht für alle Zoomstufen behalten** – 13 → etwa 4 MB. Einwand des Spielers: ruckelt dann das Zoomen? Antwort: Es gibt nur fünf feste Stufen (`chunkScale`: 0,5 / 0,75 / 1 / 1,5 / 2); während des Zoomens wird nur das fertige Bild skaliert, neu gezeichnet wird erst danach – und die Kacheln jeder Stufe entstehen dann ohnehin neu. Das Nachskalieren der Texturen kostet dabei nur einen kleinen Teil. **Kompromiss gegen Ruckeln: die zwei zuletzt benutzten Stufen behalten**, nur ältere verwerfen – Hin- und Herzoomen bleibt so ohne Mehrarbeit. Vorher/nachher mit dem Tempo-Test messen (auch mit 4-facher CPU-Drosselung).
+5. **Symbole direkt aus dem Bild zeichnen**, wo keine eigene Zeichenfläche nötig ist – Teil der 18 MB.
+6. **Sofort freigebbare Bitmaps** (`ImageBitmap` mit `close()`) für Kacheln statt auf Safaris Aufräumen zu warten.
+7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript aus der Sitzung: alle `createElement('canvas')` mitzählen, nach Herkunft (Aufrufer) aufteilen.
+
+Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
+
+### B. Spielstände packen – lokal und online (noch nicht gebaut)
+
+Wunsch des Spielers: alle Spielstände packen, auch online alles, was noch nicht gepackt ist. Stand 12/2026:
+
+- **Schon gepackt:** Berichte an den Server (`statez`, gzip, ~10 statt ~130 KB) und Kampagnenstände lokal (`campPack`, kompakt).
+- **Noch ungepackt lokal:** Autosave `kk_auto`, die 5 Speicherplätze `kk_save_<n>`, Online-Zwischenstände `kk_on_<id>`, offene Uploads `kk_up_<id>`, letzte Runde `kk_rep_<id>` – alles reines JSON. Am iPhone gibt es 5 MB je Adresse für alles.
+- **Noch ungepackt online:** Anlegen einer Partie (außer Berichtskopien), jeder Zug (`PUT /games/:id`, ganzer Stand, wächst mit dem Rückblick) und das Abholen; der Server speichert Online-Stände ungepackt. Ob Cloudflare die Antworten unterwegs von selbst packt, prüfen – die Uploads sind es sicher nicht.
+- **Umsetzung (Entwurf):** gzip über `CompressionStream` wie bei den Berichten (`gzipB64`); dazu Gelände und Nebel kompakt schreiben (ein Zeichen je Feld statt Wort bzw. Zahl mit Komma, `KAMPAGNE-TECHNIK.md` Punkt 5) – das allein halbiert den Stand. Lokal ein Kennzeichen am Anfang (gepackt/ungepackt), damit alte Stände weiter laden. Online rückwärtsverträglich: Server nimmt `state` und `statez` an und liefert, was der Client kann (alte Clients, alter Server); jede Server-Änderung mit Test in `tests/server.js`. Ohne `CompressionStream` (sehr alte Browser) ungepackt wie bisher.
+
 ## Die drei großen Vorhaben
 
 Reihenfolge noch offen. Jedes ist für sich groß und braucht einen eigenen Plan, bevor gebaut wird.
@@ -66,6 +108,8 @@ Was daran hängt:
 - Die KI muss jeden neuen Zauber einsetzen können.
 - Werden neutrale Kreaturen zu Fraktionstruppen, dürfen sich ihre Werte nicht ändern – sie stehen auch auf den Kampagnenkarten.
 
+Idee des Spielers (12/2026): **die Bergmagier als Elfen.** Passt zu den Notizen oben (stärkste Magie, schwächere Truppen, Gilde III). Alpenländisches Vorbild: die **Saligen** („Salige Fräulein“), gute, weise Bergfeen aus Tiroler und bayerischen Sagen – Alpen-Elfen. Sie kämen zu den Sagengestalten dazu (etwa als Heilerinnen oder Zauberinnen); der **Tatzelwurm** als oberste Stufe wäre der Drache des Volkes – Elfen und Drachen in einem Volk, als eigene Chiemgauer Fassung (nicht die Völker der Vorbilder nachbauen). Name dann z. B. „Die Saligen“ oder „Bergvolk“.
+
 Offene Fragen:
 
 - Lehrt die Bergmagier-Gilde nur die neuen Zauber oder zusätzlich die alten?
@@ -114,6 +158,8 @@ Entwurf:
 - Gelände auf dem See: Schilf (bremst wie Sumpf), Untiefen (gesperrt), Mündung der Tiroler Achen, Abfluss der Alz bei Seebruck.
 - Drei Kampfhintergründe: Deck, Ufer, Hafen.
 
+Variante (eigene Idee, nicht entschieden): **Wassernetz statt nur See.** Im Chiemgau hängt das Wasser wirklich zusammen: Chiemsee → Alz (Seebruck, Altenmarkt, Trostberg) → Inn (Rosenheim, Wasserburg) → Salzach-Mündung bei Burghausen, dazu Simssee, Waginger See, Eggstätter Seen, Traun, Tiroler Achen. Flüsse wären Engstellen (wie die Pässe bei „Hinterm Berg“), Seen offene Flächen, Städte an echten Ufern. So würde eine große Wasserkarte nicht leer – ein bloß vergrößerter Chiemsee wäre viel leere Fläche. Ob die Schiffskarte groß wird, ist offen (siehe „Eine gigantische Karte“).
+
 Offene Fragen:
 
 - Wie viele Spieler? Vier Startorte böten sich an: Prien (West), Seebruck (Nord), Chieming (Ost), Übersee (Süd).
@@ -135,9 +181,9 @@ Was daran hängt:
 - **Tempo:** Wegfindung und KI-Zug wachsen mit der Fläche; weit herausgezoomt zeichnen ist schon heute der schwierigste Fall.
 - **Spielgefühl:** Lange Wege – mehr Bewegung, Fähren oder Schnellwege (Heimweg-Zauber, siehe Bergmagier) mitdenken.
 
-Offene Fragen: Welche Gegend (ganz Oberbayern mit Tirol und Salzburg?), wie viele Spieler (8?), feste Karte oder groß gewürfelt?
+Offene Fragen: Welche Gegend (ganz Oberbayern mit Tirol und Salzburg? der Chiemgau? ein Wassernetz, siehe Vorhaben 3?) – **noch offen, der Spieler ist z. B. vom Chiemsee als Riesenkarte nicht überzeugt**; wie viele Spieler (8?), feste Karte oder groß gewürfelt?
 
-#### Vor- und Nachteile: Riesenkarte aus dem Chiemgau (Gegend um den Chiemsee, etwa 2–3-mal die Fläche der großen Karte)
+#### Vor- und Nachteile, am Beispiel einer Riesenkarte des Chiemgaus (etwa 2–3-mal die Fläche der großen Karte; nur ein Beispiel, die Gegend ist offen)
 
 Vorteile:
 
@@ -149,51 +195,13 @@ Vorteile:
 
 Nachteile:
 
-- Speicher am iPhone: Geländekacheln sind gedeckelt, Übersicht, Nebel und Kachellisten wachsen aber mit der Fläche – **erst nach den Grafik-Verbesserungen unten**.
-- Spielstand: heute an Tag 1 etwa 110 KB (Chiemgau) bzw. 150 KB (große Karte), bei dreifacher Fläche etwa 350–450 KB, mit dem Rückblick mehr; am iPhone 5 MB für alles → **Spielstände packen (unten) ist Voraussetzung**. Online geht der Stand bei jedem Zug über die Leitung.
+- Speicher am iPhone: Geländekacheln sind gedeckelt, Übersicht, Nebel und Kachellisten wachsen aber mit der Fläche – **erst nach den Grafik-Verbesserungen (oben, A)**.
+- Spielstand: heute an Tag 1 etwa 110 KB (Chiemgau) bzw. 150 KB (große Karte), bei dreifacher Fläche etwa 350–450 KB, mit dem Rückblick mehr; am iPhone 5 MB für alles → **Spielstände packen (oben, B) ist Voraussetzung**. Online geht der Stand bei jedem Zug über die Leitung.
 - Lange Wege und Partien – schlecht fürs Spielen zwischendurch am Handy; braucht schnellere Wege (Straßen, Fähren über den See, Heimweg-Zauber).
 - Online bei 6–8 Spielern lange Wartezeit auf den eigenen Zug.
 - Fairness der unsymmetrischen Startorte: viel Messarbeit bei 6–8 Plätzen.
 - Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
 - Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
-
-### Grafik-Verbesserungen für alle Geräte – am meisten nützen sie älteren iPhones (gemessen 12/2026, noch nicht gebaut)
-
-Gilt für alle Geräte (iPhone, Android, Computer), nur die Obergrenze der Geländekacheln ist auf Apple-Geräten kleiner (`CHUNK_MAX`). Spürbar wird es vor allem auf älteren iPhones, weil nur Safari eine feste Grenze für Zeichenflächen hat; anderswo sinkt der Speicherbedarf ebenso, und weniger Aufräumarbeit bedeutet auch dort weniger Ruckeln.
-
-Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
-
-| Teil | nach dem Start | nach Zoomen und Scrollen |
-|---|---|---|
-| Umrandete Symbole (`outlined`/`IMGO`, je 256 px) | 27 MB | 59 MB |
-| Alte Kartenbilder (`buildLayer`), beim Zoomen verworfen, nicht freigegeben | 0 | 48 MB |
-| Geländekacheln (gedeckelt, `CHUNK_MAX`) | 40 MB | 39 MB |
-| Geländeübergänge (`BLC`, nur nach Anzahl begrenzt: 700) | 6 MB | 25 MB |
-| Symbole (`IMG`-Getter, 256 px) | 9 MB | 18 MB |
-| Vorskalierte Texturen (`SCL`, je Zoomstufe, nie verworfen) | 3 MB | 13 MB |
-| Kartenbild und Bildschirm | 14 MB | 14 MB |
-| **Gesamt** | **100 MB** | **219 MB** |
-
-Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“):
-
-1. **Altes Kartenbild beim Zoomen sofort freigeben** (`cvFree` wie bei den Kacheln) – bis zu ~50 MB; wichtigster Punkt, kleiner Aufwand.
-2. **Umrandete Symbole kleiner** (128–160 statt 256 px; auf der Karte werden sie klein gezeichnet) – 59 → etwa 15–25 MB; Schärfe der Hindernisse im Kampf prüfen.
-3. **Geländeübergänge nach Fläche statt Anzahl begrenzen**, beim Wechsel der Zoomstufe leeren – 25 → etwa 6 MB.
-4. **Vorskalierte Texturen nicht für alle Zoomstufen behalten** – 13 → etwa 4 MB. Einwand des Spielers: ruckelt dann das Zoomen? Antwort: Es gibt nur fünf feste Stufen (`chunkScale`: 0,5 / 0,75 / 1 / 1,5 / 2); während des Zoomens wird nur das fertige Bild skaliert, neu gezeichnet wird erst danach – und die Kacheln jeder Stufe entstehen dann ohnehin neu. Das Nachskalieren der Texturen kostet dabei nur einen kleinen Teil. **Kompromiss gegen Ruckeln: die zwei zuletzt benutzten Stufen behalten**, nur ältere verwerfen – Hin- und Herzoomen bleibt so ohne Mehrarbeit. Vorher/nachher mit dem Tempo-Test messen (auch mit 4-facher CPU-Drosselung).
-5. **Symbole direkt aus dem Bild zeichnen**, wo keine eigene Zeichenfläche nötig ist – Teil der 18 MB.
-6. **Sofort freigebbare Bitmaps** (`ImageBitmap` mit `close()`) für Kacheln statt auf Safaris Aufräumen zu warten.
-7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript aus der Sitzung: alle `createElement('canvas')` mitzählen, nach Herkunft (Aufrufer) aufteilen.
-
-Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
-
-### Spielstände packen – lokal und online (noch nicht gebaut)
-
-Wunsch des Spielers: alle Spielstände packen, auch online alles, was noch nicht gepackt ist. Stand 12/2026:
-
-- **Schon gepackt:** Berichte an den Server (`statez`, gzip, ~10 statt ~130 KB) und Kampagnenstände lokal (`campPack`, kompakt).
-- **Noch ungepackt lokal:** Autosave `kk_auto`, die 5 Speicherplätze `kk_save_<n>`, Online-Zwischenstände `kk_on_<id>`, offene Uploads `kk_up_<id>`, letzte Runde `kk_rep_<id>` – alles reines JSON. Am iPhone gibt es 5 MB je Adresse für alles.
-- **Noch ungepackt online:** Anlegen einer Partie (außer Berichtskopien), jeder Zug (`PUT /games/:id`, ganzer Stand, wächst mit dem Rückblick) und das Abholen; der Server speichert Online-Stände ungepackt. Ob Cloudflare die Antworten unterwegs von selbst packt, prüfen – die Uploads sind es sicher nicht.
-- **Umsetzung (Entwurf):** gzip über `CompressionStream` wie bei den Berichten (`gzipB64`); dazu Gelände und Nebel kompakt schreiben (ein Zeichen je Feld statt Wort bzw. Zahl mit Komma, `KAMPAGNE-TECHNIK.md` Punkt 5) – das allein halbiert den Stand. Lokal ein Kennzeichen am Anfang (gepackt/ungepackt), damit alte Stände weiter laden. Online rückwärtsverträglich: Server nimmt `state` und `statez` an und liefert, was der Client kann (alte Clients, alter Server); jede Server-Änderung mit Test in `tests/server.js`. Ohne `CompressionStream` (sehr alte Browser) ungepackt wie bisher.
 
 ### Noch mehr Völker – zum Beispiel Elfen und Drachen
 
@@ -207,8 +215,18 @@ Was daran hängt (wie bei den Bergmagiern):
 
 Offene Fragen:
 
-- Wie passen sie in den Chiemgau? Elfen etwa als Waldvolk der Moore und Auwälder (Kendlmühlfilzn, Innauen), Drachen als Bergvolk (Tatzelwurm gibt es schon als neutrale Kreatur).
-- Drachen als eigenes Volk oder als stärkste Stufe eines Volkes?
+- Wie passen sie in den Chiemgau? Möglichkeiten: Elfen als die Bergmagier („Die Saligen“, siehe Vorhaben 2) mit dem Tatzelwurm als Drachen ganz oben; oder Elfen als Waldvolk der Moore und Auwälder (Kendlmühlfilzn, Innauen).
+- Drachen als eigenes Volk oder als stärkste Stufe eines Volkes (Tatzelwurm bei den Saligen, Seedrache beim Wasservolk)?
+- Weiteres Volk: das Wasservolk (eigener Abschnitt unten).
+
+### Wasservolk (eigene Fraktion)
+
+Idee des Spielers (12/2026), unabhängig von einer Karte festgehalten.
+
+- Truppen aus der Wassergeschichte des Chiemgaus: Chiemsee-Fischer, Inn-Flößer, Salzschiffer (Salzstraße auf Inn und Salzach), Plätten-Leute, Nixen, Waller, ganz oben ein Seedrache (Waller, Nixen und Seedrache stehen schon als Wächter-Idee bei der Chiemsee-Karte).
+- Muss auf allen Karten funktionieren, gekämpft wird überall normal.
+- Gäbe es eine Wasserkarte: dort keinen eingebauten Vorteil, sonst unfair – messen.
+- Wie bei jedem neuen Volk: sieben Stufen mit Aufwertung, Bilder, Paarungen messen (`tests/duell.js`), neue Einheiten auf den alten Karten nicht mit auslosen.
 
 ## Kleinigkeiten
 
