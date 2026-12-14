@@ -3,7 +3,7 @@
 import fs from 'fs';
 import {index,suche,woerter} from './suche.mjs';
 import {FRAGEN} from './fragen.mjs';
-import {gemeint,frageAus,glatt,denke,darf,antworte,aufgebraucht,frageWolpi,WOLPI_JA} from './worker.mjs';
+import {gemeint,frageAus,glatt,denke,darf,antworte,aufgebraucht,frageWolpi,WOLPI_JA,MIT_ZEIT} from './worker.mjs';
 import {ANWEISUNG} from './persona.mjs';
 const W=JSON.parse(fs.readFileSync(new URL('./wissen.json',import.meta.url))),I=index(W);
 let ok=0,fehl=0;const T=async(n,f)=>{try{await f();ok++}catch(e){fehl++;console.log('✗ '+n+'\n   '+e.message)}};
@@ -86,6 +86,19 @@ await T('witz: Antwort auf Wolpis Witz mit „Helge? …“ geht an Helge, der W
   muss(got&&got.messages.at(-1).content.includes('zwei Skelette')&&got.messages.at(-1).content.includes('von Wolpi'),'Witz fehlt im Auftrag');
   got=null;t.L.length=0;await antworte(env,m('Helge, erklär mal den Witz'),Date.UTC(2026,11,14,8));
   muss(got===null,'Modell gefragt');const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/antworte/i.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
+await T('mitlesen: Chat davor im Auftrag; nach einer Antwort drei Nachrichten mithören – „—“ heißt still, sonst Antwort; Wolpi und Antworten an andere nicht',async()=>{
+  const M=gedaechtnis(),t=tgNach(),j=Date.UTC(2026,11,14,9);let got=[],antw='Jo.';const env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',BOT_NAME:'HelgeBot',AI:{run:async(mo,b)=>{got.push(b.messages.at(-1).content);return {response:antw}}}};
+  const G=(text,id,x)=>Object.assign({text,chat:{id:-9,type:'supergroup'},from:{is_bot:false,id:id||1},message_id:Math.floor(Math.random()*1e6)},x||{});
+  const gesendet=()=>t.L.filter(x=>x[0]==='sendMessage').length;
+  muss(await antworte(env,G('Der Witz von Wolpi war echt flach',2),j)===null,'ohne Fenster nicht gemeint');muss(got.length===0,'Modell ohne Grund gefragt');
+  muss(await antworte(env,G('Helge, was meinst du dazu?',1),j+1e3)==='antwort','Antwort');muss(got[0].includes('Person 1: Der Witz von Wolpi war echt flach')&&!/\b2\b: /.test(got[0]),'Chat davor fehlt: '+got[0]);
+  antw='—';muss(await antworte(env,G('Was gibts heute zum Essen?',2),j+2e3)==='still','nicht gemeint → still');muss(gesendet()===1,'trotzdem gesendet');muss(got[1].includes('Mitgelesen'),'Hinweis fehlt');
+  muss(await antworte(env,G('Wolpi, Analyse',2),j+3e3)===null,'an Wolpi mitgelesen');muss(await antworte(env,G('stimmt',2,{reply_to_message:{from:{is_bot:false,id:3},text:'x'}}),j+3e3)===null,'Antwort an andere mitgelesen');
+  antw='Klar, Kollege.';muss(await antworte(env,G('Krass, echt jetzt?',1),j+4e3)==='antwort','Reaktion auf Helge');muss(gesendet()===2,'nicht gesendet');
+  antw='—';muss(await antworte(env,G('Haha',2),j+5e3)==='still','Fenster neu nach eigener Antwort');await antworte(env,G('na gut',2),j+6e3);await antworte(env,G('ok',2),j+7e3);
+  const n=got.length;muss(await antworte(env,G('noch was',2),j+8e3)===null&&got.length===n,'nach drei Nachrichten Schluss');
+  muss(await antworte(env,G('später',2),j+4e3+MIT_ZEIT+1e3)===null,'nach fünf Minuten Schluss');
+  muss(!JSON.stringify(M.S.get('chat:-9')).match(/"v":"?1"?[,}]/),'Kennung roh gespeichert');muss((M.S.get('log')||[]).some(e=>e.x==='mit still'),'still nicht im Merkzettel')});
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};

@@ -14,7 +14,9 @@
 
 ## Wann antwortet er?
 
-Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz („Helge, was kostet ein Speerträger?“), `@`-Erwähnung, eine Antwort auf eine Nachricht von ihm oder `/helge …`. Damit er in Gruppen mehr als Befehle sieht, muss er dort Admin sein (oder der Privatmodus bei @BotFather aus).
+Im Einzelchat auf alles. In Gruppen nur, wenn er gemeint ist: sein Name im Satz („Helge, was kostet ein Speerträger?“), `@`-Erwähnung, eine Antwort auf eine Nachricht von ihm oder `/helge …`.
+
+**Mitlesen in Gruppen (Wunsch des Spielers, 12/2026):** Helge ist in der Gruppe Admin und bekommt jede Nachricht (sonst ginge das nicht: der Privatmodus bei @BotFather ist an). Er merkt sich die letzten 8 Nachrichten der letzten 15 Minuten (`chat:<chat>`, ohne Namen; Personen nur als „Person 1, 2 …“) und gibt sie bei jeder Antwort zum Verständnis mit. **Nach jeder eigenen Antwort hört er mit:** die nächsten 3 Nachrichten, höchstens 5 Minuten lang (`nach:<chat>`, `MIT_N`, `MIT_ZEIT`), gehen ans Modell mit dem Hinweis „mitgelesen“ – greift die Nachricht seine Antwort auf, antwortet es normal (und das Fenster beginnt neu), sonst nur „—“ und Helge bleibt still (Merkzettel `x:'mit still'`). Nicht mitgelesen werden Nachrichten an Wolpi, Antworten an andere Leute und Befehle; mitgelesen gibt es keine Berichte von Wolpi und keine Grenz-Hinweise. Jede mitgelesene Nachricht kostet eine Modellabfrage (zählt zur Grenze). Antwortet jemand auf eine Nachricht von Wolpi und beginnt mit „Helge …“, ist Helge gemeint und bekommt Wolpis Nachricht als Bezug (Bots sehen einander sonst nie). Damit er in Gruppen mehr als Befehle sieht, muss er dort Admin sein (oder der Privatmodus bei @BotFather aus).
 
 ## Woher er sein Wissen hat
 
