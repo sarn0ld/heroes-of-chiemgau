@@ -183,6 +183,15 @@ Was daran hängt:
 
 Offene Fragen: Welche Gegend (ganz Oberbayern mit Tirol und Salzburg? der Chiemgau? ein Wassernetz, siehe Vorhaben 3?) – **noch offen, der Spieler ist z. B. vom Chiemsee als Riesenkarte nicht überzeugt**; wie viele Spieler (8?), feste Karte oder groß gewürfelt?
 
+#### Variante „Chiemgau genau“ (Idee des Spielers, 12/2026)
+
+Eine ganz genaue, vergrößerte Karte des Chiemgaus – geografisch genauer als die heutige Chiemgau-Karte, **als zusätzliche Karte** (die heutige bleibt).
+
+- Bau wie bei „Wasserburg“: festes Raster aus OpenStreetMap (Seen, Flüsse, Wald, Moore, Berge, Straßen, Orte) statt der heutigen Erzeugung aus wenigen Koordinaten. Eigene Funktionen, **`terrChiemgau`, `genWorld` und `landmarksCG` nicht anfassen** – sonst verschieben sich die Kampagnenkarten (`CAMP_FP`).
+- Mehr Orte als heute: kleinere Dörfer, Klöster (Seeon, Baumburg, Frauenchiemsee), Burgen, Almen, Brauereien; Inseln, Eggstätter Seen, Kendlmühlfilzn, Alz, Traun, Tiroler Achen.
+- Wie groß genau, wie viele Spieler und wo die Startorte liegen, ist offen; Fairness je Startort messen und ausgleichen (wie bei „Wasserburg“).
+- Voraussetzungen: Grafik-Verbesserungen (A) und Spielstände packen (B).
+
 #### Vor- und Nachteile, am Beispiel einer Riesenkarte des Chiemgaus (etwa 2–3-mal die Fläche der großen Karte; nur ein Beispiel, die Gegend ist offen)
 
 Vorteile:
