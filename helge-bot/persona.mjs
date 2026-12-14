@@ -46,6 +46,7 @@ export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.flo
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
+  ['2026-12-14','liest in Gruppen mit und antwortet auch auf Reaktionen kurz nach seiner Antwort, ohne dass man ihn nennt'],
   ['2026-12-14','erklärt Wolpis Witze – als Antwort auf den Witz mit „Helge, erklär mal“'],
   ['2026-12-12','sagt, wann eine Neuerung ins Spiel kam'],
   ['2026-12-12','erkennt sich als Kröte oder Echse mit Geige'],
