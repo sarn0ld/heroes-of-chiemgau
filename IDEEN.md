@@ -120,6 +120,38 @@ Offene Fragen:
 - Weil die Karte nicht symmetrisch ist: Fairness je Startort messen und über Startgold ausgleichen, wie bei „Wasserburg“.
 - Unterscheiden sich die Kämpfe an Deck (weniger Platz, andere Hindernisse) oder ist nur der Hintergrund anders?
 
+## Wunschliste des Spielers (12/2026)
+
+Noch nicht besprochen, nur festgehalten. Beides ist groß und braucht wie die drei Vorhaben oben einen eigenen Plan.
+
+### Eine gigantische Karte
+
+Heute ist „Haberer & Habsburger“ die größte Karte (86×80, bis 6 Spieler). Wunsch: deutlich größer.
+
+Was daran hängt:
+
+- **Handy-Speicher:** Das iPhone X (älteste Grenze) läuft schon heute an der Canvas-Grenze. Gelände-Kacheln, Nebel und Ringpuffer wachsen mit der Fläche – vorher messen, ob `CHUNK_MAX` und `dropChunks()` reichen.
+- **Spielstand:** Gelände und Nebel sind drei Viertel eines Stands; bei vierfacher Fläche wird es am iPhone eng (5 MB je Adresse). Packen des Stands (`KAMPAGNE-TECHNIK.md`, Punkt 5) wäre dann nötig. Online geht der Stand bei jedem Zug über die Leitung.
+- **Tempo:** Wegfindung und KI-Zug wachsen mit der Fläche; weit herausgezoomt zeichnen ist schon heute der schwierigste Fall.
+- **Spielgefühl:** Lange Wege – mehr Bewegung, Fähren oder Schnellwege (Heimweg-Zauber, siehe Bergmagier) mitdenken.
+
+Offene Fragen: Welche Gegend (ganz Oberbayern mit Tirol und Salzburg?), wie viele Spieler (8?), feste Karte oder groß gewürfelt?
+
+### Noch mehr Völker – zum Beispiel Elfen und Drachen
+
+Heute drei Fraktionen (Königreich, Grabesbund, Horde); die Bergmagier oben wären die vierte.
+
+Was daran hängt (wie bei den Bergmagiern):
+
+- Je Volk sieben Stufen mit Aufwertung, Stadtbilder, Gebäude, Helden und Bilder für alles.
+- Jede Paarung gegen alle anderen Völker messen (`tests/duell.js`), dazu die Schwierigkeit; die KI muss neue Fähigkeiten (z. B. Drachenatem) nutzen können.
+- Neue Einheiten dürfen auf den alten Karten nicht mit ausgelost werden (Zufallsfolge, siehe Grundsätze).
+
+Offene Fragen:
+
+- Wie passen sie in den Chiemgau? Elfen etwa als Waldvolk der Moore und Auwälder (Kendlmühlfilzn, Innauen), Drachen als Bergvolk (Tatzelwurm gibt es schon als neutrale Kreatur).
+- Drachen als eigenes Volk oder als stärkste Stufe eines Volkes?
+
 ## Kleinigkeiten
 
 ### Neue Artefakte (Tracht)
