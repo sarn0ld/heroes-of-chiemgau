@@ -3,7 +3,7 @@
 // Varianten (nur für Messungen, ändern die Missionsdaten im Browser): normal = wie in CAMP, hart = Gegner „schwer“,
 //   brutal = Gegner „brutal“, hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
 // SET="…": JavaScript, das vor jeder Partie läuft (Missionsdaten probeweise ändern, z. B. SET="CAMP.maibaum.ms[4].towns.Rosenheim.b.d4=1")
-// Misst je Partie (dazu Gold des Gegners und Stärke seines stärksten Helden je Tag): Tag, an dem Spieler 0 insgesamt 99 Holz eingenommen (Ziel von Kapitel I) hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
+// Misst je Partie den Ausgang der Mission (Sieg/Niederlage mit Grund, Tag) und (dazu Gold des Gegners und Stärke seines stärksten Helden je Tag): Tag, an dem Spieler 0 insgesamt 99 Holz eingenommen (Ziel von Kapitel I) hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
 //   ob der Gegner ausscheidet, Stärke beider Seiten an Tag 7 und 14.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
 const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||0),V=process.argv[4]||'normal';
@@ -23,13 +23,14 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
     battle=async function(a,d){if(G.day<=14&&a.kind==='hero'&&a.hero){const o=out.att[hn(a.hero)]||(out.att[hn(a.hero)]={hero:0,town:0,mon:0});o[d.kind]=(o[d.kind]||0)+1}return _bt(a,d)};
     /* Kampagnen-Ereignisse (Missionsbeginn, Tagesereignisse wie Heinz' Bekanntmachung mit „wake“, Zeitlimit) laufen im Spiel nur in campTurn, und das nur am Zug eines Menschen (myTurn) –
        hier ist Spieler 0 ein Computer: vor seinem Zug campTurn mit myTurn=true ausführen. Ohne das blieben Parteien mit „hold“ (Heinz in Kapitel I, Stefan in Kapitel II) für immer daheim (bis 12/2026 so gemessen). */
+    out.end=null;const _ce=campEnd;campEnd=async function(win,said,why){if(!out.end)out.end={win:!!win,why:why||(win?'sieg':'niederlage'),day:G.day};return _ce.apply(this,arguments)};/* Ausgang der Mission */
     const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};
     UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;
      if(out.wood70==null&&out.gain>=99)out.wood70=d;if(out.lostTown==null&&home&&home.owner!==0)out.lostTown=d;
      if(out.heroDown==null&&!G.heroes.some(h=>h.owner===0&&h.name==='Juli'))out.heroDown=d;if(out.foeOut==null&&G.players[1].out)out.foeOut=d;
      if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
-    newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;aiTurn=_at;return out},[M,V,process.env.SET||'',DEVJ]);
+    newDay=_nd;interact=_ia;moveHero=_mh;battle=_bt;aiTurn=_at;campEnd=_ce;return out},[M,V,process.env.SET||'',DEVJ]);
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,2));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
@@ -42,4 +43,6 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
  console.log('Stärkster Gegner-Held (Median je Tag):',DAYS.map(d=>`T${d}: ${med(res.map(r=>r.lead[d]))}`).join('  '));
  const names=[...new Set(res.flatMap(r=>Object.keys(r.mv).concat(Object.keys(r.att))))];if(names.length){console.log('Je Held bis Tag 14 (Schnitt je Partie): Felder gelaufen | Angriffe auf Helden / Städte / Monster');
   for(const n of names){const f=k=>(res.reduce((t,r)=>t+((r.att[n]||{})[k]||0),0)/res.length).toFixed(1);console.log(`  ${n.padEnd(20)} ${(res.reduce((t,r)=>t+(r.mv[n]||0),0)/res.length).toFixed(0).padStart(4)} Felder | ${f('hero')} / ${f('town')} / ${f('mon')}`)}}
+ {const w=res.filter(r=>r.end&&r.end.win),l=res.filter(r=>r.end&&!r.end.win),o=res.filter(r=>!r.end),by={};for(const r of res){const k=r.end?(r.end.win?'Sieg: ':'Niederlage: ')+r.end.why:'offen bis Tag 30';by[k]=(by[k]||0)+1}
+  console.log(`Ausgang: Sieg ${w.length}/${res.length} (${Math.round(w.length/res.length*100)} %), Niederlage ${l.length}, offen ${o.length}`,'· Sieg Median',q(w.map(r=>r.end.day)));console.log('  ',Object.entries(by).map(([k,n])=>k+' '+n).join(' · '))}
  console.log('Stärke Tag 7 (Spieler gegen Gegner):',avg('s7'),' Tag 14:',avg('s14'));console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();

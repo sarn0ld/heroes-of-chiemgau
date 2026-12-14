@@ -6,7 +6,7 @@
 // Kampagnen-Ereignisse laufen in der Simulation nicht – Wipfel und Ritual werden hier nachgebildet. Gerechnet wird bis Tag 30 (ohne Zeitlimit),
 // damit sichtbar wird, wie viele Partien bei 15 oder 21 Tagen gereicht hätten.
 // DEV=<datei.json>: Heldenentwicklung (z. B. tests/kampagne-dev-iv-arne.json = Juli und Abt wie in Arnes Partie vom 9.12.2026).
-// NOJOIN=1: Juli schließen sich keine Monster an (Variante zum Vergleich). OUT=<datei.json>: jede Partie einzeln speichern (Stärke je Tag), um Etappen zusammenzuzählen.
+// SET="…": JavaScript, das vor jeder Partie läuft (z. B. SET="AI_UMWEG_D=[]"). NOJOIN=1: Juli schließen sich keine Monster an (Variante zum Vergleich). OUT=<datei.json>: jede Partie einzeln speichern (Stärke je Tag), um Etappen zusammenzuzählen.
 // Sieger: der Abt, wenn das Ritual bis Tag 15 (Zeitlimit) gelingt, sonst Juli.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
 const N=Math.min(100,+(process.argv[2]||20)),F=+(process.argv[3]||1.3),DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{},NOJOIN=!!process.env.NOJOIN;
@@ -14,7 +14,7 @@ const N=Math.min(100,+(process.argv[2]||20)),F=+(process.argv[3]||1.3),DEVJ=proc
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   await pg.evaluate(c=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(c)},code);
-  while(next<N){next++;const r=await pg.evaluate(async([F,DEV,NOJOIN])=>{UI.sim=true;UI.autoplay=true;const M=3,Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));
+  while(next<N){next++;const r=await pg.evaluate(async([F,DEV,NOJOIN,SET])=>{UI.sim=true;UI.autoplay=true;if(SET)(0,eval)(SET);const M=3,Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));
     campBuild('maibaum',M,DEV);CAMP.maibaum.ms[M]=Ms;G.players[0].ai=true;
     const ABT='Der Abt von Seeon',abt=()=>G.heroes.find(h=>h.name===ABT),ob=n=>G.objs.find(o=>o.name===n),
      G2={Julebär:'Maibaum Amerang','Graf vom Inn':'Maibaum Eggstätt'},out={g:{},w:{},ritual:null,abtDown:null,s7:null,s14:null,juliAtt:0,joins:0,joinStr:0,day:{},out0:null},got=new Set();
@@ -37,7 +37,7 @@ const N=Math.min(100,+(process.argv[2]||20)),F=+(process.argv[3]||1.3),DEVJ=proc
     UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;check();
      if(out.abtDown==null&&!abt())out.abtDown=d;if(out.out0==null&&G.players[0].out)out.out0=d;if(d>=7&&!out.s7)out.s7=[str(0),str(1)];if(d>=14&&!out.s14)out.s14=[str(0),str(1)]}
-    snap();aiHeroTurn=_ai;battle=_bt;monMood=_mm;aiMonDeal=_md;newDay=_nd;return out},[F,DEVJ,NOJOIN]);
+    snap();aiHeroTurn=_ai;battle=_bt;monMood=_mm;aiMonDeal=_md;newDay=_nd;return out},[F,DEVJ,NOJOIN,process.env.SET||'']);
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,2));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
