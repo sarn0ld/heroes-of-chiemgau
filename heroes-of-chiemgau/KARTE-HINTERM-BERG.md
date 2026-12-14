@@ -185,6 +185,22 @@ nicht nach – sie zeigt nur, ob die Computer klüger aufbauen.
 der „Mensch“ gewinnt vorher 3 %, jetzt 0 % (Partie im Schnitt an Tag 26 vorbei). Vier Computer – vorher 88–97 % an Tag 35–37, jetzt 84–92 % an Tag 25–29,
 Festung vorher Tag 30, jetzt Tag 21. Brutal bricht also gut eine Woche früher durch.
 
+**Nachtrag 14.12.2026 (Wunsch des Spielers):** Pass-Bosse starten mit 6 statt 4 Mann und wachsen nur jede zweite Woche um 8 % (`HB_BOSS=6`, `HB_BOSS_WOCHEN=2`).
+Die Reichweite eines Feindes endet am Boss (`aiReachMap`): wer hinter dem Boss wartet, gilt als sicher, weil der Feind erst den Boss schlagen müsste.
+Schnee rechnet die Reichweite schon immer mit (`tcost`). Auf **brutal** bündelt der Computer sofort: nur der stärkste Held kämpft,
+die anderen sammeln ein und bringen Truppen (`AI_HB_EINER`). Zum Ausgleich bekommt der brutale Computer zu Beginn mehr Truppen in die Garnison
+(`HB_BRUTAL_GAR`, etwa 3700–4400 Stärke; die Behausungen wachsen nicht schneller).
+
+**„Super-Arne“** (`ARNE=1` in `tests/mensch-modell.js`): kauft an Tag 1–2 eine Taverne und bis zu drei weitere Helden, bündelt alles beim Haupthelden
+und kämpft 30 % besser (`MENSCH=3,0.7,1.3`). Messung `ARNE=1 EIN=1 TEAM=1 MENSCH=3,0.7,1.3 node tests/fairness-hb.js 100 brutal 50`, je 100 Partien:
+
+| brutal, Arne gegen 3 verbündete Computer | Computer durch den Pass | Arne durch den Pass | Arne verliert am Boss | Festung fällt | Arne gewinnt |
+|---|---|---|---|---|---|
+| ohne Bündeln und Garnison | 64–78 % (Tag 19–20) | 83 % (Tag 15) | 0,56 | Tag 16 | 20 % |
+| **mit (gewählt)** | 87–92 % (Tag 13) | 57 % (Tag 14) | 0,43 | Tag 13 | 15 % |
+
+Auf normal (Boss 4 wöchentlich → 6 alle zwei Wochen): Arne durch an Tag 12 → 13, Computer durch den Pass 55–59 % → 37–51 %, Arne gewinnt 71 % → 89 %.
+
 ## Offen
 
 - **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.
