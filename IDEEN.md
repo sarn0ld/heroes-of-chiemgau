@@ -42,6 +42,8 @@ Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“
 6. **Sofort freigebbare Bitmaps** (`ImageBitmap` mit `close()`) für Kacheln statt auf Safaris Aufräumen zu warten.
 7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript: `node heroes-of-chiemgau/tools/canvas-speicher.js [karte]` (zählt alle `createElement('canvas')` mit, nach Herkunft aufgeteilt) – Grundlage für den Test.
 
+8. **Notfall-Rückfall: geringere Pixeldichte** (Wunsch des Spielers: nur als Notfall). Kartenbild und Kacheln mit 1,5-facher statt 2-facher Pixeldichte zeichnen – spart dort knapp die Hälfte, die Karte wird minimal weniger scharf. Nicht von Anfang an, sondern erst, wenn der Speicher knapp wird: z. B. wenn `getContext` null liefert (Safari-Grenze erreicht) – dann Kacheln leeren (`dropChunks`), auf 1,5 umschalten und für den Rest der Sitzung dabei bleiben. Wo heute die Pixeldichte festgelegt wird: `resize()` und `chunkScale()` (beide höchstens 2).
+
 Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
 
 ### B. Spielstände packen – lokal und online (noch nicht gebaut)
@@ -245,6 +247,35 @@ Idee des Spielers (12/2026), unabhängig von einer Karte festgehalten.
 - Muss auf allen Karten funktionieren, gekämpft wird überall normal.
 - Gäbe es eine Wasserkarte: dort keinen eingebauten Vorteil, sonst unfair – messen.
 - Wie bei jedem neuen Volk: sieben Stufen mit Aufwertung, Bilder, Paarungen messen (`tests/duell.js`), neue Einheiten auf den alten Karten nicht mit auslosen.
+
+### Bessere Übersicht am Handy (Minikarte, schnell springen)
+
+Anlass: Auf großen Karten (und schon heute auf „Haberer & Habsburger“) findet man sich auf 375 px Breite schwer zurecht. Wichtig für jede gigantische Karte, nützt aber allen Karten.
+
+Heute (12/2026):
+
+- Die **Minikarte** (`drawMini`) steht am Handy nur im Seitenmenü (☰): Gelände, Städte und Minen als Quadrate in Besitzerfarbe, Helden als Punkte, Rahmen für den sichtbaren Ausschnitt; Tippen oder Ziehen verschiebt die Karte.
+- **Springen:** Knopf „Held“ springt zum nächsten eigenen Helden, der noch laufen kann (reihum); „Nächster“ zum nächsten Helden bzw. zur nächsten Stadt mit offener Aufgabe; „Stadt“ öffnet eine Stadt und blättert in der Stadt weiter. Im Seitenmenü Kacheln aller eigenen Helden und Städte. Zoomen mit zwei Fingern.
+
+Ideen:
+
+1. **Minikarte direkt auf der Karte:** kleine, einklappbare Ecke (etwa 90×90 px) statt nur im Seitenmenü. Tippen auf die Ecke öffnet die große Übersicht (2.).
+2. **Große Übersicht als Vollbild:** die ganze Karte auf einen Blick, mit Symbolen statt Punkten (Stadtbilder, Heldenporträts, Minen nach Art). Tippen springt dorthin und schließt die Übersicht. Zwei-Finger-Zoom auch hier.
+3. **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich), Minen nach Art; umschaltbar (alles / nur Städte / nur Minen).
+4. **Heldenleiste am Rand:** kleine Porträts der eigenen Helden dauerhaft über der Bedienleiste, mit Bewegungsbalken; ausgegraut, wenn keine Bewegung mehr übrig ist. Tippen springt hin, nochmal tippen öffnet die Heldeninfo. Daneben umschaltbar die eigenen Städte.
+5. **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern.
+6. **Zurück-Sprung:** nach einem Sprung mit einem Tipp zurück zur vorherigen Ansicht.
+7. **Randpfeile:** kleine Pfeile am Bildschirmrand zeigen, in welcher Richtung eigene Helden außerhalb des Bildes stehen; Tippen springt hin.
+8. **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
+
+Was daran hängt:
+
+- Platz am kleinsten iPhone (375×635 sichtbar): nichts darf Bedienleiste oder Dialoge verdecken – Prüfung mit `kleines iPhone`, `SAFARI_CSS` und `__ovl()`.
+- Safari: neue Leisten nur über `setHTML` befüllen (sonst flackern Bilder).
+- Speicher: die Minikarte ist eine eigene Zeichenfläche (heute ≥ 480 px breit) – auf riesigen Karten mitmessen (`tools/canvas-speicher.js`).
+- Tutorial und Kampagne: neue Knöpfe dürfen die Aufgaben dort nicht stören (Tests `tutorial`, `kampagne`).
+
+Offene Fragen: Welche davon zuerst? Minikarte auf der Karte (1) oder Heldenleiste (4) – beides braucht Platz; vielleicht nur eins davon, oder umschaltbar in den Einstellungen.
 
 ## Kleinigkeiten
 
