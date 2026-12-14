@@ -37,6 +37,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
 | `node tools/kampf-groessen.js <ordner>` | Bild: Größen aller Einheiten einer Fraktion im Kampf neben anderen Fraktionen | wenige s |
+| `node tools/canvas-speicher.js [karte]` | Speicher aller Zeichenflächen nach Herkunft (nachgeahmtes iPhone mini: Start, dann Zoomen und Scrollen); Safari-Grenze älterer iPhones etwa 224–384 MB, Stand 12/2026 in `IDEEN.md` (A) | ≈ 30 s |
 | Test „tempo: …“ in `tests/run.js` | Bildrate beim Scrollen/Zoomen, auch mit 4-facher CPU-Drosselung (CDP `Emulation.setCPUThrottlingRate`) | Teil der Tests |
 
 ### Zielwerte

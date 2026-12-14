@@ -19,7 +19,7 @@ Beide Punkte haben sehr hohe Priorität – vor den großen Vorhaben. Sie nütze
 
 Gilt für alle Geräte (iPhone, Android, Computer), nur die Obergrenze der Geländekacheln ist auf Apple-Geräten kleiner (`CHUNK_MAX`). Spürbar wird es vor allem auf älteren iPhones, weil nur Safari eine feste Grenze für Zeichenflächen hat; anderswo sinkt der Speicherbedarf ebenso, und weniger Aufräumarbeit bedeutet auch dort weniger Ruckeln.
 
-Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
+Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen mit `node heroes-of-chiemgau/tools/canvas-speicher.js` in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
 
 | Teil | nach dem Start | nach Zoomen und Scrollen |
 |---|---|---|
@@ -40,7 +40,7 @@ Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“
 4. **Vorskalierte Texturen nicht für alle Zoomstufen behalten** – 13 → etwa 4 MB. Einwand des Spielers: ruckelt dann das Zoomen? Antwort: Es gibt nur fünf feste Stufen (`chunkScale`: 0,5 / 0,75 / 1 / 1,5 / 2); während des Zoomens wird nur das fertige Bild skaliert, neu gezeichnet wird erst danach – und die Kacheln jeder Stufe entstehen dann ohnehin neu. Das Nachskalieren der Texturen kostet dabei nur einen kleinen Teil. **Kompromiss gegen Ruckeln: die zwei zuletzt benutzten Stufen behalten**, nur ältere verwerfen – Hin- und Herzoomen bleibt so ohne Mehrarbeit. Vorher/nachher mit dem Tempo-Test messen (auch mit 4-facher CPU-Drosselung).
 5. **Symbole direkt aus dem Bild zeichnen**, wo keine eigene Zeichenfläche nötig ist – Teil der 18 MB.
 6. **Sofort freigebbare Bitmaps** (`ImageBitmap` mit `close()`) für Kacheln statt auf Safaris Aufräumen zu warten.
-7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript aus der Sitzung: alle `createElement('canvas')` mitzählen, nach Herkunft (Aufrufer) aufteilen.
+7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript: `node heroes-of-chiemgau/tools/canvas-speicher.js [karte]` (zählt alle `createElement('canvas')` mit, nach Herkunft aufgeteilt) – Grundlage für den Test.
 
 Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
 
