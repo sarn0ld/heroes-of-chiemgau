@@ -1717,7 +1717,9 @@ T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für
    const e=G.heroes.find(x=>x.owner===0),vo=ring[0],q=ring[ring.length-1];e.x=vo[0];e.y=vo[1];const dx=Math.sign(vo[0]-b.x),dy=Math.sign(vo[1]-b.y);
    c.passFrei=TER[G.terr[idx(e.x,e.y)]].p&&TER[G.terr[idx(q[0],q[1])]].p;const R=aiReachMap(e);c.vorn=R[idx(b.x+dx,b.y+dy)];c.hinten=R[idx(q[0],q[1])];
    const keep=G.objs;G.objs=G.objs.filter(o=>o!==b);c.ohneBoss=aiReachMap(e)[idx(q[0],q[1])];G.objs=keep;e.x=G.W>>1;e.y=G.H>>1}
-  P.diff='easy';G.day=7;h.army=army(1.6,2);h2.army=army(1.6,2);c.leicht=aiPassBoss(p);delete c.plan;return c});
+  P.diff='brutal';G.day=8;h.army=army(0.2,2);h2.army=army(0.2,2);c.brutal=aiPassBoss(p);c.brutalM=c.brutal&&[h.id,h2.id].includes(c.brutal.m.id);delete c.brutal;/* brutal bündelt sofort, auch wenn es für den Boss noch lange nicht reicht */
+  P.diff='easy';G.day=7;h.army=army(1.6,2);h2.army=army(1.6,2);c.leicht=aiPassBoss(p);delete c.plan;c.garB=['normal','brutal'].map(d=>{window.HB_FEST=1;__start({map:'hinterm',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',diff:d},{ai:true,fac:'stronghold',diff:d},{ai:true,fac:'kingdom',diff:d}]});delete window.HB_FEST;return [1,2,3].map(q=>Math.round(armyStr(G.objs.find(o=>o.type==='town'&&o.owner===q).gar)))});/* brutal: mehr Truppen in der Startstadt */
+  return c});
  eq(r.start,6,'Boss auf normal');eq(r.wachs,'6,7,7,8','Boss wächst nur jede zweite Woche');ok(r.monWachs,'andere Kreaturen wachsen nicht mehr jede Woche');
  ok(r.passFrei,'Pass nicht gerade');eq(r.vorn,1,'Feld vor dem Boss');eq(r.hinten,0,'Feld hinter dem Boss gilt als erreichbar');eq(r.ohneBoss,1,'ohne Boss nicht erreichbar');
  eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);

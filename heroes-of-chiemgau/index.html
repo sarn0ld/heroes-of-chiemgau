@@ -927,6 +927,7 @@ function genWorld(o){
  G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(pl.pick&&pl.pick.h){G.usedNames=G.usedNames.filter(n=>n!==h.name);h.name=`Unbekannt (${PCOLN[k]})`;h.pend=1;h.traits=[];h.title='Unbekannter Held';pl.name=`${PCOLN[k]} (wählt noch)`;loadImg('h_unbekannt','img/helden/unbekannt.webp')}if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
+ if(hb)G.players.forEach((pl,k)=>{const c=capOf(k);if(!c||!pl.bot||o.diff!=='brutal')return;HB_BRUTAL_GAR.forEach(([s,n])=>addUnits(c.gar,FAC[pl.f].units[s],n))});/* Hinterm Berg, brutal: mehr Truppen in der Startstadt – Ausgleich für den stärkeren Pass-Boss (Wunsch des Spielers, 12/2026) */
  for(const h of G.heroes)reveal(h.owner,h.x,h.y,6);
  ferryLanding();
  fixReach();
@@ -1052,7 +1053,7 @@ const HB={W:73,H:73,seed:20261,mid:[36,36],rad:9,/* Festung Reit im Winkl in der
   {k:'sued',q:3,n:'Tirol',tn:'Walchsee',kurz:'Walchsee',pn:'Eggenalm',boss:'hb_kaser',gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn'],an:['Gwirchtalm','Stallenalm'],see:'Walchsee',orte:[['Kössen',43,60],['Waidring',64,67]]}],
  zier:[[50.5,33,1.5,.9,'Lödensee',50.5,31.6],[50.5,39.2,1.5,.9,'Weitsee',50.5,41]],/* Zierseen im Fels neben dem Ostpass (nicht begehbar, ändern nichts) */
  mitteAlm:['Hindenburghütte','Nattersbergalm','Winklmoosalm','Hemmersuppenalm'],schatz:['Schmugglergold vom Klobenstein','Zollkasse am Masererpass','Flößerschatz vom Weitsee','Säumerschatz der Eggenalm']};
-let HB_BOSS=6,HB_BOSS_WOCHEN=2;/* HB_BOSS_WOCHEN: Bosse wachsen alle so viele Wochen (Messungen setzen 1 = alter Stand) *//* Bosse je Pass auf „normal“ – seit 13.12.2026 6 statt 4 und sie wachsen nur jede zweite Woche (Tag 15, 29, …), Wunsch des Spielers: Arne brach mit 4 schon an Tag 4 durch; ab Woche 4 so stark wie vorher (KARTE-HINTERM-BERG.md). Früher gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
+let HB_BOSS=6,HB_BOSS_WOCHEN=2,HB_BRUTAL_GAR=[[0,20],[1,12],[2,6],[3,3]];/* HB_BRUTAL_GAR: [Stufe-1, Anzahl] zusätzlich in der Startstadt eines brutalen Computers *//* HB_BOSS_WOCHEN: Bosse wachsen alle so viele Wochen (Messungen setzen 1 = alter Stand) *//* Bosse je Pass auf „normal“ – seit 13.12.2026 6 statt 4 und sie wachsen nur jede zweite Woche (Tag 15, 29, …), Wunsch des Spielers: Arne brach mit 4 schon an Tag 4 durch; ab Woche 4 so stark wie vorher (KARTE-HINTERM-BERG.md). Früher gemessen mit tests/fairness-hb.js: Computer auf „normal“ brechen mit 5 um Tag 30 durch, mit 4 um Tag 26, mit 3 um Tag 23 */
 /* Feld (x,y) um q Vierteldrehungen im Uhrzeigersinn um die Festung drehen */
 function hbRot(x,y,q){for(;q>0;q--)[x,y]=[HB.W-1-y,x];return [x,y]}
 /* Wegkosten von Feld s zu allen Feldern (nur Gelände, ohne Objekte); ok(i) kann Felder ausschließen */
@@ -2301,10 +2302,11 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
 /* „Hinterm Berg“ (Wunsch des Spielers, 12/2026): Ein Computer kam oft nie durch den Pass – allein war kein Held stark genug für den Boss, zusammengelegt wurde nicht.
    Steht der Boss vor dem eigenen Tal noch und reichen alle Helden und Garnisonen zusammen (90 %) für die nötige Übermacht AI_BOSS_F, der Haupt-Held allein aber nicht,
    liefert das {m:Haupt-Held,b:Boss}: die anderen Helden bringen ihm dann ihre Truppen (aiHeroTurn), die Garnison holt er wie sonst auch in der Stadt ab. Sonst null. Alle Stufen außer leicht, je Tag einmal. */
-let AI_BOSS_F=2.0,AI_BOSS_V=15000,AI_HB_BUND=true;/* let: Messungen schalten um */
+let AI_BOSS_F=2.0,AI_BOSS_V=15000,AI_HB_BUND=true,AI_HB_EINER=true;/* let: Messungen schalten um */
 function aiPassBoss(p){const P=G.players[p];if(G.map!=='hinterm'||!AI_HB_BUND||!P.bot||pDiff(p)==='easy')return null;const key=G.day+':'+G.heroes.length;if(P._pb&&P._pb.k===key)return P._pb.v;let v=null;
  const hs=G.heroes.filter(h=>h.owner===p&&!h.stay);let m=null,ms=-1;for(const h of hs){const s=armyStr(h.army,h)*(1+0.1*h.level);if(s>ms){ms=s;m=h}}
- if(m){const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),near=(t,b)=>Math.max(Math.abs(t.x-b.x),Math.abs(t.y-b.y));
+ if(m&&pDiff(p)==='brutal'&&AI_HB_EINER&&hs.length>1)v={m,b:null};/* brutal (Wunsch des Spielers, 12/2026): sofort und immer bündeln – nur der Haupt-Held kämpft, die anderen behalten einen Trupp, sammeln ein und bringen ihm die Rekruten aus der Stadt; so gehen auch im Tal weniger Truppen verloren */
+ else if(m){const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),near=(t,b)=>Math.max(Math.abs(t.x-b.x),Math.abs(t.y-b.y));
   const mine=new Set();for(const t of G.objs)if(t.type==='town'&&t.owner===p&&Math.max(Math.abs(t.x-(G.W>>1)),Math.abs(t.y-(G.H>>1)))>12&&bosses.length)/* Talstädte, nicht die Festung in der Mitte */{const b=bosses.reduce((a,c)=>near(t,c)<near(t,a)?c:a);if(near(t,b)<=24)mine.add(b)}/* der Boss vor dem eigenen Tal (jedem eigenen Tal) */
   if(mine.size){const PP=findPaths(m,true);let b=null,bd=Infinity;for(const c of mine){const d=Math.min(...D8.map(([dx,dy])=>inMap(c.x+dx,c.y+dy)?PP.dist[idx(c.x+dx,c.y+dy)]:Infinity));if(d<bd){bd=d;b=c}}
    if(b&&bd<Infinity){const need=b.n*U[b.t].aiv*AI_BOSS_F,all=hs.reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0);
