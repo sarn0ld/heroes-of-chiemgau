@@ -29,10 +29,12 @@ const merk=env=>{if(env.MERK)return env.MERK;if(!env.GEDAECHTNIS)return null;con
 const wolpiMerk=M=>M&&{lies:k=>M.lies('w:'+k),schreib:(k,v)=>M.schreib('w:'+k,v),vergiss:k=>M.vergiss?M.vergiss('w:'+k):M.schreib('w:'+k,null)};
 
 /* Ist Helge gemeint? Einzelchat immer; in Gruppen sein Name, eine Antwort auf ihn oder /helge. Wer Wolpi anspricht, meint nicht Helge. */
+export const ANGERUFEN=/^[\s"„“'(]*(?:(?:hey|hi|hallo|na|hömma|ey)[\s,]+)?@?helge\w*[\s,!?:.;–-]+[a-zäöüß0-9]/i;   /* beginnt mit „Helge“ und sagt danach noch etwas */
 export function gemeint(msg,ich){const t=String(msg.text||''),privat=msg.chat&&msg.chat.type==='private';
   if(!t||(msg.from&&msg.from.is_bot))return false;if(privat)return true;
   if(/^\/helge(@\w+)?(\s|$)/i.test(t))return !/@/.test(t.split(/\s/)[0])||ich&&new RegExp('@'+ich+'$','i').test(t.split(/\s/)[0]);
-  const r=msg.reply_to_message;if(r&&r.from&&r.from.is_bot)return !!ich&&r.from.username===ich;   /* Antwort auf einen Bot: nur, wenn ich das bin */
+  const r=msg.reply_to_message;if(r&&r.from&&r.from.is_bot&&!(ich&&r.from.username===ich))return ANGERUFEN.test(t)   /* Antwort auf einen anderen Bot (Wolpi): nur, wenn sie mit „Helge“ beginnt („Helge? Erklär den Witz“); „und Helge?“ bleibt bei Wolpi */
+  if(r&&r.from&&r.from.is_bot)return true;   /* Antwort auf mich */
   const h=t.search(/\bhelge\b/i);if(h<0)return ich?new RegExp('@'+ich+'\\b','i').test(t):false;
   const w=t.search(/\bwolpi\b/i);return w<0||h<w}   /* „Wolpi, wer ist Helge?“ geht an Wolpi */
 /* Die eigentliche Frage: Befehl und Anrede weg */
@@ -77,7 +79,8 @@ export async function denke(env,frage,verlauf,opt={}){
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+ich+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';
-  messages.push({role:'user',content:wo?frage+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
+  const bz=opt.bezug?'\n\n[Die Frage antwortet auf diese Nachricht'+(opt.bezugVon?' von '+opt.bezugVon:'')+' – darauf bezieht sie sich (ein Witz von Wolpi: kurz und trocken erklären, worin die Pointe liegt):]\n„'+String(opt.bezug).slice(0,600)+'“':'';
+  messages.push({role:'user',content:wo?frage+bz+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+bz+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
   let r,von='';try{if(opt.groq)throw new Error('4006 (Probe: gleich Groq)');r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||160,temperature:0.5,chat_template_kwargs:{enable_thinking:false}})}
   catch(e){if(!aufgebraucht(e)||!env.GROQ_API_KEY)throw e;const g=await groq(env,messages,opt.max||160);r=g.r;von=g.modell}   /* Cloudflare-Kontingent leer: Groq (kostenlos, ohne Karte) */
   return {text:glatt(textVon(r))||satz('kaputt'),quellen:wissen.map(e=>e.t),wolpi:wo,von}}
@@ -116,6 +119,9 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const sende=(text,kn)=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},kn&&kn.length?{reply_markup:{inline_keyboard:[kn.slice(0,1)]}}:{},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
   let frage=frageAus(raw);if(frage.length<2){await sende(satz('leer'));return 'leer'}
+  /* Antwort auf eine fremde Nachricht (Wolpis Witz, Bericht …): die gibt es als Bezug mit – andere Bots sieht Helge sonst nie, Telegram zeigt sie ihm nicht */
+  const rm=msg.reply_to_message,bezug=rm&&!(rm.from&&rm.from.is_bot&&rm.from.username===ich)?String(rm.text||rm.caption||'').trim():'',bezugVon=bezug&&rm.from?(rm.from.is_bot?(/wolpi|bote/i.test((rm.from.first_name||'')+(rm.from.username||''))?'Wolpi':'einem Bot'):'jemandem im Chat'):'';
+  if(!bezug&&/(erkl[äa]r|versteh|kapier|check)[^.!?]{0,30}witz|witz[^.!?]{0,25}(erkl[äa]r|versteh|kapier|check)/i.test(frage)){await sende(satz('witzFehlt'));return 'witzFehlt'}
   const ok_=M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(ok_&&!bitte)await M.schreib('offen:'+chat,null);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
   const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG,weiterUm(ok,jetzt)));return ok}
   if(bitte)await M.schreib('offen:'+chat,null);
@@ -125,7 +131,7 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
     if(!wo&&verlauf.length&&((frage.split(/\s+/).length<=5&&/\?/.test(frage)&&/^(und|aber|auch|was ist mit|wie ist es mit|wie sieht'?s)\b/i.test(frage))||(frage.split(/\s+/).length<=9&&/^(nein|ne|nee|nö|doch|eher)\b|ich meine|meine ich|was ich mein|\b(das|die|der|den) wo\b|gemeint|weißt du (jetzt|nun)|\bden (letzten|vom|von|meine)|\bwar (der|das|die)\b/i.test(frage))))wo=await frageWolpi(env,M,chat,(verlauf.slice(-3).map(v=>v.q).join(' ')+' – '+frage).slice(-300),links);
     /* Kurze Nachfrage zu einer Auswertung von Wolpi („Wie schwer war da gestellt?“, „Gegen wen?“): mit dem Gespräch davor noch einmal an Wolpi – sonst erfindet das Modell die Antwort */
     if(!wo&&verlauf.length&&verlauf[verlauf.length-1].w&&frage.split(/\s+/).length<=9&&/schwer|schwierig|stufe|leicht|brutal|fraktion|gegen wen|gegner|computer|welche karte|wie lange|wie viele tage|welche[mrn]? tag|gewonnen|verloren|niederlage|siege|brezen|held/i.test(frage))wo=await frageWolpi(env,M,chat,(verlauf.slice(-3).map(v=>v.q).join(' ')+' – '+frage).slice(-300),links);   /* mit den letzten Fragen zusammen: „Weißt du jetzt, was ich meine?“ nach „mein Berg-Spiel … 50 Tage?“ */   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei Anschlussfragen („Und …?“), nicht bei „Krass“ oder einer neuen Frage wie „Was kostet ein Vampir?“ */
-    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr)});a=r.text;q=r.quellen;aw=[wo?'wolpi':'',r.von||''].filter(Boolean).join(' ')}
+    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr),bezug,bezugVon});a=r.text;q=r.quellen;aw=[wo?'wolpi':'',r.von||''].filter(Boolean).join(' ')}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   await sende(a,/wolpi/.test(aw)?links:null);   /* Spielbericht: Knopf zum ganzen Bericht, wie bei Wolpi */
   if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([Object.assign({t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)},/wolpi/.test(aw)?{w:1}:{})]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:aw})}

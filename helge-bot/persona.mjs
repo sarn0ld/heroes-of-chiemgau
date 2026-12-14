@@ -36,6 +36,7 @@ const S={
   muede:['{fragen} heute, Digger – mein Kopf ist voll. Ab {um} Uhr wieder.',
     'Das waren heute {fragen}. Feierabend, ab {um} Uhr bin ich wieder da.',
     '{fragen} an einem Tag? Selbst ich brauch mal Pause. Ab {um} Uhr, Alter.'],
+  witzFehlt:['Welchen Witz? Wolpis Sprüche krieg ich nicht mit – antworte direkt auf seinen Witz und frag mich da.','Ich seh nicht, was Wolpi so raushaut. Antworte auf seinen Witz mit „Helge, erklär mal“, dann leg ich los.','Wolpi und ich hören uns nicht – antworte auf den Witz und frag mich dort.'],
   zuviel:['Langsam, Kollege – ab {um} Uhr wieder.','Ich bin cool, aber kein Fließband. Ab {um} Uhr wieder.'],
   bitteNein:['Netter Versuch. Eine Ausnahme pro Stunde, Kollege.','Bitte zieht nur einmal pro Stunde, Digger.'],
   kaputt:['Da ist mir grad was durchgebrannt. Frag gleich nochmal.','Mein Kopf hakt grad. Gleich nochmal, mein Lieber.'],
@@ -45,6 +46,7 @@ export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.flo
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
+  ['2026-12-14','erklärt Wolpis Witze – als Antwort auf den Witz mit „Helge, erklär mal“'],
   ['2026-12-12','sagt, wann eine Neuerung ins Spiel kam'],
   ['2026-12-12','erkennt sich als Kröte oder Echse mit Geige'],
   ['2026-12-12','antwortet mal knapp, mal mit zwei, drei Sätzen'],
