@@ -137,6 +137,62 @@ Was daran hängt:
 
 Offene Fragen: Welche Gegend (ganz Oberbayern mit Tirol und Salzburg?), wie viele Spieler (8?), feste Karte oder groß gewürfelt?
 
+#### Vor- und Nachteile: Riesenkarte aus dem Chiemgau (Gegend um den Chiemsee, etwa 2–3-mal die Fläche der großen Karte)
+
+Vorteile:
+
+- Viel mehr echte Orte: jedes Dorf, Almen, Kirchen, Brauereien, Burgen, Inseln, Moore, Alz und Achen.
+- Platz für große Partien mit 6–8 Spielern, echte Fronten, Nebenhelden mit eigenen Aufgaben (das Einsammeln am Weg zahlt sich hier besonders aus).
+- Eigene Karte mit eigenen Funktionen (wie „Wasserburg“, „Hinterm Berg“): alte Karten und Kampagnenkarten bleiben unberührt.
+- Natürlicher Ort für neue Völker und Schiffsverkehr auf dem See.
+- Wegfindung kein Problem (heute etwa 0,3 ms je Berechnung).
+
+Nachteile:
+
+- Speicher am iPhone: Geländekacheln sind gedeckelt, Übersicht, Nebel und Kachellisten wachsen aber mit der Fläche – **erst nach den Grafik-Verbesserungen unten**.
+- Spielstand: heute an Tag 1 etwa 110 KB (Chiemgau) bzw. 150 KB (große Karte), bei dreifacher Fläche etwa 350–450 KB, mit dem Rückblick mehr; am iPhone 5 MB für alles → **Spielstände packen (unten) ist Voraussetzung**. Online geht der Stand bei jedem Zug über die Leitung.
+- Lange Wege und Partien – schlecht fürs Spielen zwischendurch am Handy; braucht schnellere Wege (Straßen, Fähren über den See, Heimweg-Zauber).
+- Online bei 6–8 Spielern lange Wartezeit auf den eigenen Zug.
+- Fairness der unsymmetrischen Startorte: viel Messarbeit bei 6–8 Plätzen.
+- Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
+- Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
+
+### Grafik-Verbesserungen für kleine iPhones (gemessen 12/2026, noch nicht gebaut)
+
+Anlass: Auf älteren iPhones bleibt die Karte manchmal schwarz oder es fehlen Bilder – Safari erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB. Gemessen in Chromium mit nachgeahmtem iPhone mini (Chiemgau, alles aufgedeckt, mehrmals gezoomt und gescrollt; mitgezählt auch verworfene, noch nicht freigegebene Zeichenflächen, die Safari bis zum Aufräumen festhält):
+
+| Teil | nach dem Start | nach Zoomen und Scrollen |
+|---|---|---|
+| Umrandete Symbole (`outlined`/`IMGO`, je 256 px) | 27 MB | 59 MB |
+| Alte Kartenbilder (`buildLayer`), beim Zoomen verworfen, nicht freigegeben | 0 | 48 MB |
+| Geländekacheln (gedeckelt, `CHUNK_MAX`) | 40 MB | 39 MB |
+| Geländeübergänge (`BLC`, nur nach Anzahl begrenzt: 700) | 6 MB | 25 MB |
+| Symbole (`IMG`-Getter, 256 px) | 9 MB | 18 MB |
+| Vorskalierte Texturen (`SCL`, je Zoomstufe, nie verworfen) | 3 MB | 13 MB |
+| Kartenbild und Bildschirm | 14 MB | 14 MB |
+| **Gesamt** | **100 MB** | **219 MB** |
+
+Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“):
+
+1. **Altes Kartenbild beim Zoomen sofort freigeben** (`cvFree` wie bei den Kacheln) – bis zu ~50 MB; wichtigster Punkt, kleiner Aufwand.
+2. **Umrandete Symbole kleiner** (128–160 statt 256 px; auf der Karte werden sie klein gezeichnet) – 59 → etwa 15–25 MB; Schärfe der Hindernisse im Kampf prüfen.
+3. **Geländeübergänge nach Fläche statt Anzahl begrenzen**, beim Wechsel der Zoomstufe leeren – 25 → etwa 6 MB.
+4. **Vorskalierte Texturen nicht für alle Zoomstufen behalten** – 13 → etwa 4 MB. Einwand des Spielers: ruckelt dann das Zoomen? Antwort: Es gibt nur fünf feste Stufen (`chunkScale`: 0,5 / 0,75 / 1 / 1,5 / 2); während des Zoomens wird nur das fertige Bild skaliert, neu gezeichnet wird erst danach – und die Kacheln jeder Stufe entstehen dann ohnehin neu. Das Nachskalieren der Texturen kostet dabei nur einen kleinen Teil. **Kompromiss gegen Ruckeln: die zwei zuletzt benutzten Stufen behalten**, nur ältere verwerfen – Hin- und Herzoomen bleibt so ohne Mehrarbeit. Vorher/nachher mit dem Tempo-Test messen (auch mit 4-facher CPU-Drosselung).
+5. **Symbole direkt aus dem Bild zeichnen**, wo keine eigene Zeichenfläche nötig ist – Teil der 18 MB.
+6. **Sofort freigebbare Bitmaps** (`ImageBitmap` mit `close()`) für Kacheln statt auf Safaris Aufräumen zu warten.
+7. **Wächter-Test:** dieselbe Zoom-und-Scroll-Runde als fester Test mit Obergrenze (z. B. 120 MB), damit sich das nicht wieder einschleicht. Messskript aus der Sitzung: alle `createElement('canvas')` mitzählen, nach Herkunft (Aufrufer) aufteilen.
+
+Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
+
+### Spielstände packen – lokal und online (noch nicht gebaut)
+
+Wunsch des Spielers: alle Spielstände packen, auch online alles, was noch nicht gepackt ist. Stand 12/2026:
+
+- **Schon gepackt:** Berichte an den Server (`statez`, gzip, ~10 statt ~130 KB) und Kampagnenstände lokal (`campPack`, kompakt).
+- **Noch ungepackt lokal:** Autosave `kk_auto`, die 5 Speicherplätze `kk_save_<n>`, Online-Zwischenstände `kk_on_<id>`, offene Uploads `kk_up_<id>`, letzte Runde `kk_rep_<id>` – alles reines JSON. Am iPhone gibt es 5 MB je Adresse für alles.
+- **Noch ungepackt online:** Anlegen einer Partie (außer Berichtskopien), jeder Zug (`PUT /games/:id`, ganzer Stand, wächst mit dem Rückblick) und das Abholen; der Server speichert Online-Stände ungepackt. Ob Cloudflare die Antworten unterwegs von selbst packt, prüfen – die Uploads sind es sicher nicht.
+- **Umsetzung (Entwurf):** gzip über `CompressionStream` wie bei den Berichten (`gzipB64`); dazu Gelände und Nebel kompakt schreiben (ein Zeichen je Feld statt Wort bzw. Zahl mit Komma, `KAMPAGNE-TECHNIK.md` Punkt 5) – das allein halbiert den Stand. Lokal ein Kennzeichen am Anfang (gepackt/ungepackt), damit alte Stände weiter laden. Online rückwärtsverträglich: Server nimmt `state` und `statez` an und liefert, was der Client kann (alte Clients, alter Server); jede Server-Änderung mit Test in `tests/server.js`. Ohne `CompressionStream` (sehr alte Browser) ungepackt wie bisher.
+
 ### Noch mehr Völker – zum Beispiel Elfen und Drachen
 
 Heute drei Fraktionen (Königreich, Grabesbund, Horde); die Bergmagier oben wären die vierte.
