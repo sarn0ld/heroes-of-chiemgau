@@ -192,6 +192,15 @@ Eine ganz genaue, vergrößerte Karte des Chiemgaus – geografisch genauer als 
 - Wie groß genau, wie viele Spieler und wo die Startorte liegen, ist offen; Fairness je Startort messen und ausgleichen (wie bei „Wasserburg“).
 - Voraussetzungen: Grafik-Verbesserungen (A) und Spielstände packen (B).
 
+#### Variante „Mehr Größen bei den Zufallskarten“ (Idee des Spielers, 12/2026)
+
+Heute: Klein 36×28, Mittel 48×36, Groß 64×48 Felder (`sz` beim Anlegen) – selbst „Groß“ ist kleiner als Chiemgau (75×67) und „Haberer & Habsburger“ (86×80).
+
+- Neue Stufen, z. B. **Sehr groß** (etwa 96×72, so groß wie die größte feste Karte) und **Riesig** (etwa 128×96, knapp doppelt so groß); vielleicht auch **Winzig** für schnelle Partien zwischendurch.
+- Der kleinste Aufwand aller Varianten: keine Handarbeit an Orten und Wegen, die Erzeugung gibt es schon. Zu prüfen: wie viele Städte, Minen, Schätze und Monster je Größe (mit der Fläche mitwachsen lassen), Startorte weit genug auseinander und fair (messen), Zahl der Spieler je Größe (bis 6 oder 8?).
+- Nur der Zweig der Zufallskarten ändert sich; die festen Karten und die Kampagne (Saat auf der großen Karte) dürfen davon nichts merken – Zufallsfolge der festen Karten nicht verschieben (`CAMP_FP`).
+- Für „Sehr groß“ und „Riesig“ gelten dieselben Voraussetzungen: Grafik-Verbesserungen (A) und Spielstände packen (B).
+
 #### Vor- und Nachteile, am Beispiel einer Riesenkarte des Chiemgaus (etwa 2–3-mal die Fläche der großen Karte; nur ein Beispiel, die Gegend ist offen)
 
 Vorteile:
