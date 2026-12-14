@@ -77,6 +77,15 @@ await T('ablauf: kurze Nachfrage zu Wolpis Auswertung („Wie schwer war da gest
   for(const w of [1,0]){const M=gedaechtnis(),t=tgNach(),j=Date.UTC(2026,11,12,12),env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',SPIEL:leerServer,REPORT_KEY:'k',AI:{run:async()=>({response:'Normal.'})}};
     await M.schreib('faden:1',[Object.assign({t:j-6e4,q:'Wie war mein letztes Spiel?',a:'Gewonnen.'},w?{w:1}:{})]);
     await antworte(env,m('Wie schwer war da gestellt?','private'),j);const x=M.S.get('log')[0].x;muss(w?x==='wolpi':x==='','w='+w+': '+x);muss(!w||M.S.get('faden:1').at(-1).w===1,'Wolpi-Antwort nicht gemerkt')}});
+await T('witz: Antwort auf Wolpis Witz mit „Helge? …“ geht an Helge, der Witz kommt als Bezug ins Modell; ohne Bezug ein fester Satz ohne Modell',async()=>{
+  const W={from:{is_bot:true,username:'ChiemgauerBoteBot',first_name:'Wolpi'},text:'🐰 Treffen sich zwei Skelette. Sagt das eine: „Du siehst schlecht aus.“'};
+  muss(gemeint(m('Helge? Erkläre diesen Witz',null,{reply_to_message:W}),'HelgeBot')&&gemeint(m('Helge! Erkläre diesen Witz!',null,{reply_to_message:W}),'HelgeBot'),'Helge nicht gemeint');
+  muss(!gemeint(m('Wolpi, noch einer',null,{reply_to_message:W}),'HelgeBot')&&!gemeint(m('Helge?',null,{reply_to_message:W}),'HelgeBot'),'zu viel gemeint');
+  let got=null;const M=gedaechtnis(),t=tgNach(),env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async(mo,b)=>{got=b;return {response:'Skelette haben keine Haut.'}}}};
+  await antworte(env,m('Helge? Erkläre diesen Witz',null,{reply_to_message:W}),Date.UTC(2026,11,14,8));
+  muss(got&&got.messages.at(-1).content.includes('zwei Skelette')&&got.messages.at(-1).content.includes('von Wolpi'),'Witz fehlt im Auftrag');
+  got=null;t.L.length=0;await antworte(env,m('Helge, erklär mal den Witz'),Date.UTC(2026,11,14,8));
+  muss(got===null,'Modell gefragt');const s=t.L.find(x=>x[0]==='sendMessage');muss(s&&/antworte/i.test(s[1].text),'gesendet: '+JSON.stringify(s&&s[1].text))});
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};

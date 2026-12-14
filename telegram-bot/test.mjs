@@ -132,7 +132,7 @@ function netz2(spiele,o){const n=netz(spiele),innen=globalThis.fetch;o=o||{};glo
     return innen(u,q)};return Object.assign(n,{o})}
 const merker=()=>{const m=new Map();return {m,lies:async k=>m.has(k)?m.get(k):null,schreib:async(k,v)=>{m.set(k,v)},vergiss:async k=>{m.delete(k)}}};
 const env2=M=>Object.assign({},ENV,{SPIELSEITE:'https://seite.test/',MERK:M||merker()});
-const sag=async(e,text,chat={id:7,type:'private'},from)=>{await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:{chat,text,from}})}),e,null)};
+const sag=async(e,text,chat={id:7,type:'private'},from,mehr)=>{await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:Object.assign({chat,text,from},mehr||{})})}),e,null)};
 const gesendet=n=>n.tgRufe.filter(r=>r[0]==='sendMessage').map(r=>r[1]);
 const kleber=n=>n.tgRufe.filter(r=>r[0]==='sendSticker').map(r=>r[1].sticker.replace('id-',''));
 const mitListe=async(mehr,f)=>{LISTE.unshift(...mehr);try{return await f()}finally{LISTE.splice(0,mehr.length)}};
@@ -213,6 +213,9 @@ await T('Chiemgaubote an/aus: nur in Gruppen, nur Admins, als Befehl und als Sat
     await sag(e,'/start',G,{id:1});wahr(letzte().includes('/analyse')&&!M.m.has('gruppe'),'/start in der Gruppe: Hilfe');await sag(e,'/start');wahr(letzte().includes('/chiemgaubote an'),'Hilfe nennt den Befehl')}finally{n.ende()}});
 
 /* ---- Sticker ---- */
+await T('Helge gemeint: „Helge? Erkläre diesen Witz“ als Antwort auf Wolpi – Wolpi bleibt still; „Wolpi, erklär den Witz“ – kein neuer Witz',async()=>{const M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'};
+  try{const W={from:{is_bot:true,username:'ChiemgauerBoteBot'},text:'🐰 Witz'};for(const q of ['Helge? Erkläre diesen Witz','Helge! Erkläre diesen Witz!']){n.tgRufe.length=0;await sag(e,q,G,undefined,{reply_to_message:W});gleich(n.tgRufe.filter(r=>/^send/.test(r[0])).length,0,q)}
+    n.tgRufe.length=0;await sag(e,'Wolpi erkläre diesen Witz',G);gleich(M.m.get('log').slice(-1)[0].a,'witzErklaeren');wahr(/Helge/.test(gesendet(n)[0].text),gesendet(n)[0].text)}finally{n.ende()}});
 await T('Sticker nur mit kurzem Satz oder allein: zu langen Antworten (Bericht, Liste, mehr als zwei Zeilen) keiner',async()=>{const {zuLang,klebe}=await import('./worker.mjs');
   wahr(!zuLang('🐰 Danke, gern geschehen!')&&!zuLang('🐰 Servus!\nWas ich kann: /hilfe')&&zuLang('a\nb\nc')&&zuLang('x'.repeat(161))&&!zuLang('<b>'+'x'.repeat(150)+'</b>'),'Grenze');
   const n=netz2(SPIELE);try{const e=Object.assign(env2(merker()),{STICKER_IMMER:1});wahr(!(await klebe(e,7,'servus',true,'🐰 Bericht\n\nZeile\nZeile')),'langer Text');gleich(kleber(n).length,0);

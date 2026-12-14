@@ -293,9 +293,12 @@ async function schicke(env,sende,b,teil){
   if(teil==='alles'){for(const t of b.teile)await sende(t,true);return}
   if(teil)return sende(b.abschnitte[teil]||'🐰 '+spruch('nichtsDrin'),true)}
 
+export const HELGE_AN=/^[\s"„“'(]*(?:(?:hey|hi|hallo|na|hömma|ey)[\s,]+)?@?helge\w*[\s,!?:.;–-]+[a-zäöüß0-9]/i;   /* wie ANGERUFEN in helge-bot/worker.mjs */
 async function antworteKern(env,msg,P){
   const chat=msg.chat.id,text=String(msg.text||'').trim(),m=text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\s\S]*))?$/),privat=msg.chat.type==='private';
   const cmd=m?m[1].toLowerCase():'',sende=sender(env,chat);
+  /* Beginnt die Nachricht mit „Helge“ („Helge? Erklär diesen Witz“), ist Helge gemeint – auch als Antwort auf Wolpi: dann still, kein Sticker */
+  if(!m&&!privat&&HELGE_AN.test(text)){P.a='helge';return}
   /* In der Gruppe ohne Befehl nur, wenn Wolpi angesprochen ist: sein Name im Satz oder eine Antwort auf seine Nachricht – und dazu ein Stichwort, das er kennt (Analyse/Bericht, eine Art, ein Abschnitt, Hilfe). „alles“ allein zählt nicht („Wolpi ist alles egal“). Dafür muss er in der Gruppe Admin sein, sonst bekommt er solche Sätze gar nicht. */
   const rm=msg.reply_to_message,ruf=!m&&!privat&&(/(^|[^a-zäöüß])wolpi([^a-zäöüß]|$)/i.test(text)||!!(rm&&rm.from&&rm.from.is_bot&&rm.from.username===BOT));
   /* „Stand“ geht vor: „Wolpi, Stand der Kampagne“ ist keine Analyse – außer es steht ausdrücklich Analyse oder Bericht da */
@@ -362,6 +365,7 @@ async function antworteKern(env,msg,P){
     if(HOC.test(text)&&/was ist|was bedeutet|was heißt|wofür steht|worum geht|kennst du|erklär/i.test(text)){P.a='hoc';return sende('🐰 '+spruch('hoc')+'\n'+SP)}
     if(HOC.test(text)&&/link|adresse|wo (?:ist|gibt|finde)|öffnen|starten|zeig|her damit/i.test(text)&&!/bericht|analy/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
     if(/wo (?:kann|können)[^.!?]{0,20}spielen|link[^.!?]{0,20}spiel|spiel[^.!?]{0,20}link|adresse[^.!?]{0,20}spiel|wie komm[^.!?]{0,20}spiel|wo (?:ist|gibt)[^.!?]{0,20}das spiel|spiel (?:öffnen|starten)|mitspielen/i.test(text)){P.a='spiel';await klebe(env,chat,'auf-gehts',true);return sende('🐰 '+spruch('spiel')+'\n'+SP)}
+    if(/erkl[äa]r|versteh|kapier|check/i.test(text)&&/witz|pointe/i.test(text)){P.a='witzErklaeren';return sende('🐰 '+spruch('witzErklaeren'))}
     if(nach==='witz'||/witz|bring mich zum lachen|(?:erzähl|sag) (?:mir )?(?:et)?was lustiges|was zum lachen/i.test(text)){P.a='witz';P.weg='witz';await klebe(env,chat,'lachen',true);return sende('🐰 '+spruch('witz'))}
     /* Geheimnisse des Spiels (versteckte Helden, Tricks, Cheats) verrät er nicht */
     if(/geheim|versteckt|easter ?egg|cheat|(?:gibt es|gibts|gibt's|kennst du) (?:einen |ein(?:en)? )?(?:trick|kniff)|verrat/i.test(text)){P.a='geheim';return sende('🐰 '+spruch('geheim'))}
