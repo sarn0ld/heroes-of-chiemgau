@@ -259,9 +259,11 @@ Heute (12/2026):
 
 Entscheidung des Spielers (12/2026): **Direkt auf der Karte kommt nichts dazu** – dort ist am Handy ohnehin wenig Platz. Stattdessen wird das **Seitenmenü zur Übersicht**: Es öffnet sich am Handy in voller Breite, sobald die Minikarte darin besser ist.
 
+**Priorität:** niedriger als die Grafik-Verbesserungen (A) und das Packen (B) – erst danach angehen (Spieler, 12/2026).
+
 Ideen:
 
-1. **Seitenmenü in voller Breite am Handy:** die Minikarte nutzt die ganze Bildschirmbreite (375 px statt heute schmaler Spalte), darunter Helden und Städte. Tippen auf die Minikarte springt hin und schließt das Menü; Ziehen verschiebt wie bisher.
+1. **Seitenmenü in voller Breite am Handy:** die Minikarte nutzt die ganze Bildschirmbreite (375 px statt heute schmaler Spalte), darunter Helden und Städte. **Doppeltipp** auf die Minikarte springt hin und schließt das Menü (Wunsch des Spielers: ein einfacher Tipp löst zu leicht aus); Ziehen verschiebt wie bisher.
 2. **Bessere Minikarte darin:** Symbole statt Punkte (Stadtbilder, Heldenporträts, Minen nach Art), Zwei-Finger-Zoom auf großen Karten.
 3. **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich), Minen nach Art; umschaltbar (alles / nur Städte / nur Minen).
 4. **Helden- und Städteliste im Menü verbessern:** Porträts mit Bewegungsbalken, ausgegraut ohne Bewegung; Tippen springt hin, nochmal tippen öffnet Heldeninfo bzw. Stadt.
