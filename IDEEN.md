@@ -257,25 +257,28 @@ Heute (12/2026):
 - Die **Minikarte** (`drawMini`) steht am Handy nur im Seitenmenü (☰): Gelände, Städte und Minen als Quadrate in Besitzerfarbe, Helden als Punkte, Rahmen für den sichtbaren Ausschnitt; Tippen oder Ziehen verschiebt die Karte.
 - **Springen:** Knopf „Held“ springt zum nächsten eigenen Helden, der noch laufen kann (reihum); „Nächster“ zum nächsten Helden bzw. zur nächsten Stadt mit offener Aufgabe; „Stadt“ öffnet eine Stadt und blättert in der Stadt weiter. Im Seitenmenü Kacheln aller eigenen Helden und Städte. Zoomen mit zwei Fingern.
 
+Entscheidung des Spielers (12/2026): **Direkt auf der Karte kommt nichts dazu** – dort ist am Handy ohnehin wenig Platz. Stattdessen wird das **Seitenmenü zur Übersicht**: Es öffnet sich am Handy in voller Breite, sobald die Minikarte darin besser ist.
+
 Ideen:
 
-1. **Minikarte direkt auf der Karte:** kleine, einklappbare Ecke (etwa 90×90 px) statt nur im Seitenmenü. Tippen auf die Ecke öffnet die große Übersicht (2.).
-2. **Große Übersicht als Vollbild:** die ganze Karte auf einen Blick, mit Symbolen statt Punkten (Stadtbilder, Heldenporträts, Minen nach Art). Tippen springt dorthin und schließt die Übersicht. Zwei-Finger-Zoom auch hier.
+1. **Seitenmenü in voller Breite am Handy:** die Minikarte nutzt die ganze Bildschirmbreite (375 px statt heute schmaler Spalte), darunter Helden und Städte. Tippen auf die Minikarte springt hin und schließt das Menü; Ziehen verschiebt wie bisher.
+2. **Bessere Minikarte darin:** Symbole statt Punkte (Stadtbilder, Heldenporträts, Minen nach Art), Zwei-Finger-Zoom auf großen Karten.
 3. **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich), Minen nach Art; umschaltbar (alles / nur Städte / nur Minen).
-4. **Heldenleiste am Rand:** kleine Porträts der eigenen Helden dauerhaft über der Bedienleiste, mit Bewegungsbalken; ausgegraut, wenn keine Bewegung mehr übrig ist. Tippen springt hin, nochmal tippen öffnet die Heldeninfo. Daneben umschaltbar die eigenen Städte.
-5. **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern.
-6. **Zurück-Sprung:** nach einem Sprung mit einem Tipp zurück zur vorherigen Ansicht.
-7. **Randpfeile:** kleine Pfeile am Bildschirmrand zeigen, in welcher Richtung eigene Helden außerhalb des Bildes stehen; Tippen springt hin.
-8. **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
+4. **Helden- und Städteliste im Menü verbessern:** Porträts mit Bewegungsbalken, ausgegraut ohne Bewegung; Tippen springt hin, nochmal tippen öffnet Heldeninfo bzw. Stadt.
+5. **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern (Knopf gibt es schon, nichts Neues auf der Karte).
+6. **Zurück-Sprung:** nach einem Sprung zurück zur vorherigen Ansicht – als Eintrag im Seitenmenü, nicht als Knopf auf der Karte.
+7. **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) als Dialog oder im Seitenmenü – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
+
+Verworfen (Spieler, 12/2026): Minikarte als Ecke auf der Karte, Heldenleiste dauerhaft über der Bedienleiste, Randpfeile am Bildschirmrand – alles zu viel auf zu wenig Platz.
 
 Was daran hängt:
 
-- Platz am kleinsten iPhone (375×635 sichtbar): nichts darf Bedienleiste oder Dialoge verdecken – Prüfung mit `kleines iPhone`, `SAFARI_CSS` und `__ovl()`.
-- Safari: neue Leisten nur über `setHTML` befüllen (sonst flackern Bilder).
-- Speicher: die Minikarte ist eine eigene Zeichenfläche (heute ≥ 480 px breit) – auf riesigen Karten mitmessen (`tools/canvas-speicher.js`).
-- Tutorial und Kampagne: neue Knöpfe dürfen die Aufgaben dort nicht stören (Tests `tutorial`, `kampagne`).
+- Platz am kleinsten iPhone (375×635 sichtbar): das Menü in voller Breite muss sich gut schließen lassen und darf nichts abschneiden – Prüfung mit `kleines iPhone`, `SAFARI_CSS` und `__ovl()`.
+- Safari: neue Inhalte nur über `setHTML` befüllen (sonst flackern Bilder).
+- Speicher: die Minikarte ist eine eigene Zeichenfläche (heute ≥ 480 px breit) – auf riesigen Karten mitmessen (`tools/canvas-speicher.js`); geschlossen mit `cvFree` freigeben.
+- Tutorial und Kampagne: das breitere Menü darf die Aufgaben dort nicht stören (Tests `tutorial`, `kampagne`; das Tutorial zeigt teils auf Menüeinträge).
 
-Offene Fragen: Welche davon zuerst? Minikarte auf der Karte (1) oder Heldenleiste (4) – beides braucht Platz; vielleicht nur eins davon, oder umschaltbar in den Einstellungen.
+Offene Frage: Welche Reihenfolge? Naheliegend erst 1 und 2 (volle Breite + bessere Minikarte), dann 3 und 4.
 
 ## Kleinigkeiten
 
