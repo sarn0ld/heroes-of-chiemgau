@@ -268,10 +268,9 @@ Ideen:
 3. **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich), Minen nach Art; umschaltbar (alles / nur Städte / nur Minen).
 4. **Helden- und Städteliste im Menü verbessern:** Porträts mit Bewegungsbalken, ausgegraut ohne Bewegung; Tippen springt hin, nochmal tippen öffnet Heldeninfo bzw. Stadt.
 5. **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern (Knopf gibt es schon, nichts Neues auf der Karte).
-6. **Zurück-Sprung:** nach einem Sprung zurück zur vorherigen Ansicht – als Eintrag im Seitenmenü, nicht als Knopf auf der Karte.
-7. **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) als Dialog oder im Seitenmenü – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
+6. **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) als Dialog oder im Seitenmenü – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
 
-Verworfen (Spieler, 12/2026): Minikarte als Ecke auf der Karte, Heldenleiste dauerhaft über der Bedienleiste, Randpfeile am Bildschirmrand – alles zu viel auf zu wenig Platz.
+Verworfen (Spieler, 12/2026): Minikarte als Ecke auf der Karte, Heldenleiste dauerhaft über der Bedienleiste, Randpfeile am Bildschirmrand – alles zu viel auf zu wenig Platz. Zurück-Sprung zur vorherigen Ansicht – der Knopf „Held“ reicht.
 
 Was daran hängt:
 
