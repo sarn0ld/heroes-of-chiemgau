@@ -1240,7 +1240,7 @@ const CHK=8;let chunks=new Map();
 const CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
 function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap (Kachel aus der Werkstatt) */if(c&&c.width){c.width=0;c.height=0}}
 /* Notfall (Safari: Canvas-Speicher voll, getContext liefert null): Karte für den Rest der Sitzung mit 1,5- statt 2-facher Pixeldichte zeichnen und alle Zwischenbilder leeren – etwas weicher, aber nicht schwarz */
-let DPR_MAX=2;
+let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
 function gfxLow(){perfEv('gfxLow');if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 const CH_PARTS=2,chunkJobs=new Map();/* halb fertige Kacheln */
 function dropChunks(){for(const c of chunks.values())cvFree(c);for(const j of chunkJobs.values())cvFree(j.c);chunkJobs.clear();chunks=new Map();chunkPx=0;if(WK){WK.gen++;WK.jobs.clear();WK.terr=null}/* Ergebnisse noch laufender Aufträge verwerfen */}
