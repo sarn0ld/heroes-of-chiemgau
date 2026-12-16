@@ -2024,6 +2024,14 @@ T('tempo: nach dem Zoomen friert nichts ein – große Karte aufgedeckt, kein Du
    for(let k=0;k<200;k++){await sleep(50);if(!UI.pendingChunks&&layer&&layer.z===UI.z&&!layer.fb){sharp=performance.now()-t0;break}}await sleep(300);ob.disconnect();res.push({z:z1,max:Math.round(Math.max(0,...lt)),sharp:Math.round(sharp)})}return res});
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   nach dem Zoomen',JSON.stringify(out));
  for(const x of out){ok(x.max<450,`Zoom ${x.z}: ${x.max} ms am Stück (vorher bis 1000)`);ok(x.sharp>0,`Zoom ${x.z}: Karte nach 10 s nicht scharf`)}},{timeout:120000});
+T('tempo: Schieben gleich nach dem Herauszoomen bleibt flüssig – große Karte aufgedeckt, Bildzeit im Mittel wie beim normalen Schieben (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
+ await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;UI.z=0.8;UI.lastSig=null;await sleep(3000)});
+ const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const r=await pg.evaluate(async()=>{for(let k=0;k<=10;k++){UI.z=0.8-0.4*k/10;UI.zoomT=performance.now();UI.lastSig=null;await new Promise(r=>requestAnimationFrame(r))}
+  const fr=[];let last=performance.now();const t0=last;while(performance.now()-t0<2500){await new Promise(r=>requestAnimationFrame(r));const n=performance.now();fr.push(n-last);last=n;UI.cam.x+=6;clampCam()}
+  fr.sort((a,b)=>a-b);return {n:fr.length,med:Math.round(fr[fr.length>>1]),p90:Math.round(fr[Math.floor(fr.length*.9)])}});
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   Schieben nach dem Zoomen',JSON.stringify(r));
+ ok(r.med<60,`Bildzeit beim Schieben im Mittel ${r.med} ms (vorher 80–90, normal ~40)`)},{timeout:120000});
 T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();
