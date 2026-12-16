@@ -248,7 +248,7 @@ kbd{background:#000;border:1px solid #666;border-radius:3px;padding:0 4px;font-s
    Heroes of Chiemgau – Brezen, Burgen & Barbaren
    ========================================================= */
 const $=s=>document.querySelector(s);
-const cv=$('#cv');let ctx=cv.getContext('2d',{alpha:false});/* undurchsichtig: Karte und Kampf füllen immer die ganze Fläche – der Browser muss beim Anzeigen nichts überblenden */
+const cv=$('#cv');let ctx=cv.getContext('2d');/* nicht alpha:false: auf undurchsichtiger Fläche glättet Chrome Text farbig (LCD) – direkt gezeichnete Ortsnamen sähen dann anders aus als im Kartenbild */
 const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla","EmojiOne Color",sans-serif';
 const TS=48;
 let VW=800,VH=600;
