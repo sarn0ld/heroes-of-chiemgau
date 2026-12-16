@@ -430,6 +430,12 @@ T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen
   for(const z of [0.5,0.3,1.2,0.8]){UI.z=z;UI.zoomT=0;UI.lastSig=null;for(let k=0;k<12;k++){UI.cam.x+=60;UI.cam.y+=40*(k%2?1:-1);UI.lastSig=null;await sleep(120)}await sleep(1500)/* Aufräumen nach dem Wischen abwarten (chunkTrim) */;out.push(mb())}
   document.createElement=ce;return out});
  console.log('   Canvas-Speicher (MB) nach Start und je Zoomstufe:',r.join(' / '));ok(Math.max(...r)<130,'zu viel Canvas-Speicher: '+r.join(' / '))},{serial:true});
+T('darstellung: Nebel hat weiche Ränder (Übergang über mehrere Pixel), tief im Nebel bleibt alles ganz dunkel',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();const f=G.fog[0];f.fill(0);const cx=35,cy=32;for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++)if(x<cx)f[y*G.W+x]=1;UI.fogv++;centerOn(cx,cy);UI.z=1;UI.lastSig=null;layer=null;await sleep(1500);
+  /* Zeile durch die Mitte: von links (aufgedeckt) nach rechts (Nebel) */const y=Math.round(cv.height/2),d=ctx.getImageData(0,y,cv.width,1).data,L=[];for(let i=0;i<d.length;i+=4)L.push(d[i]+d[i+1]+d[i+2]);
+  const ex=Math.round(((cx*TS-UI.cam.x)*UI.z)*cv.width/VW);/* größter Sprung zum Schwarz an der Nebelkante (eckig: ein Pixel von Gelände auf Schwarz) */let jump=0;for(let i=Math.max(1,ex-8);i<Math.min(L.length,ex+8);i++)jump=Math.max(jump,L[i-1]-L[i]);
+  const deep=L.slice(Math.min(L.length-5,ex+Math.round(TS*cv.width/VW)*2)).every(v=>v<40);return {jump,deep,ex,w:cv.width}});
+ ok(r.jump<60,'Rand nicht weich: Sprung '+r.jump);ok(r.deep,'tief im Nebel nicht dunkel')});
 T('darstellung: Notfall – liefert Safari keinen Canvas-Speicher mehr, zeichnet die Karte mit 1,5-facher statt 2-facher Pixeldichte weiter (nicht schwarz)',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();G.fog[0].fill(1);UI.fogv++;await sleep(500);const d0=DPR_MAX,w0=cv.width;const orig=HTMLCanvasElement.prototype.getContext;let voll=true;
   /* nur Geländekacheln bekommen keinen Speicher mehr – einmal, danach wieder frei */HTMLCanvasElement.prototype.getContext=function(t,...a){if(voll&&this!==cv&&this.width===this.height&&this.width>=CHK*TS){voll=false;return null}return orig.call(this,t,...a)};

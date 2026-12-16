@@ -48,7 +48,7 @@ Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleic
 
 **Umgesetzt (12/2026):** 226 MB → etwa 70 MB nach dem Start und höchstens etwa 110 MB beim Zoomen und Scrollen (gleiche Messung).
 - 1: Das Kartenbild ist immer dieselbe Zeichenfläche (`layerCv`), statt bei jedem Zoomen eine neue anzulegen.
-- 2: Umrandete Symbole haben 160 px (`ON`); ihre Hilfsflächen werden sofort freigegeben. Am Handy sieht man keinen Unterschied, am Computer ist der Fels im Kampf bei doppelter Vergrößerung minimal weicher.
+- 2: Umrandete Symbole haben an Handy und Tablet 160 px (`ON`), am Computer weiter 256 px (Wunsch des Spielers: dort ist der Speicher kein Problem, und bei 160 px war der Fels im Kampf minimal weicher). Ihre Hilfsflächen werden sofort freigegeben.
 - 3: Übergänge sind nach Fläche begrenzt (`BLC_MAX`) und werden beim Wechsel der Zoomstufe geleert.
 - 4: Vorskalierte Texturen sind nach Fläche begrenzt (`SCL_MAX`). Verworfen wird nur, was länger als 2 s nicht gebraucht wurde – so bleiben die gerade benutzten Zoomstufen erhalten. Zwischenstufen werden sofort freigegeben.
 - 5: Quadratische 256er-Bilder werden direkt gezeichnet, ohne eigene Zeichenfläche.
