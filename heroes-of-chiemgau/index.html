@@ -1292,7 +1292,12 @@ function wkAus(){try{const q=location.search;if(/[?&]nowk=1/.test(q))localStorag
 /* ---- Grafik-Protokoll (nur Vorschau): letzte ~30 s Bildzeiten und Ereignisse, auf Knopfdruck mit Bildschirmfoto an den Server (A.sendPerf) ----
    Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y] */
 let PERF;const PERF_N=2000;
-function perfOn(){if(PERF===undefined)PERF=isPreview()?{f:[],e:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;return PERF}
+function perfOn(){if(PERF===undefined){PERF=isPreview()?{f:[],e:[],lo:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;if(PERF)perfObs()}return PERF}
+/* Chrome: zu lange Bilder mit Herkunft (welcher Code wie lange, wie lange Seitenaufbau/Zeichnen) – zeigt, wohin die Zeit außerhalb der Spielschleife geht.
+   lo: [Beginn, Dauer, blockiert, Zeichnen ab, Layout ab, [[Aufrufer, Funktion, Dauer, Datei:Zeichen]…]]; ohne diese Schnittstelle lange Aufgaben [Beginn, Dauer, 'task'] */
+function perfObs(){const P=PERF,R=v=>Math.round(v),push=x=>{P.lo.push(x);if(P.lo.length>400)P.lo.splice(0,100)};
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const st=e.startTime;push([R(st-P.t0),R(e.duration),R(e.blockingDuration||0),R((e.renderStart||st)-st),R((e.styleAndLayoutStart||st)-st),(e.scripts||[]).filter(x=>x.duration>=5).slice(0,6).map(x=>[String(x.invoker||'').slice(0,60),String(x.sourceFunctionName||'').slice(0,40),R(x.duration),R(x.forcedStyleAndLayoutDuration||0),String(x.sourceURL||'').slice(-20)+':'+(x.sourceCharPosition|0)])])}}).observe({type:'long-animation-frame',buffered:true});return}catch(e){}
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries())push([R(e.startTime-P.t0),R(e.duration),'task'])}).observe({type:'longtask',buffered:true})}catch(e){}}
 function perfEv(...a){const P=perfOn();if(!P)return;a.unshift(Math.round(performance.now()-P.t0));P.e.push(a);if(P.e.length>600)P.e.splice(0,100)}
 function perfRec(t,work){const P=PERF;if(!P)return;const chp=UI.chp||0,chv=UI.chv||0,L=layer;
  const bits=(L?1:0)|(L&&L.fb?2:0)|(LJ?4:0)|(UI.pendingChunks?8:0)|(G&&moving()?16:0)|(performance.now()-(UI.zoomT||0)<200?32:0)|(WK?64:0)|(L&&L.z===UI.z?128:0)|(G&&G.mode==='combat'?256:0)|($('#modal').style.display==='flex'?512:0);
@@ -4269,7 +4274,7 @@ Object.assign(A,{
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
   const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
-  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');
+  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,lo:P.lo,scr,lay});toast('🐞 Wird gesendet …');
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Grafik-Protokoll gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Schon in die Zwischenablage kopiert. Gesendet werden die Bildzeiten der letzten halben Minute und ein Bild der Karte.</span>`,['OK'])}
