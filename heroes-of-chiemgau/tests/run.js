@@ -426,7 +426,8 @@ T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das 
 T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen und scrollen bleibt unter 130 MB (vorher 226 MB, jetzt etwa 70–110; Safari am älteren iPhone erlaubt etwa 224–384 MB)',async pg=>{
  const r=await pg.evaluate(async()=>{const all=[];const ce=document.createElement.bind(document);document.createElement=function(t,...a){const e=ce(t,...a);if(String(t).toLowerCase()==='canvas')all.push(e);return e};
   closeModal();A.startWith({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;await sleep(1500);
-  const mb=()=>{let t=0;for(const c of new Set([...all,...document.querySelectorAll('canvas')]))t+=c.width*c.height;return Math.round(t*4/1e6)};const out=[mb()];
+  const mb=()=>{let t=0;for(const c of new Set([...all,...document.querySelectorAll('canvas')]))t+=c.width*c.height;
+   /* Kachel-Werkstatt: ihre Kacheln (ImageBitmap) ihre Zwischenbilder und Texturen */if(WK){for(const c of chunks.values())if(c instanceof ImageBitmap)t+=c.width*c.height;t+=WK.px||0;t+=WK.tpx||0}return Math.round(t*4/1e6)};const out=[mb()];
   for(const z of [0.5,0.3,1.2,0.8]){UI.z=z;UI.zoomT=0;UI.lastSig=null;for(let k=0;k<12;k++){UI.cam.x+=60;UI.cam.y+=40*(k%2?1:-1);UI.lastSig=null;await sleep(120)}await sleep(1500)/* Aufräumen nach dem Wischen abwarten (chunkTrim) */;out.push(mb())}
   document.createElement=ce;return out});
  console.log('   Canvas-Speicher (MB) nach Start und je Zoomstufe:',r.join(' / '));ok(Math.max(...r)<130,'zu viel Canvas-Speicher: '+r.join(' / '))},{serial:true});
@@ -437,7 +438,7 @@ T('darstellung: Nebel hat weiche Ränder (Übergang über mehrere Pixel), tief i
   const deep=L.slice(Math.min(L.length-5,ex+Math.round(TS*cv.width/VW)*2)).every(v=>v<40);return {jump,deep,ex,w:cv.width}});
  ok(r.jump<60,'Rand nicht weich: Sprung '+r.jump);ok(r.deep,'tief im Nebel nicht dunkel')});
 T('darstellung: Notfall – liefert Safari keinen Canvas-Speicher mehr, zeichnet die Karte mit 1,5-facher statt 2-facher Pixeldichte weiter (nicht schwarz)',async pg=>{
- const r=await pg.evaluate(async()=>{__start();closeModal();G.fog[0].fill(1);UI.fogv++;await sleep(500);const d0=DPR_MAX,w0=cv.width;const orig=HTMLCanvasElement.prototype.getContext;let voll=true;
+ const r=await pg.evaluate(async()=>{__start();closeModal();wkOff()/* fehlt der Speicher, scheitert auch die Kachel-Werkstatt und das Spiel malt selbst */;G.fog[0].fill(1);UI.fogv++;await sleep(500);const d0=DPR_MAX,w0=cv.width;const orig=HTMLCanvasElement.prototype.getContext;let voll=true;
   /* nur Geländekacheln bekommen keinen Speicher mehr – einmal, danach wieder frei */HTMLCanvasElement.prototype.getContext=function(t,...a){if(voll&&this!==cv&&this.width===this.height&&this.width>=CHK*TS){voll=false;return null}return orig.call(this,t,...a)};
   dropChunks();layer=null;UI.lastSig=null;await sleep(800);HTMLCanvasElement.prototype.getContext=orig;UI.lastSig=null;await sleep(800);
   const px=ctx.getImageData(cv.width>>1,cv.height>>1,1,1).data;return {d0,d:DPR_MAX,w0,w:cv.width,vw:VW,low:UI.gfxLow,hell:px[0]+px[1]+px[2],kacheln:chunks.size}});
@@ -2039,6 +2040,15 @@ T('darstellung: Symbole erscheinen beim Start erst schlicht und bekommen ihre Um
   return {vorher,nachher:pwPri.length,fb:layer?layer.fb:null,LJ:!!LJ,offen:[...new Set(offen)].slice(0,5)}});
  ok(r.vorher>0,'beim ersten Bild wurde nichts schlicht gezeichnet – das Umranden lief wieder am Stück');
  ok(r.nachher===0&&r.offen.length===0,'Umrandung nicht nachgeholt: '+JSON.stringify(r));ok(r.fb===false&&!r.LJ,'Kartenbild nicht scharf nachgezeichnet: '+JSON.stringify(r))});
+T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
+  const an=!!WK;let key=null;for(const [k,c] of chunks)if(c instanceof ImageBitmap){key=k;break}if(!key)return {an,key};
+  const [cx,cy,L]=key.split(',').map(Number),b=chunks.get(key),n=b.width,a=document.createElement('canvas');a.width=a.height=n;const g=a.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-cx*CHK*TS*L,-cy*CHK*TS*L);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
+  const e=document.createElement('canvas');e.width=e.height=n;const h=e.getContext('2d');h.drawImage(b,0,0);const p1=g.getImageData(0,0,n,n).data,p2=h.getImageData(0,0,n,n).data;let d=0;for(let i=0;i<p1.length;i+=4)d+=Math.abs(p1[i]-p2[i])+Math.abs(p1[i+1]-p2[i+1])+Math.abs(p1[i+2]-p2[i+2]);
+  /* ohne Werkstatt (z. B. altes Safari, Fehler im Thread): das Spiel malt selbst */wkOff();dropChunks();UI.lastSig=null;for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&chunks.size)break}
+  let selbst=0,bmp=0;for(const c of chunks.values()){if(c instanceof ImageBitmap)bmp++;else selbst++}
+  return {an,key,diff:d/(n*n*3),selbst,bmp}});
+ console.log('   Werkstatt',JSON.stringify(r));ok(r.an&&r.key,'Werkstatt hat keine Kachel gemalt: '+JSON.stringify(r));ok(r.diff<3/* Werkstatt skaliert von 384 statt 512 px – kaum sichtbar */,'Werkstatt-Kachel weicht vom Spiel ab: '+JSON.stringify(r));ok(r.selbst>0&&r.bmp===0,'ohne Werkstatt entstehen keine Kacheln: '+JSON.stringify(r))});
 T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();
