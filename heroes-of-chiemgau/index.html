@@ -1285,7 +1285,9 @@ onmessage=e=>{const m=e.data;
  if(m.t==='map'){G={W:m.W,H:m.H,terr:m.terr,labels:m.labels,map:m.map};WM=m.wm;return}
  if(m.t==='chunk'){const t0=performance.now(),L=m.L,n=Math.ceil(CHK*TS*L),c=new OffscreenCanvas(n,n),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-m.cx*CHK*TS*L,-m.cy*CHK*TS*L);
   drawTerrainRegion(g,m.cx*CHK-1,m.cy*CHK-1,m.cx*CHK+CHK,m.cy*CHK+CHK);const b=c.transferToImageBitmap();postMessage({k:m.k,gen:m.gen,b,dt:performance.now()-t0,px:sclPx+blcPx},[b])}};`}
-function wkOn(){if(WK===false)return false;
+/* Zum Vergleich abschaltbar: Seite einmal mit ?nowk=1 öffnen (bleibt gespeichert), mit ?nowk=0 wieder an */
+function wkAus(){try{const q=location.search;if(/[?&]nowk=1/.test(q))localStorage.setItem('kk_nowk','1');if(/[?&]nowk=0/.test(q))localStorage.removeItem('kk_nowk');return localStorage.getItem('kk_nowk')==='1'}catch(e){return false}}
+function wkOn(){if(WK===false)return false;if(!WK&&wkAus()){WK=false;return false}
  if(!WK){try{if(UI.noWorker||typeof OffscreenCanvas!=='function'||typeof Worker!=='function'||typeof createImageBitmap!=='function'){WK=false;return false}
    const t=new OffscreenCanvas(1,1);if(!t.getContext('2d')||!t.transferToImageBitmap){WK=false;return false}
    const w=new Worker(URL.createObjectURL(new Blob([wkSrc()],{type:'text/javascript'})));WK={w,jobs:new Map(),gen:0,terr:null,sent:new Set(),pend:0,fv:-1,iv:-1};
@@ -2625,14 +2627,14 @@ function buildLayer(dpr,mx,my,shift){
  // Ringpuffer: jede Kartenstelle hat einen festen Platz (Position modulo Puffergröße) – beim Verschieben wird nichts kopiert
  let c=shift&&layer?layer.cv:layerCv&&(!layer||layer.cv===layerCv)?layerCv:(layerCv=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const g=c.getContext('2d');if(!g){cvFree(c);layerCv=null;layer=null;gfxLow();return false}g.imageSmoothingQuality='high';
- const sctx=ctx,scam=UI.cam;
+ const sctx=ctx,scam=UI.cam;UI.paintMiss=false;
  try{ctx=g;
   if(shift){const L=layer,strips=[];if(x<L.x)strips.push([x,y,L.x-x,h]);if(x+w>L.x+L.w)strips.push([L.x+L.w,y,x+w-L.x-L.w,h]);
    const ix0=Math.max(x,L.x),ix1=Math.min(x+w,L.x+L.w);if(y<L.y)strips.push([ix0,y,ix1-ix0,L.y-y]);if(y+h>L.y+L.h)strips.push([ix0,L.y+L.h,ix1-ix0,y+h-L.y-L.h]);
    for(const [sx,sy,sw,sh] of strips)if(sw>0&&sh>0)paintRing(g,W,H,dpr,sx,sy,sw,sh)}
   else paintRing(g,W,H,dpr,x,y,w,h);
  }finally{ctx=sctx;UI.cam=scam}
- layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||(shift&&layer.fb)};return true}
+ layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||UI.paintMiss||(shift&&layer.fb)};return true}
 /* Laufender Neuaufbau des Kartenbilds in Streifen (LJ): eigene Zeichenfläche, fertig wird sie zum Kartenbild. Je Aufruf so viele Streifen, wie in LJ_MS Millisekunden passen (mindestens einer). */
 let LJ=null;const LJ_MS=8,LJ_N=12;
 /* Gezeichnetes sofort ausführen lassen: der Browser sammelt Zeichenbefehle einer Zeichenfläche und malt sie erst, wenn sie gebraucht wird – nach vielen Streifen und Kacheln alles auf einmal (langes Bild). Ein Pixel daraus kopieren erzwingt es gleich, ohne Rücklesen. */
@@ -2641,13 +2643,14 @@ function ljDrop(){if(LJ){if(LJ.cv!==layerCv)cvFree(LJ.cv);LJ=null}}
 function buildLayerStep(dpr,X,Y,x,y,W,H,w,h){const key=layerKey();
  /* passt der laufende Aufbau nicht mehr (andere Größe/Zoomstufe, Inhalt geändert oder weit weggescrollt): neu beginnen */
  if(LJ&&(LJ.W!==W||LJ.H!==H||LJ.dpr!==dpr||LJ.z!==UI.z||LJ.key!==key||Math.abs(LJ.x-x)>=w/3||Math.abs(LJ.y-y)>=h/3))ljDrop();
- if(!LJ){const c=document.createElement('canvas');c.width=W;c.height=H;if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N)}}
+ if(!LJ){const c=document.createElement('canvas');c.width=W;c.height=H;if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N),miss:false}}
  const g=LJ.cv.getContext('2d');g.imageSmoothingQuality='high';const t0=performance.now(),sctx=ctx,scam=UI.cam;
- try{ctx=g;while(LJ.i*LJ.bh<H){const y0=LJ.i*LJ.bh,bh=Math.min(LJ.bh,H-y0);paintRing(g,W,H,dpr,LJ.x,(LJ.Y+y0)/dpr,LJ.w,bh/dpr);cvFlush(LJ.cv);LJ.i++;if(performance.now()-t0>LJ_MS)break}}
+ UI.paintMiss=false;try{ctx=g;while(LJ.i*LJ.bh<H){const y0=LJ.i*LJ.bh,bh=Math.min(LJ.bh,H-y0);paintRing(g,W,H,dpr,LJ.x,(LJ.Y+y0)/dpr,LJ.w,bh/dpr);cvFlush(LJ.cv);LJ.i++;if(performance.now()-t0>LJ_MS)break}}
  finally{ctx=sctx;UI.cam=scam}
+ /* der laufende Aufbau behält seinen Ausschnitt, auch wenn inzwischen ein Stück geschoben wurde – dort fehlende Kacheln (grober Notbehelf) merken, sonst bleibt das Bild unscharf (12/2026) */if(UI.paintMiss)LJ.miss=true;
  if(LJ.i*LJ.bh<H){UI.pendingChunks=true;return false}
  /* fertig: wird zum Kartenbild, das alte wird freigegeben */
- const J=LJ;LJ=null;if(layerCv&&layerCv!==J.cv)cvFree(layerCv);layerCv=J.cv;layer={cv:J.cv,x:J.x,y:J.y,w:J.w,h:J.h,X:J.X,Y:J.Y,dpr,z:J.z,key:J.key,fb:false};
+ const J=LJ;LJ=null;if(layerCv&&layerCv!==J.cv)cvFree(layerCv);layerCv=J.cv;layer={cv:J.cv,x:J.x,y:J.y,w:J.w,h:J.h,X:J.X,Y:J.Y,dpr,z:J.z,key:J.key,fb:J.miss};
  /* inzwischen weitergescrollt: erst im nächsten Bild zeigen (dann werden nur die neuen Ränder nachgemalt) */const cm=UI.cam;if(!(cm.x>=J.x&&cm.y>=J.y&&cm.x+VW<=J.x+J.w&&cm.y+VH<=J.y+J.h)){UI.pendingChunks=true;return false}return true}
 /* nur kleine Bereiche der Ebene neu zeichnen (z. B. Flaggenwechsel im Rückblick) statt alles – false, wenn das nicht geht */
 function layerPatch(objs){if(!layer||!objs.length||objs.length>40)return false;const g=layer.cv.getContext('2d'),W=layer.cv.width,H=layer.cv.height,sctx=ctx,scam=UI.cam;
@@ -2676,7 +2679,7 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+vw)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+vh)/CS);
  const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=direct?getChunk(cx,cy):getChunk(cx,cy,true);// Kanten auf ganze Gerätepixel runden – nahtlos und bei jedem Neuzeichnen gleich
   const dx=Math.round((cx*CS-o0.x)*kp)/kp,dy=Math.round((cy*CS-o0.y)*kp)/kp,dw=Math.round(((cx+1)*CS-o0.x)*kp)/kp-dx,dh=Math.round(((cy+1)*CS-o0.y)*kp)/kp-dy;
-  const alt=ch||anyChunk(cx,cy);if(!ch)UI.pendingChunks=true;if(alt){if(!ch)ctx.imageSmoothingQuality='low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
+  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){if(!ch)ctx.imageSmoothingQuality='low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
  if(direct)UI.view=[c0,c1,r0,r1];
  const x0=Math.max(0,Math.floor(cam.x/TS)-1),y0=Math.max(0,Math.floor(cam.y/TS)-1),x1=Math.min(G.W-1,Math.ceil((cam.x+vw)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+vh)/TS));
  const fog=G.fog[ME()];
