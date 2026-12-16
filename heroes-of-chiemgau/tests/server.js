@@ -141,7 +141,30 @@ T('bericht: Berichtskopie mit gepacktem Stand (statez) – wird geprüft, gepack
   assert.equal((await call('POST', '/games', { statez: Buffer.from('kein gzip').toString('base64'), cur: 0, slots })).status, 400, 'kein gzip');
   const bomb = zlib.gzipSync(Buffer.alloc(2_100_000, 32)).toString('base64');
   assert.equal((await call('POST', '/games', { statez: bomb, cur: 0, slots })).status, 400, 'entpackt zu groß');
-  assert.equal((await call('POST', '/games', { statez: z, cur: 0, slots: [{ name: 'Arne', human: true }, { name: 'KI', human: false }] })).status, 400, 'nur für Berichtskopien');
+  assert.equal((await call('POST', '/games', { statez: z, cur: 0, slots: [{ name: 'Arne', human: true }, { name: 'KI', human: false }] })).status, 200, 'seit 12/2026 auch echte Online-Partien');
+});
+
+T('gepackt: Online-Partie anlegen, Züge gepackt hochladen und abholen; ?z=1 liefert gepackt, alte Clients bekommen entpackt; gemischt mit ungepackten Zügen', async ({ call, dos }) => {
+  const zlib = require('zlib'), zz = o => zlib.gzipSync(JSON.stringify(o)).toString('base64');
+  const r = await call('POST', '/games', { statez: zz({ day: 1 }), cur: 0, slots: [{ name: 'Arne', human: true }, { name: 'Stefan', human: true }] });
+  assert.equal(r.status, 200); const { id, tokens } = r.j, G = (t, q = '') => call('GET', `/games/${id}?t=${t}${q}`), put = (t, b) => call('PUT', `/games/${id}?t=${t}`, b);
+  const g1 = await G(tokens[1]); assert.equal(g1.j.state, JSON.stringify({ day: 1 }), 'alter Client: entpackt'); assert.equal(g1.j.z, 1, 'Server meldet: kann gepackt'); assert.equal(g1.j.statez, undefined);
+  const g2 = await G(tokens[1], '&z=1'); assert.equal(g2.j.state, undefined); assert.equal(zlib.gunzipSync(Buffer.from(g2.j.statez, 'base64')).toString(), JSON.stringify({ day: 1 }), 'neuer Client: gepackt');
+  assert.equal((await put(tokens[0], { base: 1, statez: 'kaputt!!', cur: 1 })).status, 400, 'kein Base64');
+  assert.equal((await put(tokens[0], { base: 1, statez: zlib.gzipSync(Buffer.alloc(2_100_000, 32)).toString('base64'), cur: 1 })).status, 400, 'entpackt zu groß');
+  assert.equal((await put(tokens[1], { base: 1, statez: zz({ day: 2 }), cur: 0 })).status, 409, 'nicht dran');
+  assert.equal((await put(tokens[0], { base: 0, statez: zz({ day: 2 }), cur: 1 })).status, 409, 'veralteter Stand');
+  const p1 = await put(tokens[0], { base: 1, statez: zz({ day: 2 }), cur: 1 }); assert.equal(p1.status, 200); assert.equal(p1.j.version, 2); assert.equal(p1.j.z, 1);
+  let st = dos[id].ctx.storage._m.get('game'); assert.equal(st.state, undefined, 'gepackt gespeichert'); assert.ok(st.statez);
+  assert.equal((await G(tokens[0])).j.state, JSON.stringify({ day: 2 }));
+  /* alter Client lädt ungepackt hoch: danach liegt der Stand ungepackt, ?z=1 liefert ihn ungepackt */
+  assert.equal((await put(tokens[1], { base: 2, state: '{"day":3}', cur: 0 })).status, 200);
+  st = dos[id].ctx.storage._m.get('game'); assert.equal(st.statez, undefined, 'alter gepackter Stand entfernt'); assert.equal(st.state, '{"day":3}');
+  const g3 = await G(tokens[0], '&z=1'); assert.equal(g3.j.state, '{"day":3}'); assert.equal(g3.j.statez, undefined);
+  assert.equal((await G(tokens[0], '&since=3')).j.unchanged, true, 'since geht weiter');
+  assert.equal((await call('GET', `/games/${id}?k=geheim`)).j.state, '{"day":3}', 'Berichtsschlüssel: entpackt');
+  await put(tokens[0], { base: 3, statez: zz({ day: 4, over: 1 }), cur: 0, over: true });
+  assert.equal((await call('GET', `/games/${id}?k=geheim`)).j.state, JSON.stringify({ day: 4, over: 1 }), 'Berichtsschlüssel entpackt auch gepackte Züge');
 });
 
 T('live: der Spieler am Zug schickt Schritte, die anderen holen sie ab', async ({ call, newGame }) => {
