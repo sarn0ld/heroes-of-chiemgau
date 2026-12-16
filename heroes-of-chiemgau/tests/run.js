@@ -1917,7 +1917,7 @@ T('wbg: komplette 1-gegen-1- und 2-gegen-2-Partie der Computer läuft fehlerfrei
  for(const x of r)ok(x.over||x.day>=60,'Partie hängt bei Tag '+x.day)},{timeout:300000});
 T('darstellung: Wasserburg – zwischengespeicherte Karte ist pixelgleich zur direkt gezeichneten',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.5,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1500);for(let k=0;k<30;k++){UI.cam.x+=(k<15?31:-19);UI.cam.y+=(k%10<5?23:-13);clampCam();await new Promise(r=>requestAnimationFrame(r))}await sleep(1500);
-  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
+  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;/* Kacheln aus der Kachel-Werkstatt kommen erst ein paar Bilder später: warten, bis alle da sind */const fertig=async()=>{for(let i=0;i<60;i++){UI.lastSig=null;drawMap();if(!UI.pendingChunks&&!LJ&&!(WK&&WK.jobs.size))break;await sleep(50)}UI.lastSig=null;drawMap()};await fertig();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;await fertig();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
   let big=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>80)big++}out.push({z,big})}return out});
  for(const x of r)ok(x.big<300,`Zoom ${x.z}: ${x.big} Pixel weichen ab`)},{timeout:90000});
 
@@ -2003,7 +2003,7 @@ T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
 // =====================================================================
 T('darstellung: zwischengespeicherte Karte ist pixelgleich zur direkt gezeichneten',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;const out=[];for(const z of [0.4,1.2]){setZoom(z,195,400);UI.zoomT=0;await sleep(1500);for(let k=0;k<40;k++){UI.cam.x+=(k<20?37:-23);UI.cam.y+=(k%10<5?29:-17);clampCam();await new Promise(r=>requestAnimationFrame(r))}await sleep(1500);
-  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
+  const kk=cv.width/VW*UI.z;UI.cam.x=Math.round(UI.cam.x*kk)/kk;UI.cam.y=Math.round(UI.cam.y*kk)/kk;/* Kacheln aus der Kachel-Werkstatt kommen erst ein paar Bilder später: warten, bis alle da sind */const fertig=async()=>{for(let i=0;i<60;i++){UI.lastSig=null;drawMap();if(!UI.pendingChunks&&!LJ&&!(WK&&WK.jobs.size))break;await sleep(50)}UI.lastSig=null;drawMap()};await fertig();const a=ctx.getImageData(0,0,cv.width,cv.height).data;const sv=window.buildLayer;window.buildLayer=()=>false;layer=null;await fertig();const b=ctx.getImageData(0,0,cv.width,cv.height).data;window.buildLayer=sv;
   let big=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>80)big++}out.push({z,big})}return out});
  for(const x of r)ok(x.big<200,`Zoom ${x.z}: ${x.big} Pixel weichen ab (Nähte?)`)},{timeout:90000});
 T('darstellung: Sprung zu weit entferntem Helden zeigt sofort das richtige Bild',async pg=>{
@@ -2048,7 +2048,7 @@ T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie
   /* ohne Werkstatt (z. B. altes Safari, Fehler im Thread): das Spiel malt selbst */wkOff();dropChunks();UI.lastSig=null;for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&chunks.size)break}
   let selbst=0,bmp=0;for(const c of chunks.values()){if(c instanceof ImageBitmap)bmp++;else selbst++}
   return {an,key,diff:d/(n*n*3),selbst,bmp}});
- console.log('   Werkstatt',JSON.stringify(r));ok(r.an&&r.key,'Werkstatt hat keine Kachel gemalt: '+JSON.stringify(r));ok(r.diff<3/* Werkstatt skaliert von 384 statt 512 px – kaum sichtbar */,'Werkstatt-Kachel weicht vom Spiel ab: '+JSON.stringify(r));ok(r.selbst>0&&r.bmp===0,'ohne Werkstatt entstehen keine Kacheln: '+JSON.stringify(r))});
+ console.log('   Werkstatt',JSON.stringify(r));ok(r.an&&r.key,'Werkstatt hat keine Kachel gemalt: '+JSON.stringify(r));ok(r.diff<3/* Werkstatt rastert auf der Grafikkarte, das Spiel im Test teils per Prozessor – beim Verkleinern ±1 Farbstufe */,'Werkstatt-Kachel weicht vom Spiel ab: '+JSON.stringify(r));ok(r.selbst>0&&r.bmp===0,'ohne Werkstatt entstehen keine Kacheln: '+JSON.stringify(r))});
 T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();

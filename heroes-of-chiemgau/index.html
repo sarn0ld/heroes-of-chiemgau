@@ -1295,7 +1295,7 @@ function wkOff(){if(WK){try{WK.w.terminate()}catch(e){}}WK=false;UI.pendingChunk
 /* Bilder (Geländetexturen, Bäume, Berge, Häuser) an die Werkstatt schicken; solange welche unterwegs sind, malt das Spiel selbst */
 function wkSync(){const wb=!!G&&G.map==='wasserburg';if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;
  const send=(k,src,full)=>{if(WK.sent.has(k))return;WK.sent.add(k);WK.pend++;
-  const W=4*TS*2/* größte Zeichengröße einer Geländetextur (4 Felder bei Kachel-Zoomstufe 2) – spart in der Werkstatt etwa 0,4 MB je Textur */;createImageBitmap(src,full&&src.width>W?{resizeWidth:W,resizeHeight:Math.round(W*src.height/src.width),resizeQuality:'high'}:undefined).then(b=>{if(!WK){b.close();return}WK.tpx=(WK.tpx||0)+b.width*b.height;WK.w.postMessage({t:'img',k,b,full},[b]);WK.pend--;dropChunks();UI.pendingChunks=true},()=>{if(WK)WK.pend--})};
+  createImageBitmap(src).then(b=>{if(!WK){b.close();return}WK.tpx=(WK.tpx||0)+b.width*b.height;WK.w.postMessage({t:'img',k,b,full},[b]);WK.pend--;dropChunks();UI.pendingChunks=true},()=>{if(WK)WK.pend--})};
  for(const k in FULL)if(k.startsWith('g_')&&(wb||!/^g_(wbg-|pflaster|leite)/.test(k)))send(k,FULL[k],1);/* Wasserburg-Texturen nur dort (je Textur 1 MB) */
  for(const k of WK_DECO)if(Object.getOwnPropertyDescriptor(IMG,k)){const v=IMG[k];if(v)send(k,v,0)}}
 function wkReq(cx,cy,L){const k=cx+','+cy+','+L;if(WK.jobs.has(k)||chunks.has(k)||WK.jobs.size>=WK_MAX)return;
