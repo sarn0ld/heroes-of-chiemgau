@@ -2032,6 +2032,13 @@ T('tempo: Schieben gleich nach dem Herauszoomen bleibt flüssig – große Karte
   fr.sort((a,b)=>a-b);return {n:fr.length,med:Math.round(fr[fr.length>>1]),p90:Math.round(fr[Math.floor(fr.length*.9)])}});
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   Schieben nach dem Zoomen',JSON.stringify(r));
  ok(r.med<60,`Bildzeit beim Schieben im Mittel ${r.med} ms (vorher 80–90, normal ~40)`)},{timeout:120000});
+T('darstellung: Symbole erscheinen beim Start erst schlicht und bekommen ihre Umrandung kurz danach – das Kartenbild wird dann scharf nachgezeichnet',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await new Promise(r=>requestAnimationFrame(r));await new Promise(r=>requestAnimationFrame(r));const vorher=pwPri.length;
+  for(let i=0;i<80;i++){await sleep(100);if(!pwPri.length&&layer&&!layer.fb&&!LJ)break}
+  const fog=G.fog[ME()],offen=[];for(const o of G.objs){if(!fog[idx(o.x,o.y)])continue;const k=o.type==='town'?townImgKey(o):objKey(o);const d=k&&Object.getOwnPropertyDescriptor(IMGO,k);if(d&&d.get&&IMG[k])offen.push(k)}
+  return {vorher,nachher:pwPri.length,fb:layer?layer.fb:null,LJ:!!LJ,offen:[...new Set(offen)].slice(0,5)}});
+ ok(r.vorher>0,'beim ersten Bild wurde nichts schlicht gezeichnet – das Umranden lief wieder am Stück');
+ ok(r.nachher===0&&r.offen.length===0,'Umrandung nicht nachgeholt: '+JSON.stringify(r));ok(r.fb===false&&!r.LJ,'Kartenbild nicht scharf nachgezeichnet: '+JSON.stringify(r))});
 T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();
