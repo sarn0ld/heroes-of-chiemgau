@@ -2052,7 +2052,7 @@ T('darstellung: nach Hinein- und Herauszoomen und kurzem Schieben wird das Karte
  ok(!r.fb,'Kartenbild blieb vorläufig (unscharf)');ok(r.big<300,`Bildschirm zeigt nicht das fertige Kartenbild: ${r.big} Pixel`)},{serial:true});
 T('darstellung: Held deckt beim Laufen Nebel auf – nur der Bereich wird ins Kartenbild geflickt, und es sieht aus wie neu gebaut',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(2000);const h=myHeroes()[0];h.mp=99999;const P=findPaths(h);let best=null;
-  for(let i=0;i<G.W*G.H&&best==null;i++){const x=i%G.W,y=(i/G.W)|0,d=Math.hypot(x-h.x,y-h.y);if(d>6&&d<9&&!objAt(i)){const st=pathTo(P,i);if(st&&st.length>=7&&st.length<=10&&st.every(t=>!objAt(t)&&!heroAt(t)&&!guardAt(t,i)))best=i}}
+  /* Ziel ohne Gegenstände, Helden und Wächter am Weg – zuerst weiter weg (mehr Nebel), sonst näher (Karte und Startort sind zufällig bestückt) */for(const [d0,d1,l0] of [[6,9,7],[4,9,5],[3,12,4]])for(let i=0;i<G.W*G.H&&best==null;i++){const x=i%G.W,y=(i/G.W)|0,d=Math.hypot(x-h.x,y-h.y);if(d>d0&&d<d1&&!objAt(i)){const st=pathTo(P,i);if(st&&st.length>=l0&&st.length<=14&&st.every(t=>!objAt(t)&&!heroAt(t)&&!guardAt(t,i)))best=i}}
   if(best==null)return {fehlt:1};UI.sel=h.id;UI.path={hid:h.id,dest:best,steps:pathTo(P,best)};const e0=PERF?PERF.e.length:0;await A.go();
   let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
   const flick=PERF?PERF.e.slice(e0).filter(e=>e[1]==='nebelFlicken').length:-1;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;
