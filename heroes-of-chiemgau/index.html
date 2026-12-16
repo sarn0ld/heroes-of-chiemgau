@@ -1240,6 +1240,8 @@ const CHK=8;let chunks=new Map();
 const CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
 function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap (Kachel aus der Werkstatt) */if(c&&c.width){c.width=0;c.height=0}}
 /* Notfall (Safari: Canvas-Speicher voll, getContext liefert null): Karte für den Rest der Sitzung mit 1,5- statt 2-facher Pixeldichte zeichnen und alle Zwischenbilder leeren – etwas weicher, aber nicht schwarz */
+/* Glättung beim Übertragen der Geländekacheln ins Kartenbild; zum Vergleich am Gerät ?q=low bzw. ?q=medium (bleibt gespeichert), ?q=high zurück */
+let LQ='high';try{const m=/[?&]q=(low|medium|high)/.exec(location.search);if(m){if(m[1]==='high')localStorage.removeItem('kk_q');else localStorage.setItem('kk_q',m[1])}LQ=localStorage.getItem('kk_q')||'high'}catch(e){}
 let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
 function gfxLow(){perfEv('gfxLow');if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 const CH_PARTS=2,chunkJobs=new Map();/* halb fertige Kacheln */
@@ -1292,12 +1294,7 @@ function wkAus(){try{const q=location.search;if(/[?&]nowk=1/.test(q))localStorag
 /* ---- Grafik-Protokoll (nur Vorschau): letzte ~30 s Bildzeiten und Ereignisse, auf Knopfdruck mit Bildschirmfoto an den Server (A.sendPerf) ----
    Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y] */
 let PERF;const PERF_N=2000;
-function perfOn(){if(PERF===undefined){PERF=isPreview()?{f:[],e:[],lo:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;if(PERF)perfObs()}return PERF}
-/* Chrome: zu lange Bilder mit Herkunft (welcher Code wie lange, wie lange Seitenaufbau/Zeichnen) – zeigt, wohin die Zeit außerhalb der Spielschleife geht.
-   lo: [Beginn, Dauer, blockiert, Zeichnen ab, Layout ab, [[Aufrufer, Funktion, Dauer, Datei:Zeichen]…]]; ohne diese Schnittstelle lange Aufgaben [Beginn, Dauer, 'task'] */
-function perfObs(){const P=PERF,R=v=>Math.round(v),push=x=>{P.lo.push(x);if(P.lo.length>400)P.lo.splice(0,100)};
- try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const st=e.startTime;push([R(st-P.t0),R(e.duration),R(e.blockingDuration||0),R((e.renderStart||st)-st),R((e.styleAndLayoutStart||st)-st),(e.scripts||[]).filter(x=>x.duration>=5).slice(0,6).map(x=>[String(x.invoker||'').slice(0,60),String(x.sourceFunctionName||'').slice(0,40),R(x.duration),R(x.forcedStyleAndLayoutDuration||0),String(x.sourceURL||'').slice(-20)+':'+(x.sourceCharPosition|0)])])}}).observe({type:'long-animation-frame',buffered:true});return}catch(e){}
- try{new PerformanceObserver(l=>{for(const e of l.getEntries())push([R(e.startTime-P.t0),R(e.duration),'task'])}).observe({type:'longtask',buffered:true})}catch(e){}}
+function perfOn(){if(PERF===undefined)PERF=isPreview()?{f:[],e:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;return PERF}
 function perfEv(...a){const P=perfOn();if(!P)return;a.unshift(Math.round(performance.now()-P.t0));P.e.push(a);if(P.e.length>600)P.e.splice(0,100)}
 function perfRec(t,work){const P=PERF;if(!P)return;const chp=UI.chp||0,chv=UI.chv||0,L=layer;
  const bits=(L?1:0)|(L&&L.fb?2:0)|(LJ?4:0)|(UI.pendingChunks?8:0)|(G&&moving()?16:0)|(performance.now()-(UI.zoomT||0)<200?32:0)|(WK?64:0)|(L&&L.z===UI.z?128:0)|(G&&G.mode==='combat'?256:0)|($('#modal').style.display==='flex'?512:0);
@@ -2652,7 +2649,7 @@ function buildLayer(dpr,mx,my,shift){
    for(const [sx,sy,sw,sh] of strips)if(sw>0&&sh>0)paintRing(g,W,H,dpr,sx,sy,sw,sh)}
   else paintRing(g,W,H,dpr,x,y,w,h);
  }finally{ctx=sctx;UI.cam=scam}
- layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||UI.paintMiss||(shift&&layer.fb)};if(!shift||layer.fb)perfEv(shift?'nachschieben':'neu',layer.fb?1:0);return true}
+ layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||UI.paintMiss||(shift&&layer.fb)};if(!shift||layer.fb)perfEv(shift?'nachschieben':'neu',layer.fb?1:0,UI.lkPrev&&UI.lkPrev!==layer.key?UI.lkPrev+' → '+layer.key:'');UI.lkPrev=layer.key;return true}
 /* Laufender Neuaufbau des Kartenbilds in Streifen (LJ): eigene Zeichenfläche, fertig wird sie zum Kartenbild. Je Aufruf so viele Streifen, wie in LJ_MS Millisekunden passen (mindestens einer). */
 let LJ=null;const LJ_MS=8,LJ_N=12;
 /* Gezeichnetes sofort ausführen lassen: der Browser sammelt Zeichenbefehle einer Zeichenfläche und malt sie erst, wenn sie gebraucht wird – nach vielen Streifen und Kacheln alles auf einmal (langes Bild). Ein Pixel daraus kopieren erzwingt es gleich, ohne Rücklesen. */
@@ -2704,7 +2701,7 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+vw)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+vh)/CS);
  const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=direct?getChunk(cx,cy):getChunk(cx,cy,true);// Kanten auf ganze Gerätepixel runden – nahtlos und bei jedem Neuzeichnen gleich
   const dx=Math.round((cx*CS-o0.x)*kp)/kp,dy=Math.round((cy*CS-o0.y)*kp)/kp,dw=Math.round(((cx+1)*CS-o0.x)*kp)/kp-dx,dh=Math.round(((cy+1)*CS-o0.y)*kp)/kp-dy;
-  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){if(!ch)ctx.imageSmoothingQuality='low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
+  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){ctx.imageSmoothingQuality=ch?LQ:'low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
  if(direct)UI.view=[c0,c1,r0,r1];
  const x0=Math.max(0,Math.floor(cam.x/TS)-1),y0=Math.max(0,Math.floor(cam.y/TS)-1),x1=Math.min(G.W-1,Math.ceil((cam.x+vw)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+vh)/TS));
  const fog=G.fog[ME()];
@@ -4272,9 +4269,9 @@ Object.assign(A,{
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
  async sendPerf(){const P=perfOn();if(!P)return;/* Bildschirm und Kartenbild jetzt festhalten – bevor sich das Seitenmenü schließt */const scr=perfShot(cv,520),lay=layer?perfShot(layer.cv,520):null;if(UI.mobile)A.side(false);
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
-  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
+  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,LQ,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
-  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,lo:P.lo,scr,lay});toast('🐞 Wird gesendet …');
+  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Grafik-Protokoll gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Schon in die Zwischenablage kopiert. Gesendet werden die Bildzeiten der letzten halben Minute und ein Bild der Karte.</span>`,['OK'])}
