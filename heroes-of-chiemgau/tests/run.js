@@ -2016,6 +2016,14 @@ T('tempo: Scrollen weit rausgezoomt bleibt flüssig (Richtwert)',async pg=>{if(p
  const r=await pg.evaluate(async()=>{__start();G.fog[0].fill(1);UI.fogv++;setZoom(0.4,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();for(let k=0;k<120;k++){UI.cam.x+=(Math.floor(k/30)%2?-35:35)/UI.z;clampCam();await new Promise(r=>requestAnimationFrame(r));const t=performance.now();ft.push(t-last);last=t}ft.shift();ft.sort((a,b)=>a-b);return {avg:ft.reduce((a,b)=>a+b,0)/ft.length,p95:ft[Math.floor(ft.length*.95)]}});
  ok(r.avg<30,`Bildzeit im Schnitt ${r.avg.toFixed(1)} ms`)},{timeout:60000});
 
+T('tempo: nach dem Zoomen friert nichts ein – große Karte aufgedeckt, kein Durchgang dauert lange am Stück, die Karte wird trotzdem scharf (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;UI.z=0.8;UI.lastSig=null;await sleep(3000);return 1});
+ const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const out=await pg.evaluate(async()=>{const res=[];for(const [z0,z1] of [[0.8,0.4],[0.4,1.0]]){const lt=[];const ob=new PerformanceObserver(l=>{for(const e of l.getEntries())lt.push(e.duration)});ob.observe({entryTypes:['longtask']});
+   for(let k=0;k<=10;k++){UI.z=z0+(z1-z0)*k/10;UI.zoomT=performance.now();UI.lastSig=null;await new Promise(r=>requestAnimationFrame(r))}const t0=performance.now();let sharp=0;
+   for(let k=0;k<200;k++){await sleep(50);if(!UI.pendingChunks&&layer&&layer.z===UI.z&&!layer.fb){sharp=performance.now()-t0;break}}await sleep(300);ob.disconnect();res.push({z:z1,max:Math.round(Math.max(0,...lt)),sharp:Math.round(sharp)})}return res});
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});console.log('   nach dem Zoomen',JSON.stringify(out));
+ for(const x of out){ok(x.max<450,`Zoom ${x.z}: ${x.max} ms am Stück (vorher bis 1000)`);ok(x.sharp>0,`Zoom ${x.z}: Karte nach 10 s nicht scharf`)}},{timeout:120000});
 T('tempo: Wasserburg – Scrollen und Zoomen über die Altstadt bleibt flüssig (Richtwert, 4-fach gedrosselt)',async pg=>{if(process.env.CI)return;
  const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);G.fog[0].fill(1);UI.fogv++;const out={};for(const z of [0.4,1]){setZoom(z,195,400);UI.zoomT=0;await sleep(3000);const ft=[];let last=performance.now();
