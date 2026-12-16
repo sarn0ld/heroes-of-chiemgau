@@ -2477,6 +2477,9 @@ function layerKey(){let o=0;for(const b of G.objs)o=(o*31+(b.owner|0)+2+(b.x<<3)
 let fogOv=null,fogOvK='';
 function fogOverview(){const k=UI.fogv+':'+ME()+':'+G.W;if(fogOv&&fogOvK===k)return fogOv;fogOvK=k;const f=G.fog[ME()];cvFree(fogOv);fogOv=document.createElement('canvas');fogOv.width=G.W;fogOv.height=G.H;const b=fogOv.getContext('2d'),im=b.createImageData(G.W,G.H);
  for(let i=0;i<G.W*G.H;i++)if(!f[i])im.data.set([7,5,10,255],i*4);b.putImageData(im,0,0);return fogOv}
+/* weiches Nebelbild: einmal je Nebelstand geglättet auf 8 Pixel je Feld vergrößert – danach reicht beim Zeichnen das schnelle Vergrößern */
+let fogSf=null,fogSfK='';
+function fogSoft(){const fo=fogOverview(),k=fogOvK;if(fogSf&&fogSfK===k&&fogSf.width)return fogSf;fogSfK=k;cvFree(fogSf);const c=document.createElement('canvas');c.width=G.W*8;c.height=G.H*8;const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return fo}g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(fo,0,0,c.width,c.height);return fogSf=c}
 // Ränder beim Zoomen: vorhandene Geländekacheln (beliebige Auflösung) + Nebelmaske, ohne Neuberechnung
 function drawQuickEdges(){const cam=UI.cam,CS=CHK*TS,seenC=chunkSeen(),cw=Math.ceil(G.W/CHK);
  for(let cy=Math.max(0,Math.floor(cam.y/CS));cy<=Math.floor((cam.y+VH)/CS);cy++)for(let cx=Math.max(0,Math.floor(cam.x/CS));cx<=Math.floor((cam.x+VW)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;
@@ -2562,7 +2565,12 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  for(const o of objs)drawObj(o);
  // Nebel weich statt eckig (Wunsch des Spielers, 12/2026): das Nebelbild (1 Pixel je Feld) geglättet über die ganze Karte vergrößern – runde Ränder.
  // Immer das ganze Bild mit derselben Lage zeichnen (Ausschnitt per Clip), damit Ringpuffer-Streifen und Direktzeichnung pixelgleich bleiben.
- {const sm=ctx.imageSmoothingEnabled,sq=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.save();ctx.beginPath();ctx.rect(vx-o0.x,vy-o0.y,vw,vh);ctx.clip();ctx.drawImage(fogOverview(),-o0.x,-o0.y,G.W*TS,G.H*TS);ctx.restore();ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq}
+ {const fs=fogSoft(),k=fs.width/G.W,kp=ctx.getTransform().a||1,R=v=>Math.round(v*kp)/kp,sm=ctx.imageSmoothingEnabled,sq=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';ctx.fillStyle='#07050a';
+  /* tief im Nebel: einfach füllen; am Rand (Feld oder Nachbar im Nebel): Ausschnitt des weichen Nebelbilds; aufgedeckt ohne Nebel daneben: nichts. Kanten auf Gerätepixel gerundet – nahtlos und überall gleich */
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);let n=0,m=0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;m++;if(!fog[idx(nx,ny)])n++}
+   if(fog[i]&&!n)continue;const dx=R(x*TS-o0.x),dy=R(y*TS-o0.y),dw=R((x+1)*TS-o0.x)-dx,dh=R((y+1)*TS-o0.y)-dy;
+   if(!fog[i]&&n===m)ctx.fillRect(dx,dy,dw,dh);else ctx.drawImage(fs,x*k,y*k,k,k,dx,dy,dw,dh)}
+  ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq}
 }
 function drawDynamic(){
  const cam=UI.cam,CS=CHK*TS;
