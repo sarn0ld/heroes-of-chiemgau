@@ -2823,7 +2823,7 @@ function renderSide(){if(UI.sim)return;if(G&&$('#modal').style.display!=='flex')
  html+=`<h3>Städte</h3><div class="ptiles">${ts.map(t=>`<button class="ptile" style="width:auto;min-width:62px;padding:0 6px;display:flex;align-items:center;gap:6px" onclick="A.openTown(${t.id})" title="${t.name}">${townIcon(t,46)}<span style="font-size:12px;color:var(--txt);max-width:90px;text-align:left">${t.name.replace(' am Inn','').replace(' am Chiemsee','')}${t.built?'':' 🔨'}</span></button>`).join('')||'<div class="small">Keine Städte!</div>'}</div>`;
  /* am Handy stehen Losgehen/Nächster/Zug beenden in der Leiste unten – im Seitenmenü nur noch das Hauptmenü */
  html+=`<div class="sbot">${UI.mobile||G.mode==='combat'?'':`<div class="dact">${actBtns(false)}</div>`/* Browser: dieselben Knöpfe wie unten am Handy */}
- ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}${G&&G.camp&&!G.over?`<div class="bgrid c1"><button class="btn" onclick="A.campRestart()">↩ ${tutOn()?'Abschnitt':'Mission'} neu starten</button></div>`:''}${G&&perfOn()?'<div class="bgrid c1"><button class="btn" onclick="A.sendPerf()">📈 Grafik-Protokoll senden</button></div>':''}
+ ${G&&!G.online?`<div class="bgrid c2"><button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button></div>`:''}${G&&G.camp&&!G.over?`<div class="bgrid c1"><button class="btn" onclick="A.campRestart()">↩ ${tutOn()?'Abschnitt':'Mission'} neu starten</button></div>`:''}${G&&perfOn()?'<div class="bgrid c1"><button class="btn" onclick="A.sendPerf()">🐞 Grafik-Protokoll senden</button></div>':''}
  <div class="bgrid c1"><button class="btn" onclick="A.menu()">☰ Hauptmenü</button></div></div>`;
  setHTML($('#sDyn'),html);
 }
@@ -4258,10 +4258,10 @@ Object.assign(A,{
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
   const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
-  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('📈 Wird gesendet …');
+  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
-   ask('📈 Grafik-Protokoll gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Schon in die Zwischenablage kopiert. Gesendet werden die Bildzeiten der letzten halben Minute und ein Bild der Karte.</span>`,['OK'])}
+   ask('🐞 Grafik-Protokoll gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Schon in die Zwischenablage kopiert. Gesendet werden die Bildzeiten der letzten halben Minute und ein Bild der Karte.</span>`,['OK'])}
   catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
  async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):lsGet('kk_auto')||lsGet('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
   toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug '+APP_VER,human:true},{name:'debug',human:true}]/* Version im Namen: so sieht man, mit welcher Fassung gesendet wurde */})}).then(x=>x.json());
