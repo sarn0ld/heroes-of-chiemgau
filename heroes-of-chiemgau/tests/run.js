@@ -2043,6 +2043,13 @@ T('darstellung: Symbole erscheinen beim Start erst schlicht und bekommen ihre Um
   return {vorher,nachher:pwPri.length,fb:layer?layer.fb:null,LJ:!!LJ,offen:[...new Set(offen)].slice(0,5)}});
  ok(r.vorher>0,'beim ersten Bild wurde nichts schlicht gezeichnet – das Umranden lief wieder am Stück');
  ok(r.nachher===0&&r.offen.length===0,'Umrandung nicht nachgeholt: '+JSON.stringify(r));ok(r.fb===false&&!r.LJ,'Kartenbild nicht scharf nachgezeichnet: '+JSON.stringify(r))});
+T('darstellung: nach Hinein- und Herauszoomen und kurzem Schieben wird das Kartenbild von selbst scharf und gezeigt – ohne weiteres Antippen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1500);const fr=()=>new Promise(q=>requestAnimationFrame(q));
+  /* wie am Handy beobachtet: erst ganz hinein (scharfe Kacheln entstehen), dann ganz heraus – dort reichen die vorhandenen Kacheln, es fehlt nichts und nichts stößt das Neuzeichnen an */for(let k=0;k<20;k++){setZoom(UI.z*1.25,200,400);await fr()}await sleep(2500);for(let k=0;k<20;k++){setZoom(UI.z*0.8,200,400);await fr()}await sleep(400);
+  for(let k=0;k<8;k++){UI.cam.x+=15;clampCam();await fr()}/* wie mit dem Finger: danach nichts mehr anfassen */
+  await sleep(3000);const fb=layer&&layer.fb,a=ctx.getImageData(0,0,cv.width,cv.height).data;layer=null;UI.lastSig=null;let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
+  UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;return {fb,big}});
+ ok(!r.fb,'Kartenbild blieb vorläufig (unscharf)');ok(r.big<300,`Bildschirm zeigt nicht das fertige Kartenbild: ${r.big} Pixel`)},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null;for(const [k,c] of chunks)if(c instanceof ImageBitmap){key=k;break}if(!key)return {an,key};
