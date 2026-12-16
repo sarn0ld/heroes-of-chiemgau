@@ -1227,7 +1227,9 @@ function duckJoke(k){return DUCK[((k%DUCK.length)+DUCK.length)%DUCK.length]}
 function addObj(o){o.id=G.nid++;G.objs.push(o);return o}
 function reveal(p,x,y,r){let ch=false;// Verbündete sehen gemeinsam
  for(let q=0;q<G.fog.length;q++){if(!ally(p,q))continue;const f=G.fog[q];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const nx=x+dx,ny=y+dy;if(inMap(nx,ny)){const i=idx(nx,ny);if(!f[i]){f[i]=1;ch=true}}}}
- if(ch||UI.fogv==null)UI.fogv=(UI.fogv||0)+1}
+ if(ch||UI.fogv==null){/* aufgedeckten Bereich merken: das Kartenbild malt dann nur dort neu (layerFogPatch) statt ganz – kostete am Handy je Heldenschritt über 0,1 s */
+  const P=UI.fogPatch&&UI.fogPatch.v===UI.fogv?UI.fogPatch:(UI.fogPatch={v0:UI.fogv,b:null});UI.fogv=(UI.fogv||0)+1;P.v=UI.fogv;
+  if(ch&&typeof UI.me==='number'&&ally(p,ME())){const b=P.b||(P.b=[x,y,x,y]);b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r)}}}
 
 /* ---------------- Terrain-Rendering ---------------- */
 function hash(i,k){let h=(i*374761393+k*668265263)^0x5bd1e995;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295}
@@ -2566,7 +2568,7 @@ function drawMapInner(){
  // Rand um den sichtbaren Bereich; bei sehr großen Bildschirmen kleiner (Speicher), notfalls ganz ohne Ebene
  const sp=cv.width*cv.height,mf=Math.min(.3,(Math.sqrt(9e6/sp)-1)/2);if(mf<.08){layer=null;drawStatic(cam.x,cam.y,VW,VH,true);drawDynamic();return}
  const now=performance.now();if(UI._lc&&(UI._lc[0]!==cam.x||UI._lc[1]!==cam.y))UI.moveT=now;UI._lc=[cam.x,cam.y];
- const mx=Math.round(VW*mf),my=Math.round(VH*mf),key=layerKey(),sameK=layer&&layer.key===key;
+ const mx=Math.round(VW*mf),my=Math.round(VH*mf),key=layerKey();if(layer&&layer.key!==key)layerFogPatch(key);const sameK=layer&&layer.key===key;
  const exact=sameK&&layer.z===UI.z&&layer.dpr===dpr&&layer.cv.width===Math.round((VW+2*mx)*dpr)&&layer.cv.height===Math.round((VH+2*my)*dpr);
  const zooming=performance.now()-(UI.zoomT||0)<200;
  let use=false;
@@ -2664,6 +2666,13 @@ function buildLayerStep(dpr,X,Y,x,y,W,H,w,h){const key=layerKey();
  const J=LJ;LJ=null;if(layerCv&&layerCv!==J.cv)cvFree(layerCv);layerCv=J.cv;layer={cv:J.cv,x:J.x,y:J.y,w:J.w,h:J.h,X:J.X,Y:J.Y,dpr,z:J.z,key:J.key,fb:J.miss};perfEv('streifenFertig',J.miss?1:0);UI.lastSig=null;/* fertig berechnet: im nächsten Bild sicher zeigen */
  /* inzwischen weitergescrollt: erst im nächsten Bild zeigen (dann werden nur die neuen Ränder nachgemalt) */const cm=UI.cam;if(!(cm.x>=J.x&&cm.y>=J.y&&cm.x+VW<=J.x+J.w&&cm.y+VH<=J.y+J.h)){UI.pendingChunks=true;return false}return true}
 /* nur kleine Bereiche der Ebene neu zeichnen (z. B. Flaggenwechsel im Rückblick) statt alles – false, wenn das nicht geht */
+/* Nur Nebel aufgedeckt (reveal): den betroffenen Bereich (mit Rand für den weichen Nebel) ins Kartenbild malen statt alles neu */
+function layerFogPatch(key){const L=layer,P=UI.fogPatch;if(!L||!P||LJ||P.v!==UI.fogv)return false;const a=L.key.split(','),k=key.split(',');if(a.length!==k.length||+a[2]!==P.v0)return false;a[2]=k[2];if(a.join(',')!==key)return false;
+ if(P.b){const b=P.b,M=2,x0=(b[0]-M)*TS,y0=(b[1]-M)*TS,x1=(b[2]+M+1)*TS,y1=(b[3]+M+1)*TS;if((x1-x0)*(y1-y0)>40*40*TS*TS)return false;
+  const sx=Math.max(x0,L.x),sy=Math.max(y0,L.y),ex=Math.min(x1,L.x+L.w),ey=Math.min(y1,L.y+L.h);
+  if(ex>sx&&ey>sy){const g=L.cv.getContext('2d');if(!g)return false;const W=L.cv.width,H=L.cv.height,sctx=ctx,scam=UI.cam;UI.paintMiss=false;
+   try{ctx=g;g.imageSmoothingQuality='high';paintRing(g,W,H,L.dpr,sx,sy,ex-sx,ey-sy)}finally{ctx=sctx;UI.cam=scam}if(UI.paintMiss)L.fb=true}}
+ L.key=key;UI.fogPatch=null;perfEv('nebelFlicken');return true}
 function layerPatch(objs){if(!layer||!objs.length||objs.length>40)return false;const g=layer.cv.getContext('2d'),W=layer.cv.width,H=layer.cv.height,sctx=ctx,scam=UI.cam;
  try{ctx=g;g.imageSmoothingQuality='high';for(const o of objs){const x=o.x*TS-TS,y=o.y*TS-TS*2,w=TS*3,h=TS*3.5,sx=Math.max(x,layer.x),sy=Math.max(y,layer.y),ex=Math.min(x+w,layer.x+layer.w),ey=Math.min(y+h,layer.y+layer.h);if(ex>sx&&ey>sy)paintRing(g,W,H,layer.dpr,sx,sy,ex-sx,ey-sy)}}
  finally{ctx=sctx;UI.cam=scam}layer.key=layerKey();UI.lastSig=null;return true}

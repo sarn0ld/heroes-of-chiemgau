@@ -2050,6 +2050,15 @@ T('darstellung: nach Hinein- und Herauszoomen und kurzem Schieben wird das Karte
   await sleep(3000);const fb=layer&&layer.fb,a=ctx.getImageData(0,0,cv.width,cv.height).data;layer=null;UI.lastSig=null;let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
   UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;return {fb,big}});
  ok(!r.fb,'Kartenbild blieb vorläufig (unscharf)');ok(r.big<300,`Bildschirm zeigt nicht das fertige Kartenbild: ${r.big} Pixel`)},{serial:true});
+T('darstellung: Held deckt beim Laufen Nebel auf – nur der Bereich wird ins Kartenbild geflickt, und es sieht aus wie neu gebaut',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(2000);const h=myHeroes()[0];h.mp=99999;const P=findPaths(h);let best=null;
+  for(let i=0;i<G.W*G.H&&best==null;i++){const x=i%G.W,y=(i/G.W)|0,d=Math.hypot(x-h.x,y-h.y);if(d>6&&d<9&&!objAt(i)){const st=pathTo(P,i);if(st&&st.length>=7&&st.length<=10&&st.every(t=>!objAt(t)&&!heroAt(t)&&!guardAt(t,i)))best=i}}
+  if(best==null)return {fehlt:1};UI.sel=h.id;UI.path={hid:h.id,dest:best,steps:pathTo(P,best)};const e0=PERF?PERF.e.length:0;await A.go();
+  let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
+  const flick=PERF?PERF.e.slice(e0).filter(e=>e[1]==='nebelFlicken').length:-1;UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;
+  layer=null;UI.lastSig=null;ruhig=0;for(let i=0;i<200&&ruhig<10;i++){UI.lastSig=null;drawMap();if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
+  UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;return {flick,big}});
+ ok(!r.fehlt,'kein Ziel gefunden');ok(r.flick>0,'Nebel wurde nicht geflickt: '+JSON.stringify(r));ok(r.big<300,'geflicktes Kartenbild weicht ab: '+JSON.stringify(r))},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null;for(const [k,c] of chunks)if(c instanceof ImageBitmap){key=k;break}if(!key)return {an,key};
