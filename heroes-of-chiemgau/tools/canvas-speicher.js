@@ -3,7 +3,8 @@
 // Safari am iPhone erlaubt für alle Zeichenflächen zusammen nur etwa 224–384 MB (ältere Geräte); ist das voll, fehlen Bilder oder die Karte bleibt schwarz.
 // Mitgezählt werden auch verworfene Zeichenflächen, die nicht auf 0×0 gesetzt wurden (cvFree) – Safari hält sie bis zum Aufräumen fest.
 // Ablauf: Spiel starten, ganze Karte aufdecken, dann viermal zoomen (0,5 / 0,3 / 1,2 / 0,8) und je 20-mal scrollen; nach jedem Schritt eine Aufstellung.
-// Messung 12/2026 (Chiemgau): 100 MB nach dem Start, 219 MB nach Zoomen und Scrollen – Vorschläge in IDEEN.md („A. Grafik-Verbesserungen“).
+// Messung 12/2026 (Chiemgau): vorher 100 MB nach dem Start, 226 MB nach Zoomen und Scrollen; nach den Grafik-Verbesserungen (IDEEN.md, „A“) etwa 70 MB bzw. höchstens 110 MB.
+// Wächter-Test: node tests/run.js Wächter (Obergrenze 130 MB).
 const {chromium,devices}=require('playwright'),path=require('path'),url=require('url');
 const map=process.argv[2]||'chiemgau';
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13 Mini']});const pg=await ctx.newPage();

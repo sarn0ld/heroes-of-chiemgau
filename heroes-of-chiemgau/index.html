@@ -527,12 +527,15 @@ const IMG={},IMGSRC={},FULL={},IMGO={},IMGK={};
    ein Viertel der Pixel, also viel schnelleres Dekodieren beim Start. Große Anzeigen (Porträts) nutzen weiter das Original. */
 const KLEIN=new Set(['artefakte','einheiten','faehigkeiten','gebaeude','helden','kampagne','objekte','orte','symbole','ui']);
 function kleinP(p){const m=/^img\/([a-z0-9_-]+)\//.exec(p);return m&&KLEIN.has(m[1])?'img/klein/'+p.slice(4):p}
-const OPAD=32;
-function outlined(src){const N=256,P=N+2*OPAD,o=document.createElement('canvas');o.width=o.height=P;const g=o.getContext('2d');
+/* Umrandete Symbole für Karte und Kampf: 160 px (früher 256 – auf der Karte werden sie ohnehin klein gezeichnet; spart Canvas-Speicher am iPhone) */
+const ON=160,OPAD=20;
+function outlined(src){const N=ON,P=N+2*OPAD,f=N/256,o=document.createElement('canvas');o.width=o.height=P;const g=o.getContext('2d');
  const ol=document.createElement('canvas');ol.width=ol.height=N;const og=ol.getContext('2d');
- const sil=document.createElement('canvas');sil.width=sil.height=N;const sg=sil.getContext('2d');sg.drawImage(src,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#1b1208';sg.fillRect(0,0,N,N);
- for(let k=0;k<16;k++){const a=k/16*Math.PI*2;og.drawImage(sil,Math.cos(a)*7,Math.sin(a)*7)}og.drawImage(src,0,0);
- g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16;g.shadowOffsetY=8;g.drawImage(ol,OPAD,OPAD);return o}
+ const sil=document.createElement('canvas');sil.width=sil.height=N;const sg=sil.getContext('2d');if(!g||!og||!sg){cvFree(o);cvFree(ol);cvFree(sil);gfxLow();return null}
+ /* Bild mittig ins Quadrat einpassen (wie IMG[key]) */const k=Math.min(N/src.width,N/src.height),iw=src.width*k,ih=src.height*k,ix=(N-iw)/2,iy=(N-ih)/2;sg.imageSmoothingQuality=og.imageSmoothingQuality='high';
+ sg.drawImage(src,ix,iy,iw,ih);sg.globalCompositeOperation='source-in';sg.fillStyle='#1b1208';sg.fillRect(0,0,N,N);
+ for(let k=0;k<16;k++){const a=k/16*Math.PI*2;og.drawImage(sil,Math.cos(a)*7*f,Math.sin(a)*7*f)}og.drawImage(src,ix,iy,iw,ih);
+ g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16*f;g.shadowOffsetY=8*f;g.drawImage(ol,OPAD,OPAD);cvFree(ol);cvFree(sil)/* Hilfsflächen sofort freigeben (Safari hält sie sonst fest) */;return o}
 const IMG_H=/*IMGHASH*/{}/*IMGHASH-ENDE*/;/* Prüfsumme je Bild (Workflow), damit geänderte Bilder sofort neu geladen werden */
 function imgV(p){const h=IMG_H[String(p).replace(/^img\//,'').replace(/\.webp$/,'')];return h?p+'?h='+h:p}
 function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;if(cb)cb()};im.src=imgV(path)}
@@ -540,7 +543,7 @@ function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));path=imgV(path);IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
- im.onload=()=>{/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_schneetanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(IMG[key]);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
+ im.onload=()=>{/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;/* schon quadratisch und 256 px (verkleinerte Fassung): das Bild selbst zeichnen, keine eigene Zeichenfläche */if(im.width===256&&im.height===256){Object.defineProperty(IMG,key,{value:im,writable:true,configurable:true,enumerable:true});return im}const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_schneetanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(im);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
@@ -562,12 +565,12 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
-  for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();BLC.clear()});
+  for(const t of ['pflaster','leite','wbg-grass','wbg-water','wbg-forest','wbg-road'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();blcClear()});
   setTimeout(()=>wbgLoadK('k_wbg_pflaster'),3000)/* Kampfhintergründe sonst erst beim Kampf laden (spart beim Start ~1,5 MB) */}}
 function icon(key,emo,x,y,size,flip){let im=IMG[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.4;
  if(G&&G.mode==='combat'){const px=Math.round(s*ctx.getTransform().a);if(px>8&&px<im.width)im=scaled(im,px)}/* Kampf: einmal vorverkleinert statt jedes Bild aus 512 px */
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
-function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(256+2*OPAD)/256;
+function iconMap(key,emo,x,y,size,flip){const im=IMGO[key];if(!im)return emoji(emo,x,y,size,flip);const s=size*1.5*(ON+2*OPAD)/ON;
  if(!flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-s/2,-s/2,s,s);ctx.restore()}else ctx.drawImage(im,x-s/2,y-s/2,s,s)}
 function uI(t,px){return iconHtml('u_'+t,U[t].i,px||20)}
 function iconHtml(key,emo,px){const src=(px<=85&&IMGSRC[key]&&IMGK[key])||IMGSRC[key]||(!IMGFAIL[key]&&IMGPATH[key]);return src?`<img src="${src}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle"${IMGSRC[key]?'':` onerror="this.outerHTML='<span style=&quot;font-size:${Math.round(px*0.75)}px;line-height:1&quot;>${emo}</span>'"`}>`:`<span style="font-size:${Math.round(px*0.75)}px;line-height:1">${emo}</span>`}
@@ -1230,9 +1233,12 @@ const CHK=8;let chunks=new Map();
 /* Zeichenflächen-Speicher: Safari auf iPhone/iPad hat eine feste Obergrenze für alle Canvas zusammen (ältere Geräte etwa 224–384 MB) und gibt verworfene erst beim Aufräumen frei. Ist die Grenze erreicht, liefert getContext null (dann fehlten z. B. Heldenbilder). Deshalb: verworfene Kacheln sofort auf 0×0 setzen und auf Apple-Geräten weniger Kacheln behalten. */
 const CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
 function cvFree(c){if(c&&c.width){c.width=0;c.height=0}}
+/* Notfall (Safari: Canvas-Speicher voll, getContext liefert null): Karte für den Rest der Sitzung mit 1,5- statt 2-facher Pixeldichte zeichnen und alle Zwischenbilder leeren – etwas weicher, aber nicht schwarz */
+let DPR_MAX=2;
+function gfxLow(){if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 function dropChunks(){for(const c of chunks.values())cvFree(c);chunks=new Map();chunkPx=0}
-function renderTerrain(){dropChunks();overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
-function chunkScale(){const d=Math.min(2,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
+function renderTerrain(){dropChunks();cvFree(overview);overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
+function chunkScale(){const d=Math.min(DPR_MAX,Math.max(1,window.devicePixelRatio||1)),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
 let chunkPx=0;
 let seenCache=null,seenKey='';
 function chunkSeen(){const f=G.fog[ME()],k=UI.fogv+':'+ME()+':'+G.W;if(seenCache&&seenKey===k)return seenCache;const cw=Math.ceil(G.W/CHK),a=new Uint8Array(cw*Math.ceil(G.H/CHK));
@@ -1242,16 +1248,26 @@ let chunkBudget=1,overview=null;
 function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?(hbWinter(i)?'#b9c6c4':'#3d6a2e'):t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
 function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);c._u=performance.now();return c}
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
- c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return null}g.imageSmoothingQuality='high';
  g.setTransform(S,0,0,S,-cx*CHK*TS*S,-cy*CHK*TS*S);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);
- chunks.set(key,c);c._u=performance.now();chunkPx+=c.width*c.height;while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);if(c._u-o._u<1000)break;/* gerade noch gezeichnet (weit herausgezoomt braucht ein Bild mehr Kacheln als die Grenze): nicht hinauswerfen, sonst entsteht sie im nächsten Bild neu – endlos */chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)/* erst nach dem laufenden Zeichnen freigeben – vielleicht wird sie in diesem Durchgang noch gebraucht */}UI.ver++;return c}
+ chunks.set(key,c);c._u=performance.now();chunkPx+=c.width*c.height;while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);if(c._u-o._u<1000)break;/* gerade noch gezeichnet (weit herausgezoomt braucht ein Bild mehr Kacheln als die Grenze): nicht hinauswerfen, sonst entsteht sie im nächsten Bild neu – endlos */chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)/* erst nach dem laufenden Zeichnen freigeben – vielleicht wird sie in diesem Durchgang noch gebraucht */}if(chunkPx>CHUNK_MAX&&!chunkTrimT)chunkTrimT=setTimeout(chunkTrim,1200);UI.ver++;return c}
+/* Beim schnellen Wischen wurden alle Kacheln eben noch gebraucht und durften bleiben (über CHUNK_MAX) – danach die länger als 1 s unbenutzten wieder freigeben, sonst bleibt der Speicher belegt */
+let chunkTrimT=0;
+function chunkTrim(){chunkTrimT=0;const now=performance.now();for(const [k,o] of chunks){if(chunkPx<=CHUNK_MAX)break;if(now-o._u<1000)continue;chunkPx-=o.width*o.height;chunks.delete(k);cvFree(o)}if(chunkPx>CHUNK_MAX)chunkTrimT=setTimeout(chunkTrim,1200)}
 // Vorskalierte Kopien großer Bilder (einmal je Zoomstufe) – spart beim Kachelbau das teure Herunterrechnen
-const SCL=new Map();
-function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w*im.height/im.width));let m=SCL.get(im);if(!m){m=new Map();SCL.set(im,m)}const k=w+'x'+h;let c=m.get(k);
- if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  // schrittweise halbieren: schöner und schneller als ein großer Sprung
-  let src=im,sw=im.width,sh=im.height;while(sw>w*2.5){const t=document.createElement('canvas');t.width=Math.ceil(sw/2);t.height=Math.ceil(sh/2);const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
-  g.drawImage(src,0,0,w,h);m.set(k,c)}return c}
+/* Ein Eintrag je Bild und Größe, zuletzt benutzte hinten. Begrenzt nach Fläche (SCL_MAX Pixel): verworfen wird nur, was länger als 2 s nicht gebraucht wurde –
+   so bleiben die gerade benutzten Zoomstufen erhalten (kein Ruckeln beim Hin- und Herzoomen), ältere Stufen werden freigegeben. */
+const SCL=new Map(),SCL_MAX=2.5e6;let sclPx=0,sclN=0;
+function sclClear(){for(const e of SCL.values())cvFree(e.c);SCL.clear();sclPx=0}
+function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w*im.height/im.width));const id=im._sid||(im._sid=++sclN),k=id+':'+w+'x'+h,now=performance.now();let e=SCL.get(k);
+ if(e){SCL.delete(k);SCL.set(k,e);e.t=now;return e.c}
+ let c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return im}g.imageSmoothingQuality='high';
+ // schrittweise halbieren: schöner und schneller als ein großer Sprung
+ let src=im,sw=im.width,sh=im.height;while(sw>w*2.5){const t=document.createElement('canvas');t.width=Math.ceil(sw/2);t.height=Math.ceil(sh/2);const tg=t.getContext('2d');if(!tg){cvFree(t);break}tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,t.width,t.height);if(src!==im)cvFree(src)/* Zwischenstufe sofort freigeben */;src=t;sw=t.width;sh=t.height}
+ g.drawImage(src,0,0,w,h);if(src!==im)cvFree(src);
+ SCL.set(k,{c,t:now});sclPx+=w*h;
+ for(const [k0,e0] of SCL){if(sclPx<=SCL_MAX||now-e0.t<2000)break;sclPx-=e0.c.width*e0.c.height;SCL.delete(k0);cvFree(e0.c)}
+ return c}
 function deco(c,key,emo,x,y,size){const im=IMG[key];if(im){const s=size*1.5,sc=c.getTransform().a||1;c.drawImage(scaled(im,Math.ceil(42*sc*(size>30?size/28:1))),x-s/2,y-s/2,s,s)}else{c.font=size+'px '+EMO;c.fillText(emo,x,y)}}
 const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5,snow:6,mount:7};
 /* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
@@ -1274,10 +1290,12 @@ function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';
 /* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
-const BLC=new Map();
-function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t)return t;
+/* begrenzt nach Fläche (BLC_MAX Pixel) statt nach Anzahl; beim Wechsel der Kachelgröße (Zoomstufe) geleert – die alte Stufe braucht niemand mehr */
+const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
+function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
+function blendTile(nk,dx,dy,ox,oy,TW){if(TW!==blcTW){blcClear();blcTW=TW}const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t)return t;
  const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;
- t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');
+ t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
  if(dx&&dy){const cx=dx>0?TW:0,cy=dy>0?TW:0;gr=g.createRadialGradient(cx,cy,0,cx,cy,TW*D*1.05)}
@@ -1289,7 +1307,7 @@ function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+T
  for(let k=0;k<4;k++){const h1=hash(i*8+k,j),h2=hash(j*8+k,i);const t2=0.15+h1*0.7;let px,py;
   if(dx&&!dy){px=dx>0?TW*(1-D*(.35+h2*.4)):TW*D*(.35+h2*.4);py=TW*t2}else if(dy&&!dx){py=dy>0?TW*(1-D*(.35+h2*.4)):TW*D*(.35+h2*.4);px=TW*t2}else{px=dx>0?TW*(1-D*.5*h2):TW*D*.5*h2;py=dy>0?TW*(1-D*.5*h1):TW*D*.5*h1}
   const r=TW*(.08+h2*.1),rg=g.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(px-r,py-r,2*r,2*r)}
- if(BLC.size>700)BLC.delete(BLC.keys().next().value);BLC.set(key,t);return t}
+ while(blcPx>BLC_MAX&&BLC.size){const k0=BLC.keys().next().value,o=BLC.get(k0);BLC.delete(k0);blcPx-=o.width*o.height;cvFree(o)}BLC.set(key,t);blcPx+=TW*TW;return t}
 function blendTerrain(c,each){
  const sc=c.getTransform().a||1,TW=Math.ceil(TS*sc);
  each((x,y,i)=>{const me=texKey(i);
@@ -1405,11 +1423,34 @@ async function beginHumanTurn(){
   await new Promise(res=>{modal(`<div class="panel" data-ask="1" style="text-align:center;min-width:min(340px,94vw)"><div class="dlg-img">${h?heroIcon(h,170):''}</div><h2 style="color:${pl.color}">${pl.name} ist dran</h2><p>Gib das Gerät an <b>${pl.name}</b> weiter.</p><div class="choice even"><button class="btn big" id="hoGo">▶ Los geht’s</button></div></div>`);
    document.getElementById('modal').style.background='#120d08';$('#hoGo').onclick=()=>{document.getElementById('modal').style.background='';closeModal();res()}})}
  startTurn()}
-function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{localStorage.setItem('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=stateStr();if(G.camp){try{localStorage.setItem('kk_cs_'+G.camp.c,st)}catch(e){try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_cs_'+G.camp.c,st)}catch(e2){}}return}/* Kampagne nur im eigenen Platz: das Einzelspiel in kk_auto bleibt erhalten und lässt sich weiterspielen */try{localStorage.setItem('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_auto',st)}catch(e2){}}}
-function hasLocalSave(){try{return !!(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last'))}catch(e){return false}}
-function readAuto(){try{const s=localStorage.getItem('kk_auto');const g=s?JSON.parse(s):null;return g&&g.camp?null:g}catch(e){return null}}/* nur das Einzelspiel; Kampagnen speichern in kk_cs_<kampagne> */
+/* ---- Spielstände packen (lokal): LZW-Verfahren mit wachsender Bitbreite, synchron (Autosave läuft auch beim Verlassen der App, da bleibt keine Zeit für Asynchrones).
+   Ausgabe: 15 Bit je Zeichen (Zeichencodes 32 … 32799, keine Ersatzzeichen/Surrogate) – passt sicher in localStorage. Gepackte Werte beginnen mit \u0001 (ungepackte mit „{“). ---- */
+function lzPack(src){/* Wörterbuch als Baum mit Zahlenschlüsseln (Präfix-Code·65536 + Zeichen) statt Zeichenketten: etwa dreimal schneller */
+ const chars=new Map(),fresh=new Set(),trie=new Map(),out=[];let val=0,pos=0,size=3,bits=2,enl=2,wc=-1,wch=-1;
+ const put=(v,n)=>{for(let i=0;i<n;i++){val=(val<<1)|(v&1);v>>=1;if(pos===14){out.push(String.fromCharCode(val+32));val=0;pos=0}else pos++}};
+ const grow=()=>{if(--enl===0){enl=1<<bits;bits++}};
+ const emit=()=>{if(wch>=0&&fresh.has(wch)){if(wch<256){put(0,bits);put(wch,8)}else{put(1,bits);put(wch,16)}grow();fresh.delete(wch)}else put(wc,bits);grow()};
+ for(let i=0;i<src.length;i++){const c=src.charCodeAt(i);if(!chars.has(c)){chars.set(c,size++);fresh.add(c)}
+  if(wc<0){wc=chars.get(c);wch=c;continue}const k=wc*65536+c,nx=trie.get(k);if(nx!==undefined){wc=nx;wch=-1;continue}
+  emit();trie.set(k,size++);wc=chars.get(c);wch=c}
+ if(wc>=0)emit();put(2,bits);for(;;){val<<=1;if(pos===14){out.push(String.fromCharCode(val+32));break}pos++}
+ return out.join('')}
+function lzUnpack(z){const n=z.length;if(!n)return '';const dict=[0,1,2],res=[];let size=4,bits=3,enl=4,val=z.charCodeAt(0)-32,pos=16384,idx=1;
+ const get=k=>{let r=0;for(let p=0;p<k;p++){const b=val&pos;pos>>=1;if(pos===0){pos=16384;val=z.charCodeAt(idx++)-32}if(b)r|=1<<p}return r};
+ let c,w;const first=get(2);if(first===2)return '';w=String.fromCharCode(get(first===0?8:16));dict[3]=w;res.push(w);
+ for(;;){if(idx>n+1)throw new Error('lz');c=get(bits);
+  if(c===0||c===1){dict[size++]=String.fromCharCode(get(c===0?8:16));c=size-1;if(--enl===0){enl=1<<bits;bits++}}
+  else if(c===2)return res.join('');
+  let e;if(c<size&&dict[c]!==undefined)e=dict[c];else if(c===size)e=w+w[0];else throw new Error('lz');
+  res.push(e);dict[size++]=w+e[0];w=e;if(--enl===0){enl=1<<bits;bits++}}}
+/* Große Spielstände gepackt ablegen, beim Lesen erkennen (ungepackte alte Stände laden weiter). Nur für Spielstände: kk_auto, kk_last, kk_save_<n>, kk_cs_, kk_cp_, kk_on_, kk_up_, kk_rep_ */
+function lsSet(k,v){if(typeof v==='string'&&v.length>1000){try{v='\u0001'+lzPack(v)}catch(e){}}localStorage.setItem(k,v)}
+function lsGet(k){const v=localStorage.getItem(k);return v&&v.charCodeAt(0)===1?lzUnpack(v.slice(1)):v}
+function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{lsSet('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=stateStr();if(G.camp){try{lsSet('kk_cs_'+G.camp.c,st)}catch(e){try{localStorage.removeItem('kk_repq');lsSet('kk_cs_'+G.camp.c,st)}catch(e2){}}return}/* Kampagne nur im eigenen Platz: das Einzelspiel in kk_auto bleibt erhalten und lässt sich weiterspielen */try{lsSet('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');lsSet('kk_auto',st)}catch(e2){}}}
+function hasLocalSave(){try{return !!(lsGet('kk_auto')||lsGet('kk_last'))}catch(e){return false}}
+function readAuto(){try{const s=lsGet('kk_auto');const g=s?JSON.parse(s):null;return g&&g.camp?null:g}catch(e){return null}}/* nur das Einzelspiel; Kampagnen speichern in kk_cs_<kampagne> */
 /* früher schrieb die Kampagne auch nach kk_auto: solchen Stand in den Kampagnenplatz übernehmen (falls dort keiner) und kk_auto freigeben */
-function migrateCampAuto(){try{const s=localStorage.getItem('kk_auto');if(!s)return;const g=JSON.parse(s);if(!g||!g.camp)return;if(!g.over&&!localStorage.getItem('kk_cs_'+g.camp.c))localStorage.setItem('kk_cs_'+g.camp.c,s);localStorage.removeItem('kk_auto')}catch(e){}}
+function migrateCampAuto(){try{const s=lsGet('kk_auto');if(!s)return;const g=JSON.parse(s);if(!g||!g.camp)return;if(!g.over&&!lsGet('kk_cs_'+g.camp.c))lsSet('kk_cs_'+g.camp.c,s);localStorage.removeItem('kk_auto')}catch(e){}}
 migrateCampAuto();
 /* Online „wählt selbst“: Held und Fraktion beim ersten eigenen Zug wählen und übernehmen */
 function pickDialog(){const me=ME(),P=G.players[me],pk=P.pick,cur=G.heroes.find(h=>h.owner===me);
@@ -1464,7 +1505,7 @@ function endTeamPic(mates){const pts=i=>{const P=G.players[i],st=P.st||{};return
  const cell=(e,px,z)=>`<div style="margin:0 ${ov}px;z-index:${z}" title="${esc(e.n)}">${pic(e,px)}</div>`;/* Stärkster groß links vorne, die anderen dahinter nach Punkten */
  return `<div class="endteam" style="display:flex;justify-content:center;align-items:flex-end;overflow:hidden">${L.map((e,k)=>cell(e,k?sm:big,L.length-k)).join('')}</div>`}
 function showEnd(wi){
- UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;autoReport(wi);if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{localStorage.setItem('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
+ UI.busy=false;if(UI.sim)return;histRec();UI.endWi=wi;autoReport(wi);if(G.online){const id=G.online.id;onlineUpload().finally(()=>forgetOnline(id))}try{lsSet('kk_last',JSON.stringify(G));localStorage.removeItem('kk_auto')}catch(e){}/* letzter Stand bleibt für die Fehlersuche */
  const humans=G.players.filter(x=>!x.ai).length,w=G.players[wi],firstH=Math.max(0,G.players.findIndex(x=>!x.ai));
  // Gewonnen hat das ganze Team des Siegers
  const mates=wi!=null?G.players.map((x,i)=>i).filter(i=>ally(i,wi)):[],teamWin=mates.length>1;
@@ -2372,7 +2413,7 @@ function renderMobile(){if(!UI.mobile||!G)return;requestAnimationFrame(()=>{cons
 function actBtns(menu){const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn())return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;
  return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${UI.town?`<button class="btn" onclick="A.nextBuildTown()" ${dis||(nextBuildTown()?'':'disabled')}>⏭<br>Bauen</button>`/* in der Stadt: zur nächsten Stadt mit Bauoption */:!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
-function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
+function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;if(mob!==UI.mobile){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=Math.min(DPR_MAX,window.devicePixelRatio||1);VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam()}
 /* Höhe von Bedienleiste + Statuszeile unten (Handy hochkant): so weit darf die Karte über den unteren Rand hinaus geschoben werden, damit nichts darunter verdeckt bleibt */
 function barH(){const m=document.getElementById('mact'),st=document.getElementById('status');const h=(m&&m.offsetHeight||64)+(st&&st.offsetHeight&&getComputedStyle(st).display!=='none'?st.offsetHeight:0);return Math.max(64,h)+6}
 function MW(){return VW/UI.z}function MH(){return VH/UI.z}
@@ -2430,7 +2471,7 @@ function drawMap(){
 }
 /* Statische Ebene (Gelände, Objekte, Nebel) wird als ein Bild mit Rand zwischengespeichert –
    beim Scrollen und bei Heldenbewegung muss dann nur noch dieses Bild verschoben werden. */
-let layer=null;
+let layer=null,layerCv=null;/* layerCv: die eine Zeichenfläche des Kartenbilds – wird wiederverwendet, statt bei jedem Zoomen eine neue anzulegen (Safari gibt verworfene erst spät frei) */
 function layerKey(){let o=0;for(const b of G.objs)o=(o*31+(b.owner|0)+2+(b.x<<3)+b.y)|0;return [G.objs.length,o,UI.fogv,UI.imgv,ME(),G.W].join(',')}
 // Nebelmaske (1 Pixel je Feld, unerkundet = schwarz) – für die Ränder beim Zoomen
 let fogOv=null,fogOvK='';
@@ -2476,8 +2517,8 @@ function buildLayer(dpr,mx,my,shift){
  for(let cy=Math.max(0,Math.floor(y/CS));cy<=Math.floor((y+h)/CS);cy++)for(let cx=Math.max(0,Math.floor(x/CS));cx<=Math.floor((x+w)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true)){if(chunkBudget>0&&(!mov||UI.frame%3===0))getChunk(cx,cy);if(!getChunk(cx,cy,true))miss=true}}
  if(miss){UI.pendingChunks=true;if(!mov||!shift)return false}
  // Ringpuffer: jede Kartenstelle hat einen festen Platz (Position modulo Puffergröße) – beim Verschieben wird nichts kopiert
- let c=shift&&layer?layer.cv:document.createElement('canvas');if(c.width!==W||c.height!==H){c.width=W;c.height=H}
- const g=c.getContext('2d');g.imageSmoothingQuality='high';
+ let c=shift&&layer?layer.cv:layerCv&&(!layer||layer.cv===layerCv)?layerCv:(layerCv=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const g=c.getContext('2d');if(!g){cvFree(c);layerCv=null;layer=null;gfxLow();return false}g.imageSmoothingQuality='high';
  const sctx=ctx,scam=UI.cam;
  try{ctx=g;
   if(shift){const L=layer,strips=[];if(x<L.x)strips.push([x,y,L.x-x,h]);if(x+w>L.x+L.w)strips.push([L.x+L.w,y,x+w-L.x-L.w,h]);
@@ -2912,7 +2953,7 @@ const A={
  pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
  load(key){key=key||'kk_auto';// Autosave oder einer der 5 Spielstände (kk_save_<n>)
-  let s=null;try{s=localStorage.getItem(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
+  let s=null;try{s=lsGet(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
   if(UI.busy&&G&&!G.over)return;try{G=parseState(s)}catch(e){toast('Spielstand kaputt: '+esc(e.message));G=null;return}try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  saveMenu(){if(!saveOk()){toast('Speichern geht nur im eigenen Zug auf der Karte.');return}UI.saveBack='closeModal()';
@@ -2922,7 +2963,7 @@ const A={
  async saveTo(n){if(!saveOk())return;if(saveMeta(n)&&await ask('💾 Platz '+n+' überschreiben?',saveLabel(saveMeta(n)),['Überschreiben','Abbrechen'])!==0)return A.saveMenu();
   let st;try{st=stateStr()}catch(e){return}const hs=G.players.map((p,i)=>i).filter(i=>isHuman(i));
   const m={t:Date.now(),map:G.map,day:G.day,hero:hs.map(i=>startHeroName(i)).join(', '),...(G.camp?{camp:[G.camp.c,G.camp.m]}:{})};
-  try{localStorage.setItem('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
+  try{lsSet('kk_save_'+n,st);localStorage.setItem('kk_savem_'+n,JSON.stringify(m))}catch(e){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(_){}closeModal();toast('⚠️ Kein Platz mehr auf dem Gerät – lösche einen anderen Spielstand.',5000);return}
   closeModal();toast(`💾 Gespeichert in Platz ${n}`);renderSide();
   if(reportSrv())sendReport(st,repMeta(G,'save',null,{slot:n})).catch(()=>{})},
  async loadFrom(n){if(!saveMeta(n))return;if(G&&!G.over&&UI.busy)return;
@@ -3425,7 +3466,7 @@ function campStart(c,m){closeModal();/* das Einzelspiel (kk_auto) bleibt bestehe
  campBuild(c,m,campDevFor(c,m));G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');
  backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn()}
 /* unbeendete Mission wird durch einen Neustart ersetzt (Mission neu starten, anderes Kapitel): letzten Stand als 'abort' melden (Wunsch des Spielers, 12/2026) */
-function campAbortReport(c){if(UI.sim)return;let g=null;if(G&&G.camp&&G.camp.c===c&&!G.over)g=G;else try{const s=localStorage.getItem('kk_cs_'+c);if(s){const x=parseState(s);if(x&&x.camp&&!x.over)g=x}}catch(e){}if(g)autoReport(null,'abort',g)}
+function campAbortReport(c){if(UI.sim)return;let g=null;if(G&&G.camp&&G.camp.c===c&&!G.over)g=G;else try{const s=lsGet('kk_cs_'+c);if(s){const x=parseState(s);if(x&&x.camp&&!x.over)g=x}}catch(e){}if(g)autoReport(null,'abort',g)}
 /* Mission beendet: bei Sieg Entwicklung der Helden aus dev speichern (überschreibt, addiert nie) und Mission als erledigt merken */
 function campFinish(win){const g=G.camp;if(!g)return;try{localStorage.removeItem('kk_cs_'+g.c)}catch(e){}if(!win)return;const M=campM(),p=campProg(),e=p.c[g.c]||(p.c[g.c]={done:[],dev:{}});
  for(const n of M.dev||[]){const h=G.heroes.find(x=>baseName(x.name)===n&&isHuman(x.owner))||G.players.flatMap(P=>P.tav||[]).find(x=>baseName(x.name)===n);if(h)e.dev[n]=campDevOf(h)}
@@ -3521,7 +3562,7 @@ function campEndPics(M,hs,best,maxW,win){const find=n=>G.heroes.find(h=>baseName
   return `<div class="endpic" style="position:relative;width:${W}px;height:${n?H:W}px;margin:0 auto"><img class="nb" src="${ms}" alt="" style="position:absolute;left:0;top:0;width:${W}px;height:${W}px;max-width:none;object-fit:contain;${mk('60%,transparent 98%')}">${n?`<div class="endfriends" style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end">${fs.map(x=>`<img class="nb" src="${x[1]}" alt="" style="width:${sm}px;height:${sm}px;max-width:none;object-fit:contain;margin:0 ${-Math.round(sm*0.16)}px;${mk('72%,transparent 100%')}">`).join('')}</div>`:''}</div>`}
  return `<div class="dlg-img">${heroIcon(mh,200)}</div>${rest.length?`<div class="endfriends" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:-6px">${rest.slice(0,6).map(h=>heroIcon(h,72)).join('')}</div>`:''}`}
 function campEndScreen(win){if(tutOn())return tutEndScreen(win);/* Tutorial: eigener Endbildschirm */const g=G.camp,M=campM(),C0=CAMP[g.c],last=g.m===C0.ms.length-1;UI.busy=false;if(UI.sim)return;/* Endbericht: schon in campEnd */
- try{localStorage.setItem('kk_last',JSON.stringify(G))}catch(e){}/* kk_auto gehört dem Einzelspiel und bleibt */sfx(win?'win':'lose');
+ try{lsSet('kk_last',JSON.stringify(G))}catch(e){}/* kk_auto gehört dem Einzelspiel und bleibt */sfx(win?'win':'lose');
  const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.sort((a,b)=>b.level-a.level)[0];
  const html=mw=>`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)">${campEndPics(M,hs,best,mw,win)}
   <h2 style="margin:4px 0">${win?(last?'🏆 Kampagne abgeschlossen!':'🏆 Mission geschafft!'):'💀 Mission verloren'}</h2>${win&&last?`<div class="campname" style="margin:2px 0;font-size:1.15em;font-weight:bold;color:#ffd76a">„${esc(C0.n)}“</div>`:''/* Name der Kampagne im Siegbild (Wunsch des Spielers) */}<p style="margin:4px 0 10px">Kapitel ${CAMP_ROM[g.m]} – ${M.n}</p>${win?campDevCards(g.c,g.m):''}
@@ -3536,7 +3577,7 @@ function campDevCards(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev||{},out=[];
   const sp=(v.sp||[]).filter(k=>SP[k]).map(k=>`<span style="white-space:nowrap">${spellIcon(k,20)} ${SP[k].n}</span>`).join(', ');
   out.push(`<div class="hcard" style="text-align:left;margin:6px 0;display:flex;gap:10px;align-items:flex-start">${h?heroIcon(h,56):''}<div style="flex:1;min-width:0"><b>${esc(n)}</b> · Stufe ${v.lv}<div class="small" style="margin-top:3px">${st}</div>${sk?`<div class="small" style="margin-top:3px">${sk}</div>`:''}${sp?`<div class="small" style="margin-top:3px">${sp}</div>`:''}<div class="small" style="margin-top:3px;opacity:.85">Gespeichert · Armee und Artefakte bleiben zurück</div></div></div>`)}
  return out.length?`<div style="margin:4px 0 6px"><div class="small" style="margin-bottom:2px">Das nimmt ${out.length>1?'deine Helden':'dein Held'} mit:</div>${out.join('')}</div>`:''}
-function campSavedInfo(c){try{const s=localStorage.getItem('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
+function campSavedInfo(c){try{const s=lsGet('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
 function campPage(c){UI.page='camp';const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
  const fin=pr.done.length>=C0.ms.length,wp=fin&&(C0.ms[C0.ms.length-1]||{}).winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Kampagne geschafft: Siegerbild und Hinweis oben (Wunsch des Spielers) */
  modal(`<div class="panel mpanel">${mHead('🎋 Kampagne','startScreen(false)')}${wp?`<div class="finpic campfin" style="position:relative;width:100%;aspect-ratio:3/2;margin:6px 0 0;overflow:hidden;border-radius:8px"><img class="nb" src="${IMGPATH['k_'+wp]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover"></div>`:''}<div class="hcard" style="margin:6px 0 10px;text-align:center">${fin?'<div class="campdone" style="font-weight:bold;color:#ffd76a;margin-bottom:2px">🏆 Kampagne abgeschlossen!</div>':''}<b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
@@ -3695,8 +3736,8 @@ function tutMarkLoop(){const m=UI.tutMark;let e=document.getElementById('tutmark
  if(m.hex!=null){const [x,y]=hc(m.hex),d=Math.round(geo().R*1.75);e.style.display='block';e.style.width=e.style.height=d+'px';e.style.transform=`translate(${Math.round(x-d/2)}px,${Math.round(y-d/2)}px)`;UI.tutRaf=requestAnimationFrame(tutMarkLoop);return}/* Kampf: Ring auf einem Sechseck */
  const z=UI.z,s=TS*z;e.style.display='block';e.style.width=e.style.height=s+'px';e.style.transform=`translate(${Math.round((m.x*TS-UI.cam.x)*z)}px,${Math.round((m.y*TS-UI.cam.y)*z)}px)`;UI.tutRaf=requestAnimationFrame(tutMarkLoop)}
 /* Rücksetzpunkt: Stand zu Beginn des laufenden Abschnitts (vor dem Brief) */
-function tutCpSave(){try{localStorage.setItem('kk_cp_tut',stateStr())}catch(e){try{localStorage.removeItem('kk_repq');localStorage.setItem('kk_cp_tut',stateStr())}catch(e2){}}}
-function tutCpLoad(){let g=null;try{const s=localStorage.getItem('kk_cp_tut');if(s)g=parseState(s)}catch(e){}A.side(false);layer=null;
+function tutCpSave(){try{lsSet('kk_cp_tut',stateStr())}catch(e){try{localStorage.removeItem('kk_repq');lsSet('kk_cp_tut',stateStr())}catch(e2){}}}
+function tutCpLoad(){let g=null;try{const s=lsGet('kk_cp_tut');if(s)g=parseState(s)}catch(e){}A.side(false);layer=null;
  if(!g||!g.camp||g.camp.c!=='tut'||g.over){campStart('tut',0);return}/* kein Rücksetzpunkt (Speicher voll): ganz von vorn */
  G=g;try{fixReach()}catch(e){}UI.me=Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;UI.tutKs=null;UI.tutCen=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();autoReport(null,'camp:zurueck')}
 /* Abschnitt beginnen: Objekte und Vorräte bereitstellen, Rücksetzpunkt, dann Julebärs Brief */
@@ -3761,10 +3802,10 @@ function tutTick(){
 function tutStepOk(s){try{return !!s.ok()}catch(e){return false}}
 setInterval(()=>{try{tutTick()}catch(e){if(!UI.tutErr){UI.tutErr=1;setTimeout(()=>{throw e})}}},350);
 /* laufender Stand des Tutorials (Abschnitt, Tag) – nur Stände des neuen Aufbaus mit einem Kapitel */
-function tutSaved(){try{const s=localStorage.getItem('kk_cs_tut');if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over&&g.camp.m===0&&g.camp.vars&&g.camp.vars.pb?{part:g.camp.vars.part|0,day:g.day}:null}catch(e){return null}}
+function tutSaved(){try{const s=lsGet('kk_cs_tut');if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over&&g.camp.m===0&&g.camp.vars&&g.camp.vars.pb?{part:g.camp.vars.part|0,day:g.day}:null}catch(e){return null}}
 function tutFin(){const p=campProgOf('tut');return p.tv===2&&p.done.includes(0)}
 /* Stände und Fortschritt des alten Aufbaus (sieben einzelne Lektionen, nur in der Vorschau) verwerfen */
-function tutMigrate(){try{if(localStorage.getItem('kk_cs_tut')&&!tutSaved()){localStorage.removeItem('kk_cs_tut');localStorage.removeItem('kk_cp_tut')}const p=campProg();if(p.c.tut&&p.c.tut.tv!==2){delete p.c.tut;campProgSave(p)}}catch(e){}}
+function tutMigrate(){try{if(lsGet('kk_cs_tut')&&!tutSaved()){localStorage.removeItem('kk_cs_tut');localStorage.removeItem('kk_cp_tut')}const p=campProg();if(p.c.tut&&p.c.tut.tv!==2){delete p.c.tut;campProgSave(p)}}catch(e){}}
 tutMigrate();
 /* Seite des Tutorials: weiterspielen oder (neu) beginnen, darunter die sechs Abschnitte als Übersicht */
 function tutPage(){UI.page='tut';const C0=CAMP.tut,Ps=C0.ms[0].parts,cs=tutSaved(),fin=tutFin(),B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;loadImg('h_julebaer','img/helden/julebaer.webp');const wp=fin&&C0.ms[0].winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Tutorial geschafft: Siegbild oben, wie bei der Kampagne (Wunsch des Spielers) */
@@ -3854,7 +3895,7 @@ const CHANGELOG=[
 [123,"Computer auf „brutal“: bedrängte Helden tauschen sinnvoll in einer besetzten Stadt, neutrale Städte holt er etwas vorsichtiger"],
 [124,"Taverne: Truppen eines zurückkehrenden Helden brechen um statt aus der Karte zu ragen"],
 [125,"Traunstein trägt jetzt weiß-blaue Fahnen wie die anderen Städte"],
-[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"],[133,"iPhone: auch beim Heldentreffen und in der Stadt flackern die Bilder beim Antippen nicht mehr"],[134,"iPhone: Bilder laden schneller (vor allem auf älteren Geräten), die Leiste unten flackert auch beim Gehen nicht mehr, das Zauberbuch passt auf den Bildschirm"],[135,"Siegbild der Kampagnenkapitel: der Held des Kapitels groß im Hintergrund, seine Helfer davor; Heldeninfo und Knöpfe passen ohne Scrollen darunter"],[136,"nach dem Laden eines Spielstands fehlten manchmal die Leiste unten und die Kopfzeile"],[137,"Kampagne und freies Spiel speichern getrennt: „Allein weiterspielen“ im Hauptmenü, die Kampagne setzt man auf ihrer Seite fort"],[138,"neue Karte „Hinterm Berg“ für bis zu 4 Spieler: vier Täler der Chiemgauer Alpen, jedes Tal kommt nur an einem Pass-Boss vorbei zur Festung Reit im Winkl und zu den Schätzen der Mitte; neue Sagengestalten (Bergriese, Wilde Jagd, Seedrache, Kasermandl, Perchten, Venedigermandl, Weiße Gams)"],[139,"Hinterm Berg: Talnamen von der Karte genommen (gilt für neue Spiele)"],[140,"Hinterm Berg: durch jedes Tal fließt ein Fluss mit drei Brücken in den See an der Stadt, die Mitte ist ganz verschneit (Winterwald); neu je Tal: Einödhof mit vergrabenem Schatz, Erzmine, Aussichtskanzel mit Blick auf Pass und Boss und die drei Linden, die einen starken Zauber lehren"],[141,"Hinterm Berg: die Aussichtskanzel steht jetzt direkt am Waldrand"],[142,"Hinterm Berg: die Täler werden zufällig verteilt – Spieler 1 startet nicht mehr immer links"],[143,"Kampagne Kapitel I: wer Trostberg vor Heinz’ Bekanntmachung erobert, bekommt einen eigenen Spruch statt des Briefs"],[144,"Kampagne Kapitel V: der Bär am Königssee sitzt nicht mehr im Boot"],[145,"Kampagne: neues Siegerbild am Ende der Kampagne"],[146,"Kampagnenseite: nach dem letzten Kapitel Siegerbild und „Kampagne abgeschlossen“"],[147,"neu im Hauptmenü: Tutorial – Julebär zeigt in einem kurzen Kapitel Schritt für Schritt, wie man läuft und einsammelt, Truppen kauft und mitnimmt, Minen erobert, baut, selbst kämpft und die Stärke der Gegner liest"],[148,"iPhone im Browser: nach einem Spiel-Link sind die Knöpfe „In der App“ und „Hier im Browser“ nicht mehr gequetscht; klappt das Kopieren nicht, steht der Link zum Kopieren da"],[149,"iPhone: Symbole für „Teilen“ und „Zum Home-Bildschirm“ auch in den Anleitungen zum Spiel-Link und zu den Benachrichtigungen"],[150,"Kampf am Handy hochkant: Die Truppen stehen jetzt in derselben Reihenfolge wie in der Armee des Helden (erster Platz links) – bisher spiegelverkehrt"],[151,"Hinterm Berg: Computergegner greifen den Pass-Boss erst mit genug Übermacht an, sammeln ihre Truppen dafür bei einem Helden und holen mit einem zweiten Helden ihr Tal schneller leer"],[152,"Hinterm Berg: Die Pass-Bosse starten stärker (6 statt 4) und wachsen nur noch alle zwei Wochen; brutale Computer kämpfen mit einem Haupthelden und bekommen zum Ausgleich mehr Truppen in die Start-Garnison"],[153,"Im freien Spiel nehmen Computer auf schwer und brutal auf dem Weg zu fernen Zielen mit, was knapp neben dem Weg liegt, und schicken nicht mehr alle Helden zur selben Stadt"]];/*CHANGELOG-ENDE*/
+[126,"Maibäume tragen oben einen geschnitzten Wipfel"],[127,"Schätze in Salzburg und am Königssee haben eigene Beschreibungen"],[128,"neue Kampagne „Die Maibäume des Schicksals“: fünf Kapitel im Chiemgau"],[129,"Kampagne steht im Hauptmenü über „Neues Spiel“; auf kleinen iPhones liegt kein Bild mehr über dem Text"],[130,"iPhone: „Als App installieren“ im Hauptmenü mit Anleitung; auf kleinen iPhones sind Weiter-Knöpfe und Abschlussbild nicht mehr abgeschnitten"],[131,"iPhone: Installationsanleitung verweist auf das Teilen-Menü der Safari-Leiste"],[132,"iPhone: Bilder in den Leisten flackern beim Tippen nicht mehr; Heldenbilder auf der Karte auch auf älteren iPhones; im Querformat sind die Knöpfe rechts nicht mehr zu schmal"],[133,"iPhone: auch beim Heldentreffen und in der Stadt flackern die Bilder beim Antippen nicht mehr"],[134,"iPhone: Bilder laden schneller (vor allem auf älteren Geräten), die Leiste unten flackert auch beim Gehen nicht mehr, das Zauberbuch passt auf den Bildschirm"],[135,"Siegbild der Kampagnenkapitel: der Held des Kapitels groß im Hintergrund, seine Helfer davor; Heldeninfo und Knöpfe passen ohne Scrollen darunter"],[136,"nach dem Laden eines Spielstands fehlten manchmal die Leiste unten und die Kopfzeile"],[137,"Kampagne und freies Spiel speichern getrennt: „Allein weiterspielen“ im Hauptmenü, die Kampagne setzt man auf ihrer Seite fort"],[138,"neue Karte „Hinterm Berg“ für bis zu 4 Spieler: vier Täler der Chiemgauer Alpen, jedes Tal kommt nur an einem Pass-Boss vorbei zur Festung Reit im Winkl und zu den Schätzen der Mitte; neue Sagengestalten (Bergriese, Wilde Jagd, Seedrache, Kasermandl, Perchten, Venedigermandl, Weiße Gams)"],[139,"Hinterm Berg: Talnamen von der Karte genommen (gilt für neue Spiele)"],[140,"Hinterm Berg: durch jedes Tal fließt ein Fluss mit drei Brücken in den See an der Stadt, die Mitte ist ganz verschneit (Winterwald); neu je Tal: Einödhof mit vergrabenem Schatz, Erzmine, Aussichtskanzel mit Blick auf Pass und Boss und die drei Linden, die einen starken Zauber lehren"],[141,"Hinterm Berg: die Aussichtskanzel steht jetzt direkt am Waldrand"],[142,"Hinterm Berg: die Täler werden zufällig verteilt – Spieler 1 startet nicht mehr immer links"],[143,"Kampagne Kapitel I: wer Trostberg vor Heinz’ Bekanntmachung erobert, bekommt einen eigenen Spruch statt des Briefs"],[144,"Kampagne Kapitel V: der Bär am Königssee sitzt nicht mehr im Boot"],[145,"Kampagne: neues Siegerbild am Ende der Kampagne"],[146,"Kampagnenseite: nach dem letzten Kapitel Siegerbild und „Kampagne abgeschlossen“"],[147,"neu im Hauptmenü: Tutorial – Julebär zeigt in einem kurzen Kapitel Schritt für Schritt, wie man läuft und einsammelt, Truppen kauft und mitnimmt, Minen erobert, baut, selbst kämpft und die Stärke der Gegner liest"],[148,"iPhone im Browser: nach einem Spiel-Link sind die Knöpfe „In der App“ und „Hier im Browser“ nicht mehr gequetscht; klappt das Kopieren nicht, steht der Link zum Kopieren da"],[149,"iPhone: Symbole für „Teilen“ und „Zum Home-Bildschirm“ auch in den Anleitungen zum Spiel-Link und zu den Benachrichtigungen"],[150,"Kampf am Handy hochkant: Die Truppen stehen jetzt in derselben Reihenfolge wie in der Armee des Helden (erster Platz links) – bisher spiegelverkehrt"],[151,"Hinterm Berg: Computergegner greifen den Pass-Boss erst mit genug Übermacht an, sammeln ihre Truppen dafür bei einem Helden und holen mit einem zweiten Helden ihr Tal schneller leer"],[152,"Hinterm Berg: Die Pass-Bosse starten stärker (6 statt 4) und wachsen nur noch alle zwei Wochen; brutale Computer kämpfen mit einem Haupthelden und bekommen zum Ausgleich mehr Truppen in die Start-Garnison"],[153,"Im freien Spiel nehmen Computer auf schwer und brutal auf dem Weg zu fernen Zielen mit, was knapp neben dem Weg liegt, und schicken nicht mehr alle Helden zur selben Stadt"],[154,"Die Karte braucht nur noch ein Drittel des Grafikspeichers – auf älteren iPhones bleibt sie seltener schwarz, und wird der Speicher doch knapp, zeichnet sie etwas weicher weiter"],[155,"Spielstände sind etwa zehnmal kleiner – auf dem Gerät und bei jedem Online-Zug"]];/*CHANGELOG-ENDE*/
 let _newChg=[];
 /* aus dem Text der neuen Version die Einträge holen, die diese Version noch nicht hat */
 function newChanges(t){try{const c=t.match(/const CHANGELOG=(\[[\s\S]*?\]);\/\*CHANGELOG-ENDE\*\//);const mine=Math.max(0,...CHANGELOG.map(x=>x[0]));return c?JSON.parse(c[1]).filter(x=>Array.isArray(x)&&x[0]>mine).map(x=>String(x[1])).slice(-30):[]}catch(e){return []}}
@@ -3901,9 +3942,9 @@ function inviteLink(id,token,server){server=server||onlineServer();return `${loc
 async function createOnline(){
  const server=onlineServer();
  const slots=G.players.map(p=>({name:p.name,human:!p.ai}));
- const r=await fetch(server+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:stateForUpload(),cur:G.cur,slots,dev:devInfo()/* Gerät und Kennung schon beim Anlegen */,info:{map:G.map,ver:APP_VER,pl:G.players.map(p=>({f:p.f,team:p.team,diff:p.diff||null}))}})}).then(x=>x.json());
+ const st0=stateForUpload(),mk=async z=>fetch(server+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...(await upState(z,st0)),cur:G.cur,slots,dev:devInfo()/* Gerät und Kennung schon beim Anlegen */,info:{map:G.map,ver:APP_VER,pl:G.players.map(p=>({f:p.f,team:p.team,diff:p.diff||null}))}})}).then(x=>x.json());let r=await mk(true).catch(()=>null);if(!r||!r.id)r=await mk(false)/* alter Server kennt statez noch nicht */;
  if(!r.id)throw new Error(r.error||'Server');
- G.online={id:r.id,token:r.tokens[0],slot:0,version:r.version,server};
+ G.online={id:r.id,token:r.tokens[0],slot:0,version:r.version,server,...(r.z?{z:1}:{})};
  const invites=r.tokens.map((t,i)=>t&&i>0?{name:G.players[i].name,link:inviteLink(r.id,t)}:null).filter(Boolean);
  rememberOnline({id:r.id,token:r.tokens[0],slot:0,name:G.players[0].name,invites,day:1,server,...onlineMeta()});
  showInvites(invites);setTimeout(()=>A.onPush(true),500);/* auch der Ersteller bekommt „Du bist dran“ (wenn Benachrichtigungen schon erlaubt sind) */
@@ -3917,16 +3958,16 @@ async function loadOnline(id,token,server){
  if(UI.loadingOnline)return;UI.loadingOnline=true;try{return await loadOnline0(id,token,server)}finally{UI.loadingOnline=false}}
 async function loadOnline0(id,token,server){
  server=okServer(server)||onlineServer();
- let r;try{r=await fetch(`${server}/games/${id}?t=${token}`).then(x=>x.json())}catch(e){toast('Server nicht erreichbar');return startScreen(false)}
+ let r;try{r=await onState(await fetch(`${server}/games/${id}?t=${token}${ZQ}`).then(x=>x.json()))}catch(e){toast('Server nicht erreichbar');return startScreen(false)}
  if(r.error){toast(r.error==='forbidden'?'Dieser Link ist ungültig.':'Spiel nicht gefunden');if(r.error!=='forbidden')forgetOnline(id);return startScreen(false)}
  /* schon mit einem anderen Platz in diesem Spiel? Dann ist es vermutlich der Link eines Mitspielers – nachfragen statt still übernehmen */
  {const all=myOnlineGames(),own=all.find(x=>x.id===id&&x.token!==token);if(own&&!all.some(x=>x.id===id&&x.token===token)){let nm='';try{nm=JSON.parse(r.state).players[r.slot].name}catch(e){}const mn=own.pl&&own.pl[own.slot]?own.pl[own.slot].n:(own.name||'');
   const c=await ask('Anderer Platz in diesem Spiel',`Du spielst hier schon${mn?` als <b>${esc(mn)}</b>`:''}. Dieser Link gehört${nm?` <b>${esc(nm)}</b>`:' einem anderen Platz'} – wahrscheinlich der Link eines Mitspielers.`,[`↩ Als ${esc(mn||'ich')} weiterspielen`,`Als ${esc(nm||'dieser Platz')} öffnen`],'',{cancel:true});
   if(c!==1)return loadOnline0(own.id,own.token,own.server)}}
- let st=r.state;try{const d=JSON.parse(localStorage.getItem('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
+ let st=r.state;try{const d=JSON.parse(lsGet('kk_on_'+id)||'null');if(d&&d.version===r.version&&r.cur===r.slot)st=d.state}catch(e){}
  const same=!!(G&&G.online&&G.online.id===id),oldT=same?G.terr.join(','):null,peek=same&&UI.peek&&$('#modal').style.display!=='flex';
  {const g0=JSON.parse(st);if(!stateKnown(g0)){needUpdate(id,token,server);return}}/* Versionsschutz: Stand mit Einheiten/Fraktionen, die diese Version nicht kennt */
- if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server};UI.me=r.slot;
+ if(!peek)closeModal();G=sanitizeState(JSON.parse(st));try{fixReach()}catch(e){}G.online={id,token,slot:r.slot,version:r.version,server,...(r.z?{z:1}:{})/* Server nimmt gepackte Züge */};UI.me=r.slot;
  /* Ausgangsstand fürs Nachspielen: der Stand vom Server, ohne live übernommene oder eigene Änderungen */
  try{const b=st===r.state?G:sanitizeState(JSON.parse(r.state));UI.repBase={id,v:r.version,objs:JSON.stringify(b.objs),heroes:JSON.stringify(b.heroes)}}catch(e){UI.repBase=null}
  rememberOnline({id,token,slot:r.slot,name:G.players[r.slot].name,day:G.day,server,turn:r.cur===r.slot,...onlineMeta(),out:!!G.players[r.slot].out,over:!!(r.over||G.over),updated:r.updated||Date.now()});
@@ -3939,16 +3980,16 @@ async function refreshOnlineList(){const l=myOnlineGames();if(!l.length)return;l
  await Promise.all(l.map(async g=>{try{const r=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}&since=999999999`).then(x=>x.json());if(r.error)return;
   const turn=!r.over&&r.cur===r.slot;if(turn!==g.turn||r.over||r.cur!==g.cur||(r.updated&&r.updated!==g.updated)){
    /* neuer Stand: Namen der Mitspieler nachziehen (z. B. hat „Rot (wählt noch)“ inzwischen seinen Helden gewählt) */
-   if(g.pl&&r.updated!==g.updated)try{const f=await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}`).then(x=>x.json());const st=JSON.parse(f.state);g.pl=g.pl.map((x,i)=>{const P=st.players&&st.players[i];if(!P)return x;const nm=!P.ai?P.name:(st.names&&st.names[i]&&st.names[i][0]?parseName(st.names[i][0]).n:P.name);return {...x,n:String(nm||x.n).replace(/[<>"'`]/g,'').slice(0,40)}})}catch(e){}
+   if(g.pl&&r.updated!==g.updated)try{const f=await onState(await fetch(`${g.server||onlineServer()}/games/${g.id}?t=${g.token}${ZQ}`).then(x=>x.json()));const st=JSON.parse(f.state);g.pl=g.pl.map((x,i)=>{const P=st.players&&st.players[i];if(!P)return x;const nm=!P.ai?P.name:(st.names&&st.names[i]&&st.names[i][0]?parseName(st.names[i][0]).n:P.name);return {...x,n:String(nm||x.n).replace(/[<>"'`]/g,'').slice(0,40)}})}catch(e){}
    g.turn=turn;g.cur=r.cur;if(r.updated)g.updated=r.updated;changed=true}if(r.over)g.over=true}catch(e){}}));
  if(changed){try{const now=myOnlineGames();for(const g of l){const n=now.find(x=>x.id===g.id&&x.token===g.token);if(n){n.turn=g.turn;n.cur=g.cur;n.updated=g.updated;if(g.pl)n.pl=g.pl;if(g.over)n.over=true}}localStorage.setItem('kk_online',JSON.stringify(now))/* beendete bleiben, bis man das Ergebnis angesehen hat */}catch(e){}if($('#modal').style.display==='flex'){if(UI.page==='start')startScreen(UI.inGame);else if(UI.page==='ol')A.onlineList()}}}
 async function onlineUpload(){
- elogDiff();const on=G.online;const body={base:on.version,state:stateForUpload(),cur:G.cur,over:!!G.over,dev:devInfo()};
- for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
+ elogDiff();const on=G.online;const body={base:on.version,...(await upState(on.z,stateForUpload())),cur:G.cur,over:!!G.over,dev:devInfo()};
+ for(let k=0;k<3;k++){try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,body);on.version=r.version;if(r.z)on.z=1;try{localStorage.removeItem('kk_on_'+on.id)}catch(e){}
    rememberOnline({id:on.id,token:on.token,slot:on.slot,day:G.day,server:on.server,turn:G.cur===on.slot,...onlineMeta()});if(!G.over)autoReport(null,'start');/* Tracking: erster eigener Zug dieses Geräts */return true}
   catch(e){if(e.status===409){toast('⚠️ Dein Zug konnte nicht gespeichert werden: '+esc(e.message));return false}await sleep(1500*(k+1))}}
- try{localStorage.setItem('kk_up_'+on.id,JSON.stringify(body))}catch(e){}toast('⚠️ Keine Verbindung – dein Zug wird automatisch erneut gesendet.');return false}
-async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null;try{b=JSON.parse(localStorage.getItem('kk_up_'+on.id)||'null')}catch(e){}if(!b)return true;
+ try{lsSet('kk_up_'+on.id,JSON.stringify(body))}catch(e){}toast('⚠️ Keine Verbindung – dein Zug wird automatisch erneut gesendet.');return false}
+async function retryPending(){const on=G&&G.online;if(!on)return true;let b=null;try{b=JSON.parse(lsGet('kk_up_'+on.id)||'null')}catch(e){}if(!b)return true;
  try{const r=await api('PUT',`/games/${on.id}?t=${on.token}`,b);on.version=r.version;localStorage.removeItem('kk_up_'+on.id);rememberOnline({id:on.id,token:on.token,turn:r.cur===r.slot,cur:r.cur,updated:Date.now()});toast('✅ Dein Zug wurde nachträglich gesendet.');return true}catch(e){if(e.status===409){try{localStorage.removeItem('kk_up_'+on.id)}catch(_){}return true}return false}}
 async function onlineAfterTurn(){
  if(G.cur===G.online.slot){startTurn();return}
@@ -4012,10 +4053,10 @@ function peekBanner(){const on=!!(G&&G.online&&UI.peek&&G.cur!==G.online.slot&&!
  if(!on){if(el)el.remove();return}if(!box)return;const t=`👀 Du schaust nur zu – <b style="color:${G.players[G.cur].color}">${esc(G.players[G.cur].name)}</b> ist am Zug`;
  if(!el){el=document.createElement('div');el.id='peekbar';el.className='toast sticky';box.prepend(el)}if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=t}}
 /* letzte nachgespielte Runde nur auf diesem Gerät merken (nicht im gemeinsamen Spielstand) */
-function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.flatMap(m=>[m.h,m.a,m.dk===0?m.d:null]));localStorage.setItem('kk_rep_'+G.online.id,JSON.stringify({v:G.online.version,list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
+function saveReplay(list,gone){try{if(!list.length)return;const ids=new Set(list.flatMap(m=>[m.h,m.a,m.dk===0?m.d:null]));lsSet('kk_rep_'+G.online.id,JSON.stringify({v:G.online.version,list,gone:gone.filter(g=>ids.has(g.id))}))}catch(e){}}
 /* Wiederholung: zuletzt hier nachgespielte Runde – sonst (anderes Gerät, noch nichts nachgespielt) die Züge der anderen aus dem gemeinsamen Protokoll */
 function replaySource(){const r=readReplay();if(r)return r;if(!G||!G.online)return null;const l=roundLog(0,ME());return l.length?{list:l,gone:G.gone||[]}:null}
-function readReplay(){try{const r=G&&G.online&&JSON.parse(localStorage.getItem('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
+function readReplay(){try{const r=G&&G.online&&JSON.parse(lsGet('kk_rep_'+G.online.id)||'null');return r&&Array.isArray(r.list)&&r.list.length?r:null}catch(e){return null}}
 /* Überspringen nur mit dem Knopf (ein Tipp auf die Karte überspringt nichts mehr) */
 function showWaiting(){
  if(G.players[G.online.slot]&&G.players[G.online.slot].out)return showOut();
@@ -4037,7 +4078,7 @@ function pollOnline(){clearTimeout(_pollT);_pollT=setTimeout(async()=>{if(!G||!G
   if(document.visibilityState==='visible')await checkOnline(false);pollOnline()},20000)}
 async function checkOnline(manual){const on=G&&G.online;if(!on||UI.rb)return;/* Rückblick läuft: später */
  if(!await retryPending()){if(manual)toast('Noch keine Verbindung – dein Zug wird gesendet, sobald es klappt.');return}
- try{const r=await api('GET',`/games/${on.id}?t=${on.token}&since=${on.version}`);
+ try{const r=await api('GET',`/games/${on.id}?t=${on.token}&since=${on.version}${ZQ}`);
   if(r.unchanged){if(manual)toast('Noch nicht dran');return}
   await loadOnline(on.id,on.token,on.server);if(G.cur===on.slot)toast('⚔️ Du bist dran!')}catch(e){if(manual)toast('Server nicht erreichbar')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G&&G.online&&G.cur!==G.online.slot)checkOnline(false)});
@@ -4062,13 +4103,13 @@ Object.assign(A,{
   ask('💾 Speicherplatz',`<p>Auf diesem Gerät ist Platz für ${r.open?'mehr als ':''}<b>${mb(r.total)}</b>.<br>Belegt: <b>${mb(r.used)}</b> (${Math.round(r.used/r.total*100)} %) · frei: <b>${mb(r.free)}</b></p>
    <table style="margin:6px auto;font-size:14px">${row('Automatischer Spielstand',r.g.auto)}${row('Letztes beendetes Spiel',r.g.last)}${row('Gespeicherte Spielstände',r.g.save)}${row('Wartende Berichte',r.g.repq)}${row('Online-Spiele',r.g.online)}${row('Sonstiges',r.g.sonst)}</table>
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
- async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
+ async sendDebug(){let st=null;try{st=G&&!G.online?JSON.stringify(G):lsGet('kk_auto')||lsGet('kk_last')}catch(e){}if(!st){toast('Kein Spielstand gefunden');return}
   toast('🐞 Wird gesendet …');try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'debug '+APP_VER,human:true},{name:'debug',human:true}]/* Version im Namen: so sieht man, mit welcher Fassung gesendet wurde */})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Spielstand gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Der Code ist schon in die Zwischenablage kopiert. Gesendet wird nur der Spielstand, sonst nichts.</span>`,['OK']).then(()=>startScreen(!!G))}
   catch(e){toast('Senden fehlgeschlagen: '+esc(e.message))}},
  async doUpdate(){if(G&&(G.mode==='combat'||UI.busy)){toast('Erst nach dem Kampf bzw. wenn der Held steht – dann nochmal tippen.');return}
-  toast('✨ Neue Version wird geladen …');try{sessionStorage.setItem('kk_upd_done','1')}catch(e){}try{await Promise.all(['./','./index.html','./sw.js','./manifest.webmanifest'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}try{if(G&&!G.online&&!G.over)localStorage.setItem(G.camp?'kk_cs_'+G.camp.c:'kk_auto',G.camp?stateStr():JSON.stringify(G))}catch(e){}autoSave();try{if(G&&G.online)sessionStorage.setItem('kk_reopen',JSON.stringify({id:G.online.id,token:G.online.token,server:G.online.server}));else if(G&&G.camp&&!G.over)sessionStorage.setItem('kk_reopen',JSON.stringify({camp:G.camp.c}))}catch(e){}const u=location.pathname+((G&&!G.over)||UI.reopenAfter?'?resume=1':'');location.replace(u)},
+  toast('✨ Neue Version wird geladen …');try{sessionStorage.setItem('kk_upd_done','1')}catch(e){}try{await Promise.all(['./','./index.html','./sw.js','./manifest.webmanifest'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{})}catch(e){}try{if(G&&!G.online&&!G.over)lsSet(G.camp?'kk_cs_'+G.camp.c:'kk_auto',G.camp?stateStr():JSON.stringify(G))}catch(e){}autoSave();try{if(G&&G.online)sessionStorage.setItem('kk_reopen',JSON.stringify({id:G.online.id,token:G.online.token,server:G.online.server}));else if(G&&G.camp&&!G.over)sessionStorage.setItem('kk_reopen',JSON.stringify({camp:G.camp.c}))}catch(e){}const u=location.pathname+((G&&!G.over)||UI.reopenAfter?'?resume=1':'');location.replace(u)},
  copyInv(k){const el=$('#inv'+k);try{navigator.clipboard.writeText(el.value).then(()=>toast('📋 Link kopiert'),()=>{el.select()})}catch(e){el.select()}},
  shareInv(k,name){try{navigator.share({title:'Heroes of Chiemgau',text:`Du spielst ${name} in Heroes of Chiemgau – dein Link:`,url:$('#inv'+k).value})}catch(e){}},
  openOnline(i){const g=myOnlineGames()[i];if(g)loadOnline(g.id,g.token,g.server)},
@@ -4114,9 +4155,15 @@ function storeUsage(){const g={auto:0,last:0,save:0,repq:0,online:0,sonst:0};let
 /* zwei Durchgänge: Safari zählt in Bytes – reiner Latin-1-Text 1 Byte je Zeichen, sobald ein anderes Zeichen (Emoji, „–“) dabei ist 2 Bytes. Spielstände enthalten solche Zeichen (wide), free8 zeigt, was ohne sie ginge */
 function storeProbe(){const u=storeUsage(),fill=pre=>{storeProbeClean();let free=0,n=0,sz=262144;
   try{while(sz>=128&&free<64e6){const k='kk_qt_'+n;try{localStorage.setItem(k,pre+'x'.repeat(sz-k.length-pre.length));free+=sz;n++}catch(e){sz>>=1}}}catch(e){}finally{storeProbeClean()}return free};
- const free=fill('€'),free8=fill('');let wide=false;try{wide=/[^\u0000-\u00ff]/.test(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')||'')}catch(e){}
+ const free=fill('€'),free8=fill('');let wide=false;try{wide=/[^\u0000-\u00ff]/.test(localStorage.getItem('kk_auto')||localStorage.getItem('kk_last')||'')/* so, wie es liegt (gepackt: immer breite Zeichen) */}catch(e){}
  return {used:u.used,free,free8,total:u.used+free,g:u.g,open:free>=64e6,wide}}
 function reportSrv(){if(UI.reportServer)return UI.reportServer;return location.protocol==='file:'||/^(127\.|localhost$)/.test(location.hostname)?null:DEFAULT_SERVER}
+/* Online-Stände gepackt (seit 12/2026): ZQ = „&z=1“, wenn dieser Browser entpacken kann – der Server schickt dann statez statt state (alte Server ignorieren es) */
+const ZQ=typeof DecompressionStream==='function'?'&z=1':'';
+async function gunzipB64(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function onState(r){if(r&&typeof r.statez==='string'&&r.state==null){r.state=await gunzipB64(r.statez);delete r.statez}return r}
+/* Stand fürs Hochladen: gepackt, wenn der Server es kann (z) und der Browser packen kann; sonst wie bisher */
+async function upState(z,st){if(z){const c=await gzipB64(st).catch(()=>null);if(c)return {statez:c}}return {state:st}}
 async function gzipB64(txt){if(typeof CompressionStream!=='function')return null;const buf=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 async function sendReport(st,meta){const S=reportSrv();if(!S)return;const post=(p,b)=>fetch(S+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
  const slots=[{name:'bericht',human:true},{name:'bericht',human:true}];

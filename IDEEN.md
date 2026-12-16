@@ -11,11 +11,11 @@ Stand: 12/2026. Ausgangspunkt war ein Vergleich mit den Klassikern des Genres �
 - **Achtung Zufallsfolge:** Neue Zauber und Artefakte dürfen auf den alten Karten nicht mit ausgelost werden (wie die Einheiten mit `hb:1`), sonst verschieben sich die Kampagnenkarten.
 - **Wenig Zufall.** Nichts, was eine Partie durch Würfelglück entscheidet.
 
-## Mit hoher Priorität (Wunsch des Spielers, 12/2026)
+## Mit hoher Priorität (Wunsch des Spielers, 12/2026) – gebaut 12/2026
 
-Beide Punkte haben sehr hohe Priorität – vor den großen Vorhaben. Sie nützen allen Partien und sind Voraussetzung für jede größere Karte.
+Beide Punkte hatten sehr hohe Priorität – vor den großen Vorhaben. Sie nützen allen Partien und sind Voraussetzung für jede größere Karte. **Beide sind gebaut** (Stand unten jeweils unter „Umgesetzt“).
 
-### A. Grafik-Verbesserungen für alle Geräte – am meisten nützen sie älteren iPhones (gemessen 12/2026, noch nicht gebaut)
+### A. Grafik-Verbesserungen für alle Geräte – am meisten nützen sie älteren iPhones (gemessen und gebaut 12/2026)
 
 Gilt für alle Geräte (iPhone, Android, Computer), nur die Obergrenze der Geländekacheln ist auf Apple-Geräten kleiner (`CHUNK_MAX`). Spürbar wird es vor allem auf älteren iPhones, weil nur Safari eine feste Grenze für Zeichenflächen hat; anderswo sinkt der Speicherbedarf ebenso, und weniger Aufräumarbeit bedeutet auch dort weniger Ruckeln.
 
@@ -46,7 +46,17 @@ Jedes Zoomen legt 30–40 MB drauf. Vorschläge (Spieler: „klingen alle gut“
 
 Mit 1–4 geschätzt von gut 220 MB auf etwa 100–110 MB. Aussehen bleibt gleich; weniger Zeichenflächen heißt auch weniger Aufräumarbeit in Safari (weniger Ruckeln). Voraussetzung für die Riesenkarte.
 
-### B. Spielstände packen – lokal und online (noch nicht gebaut)
+**Umgesetzt (12/2026):** 226 MB → etwa 70 MB nach dem Start und höchstens etwa 110 MB beim Zoomen und Scrollen (gleiche Messung).
+- 1: Das Kartenbild ist immer dieselbe Zeichenfläche (`layerCv`), statt bei jedem Zoomen eine neue anzulegen.
+- 2: Umrandete Symbole haben 160 px (`ON`); ihre Hilfsflächen werden sofort freigegeben. Am Handy sieht man keinen Unterschied, am Computer ist der Fels im Kampf bei doppelter Vergrößerung minimal weicher.
+- 3: Übergänge sind nach Fläche begrenzt (`BLC_MAX`) und werden beim Wechsel der Zoomstufe geleert.
+- 4: Vorskalierte Texturen sind nach Fläche begrenzt (`SCL_MAX`). Verworfen wird nur, was länger als 2 s nicht gebraucht wurde – so bleiben die gerade benutzten Zoomstufen erhalten. Zwischenstufen werden sofort freigegeben.
+- 5: Quadratische 256er-Bilder werden direkt gezeichnet, ohne eigene Zeichenfläche.
+- 6 (ImageBitmap) nicht gebaut: `cvFree` gibt Kacheln schon sofort frei, ImageBitmap brächte nichts dazu.
+- 7: Wächter-Test „Canvas-Speicher“ mit Obergrenze 130 MB. Dazu `chunkTrim`: Beim schnellen Wischen durften die Kacheln über `CHUNK_MAX` wachsen (bis 90 MB) und blieben so – jetzt werden sie danach wieder freigegeben.
+- 8: Notfall `gfxLow()` mit 1,5-facher Pixeldichte (`DPR_MAX`), wenn `getContext` null liefert; mit Test.
+
+### B. Spielstände packen – lokal und online (gebaut 12/2026)
 
 Wunsch des Spielers: alle Spielstände packen, auch online alles, was noch nicht gepackt ist. Stand 12/2026:
 
@@ -55,6 +65,11 @@ Wunsch des Spielers: alle Spielstände packen, auch online alles, was noch nicht
 - **Noch ungepackt online:** Anlegen einer Partie (außer Berichtskopien), jeder Zug (`PUT /games/:id`, ganzer Stand, wächst mit dem Rückblick) und das Abholen; der Server speichert Online-Stände ungepackt. Ob Cloudflare die Antworten unterwegs von selbst packt, prüfen – die Uploads sind es sicher nicht.
 - **Umsetzung (Entwurf):** gzip über `CompressionStream` wie bei den Berichten (`gzipB64`); dazu Gelände und Nebel kompakt schreiben (ein Zeichen je Feld statt Wort bzw. Zahl mit Komma, `KAMPAGNE-TECHNIK.md` Punkt 5) – das allein halbiert den Stand. Lokal ein Kennzeichen am Anfang (gepackt/ungepackt), damit alte Stände weiter laden. Online rückwärtsverträglich: Server nimmt `state` und `statez` an und liefert, was der Client kann (alte Clients, alter Server); jede Server-Änderung mit Test in `tests/server.js`. Ohne `CompressionStream` (sehr alte Browser) ungepackt wie bisher.
 
+
+**Umgesetzt (12/2026):**
+- **Lokal:** Alle Spielstand-Schlüssel gehen über `lsSet`/`lsGet` und werden synchron mit `lzPack`/`lzUnpack` gepackt (eigenes LZW-Verfahren, 15 Bit je Zeichen). Synchron deshalb, weil der Autosave auch beim Verlassen der App läuft – da bleibt keine Zeit für das asynchrone gzip. Ein Chiemgau-Stand braucht etwa 18 statt 108 KB Zeichen, in Safari-Bytes etwa 1/12. Packen dauert 6 ms, bei 4-facher CPU-Drosselung 18 ms. Alte, ungepackte Stände laden weiter.
+- **Online:** Der Server meldet `z:1`. Neue Clients schicken dann gzip (`statez`) beim Anlegen und bei jedem Zug und holen mit `&z=1` gepackt ab (etwa 16 statt 145 KB). Alte Clients bekommen weiter `state`, an alte Server geht weiter `state`; gemischte Partien laufen. Tests in `tests/server.js` und im Browser zusammen mit dem echten Server (auch „alter Server“).
+- Gelände und Nebel kompakt schreiben war nach dem Packen nicht mehr nötig.
 ## Die drei großen Vorhaben
 
 Reihenfolge noch offen. Jedes ist für sich groß und braucht einen eigenen Plan, bevor gebaut wird.

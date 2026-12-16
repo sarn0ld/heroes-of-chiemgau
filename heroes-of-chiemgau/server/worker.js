@@ -22,6 +22,13 @@ async function gunzipB64(b64, max) {
 }
 // Stand einer Partie als Text (Berichtskopien liegen gepackt)
 const stateOf = async game => game.state != null ? game.state : (game.statez ? await gunzipB64(game.statez, MAX_STATE) : '');
+// Gepackter Stand gültig? (Base64, entpackt nicht leer und nicht über MAX_STATE)
+async function zOk(z) {
+  if (typeof z !== 'string' || !z || z.length > MAX_STATE || !/^[A-Za-z0-9+/]+=*$/.test(z)) return false;
+  try { return !!(await gunzipB64(z, MAX_STATE)); } catch (e) { return false; }
+}
+// Stand für die Antwort: Clients, die ?z=1 schicken, bekommen ihn gepackt (wenn er gepackt liegt), alle anderen entpackt wie bisher
+const stateOut = async (game, url) => url.searchParams.get('z') === '1' && game.state == null && game.statez ? { statez: game.statez } : { state: await stateOf(game) };
 const repKey = e => 'r:' + String(Math.floor(+e.t || 0)).padStart(14, '0') + ':' + e.id + ':' + rid(2);
 
 export default {
@@ -154,12 +161,10 @@ export class GameDO {
       const raw = Array.isArray(body.slots) ? body.slots.slice(0, 6) : [];
       if (raw.length < 2) return json({ error: 'slots' }, 400);
       /* Berichtskopien dürfen den Stand gepackt schicken (statez); er wird geprüft und gepackt gespeichert. Alte Clients schicken weiter state. */
-      const bericht = raw.every(s => s && s.name === 'bericht');
+      /* Seit 12/2026 auch echte Online-Partien: Stand gepackt (statez) statt state – geprüft und gepackt gespeichert */
       let statez = null;
-      if (bericht && typeof body.statez === 'string' && body.state == null) {
-        if (!body.statez || body.statez.length > MAX_STATE || !/^[A-Za-z0-9+/]+=*$/.test(body.statez)) return json({ error: 'state' }, 400);
-        let txt; try { txt = await gunzipB64(body.statez, MAX_STATE); } catch (e) { return json({ error: 'state' }, 400); }
-        if (!txt) return json({ error: 'state' }, 400);
+      if (typeof body.statez === 'string' && body.state == null) {
+        if (!(await zOk(body.statez))) return json({ error: 'state' }, 400);
         statez = body.statez;
         game = await this.ctx.storage.get('game'); if (game) return json({ error: 'exists' }, 409);/* nach dem await erneut prüfen */
       } else if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
@@ -176,7 +181,7 @@ export class GameDO {
         const p = rep.fetch(new Request('https://intern/r/online', { method: 'POST', body: JSON.stringify({ id, pl: slots.map((s, i) => ({ n: s.name, human: s.human, ...cleanPl(body.info && Array.isArray(body.info.pl) ? body.info.pl[i] : null) })), dev: dev0, map: body.info && body.info.map, ver: body.info && body.info.ver }) })).catch(() => {});
         if (this.ctx.waitUntil) this.ctx.waitUntil(p);
       }
-      return json({ id, version: 1, tokens: slots.map(s => s.token) });
+      return json({ id, version: 1, tokens: slots.map(s => s.token), z: 1 });
     }
     if (!game) return json({ error: 'not found' }, 404);
     /* Auswertung: mit dem geheimen REPORT_KEY lesen (nur lesen, ohne Spieler-Schlüssel) */
@@ -187,26 +192,28 @@ export class GameDO {
     }
     const slot = game.slots.findIndex(s => s.token && s.token === token);
     if (slot < 0) return json({ error: 'forbidden' }, 403);
-    const info = () => ({ id, version: game.version, cur: game.cur, over: game.over, slot, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })) });
+    const info = () => ({ id, version: game.version, cur: game.cur, over: game.over, slot, updated: game.updated, players: game.slots.map(s => ({ name: s.name, human: s.human })), z: 1 /* Server nimmt gepackte Stände (statez) an */ });
 
     // Stand abrufen (mit ?since=version nur, wenn es etwas Neues gibt)
     if (req.method === 'GET' && !action) {
       const since = +url.searchParams.get('since') || 0;
       if (since && since >= game.version) return json({ ...info(), unchanged: true });
-      return json({ ...info(), state: await stateOf(game) });
+      return json({ ...info(), ...(await stateOut(game, url)) });
     }
     // Zug hochladen – nur wer dran ist, und nur auf den aktuellen Stand
     if (req.method === 'PUT' && !action) {
       if (game.over) return json({ error: 'over' }, 409);
       if (game.cur !== slot) return json({ error: 'not your turn', cur: game.cur }, 409);
       if (body.base !== game.version) return json({ error: 'stale', version: game.version }, 409);
-      if (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE) return json({ error: 'state' }, 400);
+      const packed = typeof body.statez === 'string' && body.state == null;
+      if (packed ? !(await zOk(body.statez)) : (typeof body.state !== 'string' || !body.state || body.state.length > MAX_STATE)) return json({ error: 'state' }, 400);
+      if (packed) { game = await this.ctx.storage.get('game'); if (game.cur !== slot || body.base !== game.version || game.over) return json({ error: 'stale', version: game.version }, 409); }/* nach dem await erneut prüfen */
       const over = !!body.over, cur = body.cur | 0;
       if (!over && (!game.slots[cur] || !game.slots[cur].human)) return json({ error: 'cur' }, 400);
       this.live = null;
       /* Gerät des Spielers (nur wenn er Berichte erlaubt): Modell, Browser, System, Bildschirm */
       const d = cleanDev(body.dev); if (d) { game.devs = game.devs || {}; game.devs[slot] = { ...d, t: Date.now() }; }
-      game.state = body.state; game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
+      if (packed) { game.statez = body.statez; delete game.state; } else { game.state = body.state; delete game.statez; } game.version++; game.cur = game.slots[cur] ? cur : game.cur; game.over = over; game.updated = Date.now();
       await this.ctx.storage.put('game', game);
       if (!game.over && game.cur !== slot) { const p = this.notify(game.cur).catch(() => {}); if (this.ctx.waitUntil) this.ctx.waitUntil(p); }
       /* Partie gerade zu Ende: alle anderen Menschen benachrichtigen, auch Ausgeschiedene (mit Text, nur an Abos mit Schlüsseln) */
