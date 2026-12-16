@@ -555,7 +555,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const k of Object.keys(SK))loadImg('sk_'+k,`img/faehigkeiten/${k}.webp`);
  for(const k of ['sanduhr','angst'])loadImg('ui_'+k,`img/ui/${k}.webp`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
- for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks()});
+ for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();texWarmGo()});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});(G.players||[]).forEach(P=>{(P.tav||[]).forEach(h=>h&&ns.add(h.name));((P.tavOff||{}).c||[]).forEach(e=>e&&ns.add(e.n))});/* auch Taverne: geflohene Helden und gespeicherte Angebote */if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
@@ -1255,6 +1255,10 @@ function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=ch
  /* Herausgezoomt: eine schon vorhandene schärfere Kachel (höchstens doppelte Auflösung) tut es auch – verkleinert sieht sie gleich aus, und nach dem Herauszoomen muss fast nichts neu entstehen */
  for(const L of [1,1.5,2])if(L>S&&L<=2*S){const k2=cx+','+cy+','+L;c=chunks.get(k2);if(c){chunks.delete(k2);chunks.set(k2,c);c._u=performance.now();return c}}
  if(noNew||chunkBudget<=0)return null;chunkBudget--;
+ /* Noch gar nichts an dieser Stelle (Start, neu aufgedeckt) und große Zoomstufe: zuerst schnell in halber Auflösung (etwa ein Drittel der Zeit) – so stehen die Texturen viel früher da; die scharfe Kachel folgt danach */
+ if(S>=1.5&&!anyChunk(cx,cy)){const L=S/2,k2=cx+','+cy+','+L;const q=document.createElement('canvas');q.width=q.height=Math.ceil(CHK*TS*L);const g2=q.getContext('2d');if(!g2){cvFree(q);gfxLow();return null}
+  g2.imageSmoothingQuality='high';g2.setTransform(L,0,0,L,-cx*CHK*TS*L,-cy*CHK*TS*L);drawTerrainRegion(g2,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK);cvFlush(q);
+  chunks.set(k2,q);q._u=performance.now();chunkPx+=q.width*q.height;UI.chv=(UI.chv||0)+1;UI.chp=(UI.chp||0)+1;UI.pendingChunks=true;return null}
  /* große Kacheln (Zoomstufe ab 1,5) in CH_PARTS Streifen über mehrere Aufrufe malen (je Bild einer) – am Stück dauerte das bis zu 1/4 s; kleine gehen schnell genug am Stück */
  let J=chunkJobs.get(key);if(!J){for(const [k0,j0] of chunkJobs)if(j0.S!==S){cvFree(j0.c);chunkJobs.delete(k0)}
   c=document.createElement('canvas');c.width=c.height=Math.ceil(CHK*TS*S);if(!c.getContext('2d')){cvFree(c);gfxLow();return null}J={c,S,p:0};chunkJobs.set(key,J)}
@@ -1270,6 +1274,11 @@ function chunkTrim(){chunkTrimT=0;const now=performance.now();for(const [k,o] of
    so bleiben die gerade benutzten Zoomstufen erhalten (kein Ruckeln beim Hin- und Herzoomen), ältere Stufen werden freigegeben. */
 const SCL=new Map(),SCL_MAX=2.5e6;let sclPx=0,sclN=0;
 function sclClear(){for(const e of SCL.values())cvFree(e.c);SCL.clear();sclPx=0}
+/* Geländetexturen schon im Menü für die Start-Zoomstufe (und die halbe, mit der die ersten Kacheln entstehen) vorskalieren – im ersten Kartenbild kostete das sonst etwa 1/5 s. Eine je Ruhepause, nur solange kein Spiel läuft. */
+let texWarmQ=null,texWarmT=0;
+function texWarmGo(){if(texWarmT)return;texWarmT=setTimeout(()=>{texWarmT=0;texWarmQ=null;texWarmStep()},800)}
+function texWarmStep(){if(G)return;if(!texWarmQ){const S=chunkScale(),L=[S];if(S>=1.5)L.push(S/2);texWarmQ=[];for(const sc of L)for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])if(FULL['g_'+t]){texWarmQ.push([t,4*TS*sc]);if(t==='road')texWarmQ.push([t,TS*2*sc]);if(t==='bridge')texWarmQ.push([t,TS*1.2*sc])}}
+ const j=texWarmQ.shift();if(!j)return;scaled(FULL['g_'+j[0]],j[1]);(window.requestIdleCallback||setTimeout)(texWarmStep)}
 function scaled(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h||w*im.height/im.width));const id=im._sid||(im._sid=++sclN),k=id+':'+w+'x'+h,now=performance.now();let e=SCL.get(k);
  if(e){SCL.delete(k);SCL.set(k,e);e.t=now;return e.c}
  let c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return im}g.imageSmoothingQuality='high';
@@ -1301,10 +1310,10 @@ function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';
 /* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
-/* begrenzt nach Fläche (BLC_MAX Pixel) statt nach Anzahl; beim Wechsel der Kachelgröße (Zoomstufe) geleert – die alte Stufe braucht niemand mehr */
+/* begrenzt nach Fläche (BLC_MAX Pixel) statt nach Anzahl; zuletzt Benutztes bleibt (beim Start entstehen Kacheln in zwei Größen abwechselnd – leeren beim Größenwechsel ließ alle Übergänge immer wieder neu entstehen) */
 const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
 function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
-function blendTile(nk,dx,dy,ox,oy,TW){if(TW!==blcTW){blcClear();blcTW=TW}const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t)return t;
+function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
  const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;
  t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
@@ -2523,7 +2532,7 @@ function drawMapInner(){
 /* Nach dem Zoomen fehlen viele Kacheln: sie und das scharfe Kartenbild im Hintergrund weiterbauen, ohne jedes Mal den Bildschirm neu zu malen –
    das Neumalen kostete je Bild mehr als eine Kachel (weit herausgezoomt etwa 110 Kacheln). Höchstens PREP_MS je Bild; neu gemalt wird, wenn das Bild fertig ist,
    sonst bei neuen Kacheln höchstens alle PREP_PAINT ms. true = jetzt neu malen. */
-const PREP_MS=10,PREP_PAINT=400;
+const PREP_MS=10,PREP_MS0=30,PREP_PAINT=400;/* ohne Kartenbild (Start) etwas mehr je Bild: dort wird ohnehin noch nicht geschoben */
 function mapPrep(){const sVW=VW,sVH=VH;VW=MW();VH=MH();try{
  const cam=UI.cam,dpr=cv.width/VW,sp=cv.width*cv.height,mf=Math.min(.3,(Math.sqrt(9e6/sp)-1)/2);if(mf<.08)return true;
  const mx=Math.round(VW*mf),my=Math.round(VH*mf),sameK=layer&&layer.key===layerKey();
@@ -2534,7 +2543,7 @@ function mapPrep(){const sVW=VW,sVH=VH;VW=MW();VH=MH();try{
  if(sameK&&!exact&&!UI.layerSync)return true;/* nach dem Zoomen erst umrechnen (layerRescale im Zeichenweg) */
  const t0=performance.now(),v0=UI.chv;
  for(;;){UI.pendingChunks=false;chunkBudget=1;const cp=UI.chp,lj=LJ&&LJ.i;if(buildLayer(dpr,mx,my,false)||!UI.pendingChunks)return true;
-  if(performance.now()-t0>PREP_MS||UI.chp===cp&&(!LJ||LJ.i===lj))break}
+  if(performance.now()-t0>(layer?PREP_MS:PREP_MS0)||UI.chp===cp&&(!LJ||LJ.i===lj))break}
  UI.pendingChunks=true;return UI.chv!==v0&&performance.now()-(UI.paintT||0)>=PREP_PAINT}
  finally{VW=sVW;VH=sVH}}
 /* Nach dem Zoomen: das alte Kartenbild einmal auf die neue Zoomstufe umrechnen (fehlende Ränder aus vorhandenen Kacheln) und als vorläufiges Kartenbild nehmen (fb).
@@ -2561,8 +2570,11 @@ function buildLayer(dpr,mx,my,shift){
  // Beim Wischen nicht warten: fehlende Kacheln vorerst gröber (andere Zoomstufe) zeigen und später scharf nachzeichnen
  /* Sprung weiter als die Ebene breit/hoch ist: Streifen würden sich im Ringpuffer selbst überschreiben – alles neu zeichnen */
  if(shift&&layer&&(Math.abs(x-layer.x)>=w||Math.abs(y-layer.y)>=h))shift=false;
- const seenC=chunkSeen(),cw=Math.ceil(G.W/CHK),mov=moving();let miss=false;
- for(let cy=Math.max(0,Math.floor(y/CS));cy<=Math.floor((y+h)/CS);cy++)for(let cx=Math.max(0,Math.floor(x/CS));cx<=Math.floor((x+w)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true)){if(chunkBudget>0&&(!mov||!anyChunk(cx,cy)))getChunk(cx,cy);/* beim Wischen nur bauen, wo es noch gar keine Kachel gibt (sonst nur das grobe Übersichtsbild ohne Texturen) – sonst erst nach dem Loslassen */if(!getChunk(cx,cy,true))miss=true}}
+ const seenC=chunkSeen(),cw=Math.ceil(G.W/CHK),mov=moving(),ms=[];let miss=false;
+ for(let cy=Math.max(0,Math.floor(y/CS));cy<=Math.floor((y+h)/CS);cy++)for(let cx=Math.max(0,Math.floor(x/CS));cx<=Math.floor((x+w)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true))ms.push([(anyChunk(cx,cy)?1e6:0)+Math.hypot(cx*CS+CS/2-UI.cam.x-VW/2,cy*CS+CS/2-UI.cam.y-VH/2),cx,cy])}
+ /* Reihenfolge: zuerst Stellen ganz ohne Kachel (schnell in halber Auflösung), dann die schärferen – jeweils die nächsten zur Bildmitte zuerst.
+    Beim Wischen nur bauen, wo es noch gar keine Kachel gibt (sonst stünde das grobe Übersichtsbild ohne Texturen) – sonst erst nach dem Loslassen */
+ if(ms.length){miss=true;ms.sort((a,b)=>a[0]-b[0]);for(const [d,cx,cy] of ms){if(chunkBudget<=0||mov&&d>=1e6)break;getChunk(cx,cy)}}
  if(miss){UI.pendingChunks=true;if(!mov||!shift)return false}
  /* Ganz neu malen, aber das alte Bild zeigt noch dasselbe (nur andere Zoomstufe/Größe): in Stücken über mehrere Bilder malen, damit Wischen flüssig bleibt (sonst bis zu 1 s am Stück) */
  if(!shift&&layer&&layer.key===layerKey()&&!UI.layerSync){if(mov){UI.pendingChunks=true;return false}/* beim Wischen nicht, erst wenn der Finger ruht */return buildLayerStep(dpr,X,Y,x,y,W,H,w,h)}
