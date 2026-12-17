@@ -497,7 +497,7 @@ function hardish(p){const d=pDiff(p);return d==='hard'||d==='brutal'}
 function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
-const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5','#d8c43a','#e05aa8','#e6e6e6','#9a6a3a'],PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis','Gelb','Rosa','Weiß','Braun'];
+const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5','#d8c43a','#e05aa8','#9be03c','#9a6a3a']/* Spieler 9 hellgrün statt weiß: weiß war von neutralen Städten (hellgrau) kaum zu unterscheiden */,PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis','Gelb','Rosa','Hellgrün','Braun'];
 function emptyArmy(){return [null,null,null,null,null,null,null]}
 function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
