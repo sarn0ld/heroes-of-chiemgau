@@ -1452,14 +1452,14 @@ function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k
 const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
 function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
 function blendTile(nk,dx,dy,ox,oy,TW,kurz){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(kurz?'k':'')+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
- const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=kurz?0.45:0.85;/* kurz: Einzelfelder und ein Feld breite Streifen (sonst verschwanden sie unter dem Übergang von beiden Seiten) *//* Übergang reicht weiter ins Nachbarfeld (vorher 0,6 und steil, 12/2026) */
+ const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=kurz?0.45:0.6;/* kurz: schmales Wasser (sonst verschwand es unter dem Übergang von beiden Seiten); den breiteren weichen Verlauf (0,85) wollte der Spieler nicht (12/2026) *//* Übergang reicht weiter ins Nachbarfeld (vorher 0,6 und steil, 12/2026) */
  t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
  if(dx&&dy){const cx=dx>0?TW:0,cy=dy>0?TW:0;gr=g.createRadialGradient(cx,cy,0,cx,cy,TW*D*1.05)}
  else if(dx){gr=dx>0?g.createLinearGradient(TW,0,TW*(1-D),0):g.createLinearGradient(0,0,TW*D,0)}
  else{gr=dy>0?g.createLinearGradient(0,TW,0,TW*(1-D)):g.createLinearGradient(0,0,0,TW*D)}
- gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.25,'rgba(0,0,0,.78)');gr.addColorStop(.55,'rgba(0,0,0,.42)');gr.addColorStop(.8,'rgba(0,0,0,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');/* gleichmäßig auslaufend */g.fillStyle=gr;g.fillRect(0,0,TW,TW);
+ gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.12,'rgba(0,0,0,.9)');gr.addColorStop(.5,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,TW,TW);
  // unregelmäßiger Rand
  g.globalCompositeOperation='destination-out';const i=ox*7+oy*13+(dx+1)*3+(dy+1)*29,j=i*31+5;
  for(let k=0;k<4;k++){const h1=hash(i*8+k,j),h2=hash(j*8+k,i);const t2=0.15+h1*0.7;let px,py;
