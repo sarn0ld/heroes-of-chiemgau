@@ -303,7 +303,7 @@ Was daran hängt:
 - Test „übersicht: am Handy füllt das Seitenmenü …“.
 
 **Umgesetzt (12/2026): 4 und Abstände.**
-- Helden als Karten: rundes Porträt mit Ring in Spielerfarbe und Stufe, Name und Klasse, Bewegungsbalken mit Zahl, bis zu vier Truppen; ohne Bewegung ausgegraut. Erstes Tippen wählt aus (Karte rückt hin, Menü bleibt offen), zweites öffnet die Infos (`A.heroRow`).
+- Helden als Karten: rundes Porträt mit Ring in Spielerfarbe und Stufe, Name und Klasse, Bewegungsbalken mit Zahl, bis zu vier Truppen; ohne Bewegung ausgegraut. Tippen wählt aus (Karte rückt hin, Menü bleibt offen), **Doppeltipp** wählt aus und schließt das Menü, damit man den Helden auf der Karte sieht (`A.heroRow`; Wunsch des Spielers statt „zweites Tippen öffnet die Infos“ – die gibt es über den Knopf „Infos“).
 - Der ausgewählte Held klappt in seiner Karte auf: vier Werte gleich breit, Eigenschaften, Fähigkeiten, **Artefakte** (Antippen zeigt die Wirkung, `artPop`), Mana und Erfahrung mit Zahlen, sieben Armeefelder, Teilen/Verteilen/Zauber/Infos in einer Reihe. „Infos“ bleibt der Dialog mit großem Porträt, Moral und Glück mit Gründen, Fähigkeiten und Artefakten ausführlich.
 - Städte im selben Stil: Bild, Name, „kann bauen“ (nur wenn heute etwas bezahlbar ist), Garnison.
 - Karte, Helden und Städte sind aufklappbar wie in der Stadt (`secH`/`A.ssec`, gemerkt in `kk_tsec`: `sk`, `sh`, `st`); zugeklappte Karte wird nicht gemalt.
