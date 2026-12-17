@@ -263,7 +263,7 @@ Idee des Spielers (12/2026), unabhängig von einer Karte festgehalten.
 - Gäbe es eine Wasserkarte: dort keinen eingebauten Vorteil, sonst unfair – messen.
 - Wie bei jedem neuen Volk: sieben Stufen mit Aufwertung, Bilder, Paarungen messen (`tests/duell.js`), neue Einheiten auf den alten Karten nicht mit auslosen.
 
-### Bessere Übersicht am Handy (Minikarte, schnell springen) – 1, 2 und 4 erledigt (12/2026), 3, 5 und 6 offen
+### Bessere Übersicht am Handy (Minikarte, schnell springen) – erledigt (12/2026): 1, 2 und 4 gebaut, 3, 5 und 6 gestrichen
 
 Anlass: Auf großen Karten (und schon heute auf „Haberer & Habsburger“) findet man sich auf 375 px Breite schwer zurecht. Wichtig für jede gigantische Karte, nützt aber allen Karten.
 
@@ -274,23 +274,17 @@ Stand (12/2026, veröffentlicht):
 1. ✅ **Seitenmenü in voller Breite am Handy** – hochkant 100 % breit (quer und am Tablet höchstens 440 px), Rand 12 px, Titel neben dem Schließen-Kreuz. Das Kreuz ist gezeichnet (zwei goldene Linien), weil iOS das Zeichen ✖ als graues Emoji malt – gilt für alle Schließen-Knöpfe (`.xbtn`, `#sideX`). Oben die Rohstoffe in vier Spalten, **zweizeilig**: Symbol und Bestand, darunter rechtsbündig das Einkommen „+1000/Tag“ (passt am kleinen iPhone auch sechsstellig mit sechsstelligem Plus; Wächter-Test). Speichern, Laden und Menü stehen **unten fest** in einer Reihe (Wunsch des Spielers: gleich erreichbar).
 2. ✅ **Bessere Minikarte** – so breit wie das Menü, Höhe nach Seitenverhältnis der Karte (höchstens 58 % des Bildschirms), scharf in Gerätepixeln. Gelände mit Texturen aus der Übersicht der Werkstatt (`ovSrc()`), weicher Nebel, Städte als Stadtbild auf einer Scheibe in Besitzerfarbe, Minen als Rohstoff-Symbol im Kreis in Besitzerfarbe, Helden als Porträt mit Ring (ausgewählter golden). Dicht stehende Helden rücken auseinander und weichen Städten aus. Rahmen für den sichtbaren Ausschnitt dünn (1,25 px Gold mit Schatten). Zugeklappt wird die Zeichenfläche freigegeben (`miniFree`). Bedienung: Tippen setzt den Ausschnitt, **Doppeltipp** springt hin und schließt das Menü; am Handy **nur Tippen** – Wischen scrollt das Menü (`touch-action:pan-y`), mit der Maus verschiebt Ziehen.
    - Anders als geplant: **kein Zwei-Finger-Zoom** (kurz gebaut, Spieler fand es komisch – die Minikarte ist die Übersicht, keine zweite Karte) und **kein Ziehen am Handy** (man verschob beim Scrollen aus Versehen die Karte).
-3. ⬜ **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich); umschaltbar (alles / nur Städte / nur Minen). (Minen nach Art sind mit 2 schon da.)
+3. ✖ **Mehr auf der Minikarte** – gestrichen (Spieler, 12/2026): geplante Wege wären zu viel; Feindhelden stehen schon auf der Minikarte, eine Gefahrenfarbe als Ring würde verdecken, zu welchem Gegner sie gehören; ohne beides braucht es auch keinen Umschalter (alles / nur Städte / nur Minen).
 4. ✅ **Helden- und Städteliste** – Helden als Karten: rundes Porträt mit Ring und Stufe, Name, Klasse, Bewegungsbalken mit Zahl, bis zu vier Truppen; ohne Bewegung ausgegraut; über der Liste „2 von 3 können laufen“. Tippen wählt aus (Karte rückt hin, Menü bleibt offen) und klappt die Karte auf: vier Werte, Eigenschaften, Fähigkeiten, **Artefakte** (Antippen zeigt die Wirkung), Mana und Erfahrung mit Zahlen, sieben Armeefelder, Teilen/Verteilen/Zauber/Infos. **Doppeltipp** wählt aus und schließt das Menü (`A.heroRow`). Städte im selben Stil (Bild, Name, „kann bauen“ nur wenn heute etwas bezahlbar ist, Garnison); Tippen öffnet die Stadt. Karte, Helden und Städte sind **aufklappbar** wie in der Stadt (`A.ssec`, gemerkt in `kk_tsec`).
    - Anders als geplant: „nochmal tippen öffnet die Heldeninfo“ ersetzt durch Doppeltipp → Karte (Wunsch des Spielers); die Infos gibt es über den Knopf „Infos“.
-5. ⬜ **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern (Knopf gibt es schon, nichts Neues auf der Karte).
-6. ⬜ **Was ist passiert?** Nach den Zügen der Gegner eine kurze Liste (Stadt angegriffen, Mine verloren, Feindheld in der Nähe) als Dialog oder im Seitenmenü – Tippen springt zur Stelle. Online gibt es dafür schon das Nachspielen der Runde.
+5. ✖ **„Held“ lange drücken** (Auswahlliste aller Helden) – gestrichen (Spieler, 12/2026): die Heldenliste im Seitenmenü mit Doppeltipp deckt das ab.
+6. ✖ **Was ist passiert?** – gestrichen (Spieler, 12/2026): Gezeigt werden soll nur, was man selbst sehen darf – und das gibt es schon (online das Nachspielen der Runde zu Zugbeginn, offline sieht man die Züge der Computer direkt). Nichts außerhalb der Sicht und nichts, was nur Gegner betrifft; Kampagne und Tutorial bleiben ohnehin unberührt.
 
 Dazu im ganzen Seitenmenü: **vier Schriftstufen** (18 px Titel, 16 px Überschriften/Namen/Werte, 14 px Text und Knöpfe, 12 px Nebeninfos wie Klasse, Zahlen an Balken, Truppenzahlen, Einkommen) und gleiche Abstände (8 px zwischen den Karten, 10 px vor Überschriften, 12 px vor der festen Knopfreihe).
 
 Tests: „übersicht: …“ in `tests/run.js` (volle Breite, Doppeltipps, Wischen, Heldenliste, große Zahlen am kleinen iPhone).
 
-Verworfen (Spieler, 12/2026): Minikarte als Ecke auf der Karte, Heldenleiste dauerhaft über der Bedienleiste, Randpfeile am Bildschirmrand – alles zu viel auf zu wenig Platz. Zurück-Sprung zur vorherigen Ansicht – der Knopf „Held“ reicht. Zoom auf der Minikarte.
-
-Was bei 3, 5, 6 noch daran hängt:
-
-- Platz am kleinsten iPhone (375×635 sichtbar) – Prüfung mit `kleines iPhone`, `SAFARI_CSS` und `__ovl()`.
-- Safari: neue Inhalte nur über `setHTML` befüllen (sonst flackern Bilder).
-- Tutorial und Kampagne: das Menü darf die Aufgaben dort nicht stören (Tests `tutorial`, `kampagne`).
+Verworfen (Spieler, 12/2026), zusätzlich zu 3, 5 und 6: Minikarte als Ecke auf der Karte, Heldenleiste dauerhaft über der Bedienleiste, Randpfeile am Bildschirmrand – alles zu viel auf zu wenig Platz. Zurück-Sprung zur vorherigen Ansicht – der Knopf „Held“ reicht. Zoom auf der Minikarte.
 
 ## Fehler zum Beheben
 
