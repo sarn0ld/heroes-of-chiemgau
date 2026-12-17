@@ -1296,13 +1296,13 @@ onmessage=e=>{const m=e.data;
 /* Zum Vergleich abschaltbar: Seite einmal mit ?nowk=1 öffnen (bleibt gespeichert), mit ?nowk=0 wieder an */
 function wkAus(){try{const q=location.search;if(/[?&]nowk=1/.test(q))localStorage.setItem('kk_nowk','1');if(/[?&]nowk=0/.test(q))localStorage.removeItem('kk_nowk');return localStorage.getItem('kk_nowk')==='1'}catch(e){return false}}
 /* ---- Grafik-Protokoll (nur Vorschau): letzte ~30 s Bildzeiten und Ereignisse, auf Knopfdruck mit Bildschirmfoto an den Server (A.sendPerf) ----
-   Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y, Blockade nach dem Bild (ms)] */
-let PERF;const PERF_N=2000;
+   Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y, gemalte Fläche (Tsd. Gerätepixel), Symbole, Kacheln, Blockade nach dem Bild (ms)] */
+let PERF;const PERF_N=2000,PST={px:0,ob:0,ch:0};/* je Bild: ins Kartenbild gemalte Fläche (Gerätepixel), gemalte Symbole, gemalte Kacheln */
 function perfOn(){if(PERF===undefined)PERF=isPreview()?{f:[],e:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;return PERF}
 function perfEv(...a){const P=perfOn();if(!P)return;a.unshift(Math.round(performance.now()-P.t0));P.e.push(a);if(P.e.length>600)P.e.splice(0,100)}
 function perfRec(t,work){const P=PERF;if(!P)return;const chp=UI.chp||0,chv=UI.chv||0,L=layer;
  const bits=(L?1:0)|(L&&L.fb?2:0)|(LJ?4:0)|(UI.pendingChunks?8:0)|(G&&moving()?16:0)|(performance.now()-(UI.zoomT||0)<200?32:0)|(WK?64:0)|(L&&L.z===UI.z?128:0)|(G&&G.mode==='combat'?256:0)|($('#modal').style.display==='flex'?512:0);
- P.f.push([Math.round(t-P.t0),P.lt?Math.round(t-P.lt):0,Math.round(work*10)/10,bits,chp-P.chp,chv-P.chv,Math.round(UI.z*100),Math.round(UI.cam.x),Math.round(UI.cam.y)]);P.lt=t;P.chp=chp;P.chv=chv;if(P.f.length>PERF_N)P.f.splice(0,200)}
+ P.f.push([Math.round(t-P.t0),P.lt?Math.round(t-P.lt):0,Math.round(work*10)/10,bits,chp-P.chp,chv-P.chv,Math.round(UI.z*100),Math.round(UI.cam.x),Math.round(UI.cam.y),Math.round(PST.px/1000),PST.ob,PST.ch]);PST.px=PST.ob=PST.ch=0;P.lt=t;P.chp=chp;P.chv=chv;if(P.f.length>PERF_N)P.f.splice(0,200)}
 function perfShot(c,w){try{if(!c||!c.width)return null;const k=Math.min(1,w/c.width),t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const u=t.toDataURL('image/jpeg',.75);cvFree(t);return u}catch(e){return null}}
 addEventListener('error',e=>perfEv('fehler',String(e.message).slice(0,200),String(e.filename||'').slice(-30)+':'+e.lineno));addEventListener('unhandledrejection',e=>perfEv('fehler',String(e.reason&&e.reason.message||e.reason).slice(0,200)));
 addEventListener('touchstart',e=>perfEv('fingerAuf',e.touches.length),{passive:true,capture:true});addEventListener('touchend',e=>perfEv('fingerAb',e.touches.length),{passive:true,capture:true});
@@ -2691,7 +2691,7 @@ function layerPatch(objs){if(!layer||!objs.length||objs.length>40)return false;c
  finally{ctx=sctx;UI.cam=scam}layer.key=layerKey();UI.lastSig=null;return true}
 const md=(a,n)=>((a%n)+n)%n;
 // Kartenbereich (Weltkoordinaten) in den Ringpuffer zeichnen – an den Pufferkanten in bis zu 4 Teile zerlegt
-function paintRing(g,W,H,dpr,sx,sy,sw,sh){const X0=Math.round(sx*dpr),X1=Math.round((sx+sw)*dpr),Y0=Math.round(sy*dpr),Y1=Math.round((sy+sh)*dpr);
+function paintRing(g,W,H,dpr,sx,sy,sw,sh){const X0=Math.round(sx*dpr),X1=Math.round((sx+sw)*dpr),Y0=Math.round(sy*dpr),Y1=Math.round((sy+sh)*dpr);PST.px+=(X1-X0)*(Y1-Y0);
  for(let px=X0;px<X1;){const bx=md(px,W),lx=Math.min(X1-px,W-bx);
   for(let py=Y0;py<Y1;){const by=md(py,H),ly=Math.min(Y1-py,H-by);
    g.setTransform(1,0,0,1,0,0);g.clearRect(bx,by,lx,ly);g.save();g.beginPath();g.rect(bx,by,lx,ly);g.clip();g.setTransform(dpr,0,0,dpr,0,0);
@@ -2712,12 +2712,12 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+vw)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+vh)/CS);
  const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=direct?getChunk(cx,cy):getChunk(cx,cy,true);// Kanten auf ganze Gerätepixel runden – nahtlos und bei jedem Neuzeichnen gleich
   const dx=Math.round((cx*CS-o0.x)*kp)/kp,dy=Math.round((cy*CS-o0.y)*kp)/kp,dw=Math.round(((cx+1)*CS-o0.x)*kp)/kp-dx,dh=Math.round(((cy+1)*CS-o0.y)*kp)/kp-dy;
-  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){ctx.imageSmoothingQuality=ch?LQ:'low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
+  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){PST.ch++;ctx.imageSmoothingQuality=ch?LQ:'low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
  if(direct)UI.view=[c0,c1,r0,r1];
  const x0=Math.max(0,Math.floor(cam.x/TS)-1),y0=Math.max(0,Math.floor(cam.y/TS)-1),x1=Math.min(G.W-1,Math.ceil((cam.x+vw)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+vh)/TS));
  const fog=G.fog[ME()];
  const objs=G.objs.filter(o=>o.x>=x0-2&&o.x<=x1+2&&o.y>=y0-1&&o.y<=y1+1&&fog[idx(o.x,o.y)]).sort((a,b)=>a.y-b.y);
- UI.olDefer=1;try{for(const o of objs)drawObj(o)}finally{UI.olDefer=0}
+ PST.ob+=objs.length;UI.olDefer=1;try{for(const o of objs)drawObj(o)}finally{UI.olDefer=0}
  // Nebel weich statt eckig (Wunsch des Spielers, 12/2026): das Nebelbild (1 Pixel je Feld) geglättet über die ganze Karte vergrößern – runde Ränder.
  // Immer das ganze Bild mit derselben Lage zeichnen (Ausschnitt per Clip), damit Ringpuffer-Streifen und Direktzeichnung pixelgleich bleiben.
  {const fs=fogSoft(),k=fs.width/G.W,kp=ctx.getTransform().a||1,R=v=>Math.round(v*kp)/kp,sm=ctx.imageSmoothingEnabled,sq=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';ctx.fillStyle='#07050a';
@@ -3453,7 +3453,7 @@ function prewarmIcon(){if(!G||G.mode!=='map')return false;if(pwG!==G){pwG=G;cons
 function scheduleIdle(){const run=()=>{if(performance.now()-(UI.zoomT||0)>=250&&!moving()&&!LJ&&prewarmIcon())return scheduleIdle();if(idleChunks())scheduleIdle()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else setTimeout(run,60)}
 function loop(){requestAnimationFrame(loop);if(UI.sim)return;const t=performance.now();try{loopStep()}finally{if(perfOn()){perfRec(t,performance.now()-t);perfProbe()}}}
 /* Sonde: wie lange der Hauptthread nach dem Bild noch blockiert ist (Chrome wartet nach dem Zeichnen auf die Grafikkarte) – Nachricht an sich selbst, Laufzeit bis zur Ankunft */
-let perfMC=null;function perfProbe(){if(!perfMC){perfMC=new MessageChannel();perfMC.port1.onmessage=e=>{const P=PERF,d=performance.now()-e.data;if(P&&P.f.length){const r=P.f[P.f.length-1];if(r.length===9)r.push(Math.round(d))}}}perfMC.port2.postMessage(performance.now())}
+let perfMC=null;function perfProbe(){if(!perfMC){perfMC=new MessageChannel();perfMC.port1.onmessage=e=>{const P=PERF,d=performance.now()-e.data;if(P&&P.f.length){const r=P.f[P.f.length-1];if(r.length===12)r.push(Math.round(d))}}}perfMC.port2.postMessage(performance.now())}
 function loopStep(){
  UI.frame++;chunkBudget=1;
  if(!G){ctx.fillStyle='#1a140e';ctx.fillRect(0,0,VW,VH);return}
@@ -4284,7 +4284,7 @@ Object.assign(A,{
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
   const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,LQ,WK_CPU,VORRAT,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
-  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');
+  const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');try{if(reportSrv())sendReport(st,{kind:'grafik',...devInfo(),map:G&&G.map,gid:G&&G.gid||null}).catch(()=>{})}catch(e){}/* auch in die Berichtsliste: so findet Claude die Protokolle ohne abgeschriebenen Code */
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
    if(!r.id)throw new Error(r.error||'Server');const code=r.id+'-'+r.tokens[0];try{await navigator.clipboard.writeText(code)}catch(e){}
    ask('🐞 Grafik-Protokoll gesendet',`Schick diesen Code an Claude:<br><br><b style="user-select:all;font-family:monospace;font-size:15px;word-break:break-all">${code}</b><br><br><span class="small">Schon in die Zwischenablage kopiert. Gesendet werden die Bildzeiten der letzten halben Minute und ein Bild der Karte.</span>`,['OK'])}
