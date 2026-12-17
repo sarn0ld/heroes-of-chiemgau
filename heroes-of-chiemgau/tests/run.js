@@ -2126,6 +2126,12 @@ T('übersicht: Heldenliste im Seitenmenü – Zeile antippen wählt aus und klap
   return {auf1,sel2,dlg1,offen,dlg2,footOk,btns,breit,zu,wieder}});
  ok(r.auf1,'ausgewählter Held nicht mit Werten, Artefakt und sieben Armeefeldern aufgeklappt');ok(r.sel2&&!r.dlg1&&r.offen,'erster Tipp: '+JSON.stringify(r));ok(r.dlg2,'zweiter Tipp öffnet keine Infos');
  ok(r.footOk,'Speichern/Laden/Menü nicht unten sichtbar');eq(r.btns.join('|'),'Speichern|Laden|Menü','Knöpfe unten');eq(r.breit,0,'Elemente ragen seitlich aus dem Menü');ok(r.zu&&r.wieder,'Bereich „Helden“ lässt sich nicht zu- und aufklappen')});
+T('übersicht: kleines iPhone 375×635 – Rohstoffe oben im Seitenmenü passen auch sechsstellig mit sechsstelligem Einkommen in ihre Spalten',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start();const P=G.players[0];for(const k of RES)P.res[k]=999999;const inc0=window.income;window.income=()=>({gold:123456,wood:123456,ore:123456,crystal:123456});A.side(true);await sleep(300);renderSide();await sleep(100);
+  const el=$('#sTop .sres');let ue=0;for(const c of el.querySelectorAll('*')){const k=c.getBoundingClientRect(),p=c.closest('.sres>div').getBoundingClientRect();if(k.width&&(k.right>p.right+0.5||k.left<p.left-0.5))ue++}
+  const t=el.innerText.replace(/\s+/g,' ');window.income=inc0;return {ue,ueb:el.scrollWidth>el.clientWidth,sw:el.scrollWidth,cw:el.clientWidth,r:el.getBoundingClientRect().right-$('#side').getBoundingClientRect().left,t}/* relativ zum Menü: es gleitet beim Öffnen herein */});
+ eq(r.ue,0,'Zahl ragt aus ihrer Spalte: '+r.t);ok(!r.ueb&&r.r<=375.5,'Rohstoffzeile läuft über: '+JSON.stringify(r));ok(/999999/.test(r.t)&&/\+123456\/Tag/.test(r.t),'Zahlen fehlen: '+r.t)});
 T('darstellung: weit herausgezoomt malt die Karte mit 1,5-facher statt 2-facher Pixeldichte, beim Hineinzoomen und im Kampf wieder scharf',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(800);const d=()=>Math.round(cv.width/VW*100)/100;const vor=d();setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);const fern=d();setZoom(1,200,400);UI.zoomT=0;await sleep(600);const nah=d();
   setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);G.mode='combat';await sleep(300);const kampf=d();G.mode='map';return {vor,fern,nah,kampf}});

@@ -44,17 +44,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .sbtn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sbtn4 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 2px;min-height:0;margin:0}#side .sbtn4 .btn span:not(.emo){white-space:nowrap}
 .sextra{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .sfoot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.sfoot .btn{margin:0;white-space:nowrap;padding-left:4px;padding-right:4px}
-.sres{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:5px 6px;border-radius:8px;background:rgba(0,0,0,.25)}.sres>div{display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}.sres b{font-size:13px;color:#ffe6a8}.sres span{font-size:10px;color:#8fc77a}/* klein: Bestand und Einkommen pro Tag in einer Zeile */
-/* Seitenmenü: drei Schriftstufen statt sechs – 18 Titel, 16 Überschriften/Namen/Werte, 14 Text; nur Truppenzahlen, Stufe und Einkommen 12 */
-#side #sTop>h3{font-size:18px}#side h3.tsech{font-size:16px}#side .tsum{font-size:14px}
+.sres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;padding:5px 4px;border-radius:8px;background:rgba(0,0,0,.25)}.sres>div{display:flex;flex-direction:column;align-items:flex-end;justify-self:center;width:max-content;max-width:100%;min-width:0}/* Spalte so breit wie ihr Inhalt und mittig; Einkommen rechtsbündig unter der Zahl */.sresv{display:flex;align-items:center;gap:3px;white-space:nowrap}.sres b{font-size:14px;color:#ffe6a8}.sresi{font-size:12px;color:#8fc77a;min-height:14px;line-height:14px;white-space:nowrap}.sresi small{font-size:11px;opacity:.8}
+/* Seitenmenü: vier Schriftstufen – 18 Titel, 16 Überschriften/Namen/Werte, 14 Text, 12 Nebeninfos (Klasse, Zusammenfassungen, Zahlen an Balken, Truppenzahlen, Einkommen) */
+#side #sTop>h3{font-size:18px}#side h3.tsech{font-size:16px}#side .tsum{font-size:12px}
 #sTop .small,#sTop .sgame{font-size:14px;line-height:1.35}
-.sres b{font-size:14px}.sres span{font-size:12px}
-.sname b{font-size:16px}.sname>span{font-size:14px}
-.smp,.sbars{font-size:14px}
+.sres b{font-size:14px}.sresi{font-size:12px}
+.sname b{font-size:16px}.sname>span{font-size:12px}
+.smp,.sbars{font-size:12px}
 .sarmy{font-size:12px}.sarmy .small{font-size:12px}
 .sstats .chip{font-size:16px}
-#side .sdet .perks,#side .sdet .chips .chip{font-size:14px}.sarts .small{font-size:14px}
-.sbtn4 .btn{font-size:13px}#side .sfoot .btn{font-size:15px}#side .sextra .btn{font-size:15px}
+#side .sdet .perks,#side .sdet .chips .chip{font-size:14px}.sarts .small{font-size:12px}
+.sbtn4 .btn{font-size:14px}#side .sfoot .btn{font-size:14px}#side .sextra .btn{font-size:14px}
 .slist>.small{font-size:14px}
 /* Schließen-Kreuz als Linien statt Zeichen: iOS malt ✖ als graues Emoji */
 .xbtn,#sideX{font-size:0!important;color:transparent!important}.xbtn::before,.xbtn::after,#sideX::before,#sideX::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:3px;border-radius:2px;background:#f3dfa6;box-shadow:0 1px 1px #0008;transform:translate(-50%,-50%) rotate(45deg)}.xbtn::after,#sideX::after{transform:translate(-50%,-50%) rotate(-45deg)}
@@ -2890,10 +2890,12 @@ function resLine(p){return `<div class="res">${RES.map(r=>`<span title="${RNAME[
 function slotHtml(s,key,i,sel,clickable){
  if(!s)return `<div class="slot ${clickable?'':'empty'} ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''}></div>`;
  const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
+/* Rohstoffe im Seitenmenü: vier Spalten, oben Symbol und Bestand, darunter klein das Einkommen pro Tag (zweizeilig: auch sechsstellige Zahlen passen aufs kleine iPhone) */
+function sideRes(p){const i=income(ME());return `<div class="sres">${RES.map(r=>`<div title="${RNAME[r]}: ${p.res[r]}, pro Tag +${i[r]||0}"><span class="sresv">${resIcon(r,18)}<b>${p.res[r]}</b></span><span class="sresi">${i[r]?'+'+i[r]+'<small>/Tag</small>':''}</span></div>`).join('')}</div>`}
 function renderSide(){if(UI.sim)return;pathSync();if(G&&$('#modal').style.display!=='flex')setNoGame(false);UI.ver++;peekBanner();
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  const p=G.players[ME()];
- setHTML($('#sTop'),`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?(tutOn()?`📘 Tutorial ${(G.camp.vars.part|0)+1}/${campM().parts.length}: ${tutP().n}`:`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`):`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${(()=>{/* Rohstoffe in einer Reihe, darunter das Einkommen pro Tag */const i=income(ME());return `<div class="sres">${RES.map(r=>`<div title="${RNAME[r]}: ${p.res[r]}, pro Tag +${i[r]||0}">${resIcon(r,18)}<b>${p.res[r]}</b>${i[r]?`<span>+${i[r]}</span>`:''}</div>`).join('')}</div>`})()}`);
+ setHTML($('#sTop'),`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?(tutOn()?`📘 Tutorial ${(G.camp.vars.part|0)+1}/${campM().parts.length}: ${tutP().n}`:`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`):`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${sideRes(p)}`);
  $('#sMap').style.display='';$('#sMap').classList.toggle('closed',!tsecOpen('sk'));setHTML($('#sMapH'),`<span class="tarr">${tsecOpen('sk')?'▾':'▸'}</span> Karte <span class="tsum">Doppeltipp springt hin</span>`);
  const hs=myHeroes(),h=heroById(UI.sel),col=p.color;let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
  const mini=(arr,n)=>{const a=(arr||[]).filter(Boolean);return a.slice(0,n).map(x=>`<span>${uI(x.t,22)}${x.n}</span>`).join('')+(a.length>n?`<span class="small">+${a.length-n}</span>`:'')};
