@@ -1230,6 +1230,11 @@ for(const safari of [false,true])T(`darstellung: kleines iPhone 375×635${safari
   for(const w of [0,1]){showEnd(w?ME():1);await chk(w?'Sieg':'Niederlage');closeModal()}
   return bad});
  eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+T('darstellung: kleines iPhone 375×635 – Teamsieg und Niederlage im 5 gegen 5: alle fünf Gesichter ganz im Bild, nichts überlappt',async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);
+ const r=await pg.evaluate(async()=>{const out={};for(const w of [0,5]){const pl=Array.from({length:10},(_,i)=>({ai:i>0,fac:FACS[i%3],hero:i?undefined:'Arne',name:i?undefined:'Arne',team:i<5?1:2}));A.startWith({w:84,h:84,diff:'normal',players:pl});closeModal();await sleep(300);
+   G.day=12;histRec();for(let i=0;i<10;i++)if(G.players[i].team!==G.players[w].team)G.players[i].out=true;G.over=true;showEnd(w);await sleep(700);out[w?'niederlage':'sieg']={ovl:__ovl(),gesichter:document.querySelectorAll('.endteam img').length};closeModal()}return out});
+ for(const k of ['sieg','niederlage']){eq(r[k].ovl.join(' | '),'',k);eq(r[k].gesichter,5,k+': Gesichter im Gruppenbild')}});
 T('online: kleines iPhone 375×635 – Spiel-Link im Browser fragt „Wo willst du spielen?“, Knöpfe gleich groß und nicht gequetscht, „In der App“ erklärt den Weg',async pg=>{
  await pg.setViewportSize({width:375,height:635});
  const r=await pg.evaluate(async()=>{IOS=true;STANDALONE=false;linkWahl('abc123','tok456');await sleep(400);
