@@ -1237,7 +1237,7 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
 /* Zeichenflächen-Speicher: Safari auf iPhone/iPad hat eine feste Obergrenze für alle Canvas zusammen (ältere Geräte etwa 224–384 MB) und gibt verworfene erst beim Aufräumen frei. Ist die Grenze erreicht, liefert getContext null (dann fehlten z. B. Heldenbilder). Deshalb: verworfene Kacheln sofort auf 0×0 setzen und auf Apple-Geräten weniger Kacheln behalten. */
-const CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
+let CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;/* zum Vergleich am Gerät: ?cm=8 (Millionen Pixel für Geländekacheln, bleibt gespeichert), ?cm=0 zurück */try{const m=/[?&]cm=(\d+)/.exec(location.search);if(m){if(+m[1]>0)localStorage.setItem('kk_cm',m[1]);else localStorage.removeItem('kk_cm')}const c=+localStorage.getItem('kk_cm');if(c>=2&&c<=60)CHUNK_MAX=c*1e6}catch(e){}
 function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap (Kachel aus der Werkstatt) */if(c&&c.width){c.width=0;c.height=0}}
 /* Notfall (Safari: Canvas-Speicher voll, getContext liefert null): Karte für den Rest der Sitzung mit 1,5- statt 2-facher Pixeldichte zeichnen und alle Zwischenbilder leeren – etwas weicher, aber nicht schwarz */
 /* Glättung beim Übertragen der Geländekacheln ins Kartenbild; zum Vergleich am Gerät ?q=low bzw. ?q=medium (bleibt gespeichert), ?q=high zurück */
