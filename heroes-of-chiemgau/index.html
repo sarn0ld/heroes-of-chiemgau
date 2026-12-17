@@ -1243,7 +1243,7 @@ function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap
 /* Glättung beim Übertragen der Geländekacheln ins Kartenbild; zum Vergleich am Gerät ?q=low bzw. ?q=medium (bleibt gespeichert), ?q=high zurück */
 /* Vergleichsschalter am Gerät (Fehlersuche): ?name=wert setzt dauerhaft (localStorage kk_<name>), ?name=0 bzw. Grundwert löscht */
 function urlOpt(k,grund){try{const m=new RegExp('[?&]'+k+'=([\\w.]+)').exec(location.search);if(m){if(m[1]===grund)localStorage.removeItem('kk_'+k);else localStorage.setItem('kk_'+k,m[1])}return localStorage.getItem('kk_'+k)||grund}catch(e){return grund}}
-const WK_CPU=urlOpt('wkcpu','0')==='1',VORRAT=urlOpt('vorrat','1')!=='0';/* Werkstatt malt auf dem Prozessor statt der Grafikkarte; Kacheln im Leerlauf auf Vorrat bauen */
+const WK_CPU=urlOpt('wkcpu','1')==='1',VORRAT=urlOpt('vorrat','1')!=='0';/* Werkstatt malt auf dem Prozessor (willReadFrequently) statt der Grafikkarte – Chrome malte die Kacheln sonst auch aus dem Worker auf der GPU, und am Handy stand das Bild dabei bis 3 s (Galaxy S21, 12/2026: Zeit in Hängern 22–30 % → 3–6 %); Kacheln im Leerlauf auf Vorrat bauen */
 let LQ='high';try{const m=/[?&]q=(low|medium|high)/.exec(location.search);if(m){if(m[1]==='high')localStorage.removeItem('kk_q');else localStorage.setItem('kk_q',m[1])}LQ=localStorage.getItem('kk_q')||'high'}catch(e){}
 let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
 function gfxLow(){perfEv('gfxLow');if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
@@ -1322,11 +1322,11 @@ function wkReq(cx,cy,L){const k=cx+','+cy+','+L;if(WK.jobs.has(k)||chunks.has(k)
  if(WK.terr!==G.terr||WK.lab!==G.labels||WK.map!==G.map){WK.terr=G.terr;WK.lab=G.labels;WK.map=G.map;let wm=null;if(G.map==='hinterm'){hbWinter(0);wm=hbWinterM}
   WK.w.postMessage({t:'map',W:G.W,H:G.H,terr:G.terr,labels:G.labels||[],map:G.map,wm})}
  WK.jobs.set(k,1);WK.w.postMessage({t:'chunk',k,cx,cy,L,gen:WK.gen})}
-function wkMsg(e){const m=e.data;if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.jobs.delete(m.k);WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G){m.b.close();return}chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true}
+function wkMsg(e){const m=e.data;if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G){m.b.close();return}/* veraltete Antwort: den neuen Auftrag mit demselben Schlüssel nicht austragen */WK.jobs.delete(m.k);chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true}
 /* fertige Kachel aufnehmen; zu viele: die am längsten unbenutzten freigeben */
 /* Ist die scharfe Kachel fertig, wird die vorläufige halbscharfe derselben Stelle nicht mehr gebraucht (sparte beim Zoomen bis ~1/4 des Kachelspeichers) */
 function chunkHalfDrop(key){const [x,y,S]=key.split(','),h=x+','+y+','+(S/2),o=S>=1.5&&chunks.get(h);if(o){chunks.delete(h);chunkPx-=o.width*o.height;setTimeout(()=>cvFree(o),0)}}
-function chunkAdd(key,c){chunks.set(key,c);c._u=performance.now();chunkPx+=c.width*c.height;UI.chv=(UI.chv||0)+1;chunkHalfDrop(key);
+function chunkAdd(key,c){const old=chunks.get(key);if(old&&old!==c){chunkPx-=old.width*old.height;setTimeout(()=>cvFree(old),0)}/* doppelt geliefert: alte Kachel freigeben */chunks.set(key,c);c._u=performance.now();chunkPx+=c.width*c.height;UI.chv=(UI.chv||0)+1;chunkHalfDrop(key);
  while(chunkPx>CHUNK_MAX&&chunks.size>1){const k0=chunks.keys().next().value,o=chunks.get(k0);if(c._u-o._u<1000)break;chunkPx-=o.width*o.height;chunks.delete(k0);setTimeout(()=>cvFree(o),0)}
  if(chunkPx>CHUNK_MAX&&!chunkTrimT)chunkTrimT=setTimeout(chunkTrim,1200)}
 function chunkTrim(){chunkTrimT=0;const now=performance.now();for(const [k,o] of chunks){if(chunkPx<=CHUNK_MAX)break;if(now-o._u<1000)continue;chunkPx-=o.width*o.height;chunks.delete(k);cvFree(o)}if(chunkPx>CHUNK_MAX)chunkTrimT=setTimeout(chunkTrim,1200)}
@@ -3447,7 +3447,7 @@ function idleChunks(){if(!G||G.mode!=='map'||!UI.view||!VORRAT)return;if(perform
 let pwG=null,pwQ=[],pwPri=[];
 function prewarmIcon(){if(!G||G.mode!=='map')return false;if(pwG!==G){pwG=G;const ks=new Set();for(const o of G.objs){const k=o.type==='town'?townImgKey(o):objKey(o);if(k)ks.add(k);if(o.type==='town')ks.add('t_'+o.f)}pwQ=[...ks]}
  /* zuerst die schon schlicht gezeichneten; sind alle fertig, das Kartenbild scharf nachzeichnen lassen (wie nach dem Wischen, in Streifen) */
- while(pwPri.length){const k=pwPri.shift(),d=Object.getOwnPropertyDescriptor(IMGO,k);if(d&&d.get){void IMGO[k];if(!pwPri.length){if(layer)layer.fb=true;UI.lastSig=null}return true}}
+ while(pwPri.length){const k=pwPri.shift(),d=Object.getOwnPropertyDescriptor(IMGO,k),neu=d&&d.get;if(neu){void IMGO[k];UI.pwDid=1}if(!pwPri.length&&UI.pwDid){UI.pwDid=0;if(layer)layer.fb=true;UI.lastSig=null}/* auch wenn der letzte Eintrag inzwischen anderswo umrandet wurde */if(neu)return true}
  while(pwQ.length){const k=pwQ.shift(),d=Object.getOwnPropertyDescriptor(IMGO,k);if(d&&d.get){void IMGO[k];return true}}return false}
 function scheduleIdle(){const run=()=>{if(performance.now()-(UI.zoomT||0)>=250&&!moving()&&!LJ&&prewarmIcon())return scheduleIdle();if(idleChunks())scheduleIdle()};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:300});else setTimeout(run,60)}
 function loop(){requestAnimationFrame(loop);if(UI.sim)return;const t=performance.now();try{loopStep()}finally{if(perfOn()){perfRec(t,performance.now()-t);perfProbe()}}}
@@ -3463,7 +3463,7 @@ function loopStep(){
  if(!combat&&layer&&layer.fb&&G.mode==='map'&&!moving())UI.pendingChunks=true;
  if(sig!==UI.lastSig||UI.pendingChunks){
   /* nur neue Kacheln, sonst nichts geändert: im Hintergrund weiterbauen, Bildschirm bleibt (mapPrep) */
-  if(!combat&&UI.lastBase&&UI.lastBase===mapSig(1)){if($('#modal').style.display==='flex')return;/* Karte verdeckt (Stadt, Dialog): Hintergrundaufbau ruht, er kostete dort nur Grafikzeit */UI.pendingChunks=false;if(!mapPrep()){UI.lastSig=sig;return}}
+  if(!combat&&UI.lastBase&&UI.lastBase===mapSig(1)){{const md=$('#modal');if(md.style.display==='flex'&&!md.classList.contains('say'))return}/* Karte verdeckt (Stadt, Dialog): Hintergrundaufbau ruht, er kostete dort nur Grafikzeit – nicht hinter den durchsichtigen Erzähldialogen (Kampagne, Tutorial) */UI.pendingChunks=false;if(!mapPrep()){UI.lastSig=sig;return}}
   UI.lastSig=sig;UI.pendingChunks=false;if(combat){UI.lastBase=null;drawCombat()}else{UI.lastBase=mapSig(1);UI.paintT=performance.now();drawMap();drawMini()}
   if(!combat&&!UI.idleSched){UI.idleSched=true;setTimeout(()=>{UI.idleSched=false;scheduleIdle()},120)}}
 }
