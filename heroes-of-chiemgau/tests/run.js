@@ -159,6 +159,18 @@ T('dialog: nach „Nicht angreifen“ bleibt kein Weg stehen, und ein Dialog ign
   const early=$('#modal button[data-i="2"]');if(!early)return {skip:1};early.click();const stillOpen=$('#modal').style.display==='flex';await sleep(500);$('#modal button[data-i="2"]').click();await g;
   return {stillOpen,path:UI.path,busy:UI.busy}});
  if(r.skip)return;ok(r.stillOpen,'Dialog schloss sich durch den öffnenden Tipp');ok(!r.path,'Weg steht nach Abbruch noch');ok(!r.busy,'Spiel hängt (busy)')},{timeout:60000});
+T('bewegung: Weg und „Los“ gehören immer zum ausgewählten Helden',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();G.objs=G.objs.filter(o=>o.type==='town');G.fog[0].fill(1);const a=__h();a.mp=99999;const t=__myTown();
+  const b=makeHero(ME(),a.f||G.players[ME()].f,t.x,t.y,false);b.mp=99999;A.selHero(a.id);
+  const P=findPaths(a);let d=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&pathTo(P,i).length>=5&&!objAt(i)&&!heroAt(i)){d=i;break}
+  const tap=i=>{const e={};UI.hover=i;const mt=mapTile;mapTile=()=>i;try{onClick(e)}finally{mapTile=mt}};
+  tap(d);const a0=idx(a.x,a.y),b0=idx(b.x,b.y);const res={aWeg:!!UI.path&&UI.path.hid===a.id};
+  UI.sel=b.id;renderSide();renderMobile();res.wegNachWechsel=UI.path?UI.path.hid:null;
+  await A.go();res.aLief=idx(a.x,a.y)!==a0;
+  tap(d);res.wegB=UI.path?UI.path.hid:null;await sleep(20);tap(d);for(let k=0;k<200&&UI.busy;k++)await sleep(25);res.aLief2=idx(a.x,a.y)!==a0;res.bLief=idx(b.x,b.y)!==b0;
+  res.a=a.id;res.b=b.id;return res});
+ ok(r.aWeg,'Weg von Held A fehlt');ok(r.wegNachWechsel!==r.a,'nach dem Wechsel steht noch der Weg von Held A');ok(!r.aLief,'„Los“ schickte Held A statt des ausgewählten');
+ ok(r.wegB===r.b,'Tipp aufs gleiche Ziel plant nicht für Held B: '+r.wegB);ok(!r.aLief2,'zweites Tippen schickte Held A');ok(r.bLief,'Held B lief nicht')},{timeout:30000});
 T('bewegung: Tipp während des Laufens hält den Helden an, der Weg bleibt zum Weitergehen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();G.objs=G.objs.filter(o=>o.type==='town');const h=__h();h.mp=99999;G.fog[0].fill(1);const P=findPaths(h);let t=-1;for(let i=0;i<G.W*G.H;i++)if(P.dist[i]<Infinity&&pathTo(P,i).length>=12&&!objAt(i)){t=i;break}
   const steps=pathTo(P,t);UI.path={hid:h.id,dest:t,steps};h.plan=t;const p=A.go();await sleep(500);document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await p;
