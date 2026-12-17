@@ -2078,6 +2078,10 @@ T('darstellung: am Handy wird die Minikarte nur bei offenem Seitenmenü gemalt (
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1000);const g=$('#mini').getContext('2d'),o=g.drawImage.bind(g);let n=0;g.drawImage=(...a)=>{n++;return o(...a)};const fr=()=>new Promise(q=>requestAnimationFrame(q));
   A.side(false);await fr();n=0;for(let k=0;k<20;k++){UI.cam.x+=7;clampCam();await fr()}const zu=n;A.side(true);await fr();await fr();const auf=n-zu;A.side(false);return {mobile:!!UI.mobile,zu,auf}});
  ok(r.mobile,'kein Handy-Modus');eq(r.zu,0,'Minikarte bei zugeklapptem Menü gemalt');ok(r.auf>0,'Minikarte bei offenem Menü nicht gemalt')});
+T('darstellung: weit herausgezoomt malt die Karte mit 1,5-facher statt 2-facher Pixeldichte, beim Hineinzoomen und im Kampf wieder scharf',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(800);const d=()=>Math.round(cv.width/VW*100)/100;const vor=d();setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);const fern=d();setZoom(1,200,400);UI.zoomT=0;await sleep(600);const nah=d();
+  setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);G.mode='combat';await sleep(300);const kampf=d();G.mode='map';return {vor,fern,nah,kampf}});
+ eq(r.vor,2,'vorher');eq(r.fern,1.5,'weit herausgezoomt');eq(r.nah,2,'wieder hineingezoomt');eq(r.kampf,2,'im Kampf')},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null,lab=false;/* bevorzugt eine Kachel mit Ortsnamen (Schrift im Worker) */for(const [k,c] of chunks){if(!(c instanceof ImageBitmap))continue;const [cx,cy]=k.split(',').map(Number),hat=(G.labels||[]).some(l=>l.x>=cx*CHK&&l.x<cx*CHK+CHK&&l.y>=cy*CHK&&l.y<cy*CHK+CHK);if(!key||hat&&!lab){key=k;lab=hat}if(lab)break}if(!key)return {an,key};
