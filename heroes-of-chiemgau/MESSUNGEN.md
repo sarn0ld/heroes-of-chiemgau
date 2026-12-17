@@ -313,3 +313,10 @@ Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeff
 - **Originale der Codex-Bilder:** Das sind PNGs in 1254 px unter `~/.codex/generated_images/`.
   - Im Repo liegen nur die verkleinerten WebP (512 px).
   - Die Originale werden bewusst nicht gesichert (Entscheidung des Spielers). Wer ein Bild später neu zuschneiden oder als Vorlage nehmen will, nimmt das WebP aus `img/`. Als Vorlage für Codex reicht das.
+
+
+## Grafik wie am Handy messen (12/2026)
+
+`node tools/gpu-messung.js 3 [datei]` startet Chromium mit GPU-Prozess über SwiftShader (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --enable-gpu-rasterization`, `channel:'chromium'`, in dieser Umgebung zusätzlich `CHROMIUM_KEEP_GL_SWITCHES=1`, sonst entfernt der Wrapper die Schalter). Ohne das zeichnet das Test-Chromium alles in Software, und die Hänger vom Handy sind nicht zu sehen. Ablauf mit fester Zufallssaat: Start (mit Schieben), Laufen (Held durch Nebel), Schieben (90 Bilder), Zoomen. Ausgabe je Abschnitt: lange Bilder > 50 ms, längstes, Spielcode darin und „Blockade“ (Zeit, die der Hauptthread nach dem Bild auf die GPU wartet – Chromes Canvas-Bremse). Zum Vergleich eine alte Fassung angeben: `git show <commit>:heroes-of-chiemgau/index.html > /tmp/alt.html`.
+
+Gemessen 12/2026 (2 Läufe, Median), vor/nach „Minikarte nur bei offenem Seitenmenü“: Start 26/15 lange Bilder (Blockade 3261/103 ms), Laufen 16/14 (2608/37 ms), Schieben 25/0 (1767/37 ms), Zoomen 17/5 (1033/29 ms). Übrige lange Bilder bei Start, Laufen und Zoomen sind echte GPU-Arbeit von SwiftShader (Hauptthread frei); wie viel davon am Gerät bleibt, zeigt das Grafik-Protokoll (Feld 10 = Blockade).

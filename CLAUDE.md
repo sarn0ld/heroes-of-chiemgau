@@ -33,6 +33,7 @@ node tests/duell.js 150                # Fraktionen gegeneinander (Siegquote je 
 node tests/anschluss.js 24             # wie oft sich Kreaturen anschließen/fliehen, ~1–2 min
 node tools/kampf-groessen.js <ordner>  # Bild: Einheitengrößen im Kampf (eine Fraktion neben anderen)
 node tests/fairness-hb.js 64 normal 100 dreh   # Hinterm Berg: 4 Computer, Siege je Tal und Sitzplatz, Tag des Durchbruchs, Stärke an Tag 14/21/28; 64 Partien ≈ 1 min (MENSCH=6,0.7,3 davor: vier „Menschen“)
+node tools/gpu-messung.js 3 [datei]    # Grafik wie am Handy (GPU-Prozess über SwiftShader): immer gleicher Ablauf Start/Laufen/Schieben/Zoomen mit fester Saat, lange Bilder und Blockade je Abschnitt; ~25 s je Lauf, mit alter Datei vergleichbar
 node tests/fairness-ffa.js 12 16 80    # große Karte, jeder gegen jeden (4 und 6 Spieler) und 1 gegen 1 (Wasserburg–Kufstein): Siege je Startort; 80 Duelle ≈ 1 min
 cd server && npx --no-install wrangler deploy   # Online-Server von Hand (sonst automatisch per Workflow beim Push auf main)
 ```
