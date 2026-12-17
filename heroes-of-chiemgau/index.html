@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a140e">
@@ -121,7 +121,7 @@ table.st td{padding:1px 6px}
 .spellb{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 .spellb .btn{text-align:left}
 textarea{background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;font-family:inherit;font-size:14px;padding:6px;border-radius:3px}
-html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}/* kein Seitenzoom per zwei Finger und kein Doppeltipp-Zoom: landete beim Kartenzoomen ein Finger auf einer Leiste, zoomte der Browser die Seite mit, und der nächste Tipp unten kam nicht an */
 #cv{touch-action:none}
 #status:empty{display:none}
 #mhud,#mact,#sideX{display:none}
@@ -1309,7 +1309,11 @@ function perfRec(t,work){const P=PERF;if(!P)return;const chp=UI.chp||0,chv=UI.ch
  P.f.push([Math.round(t-P.t0),P.lt?Math.round(t-P.lt):0,Math.round(work*10)/10,bits,chp-P.chp,chv-P.chv,Math.round(UI.z*100),Math.round(UI.cam.x),Math.round(UI.cam.y),Math.round(PST.px/1000),PST.ob,PST.ch]);PST.px=PST.ob=PST.ch=0;P.lt=t;P.chp=chp;P.chv=chv;if(P.f.length>PERF_N)P.f.splice(0,200)}
 function perfShot(c,w){try{if(!c||!c.width)return null;const k=Math.min(1,w/c.width),t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const u=t.toDataURL('image/jpeg',.75);cvFree(t);return u}catch(e){return null}}
 addEventListener('error',e=>perfEv('fehler',String(e.message).slice(0,200),String(e.filename||'').slice(-30)+':'+e.lineno));addEventListener('unhandledrejection',e=>perfEv('fehler',String(e.reason&&e.reason.message||e.reason).slice(0,200)));
-addEventListener('touchstart',e=>perfEv('fingerAuf',e.touches.length),{passive:true,capture:true});addEventListener('touchend',e=>perfEv('fingerAb',e.touches.length),{passive:true,capture:true});
+addEventListener('touchstart',e=>perfEv('fingerAuf',e.touches.length),{passive:true,capture:true});
+/* Fehlersuche: Tipp auf einen Knopf der unteren Leiste ohne Klick (verloren) und Seitenzoom des Browsers ins Protokoll */
+let perfTip=null;addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mact button');if(!b||!perfOn())return;const t=performance.now();perfTip=t;setTimeout(()=>{if(perfTip===t)perfEv('tippVerloren',b.textContent.trim().slice(0,12),'finger '+PT.size,pinch?'zoom':'',dragged?'gezogen':'',window.visualViewport?Math.round(visualViewport.scale*100):'')},700)},{capture:true});
+addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#mact'))perfTip=null},{capture:true});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs(visualViewport.scale-1)>0.01)perfEv('seitenZoom',Math.round(visualViewport.scale*100))});addEventListener('touchend',e=>perfEv('fingerAb',e.touches.length),{passive:true,capture:true});
 function wkOn(){if(WK===false)return false;if(!WK&&wkAus()){WK=false;return false}
  if(!WK){try{if(UI.noWorker||typeof OffscreenCanvas!=='function'||typeof Worker!=='function'||typeof createImageBitmap!=='function'){WK=false;return false}
    const t=new OffscreenCanvas(1,1);if(!t.getContext('2d')||!t.transferToImageBitmap){WK=false;return false}
