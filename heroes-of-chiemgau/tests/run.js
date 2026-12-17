@@ -2094,7 +2094,7 @@ T('darstellung: am Handy wird die Minikarte nur bei offenem Seitenmenü gemalt (
  ok(r.mobile,'kein Handy-Modus');eq(r.zu,0,'Minikarte bei zugeklapptem Menü gemalt');ok(r.auf>0,'Minikarte bei offenem Menü nicht gemalt')});
 T('übersicht: am Handy füllt das Seitenmenü die ganze Breite, die Minikarte die Menübreite; Doppeltipp springt hin und schließt, ein Tipp nicht; zugeklappt ist die Minikarte freigegeben',async pg=>{
  await pg.setViewportSize({width:375,height:635});
- const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;await sleep(600);A.side(true);await sleep(400);const fr=()=>new Promise(q=>requestAnimationFrame(q));
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;await sleep(600);A.side(true);await sleep(400);for(let k=0;k<40&&$('#side').getBoundingClientRect().left>1;k++)await sleep(50);/* Menü gleitet herein (0,2 s, unter Last länger) */const fr=()=>new Promise(q=>requestAnimationFrame(q));
   const sd=$('#side').getBoundingClientRect(),m=$('#mini'),mr=m.getBoundingClientRect();const cvW=m.width;
   const ev=(t,id,x,y)=>m.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:id===1}));
   const tip=(x,y)=>{ev('pointerdown',1,x,y);ev('pointerup',1,x,y)};
@@ -2135,6 +2135,9 @@ T('übersicht: am Handy verschiebt Wischen über die Minikarte die Karte nicht (
   await sleep(450);ev('pointerdown',x,y);ev('pointerup',x,y);await sleep(50);const c2=cam();
   return {c0,c1,c2,offen:$('#side').classList.contains('open'),ta:getComputedStyle(m).touchAction}});
  eq(r.c1,r.c0,'Wischen hat die Karte verschoben');ok(r.c2!==r.c0,'Fingertipp verschiebt die Karte nicht');ok(r.offen,'Menü geschlossen');eq(r.ta,'pan-y','Minikarte lässt senkrechtes Wischen nicht durch')});
+T('übersicht: kein Ziehen zum Neuladen – Seite, Seitenmenü und Dialoge geben das Weiterziehen am Ende nicht an den Browser weiter',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();A.side(true);await sleep(200);const o=el=>getComputedStyle(el).overscrollBehaviorY;const a={html:o(document.documentElement),body:o(document.body),side:o($('#side'))};A.side(false);A.heroInfo&&(UI.sel=__h().id,A.heroInfo());await sleep(300);const p=$('#modal .panel')||$('#modal');a.dialog=o(p);closeModal();return a});
+ eq(r.html,'none','Seite');eq(r.body,'none','Seite (body)');eq(r.side,'contain','Seitenmenü');eq(r.dialog,'contain','Dialog')});
 T('übersicht: kleines iPhone 375×635 – Rohstoffe oben im Seitenmenü passen auch sechsstellig mit sechsstelligem Einkommen in ihre Spalten',async pg=>{
  await pg.setViewportSize({width:375,height:635});
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];for(const k of RES)P.res[k]=999999;const inc0=window.income;window.income=()=>({gold:123456,wood:123456,ore:123456,crystal:123456});A.side(true);await sleep(300);renderSide();await sleep(100);
