@@ -1,13 +1,13 @@
 // Fairness der quadratischen Zufallskarten (12/2026): alle Plätze Computer, Stärke je Startplatz an Tag 15 und 30, Sieger bzw. vorn liegendes Team.
 // Aufruf: node tests/fairness-zufall.js <stufe x|s|m|l|r|g> <partien> [ffa|teams] [normal|hard|...] [spieler]
-//   teams = zwei gleich große Teams (z. B. 5 gegen 5), ffa = jeder gegen jeden. Spieler: Standard = Höchstzahl der Stufe.
+//   teams = zwei gleich große Teams (z. B. 5 gegen 5, erst alle aus Team 1, dann Team 2), wechsel = zwei Teams mit abwechselnder Zugreihenfolge, ffa = jeder gegen jeden. Spieler: Standard = Höchstzahl der Stufe.
 // Ausgabe: je Platz mittlere Stärke in % des Partie-Durchschnitts (Tag 15/30), Siege bzw. „vorn“ je Platz und je Team, Streuung der Startplätze.
 const {chromium}=require('playwright'),path=require('path'),url=require('url');
 const [K='m',N='10',MODE='ffa',DIFF='normal',NP='']=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();pg.on('pageerror',e=>console.log('Fehler:',e.message));
  await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(400);
  const all=[];for(let g=0;g<+N;g++){const r=await pg.evaluate(async([K,MODE,DIFF,NP])=>{UI.sim=true;const [n,,mx]=RSZ[K],np=+NP||mx;
-   const pl=Array.from({length:np},(_,i)=>({ai:true,fac:FACS[Math.floor(Math.random()*3)],team:MODE==='teams'?(i<np/2?1:2):i+1}));
+   const pl=Array.from({length:np},(_,i)=>({ai:true,fac:FACS[Math.floor(Math.random()*3)],team:MODE==='teams'?(i<np/2?1:2):MODE==='wechsel'?i%2+1:i+1}));
    A.startWith({w:n,h:n,diff:DIFF,players:pl});UI.autoplay=true;
    const str=p=>G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar)+500,0);
    const snap={};UI.simMaxDay=31;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
@@ -21,7 +21,7 @@ const [K='m',N='10',MODE='ffa',DIFF='normal',NP='']=process.argv.slice(2);
  const avg=d=>{const s=new Array(np).fill(0);let c=0;for(const r of all){const a=r[d];if(!a)continue;rel(a).forEach((v,i)=>s[i]+=v);c++}return s.map(v=>Math.round(v/Math.max(1,c)))};
  const spread=d=>{let t=0,c=0;for(const r of all){const a=r[d];if(!a)continue;const x=rel(a);t+=x.reduce((q,v)=>q+Math.abs(v-100),0)/x.length;c++}return Math.round(t/Math.max(1,c))};
  const tw={};for(const r of all)tw[r.vorn]=(tw[r.vorn]||0)+1;
- console.log(`\nStufe ${K} (${RSZ_N[K]}), ${np} Spieler, ${MODE==='teams'?'zwei Teams':'jeder gegen jeden'}, ${DIFF}, ${all.length} Partien`);
+ console.log(`\nStufe ${K} (${RSZ_N[K]}), ${np} Spieler, ${MODE==='teams'?'zwei Teams':MODE==='wechsel'?'zwei Teams, abwechselnd':'jeder gegen jeden'}, ${DIFF}, ${all.length} Partien`);
  console.log('Stärke je Platz Tag 15 (% des Durchschnitts):',avg('s15').join(' / '));
  console.log('Stärke je Platz Tag 30 (% des Durchschnitts):',avg('s30').join(' / '));
  console.log('Mittlere Abweichung vom Durchschnitt innerhalb einer Partie: Tag 15',spread('s15')+' %, Tag 30',spread('s30')+' %');
