@@ -2733,6 +2733,7 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);let n=0,m=0;for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;m++;if(!fog[idx(nx,ny)])n++}
    if(fog[i]&&!n)continue;const dx=R(x*TS-o0.x),dy=R(y*TS-o0.y),dw=R((x+1)*TS-o0.x)-dx,dh=R((y+1)*TS-o0.y)-dy;
    if(!fog[i]&&n===m)ctx.fillRect(dx,dy,dw,dh);else ctx.drawImage(fs,x*k,y*k,k,k,dx,dy,dw,dh)}
+  /* jenseits des Kartenrands dunkel: die Geländekacheln ragen dort ein halbes Pixel über (gegen Fugen) – an aufgedeckten Kartenrändern sah man das als helle Linie (Kampagne am iPhone, 12/2026) */{const ex=R(G.W*TS-o0.x),ey=R(G.H*TS-o0.y),rx=vx+vw-o0.x+TS,ry=vy+vh-o0.y+TS;if(vx+vw>G.W*TS-TS)ctx.fillRect(ex,vy-o0.y-TS,rx-ex,vh+2*TS);if(vy+vh>G.H*TS-TS)ctx.fillRect(vx-o0.x-TS,ey,vw+2*TS,ry-ey);if(vx<TS)ctx.fillRect(vx-o0.x-TS,vy-o0.y-TS,R(-o0.x)-(vx-o0.x-TS),vh+2*TS);if(vy<TS)ctx.fillRect(vx-o0.x-TS,vy-o0.y-TS,vw+2*TS,R(-o0.y)-(vy-o0.y-TS))}
   ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq}
 }
 function drawDynamic(){
