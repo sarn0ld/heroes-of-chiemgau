@@ -1451,8 +1451,8 @@ function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k
 /* begrenzt nach Fläche (BLC_MAX Pixel) statt nach Anzahl; zuletzt Benutztes bleibt (beim Start entstehen Kacheln in zwei Größen abwechselnd – leeren beim Größenwechsel ließ alle Übergänge immer wieder neu entstehen) */
 const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
 function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
-function blendTile(nk,dx,dy,ox,oy,TW,kurz){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(kurz?'k':'')+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
- const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=kurz?0.45:0.6;/* kurz: schmales Wasser (sonst verschwand es unter dem Übergang von beiden Seiten); den breiteren weichen Verlauf (0,85) wollte der Spieler nicht (12/2026) *//* Übergang reicht weiter ins Nachbarfeld (vorher 0,6 und steil, 12/2026) */
+function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
+ const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;/* breiterer weicher Verlauf (0,85) probiert und verworfen: Einzelfelder und schmale Bäche verschwammen (Spieler, 12/2026) *//* Übergang reicht weiter ins Nachbarfeld (vorher 0,6 und steil, 12/2026) */
  t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
@@ -1473,7 +1473,7 @@ function blendTerrain(c,each){
    if(nk===me||TPR[nk]<TPR[me])continue;
    if(dx&&dy&&(texKey(idx(x+dx,y))===nk||texKey(idx(x,y+dy))===nk))continue;
    (L||(L=[])).push([TPR[nk],nk,dx,dy])}
-  /* nach Rangfolge malen, niedrigste zuerst: sonst übermalte z. B. das Wiesenstück das Schneestück, und neben dem Schneefeld entstand eine harte Kante (12/2026) */if(L){if(L.length>1)L.sort((p,q)=>p[0]-q[0]);const has=(a,b)=>L.some(q=>q[2]===a&&q[3]===b),kurz=me==='water'&&(has(1,0)&&has(-1,0)||has(0,1)&&has(0,-1));/* Wasser, das von zwei gegenüberliegenden Seiten überblendet wird (Einzelfeld, ein Feld breiter Bach): kurzer Verlauf, damit man sieht, dass man dort nicht laufen kann – bei anderem Gelände ergäbe das harte Kanten zum Nachbarn */for(const q of L){const t=blendTile(q[1],q[2],q[3],x%4,y%4,TW,kurz);if(t)c.drawImage(t,x*TS,y*TS,TS,TS)}}})}
+  /* nach Rangfolge malen, niedrigste zuerst: sonst übermalte z. B. das Wiesenstück das Schneestück, und neben dem Schneefeld entstand eine harte Kante (12/2026) */if(L){if(L.length>1)L.sort((p,q)=>p[0]-q[0]);for(const q of L){const t=blendTile(q[1],q[2],q[3],x%4,y%4,TW);if(t)c.drawImage(t,x*TS,y*TS,TS,TS)}}})}
 function drawTerrainRegion(c,X0,Y0,X1,Y1){
  X0=Math.max(0,X0);Y0=Math.max(0,Y0);X1=Math.min(G.W-1,X1);Y1=Math.min(G.H-1,Y1);
  const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))},SC=c.getTransform().a||1;
