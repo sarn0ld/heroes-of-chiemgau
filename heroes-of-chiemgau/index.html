@@ -45,6 +45,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .sextra{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .sfoot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.sfoot .btn{margin:0;white-space:nowrap;padding-left:4px;padding-right:4px}
 .sres{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:5px 6px;border-radius:8px;background:rgba(0,0,0,.25)}.sres>div{display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}.sres b{font-size:13px;color:#ffe6a8}.sres span{font-size:10px;color:#8fc77a}/* klein: Bestand und Einkommen pro Tag in einer Zeile */
+/* Seitenmenü: drei Schriftstufen statt sechs – 18 Titel, 16 Überschriften/Namen/Werte, 14 Text; nur Truppenzahlen, Stufe und Einkommen 12 */
+#side #sTop>h3{font-size:18px}#side h3.tsech{font-size:16px}#side .tsum{font-size:14px}
+#sTop .small,#sTop .sgame{font-size:14px;line-height:1.35}
+.sres b{font-size:14px}.sres span{font-size:12px}
+.sname b{font-size:16px}.sname>span{font-size:14px}
+.smp,.sbars{font-size:14px}
+.sarmy{font-size:12px}.sarmy .small{font-size:12px}
+.sstats .chip{font-size:16px}
+#side .sdet .perks,#side .sdet .chips .chip{font-size:14px}.sarts .small{font-size:14px}
+.sbtn4 .btn{font-size:13px}#side .sfoot .btn{font-size:15px}#side .sextra .btn{font-size:15px}
+.slist>.small{font-size:14px}
 /* Schließen-Kreuz als Linien statt Zeichen: iOS malt ✖ als graues Emoji */
 .xbtn,#sideX{font-size:0!important;color:transparent!important}.xbtn::before,.xbtn::after,#sideX::before,#sideX::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:3px;border-radius:2px;background:#f3dfa6;box-shadow:0 1px 1px #0008;transform:translate(-50%,-50%) rotate(45deg)}.xbtn::after,#sideX::after{transform:translate(-50%,-50%) rotate(-45deg)}
 #side h3{margin:2px 0 4px;font-size:15px;color:var(--gold);border-bottom:1px solid #5a4422;padding-bottom:2px}
