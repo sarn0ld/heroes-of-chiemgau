@@ -2594,7 +2594,7 @@ function drawMapInner(){
 const PREP_MS=10,PREP_MS0=30,PREP_PAINT=400;/* ohne Kartenbild (Start) etwas mehr je Bild: dort wird ohnehin noch nicht geschoben */
 function mapPrep(){const sVW=VW,sVH=VH;VW=MW();VH=MH();try{
  const cam=UI.cam,dpr=cv.width/VW,sp=cv.width*cv.height,mf=Math.min(.3,(Math.sqrt(9e6/sp)-1)/2);if(mf<.08)return true;
- const mx=Math.round(VW*mf),my=Math.round(VH*mf),sameK=layer&&layer.key===layerKey();
+ const mx=Math.round(VW*mf),my=Math.round(VH*mf),k0=layerKey();if(layer&&layer.key!==k0)layerFogPatch(k0);/* nur Nebel geändert: flicken statt neu bauen – auch hier, nicht nur im Zeichenweg (sonst baute das Laufen das Bild bei jedem Schritt neu, 12/2026) */const sameK=layer&&layer.key===k0;
  /* ohne passendes Kartenbild (erster Aufbau, Inhalt geändert): buildLayer baut die Kacheln und malt das Bild erst, wenn alle da sind – wie im Zeichenweg, nur ohne den Bildschirm jedes Mal neu zu malen */
  const exact=sameK&&layer.z===UI.z&&layer.dpr===dpr&&layer.cv.width===Math.round((VW+2*mx)*dpr)&&layer.cv.height===Math.round((VH+2*my)*dpr);
  if(exact&&(moving()||Math.abs(cam.x-mx-layer.x)>mx/2||Math.abs(cam.y-my-layer.y)>my/2))return true;
