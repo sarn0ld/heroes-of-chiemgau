@@ -2147,6 +2147,7 @@ T('darstellung: weit herausgezoomt malt die Karte mit 1,5-facher statt 2-facher 
  eq(r.vor,2,'vorher');eq(r.fern,1.5,'weit herausgezoomt');eq(r.nah,2,'wieder hineingezoomt');eq(r.kampf,2,'im Kampf')},{serial:true});
 T('darstellung: am aufgedeckten Kartenrand schaut keine helle Linie über den Rand hinaus (auch weit herausgezoomt mit 1,5-facher Pixeldichte)',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;const out=[];
+  /* Figuren in den äußersten zwei Reihen/Spalten wegräumen: Ring und Schatten eines Monsters am Rand ragen zu Recht ein paar Pixel hinaus – gesucht sind Nähte im Gelände (sonst rot, wenn die Zufallskarte dort ein Monster hinstellt, 12/2026) */G.objs=G.objs.filter(o=>o.x<G.W-2&&o.y<G.H-2);for(const h of G.heroes)if(h.x>=G.W-2||h.y>=G.H-2){h.x=Math.min(h.x,G.W-3);h.y=Math.min(h.y,G.H-3)}layer=null;UI.lastSig=null;
   for(const z of [0.4,1]){setZoom(z,180,300);UI.zoomT=0;await sleep(400);UI.cam.x=G.W*TS-MW()+40;UI.cam.y=G.H*TS-MH()+40;clampCam();UI.lastSig=null;let v=-1,n=0;for(let i=0;i<300&&n<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)n++;else n=0;v=UI.chv;await sleep(50)}
    const kp=cv.width/VW,ex=Math.round((G.W*TS-UI.cam.x)*UI.z*kp),ey=Math.round((G.H*TS-UI.cam.y)*UI.z*kp),d=ctx.getImageData(0,0,cv.width,cv.height).data;
    let hell=0;for(let y=ey;y<Math.min(cv.height,ey+3);y++)for(let x=0;x<Math.min(ex,cv.width);x++){const i=(y*cv.width+x)*4;if(d[i]+d[i+1]+d[i+2]>45)hell++}
