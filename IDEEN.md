@@ -189,6 +189,14 @@ Noch nicht besprochen, nur festgehalten. Beides ist groß und braucht wie die dr
 
 ### Eine gigantische Karte
 
+**Plan (Spieler, 12/2026):**
+
+- **Teil 1 – Zufallskarten neu (in Arbeit, 12/2026):** quadratische Stufen (fairer: zu viert hat jeder gleich weit zu den Nachbarn; passt besser in die Minikarte; im Genre-Vorbild auch quadratisch) – Winzig 36×36 (2 Spieler), Klein 48×48 (4), Mittel 64×64 (4), Groß 84×84 (6), Riesig 112×112 (8), Gigantisch 140×140 (10). Startorte gleichmäßig auf einem Ring nahe dem Rand, Verbündete nebeneinander; neutrale Städte (etwa eine je 1600 Felder) und bewachte Minen wachsen mit der Fläche, Stadtnamen eindeutig; 10 Spielerfarben, bis zu 10 Teams (auch jeder gegen jeden zu zehnt); Einrichtung mit Voreinstellungen (gleich ein paar Computergegner, „Gigantisch“ als 5 gegen 5); Server bis 10 Plätze (für 5 gegen 5 online mit Freunden, auch 10 Menschen wochenlang). Gemessen vorher (Chromium): 160×120 mit 10 Computern knapp 1 s je Tag, Spielstand gepackt ~50 KB, Zeichenspeicher am iPhone mini höchstens ~88 MB (wie die große Karte). Messung der Fairness: `node tests/fairness-zufall.js <stufe> <partien> [ffa|teams]`.
+- **Teil 2 – „Bayern gegen Tirol“ (gespiegelt, Kufstein in der Mitte):** vorerst nicht (Spieler, 12/2026).
+- **Stattdessen als Nächstes danach: Team-„Hinterm Berg“** – wie „Hinterm Berg“ (vier gleiche, gedrehte Täler um eine umkämpfte Mitte), aber **4 Teams × 2 Spieler**, jedes Team startet im selben Tal; etwa so groß wie „Riesig“ (112×112). Namensvorschläge: **„Seilschaften“** (Favorit: zu zweit am Seil), „Spezln hinterm Berg“, „Zwoa im Tal“, „Bergkameraden“.
+
+Ursprüngliche Notizen:
+
 Heute ist „Haberer & Habsburger“ die größte Karte (86×80, bis 6 Spieler). Wunsch: deutlich größer.
 
 Was daran hängt:
