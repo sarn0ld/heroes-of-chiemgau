@@ -1452,14 +1452,14 @@ function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k
 const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
 function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
 function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
- const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;
+ const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.85;/* Übergang reicht weit ins Nachbarfeld (vorher 0,6 und steil: wirkte wie eine harte Kante, 12/2026) */
  t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
  if(dx&&dy){const cx=dx>0?TW:0,cy=dy>0?TW:0;gr=g.createRadialGradient(cx,cy,0,cx,cy,TW*D*1.05)}
  else if(dx){gr=dx>0?g.createLinearGradient(TW,0,TW*(1-D),0):g.createLinearGradient(0,0,TW*D,0)}
  else{gr=dy>0?g.createLinearGradient(0,TW,0,TW*(1-D)):g.createLinearGradient(0,0,0,TW*D)}
- gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.12,'rgba(0,0,0,.9)');gr.addColorStop(.5,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,TW,TW);
+ gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.25,'rgba(0,0,0,.78)');gr.addColorStop(.55,'rgba(0,0,0,.42)');gr.addColorStop(.8,'rgba(0,0,0,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');/* gleichmäßig auslaufend */g.fillStyle=gr;g.fillRect(0,0,TW,TW);
  // unregelmäßiger Rand
  g.globalCompositeOperation='destination-out';const i=ox*7+oy*13+(dx+1)*3+(dy+1)*29,j=i*31+5;
  for(let k=0;k<4;k++){const h1=hash(i*8+k,j),h2=hash(j*8+k,i);const t2=0.15+h1*0.7;let px,py;
@@ -1467,12 +1467,27 @@ function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+T
   const r=TW*(.08+h2*.1),rg=g.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(px-r,py-r,2*r,2*r)}
  while(blcPx>BLC_MAX&&BLC.size){const k0=BLC.keys().next().value,o=BLC.get(k0);BLC.delete(k0);blcPx-=o.width*o.height;cvFree(o)}BLC.set(key,t);blcPx+=TW*TW;return t}
 function blendTerrain(c,each){
- const sc=c.getTransform().a||1,TW=Math.ceil(TS*sc);
- each((x,y,i)=>{const me=texKey(i);
-  for(const [dx,dy] of D8){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny),nk=texKey(j);
-   if(nk===me||TPR[nk]<TPR[me])continue;
-   if(dx&&dy&&(texKey(idx(x+dx,y))===nk||texKey(idx(x,y+dy))===nk))continue;
-   const t=blendTile(nk,dx,dy,x%4,y%4,TW);if(t)c.drawImage(t,x*TS,y*TS,TS,TS)}})}
+ /* Übergänge (12/2026 neu): je Feld werden die Geländearten der 3×3-Nachbarschaft in Rangfolge übereinandergelegt – unten die niedrigste ganz, darüber jede höhere mit einer Maske, die zwischen den vier Ecken des Felds weich verläuft (Eckwert = Anteil der vier Felder an dieser Ecke, die mindestens so hoch sind).
+    Die Masken zweier Nachbarfelder treffen sich an der gemeinsamen Ecke mit demselben Wert – darum gibt es keine Kästchen mehr; vorher blendete jedes Feld einzeln von jeder Seite, und wo die Stücke endeten, entstanden harte Kanten. */
+ const sc=c.getTransform().a||1,TW=Math.ceil(TS*sc),P=k=>TPR[k]==null?4:TPR[k];
+ const MK=blendTerrain.mk||(blendTerrain.mk=new Map());
+ const mask=(a,b,e,d)=>{/* Maske 16×16: zwischen den Ecken verlaufend, zur Feldgrenze hin steiler (schmaler weicher Saum statt Verwaschen über zwei Felder), innen leicht unregelmäßig; hängt nur von den Eckwerten ab – einmal je Kombination (höchstens 625 winzige Bilder) */
+  const mk=a*125+b*25+e*5+d;let m=MK.get(mk);if(m)return m;const R=16,R2=R+2;m=document.createElement('canvas');m.width=m.height=R2;const mg=m.getContext('2d'),im=mg.createImageData(R2,R2),A=a/4,B=b/4,E=e/4,D=d/4;/* 1 Pixel Rand mit wiederholten Randwerten: beim Hochskalieren zieht das Weichzeichnen sonst Durchsichtiges von außen herein (feine Linien an den Feldrändern) */
+  for(let qy=0;qy<R2;qy++)for(let qx=0;qx<R2;qx++){const px=Math.min(R-1,Math.max(0,qx-1)),py=Math.min(R-1,Math.max(0,qy-1)),u=(px+.5)/R,v=(py+.5)/R;let w=A*(1-u)*(1-v)+B*u*(1-v)+E*u*v+D*(1-u)*v;w+=(hash(mk*7+px*31+py*977,3)-.5)*.35*Math.min(1,u*(1-u)*v*(1-v)*24)/* Unregelmäßigkeit nur innen – an den Feldrändern müssen die Masken der Nachbarn genau zusammenpassen */;let q2=Math.min(1,Math.max(0,(w-.5)*2.4+.5));q2=q2*q2*(3-2*q2);im.data[(qy*R2+qx)*4+3]=Math.round(q2*255)}
+  mg.putImageData(im,0,0);MK.set(mk,m);return m};
+ /* Maske in Feldgröße vorskaliert (je Größe nur die benutzten Kombinationen, bis 96 px; größer wird jedes Mal skaliert) */const MT=blendTerrain.mt||(blendTerrain.mt=new Map());const maskT=(a,b,e,d)=>{const m=mask(a,b,e,d);if(TW>96)return null;const key=(a*125+b*25+e*5+d)*1000+TW;let t=MT.get(key);if(t)return t;if((blendTerrain.mtPx||0)+TW*TW>1.5e6){for(const v of MT.values())cvFree(v);MT.clear();blendTerrain.mtPx=0}/* höchstens ~6 MB (älteres iPhone) */t=document.createElement('canvas');t.width=t.height=TW;blendTerrain.mtPx=(blendTerrain.mtPx||0)+TW*TW;const g=t.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(m,1,1,16,16,0,0,TW,TW);MT.set(key,t);return t};
+ /* eine wiederverwendete Zeichenfläche je Größe: Textur hinein, Maske darüber, dann aufs Kachelbild (statt je Kombination ein eigenes Zwischenbild – das waren zu viele für den begrenzten Zwischenspeicher) */
+ let S=blendTerrain.sc;if(!S||S.width!==TW){if(S)cvFree(S);S=blendTerrain.sc=document.createElement('canvas');S.width=S.height=TW}const sg=S.getContext('2d');if(!sg){gfxLow();return}sg.imageSmoothingEnabled=true;sg.imageSmoothingQuality='low';
+ const TX={};const tx=k=>{if(k in TX)return TX[k];const t0=gtex(k);return TX[k]=t0?scaled(t0,4*TW):null};
+ const mt=(k,a,b,e,d,x,y)=>{const t=tx(k);if(!t)return;const sw=t.width/4,sh=t.height/4,ox=x%4,oy=y%4;
+  if(a+b+e+d>=16){c.drawImage(t,ox*sw,oy*sh,sw,sh,x*TS,y*TS,TS,TS);return}/* genau ins Feld: ein halbes Pixel Überlappung ragte ins Feld darunter und blieb dort als feine Linie stehen (die Grundtextur darunter deckt Haarlinien schon ab) */
+  sg.globalCompositeOperation='copy';sg.imageSmoothingEnabled=false;sg.drawImage(t,ox*sw,oy*sh,sw,sh,0,0,TW,TW);/* Textur 1:1, ohne Weichzeichnen – sonst blieben an den Rändern halbdurchsichtige Pixelstreifen (feine Linien) */sg.imageSmoothingEnabled=true;sg.globalCompositeOperation='destination-in';{const mt2=maskT(a,b,e,d);if(mt2)sg.drawImage(mt2,0,0,TW,TW);else sg.drawImage(mask(a,b,e,d),1,1,16,16,0,0,TW,TW)}c.drawImage(S,x*TS,y*TS,TS,TS)};
+ each((x,y,i)=>{const me=texKey(i),nb=new Array(9);let lo=me,diff=false;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,k=inMap(nx,ny)?texKey(idx(nx,ny)):me;nb[(dy+1)*3+dx+1]=k;if(k!==me)diff=true;if(P(k)<P(lo))lo=k}
+  if(!diff)return;
+  const ec=(k,cx,cy)=>(P(nb[4])>=P(k))+(P(nb[4+cx])>=P(k))+(P(nb[4+cy*3])>=P(k))+(P(nb[4+cx+cy*3])>=P(k));/* Ecke links/rechts (cx) oben/unten (cy) */
+  const keys=[...new Set(nb)].sort((p,q)=>P(p)-P(q));
+  for(const k of keys){const a=k===lo?4:ec(k,-1,-1),b=k===lo?4:ec(k,1,-1),e=k===lo?4:ec(k,1,1),d=k===lo?4:ec(k,-1,1);if(k===lo&&k===me)continue;if(!(a||b||e||d))continue;mt(k,a,b,e,d,x,y)}})}
 function drawTerrainRegion(c,X0,Y0,X1,Y1){
  X0=Math.max(0,X0);Y0=Math.max(0,Y0);X1=Math.min(G.W-1,X1);Y1=Math.min(G.H-1,Y1);
  const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))},SC=c.getTransform().a||1;
