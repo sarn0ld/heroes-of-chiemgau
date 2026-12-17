@@ -758,7 +758,7 @@ T('menü: Seitenmenü nennt Karte und wer gegen wen spielt; Hauptmenü verlässt
  ok(/Chiemgau/.test(r.top)&&/Stefan/.test(r.top)&&/gegen/.test(r.top),'Seitenmenü: '+r.top);ok(r.gone,'Spiel noch offen');ok(!r.back,'„Zurück zum Spiel“ noch da');ok(r.resume,'„Weiterspielen“ fehlt');ok(!r.side,'Seitenmenü offen');eq(r.bar,'','Leiste unten noch sichtbar');ok(!/Losgehen|Zug beenden/.test(r.sideTxt),'Seitenmenü hat noch Losgehen/Zug beenden');ok(r.x.length>0,'Schließen-Knopf im Seitenmenü leer')});
 T('menü: Held im Seitenmenü antippen wählt ihn aus und lässt das Seitenmenü offen',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=9999;const h1=__h();h1.x+=1;const h2=hireHero(t);UI.sel=h1.id;A.side(true);await sleep(200);
-  const tiles=[...document.querySelectorAll('#side .ptile')];const b=tiles.find(x=>(x.getAttribute('onclick')||'').includes('selHero('+h2.id));b.click();await sleep(200);
+  const tiles=[...document.querySelectorAll('#side .shead')];const b=tiles.find(x=>(x.getAttribute('onclick')||'').includes('heroRow('+h2.id));b.click();await sleep(200);
   return {open:$('#side').classList.contains('open'),sel:UI.sel===h2.id,mobile:UI.mobile}});
  ok(r.mobile,'kein Handy-Format');ok(r.sel,'Held nicht ausgewählt');ok(r.open,'Seitenmenü geschlossen')});
 T('stadt: Leiste unten bleibt sichtbar – nächste Stadt, Bauen und Zug beenden direkt aus der Stadt',async pg=>{
@@ -2112,6 +2112,20 @@ T('übersicht: am Handy füllt das Seitenmenü die ganze Breite, die Minikarte d
  ok(r.offen1&&r.offen2,'ein einfacher Tipp hat das Menü geschlossen');ok(!r.offen3,'Doppeltipp hat das Menü nicht geschlossen');
  ok(Math.abs(r.cx-r.W/2)<6&&Math.abs(r.cy-r.H/2)<6,'Doppeltipp in die Mitte springt nicht zur Kartenmitte: '+JSON.stringify(r));
  eq(r.breiteZu,0,'zugeklappt belegt die Minikarte noch Speicher')});
+T('übersicht: Heldenliste im Seitenmenü – Zeile antippen wählt aus und klappt auf (Werte, Artefakte, Armee), nochmal antippen öffnet die Infos; Bereiche lassen sich zuklappen; Speichern/Laden/Menü bleiben unten sichtbar; nichts ragt seitlich heraus',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start();const t=__myTown(),P=G.players[0];P.res.gold=9999;const h1=__h();h1.arts=['crown'];const h2=hireHero(t);h2.x+=1;UI.sel=h1.id;A.side(true);await sleep(300);
+  const row=id=>[...document.querySelectorAll('#side .shead')].find(b=>(b.getAttribute('onclick')||'').includes('heroRow('+id+')'));
+  const auf1=!!document.querySelector('#side .scard.on .sdet .artc')&&document.querySelectorAll('#side .sdet').length===1&&document.querySelectorAll('#side .sdet .arow7 .slot').length===7;
+  row(h2.id).click();await sleep(200);const sel2=UI.sel===h2.id,dlg1=$('#modal').style.display==='flex',offen=$('#side').classList.contains('open');
+  row(h2.id).click();await sleep(300);const dlg2=$('#modal').style.display==='flex'&&$('#modal').innerText.includes(h2.name);closeModal();await sleep(100);
+  const sd=$('#side');sd.scrollTop=0;await sleep(50);const fb=sd.querySelector('.sfoot').getBoundingClientRect();const footOk=fb.bottom<=635+1&&fb.top>400;
+  const btns=[...sd.querySelectorAll('.sfoot button')].map(b=>b.textContent.trim());
+  let breit=0;for(const el of sd.querySelectorAll('*')){const b=el.getBoundingClientRect();if(b.width&&(b.right>376||b.left<-1))breit++}
+  A.ssec('sh');await sleep(100);const zu=!document.querySelector('#side .scard')||document.querySelector('#side .scard').offsetParent===null;A.ssec('sh');await sleep(100);const wieder=!!document.querySelector('#side .scard')&&document.querySelector('#side .scard').offsetParent!==null;
+  return {auf1,sel2,dlg1,offen,dlg2,footOk,btns,breit,zu,wieder}});
+ ok(r.auf1,'ausgewählter Held nicht mit Werten, Artefakt und sieben Armeefeldern aufgeklappt');ok(r.sel2&&!r.dlg1&&r.offen,'erster Tipp: '+JSON.stringify(r));ok(r.dlg2,'zweiter Tipp öffnet keine Infos');
+ ok(r.footOk,'Speichern/Laden/Menü nicht unten sichtbar');eq(r.btns.join('|'),'Speichern|Laden|Menü','Knöpfe unten');eq(r.breit,0,'Elemente ragen seitlich aus dem Menü');ok(r.zu&&r.wieder,'Bereich „Helden“ lässt sich nicht zu- und aufklappen')});
 T('darstellung: weit herausgezoomt malt die Karte mit 1,5-facher statt 2-facher Pixeldichte, beim Hineinzoomen und im Kampf wieder scharf',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(800);const d=()=>Math.round(cv.width/VW*100)/100;const vor=d();setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);const fern=d();setZoom(1,200,400);UI.zoomT=0;await sleep(600);const nah=d();
   setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);G.mode='combat';await sleep(300);const kampf=d();G.mode='map';return {vor,fern,nah,kampf}});

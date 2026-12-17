@@ -302,7 +302,16 @@ Was daran hängt:
 - **Kein Zoom auf der Minikarte** (Spieler, 12/2026: kam ihm komisch vor – die Minikarte ist die Übersicht, keine zweite Karte; in voller Breite reicht die Auflösung auch auf der großen Karte). Kurz gebaut und wieder herausgenommen.
 - Test „übersicht: am Handy füllt das Seitenmenü …“.
 
-Weiter: 3 und 4.
+**Umgesetzt (12/2026): 4 und Abstände.**
+- Helden als Karten: rundes Porträt mit Ring in Spielerfarbe und Stufe, Name und Klasse, Bewegungsbalken mit Zahl, bis zu vier Truppen; ohne Bewegung ausgegraut. Erstes Tippen wählt aus (Karte rückt hin, Menü bleibt offen), zweites öffnet die Infos (`A.heroRow`).
+- Der ausgewählte Held klappt in seiner Karte auf: vier Werte gleich breit, Eigenschaften, Fähigkeiten, **Artefakte** (Antippen zeigt die Wirkung, `artPop`), Mana und Erfahrung mit Zahlen, sieben Armeefelder, Teilen/Verteilen/Zauber/Infos in einer Reihe. „Infos“ bleibt der Dialog mit großem Porträt, Moral und Glück mit Gründen, Fähigkeiten und Artefakten ausführlich.
+- Städte im selben Stil: Bild, Name, „kann bauen“ (nur wenn heute etwas bezahlbar ist), Garnison.
+- Karte, Helden und Städte sind aufklappbar wie in der Stadt (`secH`/`A.ssec`, gemerkt in `kk_tsec`: `sk`, `sh`, `st`); zugeklappte Karte wird nicht gemalt.
+- Speichern, Laden, Menü in einer Reihe unten fest (Wunsch des Spielers: gleich erreichbar); „Mission neu starten“ und „Grafik-Protokoll“ am Ende der Liste.
+- Gleiche Abstände: 12 px Rand am Handy, 8 px zwischen den Karten, 10 px vor den Überschriften.
+- Test „übersicht: Heldenliste im Seitenmenü …“.
+
+Weiter: 3 (mehr auf der Minikarte), 5 und 6.
 
 ## Fehler zum Beheben
 
