@@ -138,7 +138,7 @@ const kleber=n=>n.tgRufe.filter(r=>r[0]==='sendSticker').map(r=>r[1].sticker.rep
 const mitListe=async(mehr,f)=>{LISTE.unshift(...mehr);try{return await f()}finally{LISTE.splice(0,mehr.length)}};
 
 await T('Testgeräte: Berichte vom Test-iPhone und aus der Vorschau tauchen nirgends auf (Analyse, Übersicht, Online-Partien nur von Testgeräten)',async()=>{
-  wahr(eigen({uid:'265zohaded'})&&eigen({uid:'bhozkk3c9a'})&&!eigen({uid:'cfkj33y3mf'})&&!eigen({})&&!eigen(null),'eigen');
+  wahr(eigen({uid:'265zohaded'})&&eigen({uid:'bhozkk3c9a'})&&eigen({uid:'ecor1besw9'})&&!eigen({uid:'cfkj33y3mf'})&&!eigen({})&&!eigen(null),'eigen');
   wahr(eigenOnline({devs:{0:{uid:'mynppp8udn'},1:{uid:'bhozkk3c9a'}}})&&!eigenOnline({devs:{0:{uid:'mynppp8udn'},1:{uid:'fremd'}}})&&!eigenOnline({devs:{0:{m:'x'}}})&&!eigenOnline({}),'eigenOnline');
   const sp=Object.assign({},SPIELE,{campT:{id:'campT',state:JSON.stringify(stand({camp:{c:'maibaum',m:1,done:[],goal:[]}}))}});
   await mitListe([R('campT',950,{camp:'maibaum:1',uid:'265zohaded'})],async()=>{const n=netz2(sp);try{await sag(env2(),'/analyse kampagne');const g=gesendet(n);gleich(g.length,1);wahr(JSON.stringify(g[0].reply_markup).includes('/b/kampagne/camp1'),'nimmt camp1, nicht das Testgerät');

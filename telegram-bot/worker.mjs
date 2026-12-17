@@ -43,7 +43,7 @@ export const LAENGSTE=/längst|am längsten|lang(e)? gespielt|meisten tage/i;
 export function teilAus(text){const t=String(text||'').toLowerCase().replace(/längst\w*|lang(e)? gespielt/g,'');
   return /alles|ausführlich|lang/.test(t)?'alles':/kampf|kämpf/.test(t)?'kampf':/held/.test(t)?'helden':/verlauf|stärke|kurve/.test(t)?'verlauf':/land|geld|gold|städte|minen/.test(t)?'land':/moment|zeitleiste/.test(t)?'momente':/ziel|aufgabe/.test(t)?'ziele':/urteil|auszeichnung|brezen/.test(t)?'preise':''}
 
-const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports.filter(r=>!eigen(r.meta))};   /* ohne die Testgeräte des Spielers */
+const holListe=async env=>{const l=await holJson(env,(env.SERVER||SERVER)+'/reports?k='+encodeURIComponent(env.REPORT_KEY||'')+'&n=3000');if(!l||!l.reports)throw new Error('Berichtsliste nicht erreichbar');return l.reports.filter(r=>!eigen(r.meta)&&(r.meta||{}).kind!=='grafik')};   /* ohne die Testgeräte des Spielers und ohne Grafik-Protokolle (nur Fehlersuche, keine Partie) */
 const beendet=(g,st)=>g&&g.over&&!eigenOnline(g)&&st&&(st.hist||[]).length>2;
 /* Letzte beendete Partie der Art suchen (oder genau die mit dieser Kennung) und den Bericht bauen; null = nichts gefunden */
 /* Welches Kapitel der Kampagne meint der Text? „Kapitel 4“, „Kapitel IV“, „viertes Kapitel“ oder der Name („Des Abtes Segen“). Liefert die Nummer ab 0, -1 = keines, 99 = gibt es nicht */

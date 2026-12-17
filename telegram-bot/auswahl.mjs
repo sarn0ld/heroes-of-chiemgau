@@ -24,9 +24,9 @@ export function zusatz(L,r,spiel){
 export function tempo(tage,vergleich,vergleichArt){const V=[vergleich,vergleichArt].map(v=>(v||[]).filter(x=>x>0)).find(v=>v.length>=5);if(!V||!(tage>0))return '';
   const n=V.length;return V.filter(x=>x<=tage).length/n<=0.2?'schnell':V.filter(x=>x>=tage).length/n<=0.2?'lang':''}
 
-/* Geräte, deren Berichte Wolpi übergeht (Wunsch des Spielers, 12/2026): das Test-iPhone (App und Safari) und der Browser, in dem die Vorschau läuft.
+/* Geräte, deren Berichte Wolpi übergeht (Wunsch des Spielers, 12/2026): das Test-iPhone (App und Safari, dazu die App der Vorschau) und der Browser, in dem die Vorschau läuft.
    Die Kennungen stehen schon in heroes-of-chiemgau/MESSUNGEN.md → „Wer spielt?“; es sind Zufallswerte je Gerät, keine Namen. */
-export const EIGENE=['265zohaded','mynppp8udn','bhozkk3c9a'];
+export const EIGENE=['265zohaded','mynppp8udn','bhozkk3c9a','ecor1besw9'];
 export const eigen=m=>!!(m&&m.uid&&EIGENE.includes(m.uid));
 /* Online-Partie nur von Testgeräten? (alle bekannten Geräte gehören dazu; ohne Kennungen bleibt die Partie drin) */
 export const eigenOnline=g=>{const d=Object.values((g&&g.devs)||{}).filter(x=>x&&x.uid);return d.length>0&&d.every(x=>EIGENE.includes(x.uid))};
