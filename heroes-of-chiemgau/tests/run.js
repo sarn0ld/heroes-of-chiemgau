@@ -2093,11 +2093,18 @@ T('darstellung: am aufgedeckten Kartenrand schaut keine helle Linie über den Ra
    out.push({z,ex,ey,hell})}return out});
  for(const x of r)ok(x.hell<5,'helle Pixel hinter dem Kartenrand: '+JSON.stringify(x))},{serial:true});
 T('darstellung: die Werkstatt malt die ganze Karte einmal klein mit Texturen – wo beim Herauszoomen noch keine Kachel steht, erscheint sie statt einfarbiger Flächen',async pg=>{
- const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();let ok=false;for(let i=0;i<100&&!ok;i++){await sleep(100);ok=!!(ovTex&&ovTex._terr===G.terr)}if(!ok)return {ok,wk:!!WK};
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();let ok=false;for(let i=0;i<100&&!ok;i++){await sleep(100);ok=!!(ovTex&&ovTex._mk===mapKey(G))}if(!ok)return {ok,wk:!!WK};
   const w=ovTex.width,h=ovTex.height;let n=0;const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){if(im===ovTex)n++;return o.call(this,im,...a)};
   try{dropChunks();setZoom(0.4,180,300);UI.zoomT=0;layer=null;UI.lastSig=null;drawMap()}finally{CanvasRenderingContext2D.prototype.drawImage=o}
   return {ok,w,h,n}});
  ok(r.ok,'keine texturierte Übersicht entstanden: '+JSON.stringify(r));ok(r.w<=2048&&r.h<=2048,'Übersicht zu groß: '+JSON.stringify(r));ok(r.n>0,'fehlende Kacheln nicht aus der texturierten Übersicht gezeichnet: '+JSON.stringify(r))},{serial:true});
+T('darstellung: im Hauptmenü wird die Karte hinter „Weiterspielen“ vorab gemalt und beim Weiterspielen übernommen – ein neues Spiel verwirft sie',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1500);autoSave();G=null;C=null;layer=null;dropChunks();startScreen(false);
+  let ok=false;for(let i=0;i<120&&!ok;i++){await sleep(100);ok=!!UI.preKey&&chunks.size>=4&&!!ovTex&&!WK.jobs.size}
+  const vor={pre:!!UI.preKey,n:chunks.size,ov:!!ovTex};const ov0=ovTex;A.resume();await new Promise(q=>requestAnimationFrame(q));const nach={n:chunks.size,ovGleich:ovTex===ov0&&ovTex._mk===mapKey(G)};
+  /* neues Spiel auf anderer Karte: vorab gemalte Kacheln dürfen nicht stehen bleiben */G=null;layer=null;startScreen(false);await sleep(300);__start({map:'chiemgau'});closeModal();await new Promise(q=>requestAnimationFrame(q));
+  return {ok,vor,nach,neuOv:ovSrc()===ovTex}});
+ ok(r.ok,'nicht vorab gemalt: '+JSON.stringify(r));ok(r.nach.n>=r.vor.n&&r.nach.n>=4,'vorab gemalte Kacheln beim Weiterspielen verworfen: '+JSON.stringify(r));ok(r.nach.ovGleich,'texturierte Übersicht nicht übernommen: '+JSON.stringify(r));ok(!r.neuOv,'neues Spiel zeigt die Übersicht der alten Karte: '+JSON.stringify(r))},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null,lab=false;/* bevorzugt eine Kachel mit Ortsnamen (Schrift im Worker) */for(const [k,c] of chunks){if(!(c instanceof ImageBitmap))continue;const [cx,cy]=k.split(',').map(Number),hat=(G.labels||[]).some(l=>l.x>=cx*CHK&&l.x<cx*CHK+CHK&&l.y>=cy*CHK&&l.y<cy*CHK+CHK);if(!key||hat&&!lab){key=k;lab=hat}if(lab)break}if(!key)return {an,key};

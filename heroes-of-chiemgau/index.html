@@ -1254,7 +1254,7 @@ let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öf
 function gfxLow(){perfEv('gfxLow');if(ovTex){cvFree(ovTex);ovTex=null}if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 const CH_PARTS=2,chunkJobs=new Map();/* halb fertige Kacheln */
 function dropChunks(){for(const c of chunks.values())cvFree(c);for(const j of chunkJobs.values())cvFree(j.c);chunkJobs.clear();chunks=new Map();chunkPx=0;if(WK){WK.gen++;WK.jobs.clear();WK.terr=null}/* Ergebnisse noch laufender Aufträge verwerfen */}
-function renderTerrain(){dropChunks();cvFree(overview);overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
+function renderTerrain(){if(!(UI.preKey&&G&&G.terr&&UI.preKey===mapKey(G)))dropChunks();/* im Menü vorab gemalt (menuPrewarm) und dieselbe Karte: behalten */UI.preKey=null;cvFree(overview);overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
 function chunkScale(){const d=Math.max(1,effDpr()),need=d*(UI.z||1);for(const L of [0.5,0.75,1,1.5,2])if(L>=need*0.9||L>=d)return L;return d}
 let chunkPx=0;
 let seenCache=null,seenKey='';
@@ -1295,7 +1295,7 @@ onmessage=e=>{const m=e.data;
  if(m.t==='img'){const T=m.full?FULL:IMG;if(T[m.k]){for(const v of SCL.values())cvFree(v.c);SCL.clear();sclPx=0;for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}/* nur ein ersetztes Bild macht Zwischenbilder ungültig */T[m.k]=m.b;return}
  if(m.t==='warm'){for(const [k,w] of m.l)if(FULL['g_'+k])scaled(FULL['g_'+k],w);return}
  if(m.t==='map'){G={W:m.W,H:m.H,terr:m.terr,labels:m.labels,map:m.map};WM=m.wm;return}
- if(m.t==='ovr'){const L=m.L,c=new OffscreenCanvas(Math.ceil(G.W*TS*L),Math.ceil(G.H*TS*L)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,0,0);drawTerrainRegion(g,0,0,G.W-1,G.H-1);const b=c.transferToImageBitmap();postMessage({ovr:1,gen:m.gen,b},[b]);return}
+ if(m.t==='ovr'){const L=m.L,c=new OffscreenCanvas(Math.ceil(G.W*TS*L),Math.ceil(G.H*TS*L)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,0,0);drawTerrainRegion(g,0,0,G.W-1,G.H-1);const b=c.transferToImageBitmap();postMessage({ovr:1,gen:m.gen,mk:m.mk,b},[b]);return}
  if(m.t==='chunk'){const t0=performance.now(),L=m.L,n=Math.ceil(CHK*TS*L),c=new OffscreenCanvas(n,n),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-m.cx*CHK*TS*L,-m.cy*CHK*TS*L);
   drawTerrainRegion(g,m.cx*CHK-1,m.cy*CHK-1,m.cx*CHK+CHK,m.cy*CHK+CHK);const b=c.transferToImageBitmap();postMessage({k:m.k,gen:m.gen,b,dt:performance.now()-t0,px:sclPx+blcPx},[b])}};`}
 /* Zum Vergleich abschaltbar: Seite einmal mit ?nowk=1 öffnen (bleibt gespeichert), mit ?nowk=0 wieder an */
@@ -1329,13 +1329,24 @@ function wkSync(){const wb=!!G&&G.map==='wasserburg';if(FULLV===WK.fv&&UI.imgv==
  for(const k in FULL)if(k.startsWith('g_')&&(wb||!/^g_(wbg-|pflaster|leite)/.test(k)))send(k,FULL[k],1);/* Wasserburg-Texturen nur dort (je Textur 1 MB) */
  for(const k of WK_DECO)if(Object.getOwnPropertyDescriptor(IMG,k)){const v=IMG[k];if(v)send(k,v,0)}}
 function wkReq(cx,cy,L){const k=cx+','+cy+','+L;if(WK.jobs.has(k)||chunks.has(k)||WK.jobs.size>=WK_MAX)return;
- if(WK.terr!==G.terr||WK.lab!==G.labels||WK.map!==G.map){WK.terr=G.terr;WK.lab=G.labels;WK.map=G.map;let wm=null;if(G.map==='hinterm'){hbWinter(0);wm=hbWinterM}
-  WK.w.postMessage({t:'map',W:G.W,H:G.H,terr:G.terr,labels:G.labels||[],map:G.map,wm})}
+ if(WK.terr!==G.terr||WK.lab!==G.labels||WK.map!==G.map){WK.terr=G.terr;WK.lab=G.labels;WK.map=G.map;const mk=mapKey(G);if(WK.mk!==mk){WK.mk=mk;let wm=null;if(G.map==='hinterm'){hbWinter(0);wm=hbWinterM}
+  WK.w.postMessage({t:'map',W:G.W,H:G.H,terr:G.terr,labels:G.labels||[],map:G.map,wm})}}
  WK.jobs.set(k,1);WK.w.postMessage({t:'chunk',k,cx,cy,L,gen:WK.gen})}
-function wkMsg(e){const m=e.data;if(m.ovr){if(!WK||m.gen!==WK.gen||!G||WK.ovrFor!==G.terr){m.b.close();if(WK)WK.ovrFor=null;return}cvFree(ovTex);ovTex=m.b;ovTex._terr=G.terr;UI.lastSig=null;return}if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G){m.b.close();return}/* veraltete Antwort: den neuen Auftrag mit demselben Schlüssel nicht austragen */WK.jobs.delete(m.k);chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true;
- /* sichtbare Kacheln fertig: einmal die ganze Karte klein mit Texturen malen lassen – Ersatz, wo beim Herauszoomen oder Springen noch keine Kachel steht (statt einfarbiger Flächen) */if(!WK.jobs.size&&!WK.pend&&WK.ovrFor!==G.terr&&!(ovTex&&ovTex._terr===G.terr)){WK.ovrFor=G.terr;WK.w.postMessage({t:'ovr',L:Math.min(0.25,2048/(Math.max(G.W,G.H)*TS)),gen:WK.gen})}}
+function wkMsg(e){const m=e.data;if(m.ovr){if(!WK||m.gen!==WK.gen||WK.ovrFor!==m.mk){m.b.close();if(WK)WK.ovrFor=null;return}cvFree(ovTex);ovTex=m.b;ovTex._mk=m.mk;UI.lastSig=null;return}if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G&&!UI.preKey){m.b.close();return}/* veraltete Antwort: den neuen Auftrag mit demselben Schlüssel nicht austragen */WK.jobs.delete(m.k);chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true;
+ /* sichtbare Kacheln fertig: einmal die ganze Karte klein mit Texturen malen lassen – Ersatz, wo beim Herauszoomen oder Springen noch keine Kachel steht (statt einfarbiger Flächen) */if(G&&!WK.jobs.size&&!WK.pend){const mk=mapKey(G);if(WK.ovrFor!==mk&&!(ovTex&&ovTex._mk===mk)){WK.ovrFor=mk;WK.w.postMessage({t:'ovr',L:Math.min(0.25,2048/(Math.max(G.W,G.H)*TS)),gen:WK.gen,mk})}}}
+/* Inhaltsschlüssel der Karte (Maße, Name, Gelände, Ortsnamen) – einmal je Geländeliste berechnet; daran erkennen Werkstatt und vorab gemalte Kacheln dieselbe Karte wieder, auch wenn sie beim Laden neu entsteht */
+const MK=new WeakMap();function mapKey(g){let k=MK.get(g.terr);if(k)return k;let a=2166136261,b=5381;const st=g.W+'|'+g.H+'|'+g.map+'|'+g.terr.join(',')+'|'+JSON.stringify(g.labels||[]);for(let i=0;i<st.length;i++){const c=st.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0}k=(a>>>0).toString(36)+'.'+(b>>>0).toString(36)+'.'+st.length;MK.set(g.terr,k);return k}
 let ovTex=null;/* texturierte Übersicht der ganzen Karte (ImageBitmap aus der Werkstatt) */
-function ovSrc(){if(ovTex&&ovTex._terr===G.terr)return ovTex;if(ovTex){cvFree(ovTex);ovTex=null}if(!overview)buildOverview();return overview}
+/* Im Hauptmenü: Karte hinter „Weiterspielen“ schon in der Werkstatt vorbereiten (Kacheln um den eigenen Helden und die texturierte Übersicht) – alles im Hintergrund-Thread, im Menü nur das Entpacken des Spielstands; im Leerlauf */
+function menuPrewarm(){if(G||UI.sim||UI.autoplay||!wkOn())return;let g=null;try{g=readAuto()}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;const sg=G;
+ try{G=g;try{fixReach()}catch(e){}/* wie beim Laden: Gelände muss gleich sein */const mk=mapKey(g);if(UI.preKey===mk)return;dropChunks();UI.preKey=mk;
+  const me=Math.max(0,g.players.findIndex(p=>!p.ai)),h=g.heroes.find(x=>x.owner===me)||g.objs.find(o=>o.type==='town'&&o.owner===me);if(!h)return;
+  const S=chunkScale(),CS=CHK*TS,z=UI.z||1,rx=MW()/z*0.8+CS,ry=MH()/z*0.8+CS,px=h.x*TS,py=h.y*TS,L=[];
+  for(let cy=Math.max(0,Math.floor((py-ry)/CS));cy<=Math.min(Math.ceil(g.H/CHK)-1,Math.floor((py+ry)/CS));cy++)for(let cx=Math.max(0,Math.floor((px-rx)/CS));cx<=Math.min(Math.ceil(g.W/CHK)-1,Math.floor((px+rx)/CS));cx++)L.push([Math.hypot(cx*CS+CS/2-px,cy*CS+CS/2-py),cx,cy]);
+  L.sort((a,b)=>a[0]-b[0]);WK.terr=null;WK.mk=null;wkReq(L[0][1],L[0][2],S);/* schickt die Karte */for(const [,cx,cy] of L.slice(1)){const k=cx+','+cy+','+S;if(!WK.jobs.has(k)&&!chunks.has(k)){WK.jobs.set(k,1);WK.w.postMessage({t:'chunk',k,cx,cy,L:S,gen:WK.gen})}}
+  if(!(ovTex&&ovTex._mk===mk)){WK.ovrFor=mk;WK.w.postMessage({t:'ovr',L:Math.min(0.25,2048/(Math.max(g.W,g.H)*TS)),gen:WK.gen,mk})}perfEv('vorab',L.length)}
+ catch(e){UI.preKey=null}finally{G=sg}}
+function ovSrc(){if(ovTex&&ovTex._mk===mapKey(G))return ovTex;if(ovTex){cvFree(ovTex);ovTex=null}if(!overview)buildOverview();return overview}
 /* fertige Kachel aufnehmen; zu viele: die am längsten unbenutzten freigeben */
 /* Ist die scharfe Kachel fertig, wird die vorläufige halbscharfe derselben Stelle nicht mehr gebraucht (sparte beim Zoomen bis ~1/4 des Kachelspeichers) */
 function chunkHalfDrop(key){const [x,y,S]=key.split(','),h=x+','+y+','+(S/2),o=S>=1.5&&chunks.get(h);if(o){chunks.delete(h);chunkPx-=o.width*o.height;setTimeout(()=>cvFree(o),0)}}
@@ -3260,7 +3271,7 @@ function whoVsWho(pl,me){const teams=[];pl.forEach((p,i)=>{let t=teams.find(x=>x
  return teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}
 function setNoGame(on){if(document.body.classList.contains('nogame')!==!!on){document.body.classList.toggle('nogame',!!on);try{resize()}catch(e){}}}/* Browser: Seitenleiste nur, wenn ein Spiel läuft */
 function startScreen(inGame){
- UI.page='start';backTrap();UI.inGame=!!inGame;setNoGame(!G||!inGame);
+ UI.page='start';backTrap();UI.inGame=!!inGame;setNoGame(!G||!inGame);if(!G)setTimeout(()=>(window.requestIdleCallback||setTimeout)(menuPrewarm),600);
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':(a.players||[]).filter(x=>!x.ai).length>1?'Mit Freunden weiterspielen':'Allein weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
