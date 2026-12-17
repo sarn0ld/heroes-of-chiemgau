@@ -2127,6 +2127,14 @@ T('übersicht: Heldenliste im Seitenmenü – Zeile antippen wählt aus und klap
   return {auf1,sel2,dlg1,offen,offen2,dlg2,dbl,footOk,btns,breit,zu,wieder}});
  ok(r.auf1,'ausgewählter Held nicht mit Werten, Artefakt und sieben Armeefeldern aufgeklappt');ok(r.sel2&&!r.dlg1&&r.offen,'erster Tipp: '+JSON.stringify(r));ok(r.offen2&&!r.dlg2,'späterer zweiter Tipp hat Menü geschlossen oder Dialog geöffnet');ok(r.dbl.sel&&r.dbl.zu&&!r.dbl.dlg,'Doppeltipp wählt nicht aus und schließt nicht: '+JSON.stringify(r.dbl));
  ok(r.footOk,'Speichern/Laden/Menü nicht unten sichtbar');eq(r.btns.join('|'),'Speichern|Laden|Menü','Knöpfe unten');eq(r.breit,0,'Elemente ragen seitlich aus dem Menü');ok(r.zu&&r.wieder,'Bereich „Helden“ lässt sich nicht zu- und aufklappen')});
+T('übersicht: am Handy verschiebt Wischen über die Minikarte die Karte nicht (Menü scrollen), ein Fingertipp schon',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(400);A.side(true);await sleep(400);const m=$('#mini'),mr=m.getBoundingClientRect();
+  const ev=(t,x,y)=>m.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:true}));const cam=()=>Math.round(UI.cam.x)+','+Math.round(UI.cam.y);
+  const c0=cam();const x=mr.left+mr.width*0.8,y=mr.top+mr.height*0.8;ev('pointerdown',x,y);for(let k=1;k<=6;k++)ev('pointermove',x,y-k*15);ev('pointerup',x,y-90);await sleep(50);const c1=cam();
+  await sleep(450);ev('pointerdown',x,y);ev('pointerup',x,y);await sleep(50);const c2=cam();
+  return {c0,c1,c2,offen:$('#side').classList.contains('open'),ta:getComputedStyle(m).touchAction}});
+ eq(r.c1,r.c0,'Wischen hat die Karte verschoben');ok(r.c2!==r.c0,'Fingertipp verschiebt die Karte nicht');ok(r.offen,'Menü geschlossen');eq(r.ta,'pan-y','Minikarte lässt senkrechtes Wischen nicht durch')});
 T('übersicht: kleines iPhone 375×635 – Rohstoffe oben im Seitenmenü passen auch sechsstellig mit sechsstelligem Einkommen in ihre Spalten',async pg=>{
  await pg.setViewportSize({width:375,height:635});
  const r=await pg.evaluate(async()=>{__start();const P=G.players[0];for(const k of RES)P.res[k]=999999;const inc0=window.income;window.income=()=>({gold:123456,wood:123456,ore:123456,crystal:123456});A.side(true);await sleep(300);renderSide();await sleep(100);

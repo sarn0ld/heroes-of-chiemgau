@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .bar{height:5px;background:#000;border-radius:2px;overflow:hidden;flex:1}
 .bar>i{display:block;height:100%;background:#5fbf4a}
 .bar.mana>i{background:#4a8fdf}
-#mini{width:100%;max-width:100%;align-self:stretch;flex:none;border-radius:6px;touch-action:none;border:1px solid #6b5228;cursor:pointer;background:#000}
+#mini{width:100%;max-width:100%;align-self:stretch;flex:none;border-radius:6px;touch-action:pan-y;/* senkrecht wischen scrollt das Menü */border:1px solid #6b5228;cursor:pointer;background:#000}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:10}
 .mpanel{width:min(560px,96vw)}
 .mlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
@@ -3475,12 +3475,13 @@ function onTap(e){if(!G)return;sfx('tick');const r=cv.getBoundingClientRect();UI
  UI.hover=mapTile(e);onClick(e)}
 cv.addEventListener('wheel',e=>{if(!G||G.mode!=='map')return;e.preventDefault();const r=cv.getBoundingClientRect();setZoom(UI.z*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 cv.addEventListener('dblclick',e=>{if(!G||G.mode!=='map'||UI.busy)return;const i=mapTile(e);const o=i>=0?objAt(i):null;if(o&&o.type==='town'&&o.owner===ME()){UI.path=null;openTown(o)}});
-{const mm=$('#mini');let drag=false,tap=null,mv=0,gd=null,last=null;
+{const mm=$('#mini');let drag=false,touch=false,tap=null,mv=0,gd=null,last=null;
+ /* Finger: nur Tippen zählt (Wischen scrollt das Menü – die Minikarte ist am Handy so groß, dass man sonst beim Scrollen aus Versehen die Karte verschob, 12/2026); Maus: Ziehen verschiebt wie bisher */
  const go=e=>{if(!G||G.mode!=='map'||!gd)return;const r=mm.getBoundingClientRect(),x=(e.clientX-r.left-gd.ox)/gd.s,y=(e.clientY-r.top-gd.oy)/gd.s;centerOn(Math.floor(clamp(x,0,G.W-1)),Math.floor(clamp(y,0,G.H-1)))};
- mm.addEventListener('pointerdown',e=>{e.preventDefault();if(!G||drag)return;try{mm.setPointerCapture(e.pointerId)}catch(_){}gd=miniGeo(mm);drag=e.pointerId;mv=0;last=[e.clientX,e.clientY];go(e)});
- mm.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;mv+=Math.hypot(e.clientX-last[0],e.clientY-last[1]);last=[e.clientX,e.clientY];go(e)});
- const up=e=>{if(drag!==e.pointerId)return;drag=false;gd=null;
-  if(e.type==='pointerup'&&mv<12){const now=performance.now();/* Doppeltipp: hinspringen und am Handy das Menü schließen (ein einfacher Tipp löst zu leicht aus) */if(tap&&now-tap.t<400&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<30){tap=null;if(UI.mobile)A.side(false);return}tap={t:now,x:e.clientX,y:e.clientY}}else tap=null};
+ mm.addEventListener('pointerdown',e=>{if(!G||drag)return;touch=e.pointerType==='touch'||e.pointerType==='pen';drag=e.pointerId;mv=0;last=[e.clientX,e.clientY];gd=miniGeo(mm);if(touch)return;e.preventDefault();try{mm.setPointerCapture(e.pointerId)}catch(_){}go(e)});
+ mm.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;mv+=Math.hypot(e.clientX-last[0],e.clientY-last[1]);last=[e.clientX,e.clientY];if(!touch)go(e)});
+ const up=e=>{if(drag!==e.pointerId)return;drag=false;
+  if(e.type==='pointerup'&&mv<12){if(touch)go(e);const now=performance.now();/* Doppeltipp: hinspringen und am Handy das Menü schließen (ein einfacher Tipp löst zu leicht aus) */if(tap&&now-tap.t<400&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<30){tap=null;gd=null;if(UI.mobile)A.side(false);return}tap={t:now,x:e.clientX,y:e.clientY}}else tap=null;gd=null};
  mm.addEventListener('pointerup',up);mm.addEventListener('pointercancel',up)}
 window.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;UI.keys[e.key]=true;if(!G)return;

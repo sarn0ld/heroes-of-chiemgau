@@ -298,7 +298,7 @@ Was daran hängt:
 **Umgesetzt (12/2026): 1 und 2.**
 - Seitenmenü am Handy hochkant in voller Breite (quer und am Tablet höchstens 440 px). Minikarte so breit wie das Menü, Höhe nach Seitenverhältnis der Karte (am Handy höchstens 58 % des Bildschirms), Auflösung in Gerätepixeln (höchstens 2-fach). Zugeklappt wird ihre Zeichenfläche freigegeben (`miniFree`).
 - Gelände aus der texturierten Übersicht der Werkstatt (`ovSrc()` → `ovTex`, sonst einfarbig), weicher Nebel (`fogOverview` geglättet), Städte als Stadtbild auf einer Scheibe in Besitzerfarbe, Minen als Rohstoff-Symbol im Kreis in Besitzerfarbe, Helden als Porträt mit Ring (ausgewählter Held golden).
-- Tippen/Ziehen verschiebt wie bisher, **Doppeltipp** springt hin und schließt das Menü.
+- Tippen verschiebt, **Doppeltipp** springt hin und schließt das Menü. Am Handy reagiert die Minikarte nur auf Tippen, Wischen scrollt das Menü (`touch-action:pan-y`; Spieler hatte beim Scrollen aus Versehen die Karte verschoben); mit der Maus verschiebt Ziehen wie bisher.
 - **Kein Zoom auf der Minikarte** (Spieler, 12/2026: kam ihm komisch vor – die Minikarte ist die Übersicht, keine zweite Karte; in voller Breite reicht die Auflösung auch auf der großen Karte). Kurz gebaut und wieder herausgenommen.
 - Test „übersicht: am Handy füllt das Seitenmenü …“.
 
