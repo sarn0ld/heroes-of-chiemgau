@@ -2092,6 +2092,12 @@ T('darstellung: am aufgedeckten Kartenrand schaut keine helle Linie über den Ra
    for(let x=ex;x<Math.min(cv.width,ex+3);x++)for(let y=0;y<Math.min(ey,cv.height);y++){const i=(y*cv.width+x)*4;if(d[i]+d[i+1]+d[i+2]>45)hell++}
    out.push({z,ex,ey,hell})}return out});
  for(const x of r)ok(x.hell<5,'helle Pixel hinter dem Kartenrand: '+JSON.stringify(x))},{serial:true});
+T('darstellung: die Werkstatt malt die ganze Karte einmal klein mit Texturen – wo beim Herauszoomen noch keine Kachel steht, erscheint sie statt einfarbiger Flächen',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();let ok=false;for(let i=0;i<100&&!ok;i++){await sleep(100);ok=!!(ovTex&&ovTex._terr===G.terr)}if(!ok)return {ok,wk:!!WK};
+  const w=ovTex.width,h=ovTex.height;let n=0;const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){if(im===ovTex)n++;return o.call(this,im,...a)};
+  try{dropChunks();setZoom(0.4,180,300);UI.zoomT=0;layer=null;UI.lastSig=null;drawMap()}finally{CanvasRenderingContext2D.prototype.drawImage=o}
+  return {ok,w,h,n}});
+ ok(r.ok,'keine texturierte Übersicht entstanden: '+JSON.stringify(r));ok(r.w<=2048&&r.h<=2048,'Übersicht zu groß: '+JSON.stringify(r));ok(r.n>0,'fehlende Kacheln nicht aus der texturierten Übersicht gezeichnet: '+JSON.stringify(r))},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null,lab=false;/* bevorzugt eine Kachel mit Ortsnamen (Schrift im Worker) */for(const [k,c] of chunks){if(!(c instanceof ImageBitmap))continue;const [cx,cy]=k.split(',').map(Number),hat=(G.labels||[]).some(l=>l.x>=cx*CHK&&l.x<cx*CHK+CHK&&l.y>=cy*CHK&&l.y<cy*CHK+CHK);if(!key||hat&&!lab){key=k;lab=hat}if(lab)break}if(!key)return {an,key};

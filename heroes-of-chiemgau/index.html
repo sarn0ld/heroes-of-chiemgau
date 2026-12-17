@@ -1251,7 +1251,7 @@ let LQ='high';try{const m=/[?&]q=(low|medium|high)/.exec(location.search);if(m){
 const FERN=urlOpt('fern','1')==='1';function effDpr(){const d=Math.min(DPR_MAX,window.devicePixelRatio||1);return UI.fernLow?Math.min(d,1.5):d}
 function fernCheck(){if(!FERN||!G)return;const z=UI.z||1,low=G.mode==='map'&&!UI.rb&&(UI.fernLow?z<0.6:z<0.55);/* Kampf und Rückblick immer scharf */if(low!==!!UI.fernLow&&(!low||performance.now()-(UI.zoomT||0)>250)){UI.fernLow=low;resize();UI.lastSig=null}}
 let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
-function gfxLow(){perfEv('gfxLow');if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
+function gfxLow(){perfEv('gfxLow');if(ovTex){cvFree(ovTex);ovTex=null}if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 const CH_PARTS=2,chunkJobs=new Map();/* halb fertige Kacheln */
 function dropChunks(){for(const c of chunks.values())cvFree(c);for(const j of chunkJobs.values())cvFree(j.c);chunkJobs.clear();chunks=new Map();chunkPx=0;if(WK){WK.gen++;WK.jobs.clear();WK.terr=null}/* Ergebnisse noch laufender Aufträge verwerfen */}
 function renderTerrain(){dropChunks();cvFree(overview);overview=null;layer=null;/* Erkundungs-Zwischenspeicher hängen nur an UI.fogv – beim Laden eines anderen Spiels auf derselben Karte sonst veraltet (Karte schwarz) */seenCache=null;fogOv=null;UI.fogv=(UI.fogv||0)+1}
@@ -1295,6 +1295,7 @@ onmessage=e=>{const m=e.data;
  if(m.t==='img'){const T=m.full?FULL:IMG;if(T[m.k]){for(const v of SCL.values())cvFree(v.c);SCL.clear();sclPx=0;for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}/* nur ein ersetztes Bild macht Zwischenbilder ungültig */T[m.k]=m.b;return}
  if(m.t==='warm'){for(const [k,w] of m.l)if(FULL['g_'+k])scaled(FULL['g_'+k],w);return}
  if(m.t==='map'){G={W:m.W,H:m.H,terr:m.terr,labels:m.labels,map:m.map};WM=m.wm;return}
+ if(m.t==='ovr'){const L=m.L,c=new OffscreenCanvas(Math.ceil(G.W*TS*L),Math.ceil(G.H*TS*L)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,0,0);drawTerrainRegion(g,0,0,G.W-1,G.H-1);const b=c.transferToImageBitmap();postMessage({ovr:1,gen:m.gen,b},[b]);return}
  if(m.t==='chunk'){const t0=performance.now(),L=m.L,n=Math.ceil(CHK*TS*L),c=new OffscreenCanvas(n,n),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-m.cx*CHK*TS*L,-m.cy*CHK*TS*L);
   drawTerrainRegion(g,m.cx*CHK-1,m.cy*CHK-1,m.cx*CHK+CHK,m.cy*CHK+CHK);const b=c.transferToImageBitmap();postMessage({k:m.k,gen:m.gen,b,dt:performance.now()-t0,px:sclPx+blcPx},[b])}};`}
 /* Zum Vergleich abschaltbar: Seite einmal mit ?nowk=1 öffnen (bleibt gespeichert), mit ?nowk=0 wieder an */
@@ -1331,7 +1332,10 @@ function wkReq(cx,cy,L){const k=cx+','+cy+','+L;if(WK.jobs.has(k)||chunks.has(k)
  if(WK.terr!==G.terr||WK.lab!==G.labels||WK.map!==G.map){WK.terr=G.terr;WK.lab=G.labels;WK.map=G.map;let wm=null;if(G.map==='hinterm'){hbWinter(0);wm=hbWinterM}
   WK.w.postMessage({t:'map',W:G.W,H:G.H,terr:G.terr,labels:G.labels||[],map:G.map,wm})}
  WK.jobs.set(k,1);WK.w.postMessage({t:'chunk',k,cx,cy,L,gen:WK.gen})}
-function wkMsg(e){const m=e.data;if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G){m.b.close();return}/* veraltete Antwort: den neuen Auftrag mit demselben Schlüssel nicht austragen */WK.jobs.delete(m.k);chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true}
+function wkMsg(e){const m=e.data;if(m.ovr){if(!WK||m.gen!==WK.gen||!G||WK.ovrFor!==G.terr){m.b.close();if(WK)WK.ovrFor=null;return}cvFree(ovTex);ovTex=m.b;ovTex._terr=G.terr;UI.lastSig=null;return}if(PERF&&m.dt>40)perfEv('werkstattLang',Math.round(m.dt),m.k);if(UI.wkLog)UI.wkLog.push([Math.round(performance.now()),Math.round(m.dt),m.k]);if(!WK){m.b.close();return}WK.px=m.px;/* Zwischenbilder der Werkstatt (Pixel), für die Speichermessung */if(m.gen!==WK.gen||!G){m.b.close();return}/* veraltete Antwort: den neuen Auftrag mit demselben Schlüssel nicht austragen */WK.jobs.delete(m.k);chunkAdd(m.k,m.b);UI.chp=(UI.chp||0)+1;UI.pendingChunks=true;
+ /* sichtbare Kacheln fertig: einmal die ganze Karte klein mit Texturen malen lassen – Ersatz, wo beim Herauszoomen oder Springen noch keine Kachel steht (statt einfarbiger Flächen) */if(!WK.jobs.size&&!WK.pend&&WK.ovrFor!==G.terr&&!(ovTex&&ovTex._terr===G.terr)){WK.ovrFor=G.terr;WK.w.postMessage({t:'ovr',L:Math.min(0.25,2048/(Math.max(G.W,G.H)*TS)),gen:WK.gen})}}
+let ovTex=null;/* texturierte Übersicht der ganzen Karte (ImageBitmap aus der Werkstatt) */
+function ovSrc(){if(ovTex&&ovTex._terr===G.terr)return ovTex;if(ovTex){cvFree(ovTex);ovTex=null}if(!overview)buildOverview();return overview}
 /* fertige Kachel aufnehmen; zu viele: die am längsten unbenutzten freigeben */
 /* Ist die scharfe Kachel fertig, wird die vorläufige halbscharfe derselben Stelle nicht mehr gebraucht (sparte beim Zoomen bis ~1/4 des Kachelspeichers) */
 function chunkHalfDrop(key){const [x,y,S]=key.split(','),h=x+','+y+','+(S/2),o=S>=1.5&&chunks.get(h);if(o){chunks.delete(h);chunkPx-=o.width*o.height;setTimeout(()=>cvFree(o),0)}}
@@ -2575,7 +2579,7 @@ function fogSoft(){const fo=fogOverview(),k=fogOvK;if(fogSf&&fogSfK===k&&fogSf.w
 function drawQuickEdges(){const cam=UI.cam,CS=CHK*TS,seenC=chunkSeen(),cw=Math.ceil(G.W/CHK);
  for(let cy=Math.max(0,Math.floor(cam.y/CS));cy<=Math.floor((cam.y+VH)/CS);cy++)for(let cx=Math.max(0,Math.floor(cam.x/CS));cx<=Math.floor((cam.x+VW)/CS);cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;
   const dx=cx*CS-cam.x,dy=cy*CS-cam.y,ch=anyChunk(cx,cy);if(dx>=layer.x-cam.x&&dy>=layer.y-cam.y&&dx+CS<=layer.x+layer.w-cam.x&&dy+CS<=layer.y+layer.h-cam.y)continue;
-  if(ch)ctx.drawImage(ch,dx,dy,CS,CS);else{if(!overview)buildOverview();const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS)}}
+  if(ch)ctx.drawImage(ch,dx,dy,CS,CS);else{const ov=ovSrc(),k=ov.width/G.W;ctx.drawImage(ov,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,CS,CS)}}
  ctx.drawImage(fogOverview(),-cam.x,-cam.y,G.W*TS,G.H*TS)}
 function drawMapInner(){
  const cam=UI.cam,dpr=cv.width/VW;// Gerätepixel je Kartenpixel
@@ -2720,7 +2724,7 @@ function drawStatic(vx,vy,vw,vh,direct,ox=vx,oy=vy){
  const c0=Math.max(0,Math.floor(cam.x/CS)),c1=Math.floor((cam.x+vw)/CS),r0=Math.max(0,Math.floor(cam.y/CS)),r1=Math.floor((cam.y+vh)/CS);
  const seenC=chunkSeen();for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H)continue;if(!seenC[cy*Math.ceil(G.W/CHK)+cx])continue;const ch=direct?getChunk(cx,cy):getChunk(cx,cy,true);// Kanten auf ganze Gerätepixel runden – nahtlos und bei jedem Neuzeichnen gleich
   const dx=Math.round((cx*CS-o0.x)*kp)/kp,dy=Math.round((cy*CS-o0.y)*kp)/kp,dw=Math.round(((cx+1)*CS-o0.x)*kp)/kp-dx,dh=Math.round(((cy+1)*CS-o0.y)*kp)/kp-dy;
-  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){PST.ch++;ctx.imageSmoothingQuality=ch?LQ:'low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const k=overview.width/G.W;ctx.drawImage(overview,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
+  const alt=ch||anyChunk(cx,cy);if(!ch){UI.pendingChunks=true;UI.paintMiss=true/* Notbehelf im Kartenbild: es muss scharf nachgezeichnet werden */}if(alt){PST.ch++;ctx.imageSmoothingQuality=ch?LQ:'low';ctx.drawImage(alt,dx,dy,dw,dh);ctx.imageSmoothingQuality='high'}else{const ov=ovSrc(),k=ov.width/G.W;ctx.drawImage(ov,cx*CHK*k,cy*CHK*k,CHK*k,CHK*k,dx,dy,dw,dh);UI.pendingChunks=true}}
  if(direct)UI.view=[c0,c1,r0,r1];
  const x0=Math.max(0,Math.floor(cam.x/TS)-1),y0=Math.max(0,Math.floor(cam.y/TS)-1),x1=Math.min(G.W-1,Math.ceil((cam.x+vw)/TS)),y1=Math.min(G.H-1,Math.ceil((cam.y+vh)/TS));
  const fog=G.fog[ME()];
