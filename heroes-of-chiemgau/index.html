@@ -1238,19 +1238,16 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255
 /* Gelände wird in Kacheln (Chunks) in Bildschirmauflösung gezeichnet – scharf auch auf HiDPI */
 const CHK=8;let chunks=new Map();
 /* Zeichenflächen-Speicher: Safari auf iPhone/iPad hat eine feste Obergrenze für alle Canvas zusammen (ältere Geräte etwa 224–384 MB) und gibt verworfene erst beim Aufräumen frei. Ist die Grenze erreicht, liefert getContext null (dann fehlten z. B. Heldenbilder). Deshalb: verworfene Kacheln sofort auf 0×0 setzen und auf Apple-Geräten weniger Kacheln behalten. */
-let CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;/* zum Vergleich am Gerät: ?cm=8 (Millionen Pixel für Geländekacheln, bleibt gespeichert), ?cm=0 zurück */try{const m=/[?&]cm=(\d+)/.exec(location.search);if(m){if(+m[1]>0)localStorage.setItem('kk_cm',m[1]);else localStorage.removeItem('kk_cm')}const c=+localStorage.getItem('kk_cm');if(c>=2&&c<=60)CHUNK_MAX=c*1e6}catch(e){}
+let CHUNK_MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?10e6:24e6;
 function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap (Kachel aus der Werkstatt) */if(c&&c.width){c.width=0;c.height=0}}
 /* Notfall (Safari: Canvas-Speicher voll, getContext liefert null): Karte für den Rest der Sitzung mit 1,5- statt 2-facher Pixeldichte zeichnen und alle Zwischenbilder leeren – etwas weicher, aber nicht schwarz */
-/* Glättung beim Übertragen der Geländekacheln ins Kartenbild; zum Vergleich am Gerät ?q=low bzw. ?q=medium (bleibt gespeichert), ?q=high zurück */
-/* Vergleichsschalter am Gerät (Fehlersuche): ?name=wert setzt dauerhaft (localStorage kk_<name>), ?name=0 bzw. Grundwert löscht */
-/* ?reset=1 löscht alle Vergleichsschalter */try{if(/[?&]reset=1/.test(location.search))for(const k of ['nowk','dpr','q','cm','wkcpu','vorrat','lcpu','grob','fern'])localStorage.removeItem('kk_'+k)}catch(e){}
-function urlOpt(k,grund){try{const m=new RegExp('[?&]'+k+'=([\\w.]+)').exec(location.search);if(m){if(m[1]===grund)localStorage.removeItem('kk_'+k);else localStorage.setItem('kk_'+k,m[1])}return localStorage.getItem('kk_'+k)||grund}catch(e){return grund}}
-const WK_CPU=urlOpt('wkcpu',/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'0':'1')==='1'/* Apple (Safari) noch ungemessen: dort vorerst wie bisher, ?wkcpu=1 zum Vergleich */,VORRAT=urlOpt('vorrat','1')!=='0';/* Werkstatt malt auf dem Prozessor (willReadFrequently) statt der Grafikkarte – Chrome malte die Kacheln sonst auch aus dem Worker auf der GPU, und am Handy stand das Bild dabei bis 3 s (Galaxy S21, 12/2026: Zeit in Hängern 22–30 % → 3–6 %); Kacheln im Leerlauf auf Vorrat bauen */
-let LQ='high';try{const m=/[?&]q=(low|medium|high)/.exec(location.search);if(m){if(m[1]==='high')localStorage.removeItem('kk_q');else localStorage.setItem('kk_q',m[1])}LQ=localStorage.getItem('kk_q')||'high'}catch(e){}
-/* Weit herausgezoomt (Zoom unter 0,55, zurück ab 0,6) Karte mit höchstens 1,5-facher Pixeldichte: dort ist alles klein, die Grafikkarte muss beim Schieben aber sehr viel Fläche nachmalen – am Handy halbierte das die Hänger (12/2026); ?fern=0 schaltet ab */
-const FERN=urlOpt('fern','1')==='1';function effDpr(){const d=Math.min(DPR_MAX,window.devicePixelRatio||1);return UI.fernLow?Math.min(d,1.5):d}
-function fernCheck(){if(!FERN||!G)return;const z=UI.z||1,low=G.mode==='map'&&!UI.rb&&(UI.fernLow?z<0.6:z<0.55);/* Kampf und Rückblick immer scharf */if(low!==!!UI.fernLow&&(!low||performance.now()-(UI.zoomT||0)>250)){UI.fernLow=low;resize();UI.lastSig=null}}
-let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
+/* frühere Vergleichsschalter (nur zur Fehlersuche, 12/2026) vom Gerät entfernen */try{for(const k of ['nowk','dpr','q','cm','wkcpu','vorrat','lcpu','grob','fern'])localStorage.removeItem('kk_'+k)}catch(e){}
+const WK_CPU=!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))/* am iPhone mit der Grafikkarte flüssig gemessen: dort wie bisher */;/* Werkstatt malt auf dem Prozessor (willReadFrequently) statt der Grafikkarte – Chrome malte die Kacheln sonst auch aus dem Worker auf der GPU, und am Handy stand das Bild dabei bis 3 s (Galaxy S21, 12/2026: Zeit in Hängern 22–30 % → 3–6 %); Kacheln im Leerlauf auf Vorrat bauen */
+const LQ='high';/* Glättung beim Übertragen der Geländekacheln ins Kartenbild (low/medium brachten am Handy nichts) */
+/* Weit herausgezoomt (Zoom unter 0,55, zurück ab 0,6) Karte mit höchstens 1,5-facher Pixeldichte: dort ist alles klein, die Grafikkarte muss beim Schieben aber sehr viel Fläche nachmalen – am Handy halbierte das die Hänger (12/2026)*/
+function effDpr(){const d=Math.min(DPR_MAX,window.devicePixelRatio||1);return UI.fernLow?Math.min(d,1.5):d}
+function fernCheck(){if(!G)return;const z=UI.z||1,low=G.mode==='map'&&!UI.rb&&(UI.fernLow?z<0.6:z<0.55);/* Kampf und Rückblick immer scharf */if(low!==!!UI.fernLow&&(!low||performance.now()-(UI.zoomT||0)>250)){UI.fernLow=low;resize();UI.lastSig=null}}
+let DPR_MAX=2;
 function gfxLow(){perfEv('gfxLow');if(ovTex){cvFree(ovTex);ovTex=null}if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
 const CH_PARTS=2,chunkJobs=new Map();/* halb fertige Kacheln */
 function dropChunks(){for(const c of chunks.values())cvFree(c);for(const j of chunkJobs.values())cvFree(j.c);chunkJobs.clear();chunks=new Map();chunkPx=0;if(WK){WK.gen++;WK.jobs.clear();WK.terr=null}/* Ergebnisse noch laufender Aufträge verwerfen */}
@@ -1298,8 +1295,6 @@ onmessage=e=>{const m=e.data;
  if(m.t==='ovr'){const L=m.L,c=new OffscreenCanvas(Math.ceil(G.W*TS*L),Math.ceil(G.H*TS*L)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,0,0);drawTerrainRegion(g,0,0,G.W-1,G.H-1);const b=c.transferToImageBitmap();postMessage({ovr:1,gen:m.gen,mk:m.mk,b},[b]);return}
  if(m.t==='chunk'){const t0=performance.now(),L=m.L,n=Math.ceil(CHK*TS*L),c=new OffscreenCanvas(n,n),g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-m.cx*CHK*TS*L,-m.cy*CHK*TS*L);
   drawTerrainRegion(g,m.cx*CHK-1,m.cy*CHK-1,m.cx*CHK+CHK,m.cy*CHK+CHK);const b=c.transferToImageBitmap();postMessage({k:m.k,gen:m.gen,b,dt:performance.now()-t0,px:sclPx+blcPx},[b])}};`}
-/* Zum Vergleich abschaltbar: Seite einmal mit ?nowk=1 öffnen (bleibt gespeichert), mit ?nowk=0 wieder an */
-function wkAus(){try{const q=location.search;if(/[?&]nowk=1/.test(q))localStorage.setItem('kk_nowk','1');if(/[?&]nowk=0/.test(q))localStorage.removeItem('kk_nowk');return localStorage.getItem('kk_nowk')==='1'}catch(e){return false}}
 /* ---- Grafik-Protokoll (nur Vorschau): letzte ~30 s Bildzeiten und Ereignisse, auf Knopfdruck mit Bildschirmfoto an den Server (A.sendPerf) ----
    Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y, gemalte Fläche (Tsd. Gerätepixel), Symbole, Kacheln, Blockade nach dem Bild (ms)] */
 let PERF;const PERF_N=2000,PST={px:0,ob:0,ch:0};/* je Bild: ins Kartenbild gemalte Fläche (Gerätepixel), gemalte Symbole, gemalte Kacheln */
@@ -1315,7 +1310,7 @@ addEventListener('touchstart',e=>perfEv('fingerAuf',e.touches.length),{passive:t
 let perfTip=null;addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mact button');if(!b||!perfOn())return;const t=performance.now();perfTip=t;setTimeout(()=>{if(perfTip===t)perfEv('tippVerloren',b.textContent.trim().slice(0,12),'finger '+PT.size,pinch?'zoom':'',dragged?'gezogen':'',window.visualViewport?Math.round(visualViewport.scale*100):'')},700)},{capture:true});
 addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#mact'))perfTip=null},{capture:true});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs(visualViewport.scale-1)>0.01)perfEv('seitenZoom',Math.round(visualViewport.scale*100))});addEventListener('touchend',e=>perfEv('fingerAb',e.touches.length),{passive:true,capture:true});
-function wkOn(){if(WK===false)return false;if(!WK&&wkAus()){WK=false;return false}
+function wkOn(){if(WK===false)return false;
  if(!WK){try{if(UI.noWorker||typeof OffscreenCanvas!=='function'||typeof Worker!=='function'||typeof createImageBitmap!=='function'){WK=false;return false}
    const t=new OffscreenCanvas(1,1);if(!t.getContext('2d')||!t.transferToImageBitmap){WK=false;return false}
    const w=new Worker(URL.createObjectURL(new Blob([wkSrc()],{type:'text/javascript'})));WK={w,jobs:new Map(),gen:0,terr:null,sent:new Set(),pend:0,fv:-1,iv:-1};
@@ -3463,7 +3458,7 @@ function mapSig(nv){/* nv: ohne den Kachelzähler – zeigt, ob sich außer neue
  for(const h of G.heroes)s+=`|${h.x},${h.y},${h.ax===undefined?'':Math.round(h.ax)+','+Math.round(h.ay)}`;return s}
 function combatSig(){if(!C)return '';let s=`${C.hover},${C.round},${C.active?C.stacks.indexOf(C.active):-1},${C.targeting},${C.reach?C.reach.size:0},${UI.mouse[0]|0},${UI.mouse[1]|0},${UI.imgv},${VW},${VH},${Math.floor(performance.now()/120)}`;
  if(C.fx.length||C.proj)return s+Math.random();for(const t of C.stacks)s+=`|${t.n},${t.c},${t.ax===undefined?'':Math.round(t.ax)+','+Math.round(t.ay)}`;return s}
-function idleChunks(){if(!G||G.mode!=='map'||!UI.view||!VORRAT)return;if(performance.now()-(UI.zoomT||0)<250||moving()||UI.pendingChunks||LJ)return true;// während Zoomen/Wischen nicht, und nicht, solange die Hauptschleife noch sichtbare Kacheln baut
+function idleChunks(){if(!G||G.mode!=='map'||!UI.view)return;if(performance.now()-(UI.zoomT||0)<250||moving()||UI.pendingChunks||LJ)return true;// während Zoomen/Wischen nicht, und nicht, solange die Hauptschleife noch sichtbare Kacheln baut
  // Im Voraus rechnen: Umgebung (2 Kacheln über den Rand hinaus), nächste zuerst, solange der Speicher reicht
  const [c0,c1,r0,r1]=UI.view,mx=(c0+c1)/2,my=(r0+r1)/2,R=2,seenC=chunkSeen(),cw=Math.ceil(G.W/CHK),todo=[];
  for(let cy=Math.max(0,r0-R);cy<=r1+R;cy++)for(let cx=Math.max(0,c0-R);cx<=c1+R;cx++){if(cx*CHK>=G.W||cy*CHK>=G.H||!seenC[cy*cw+cx])continue;if(!getChunk(cx,cy,true))todo.push([Math.hypot(cx-mx,cy-my),cx,cy])}
@@ -4308,7 +4303,7 @@ Object.assign(A,{
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
  async sendPerf(){const P=perfOn();if(!P)return;/* Bildschirm und Kartenbild jetzt festhalten – bevor sich das Seitenmenü schließt */const scr=perfShot(cv,520),lay=layer?perfShot(layer.cv,520):null;if(UI.mobile)A.side(false);
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
-  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,LQ,WK_CPU,VORRAT,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
+  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,WK_CPU,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
   const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');try{if(reportSrv())sendReport(st,{kind:'grafik',...devInfo(),map:G&&G.map,gid:G&&G.gid||null}).catch(()=>{})}catch(e){}/* auch in die Berichtsliste: so findet Claude die Protokolle ohne abgeschriebenen Code */
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
