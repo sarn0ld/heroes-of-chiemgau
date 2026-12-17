@@ -1243,7 +1243,8 @@ function cvFree(c){if(c&&c.close&&!c.getContext){c.close();return}/* ImageBitmap
 /* Glättung beim Übertragen der Geländekacheln ins Kartenbild; zum Vergleich am Gerät ?q=low bzw. ?q=medium (bleibt gespeichert), ?q=high zurück */
 /* Vergleichsschalter am Gerät (Fehlersuche): ?name=wert setzt dauerhaft (localStorage kk_<name>), ?name=0 bzw. Grundwert löscht */
 function urlOpt(k,grund){try{const m=new RegExp('[?&]'+k+'=([\\w.]+)').exec(location.search);if(m){if(m[1]===grund)localStorage.removeItem('kk_'+k);else localStorage.setItem('kk_'+k,m[1])}return localStorage.getItem('kk_'+k)||grund}catch(e){return grund}}
-const WK_CPU=urlOpt('wkcpu','1')==='1',VORRAT=urlOpt('vorrat','1')!=='0';/* Werkstatt malt auf dem Prozessor (willReadFrequently) statt der Grafikkarte – Chrome malte die Kacheln sonst auch aus dem Worker auf der GPU, und am Handy stand das Bild dabei bis 3 s (Galaxy S21, 12/2026: Zeit in Hängern 22–30 % → 3–6 %); Kacheln im Leerlauf auf Vorrat bauen */
+const WK_CPU=urlOpt('wkcpu','1')==='1',VORRAT=urlOpt('vorrat','1')!=='0',L_CPU=urlOpt('lcpu','0')==='1';/* L_CPU: auch das Kartenbild auf dem Prozessor malen (Vergleich) */
+function layerCvNew(W,H){const c=document.createElement('canvas');if(W){c.width=W;c.height=H}if(L_CPU)c.getContext('2d',{willReadFrequently:true});return c}/* Werkstatt malt auf dem Prozessor (willReadFrequently) statt der Grafikkarte – Chrome malte die Kacheln sonst auch aus dem Worker auf der GPU, und am Handy stand das Bild dabei bis 3 s (Galaxy S21, 12/2026: Zeit in Hängern 22–30 % → 3–6 %); Kacheln im Leerlauf auf Vorrat bauen */
 let LQ='high';try{const m=/[?&]q=(low|medium|high)/.exec(location.search);if(m){if(m[1]==='high')localStorage.removeItem('kk_q');else localStorage.setItem('kk_q',m[1])}LQ=localStorage.getItem('kk_q')||'high'}catch(e){}
 let DPR_MAX=2;/* zum Vergleich am Gerät: Seite einmal mit ?dpr=1.5 (oder 1) öffnen – bleibt gespeichert, ?dpr=2 zurück */try{const m=/[?&]dpr=([\d.]+)/.exec(location.search);if(m){if(+m[1]>=2)localStorage.removeItem('kk_dpr');else localStorage.setItem('kk_dpr',m[1])}const d=+localStorage.getItem('kk_dpr');if(d>=1&&d<2)DPR_MAX=d}catch(e){}
 function gfxLow(){perfEv('gfxLow');if(DPR_MAX<=1.5)return;DPR_MAX=1.5;UI.gfxLow=1;setTimeout(()=>{ljDrop();dropChunks();blcClear();sclClear();if(layerCv){cvFree(layerCv);layerCv=null}layer=null;resize()},0)}
@@ -2613,7 +2614,7 @@ function mapPrep(){const sVW=VW,sVH=VH;VW=MW();VH=MH();try{
    Sonst wurde es bis zum scharfen Neuaufbau in jedem Bild neu verkleinert – das kostete beim Wischen mehr als alles andere. Scharf wird es wie nach dem Wischen, sobald der Finger ruht. */
 function layerRescale(dpr,mx,my){perfEv('umrechnen',UI.z);const L=layer;if(!L)return false;
  const X=Math.round((UI.cam.x-mx)*dpr),Y=Math.round((UI.cam.y-my)*dpr),x=X/dpr,y=Y/dpr,W=Math.round((VW+2*mx)*dpr),H=Math.round((VH+2*my)*dpr),w=W/dpr,h=H/dpr;
- const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return false}
+ const c=layerCvNew(W,H);const g=c.getContext('2d');if(!g){cvFree(c);gfxLow();return false}
  const sctx=ctx,scam=UI.cam,sVW=VW,sVH=VH;
  try{ctx=g;g.imageSmoothingQuality='low';const X0=X,Y0=Y,X1=X+W,Y1=Y+H;
   for(let px=X0;px<X1;){const bx=md(px,W),lx=Math.min(X1-px,W-bx);
@@ -2643,7 +2644,7 @@ function buildLayer(dpr,mx,my,shift){
  if(!shift&&layer&&layer.key===layerKey()&&!UI.layerSync){if(mov){UI.pendingChunks=true;return false}/* beim Wischen nicht, erst wenn der Finger ruht */return buildLayerStep(dpr,X,Y,x,y,W,H,w,h)}
  ljDrop();
  // Ringpuffer: jede Kartenstelle hat einen festen Platz (Position modulo Puffergröße) – beim Verschieben wird nichts kopiert
- let c=shift&&layer?layer.cv:layerCv&&(!layer||layer.cv===layerCv)?layerCv:(layerCv=document.createElement('canvas'));if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ let c=shift&&layer?layer.cv:layerCv&&(!layer||layer.cv===layerCv)?layerCv:(layerCv=layerCvNew());if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const g=c.getContext('2d');if(!g){cvFree(c);layerCv=null;layer=null;gfxLow();return false}g.imageSmoothingQuality='high';
  const sctx=ctx,scam=UI.cam;UI.paintMiss=false;
  try{ctx=g;
@@ -2661,7 +2662,7 @@ function ljDrop(){if(LJ){if(LJ.cv!==layerCv)cvFree(LJ.cv);LJ=null}}
 function buildLayerStep(dpr,X,Y,x,y,W,H,w,h){const key=layerKey();
  /* passt der laufende Aufbau nicht mehr (andere Größe/Zoomstufe, Inhalt geändert oder weit weggescrollt): neu beginnen */
  if(LJ&&(LJ.W!==W||LJ.H!==H||LJ.dpr!==dpr||LJ.z!==UI.z||LJ.key!==key||Math.abs(LJ.x-x)>=w/3||Math.abs(LJ.y-y)>=h/3))ljDrop();
- if(!LJ){const c=document.createElement('canvas');c.width=W;c.height=H;if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N),miss:false,os:objSnap()}}
+ if(!LJ){const c=layerCvNew(W,H);if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N),miss:false,os:objSnap()}}
  const g=LJ.cv.getContext('2d');g.imageSmoothingQuality='high';const t0=performance.now(),sctx=ctx,scam=UI.cam;
  UI.paintMiss=false;try{ctx=g;while(LJ.i*LJ.bh<H){const y0=LJ.i*LJ.bh,bh=Math.min(LJ.bh,H-y0);paintRing(g,W,H,dpr,LJ.x,(LJ.Y+y0)/dpr,LJ.w,bh/dpr);cvFlush(LJ.cv);LJ.i++;if(performance.now()-t0>LJ_MS)break}}
  finally{ctx=sctx;UI.cam=scam}
@@ -4281,7 +4282,7 @@ Object.assign(A,{
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
  async sendPerf(){const P=perfOn();if(!P)return;/* Bildschirm und Kartenbild jetzt festhalten – bevor sich das Seitenmenü schließt */const scr=perfShot(cv,520),lay=layer?perfShot(layer.cv,520):null;if(UI.mobile)A.side(false);
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
-  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,LQ,WK_CPU,VORRAT,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
+  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,LQ,WK_CPU,VORRAT,L_CPU,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
   const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());
