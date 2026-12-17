@@ -2060,6 +2060,18 @@ T('darstellung: Held deckt beim Laufen Nebel auf – nur der Bereich wird ins Ka
   layer=null;UI.lastSig=null;ruhig=0;for(let i=0;i<200&&ruhig<10;i++){UI.lastSig=null;drawMap();if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
   UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;return {flick,big}});
  ok(!r.fehlt,'kein Ziel gefunden');ok(r.flick>0,'Nebel wurde nicht geflickt: '+JSON.stringify(r));ok(r.big<300,'geflicktes Kartenbild weicht ab: '+JSON.stringify(r))},{serial:true});
+T('darstellung: Held hebt Rohstoffe auf – nur ihre Stelle wird ins Kartenbild geflickt, und es sieht aus wie neu gebaut',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(2000);const h=myHeroes()[0];h.mp=99999;const P=findPaths(h);let best=null,bd=1e9;
+  for(const o of G.objs){if(o.type!=='res')continue;const i=idx(o.x,o.y),st=pathTo(P,i);if(!st||st.length>12||st.length<2)continue;if(!st.slice(0,-1).every(t=>!objAt(t)&&!heroAt(t))||st.some(t=>guardAt(t,i)))continue;if(st.length<bd){bd=st.length;best=i}}
+  if(best==null){/* keiner in Reichweite (zufällige Bestückung): einen auf ein freies Feld legen und das Kartenbild damit fertig werden lassen */for(let i=0;i<G.W*G.H&&best==null;i++){const x=i%G.W,y=(i/G.W)|0,d=Math.hypot(x-h.x,y-h.y);if(d>3&&d<7&&!objAt(i)&&!heroAt(i)&&!guardAt(i,i)){const st=pathTo(P,i);if(st&&st.length>=3&&st.length<=10&&st.every(t=>!objAt(t)&&!heroAt(t)&&!guardAt(t,i))){G.objs.push({id:Math.max(0,...G.objs.map(o=>o.id))+1,type:'res',kind:'gold',amt:100,x,y});best=i}}}
+   let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v&&layer.key===layerKey())ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}}
+  if(best==null)return {fehlt:1};const n0=G.objs.length;UI.sel=h.id;UI.path={hid:h.id,dest:best,steps:pathTo(P,best)};const e0=PERF?PERF.e.length:0;await A.go();
+  let v=-1,ruhig=0;for(let i=0;i<200&&ruhig<10;i++){if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
+  const ev=PERF?PERF.e.slice(e0).map(e=>e[1]):[];UI.lastSig=null;drawMap();const a=ctx.getImageData(0,0,cv.width,cv.height).data;
+  layer=null;UI.lastSig=null;ruhig=0;for(let i=0;i<200&&ruhig<10;i++){UI.lastSig=null;drawMap();if(!UI.pendingChunks&&!LJ&&layer&&!layer.fb&&UI.chv===v)ruhig++;else ruhig=0;v=UI.chv;await sleep(50)}
+  UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;
+  return {weg:n0-G.objs.length,obj:ev.filter(e=>/Obj|obj/.test(e)).length,neu:ev.filter(e=>e==='neu').length,big}});
+ ok(!r.fehlt,'kein Rohstoff erreichbar');ok(r.weg>=1,'nichts aufgehoben: '+JSON.stringify(r));ok(r.obj>0&&r.neu===0,'Kartenbild ganz neu gebaut statt geflickt: '+JSON.stringify(r));ok(r.big<300,'geflicktes Kartenbild weicht ab: '+JSON.stringify(r))},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null;for(const [k,c] of chunks)if(c instanceof ImageBitmap){key=k;break}if(!key)return {an,key};

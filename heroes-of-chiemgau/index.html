@@ -538,12 +538,12 @@ function outlined(src){const N=ON,P=N+2*OPAD,f=N/256,o=document.createElement('c
  g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16*f;g.shadowOffsetY=8*f;g.drawImage(ol,OPAD,OPAD);cvFree(ol);cvFree(sil)/* Hilfsflächen sofort freigeben (Safari hält sie sonst fest) */;return o}
 const IMG_H=/*IMGHASH*/{}/*IMGHASH-ENDE*/;/* Prüfsumme je Bild (Workflow), damit geänderte Bilder sofort neu geladen werden */
 function imgV(p){const h=IMG_H[String(p).replace(/^img\//,'').replace(/\.webp$/,'')];return h?p+'?h='+h:p}
-let FULLV=0;function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;FULLV++;if(cb)cb()};im.src=imgV(path)}
+let FULLV=0;function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;FULLV++;if(/^g_/.test(key)&&im.decode)im.decode().catch(()=>{});/* Geländetexturen im Hintergrund entpacken */if(cb)cb()};im.src=imgV(path)}
 function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'')/* é → e (Café) */.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
 function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));path=imgV(path);IMGSRC[key]=null;IMGPATH[key]=path;const im=new Image();im.addEventListener('error',()=>{IMGFAIL[key]=1});
- im.onload=()=>{/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;/* schon quadratisch und 256 px (verkleinerte Fassung): das Bild selbst zeichnen, keine eigene Zeichenfläche */if(im.width===256&&im.height===256){Object.defineProperty(IMG,key,{value:im,writable:true,configurable:true,enumerable:true});return im}const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_schneetanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(im);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
+ im.onload=()=>{/* Kartenbilder (Orte, Objekte, Städte) gleich im Hintergrund entpacken: sonst entpackt Chrome sie erst beim ersten Zeichnen – beim Start und ersten Schieben stand das Bild dabei bis zu 2 s (Grafik-Protokoll 12/2026) */if(/^[ot]_/.test(key)&&im.decode)im.decode().catch(()=>{});/* Zeichenfläche (256×256) erst beim ersten Zeichnen auf Karte/Kampf anlegen: beim Start nicht ~150 Canvas auf einmal (älteres iPhone) */Object.defineProperty(IMG,key,{configurable:true,enumerable:true,get(){let v=im;/* schon quadratisch und 256 px (verkleinerte Fassung): das Bild selbst zeichnen, keine eigene Zeichenfläche */if(im.width===256&&im.height===256){Object.defineProperty(IMG,key,{value:im,writable:true,configurable:true,enumerable:true});return im}const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(256/im.width,256/im.height);const g2=c.getContext('2d');if(g2){g2.imageSmoothingQuality='high';g2.drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);v=c}/* kein Canvas-Speicher mehr (Safari-Grenze): das Bild selbst zeichnen statt Ersatz-Symbol */Object.defineProperty(IMG,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});IMGK[key]=kl;IMGSRC[key]=path;UI.imgv++;const dh=key.startsWith('o_dachhaus');if(!key.startsWith('h_')&&!dh&&!['o_tanne','o_schneetanne','o_laubbaum','o_berg'].includes(key))/* Umrandung erst beim ersten Zeichnen berechnen (spart beim Start Zeit) */Object.defineProperty(IMGO,key,{configurable:true,enumerable:true,get(){const v=outlined(im);Object.defineProperty(IMGO,key,{value:v,writable:true,configurable:true,enumerable:true});return v}});if(key==='o_tanne'||key==='o_laubbaum'||key==='o_berg'||dh)dropChunks();
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
@@ -2621,7 +2621,7 @@ function layerRescale(dpr,mx,my){perfEv('umrechnen',UI.z);const L=layer;if(!L)re
    px+=lx}}
  finally{ctx=sctx;UI.cam=scam;VW=sVW;VH=sVH}
  if(layerCv&&layerCv!==c&&(!LJ||LJ.cv!==layerCv))cvFree(layerCv);layerCv=c;
- layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:L.key,fb:true};return true}
+ layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:L.key,fb:true,os:L.os};return true}
 function moving(){return performance.now()-(UI.moveT||0)<300}
 function buildLayer(dpr,mx,my,shift){
  // Ursprung und Größe auf ganze Gerätepixel ausrichten, sonst entstehen an den Streifenkanten feine Linien
@@ -2649,7 +2649,7 @@ function buildLayer(dpr,mx,my,shift){
    for(const [sx,sy,sw,sh] of strips)if(sw>0&&sh>0)paintRing(g,W,H,dpr,sx,sy,sw,sh)}
   else paintRing(g,W,H,dpr,x,y,w,h);
  }finally{ctx=sctx;UI.cam=scam}
- layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||UI.paintMiss||(shift&&layer.fb)};if(!shift||layer.fb)perfEv(shift?'nachschieben':'neu',layer.fb?1:0,UI.lkPrev&&UI.lkPrev!==layer.key?UI.lkPrev+' → '+layer.key:'');UI.lkPrev=layer.key;return true}
+ layer={cv:c,x,y,w,h,X,Y,dpr,z:UI.z,key:layerKey(),fb:miss||UI.paintMiss||(shift&&layer.fb),os:shift&&layer.os?layer.os:objSnap()};if(!shift||layer.fb)perfEv(shift?'nachschieben':'neu',layer.fb?1:0,UI.lkPrev&&UI.lkPrev!==layer.key?UI.lkPrev+' → '+layer.key:'');UI.lkPrev=layer.key;return true}
 /* Laufender Neuaufbau des Kartenbilds in Streifen (LJ): eigene Zeichenfläche, fertig wird sie zum Kartenbild. Je Aufruf so viele Streifen, wie in LJ_MS Millisekunden passen (mindestens einer). */
 let LJ=null;const LJ_MS=8,LJ_N=12;
 /* Gezeichnetes sofort ausführen lassen: der Browser sammelt Zeichenbefehle einer Zeichenfläche und malt sie erst, wenn sie gebraucht wird – nach vielen Streifen und Kacheln alles auf einmal (langes Bild). Ein Pixel daraus kopieren erzwingt es gleich, ohne Rücklesen. */
@@ -2658,24 +2658,30 @@ function ljDrop(){if(LJ){if(LJ.cv!==layerCv)cvFree(LJ.cv);LJ=null}}
 function buildLayerStep(dpr,X,Y,x,y,W,H,w,h){const key=layerKey();
  /* passt der laufende Aufbau nicht mehr (andere Größe/Zoomstufe, Inhalt geändert oder weit weggescrollt): neu beginnen */
  if(LJ&&(LJ.W!==W||LJ.H!==H||LJ.dpr!==dpr||LJ.z!==UI.z||LJ.key!==key||Math.abs(LJ.x-x)>=w/3||Math.abs(LJ.y-y)>=h/3))ljDrop();
- if(!LJ){const c=document.createElement('canvas');c.width=W;c.height=H;if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N),miss:false}}
+ if(!LJ){const c=document.createElement('canvas');c.width=W;c.height=H;if(!c.getContext('2d')){cvFree(c);gfxLow();return false}LJ={cv:c,W,H,dpr,z:UI.z,key,X,Y,x,y,w,h,i:0,bh:Math.ceil(H/LJ_N),miss:false,os:objSnap()}}
  const g=LJ.cv.getContext('2d');g.imageSmoothingQuality='high';const t0=performance.now(),sctx=ctx,scam=UI.cam;
  UI.paintMiss=false;try{ctx=g;while(LJ.i*LJ.bh<H){const y0=LJ.i*LJ.bh,bh=Math.min(LJ.bh,H-y0);paintRing(g,W,H,dpr,LJ.x,(LJ.Y+y0)/dpr,LJ.w,bh/dpr);cvFlush(LJ.cv);LJ.i++;if(performance.now()-t0>LJ_MS)break}}
  finally{ctx=sctx;UI.cam=scam}
  /* der laufende Aufbau behält seinen Ausschnitt, auch wenn inzwischen ein Stück geschoben wurde – dort fehlende Kacheln (grober Notbehelf) merken, sonst bleibt das Bild unscharf (12/2026) */if(UI.paintMiss)LJ.miss=true;
  if(LJ.i*LJ.bh<H){UI.pendingChunks=true;return false}
  /* fertig: wird zum Kartenbild, das alte wird freigegeben */
- const J=LJ;LJ=null;if(layerCv&&layerCv!==J.cv)cvFree(layerCv);layerCv=J.cv;layer={cv:J.cv,x:J.x,y:J.y,w:J.w,h:J.h,X:J.X,Y:J.Y,dpr,z:J.z,key:J.key,fb:J.miss};perfEv('streifenFertig',J.miss?1:0);UI.lastSig=null;/* fertig berechnet: im nächsten Bild sicher zeigen */
+ const J=LJ;LJ=null;if(layerCv&&layerCv!==J.cv)cvFree(layerCv);layerCv=J.cv;layer={cv:J.cv,x:J.x,y:J.y,w:J.w,h:J.h,X:J.X,Y:J.Y,dpr,z:J.z,key:J.key,fb:J.miss,os:J.os};perfEv('streifenFertig',J.miss?1:0);UI.lastSig=null;/* fertig berechnet: im nächsten Bild sicher zeigen */
  /* inzwischen weitergescrollt: erst im nächsten Bild zeigen (dann werden nur die neuen Ränder nachgemalt) */const cm=UI.cam;if(!(cm.x>=J.x&&cm.y>=J.y&&cm.x+VW<=J.x+J.w&&cm.y+VH<=J.y+J.h)){UI.pendingChunks=true;return false}return true}
 /* nur kleine Bereiche der Ebene neu zeichnen (z. B. Flaggenwechsel im Rückblick) statt alles – false, wenn das nicht geht */
 /* Nur Nebel aufgedeckt (reveal): den betroffenen Bereich (mit Rand für den weichen Nebel) ins Kartenbild malen statt alles neu */
 function layerFogPatch(key){const r=layerFogPatchTry(key);if(!r)UI.fogPatch=null;/* geht es diesmal nicht (Kartenbild wird ganz neu gebaut): neu anfangen – sonst wuchs der vorgemerkte Bereich weiter und das Flicken klappte nie wieder (12/2026, nur in längeren Partien) */return r}
-function layerFogPatchTry(key){const L=layer,P=UI.fogPatch;if(!L||!P||LJ||P.v!==UI.fogv)return false;const a=L.key.split(','),k=key.split(',');if(a.length!==k.length||+a[2]!==P.v0)return false;a[2]=k[2];if(a.join(',')!==key)return false;
- if(P.b){const b=P.b,M=2,x0=(b[0]-M)*TS,y0=(b[1]-M)*TS,x1=(b[2]+M+1)*TS,y1=(b[3]+M+1)*TS;if((x1-x0)*(y1-y0)>40*40*TS*TS)return false;
-  const sx=Math.max(x0,L.x),sy=Math.max(y0,L.y),ex=Math.min(x1,L.x+L.w),ey=Math.min(y1,L.y+L.h);
-  if(ex>sx&&ey>sy){const g=L.cv.getContext('2d');if(!g)return false;const W=L.cv.width,H=L.cv.height,sctx=ctx,scam=UI.cam;UI.paintMiss=false;
-   try{ctx=g;g.imageSmoothingQuality='high';paintRing(g,W,H,L.dpr,sx,sy,ex-sx,ey-sy)}finally{ctx=sctx;UI.cam=scam}if(UI.paintMiss)L.fb=true}}
- L.key=key;UI.fogPatch=null;perfEv('nebelFlicken');return true}
+/* Stand der Objekte im Kartenbild (für das Flicken beim Aufheben, Erobern …) */
+function objSnap(){const m=new Map();for(const o of G.objs)m.set(o.id,o.x+','+o.y+','+(o.owner|0)+','+o.type);return m}
+function layerFogPatchTry(key){const L=layer;if(!L||LJ)return false;const a=L.key.split(','),k=key.split(',');if(a.length!==k.length||a[3]!==k[3]||a[4]!==k[4]||a[5]!==k[5])return false;
+ const rects=[];let fog=false,now=null;
+ if(a[2]!==k[2]){const P=UI.fogPatch;if(!P||P.v!==UI.fogv||+a[2]!==P.v0)return false;fog=true;if(P.b){const b=P.b,M=2;rects.push([(b[0]-M)*TS,(b[1]-M)*TS,(b[2]+M+1)*TS,(b[3]+M+1)*TS])}}
+ /* Objekte aufgehoben, erobert, neu: nur ihre Stellen neu malen (großzügig, Städte und Fahnen ragen über ihr Feld) */
+ if(a[0]!==k[0]||a[1]!==k[1]){if(!L.os)return false;now=objSnap();const ch=[];for(const [id,v] of L.os){const w=now.get(id);if(w!==v){ch.push(v);if(w)ch.push(w)}}for(const [id,w] of now)if(!L.os.has(id))ch.push(w);if(ch.length>30)return false;
+  for(const v of ch){const p=v.split(','),x=+p[0],y=+p[1];rects.push([(x-2)*TS,(y-3)*TS,(x+3)*TS,(y+2)*TS])}}
+ let area=0;for(const r of rects)area+=(r[2]-r[0])*(r[3]-r[1]);if(area>40*40*TS*TS)return false;
+ if(rects.length){const g=L.cv.getContext('2d');if(!g)return false;const W=L.cv.width,H=L.cv.height,sctx=ctx,scam=UI.cam;UI.paintMiss=false;
+  try{ctx=g;g.imageSmoothingQuality='high';for(const r of rects){const sx=Math.max(r[0],L.x),sy=Math.max(r[1],L.y),ex=Math.min(r[2],L.x+L.w),ey=Math.min(r[3],L.y+L.h);if(ex>sx&&ey>sy)paintRing(g,W,H,L.dpr,sx,sy,ex-sx,ey-sy)}}finally{ctx=sctx;UI.cam=scam}if(UI.paintMiss)L.fb=true}
+ if(now)L.os=now;L.key=key;if(fog)UI.fogPatch=null;perfEv(now?(fog?'nebelObjFlicken':'objFlicken'):'nebelFlicken');return true}
 function layerPatch(objs){if(!layer||!objs.length||objs.length>40)return false;const g=layer.cv.getContext('2d'),W=layer.cv.width,H=layer.cv.height,sctx=ctx,scam=UI.cam;
  try{ctx=g;g.imageSmoothingQuality='high';for(const o of objs){const x=o.x*TS-TS,y=o.y*TS-TS*2,w=TS*3,h=TS*3.5,sx=Math.max(x,layer.x),sy=Math.max(y,layer.y),ex=Math.min(x+w,layer.x+layer.w),ey=Math.min(y+h,layer.y+layer.h);if(ex>sx&&ey>sy)paintRing(g,W,H,layer.dpr,sx,sy,ex-sx,ey-sy)}}
  finally{ctx=sctx;UI.cam=scam}layer.key=layerKey();UI.lastSig=null;return true}
