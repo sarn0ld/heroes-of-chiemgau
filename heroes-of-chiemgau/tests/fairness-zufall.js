@@ -7,7 +7,8 @@ const [K='m',N='10',MODE='ffa',DIFF='normal',NP='']=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();pg.on('pageerror',e=>console.log('Fehler:',e.message));
  await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(400);
  const all=[];for(let g=0;g<+N;g++){const r=await pg.evaluate(async([K,MODE,DIFF,NP])=>{UI.sim=true;const [n,,mx]=RSZ[K],np=+NP||mx;
-   const pl=Array.from({length:np},(_,i)=>({ai:true,fac:FACS[Math.floor(Math.random()*3)],team:MODE==='teams'?(i<np/2?1:2):MODE==='wechsel'?i%2+1:i+1}));
+   const hp=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].map(l=>parseName(l).n).sort(()=>Math.random()-.5);/* jeder Platz bekommt je Partie einen zufälligen Helden – sonst misst man die Stärke der Helden statt die der Startorte */
+   const pl=Array.from({length:np},(_,i)=>({ai:true,hero:hp[i],fac:FACS[Math.floor(Math.random()*3)],team:MODE==='teams'?(i<np/2?1:2):MODE==='wechsel'?i%2+1:i+1}));
    A.startWith({w:n,h:n,diff:DIFF,players:pl});UI.autoplay=true;
    const str=p=>G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar)+500,0);
    const snap={};UI.simMaxDay=31;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
