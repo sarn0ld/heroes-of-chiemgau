@@ -2105,6 +2105,11 @@ T('darstellung: im Hauptmenü wird die Karte hinter „Weiterspielen“ vorab ge
   /* neues Spiel auf anderer Karte: vorab gemalte Kacheln dürfen nicht stehen bleiben */G=null;layer=null;startScreen(false);await sleep(300);__start({map:'chiemgau'});closeModal();await new Promise(q=>requestAnimationFrame(q));
   return {ok,vor,nach,neuOv:ovSrc()===ovTex}});
  ok(r.ok,'nicht vorab gemalt: '+JSON.stringify(r));ok(r.nach.n>=r.vor.n&&r.nach.n>=4,'vorab gemalte Kacheln beim Weiterspielen verworfen: '+JSON.stringify(r));ok(r.nach.ovGleich,'texturierte Übersicht nicht übernommen: '+JSON.stringify(r));ok(!r.neuOv,'neues Spiel zeigt die Übersicht der alten Karte: '+JSON.stringify(r))},{serial:true});
+T('darstellung: auf der Kampagnenseite wird die Karte der laufenden Mission vorab gemalt; „Fortsetzen“ übernimmt Karte und Kacheln',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');campStart('maibaum',0);await sleep(800);for(let i=0;i<4;i++){closeModal();await sleep(150)}autoSave();G=null;C=null;layer=null;dropChunks();UI.preKey=null;UI.preG=null;
+  campPage('maibaum');let ok=false;for(let i=0;i<120&&!ok;i++){await sleep(100);ok=!!UI.preKey&&!!UI.preG&&chunks.size>=2&&!WK.jobs.size}
+  const n=chunks.size,g0=UI.preG&&UI.preG.g;A.campResume('maibaum');await new Promise(q=>requestAnimationFrame(q));return {ok,n,nach:chunks.size,gleich:G===g0,camp:!!(G&&G.camp)}});
+ ok(r.ok,'nicht vorab gemalt: '+JSON.stringify(r));ok(r.camp&&r.gleich,'vorbereiteter Missionsstand nicht übernommen: '+JSON.stringify(r));ok(r.nach>=r.n,'vorab gemalte Kacheln verworfen: '+JSON.stringify(r))},{serial:true});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null,lab=false;/* bevorzugt eine Kachel mit Ortsnamen (Schrift im Worker) */for(const [k,c] of chunks){if(!(c instanceof ImageBitmap))continue;const [cx,cy]=k.split(',').map(Number),hat=(G.labels||[]).some(l=>l.x>=cx*CHK&&l.x<cx*CHK+CHK&&l.y>=cy*CHK&&l.y<cy*CHK+CHK);if(!key||hat&&!lab){key=k;lab=hat}if(lab)break}if(!key)return {an,key};

@@ -1217,7 +1217,7 @@ function fixReach(){
   if(dist[tgt]===Infinity)break;
   for(let v=tgt;v>=0&&dist[v]>0;v=prev[v])if(!TER[G.terr[v]].p){G.terr[v]=G.terr[v]==='water'?'bridge':landFor(v)==='grass'&&G.terr[v]==='mount'?'dirt':landFor(v);if(!TER[G.terr[v]].p)G.terr[v]='grass';changed++}
  }
- if(changed&&typeof chunks!=='undefined'){for(const c of chunks.values())cvFree(c);chunks.clear();chunkPx=0}
+ /* Kacheln nicht hier verwerfen: fixReach läuft nur beim Laden, danach entscheidet renderTerrain am Inhaltsschlüssel (sonst gingen im Menü vorab gemalte Kacheln verloren) */
  return changed}
 const DUCK=[
  'Treffen sich zwei Enten auf dem Chiemsee. Sagt die eine: „Quak!“ Sagt die andere: „Wahnsinn – genau das wollte ich auch gerade sagen!“',
@@ -1338,8 +1338,8 @@ function wkMsg(e){const m=e.data;if(m.ovr){if(!WK||m.gen!==WK.gen||WK.ovrFor!==m
 const MK=new WeakMap();function mapKey(g){let k=MK.get(g.terr);if(k)return k;let a=2166136261,b=5381;const st=g.W+'|'+g.H+'|'+g.map+'|'+g.terr.join(',')+'|'+JSON.stringify(g.labels||[]);for(let i=0;i<st.length;i++){const c=st.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0}k=(a>>>0).toString(36)+'.'+(b>>>0).toString(36)+'.'+st.length;MK.set(g.terr,k);return k}
 let ovTex=null;/* texturierte Übersicht der ganzen Karte (ImageBitmap aus der Werkstatt) */
 /* Im Hauptmenü: Karte hinter „Weiterspielen“ schon in der Werkstatt vorbereiten (Kacheln um den eigenen Helden und die texturierte Übersicht) – alles im Hintergrund-Thread, im Menü nur das Entpacken des Spielstands; im Leerlauf */
-function menuPrewarm(){if(G||UI.sim||UI.autoplay||!wkOn())return;let g=null;try{g=readAuto()}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;const sg=G;
- try{G=g;try{fixReach()}catch(e){}/* wie beim Laden: Gelände muss gleich sein */const mk=mapKey(g);if(UI.preKey===mk)return;dropChunks();UI.preKey=mk;
+function menuPrewarm(key){if(G||UI.sim||UI.autoplay||!wkOn())return;key=key||'kk_auto';let g=null,s=null;try{s=lsGet(key);g=s?parseState(s)/* Kampagne: baut dabei das Gelände der Mission */:null;if(g&&key==='kk_auto'&&g.camp)g=null}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;const sg=G;
+ try{G=g;try{fixReach()}catch(e){}/* wie beim Laden: Gelände muss gleich sein */UI.preG={k:key,s,g};/* „Weiterspielen“/„Fortsetzen“ übernimmt diesen fertigen Stand (spart das Entpacken beim Laden) */const mk=mapKey(g);if(UI.preKey===mk)return;dropChunks();UI.preKey=mk;
   const me=Math.max(0,g.players.findIndex(p=>!p.ai)),h=g.heroes.find(x=>x.owner===me)||g.objs.find(o=>o.type==='town'&&o.owner===me);if(!h)return;
   const S=chunkScale(),CS=CHK*TS,z=UI.z||1,rx=MW()/z*0.8+CS,ry=MH()/z*0.8+CS,px=h.x*TS,py=h.y*TS,L=[];
   for(let cy=Math.max(0,Math.floor((py-ry)/CS));cy<=Math.min(Math.ceil(g.H/CHK)-1,Math.floor((py+ry)/CS));cy++)for(let cx=Math.max(0,Math.floor((px-rx)/CS));cx<=Math.min(Math.ceil(g.W/CHK)-1,Math.floor((px+rx)/CS));cx++)L.push([Math.hypot(cx*CS+CS/2-px,cy*CS+CS/2-py),cx,cy]);
@@ -3143,7 +3143,7 @@ const A={
  speed(v){UI.speed=v;renderCombatSide()},
  load(key){key=key||'kk_auto';// Autosave oder einer der 5 Spielstände (kk_save_<n>)
   let s=null;try{s=lsGet(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
-  if(UI.busy&&G&&!G.over)return;try{G=parseState(s)}catch(e){toast('Spielstand kaputt: '+esc(e.message));G=null;return}try{fixReach()}catch(e){}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
+  if(UI.busy&&G&&!G.over)return;const pre=UI.preG;UI.preG=null;if(pre&&pre.k===key&&pre.s===s)G=pre.g;/* im Menü schon entpackt und repariert (menuPrewarm) */else{try{G=parseState(s)}catch(e){toast('Spielstand kaputt: '+esc(e.message));G=null;return}try{fixReach()}catch(e){}}UI.me=isHuman(G.cur)?G.cur:Math.max(0,G.players.findIndex(x=>!x.ai));loadGameImgs();C=null;UI.busy=false;UI.path=null;UI.town=null;closeModal();renderTerrain();resize();G.mode='map';startTurn();backTrap();toast(key==='kk_auto'?'▶ Weiter geht’s':'📂 Spiel geladen')},
  resume(){A.load('kk_auto')},
  saveMenu(){if(!saveOk()){toast('Speichern geht nur im eigenen Zug auf der Karte.');return}UI.saveBack='closeModal()';
   modal(`<div class="panel mpanel">${mHead('💾 Spiel speichern','closeModal()')}<div class="mlist">${saveSlotsHtml('save')}</div><div class="small" style="margin-top:8px">Unabhängig vom automatischen Speichern. Belegte Plätze werden nach Rückfrage überschrieben.</div></div>`)},
@@ -3271,7 +3271,7 @@ function whoVsWho(pl,me){const teams=[];pl.forEach((p,i)=>{let t=teams.find(x=>x
  return teams.length>2&&teams.every(t=>t.m.length===1)?'<span class="small">Jeder gegen jeden:</span> '+teams.map(t=>t.m[0]).join(', '):teams.map(t=>t.m.join(' &amp; ')).join(' <span class="small">gegen</span> ')}
 function setNoGame(on){if(document.body.classList.contains('nogame')!==!!on){document.body.classList.toggle('nogame',!!on);try{resize()}catch(e){}}}/* Browser: Seitenleiste nur, wenn ein Spiel läuft */
 function startScreen(inGame){
- UI.page='start';backTrap();UI.inGame=!!inGame;setNoGame(!G||!inGame);if(!G)setTimeout(()=>(window.requestIdleCallback||setTimeout)(menuPrewarm),600);
+ UI.page='start';backTrap();UI.inGame=!!inGame;setNoGame(!G||!inGame);if(!G)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>menuPrewarm()),600);
  const a=inGame&&!(G&&G.online)?null:readAuto(),/* aus einem Online-Spiel heraus auch das lokale Spiel anbieten */ol=onlineServer()?myOnlineGames():[],turns=ol.filter(g=>g.turn).length;
  const B=(on,html,extra)=>`<button class="btn big mbtn" ${extra||''} onclick="${on}">${html}</button>`;
  let res='';if(a&&!a.over){const hp=Math.max(0,(a.players||[]).findIndex(x=>!x.ai)),h=(a.heroes||[]).find(x=>x.owner===hp);res=B('A.resume()',`▶ ${inGame?'Lokales Spiel weiterspielen':(a.players||[]).filter(x=>!x.ai).length>1?'Mit Freunden weiterspielen':'Allein weiterspielen'}<span class="msub">Tag ${a.day}${h?' · '+h.name+', Stufe '+h.level:''}</span>`)}
@@ -3781,7 +3781,7 @@ function campDevCards(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev||{},out=[];
   out.push(`<div class="hcard" style="text-align:left;margin:6px 0;display:flex;gap:10px;align-items:flex-start">${h?heroIcon(h,56):''}<div style="flex:1;min-width:0"><b>${esc(n)}</b> · Stufe ${v.lv}<div class="small" style="margin-top:3px">${st}</div>${sk?`<div class="small" style="margin-top:3px">${sk}</div>`:''}${sp?`<div class="small" style="margin-top:3px">${sp}</div>`:''}<div class="small" style="margin-top:3px;opacity:.85">Gespeichert · Armee und Artefakte bleiben zurück</div></div></div>`)}
  return out.length?`<div style="margin:4px 0 6px"><div class="small" style="margin-bottom:2px">Das nimmt ${out.length>1?'deine Helden':'dein Held'} mit:</div>${out.join('')}</div>`:''}
 function campSavedInfo(c){try{const s=lsGet('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
-function campPage(c){UI.page='camp';const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
+function campPage(c){UI.page='camp';if(!G&&campSavedInfo(c))setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(UI.page==='camp')menuPrewarm('kk_cs_'+c)}),400);/* Karte der laufenden Mission vorab malen */const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
  const fin=pr.done.length>=C0.ms.length,wp=fin&&(C0.ms[C0.ms.length-1]||{}).winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Kampagne geschafft: Siegerbild und Hinweis oben (Wunsch des Spielers) */
  modal(`<div class="panel mpanel">${mHead('🎋 Kampagne','startScreen(false)')}${wp?`<div class="finpic campfin" style="position:relative;width:100%;aspect-ratio:3/2;margin:6px 0 0;overflow:hidden;border-radius:8px"><img class="nb" src="${IMGPATH['k_'+wp]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover"></div>`:''}<div class="hcard" style="margin:6px 0 10px;text-align:center">${fin?'<div class="campdone" style="font-weight:bold;color:#ffd76a;margin-bottom:2px">🏆 Kampagne abgeschlossen!</div>':''}<b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
   ${cs?B(`A.campResume('${c}')`,`▶ Weiterspielen<span class="msub">Kapitel ${CAMP_ROM[cs.m]} · Tag ${cs.day}</span>`):''}
