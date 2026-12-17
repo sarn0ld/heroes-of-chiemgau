@@ -2072,6 +2072,10 @@ T('darstellung: Held hebt Rohstoffe auf – nur ihre Stelle wird ins Kartenbild 
   UI.lastSig=null;drawMap();const b=ctx.getImageData(0,0,cv.width,cv.height).data;let big=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>60)big++;
   return {weg:n0-G.objs.length,obj:ev.filter(e=>/Obj|obj/.test(e)).length,neu:ev.filter(e=>e==='neu').length,big}});
  ok(!r.fehlt,'kein Rohstoff erreichbar');ok(r.weg>=1,'nichts aufgehoben: '+JSON.stringify(r));ok(r.obj>0&&r.neu===0,'Kartenbild ganz neu gebaut statt geflickt: '+JSON.stringify(r));ok(r.big<300,'geflicktes Kartenbild weicht ab: '+JSON.stringify(r))},{serial:true});
+T('darstellung: am Handy wird die Minikarte nur bei offenem Seitenmenü gemalt (unsichtbar hielt sie Chromes Canvas-Bremse an)',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1000);const g=$('#mini').getContext('2d'),o=g.drawImage.bind(g);let n=0;g.drawImage=(...a)=>{n++;return o(...a)};const fr=()=>new Promise(q=>requestAnimationFrame(q));
+  A.side(false);await fr();n=0;for(let k=0;k<20;k++){UI.cam.x+=7;clampCam();await fr()}const zu=n;A.side(true);await fr();await fr();const auf=n-zu;A.side(false);return {mobile:!!UI.mobile,zu,auf}});
+ ok(r.mobile,'kein Handy-Modus');eq(r.zu,0,'Minikarte bei zugeklapptem Menü gemalt');ok(r.auf>0,'Minikarte bei offenem Menü nicht gemalt')});
 T('darstellung: Kachel-Werkstatt malt Geländekacheln im Hintergrund genauso wie das Spiel selbst – und ohne sie malt das Spiel weiter',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();for(let i=0;i<60;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ)break}
   const an=!!WK;let key=null;for(const [k,c] of chunks)if(c instanceof ImageBitmap){key=k;break}if(!key)return {an,key};
