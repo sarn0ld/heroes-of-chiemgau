@@ -2092,6 +2092,26 @@ T('darstellung: am Handy wird die Minikarte nur bei offenem Seitenmenü gemalt (
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1000);const g=$('#mini').getContext('2d'),o=g.drawImage.bind(g);let n=0;g.drawImage=(...a)=>{n++;return o(...a)};const fr=()=>new Promise(q=>requestAnimationFrame(q));
   A.side(false);await fr();n=0;for(let k=0;k<20;k++){UI.cam.x+=7;clampCam();await fr()}const zu=n;A.side(true);await fr();await fr();const auf=n-zu;A.side(false);return {mobile:!!UI.mobile,zu,auf}});
  ok(r.mobile,'kein Handy-Modus');eq(r.zu,0,'Minikarte bei zugeklapptem Menü gemalt');ok(r.auf>0,'Minikarte bei offenem Menü nicht gemalt')});
+T('übersicht: am Handy füllt das Seitenmenü die ganze Breite, die Minikarte die Menübreite; Doppeltipp springt hin und schließt, ein Tipp nicht; zugeklappt ist die Minikarte freigegeben',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();G.fog[0].fill(1);UI.fogv++;await sleep(600);A.side(true);await sleep(400);const fr=()=>new Promise(q=>requestAnimationFrame(q));
+  const sd=$('#side').getBoundingClientRect(),m=$('#mini'),mr=m.getBoundingClientRect();const cvW=m.width;
+  const ev=(t,id,x,y)=>m.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:id===1}));
+  const tip=(x,y)=>{ev('pointerdown',1,x,y);ev('pointerup',1,x,y)};
+  /* einfacher Tipp unten rechts: Karte verschoben, Menü bleibt offen */
+  tip(mr.right-20,mr.bottom-20);await fr();const offen1=$('#side').classList.contains('open'),cam1=UI.cam.x;
+  await sleep(500);/* zu lange her: zählt nicht als Doppeltipp */
+  tip(mr.left+20,mr.top+20);await fr();const offen2=$('#side').classList.contains('open');
+  await sleep(500);tip(mr.left+mr.width/2,mr.top+mr.height/2);await sleep(120);tip(mr.left+mr.width/2,mr.top+mr.height/2);await fr();
+  const offen3=$('#side').classList.contains('open'),breiteZu=m.width;
+  /* Kamera mitte der Karte? */const cx=(UI.cam.x+MW()/2)/TS,cy=(UI.cam.y+MH()/2)/TS;
+
+  return {sdL:sd.left,sdW:sd.width,mW:mr.width,mH:mr.height,cvW,offen1,cam1,offen2,offen3,breiteZu,cx,cy,W:G.W,H:G.H}});
+ ok(r.sdL<=1&&r.sdW>=374,'Seitenmenü nicht in voller Breite: '+JSON.stringify(r));ok(r.mW>=340,'Minikarte schmaler als das Menü: '+r.mW);
+ ok(Math.abs(r.mH-r.mW*r.H/r.W)<3,'Minikarte nicht im Seitenverhältnis der Karte');ok(r.cvW>=r.mW*1.9,'Minikarte unscharf (Zeichenfläche '+r.cvW+' für '+r.mW+' px)');
+ ok(r.offen1&&r.offen2,'ein einfacher Tipp hat das Menü geschlossen');ok(!r.offen3,'Doppeltipp hat das Menü nicht geschlossen');
+ ok(Math.abs(r.cx-r.W/2)<6&&Math.abs(r.cy-r.H/2)<6,'Doppeltipp in die Mitte springt nicht zur Kartenmitte: '+JSON.stringify(r));
+ eq(r.breiteZu,0,'zugeklappt belegt die Minikarte noch Speicher')});
 T('darstellung: weit herausgezoomt malt die Karte mit 1,5-facher statt 2-facher Pixeldichte, beim Hineinzoomen und im Kampf wieder scharf',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(800);const d=()=>Math.round(cv.width/VW*100)/100;const vor=d();setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);const fern=d();setZoom(1,200,400);UI.zoomT=0;await sleep(600);const nah=d();
   setZoom(0.4,200,400);UI.zoomT=0;await sleep(600);G.mode='combat';await sleep(300);const kampf=d();G.mode='map';return {vor,fern,nah,kampf}});

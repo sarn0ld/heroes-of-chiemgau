@@ -295,7 +295,14 @@ Was daran hängt:
 - Speicher: die Minikarte ist eine eigene Zeichenfläche (heute ≥ 480 px breit) – auf riesigen Karten mitmessen (`tools/canvas-speicher.js`); geschlossen mit `cvFree` freigeben.
 - Tutorial und Kampagne: das breitere Menü darf die Aufgaben dort nicht stören (Tests `tutorial`, `kampagne`; das Tutorial zeigt teils auf Menüeinträge).
 
-Offene Frage: Welche Reihenfolge? Naheliegend erst 1 und 2 (volle Breite + bessere Minikarte), dann 3 und 4.
+**Umgesetzt (12/2026): 1 und 2.**
+- Seitenmenü am Handy hochkant in voller Breite (quer und am Tablet höchstens 440 px). Minikarte so breit wie das Menü, Höhe nach Seitenverhältnis der Karte (am Handy höchstens 58 % des Bildschirms), Auflösung in Gerätepixeln (höchstens 2-fach). Zugeklappt wird ihre Zeichenfläche freigegeben (`miniFree`).
+- Gelände aus der texturierten Übersicht der Werkstatt (`ovSrc()` → `ovTex`, sonst einfarbig), weicher Nebel (`fogOverview` geglättet), Städte als Stadtbild auf einer Scheibe in Besitzerfarbe, Minen als Rohstoff-Symbol im Kreis in Besitzerfarbe, Helden als Porträt mit Ring (ausgewählter Held golden).
+- Tippen/Ziehen verschiebt wie bisher, **Doppeltipp** springt hin und schließt das Menü.
+- **Kein Zoom auf der Minikarte** (Spieler, 12/2026: kam ihm komisch vor – die Minikarte ist die Übersicht, keine zweite Karte; in voller Breite reicht die Auflösung auch auf der großen Karte). Kurz gebaut und wieder herausgenommen.
+- Test „übersicht: am Handy füllt das Seitenmenü …“.
+
+Weiter: 3 und 4.
 
 ## Fehler zum Beheben
 
