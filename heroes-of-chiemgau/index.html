@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .sbars{display:grid;grid-template-columns:20px 1fr auto;gap:6px 8px;align-items:center;font-size:12px;color:#d9c9a0}.sbars .bar{height:7px;border-radius:4px}
 .sdet .arow7{margin:0;gap:6px;max-width:none}
 .sbtn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sbtn4 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 2px;min-height:0;margin:0}#side .sbtn4 .btn span:not(.emo){white-space:nowrap}
-.sextra{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sextra{display:flex;flex-direction:column;gap:8px;margin-top:16px}.sgap{flex:none;height:12px}/* Abstand zwischen Liste und fester Knopfreihe */
 .sfoot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.sfoot .btn{margin:0;white-space:nowrap;padding-left:4px;padding-right:4px}
 .sres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;padding:5px 4px;border-radius:8px;background:rgba(0,0,0,.25)}.sres>div{display:flex;flex-direction:column;align-items:flex-end;justify-self:center;width:max-content;max-width:100%;min-width:0}/* Spalte so breit wie ihr Inhalt und mittig; Einkommen rechtsbündig unter der Zahl */.sresv{display:flex;align-items:center;gap:3px;white-space:nowrap}.sres b{font-size:14px;color:#ffe6a8}.sresi{font-size:12px;color:#8fc77a;min-height:14px;line-height:14px;white-space:nowrap}.sresi small{font-size:11px;opacity:.8}
 /* Seitenmenü: vier Schriftstufen – 18 Titel, 16 Überschriften/Namen/Werte, 14 Text, 12 Nebeninfos (Klasse, Zusammenfassungen, Zahlen an Balken, Truppenzahlen, Einkommen) */
@@ -2811,11 +2811,19 @@ function drawMini(){
   c.fillStyle=ownerCol(o.owner);c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();const rk='s_'+(o.kind==='crystal'?'salz':o.kind);/* Mine nach Art: Rohstoff-Symbol im Kreis in Besitzerfarbe */if(!miniIcon(c,IMG[rk]?rk:RKEY[o.kind]||objKey(o),x,y,Mn*.82)){c.fillStyle='#000';c.fillRect(x-2,y-2,4,4)}}
  for(const o of G.objs){if(o.type!=='town'||!fog[idx(o.x,o.y)])continue;const x=(o.x+.5)*s,y=(o.y+.5)*s,k=townImgKey(o);
   c.fillStyle=ownerCol(o.owner);c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.ellipse(x,y+T*.3,T*.55,T*.24,0,0,7);c.fill();c.stroke();if(!miniIcon(c,IMG[k]?k:'t_'+o.f,x,y-T*.05,T)){c.fillRect(x-T/4,y-T/4,T/2,T/2);c.strokeRect(x-T/4,y-T/4,T/2,T/2)}}
- for(const h of G.heroes){if(!fog[idx(h.x,h.y)])continue;const it=objAt(idx(h.x,h.y))?H*.45:0/* in der Stadt: etwas zur Seite, damit die Stadt sichtbar bleibt */,x=(h.x+.5)*s+it,y=(h.y+.5)*s+it*.6,r=H/2,im=IMG[heroKey(h)],col=G.players[h.owner].color;
+ /* Helden: dicht beieinander stehende Porträts auseinanderschieben (sonst lagen sie übereinander); der ausgewählte zuletzt, also oben */
+ const hp=[];for(const h of G.heroes){if(!fog[idx(h.x,h.y)])continue;const it=objAt(idx(h.x,h.y))?H*.45:0/* in der Stadt: etwas zur Seite, damit die Stadt sichtbar bleibt */;hp.push({h,x:(h.x+.5)*s+it,y:(h.y+.5)*s+it*.6})}
+ const dmin=H*.95,dt=(H+T)*.42,tw=G.objs.filter(o=>o.type==='town'&&fog[idx(o.x,o.y)]).map(o=>({x:(o.x+.5)*s,y:(o.y+.5)*s}));
+ for(let k=0;k<16;k++){let mv=false;
+  for(const a of hp)for(const t of tw){/* Städte bleiben stehen, Helden weichen aus */let dx=a.x-t.x,dy=a.y-t.y,d=Math.hypot(dx,dy);if(d>=dt)continue;if(d<0.01){dx=1;dy=.6;d=Math.hypot(dx,dy)}const f=(dt-d)/d;a.x+=dx*f;a.y+=dy*f;mv=true}
+  for(let i=0;i<hp.length;i++)for(let j=i+1;j<hp.length;j++){const a=hp[i],b=hp[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=dmin)continue;if(d<0.01){dx=1;dy=0;d=1}const f=(dmin-d)/2/d;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f;mv=true}/* zuletzt: Helden untereinander getrennt */
+  if(!mv)break}
+ hp.sort((a,b)=>(a.h.id===UI.sel)-(b.h.id===UI.sel));
+ for(const q of hp){const h=q.h,x=q.x,y=q.y,r=H/2,im=IMG[heroKey(h)],col=G.players[h.owner].color;
   if(h.id===UI.sel&&h.owner===ME()){c.fillStyle='#ffd96a';c.beginPath();c.arc(x,y,r+3.5,0,7);c.fill()}
   c.fillStyle=col;c.strokeStyle='#000';c.lineWidth=1;c.beginPath();c.arc(x,y,r+1.5,0,7);c.fill();c.stroke();
   if(im){const d=c.getTransform().a||1,tp=Math.ceil(r*2.5*d/4)*4,sm=tp*1.3<im.width?scaled(im,tp):im;c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();c.fillStyle='#2a2016';c.fillRect(x-r,y-r,2*r,2*r);c.drawImage(sm,x-r*1.25,y-r*1.05,r*2.5,r*2.5);c.restore()}}
- const rx=UI.cam.x/TS*s,ry=UI.cam.y/TS*s,rw=MW()/TS*s,rh=MH()/TS*s;c.strokeStyle='#000';c.lineWidth=4;c.strokeRect(rx,ry,rw,rh);c.strokeStyle='#ffd96a';c.lineWidth=2;c.strokeRect(rx,ry,rw,rh);
+ const rx=UI.cam.x/TS*s,ry=UI.cam.y/TS*s,rw=MW()/TS*s,rh=MH()/TS*s;/* sichtbarer Ausschnitt: dünn, mit feinem dunklem Schatten */c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=2.5;c.strokeRect(rx,ry,rw,rh);c.strokeStyle='rgba(255,217,106,.9)';c.lineWidth=1.25;c.strokeRect(rx,ry,rw,rh);
  c.restore();
 }
 
@@ -2916,7 +2924,7 @@ function renderSide(){if(UI.sim)return;pathSync();if(G&&$('#modal').style.displa
  html+=`<div class="tsec${tcl('st')}">${secH('st','Städte',ts.length?(ts.filter(bau).length?`${ts.filter(bau).length} können bauen`:`${ts.length}`):'',`ssec`)}<div class="slist">${ts.map(t=>`<div class="scard"><button class="shead" onclick="A.openTown(${t.id})" title="${t.name}"><span class="stown">${townIcon(t,52)}</span><span class="smid"><span class="sname"><b>${t.name}</b><span>${t.built?'heute gebaut':bau(t)?'🔨 kann bauen':''}</span></span><span class="sarmy">${mini(t.gar,4)||'<span class="small">keine Garnison</span>'}</span></span></button></div>`).join('')||'<div class="small">Keine Städte!</div>'}</div></div>`;
  if(G.camp&&!G.over||perfOn())html+=`<div class="sextra">${G.camp&&!G.over?`<button class="btn" onclick="A.campRestart()">↩ ${tutOn()?'Abschnitt':'Mission'} neu starten</button>`:''}${perfOn()?'<button class="btn" onclick="A.sendPerf()">🐞 Grafik-Protokoll senden</button>':''}</div>`;
  /* unten fest: Speichern, Laden, Menü (am Handy stehen Losgehen/Nächster/Zug beenden in der Leiste unten; im Browser dieselben Knöpfe hier) */
- html+=`<div class="sbot">${UI.mobile||G.mode==='combat'?'':`<div class="dact">${actBtns(false)}</div>`}<div class="sfoot">${!G.online?`<button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button>`:''}<button class="btn" onclick="A.menu()">☰ Menü</button></div></div>`;
+ html+=`<div class="sgap"></div><div class="sbot">${UI.mobile||G.mode==='combat'?'':`<div class="dact">${actBtns(false)}</div>`}<div class="sfoot">${!G.online?`<button class="btn" onclick="A.saveMenu()" ${saveOk()?'':'disabled'}>💾 Speichern</button><button class="btn" onclick="A.loadMenu(1)">📂 Laden</button>`:''}<button class="btn" onclick="A.menu()">☰ Menü</button></div></div>`;
  setHTML($('#sDyn'),html);
 }
 function renderCombatSide(){if(UI.sim)return;
