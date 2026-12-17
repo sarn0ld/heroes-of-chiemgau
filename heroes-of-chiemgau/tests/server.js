@@ -48,6 +48,15 @@ T('anlegen: Plätze, Schlüssel nur für Menschen, Namen entschärft', async ({ 
   assert.equal(g.j.players[0].name, 'bArne'); assert.equal(g.j.slot, 0); assert.equal(g.j.state, '{}');
 });
 
+T('anlegen: bis zu 10 Plätze (5 gegen 5), mehr werden abgeschnitten', async ({ call }) => {
+  const zehn = Array.from({ length: 10 }, (_, i) => ({ name: 'S' + i, human: true }));
+  const r = await call('POST', '/games', { state: '{}', cur: 0, slots: zehn });
+  assert.equal(r.status, 200); assert.equal(r.j.tokens.length, 10); assert.ok(r.j.tokens.every(t => /^[0-9a-f]{32}$/.test(t)));
+  const g = await call('GET', `/games/${r.j.id}?t=${r.j.tokens[9]}`); assert.equal(g.j.slot, 9); assert.equal(g.j.players.length, 10);
+  const r2 = await call('POST', '/games', { state: '{}', cur: 0, slots: [...zehn, { name: 'elf', human: true }] });
+  assert.equal(r2.status, 200); assert.equal(r2.j.tokens.length, 10);
+});
+
 T('anlegen: ungültige Anfragen werden abgelehnt', async ({ call }) => {
   assert.equal((await call('POST', '/games', { state: '{}', cur: 0, slots: [{ name: 'a', human: true }] })).status, 400, 'ein Platz');
   assert.equal((await call('POST', '/games', { state: '', cur: 0, slots: [{ human: true }, { human: true }] })).status, 400, 'leerer Stand');

@@ -158,7 +158,7 @@ export class GameDO {
     // Neues Spiel anlegen
     if (req.method === 'POST' && !action) {
       if (game) return json({ error: 'exists' }, 409);
-      const raw = Array.isArray(body.slots) ? body.slots.slice(0, 6) : [];
+      const raw = Array.isArray(body.slots) ? body.slots.slice(0, 10) : [];/* bis zu 10 Plätze (Zufallskarte „Gigantisch“, 12/2026; vorher 6) */
       if (raw.length < 2) return json({ error: 'slots' }, 400);
       /* Berichtskopien dürfen den Stand gepackt schicken (statez); er wird geprüft und gepackt gespeichert. Alte Clients schicken weiter state. */
       /* Seit 12/2026 auch echte Online-Partien: Stand gepackt (statez) statt state – geprüft und gepackt gespeichert */

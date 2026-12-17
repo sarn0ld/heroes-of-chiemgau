@@ -124,7 +124,8 @@ body.mobile .tbar{margin:0 -12px 8px}.tbar .chips{display:flex;gap:3px;flex-wrap
 #upd .btn{padding:6px 12px}#upd .updx{width:34px;padding:6px 0}
 #upd{flex-direction:column;align-items:stretch;width:min(520px,94vw);box-sizing:border-box}#upd .updrow{display:flex;align-items:center;gap:8px}#upd .updrow>span{flex:1 1 auto;min-width:0;white-space:normal}#upd .updrow .btn{flex:0 0 auto}#upd .updrow .updx{width:40px;height:40px;padding:0;font-size:18px}/* ✖ nicht zusammenquetschen, lieber den Text umbrechen */#upd .updlog{white-space:normal;font-size:14px;max-width:min(520px,90vw)}#upd .updlog summary{cursor:pointer;color:var(--gold);padding:2px 0}#upd .updlog ul{margin:4px 0 2px;padding-left:18px;max-height:40vh;overflow:auto;text-align:left}#upd .updlog li{margin:2px 0}
 .mkb small{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;white-space:nowrap}.mkp{color:#7fe07f;font-weight:bold}.mkm{color:#ff7a6a;font-weight:bold}.mrow{border:1px solid #6b5332;border-radius:8px;padding:8px 10px;margin:6px 0;background:#0003}
-.msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel select.wide{flex:1 1 100%}.msel .mme{flex:1;align-self:center}
+.msel{display:flex;gap:8px;margin-top:6px}.msel{flex-wrap:wrap}.msel select{flex:1 1 40%;font-size:16px;padding:6px;min-width:0}.msel .tsel{flex:0 0 92px}.msel>span:not([hidden]){display:flex;flex:0 1 calc(50% - 4px);margin-left:auto}.msel>span .tsel{flex:1}.msel [hidden]{display:none!important}.msel select.wide{flex:1 1 100%}
+/* Mitspieler kompakt (bis zu 9 Zeilen): Name, Typ und Team in einer Zeile, Held/Stufe/Fraktion je halb so breit */.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mrow>div:first-child{flex:0 0 auto;min-width:96px}.mrow>.msel{display:contents}.mrow>.msel>select:not(.wide){flex:1 1 90px}.mrow>.msel>span:not([hidden]){flex:0 0 92px;margin-left:0}.mrow>.msel>select.wide{flex:1 1 calc(50% - 4px)}.mrow>.msel>.mme{flex:1 1 auto;text-align:right}.msel .mme{flex:1;align-self:center}
 .mopt{display:block;padding:8px 4px;font-size:17px;cursor:pointer}
 .panel{position:relative;background:linear-gradient(#33281b,#241b11);border:3px solid var(--gold);padding:16px 20px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:6px;box-shadow:0 0 30px #000}
 .panel h2{margin:0 0 10px;color:var(--gold)}
@@ -496,7 +497,7 @@ function hardish(p){const d=pDiff(p);return d==='hard'||d==='brutal'}
 function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
-const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5'],PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis'];
+const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5','#d8c43a','#e05aa8','#e6e6e6','#9a6a3a'],PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis','Gelb','Rosa','Weiß','Braun'];
 function emptyArmy(){return [null,null,null,null,null,null,null]}
 function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
@@ -830,23 +831,37 @@ function terrChiemgau(isl,big){
   {t:'Chiemgauer Alpen',x:40,y:62.5,k:'region'},{t:'Kendlmühlfilzen',x:33.5,y:50.4,k:'isle'},{t:'Eggstätter Seen',x:27,y:35.9,k:'isle'},...(big?[{t:'Weilhartsforst',x:78,y:16,k:'region2'},{t:'Schönramer Filz',x:68.5,y:47,k:'isle'},{t:'Ainringer Moos',x:77.5,y:49.6,k:'isle'}]:[{t:'Österreich',x:71.5,y:14,k:'region2'}]));
  return {towns,docks};
 }
-function terrRandom(n){n=n||2;
+/* Zufallskarten: quadratische Stufen (Kantenlänge, Name, höchstens Spieler) – alte Kürzel s/m/l bleiben gültig */
+const RSZ={x:[36,'Winzig',2],s:[48,'Klein',4],m:[64,'Mittel',4],l:[84,'Groß',6],r:[112,'Riesig',8],g:[140,'Gigantisch',10]};
+/* Ortsnamen für die Zufallskarten: genug für viele neutrale Städte, jeder Name nur einmal */
+const RTOWN={kingdom:['Adlerstein','Lindenburg','Hirschau','Rosenfeld','Kronbichl','Silberbach','Brunnhof','Eichenstein','Waldkirch','Hochfeld','Falkenau','Sonnwies'],covenant:['Moderfeld','Krähenstein','Totenbach','Grabeswald','Düsterhain','Schattenmoos','Gruftkirch','Rabenstein','Knochenau','Nachtweiher','Bleichmoor','Wispertal'],stronghold:['Keilerhorst','Blutfels','Grollstein','Wolfsschlucht','Trollbichl','Rauchkamm','Ochsenkopf','Hauerberg','Donnerkuppe','Keilerbach','Gnollgrube','Wildfang']};
+function rndTownName(f,used){const all=[...((FAC[f]||{}).towns||[]),...(RTOWN[f]||[])],fr=all.filter(n=>!used.has(n));let n=fr.length?pick(fr):pick(all);const base=n;for(let k=2;used.has(n);k++)n=base+' '+k;used.add(n);return n}
+function terrRandom(n,slots){n=n||2;slots=slots||[];
  const W=G.W,H=G.H,e=noise(W,H,7),m=noise(W,H,5);
  for(let i=0;i<W*H;i++){const ev=e[i],mv=m[i];let t;
   if(ev<0.25)t='water';else if(ev>0.8)t='mount';else if(ev>0.68)t=mv>0.72?'forest':'snow';
   else if(mv>0.74)t='forest';else if(mv>0.6)t='swamp';else if(mv<0.22)t='sand';else if(mv<0.36)t='dirt';else t='grass';
   if(TER[t].p&&Math.random()<0.045)t=Math.random()<.6?'forest':'mount';
   G.terr[i]=t;}
- const cs=shuffle([[0,0],[1,1],[1,0],[0,1]]);if(n===2&&Math.abs(cs[0][0]-cs[1][0])+Math.abs(cs[0][1]-cs[1][1])<2)cs[1]=[1-cs[0][0],1-cs[0][1]];
- const ps=[];for(let k=0;k<n;k++){const [cx,cy]=cs[k];ps.push({x:cx?W-1-ri(3,5):ri(3,5),y:cy?H-1-ri(3,5):ri(3,5),owner:k,cap:1})}
- const p0=ps[0],p1=ps[1];
- for(const p of ps)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=p.x+dx,y=p.y+dy;if(inMap(x,y))G.terr[idx(x,y)]=Math.abs(dx)<=1&&Math.abs(dy)<=1||Math.random()<.7?'grass':G.terr[idx(x,y)]==='water'?'grass':G.terr[idx(x,y)]}
- const i0=idx(p0.x,p0.y),i1=idx(p1.x,p1.y);
- carve(i0,i1);
- const rp=()=>idx(ri(3,W-4),ri(3,H-4));
- carve(i0,rp());carve(i1,rp());carve(rp(),rp());carve(rp(),rp());
- for(let k=2;k<n;k++){carve(idx(ps[k].x,ps[k].y),i0);carve(idx(ps[k].x,ps[k].y),rp())}
- return ps;
+ /* Startorte gleichmäßig auf einem Ring nahe dem Rand (2 Spieler: gegenüberliegende Ecken, 4: alle Ecken); Verbündete stehen nebeneinander auf dem Ring */
+ const d=Math.max(4,Math.round(Math.min(W,H)*0.07)),ring=t=>{t=((t%4)+4)%4;const sd=Math.floor(t),f=t-sd,a=d,bx=W-1-d,by=H-1-d;
+  return sd===0?[a+f*(bx-a),a]:sd===1?[bx,a+f*(by-a)]:sd===2?[bx-f*(bx-a),by]:[a,by-f*(by-a)]};
+ const tm=k=>slots[k]&&slots[k].team!=null?slots[k].team:'s'+k,teams=shuffle([...new Set(Array.from({length:n},(_,k)=>tm(k)))]);
+ const order=[];for(const t of teams)for(let k=0;k<n;k++)if(tm(k)===t)order.push(k);
+ const t0=ri(0,3),ps=new Array(n);
+ order.forEach((k,j)=>{const [x,y]=ring(t0+j*4/n),jx=n>4?ri(-1,1):0,jy=n>4?ri(-1,1):0;ps[k]={x:clamp(Math.round(x)+jx,3,W-4),y:clamp(Math.round(y)+jy,3,H-4),owner:k,cap:1}});
+ const clear=p=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=p.x+dx,y=p.y+dy;if(inMap(x,y))G.terr[idx(x,y)]=Math.abs(dx)<=1&&Math.abs(dy)<=1||Math.random()<.7?'grass':G.terr[idx(x,y)]==='water'?'grass':G.terr[idx(x,y)]}};
+ for(const p of ps)clear(p);
+ const I=p=>idx(p.x,p.y),rp=()=>idx(ri(3,W-4),ri(3,H-4)),mid=()=>idx(ri(Math.round(W*.35),Math.round(W*.65)),ri(Math.round(H*.35),Math.round(H*.65)));
+ /* Wege: Nachbarn auf dem Ring verbinden, jeder Start zur Kartenmitte, dazu ein paar Querwege (mehr auf größeren Karten) */
+ for(let j=0;j<order.length;j++){const a=ps[order[j]],b=ps[order[(j+1)%order.length]];if(n>2||j===0)carve(I(a),I(b))}
+ for(const p of ps){carve(I(p),mid());carve(I(p),rp())}
+ for(let k=0;k<Math.max(2,Math.round(W*H/1500));k++)carve(rp(),rp());
+ /* neutrale Städte: Zahl wächst mit der Fläche; jede möglichst weit weg von allen anderen Städten, Anschluss an die nächste */
+ const nN=Math.max(1,Math.round(W*H/1600)),all=[...ps],m0=Math.max(5,Math.round(Math.min(W,H)*0.06));
+ for(let k=0;k<nN;k++){let best=null,bd=-1;for(let c=0;c<300;c++){const x=ri(m0,W-1-m0),y=ri(m0,H-1-m0);const dd=Math.min(...all.map(t=>Math.hypot(t.x-x,t.y-y)));if(dd>bd){bd=dd;best={x,y}}}
+  if(!best||bd<6)break;const t={x:best.x,y:best.y,owner:-1,big:k%3===0};clear(t);const nb=all.reduce((q,o)=>Math.hypot(o.x-t.x,o.y-t.y)<Math.hypot(q.x-t.x,q.y-t.y)?o:q,all[0]);carve(I(t),I(nb));all.push(t)}
+ return all;
 }
 
 function genWorld(o){
@@ -865,6 +880,7 @@ function genWorld(o){
    if(x.hero){const a=listOf(x.hero).filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
    if(isAT(x,i))return nm.austria.filter(free);
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
+   if(!cg&&!wb&&!hb){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
    return nm.enemy.filter(free)}),
   players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
@@ -899,7 +915,7 @@ function genWorld(o){
   /* jeder gegen jeden: neutrale Altstadt-Bars sind Festungen, sonst rafft der Altstadt-Start zu schnell zu viele Bars */if(ffa&&nP>2)for(const t of towns)if(t.owner<0&&(WBG_FORT[nP]||[]).includes(t.key))t.fort=1}
  else if(hb){towns=terrHinterm();/* Täler zufällig an die Spieler (alle vier sind gleich, nur gedreht – vorher bekam Spieler 1 immer das linke Tal); HB_FEST=1: der Reihe nach (Tests, Fairness-Messung mit gezielter Drehung). Unbesetzte Täler behalten eine bewachte neutrale Stadt, die Festung in der Mitte ist leer */
   const tal=[0,1,2,3];if(!window.HB_FEST)shuffle(tal);slots.forEach((x,i)=>{const t=towns[tal[i]];t.owner=i;t.cap=1});for(const t of towns)if(t.owner<0&&!t.empty)t.fort=1}
- else towns=terrRandom(nP);
+ else towns=terrRandom(nP,slots);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>FACS[i%3]);if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
  for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb?'pflaster':G.map==='hinterm'&&t.empty?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
@@ -910,9 +926,9 @@ function genWorld(o){
    while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
    if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
  const reach=reachFrom(i0);
- const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff];
+ const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff],rUsed=new Set();
  for(const t of towns){const F=FAC[t.f];
-  const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||pick(F.towns),...(o.camp?{key:t.key}:{}),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
+  const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||(!cg&&!wb&&!hb?rndTownName(t.f,rUsed):pick(F.towns)),...(o.camp?{key:t.key}:{}),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
   if((cg||wb||hb)&&t.cap)tw.b.hall2=1;
   if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
@@ -943,7 +959,7 @@ function genWorld(o){
  if(hb)landmarksHB({at,occ,dm});
  if(!wb&&!hb)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=hb?0:free.length*1.4;/* Hinterm Berg: alles kommt aus landmarksHB */
- const mines=wb||hb?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');
+ const mines=wb||hb?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');if(!cg&&!wb&&!hb)for(let k=mines.length;k<Math.round(A/420);k++)mines.push(['gold','crystal','ore','wood'][k%4]);/* Zufallskarten: bewachte Minen wachsen mit der Fläche */
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
  const artKeys=Object.keys(ART).filter(a=>(!cg||a!=='crown')&&!ART[a].q);/* Glückswipfel nie zufällig */
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
@@ -3225,15 +3241,15 @@ const A={
  newGame(){startScreen(false)},
  prow(k){const t=$('#pt'+k).value,q=UI.ng.pl[k],ph=$('#ph'+k);const onl=UI.ng.mode==='online'&&UI.ng.kind==='friends';ph.innerHTML=heroOpts(t,t==='ai'?(q.aiHero||'auto'):(onl&&!q.heroSet?'self':q.hero));const pf=$('#pf'+k);if(pf&&onl&&t==='human'&&!q.facSet&&[...pf.options].some(o=>o.value==='self'))pf.value='self';ph.hidden=t==='none';$('#pd'+k).hidden=t!=='ai';$('#pw'+k).hidden=t==='none';$('#pf'+k).hidden=t==='none'},
  ng(kind){const hs=DEF_NAMES.ally.map(parseName).map(e=>e.n);UI.ng={kind,mode:'local',hero:hs[0],map:'chiemgau',size:'s',diff:'normal',fac:'kingdom',foes:1,
-   team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},...[2,3,4,5].map(k=>({t:'none',hero:hs[k%hs.length],team:k+1,diff:'normal'}))]};
+   team0:1,pl:[null,{t:kind==='solo'?'ai':'human',hero:hs[1],team:2,diff:'normal'},...[2,3,4,5,6,7,8,9].map(k=>({t:'none',hero:hs[k%hs.length],team:k+1,diff:'normal'}))]};
   if(kind==='friends'&&onlineServer())ngMode();else ngHero()},
  ngMode(){ngMode()},
  ngSetMode(m){UI.ng.mode=m;ngHero()},
  ngHeroShow(){ngHero()},ngPlayersShow(){ngPlayers()},
  ngHeroNext(){const c=document.querySelector('input[name=hero]:checked');if(c)UI.ng.hero=c.value;const N=UI.ng;
-  {for(const k of [1,2,3,4,5])if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&![1,2,3,4,5].some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngMap()},
+  {const K=[1,2,3,4,5,6,7,8,9];for(const k of K)if(N.pl[k].hero===N.hero){const f=DEF_NAMES.ally.map(parseName).map(e=>e.n).find(n=>n!==N.hero&&!K.some(j=>j!==k&&N.pl[j].hero===n));if(f)N.pl[k].hero=f}}ngMap()},
  ngMapShow(){ngMap()},
- ngMapNext(){const N=UI.ng,v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;ngPlayers()},
+ ngMapNext(){const N=UI.ng,v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};N.map=v('map')||N.map;N.size=v('size')||N.size;N.fac=v('fac')||N.fac;ngDefaults(N);ngPlayers()},
  ngPlayersNext(){const N=UI.ng,ks=nSlots();N.team0=+$('#pt0t').value;for(const k of ks){N.pl[k].t=$('#pt'+k).value;if(N.pl[k].t==='human'){N.pl[k].hero=$('#ph'+k).value;N.pl[k].heroSet=1}else if(N.pl[k].t==='ai')N.pl[k].aiHero=$('#ph'+k).value;N.pl[k].diff=$('#pd'+k).value;N.pl[k].team=+$('#pt'+k+'t').value;N.pl[k].fac=$('#pf'+k).value;if(N.pl[k].fac!=='self')N.pl[k].facSet=1}
   const act=ks.filter(k=>N.pl[k].t!=='none');if(!act.length){toast(N.kind==='solo'?'Mindestens ein Computer-Gegner wird gebraucht.':'Mindestens ein Mitspieler wird gebraucht.');return}
   if(N.kind!=='solo'&&!act.some(k=>N.pl[k].t==='human')){toast('Stell mindestens einen Mitspieler auf „Mensch“.');return}
@@ -3242,7 +3258,7 @@ const A={
   A.start()},
  start(){const N=UI.ng;const v=k=>{const e=document.querySelector(`input[name=${k}]:checked`);return e&&e.value};
 
-  const themed=N.map==='hh'||N.map==='wasserburg',sz={s:[36,28],m:[48,36],l:[64,48]}[N.size];
+  const themed=N.map==='hh'||N.map==='wasserburg',sz=[(RSZ[N.size]||RSZ.s)[0],(RSZ[N.size]||RSZ.s)[0]];
   /* Fraktion: frei wählbar (auch Zufall); automatisch = Verbündete wie du, Gegner eine andere – auf „Haberer & Habsburger“ und Wasserburg bevorzugt der untote Grabesbund */
   const myFac=N.fac==='random'?pick(FACS):(N.fac||'kingdom');
   const other=f=>themed&&f!=='covenant'?'covenant':pick(FACS.filter(x=>x!==f));
@@ -3369,8 +3385,12 @@ function heroOpts(t,sel){const o=(v,l)=>`<option value="${v}" ${v===sel?'selecte
  const atG=at.length?`<optgroup label="Österreicher (untot)">${at.map(n=>o(n,n)).join('')}</optgroup>`:'';
  const self=t==='human'&&UI.ng&&UI.ng.mode==='online'&&UI.ng.kind==='friends'?o('self','Held: wählt selbst'):'';/* online: jeder wählt beim ersten Zug selbst */
  return t==='human'?self+`<optgroup label="${at.length?'Bayern':'Freunde'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="Bösewichte">${en.map(n=>o(n,n)).join('')}</optgroup>`:o('auto','Held: automatisch')+`<optgroup label="${at.length?'Bayern':'Eure Seite'}">${al.map(n=>o(n,n)).join('')}</optgroup>${atG}<optgroup label="${at.length?'Bayerische Bösewichte':'Gegner'}">${en.map(n=>o(n,n)).join('')}</optgroup>`}
-function nSlots(){return UI.ng.map==='hh'?[1,2,3,4,5]:[1,2,3]}
-function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=hh?6:4;
+function nSlots(){const N=UI.ng,mx=N.map==='hh'?6:N.map==='random'?(RSZ[N.size]||RSZ.s)[2]:4;return Array.from({length:mx-1},(_,i)=>i+1)}
+/* Voreinstellung der Mitspieler, sobald Karte oder Größe wechselt: auf Zufallskarten gleich ein paar Computergegner (mehr auf großen Karten), auf „Gigantisch“ 5 gegen 5; feste Karten wie bisher */
+function ngDefaults(N){const key=N.map==='random'?'r:'+N.size:N.map;if(N.defFor===key)return;const first=!N.defFor;N.defFor=key;if(first&&N.map!=='random')return;
+ const nAi=N.map==='random'?{x:1,s:1,m:3,l:5,r:7,g:9}[N.size]||1:1,g=N.map==='random'&&N.size==='g';N.team0=1;
+ for(let k=1;k<=9;k++){const q=N.pl[k];q.t=k<=nAi?(k===1&&N.kind!=='solo'?'human':'ai'):'none';q.team=g?(k<=4?1:2):k+1}}
+function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=nSlots().length+1;
  const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';
  const tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${Array.from({length:nT},(_,t)=>t+1).map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
  modal(`<div class="panel mpanel">${mHead(solo?'Gegner & Verbündete':'Mitspieler','A.ngMapShow()')}
@@ -3388,7 +3408,7 @@ function facCard(nm,v,img,t,d,on){return `<label class="hp"><input type="radio" 
 function ngMap(){const N=UI.ng;UI.page='ng';const r=(n,v,l,c)=>`<label class="mopt"><input type="radio" name="${n}" value="${v}" ${c?'checked':''}> ${l}</label>`;
  modal(`<div class="panel mpanel">${mHead('Karte','A.ngHeroShow()')}
  <h3>Karte</h3><div onchange="document.getElementById('sizeBox').hidden=document.querySelector('input[name=map]:checked').value!=='random'">${r('map','chiemgau','🏔️ Chiemgau <span class="small">(bis 4 Spieler, Start: Wasserburg am Inn)</span>',N.map==='chiemgau')}${r('map','hh','⚔️ Haberer &amp; Habsburger <span class="small">(große Karte, bis 6 Spieler: Bayern gegen Österreich)</span>',N.map==='hh')}${r('map','wasserburg','🏘️ Wasserburg <span class="small">(kleine Karte, bis 4 Spieler: Kneipentour durch die Altstadt)</span>',N.map==='wasserburg')}${r('map','hinterm','⛰️ Hinterm Berg <span class="small">(4 Spieler: vier Täler der Chiemgauer Alpen, die Schätze liegen in der Mitte)</span>',N.map==='hinterm')}${r('map','random','🎲 Zufallskarte',N.map==='random')}</div>
- <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${r('size','s','Klein',N.size==='s')}${r('size','m','Mittel',N.size==='m')}${r('size','l','Groß',N.size==='l')}</div>
+ <div id="sizeBox" ${N.map!=='random'?'hidden':''}><h3>Größe der Zufallskarte</h3>${Object.keys(RSZ).map(k=>r('size',k,`${RSZ[k][1]} <span class="small">(${RSZ[k][0]}×${RSZ[k][0]}, bis ${RSZ[k][2]} Spieler)</span>`,N.size===k)).join('')}</div>
  <h3>Deine Fraktion</h3><div class="hpick">${FACS.map(f=>facCard('fac',f,`<img src="${imgV(`img/orte/${f}.webp`)}" alt="" width="84" height="84" style="object-fit:contain">`,FAC[f].n,FAC_D[f],N.fac===f)).join('')}${facCard('fac','random','<span style="font-size:60px">🎲</span>','Zufall','eine der drei',N.fac==='random')}</div>
  <div class="choice"><button class="btn big mbtn" onclick="A.ngMapNext()">Weiter ›</button></div></div>`)}
 
