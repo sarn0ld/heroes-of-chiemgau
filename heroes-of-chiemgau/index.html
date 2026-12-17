@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a140e">
@@ -121,7 +121,7 @@ table.st td{padding:1px 6px}
 .spellb{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 .spellb .btn{text-align:left}
 textarea{background:#1a130b;color:var(--txt);border:1px solid #8a6d3b;font-family:inherit;font-size:14px;padding:6px;border-radius:3px}
-html,body{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}/* kein Seitenzoom per zwei Finger und kein Doppeltipp-Zoom: landete beim Kartenzoomen ein Finger auf einer Leiste, zoomte der Browser die Seite mit, und der nächste Tipp unten kam nicht an */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#wrap{touch-action:pan-x pan-y}/* Karte, Leisten und Seitenmenü: kein Seitenzoom per zwei Finger – landete beim Kartenzoomen ein Finger auf einer Leiste, zoomte der Browser die Seite mit, und der nächste Tipp unten kam nicht an. In Dialogen (#modal liegt außerhalb von #wrap) darf man zoomen, um Bilder anzusehen; beim Schließen stellt zoomReset den Seitenzoom zurück */
 #cv{touch-action:none}
 #status:empty{display:none}
 #mhud,#mact,#sideX{display:none}
@@ -2937,7 +2937,9 @@ function modalMorph(html){const m=$('#modal');if(m.style.display!=='flex'||!m.fi
  if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;
  const t=document.createElement('template');t.innerHTML=html;for(const e of [...t.content.children])emoSwap(e);domMorphKids(m,t.content);updRbar()}
 function modal(html){const m=$('#modal');if(m.style.display!=='flex'&&!/saypanel/.test(html))sfx('open');/* Kampagnen-Dialoge haben eigene Töne */if(UI.town&&!/class="panel tpanel/.test(html)&&!/data-ask/.test(html))UI.town=null;m.innerHTML=html;m.style.display='flex';updRbar()}
-function closeModal(){const m=$('#modal');m.style.display='none';m.innerHTML='';m.classList.remove('say','saytop');updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
+/* Seitenzoom des Browsers (z. B. in einem Dialog hineingezoomt) auf normal zurück: kurz maximum-scale=1 setzen, dann wieder freigeben */
+function zoomReset(){const v=window.visualViewport;if(!v||v.scale<1.01)return;const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.content;m.content=c+',maximum-scale=1';setTimeout(()=>{m.content=c},300)}
+function closeModal(){zoomReset();const m=$('#modal');m.style.display='none';m.innerHTML='';m.classList.remove('say','saytop');updRbar();if(G&&typeof setNoGame==='function')setNoGame(false)}
 function updRbar(){let b=$('#rbar');if(!b){b=document.createElement('div');b.id='rbar';document.body.appendChild(b)}const m=$('#modal');
  const show=!!(G&&!UI.sim&&G.players&&m.style.display==='flex'&&!m.querySelector('.tpanel,.startp,.mpanel,.endp,#hoGo,[data-wait]'));
  b.style.display=show?'flex':'none';m.classList.toggle('withbar',show);if(!show)return;const P=G.players[ME()];
