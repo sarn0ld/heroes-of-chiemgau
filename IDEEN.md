@@ -280,6 +280,7 @@ Ideen:
 
 1. **Seitenmenü in voller Breite am Handy:** die Minikarte nutzt die ganze Bildschirmbreite (375 px statt heute schmaler Spalte), darunter Helden und Städte. **Doppeltipp** auf die Minikarte springt hin und schließt das Menü (Wunsch des Spielers: ein einfacher Tipp löst zu leicht aus); Ziehen verschiebt wie bisher.
 2. **Bessere Minikarte darin:** Symbole statt Punkte (Stadtbilder, Heldenporträts, Minen nach Art), Zwei-Finger-Zoom auf großen Karten.
+   - **Gelände mit Texturen statt einfarbiger Flächen (Idee des Spielers, 12/2026):** Die Kachel-Werkstatt malt seit 12/2026 ohnehin die ganze Karte einmal klein mit Texturen (`ovTex`, ~1000 px breit) als Ersatz für fehlende Kacheln. Dieselbe Übersicht kann die Minikarte als Hintergrund nehmen (verkleinert, Nebel darüber) – kein Zusatzaufwand beim Malen. Nur zeichnen, wenn das Menü offen ist (sonst Chromes Canvas-Bremse, siehe CLAUDE.md).
 3. **Mehr auf der Minikarte:** geplante Wege der eigenen Helden, Feindhelden mit Gefahrenfarbe (wie die Stärkeanzeige: schwach / stark / tödlich), Minen nach Art; umschaltbar (alles / nur Städte / nur Minen).
 4. **Helden- und Städteliste im Menü verbessern:** Porträts mit Bewegungsbalken, ausgegraut ohne Bewegung; Tippen springt hin, nochmal tippen öffnet Heldeninfo bzw. Stadt.
 5. **„Held“ lange drücken:** Auswahlliste aller Helden statt reihum blättern (Knopf gibt es schon, nichts Neues auf der Karte).
