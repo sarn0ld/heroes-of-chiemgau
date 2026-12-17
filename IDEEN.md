@@ -296,6 +296,15 @@ Was daran hängt:
 
 Offene Frage: Welche Reihenfolge? Naheliegend erst 1 und 2 (volle Breite + bessere Minikarte), dann 3 und 4.
 
+## Fehler zum Beheben
+
+### Geplanter Weg gehört zum falschen Helden (beobachtet 12/2026)
+
+- Held A hat einen geplanten Weg. Man wählt Held B aus, sieht aber noch den Weg von A. Tippt man dann auf den mittleren Knopf der unteren Leiste („Los“ bzw. „Nächster“), läuft **Held A** los – statt dass Held B läuft oder zum nächsten Helden gewechselt wird.
+- Ähnlich: Held A hat einen Weg, man wählt Held B und tippt auf dasselbe Ziel – dann läuft vermutlich ebenfalls Held A (der den Weg zuerst hatte) statt des ausgewählten Helden B.
+- Erwartet: Beim Wechsel des Helden wird der angezeigte Weg zu dem des ausgewählten Helden (oder ausgeblendet); „Los“ und das zweite Tippen aufs Ziel gelten immer dem ausgewählten Helden.
+- Vermutlich hängt `UI.path` (mit `hid`) noch am alten Helden, und `A.go()` nimmt `UI.path.hid` statt `UI.sel`.
+
 ## Kleinigkeiten
 
 ### Neue Artefakte (Tracht)
