@@ -1355,7 +1355,18 @@ onmessage=e=>{const m=e.data;
 /* ---- Grafik-Protokoll (nur Vorschau): letzte ~30 s Bildzeiten und Ereignisse, auf Knopfdruck mit Bildschirmfoto an den Server (A.sendPerf) ----
    Bild: [Zeit, Abstand zum vorigen Bild, Arbeit im Bild (ms), Zustand (Bits), neue Kachelteile, neue Kacheln, Zoom×100, Kamera x, y, gemalte Fläche (Tsd. Gerätepixel), Symbole, Kacheln, Blockade nach dem Bild (ms)] */
 let PERF;const PERF_N=2000,PST={px:0,ob:0,ch:0};/* je Bild: ins Kartenbild gemalte Fläche (Gerätepixel), gemalte Symbole, gemalte Kacheln */
-function perfOn(){if(PERF===undefined)PERF=isPreview()?{f:[],e:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;return PERF}
+function perfOn(){if(PERF===undefined){PERF=isPreview()?{f:[],e:[],t0:performance.now(),lt:0,chp:0,chv:0}:null;if(PERF)perfLausch()}return PERF}
+/* Was außerhalb der Bilder Zeit kostet – vor allem nach einem Tipp (12/2026: lange Bildabstände mit fast keiner Arbeit im Bild und ohne Blockade). Ereignisse:
+   'speichern'/'wegsuche'/'seitenmenue'/'werkstattAnkunft' [ms] ab 4 ms (automatisches Speichern, Wegsuche, Seitenmenü neu aufbauen, fertige Kachel übernehmen),
+   'tippDauer' [Art, ms, Ziel] ab 8 ms (eigene Behandlung von pointerdown/pointerup/click), 'langeAufgabe' [ms, vor wie vielen ms begonnen] (Browser, ab 50 ms, nur Chrome),
+   'eingabe' [Art, Wartezeit bis zur Behandlung, Behandlung, bis zum nächsten Bild, vor wie vielen ms] ab 64 ms (nur Chrome) */
+function perfLausch(){
+ for(const [n,ev] of [['autoSave','speichern'],['findPaths','wegsuche'],['renderSide','seitenmenue'],['wkMsg','werkstattAnkunft']]){const f=window[n];if(typeof f!=='function')continue;window[n]=function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const d=performance.now()-t;if(d>=4)perfEv(ev,Math.round(d))}}}
+ if(WK&&WK.w)WK.w.onmessage=wkMsg;/* Werkstatt lief schon: ihre Antworten über die gemessene Fassung */
+ let tp=null;const ziel=t=>{try{return String(t&&(t.id||(t.closest&&t.closest('button')&&t.closest('button').textContent.trim())||t.className||t.tagName)||'').slice(0,16)}catch(e){return ''}};
+ for(const ty of ['pointerdown','pointerup','click']){addEventListener(ty,()=>{tp=[performance.now(),ty]},{capture:true,passive:true});addEventListener(ty,e=>{if(!tp||tp[1]!==ty)return;const d=performance.now()-tp[0];tp=null;if(d>=8)perfEv('tippDauer',ty,Math.round(d),ziel(e.target))},{passive:true})}
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries())perfEv('langeAufgabe',Math.round(e.duration),Math.round(performance.now()-e.startTime))}).observe({entryTypes:['longtask']})}catch(e){}
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(/^(pointerdown|pointerup|click|touchend)$/.test(e.name))perfEv('eingabe',e.name,Math.round(e.processingStart-e.startTime),Math.round(e.processingEnd-e.processingStart),Math.round(e.duration),Math.round(performance.now()-e.startTime))}).observe({type:'event',durationThreshold:64})}catch(e){}}
 function perfEv(...a){const P=perfOn();if(!P)return;a.unshift(Math.round(performance.now()-P.t0));P.e.push(a);if(P.e.length>600)P.e.splice(0,100)}
 function perfRec(t,work){const P=PERF;if(!P)return;const chp=UI.chp||0,chv=UI.chv||0,L=layer;
  const bits=(L?1:0)|(L&&L.fb?2:0)|(LJ?4:0)|(UI.pendingChunks?8:0)|(G&&moving()?16:0)|(performance.now()-(UI.zoomT||0)<200?32:0)|(WK?64:0)|(L&&L.z===UI.z?128:0)|(G&&G.mode==='combat'?256:0)|($('#modal').style.display==='flex'?512:0);
@@ -4407,7 +4418,7 @@ Object.assign(A,{
    <p class="small">Frei ist Platz für etwa ${Math.floor(r.free/200000)} Spielstände der großen Karte.${r.free8>r.free*1.2?` Reiner Text ohne Sonderzeichen: ${mb(r.free8)} frei.`:''} Gemessen wird mit Probe-Einträgen, die sofort wieder gelöscht werden.</p>`,['OK']).then(()=>settingsPage())},
  async sendPerf(){const P=perfOn();if(!P)return;/* Bildschirm und Kartenbild jetzt festhalten – bevor sich das Seitenmenü schließt */const scr=perfShot(cv,520),lay=layer?perfShot(layer.cv,520):null;if(UI.mobile)A.side(false);
   const ck={};for(const [k,c] of chunks){const L=k.split(',')[2]+(c instanceof ImageBitmap?'w':'s');ck[L]=(ck[L]||0)+1}
-  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,WK_CPU,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
+  const L=layer,info={ver:APP_VER,dev:devInfo(),map:G&&G.map,W:G&&G.W,H:G&&G.H,pl:G&&G.players&&G.players.length,z:UI.z,cam:UI.cam,VW,VH,dpr:cv.width/VW,DPR_MAX,WK_CPU,gfxLow:!!UI.gfxLow,CHUNK_MAX,chunkPx,ck,wk:WK?{jobs:WK.jobs.size,px:WK.px,tpx:WK.tpx,pend:WK.pend}:WK,
    layer:L?{x:L.x,y:L.y,w:L.w,h:L.h,z:L.z,dpr:L.dpr,fb:L.fb,cvw:L.cv.width,cvh:L.cv.height}:null,LJ:LJ?{i:LJ.i,x:LJ.x,y:LJ.y,miss:LJ.miss}:null,pend:UI.pendingChunks,pwPri:pwPri.length,scl:sclPx,blc:blcPx,frame:UI.frame};
   const st=JSON.stringify({perf:1,info,f:P.f,e:P.e,scr,lay});toast('🐞 Wird gesendet …');try{if(reportSrv())sendReport(st,{kind:'grafik',...devInfo(),map:G&&G.map,gid:G&&G.gid||null}).catch(()=>{})}catch(e){}/* auch in die Berichtsliste: so findet Claude die Protokolle ohne abgeschriebenen Code */
   try{const r=await fetch(DEFAULT_SERVER+'/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,cur:0,slots:[{name:'grafik '+APP_VER,human:true},{name:'grafik',human:true}]})}).then(x=>x.json());

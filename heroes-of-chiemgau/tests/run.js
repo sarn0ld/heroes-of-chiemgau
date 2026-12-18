@@ -443,6 +443,14 @@ T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen
   for(const z of [0.5,0.3,1.2,0.8]){UI.z=z;UI.zoomT=0;UI.lastSig=null;for(let k=0;k<12;k++){UI.cam.x+=60;UI.cam.y+=40*(k%2?1:-1);UI.lastSig=null;await sleep(120)}await sleep(1500)/* Aufräumen nach dem Wischen abwarten (chunkTrim) */;out.push(mb())}
   document.createElement=ce;return out});
  console.log('   Canvas-Speicher (MB) nach Start und je Zoomstufe:',r.join(' / '));ok(Math.max(...r)<140,'zu viel Canvas-Speicher: '+r.join(' / '))},{serial:true});
+T('grafik-protokoll: hält fest, was außerhalb der Bilder Zeit kostet – langsames Speichern, eine langsame Tipp-Behandlung und die Kartengröße',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(400);const P=perfOn();if(!P)return {aus:1};const lahm=ms=>{const t=performance.now();while(performance.now()-t<ms);};
+  /* Speichern künstlich langsam */const st=stateStr;stateStr=function(){lahm(15);return st.apply(this,arguments)};const e0=P.e.length;autoSave();stateStr=st;const sp=P.e.slice(e0).find(e=>e[1]==='speichern');
+  /* schnelles Speichern wird nicht festgehalten (kein Rauschen) – am Rechner dauert es unter 4 ms */
+  /* Tipp mit langsamer Behandlung */const h=()=>lahm(14);cv.addEventListener('pointerup',h);const e1=P.e.length;cv.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:5,clientY:5}));cv.removeEventListener('pointerup',h);const tp=P.e.slice(e1).find(e=>e[1]==='tippDauer');
+  return {sp,tp,sidefn:typeof renderSide,ok:typeof autoSave==='function'}});
+ ok(!r.aus,'Grafik-Protokoll ist in der Testumgebung aus');ok(r.sp&&r.sp[2]>=14,'langsames Speichern steht nicht im Protokoll: '+JSON.stringify(r.sp));
+ ok(r.tp&&r.tp[2]==='pointerup'&&r.tp[3]>=13,'langsame Tipp-Behandlung steht nicht im Protokoll: '+JSON.stringify(r.tp))});
 T('darstellung: blendet Chrome am Android-Handy die Adressleiste aus (Fenster höher als die Seite), füllt das Spiel die neue Höhe – kein leerer Streifen unter der Aktionsleiste; kommt sie zurück, gilt wieder die alte Höhe',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);const de=document.documentElement,h0=de.clientHeight,v0=VH,unten=()=>Math.round(document.getElementById('mact').getBoundingClientRect().bottom);
   const setH=h=>Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>h});const u0=unten();

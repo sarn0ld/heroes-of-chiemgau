@@ -336,3 +336,9 @@ Gemessen 12/2026 (Maßstab 2 = Handy bei Zoom 1, warm, je Kachel):
 | dazu Grundtextur ohne Zugabe, Bäume/Berge auf ganzen Pixeln, nur Felder auf der Fläche | 4,2 ms | 4,2 ms |
 
 Anteile danach (Zufallskarte): Grundtextur etwa 1,5 ms, Übergänge 0,7, Wege 0,4–0,9, Bäume/Berge 0,3, Abdunkeln 0,15, Zeichenfläche und Übergabe 0,5. Kalt bleiben etwa 8–10 ms, davon rund 5 ms für den Bau der Übergangsstücke. Probiert und ohne Wirkung: Wege nur in Kacheln mit Wegen, Wegstriche zu einem Pfad bündeln. Offene Ideen: vorbereitete Masken für die Übergangsstücke (schnelleres erstes Malen, kostet Speicher); nach dem Hineinzoomen alte Kacheln früher aufräumen (Spitze 71 MB bei 40 MB Grenze – das bestimmt den Wert des Speicherwächters).
+
+## Grafik-Protokoll: Zeit nach einem Tipp (12/2026)
+
+In den Protokollen vom Galaxy blieben nach den schnelleren Kacheln lange Bildabstände (um 100 ms) übrig, mit fast keiner Arbeit im Bild und ohne Blockade – meist direkt nach einem Tipp oder nach einem Schritt des Helden. Das Protokoll hält deshalb jetzt auch fest, was außerhalb der Bilder läuft (`perfLausch`): `speichern`, `wegsuche`, `seitenmenue`, `werkstattAnkunft` (Dauer ab 4 ms), `tippDauer` (eigene Behandlung von pointerdown/pointerup/click ab 8 ms, mit Ziel), `langeAufgabe` (Browser, ab 50 ms) und `eingabe` (Wartezeit, Behandlung, Zeit bis zum nächsten Bild; ab 64 ms) – die letzten beiden nur in Chrome. `info` nennt jetzt auch Kartengröße (`W`, `H`) und Spielerzahl (`pl`).
+
+Verdacht (am Rechner mit 4-facher Drosselung gemessen, `autoSave` läuft nach jeder Bewegung und nach jeder Aktion): Spielstand 182 KB (Zufall 84, 6 Spieler) → 29 ms; 649 KB (Gigantisch, 10 Spieler) → 94 ms, davon Packen 63 ms und `stateStr` 26 ms; Haberer & Habsburger 24 ms. Wegsuche 1–4 ms, Nebelbild 5–11 ms. Noch nicht am Gerät bestätigt.
