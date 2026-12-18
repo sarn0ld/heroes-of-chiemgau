@@ -199,6 +199,11 @@ runder und freundlicher. Loni: Fassung b mit glatteren Haaren oben, ohne Ohrring
 Gesicht und Haaren von b, die Haare einen Tick dunkler. Die Änderungsaufträge liegen in `entwuerfe/bergelfen/auftraege/hk*.txt`
 (Ergebnis `…_c`); sie konnten zunächst nicht laufen, weil Codex „Ausgabengrenze des Arbeitsbereichs erreicht“ meldete.
 
+**Sechste Heldin (Spieler, 19.12.2026): Fenja**, Wildhüterin mit zwei Wildkatzen (eine orange mit weißem Muster, eine schwarz-weiße): klein
+und gedrungener als die anderen, dunkle glatte lange Haare, freundliches breites Grinsen, viele auffällige Tätowierungen (Gestirne als
+geometrische Formen, eine abstrakte Erde-Mond-Figur aus Kreisen und geraden Linien, Libellen, Schriftzeichen). Auftrag für zwei Fassungen
+liegt bereit (`heldinnen.py`, `hl6_fenja`), noch nicht gemalt.
+
 Beobachtung aus dem Vergleichsbild: Die erste Farbgebung (Moosgrün, Grau) ist auf der grünen Kampfwiese unauffällig; die helle Fassung
 (Naturweiß, Silber, Akzente und Magie in Türkis) sticht deutlich besser heraus – Auswahl offen. Kräuterzauberin und Wetterruferin haben
 ähnliche Umrisse; für die Wetterruferin eher die Fassung mit erhobenem Stab und Gewitterwolke nehmen und die Größen stärker staffeln.
