@@ -102,6 +102,28 @@ rund 21 Felder am Tag. Vier Steige führen auf den Untersberg, je einer von Nord
 Brücke an der Mündung der Ache im Norden erreichbar; das Rossfeld östlich von Berchtesgaden ist eine Sackgasse (Grenzkamm).
 Almen: Gotzenalm, Jenner, Kühroint, Trischübel, Salet, Rossfeld, Lattenalm. Erreichbarkeit aller Orte ist im Planungsbild nicht geprüft.
 
+### Nachtrag zur Karte, vierte Runde (18.12.2026, nach Grobentwurf 3)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Insel | **Eine von Davids drei Lehrmeisterinnen wohnt auf der Insel im Königssee** |
+| Dörfer | Noch ein kleines Stück nach Norden (Bischofswiesen ganz wenig, Marktschellenberg etwas mehr). **Nicht in die Mitte**: die Elfen sollen etwa **ein Fünftel näher** dran sein statt ein Viertel. Es muss nicht völlig fair sein |
+| Untersberg | Sah mit den Steigen „etwas zerpflückt“ aus – kann aber auch so interessant sein |
+| Steige | **Ganz schmale Wege durchs Gebirge, am Ende ein Platz, der eine Alm ist.** Zur Gotzenalm mehr Steig. Textur: **Erde** genügt, keine neue Textur nötig |
+| Wald | Lichtungen noch mehr auflockern, wo es sich anbietet |
+| Gebiet | Begehbares Gebiet im **Norden und Süden etwa gleich**; der Norden darf einen kleinen Vorteil haben (geografisch richtig) |
+
+Stand Grobentwurf 4, gemessen mit den Bewegungsregeln des Spiels (Weg 70, Wiese und Erde 100, Sand und Schnee 150, Moor 175, schräg × 1,414,
+1500 Punkte am Tag): begehbar 55 %, Wald 17 %, Gebirge 21 %, Wasser 6 %. Näher an den Salzstädten liegen 1089 Felder, näher an den
+Elfenorten 944 (54 : 46); 91 begehbare Felder sind noch unerreichbar (Lichtungen ohne Zugang, Ostufer der Salzach).
+Wegzeiten in Tagen: Bad Reichenhall–Bischofswiesen 0,9 · Berchtesgaden–Bischofswiesen 0,7 · Salzburg–Marktschellenberg 1,2 ·
+Berchtesgaden–Marktschellenberg 1,0 · Salzburg–Berchtesgaden 2,2 · Bad Reichenhall–Berchtesgaden 1,6 · Bad Reichenhall–Salzburg 1,7 ·
+Hallein–Salzburg 1,6 · Hallein–Berchtesgaden 2,0 (nur über die Brücke im Norden) · Zauberwald–Berchtesgaden 1,1 · Schöne Au–Berchtesgaden 0,8.
+Zum Hochthron: Berchtesgaden 1,2 · Bad Reichenhall 1,3 · Hallein 1,6 · Salzburg 1,7.
+Almen am Ende von Steigen: Gotzenalm, Königsbachalm, Priesbergalm, Kührointalm, Falzalm, Trischübel, Salet, Rossfeld, Ahornalm, Lattenalm,
+Blaueisalm, Reiteralm. Offen für den Bau: Der Süden hat durch das Auflockern viel Wald verloren – fürs Elfengefühl wieder Gehölze mit
+schmalen Waldwegen setzen, vor allem rund um den Zauberwald.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
