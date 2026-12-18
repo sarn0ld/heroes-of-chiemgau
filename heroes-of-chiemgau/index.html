@@ -1335,6 +1335,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
   {const a=idx(tx,ty),b=zug,d=new Float64Array(W*H).fill(Infinity),pv=new Int32Array(W*H).fill(-1),h=new Heap();d[a]=0;h.push(0,a);
    while(h.size){const [c,u]=h.pop();if(c>d[u])continue;if(u===b)break;const ux=u%W,uy=yy(u);for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny)||ny>=A)continue;const v=idx(nx,ny);if((own[v]!==0&&!zone(v))||T[v]==='water'||insel[v])continue;
      const nd=c+(own[v]===0&&pas(v)?1:own[v]===0?5:9)*(dx&&dy?1.414:1);if(nd<d[v]){d[v]=nd;pv[v]=u;h.push(nd,v)}}}
+   TB.pfad=new Uint8Array(W*H);/* sicherer Weg der Nordhälfte: landmarksTB hält ihn frei (kein Fund darauf, kein Monster daneben) – sonst sperrten Wächter den Torzugang */for(let v=b;v>=0;v=pv[v])TB.pfad[v]=1;
    for(let v=b;v>=0;v=pv[v])for(const j of [v,sp(v)]){own[j]=0;if(!pas(j)){T[j]='grass';fels[j]=0}}}
   /* abgeschnittene Flecken einer Hälfte zuwachsen lassen (im Norden bestimmt, gespiegelt) */
   {const d=hbDist(idx(tx,ty),v=>own[v]===0&&yy(v)<A);for(let i=0;i<W*H;i++)if(yy(i)<A&&own[i]===0&&pas(i)&&d[i]===Infinity){T[i]='forest';T[sp(i)]='forest'}}
@@ -1381,18 +1382,19 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
  const put=(i,f)=>TB.reg.forEach(R=>[i,sp(i)].forEach((k,h)=>{const j=rI(k,R.q);occ[j]=1;at(j,f(R,j,h))}));/* in beide Hälften jedes Tals */
  const putA=(i,f)=>TB.reg.forEach(R=>{const j=rI(i,R.q);occ[j]=1;at(j,f(R,j))});/* auf der Achse: je Tal einmal */
  const steg=i=>{const x=i%W,y=yy(i);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const t=G.terr[idx(x+dx,y+dy)];if(t==='bridge'||t==='road')return true}return false};/* Brücken und Brückenköpfe bleiben frei */
- const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&(!block||pnb(i)>=7);
+ const pfadN=(i,r)=>{const x=i%W,y=yy(i);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(inMap(x+dx,y+dy)&&TB.pfad[idx(x+dx,y+dy)])return true;return false};/* Abstand zum sicheren Weg Stadt → Tor */
+ const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&!TB.pfad[i]&&(!block||pnb(i)>=7);
  const streu=i=>(Math.imul(i+977,2654435761)>>>8)%160;/* fester Zufall je Feld: sonst lägen alle Funde in einer Reihe genau in Zeile und Spalte der Stadt */
- const platz=(d,block)=>{const z=d*100*stauch;let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.abs(D[i]-z)+streu(i);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
+ const platz=(d,block,mon)=>{const z=d*100*stauch;let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block)||(mon&&pfadN(i,1)))continue;const s=Math.abs(D[i]-z)+streu(i);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
  const nah=(x,y,block)=>{let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.hypot(i%W-x,yy(i)-y);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
- const wacht=(i,u,n)=>{const x=i%W,y=yy(i);let best=-1,bs=1e9;for(const [dx,dy] of D8){if(!inMap(x+dx,y+dy))continue;const j=idx(x+dx,y+dy);if(own[j]!==0||halb[j]!==0||!pas(j)||occ[j])continue;if(D[j]<bs){bs=D[j];best=j}}if(best>=0){occ[best]=1;put(best,()=>({type:'mon',t:u,n}))}};
+ const wacht=(i,u,n)=>{const x=i%W,y=yy(i);let best=-1,bs=1e9;for(const [dx,dy] of D8){if(!inMap(x+dx,y+dy))continue;const j=idx(x+dx,y+dy);if(own[j]!==0||halb[j]!==0||!pas(j)||occ[j]||pfadN(j,1))continue;if(D[j]<bs){bs=D[j];best=j}}if(best>=0){occ[best]=1;put(best,()=>({type:'mon',t:u,n}))}};
  TB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y,true);if(i>=0)put(i,(R,j,h)=>({type:'stone',name:'Gipfelkreuz '+R.gn[h*4+k]}))});
  TB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0)put(i,(R,j,h)=>({type:'camp',alm:1,name:R.an[h*2+k]}))});
  {const u6=uT(6),u4=uT(4);let i=nah(TB.kanzel[0],TB.kanzel[1])/* nahe am Tor: deckt Pass und Boss auf */;if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));
   {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp2=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(TB.linden[0],TB.linden[1]);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp:sp2}));wacht(i,u5,mN(5,1.2))}}
   i=nah(TB.hof[0],TB.hof[1],true);if(i>=0){put(i,(R,j,h)=>({type:'castle',hof:1,name:'Einödhof '+R.kurz[h],img:'hb-einoedhof'}));wacht(i,u6,mN(6,2))}
   i=nah(TB.mine[0],TB.mine[1],true);if(i>=0){put(i,(R,j,h)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+R.kurz[h]}));wacht(i,u4,mN(4,1.2))}}
- INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block);if(i<0)return;
+ INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block,a==='mon');if(i<0)return;
   put(i,(R,j,h)=>a==='mon'?{type:'mon',t:wahl[k],n:mN(v,f)}:a==='res'?{type:'res',kind:v,amt:e[3]}:a==='mine'?{type:'mine',kind:v,owner:-1,name:mineName(v)+' '+R.kurz[h]}:a==='chest'?{type:'chest'}:
    a==='art'?{type:'art',a:artK[v]}:a==='shrine'?{type:'shrine',sp:spK[0]}:a==='well'?{type:'well'}:{type:a,name:a==='chapel'?'Wallfahrtskapelle':'Maibaum '+R.kurz[h]});
   if(a!=='res'&&a!=='mon'&&g)wacht(i,wahl[k],mN(g,f))});
@@ -2154,10 +2156,10 @@ function side(kind,ref){
 }
 async function askAttack(h,title,txt,img){const r=await ask(title,txt,['⚔️ Angreifen','🤖 Auto-Kampf','↩ Nicht angreifen'],img);if(r===2)return 'cancel';UI.autoNext=r===1;return 'fight'}
 function campPal(h,m){const M=campM(),p=M&&M.pals&&M.pals[baseName(h.name)];return p&&p.t.includes(m.t)?p.why:null}/* Kampagne: bestimmte Kreaturen schließen sich einem bestimmten Helden immer an (Julebär und die Bären) */
-function monMood(h,m){if(U[m.t].boss||(tutOn()&&m.tag))return {kind:null};/* Tutorial: Übungsgegner fliehen nicht und schließen sich nicht an – sonst gäbe es den Kampf der Aufgabe nicht *//* Pass-Bosse verhandeln nicht */const fr=isHuman(h.owner)&&(m.friend||campPal(h,m));if(fr)return h.army.some(s=>!s||s.t===m.t)?{kind:'join',why:[fr],cost:0}:{kind:'friendfull'};/* Kampagne: diese Kreaturen schließen sich sicher und ohne Sold an */const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms);if(m.jr==null)m.jr=Math.random();
+function monMood(h,m){if(U[m.t].boss||m.wache||(tutOn()&&m.tag))return {kind:null};/* Achswächter von „Teams hinterm Berg“ (wache) wie die Bosse: weder Anschluss noch Flucht – ohne Kampf erreicht keine Talhälfte die andere *//* Tutorial: Übungsgegner fliehen nicht und schließen sich nicht an – sonst gäbe es den Kampf der Aufgabe nicht *//* Pass-Bosse verhandeln nicht */const fr=isHuman(h.owner)&&(m.friend||campPal(h,m));if(fr)return h.army.some(s=>!s||s.t===m.t)?{kind:'join',why:[fr],cost:0}:{kind:'friendfull'};/* Kampagne: diese Kreaturen schließen sich sicher und ohne Sold an */const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms);if(m.jr==null)m.jr=Math.random();
  const same=h.army.some(s=>s&&(s.t===m.t||U[s.t].up===m.t||UPG[s.t]===m.t)),dip=skl(h,'diplomatie'),room=h.army.some(s=>!s||s.t===m.t);
  let ch=0;const why=[];if(r>=2){ch+=0.04;why.push('beeindruckt von deiner Stärke')}if(r>=4)ch+=0.04;if(same){ch+=0.25;why.push(`du führst schon ${U[m.t].n} an`)}if(dip){ch+=0.2*dip;why.push('Diplomatie')}
- if(r<1.2||(!dip&&U[m.t].tier>4))ch=0;if(m.wache)ch=0;/* Achswächter von „Teams hinterm Berg“ schließen sich nie an – sonst wäre die Talhälfte kampflos offen und der Angreifer obendrein verstärkt (fliehen dürfen sie) *//* ohne Diplomatie schließen sich nur Einheiten bis Stufe 4 an */ch=Math.min(0.9,ch);const cmj=campM();if(cmj&&cmj.noJoin&&cmj.noJoin.includes(U[m.t].f))ch=0;/* Kampagne: diese Fraktionen schließen sich nie an */
+ if(r<1.2||(!dip&&U[m.t].tier>4))ch=0;/* ohne Diplomatie schließen sich nur Einheiten bis Stufe 4 an */ch=Math.min(0.9,ch);const cmj=campM();if(cmj&&cmj.noJoin&&cmj.noJoin.includes(U[m.t].f))ch=0;/* Kampagne: diese Fraktionen schließen sich nie an */
  if(room&&ch>0&&m.jr<ch){const free=dip>=2||(same&&r>=4);return {kind:'join',why,cost:free?0:Math.round(m.n*U[m.t].cost.gold*(1-0.25*dip)/10)*10}}
  if(r>=7)return {kind:'flee'};return {kind:null}}
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
