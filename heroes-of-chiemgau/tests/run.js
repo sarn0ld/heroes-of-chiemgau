@@ -2232,37 +2232,29 @@ T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu
   const lab=document.querySelector('input[name=map][value=teamberg]'),l=lab&&lab.closest('label'),pn=$('#modal .panel').getBoundingClientRect(),lr=l&&l.getBoundingClientRect(),breit=l?{l:Math.round(lr.left),r:Math.round(lr.right),pl:Math.round(pn.left),pr:Math.round(pn.right),sw:l.scrollWidth,cw:l.clientWidth,doc:document.documentElement.scrollWidth}:null,txt=l?l.innerText:'';
   const lies=()=>{const ks=nSlots(),rows=ks.map(j=>$('#pt'+j)).filter(Boolean);return {zeilen:rows.length,t:rows.map(e=>e.value),tm:ks.map(j=>+$('#pt'+j+'t').value),t0:+$('#pt0t').value,hint:$('#modal').innerText}};
   sel('teamberg');await sleep(150);const tb=lies();
-  /* vier Rahmen = vier Täler mit je zwei Startorten; Zeilen als Farbname, leere Plätze mit „-“. Team/Typ ändern hängt die Zeilen ohne Neuaufbau um */
-  const nm=r=>PCOLN[+r.id.slice(2)]+($('#pt'+r.id.slice(2))&&$('#pt'+r.id.slice(2)).value==='none'?'-':''),tal=()=>[...document.querySelectorAll('#tbBox .tbtal')].map(d=>[...d.children].map(nm).join('+')).join(' ');
-  /* Prüfung nach jedem Schritt: vier sichtbare Rahmen mit je zwei Zeilen, alle 8 Zeilen darin, keine außerhalb; besetzte Zeilen je Rahmen wie tbGruppen (Gruppen nach erstem Platz), besetzte vor leeren */
-  const fehl=[],chk=w=>{const fr=[...document.querySelectorAll('#tbBox .tbtal')],all=[0,...nSlots()],ks=all.filter(k=>!k||$('#pt'+k).value!=='none'),g=tbGruppen(ks.map(k=>+$('#pt'+k+'t').value)),gr=[];ks.forEach((k,i)=>{(gr[g[i]]=gr[g[i]]||[]).push(k)});
-   const soll=gr.filter(Boolean).sort((a,b)=>a[0]-b[0]).map(a=>a.join()).join(' '),ist=fr.map(d=>[...d.children].map(r=>+r.id.slice(2)).filter(k=>ks.includes(k)).join()).filter(Boolean).join(' ');
-   const e=[];if(fr.length!==4||fr.some(d=>d.hidden||d.children.length!==2))e.push('Rahmen: '+fr.map(d=>(d.hidden?'aus:':'')+d.children.length).join());if(all.some(k=>!$('#mr'+k).closest('.tbtal')))e.push('Zeile ohne Rahmen');
-   if(ist!==soll)e.push('tbGruppen '+soll+' ≠ '+ist);if(fr.some(d=>{const c=[...d.children].map(r=>ks.includes(+r.id.slice(2)));return !c[0]&&c[1]}))e.push('leer vor besetzt');if(e.length)fehl.push(w+': '+e.join('; '))};
+  /* vier feste Rahmen = vier Täler mit je zwei Startorten (Platz k und k+4); Zeilen als Farbname. Team/Typ ändern lässt jede Zeile, wo sie ist */
+  const nm=r=>PCOLN[+r.id.slice(2)],tal=()=>[...document.querySelectorAll('#tbBox .tbtal')].map(d=>[...d.children].map(nm).join('+')).join(' ')+(document.querySelectorAll('#modal .mrow').length===[...document.querySelectorAll('#tbBox .tbtal>.mrow')].length?'':' + Zeilen außerhalb');
   const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}))},neu=async()=>{A.ngMapShow();await sleep(100);sel('teamberg');await sleep(150)};
-  const txt0=$('#modal').innerText,hoch=()=>[0,...nSlots()].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));const tal0=tal(),h0=hoch(),panel0=$('#modal .panel'),els0=[...$('#modal').querySelectorAll('.mrow,select')];chk('Voreinstellung');
-  set('#pt4t','2');await sleep(50);const tal1=tal();chk('Lila Team 2');set('#pt7','none');await sleep(50);const tal2=tal();chk('Rosa leer');const els2=[...$('#modal').querySelectorAll('.mrow,select')];
-  const gleich=panel0===$('#modal .panel')&&els0.length===els2.length&&els0.every(e=>els2.includes(e))&&$('#pt4t').value==='2'&&$('#pt7').value==='none';
-  /* Fälle (Voreinstellung jeweils frisch): (a) Voreinstellung, Rosa leer; (b) Rosa wieder Computer mit eigenem Team; (c) nur vier Einzelne; (d) nur du und ein Verbündeter */
-  await neu();set('#pt7','none');chk('a');const fa=tal();set('#pt7','ai');set('#pt7t','5');chk('b');const fb=tal();
-  await neu();for(const k of [4,5,6,7]){set('#pt'+k,'none');chk('c'+k)}const fc=tal();
-  await neu();set('#pt1t','1');chk('d1');for(const k of [2,3,4,5,6,7]){set('#pt'+k,'none');chk('d'+k)}const fd=tal();
-  /* (e) leere Zeile bleibt in ihrem Rahmen, auch wenn weiter vorn eine Hälfte frei ist: Lila leer (bei Blau), dann Rot leer – Rot bleibt bei Türkis */
-  await neu();set('#pt4','none');chk('e4');set('#pt1','none');chk('e1');const fe=tal();
+  const txt0=$('#modal').innerText,hoch=()=>[0,...nSlots()].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));const tal0=tal(),h0=hoch(),panel0=$('#modal .panel'),els0=[...$('#modal').querySelectorAll('.mrow,select')];
+  const nach=[];for(const [id,v] of [['#pt4t','2'],['#pt7','none'],['#pt1t','1'],['#pt2','none'],['#pt3t','8'],['#pt7','ai'],['#pt7t','5'],['#pt5t','3'],['#pt0t','4']]){set(id,v);await sleep(20);nach.push(tal())}
+  const els2=[...$('#modal').querySelectorAll('.mrow,select')],gleich=panel0===$('#modal .panel')&&els0.length===els2.length&&els0.every((e,i)=>els2[i]===e);
+  /* Start: jeder Spieler mit dem Tal seines Rahmens, auch wenn Plätze dazwischen leer sind (Rot und Gelb auf „—“) */
+  await neu();set('#pt1','none');set('#pt6','none');let got2=null;{const sw=A.startWith;A.startWith=(o,on)=>{got2=JSON.parse(JSON.stringify(o))};try{A.ngPlayersNext()}finally{A.startWith=sw}}await sleep(50);
   const tg=[[1,2,3,4,1,2,3,4],[1,2,3,4,5,6,7,8],[1,1,2,3],[1,2,3,3,4,5]].map(t=>tbGruppen(t).join(''));
-  A.ngMapShow();await sleep(100);sel('hinterm');await sleep(150);const hb=lies(),hbBox=!!$('#tbBox')||!!document.querySelector('#modal .tbtal');A.ngMapShow();await sleep(100);sel('teamberg');await sleep(150);
+  A.ngMapShow();await sleep(100);sel('hinterm');await sleep(150);const hb=lies(),hbBox=!!$('#tbBox')||!!document.querySelector('#modal .tbtal'),hbGot=(()=>{let g=null;const sw=A.startWith;A.startWith=o=>{g=JSON.parse(JSON.stringify(o))};try{A.ngPlayersNext()}finally{A.startWith=sw}return g})();A.ngMapShow();await sleep(100);sel('teamberg');await sleep(150);
   let got=null;const sw=A.startWith;A.startWith=(o,on)=>{got=JSON.parse(JSON.stringify(o))};try{A.ngPlayersNext()}finally{A.startWith=sw}
   /* Freunde am selben Handy: Platz 2 ist ein Mensch, die übrigen Computer */
   closeModal();A.ng('friends');UI.ng.mode='local';await sleep(100);A.ngHeroNext();await sleep(150);sel('teamberg');await sleep(150);const fr=lies();closeModal();
   /* zum Vergleich: Hinterm Berg mit drei Computern – gleich hohe Zeilen, keine Talgruppen */
   A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);sel('hinterm');await sleep(150);const hbTal=!!$('#tbBox')||!!document.querySelector('#modal .tbtal');$('#pt2').value='ai';A.prow(2);$('#pt3').value='ai';A.prow(3);const hbHoch=[1,2,3].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));closeModal();
-  return {da:!!lab,breit,txt,tb,hb,got,fr,name:MAPN.teamberg,tal0,tal1,tal2,fa,fb,fc,fd,fe,fehl,h0,hbHoch,gleich,tg,hbTal,hbBox,txt0}});
+  return {da:!!lab,breit,txt,tb,hb,got,fr,name:MAPN.teamberg,tal0,nach,got2,hbGot,h0,hbHoch,gleich,tg,hbTal,hbBox,txt0}});
  ok(r.da,'Karte fehlt in der Auswahl');ok(/bis 8 Spieler/.test(r.txt),'Hinweis in der Auswahl: '+r.txt);eq(r.name,'Teams hinterm Berg','Kartenname');
  ok(r.breit.l>=r.breit.pl-0.5&&r.breit.r<=r.breit.pr+0.5&&r.breit.sw<=r.breit.cw+1&&r.breit.doc<=375,'Eintrag läuft am kleinen iPhone über: '+JSON.stringify(r.breit));
- eq(r.tb.zeilen,7,'Mitspieler-Zeilen');eq(r.tb.t.join(),'ai,ai,ai,ai,ai,ai,ai','alle Computer');eq([r.tb.t0,...r.tb.tm].join(),'1,2,3,4,1,2,3,4','Teams');ok(/Ein Rahmen = ein Tal mit zwei Startorten\./.test(r.tb.hint),'Hinweiszeile fehlt');ok(!/Spieler \d|Tal [A-D]/.test(r.txt0),'„Spieler n“ oder „Tal A“ im Dialog: '+r.txt0.slice(0,300));ok(/Blau[\s\S]*Juli \(du\)/.test(r.txt0),'eigene Zeile ohne Farbname/Held');
+ eq(r.tb.zeilen,7,'Mitspieler-Zeilen');eq(r.tb.t.join(),'ai,ai,ai,ai,ai,ai,ai','alle Computer');eq([r.tb.t0,...r.tb.tm].join(),'1,2,3,4,1,2,3,4','Teams');ok(/Ein Rahmen = ein Tal mit zwei Startorten: wer im selben Rahmen steht, startet im selben Tal\./.test(r.tb.hint),'Hinweiszeile fehlt');ok(!/Spieler \d|Tal [A-D]/.test(r.txt0),'„Spieler n“ oder „Tal A“ im Dialog: '+r.txt0.slice(0,300));ok(/Blau[\s\S]*Juli \(du\)/.test(r.txt0),'eigene Zeile ohne Farbname/Held');
  eq(r.hb.zeilen,3,'Hinterm Berg: Zeilen');ok(/Spieler 2/.test(r.hb.hint)&&!/Ein Rahmen = ein Tal/.test(r.hb.hint),'Hinterm Berg: Dialog wie bisher');ok(!r.hbBox,'Hinterm Berg zeigt Talrahmen');eq(r.hb.t.join(),'ai,none,none','Hinterm Berg: ein Gegner');eq([r.hb.t0,...r.hb.tm].join(),'1,2,3,4','Hinterm Berg: jeder sein Team');
  ok(r.got,'Start nicht aufgerufen');eq(r.got.map,'teamberg','Karte beim Start');eq(r.got.players.length,8,'Spieler beim Start');eq(r.got.players.map(p=>p.team).join(),'1,2,3,4,1,2,3,4','Teams beim Start');ok(!r.got.w,'feste Karte ohne Größe');
- eq(r.fehl.join(' / '),'','Rahmen');eq(r.tal0,'Blau+Lila Rot+Türkis Grün+Gelb Orange+Rosa','Rahmen der Voreinstellung');eq(r.tal1,'Blau+Türkis Rot+Lila Grün+Gelb Orange+Rosa','Rahmen nach Teamwechsel von Lila');eq(r.tal2,'Blau+Türkis Rot+Lila Grün+Gelb Orange+Rosa-','leeres Rosa bleibt bei Orange');eq(r.fa,'Blau+Lila Rot+Türkis Grün+Gelb Orange+Rosa-','(a) Rosa leer');eq(r.fb,'Blau+Lila Rot+Türkis Grün+Gelb Orange+Rosa','(b) Rosa wieder Computer, eigenes Team');eq(r.fc,'Blau+Lila- Rot+Türkis- Grün+Gelb- Orange+Rosa-','(c) vier Einzelne');ok(/^Blau\+Rot( \S+-\+\S+-){3}$/.test(r.fd),'(d) du und ein Verbündeter: ein Rahmen mit beiden, drei ganz leere: '+r.fd);eq(r.fe,'Blau+Lila- Grün+Gelb Orange+Rosa Türkis+Rot-','(e) leere Zeile bleibt in ihrem Rahmen');ok(r.gleich,'Dialog wurde neu aufgebaut oder Auswahl verloren');
+ const FEST='Blau+Lila Rot+Türkis Grün+Gelb Orange+Rosa';eq(r.tal0,FEST,'Rahmen der Voreinstellung');r.nach.forEach((t,i)=>eq(t,FEST,'Rahmen nach Änderung '+(i+1)));eq(r.got.players.map(p=>p.tal).join(),'0,1,2,3,0,1,2,3','tal beim Start');
+ ok(r.got2,'Start (Rot, Gelb leer) nicht aufgerufen');eq(r.got2.players.length,6,'Spieler beim Start (Rot, Gelb leer)');eq(r.got2.players.map(p=>p.tal).join(),'0,2,3,0,1,3','tal beim Start (Rot, Gelb leer)');ok(r.hbGot&&r.hbGot.players.every(p=>!('tal' in p)),'Hinterm Berg übergibt tal');ok(r.gleich,'Dialog wurde neu aufgebaut oder Auswahl verloren');
  eq(r.tg.join(' '),'01230123 01230123 0012 120031','tbGruppen');ok(!r.hbTal,'Hinterm Berg zeigt Talgruppen');eq(r.h0.slice(1,4).join(),r.hbHoch.join(),'Rahmen machen die Zeilen höher');
  eq(r.fr.t.join(),'human,ai,ai,ai,ai,ai,ai','Freunde: Platz 2 ein Mensch');eq(r.fr.tm.join(),'2,3,4,1,2,3,4','Freunde: Teams')});
 /* „Teams hinterm Berg“: acht Plätze (Spieler 1 Mensch, sieben Computer), feste Spieler-Listen für die Kartentests */
@@ -2360,7 +2352,7 @@ T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Gol
  eq(r.diag,'','Diagonale Venedigermandl → Truhe → Kristallmine');eq(r.offen,'','Beute der Mitte ohne Wächter erreichbar');
  eq(r.fort.owner,-1,'Festung neutral');eq(r.fort.b,'','Festung nicht ausgebaut (fehlt)');ok(r.fort.str>=1.5&&r.fort.str<=2.5,'Garnison der Festung '+r.fort.str.toFixed(2)+'-fach eines Start-Bosses (soll etwa doppelt)');
  const m=r.jeFak.reduce((a,b)=>a+b,0)/r.jeFak.length;ok(r.jeFak.every(x=>Math.abs(x/m-1)<=0.1),'Festung je Fraktion nicht gleich stark: '+r.jeFak.map(x=>x.toFixed(2)));eq(r.festungNah,0,'Kreatur direkt an der Festung')});
-T('teams hinterm berg: Verbündete starten im selben Tal – Spiel und Talgruppen der Einrichtung (tbGruppen) stimmen für viele Teamaufteilungen überein, Täler und Hälften ausgelost',async pg=>{
+T('teams hinterm berg: ohne tal starten Verbündete im selben Tal – Spiel und Regel tbGruppen stimmen für viele Teamaufteilungen überein, Täler und Hälften ausgelost',async pg=>{
  const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=tm=>tm.map((t,i)=>i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t});
   const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});
   const fest=[[1,2,3,4,1,2,3,4],[1,2,3,4,5,6,7,8],[1,2,3,4],[1,1,2,2],[1,1,1,1,2,2,2,2],[1,1,1,2,2,2,3,3],[1,2,3,4,5],[1],[1,2],[2,1,2,1,3,3],[1,1,1,1,1,1,1,2],[3,3,1,2,1,2,4]];
@@ -2376,6 +2368,23 @@ T('teams hinterm berg: Verbündete starten im selben Tal – Spiel und Talgruppe
   return {fehl:fehl.slice(0,6),nFehl:fehl.length,s0:s0.size,t0:t0.size,f1,f2,n:fest.length+zuf.length}})()`);
  eq(r.fehl.join(' | '),'','Talgruppen der Einrichtung und Startorte im Spiel weichen ab ('+r.nFehl+' Fälle)');ok(r.n>=26,'zu wenige Aufteilungen geprüft');
  ok(r.s0>=4&&r.t0>=3,'Spieler 1 bekommt nicht zufällig Tal und Hälfte: '+r.s0+' Sitze, '+r.t0+' Täler in 16 Starts');eq(r.f1,r.f2,'mit HB_FEST nicht immer gleich');eq(r.f1.split(',')[0],'0','mit HB_FEST startet Spieler 1 nicht im ersten Sitz')});
+T('teams hinterm berg: mit tal (Rahmen der Einrichtung) teilen sich genau die Spieler mit gleichem tal ein Tal – auch Verbündete getrennt und Gegner zusammen; ungültiges tal → tbGruppen',async pg=>{
+ const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=(tm,tl)=>tm.map((t,i)=>Object.assign(i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t},tl&&tl[i]!==undefined?{tal:tl[i]}:{}));
+  const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});
+  /* [Teams, tal]: Voreinstellung; Verbündete getrennt; zwei Gegner in einem Tal; nur zwei Spieler im selben Rahmen; einer allein, zwei zusammen */
+  const faelle=[[[1,2,3,4,1,2,3,4],[0,1,2,3,0,1,2,3]],[[1,1,2,2],[0,1,2,3]],[[1,2,3],[0,0,1]],[[1,2],[2,2]],[[1,2,2],[0,1,1]],[[1,2,1,2,3,3],[3,3,0,0,1,2]]];
+  const fehl=[],chk=(nm,tm,tl,fest)=>{const s=sitze(),v=s.map(x=>x>>1),g=tl||tbGruppen(tm);
+   if(s.some(x=>x<0)||new Set(s).size!==s.length){fehl.push(nm+': Sitze '+s);return}
+   for(let i=0;i<tm.length;i++)for(let j=i+1;j<tm.length;j++)if((v[i]===v[j])!==(g[i]===g[j]))fehl.push(nm+': Spieler '+(i+1)+'/'+(j+1)+' Täler '+v+' soll '+g);
+   if(fest&&tl){const n=[0,0,0,0];tm.forEach((_,i)=>{if(s[i]!==tl[i]*2+n[tl[i]]++)fehl.push(nm+' HB_FEST: Spieler '+(i+1)+' Sitz '+s[i])})}
+   const tw=G.objs.filter(o=>o.type==='town');for(const t of tw)if(t.owner<0&&t.name!=='Reit im Winkl'&&!(t.b.citadel&&armyStr(t.gar)>0))fehl.push(nm+': '+t.name+' unbewacht')};
+  for(const [tm,tl] of faelle){for(let k=0;k<3;k++){__start({map:'teamberg',players:mk(tm,tl)});chk(tm.join('')+'/'+tl.join(''),tm,tl)}window.HB_FEST=1;__start({map:'teamberg',players:mk(tm,tl)});chk('fest '+tm.join('')+'/'+tl.join(''),tm,tl,1);delete window.HB_FEST}
+  /* ungültig oder unvollständig: Regel tbGruppen für alle */
+  for(const [tm,tl] of [[[1,2,3,4],[0,0,0,1]],[[1,1,2,2],[0,1,2]],[[1,1,2,2],[0,1,4,3]],[[1,1,2,2],[0,1,-1,3]],[[1,1,2,2],[0,1,'2',3]]]){__start({map:'teamberg',players:mk(tm,tl)});chk('ungültig '+tm.join('')+'/'+tl.join(),tm,null)}
+  /* ohne HB_FEST wird weiter gelost */
+  const t0=new Set();for(let k=0;k<16;k++){__start({map:'teamberg',players:mk(...faelle[0])});t0.add(sitze()[0]>>1)}
+  return {fehl:fehl.slice(0,6),nFehl:fehl.length,t0:t0.size}})()`);
+ eq(r.fehl.join(' | '),'','Startorte passen nicht zu tal ('+r.nFehl+' Fälle)');ok(r.t0>=3,'Spieler 1 bekommt nicht zufällig sein Tal: '+r.t0+' Täler in 16 Starts')});
 T('teams hinterm berg: Startstädte mit eigenem Stadtbild in allen drei Fraktionen, jede in der richtigen Himmelsrichtung ihres Tals',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const [mx,my]=TB.mid,f=[];
   /* Tal (W/N/O/S vom Kessel aus) und Talhälfte (quer zur Talrichtung) jeder Startstadt */
