@@ -70,6 +70,7 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
  console.log('Je Tal (Siege je Spieler; „Tal gewinnt“ = ein Spieler dieses Tals gehört zum Siegerteam, je Partie mit besetztem Tal):');
  TAL.forEach((tn,t)=>{const L=R.filter(x=>x.tal===t),G=res.filter(g=>g.tal.includes(t)),bd=G.map(g=>g.boss.find(x=>x.tal===t)).filter(x=>x&&x.day!=null);
   console.log(`  ${tn.padEnd(5)} ${zeile(L)}   Tal gewinnt ${P(G.filter(g=>g.tal.some((v,i)=>v===t&&g.team[i]===g.win)).length,G.length)}   Boss fällt Ø Tag ${avg(bd.map(x=>x.day))} (in ${pct(bd.length,G.length)} %)`)});
+ console.log('Je Startort (acht Feld für Feld gleiche Plätze – Unterschiede hier kommen nicht vom Gelände, sondern davon, wie die Computer mit Himmelsrichtung und Spiegelung umgehen):');TAL.forEach((tn,t)=>[0,1].forEach(h=>console.log(`  ${tn.padEnd(5)} Hälfte ${h}  ${zeile(R.filter(x=>x.tal===t&&x.h===h))}`)));
  console.log('Je Talhälfte (über alle Täler):');[0,1].forEach(h=>console.log(`  Hälfte ${h}  ${zeile(R.filter(x=>x.h===h))}   Ausscheiden Ø Tag ${avg(R.filter(x=>x.h===h&&x.out!=null).map(x=>x.out))}`));
  {let a=0,b2=0,gl=0,kein=0,c0=0,c1=0,tal2=0;for(const g of res)for(let t=0;t<4;t++){const ii=[0,1].map(h=>g.tal.findIndex((v,i)=>v===t&&g.h[i]===h));if(ii.some(i=>i<0))continue;tal2++;
    const [o0,o1]=ii.map(i=>g.outDay[i]);if(o0==null&&o1==null)kein++;else if(o1==null||(o0!=null&&o0<o1))a++;else if(o0==null||o1<o0)b2++;else gl++;
