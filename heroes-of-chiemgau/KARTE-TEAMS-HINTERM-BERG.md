@@ -20,7 +20,10 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
   zuerst gebaut mit bunten Rahmen und Schild, vom Spieler verworfen). In der Zeile steht die Spielerfarbe („● Rot“) statt
   „Spieler n“. Die Zugreihenfolge bleibt (Voreinstellung Teams 1,2,3,4,1,2,3,4); die Zeilen werden im Dialog nur nach Tal
   sortiert und wandern beim Umstellen von Team oder Typ sofort mit (`tbRahmen` hängt die Zeilen um, kein Neuaufbau).
-  Leere Plätze („—“) stehen ohne Rahmen darunter. Welches Tal es wird, zeigt der Dialog nicht (wird beim Start ausgelost).
+  Immer vier Rahmen mit je zwei Zeilen (zwei Startorte je Tal): leere Plätze („—“) füllen die freien Hälften auf – ein
+  freier Startort bleibt im Spiel eine bewachte neutrale Stadt (zuerst standen sie ohne Rahmen darunter; der Spieler
+  erwartete sie im Rahmen). Eine leere Zeile bleibt in ihrem Rahmen, solange dort eine Hälfte frei ist, sonst erster Rahmen
+  mit freier Hälfte; Täler ohne Spieler am Ende, im Rahmen besetzte vor leeren Zeilen. Welches Tal es wird, zeigt der Dialog nicht (wird beim Start ausgelost).
 - **Startstädte nur mit vorhandenen Stadtbildern** (statt neuer Orte ohne Bild): Westtal Prien am Chiemsee (Nordhälfte) und
   Aschau im Chiemgau (Süd), Nordtal Marquartstein (West) und Traunstein (Ost), Osttal Ruhpolding (Nord) und Bad Reichenhall
   (Süd), Südtal Kufstein (West) und Walchsee (Ost). Alle haben Bilder für alle drei Fraktionen (`TOWN_IMG`).
