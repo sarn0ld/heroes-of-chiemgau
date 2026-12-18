@@ -15,14 +15,15 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   if(process.env.MENSCH){const [m,r,bo]=process.env.MENSCH.split(',');await pg.evaluate(([m,r,c,bo])=>{window.MENSCH_MON=+m;window.MENSCH_REF=+r;window.MENSCH_BOSS=+bo||0;window.MENSCH_ALLE=1;(0,eval)(c)},[m,r,fs.readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8'),bo])}
-  if(process.env.SET)await pg.evaluate(c=>(0,eval)(c),process.env.SET);
+  if(process.env.SET)await pg.evaluate(c=>(0,eval)(c),process.env.SET);if(process.env.LOS)await pg.evaluate(()=>{window.TB_LOS=1});
   while(next<n){const k=next++;
    const r=await pg.evaluate(async([k,diff,maxDay,modus,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;delete window.HB_FEST;/* Täler und Hälften lost das Spiel aus */
     const MM=!!window.MENSCH_ALLE,np=modus==='zwei'||modus==='solo'?4:8,team=i=>modus==='teams'?i%4+1:modus==='zwei'?i%2+1:i+1;
     /* acht Helden, je Block von 8 Partien fest gemischt (einfacher Zufall mit Saat = Block), in der Partie um k weitergerückt */
     const H0=['Juli','Arne','Stefan','David','Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];let s=(k>>3)*7919+13;const rnd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
     const HP=H0.slice();for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[HP[i],HP[j]]=[HP[j],HP[i]]}const F=['kingdom','covenant','stronghold'];
-    const pl=[];for(let i=0;i<np;i++){const hn=HP[(i+k)%8];pl.push({ai:!MM,fac:F[(i+k)%3],hero:hn,name:hn,team:team(i),diff})}
+    /* LOS=1: Helden und Fraktionen je Partie unabhängig vom Platz auslosen (Saat = Partie) – Gegenprobe, ob ein auffälliger Sitzplatz an der festen Wanderung liegt */const FL=[0,1,2,0,1,2,0,1];if(window.TB_LOS){s=k*104729+71;for(let r=0;r<3;r++)rnd();for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[HP[i],HP[j]]=[HP[j],HP[i]]}for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[FL[i],FL[j]]=[FL[j],FL[i]]}}
+    const pl=[];for(let i=0;i<np;i++){const hn=window.TB_LOS?HP[i]:HP[(i+k)%8];pl.push({ai:!MM,fac:window.TB_LOS?F[FL[i]]:F[(i+k)%3],hero:hn,name:hn,team:team(i),diff})}
     closeModal();A.startWith({map:'teamberg',diff,players:pl});if(MM)G.players.forEach(P=>{P.ai=true});
     const W=G.W,own=TB.own,halb=TB.halb,TN=G.players.map(p=>p.team!=null?+p.team:0),at=o=>idx(o.x,o.y),[mx,my]=TB.mid;
     /* je Spieler Tal und Hälfte aus der Lage seiner Hauptstadt */
