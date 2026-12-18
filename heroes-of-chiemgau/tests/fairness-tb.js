@@ -15,16 +15,16 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   if(process.env.MENSCH){const [m,r,bo]=process.env.MENSCH.split(',');await pg.evaluate(([m,r,c,bo])=>{window.MENSCH_MON=+m;window.MENSCH_REF=+r;window.MENSCH_BOSS=+bo||0;window.MENSCH_ALLE=1;(0,eval)(c)},[m,r,fs.readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8'),bo])}
-  if(process.env.SET)await pg.evaluate(c=>(0,eval)(c),process.env.SET);if(process.env.LOS)await pg.evaluate(()=>{window.TB_LOS=1});
+  if(process.env.SET)await pg.evaluate(c=>(0,eval)(c),process.env.SET);if(process.env.LOS)await pg.evaluate(()=>{window.TB_LOS=1});if(process.env.TAVERNE)await pg.evaluate(()=>{window.TB_TAV=1});
   while(next<n){const k=next++;
    const r=await pg.evaluate(async([k,diff,maxDay,modus,bossN])=>{UI.sim=true;UI.autoplay=true;if(bossN)HB_BOSS=bossN;delete window.HB_FEST;/* Täler und Hälften lost das Spiel aus */
     const MM=!!window.MENSCH_ALLE,np=modus==='zwei'||modus==='solo'?4:8,team=i=>modus==='teams'?i%4+1:modus==='zwei'?i%2+1:i+1;
     /* acht Helden, je Block von 8 Partien fest gemischt (einfacher Zufall mit Saat = Block), in der Partie um k weitergerückt */
-    const H0=['Juli','Arne','Stefan','David','Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];let s=(k>>3)*7919+13;const rnd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+    const H0=['Juli','Arne','Stefan','David','Heinz vom Stein','Herzog Tassilo','Der Abt von Seeon','Wildschütz Jennerwein'];let s=(k>>3)*7919+13;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};/* wie campSeeded; der einfache Zufall davor verlor bei großen Zahlen Stellen und loste ungleich (Stefan kam in 96 Partien nur 2-mal auf Platz 7) */
     const HP=H0.slice();for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[HP[i],HP[j]]=[HP[j],HP[i]]}const F=['kingdom','covenant','stronghold'];
     /* LOS=1: Helden und Fraktionen je Partie unabhängig vom Platz auslosen (Saat = Partie) – Gegenprobe, ob ein auffälliger Sitzplatz an der festen Wanderung liegt */const FL=[0,1,2,0,1,2,0,1];if(window.TB_LOS){s=k*104729+71;for(let r=0;r<3;r++)rnd();for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[HP[i],HP[j]]=[HP[j],HP[i]]}for(let i=7;i>0;i--){const j=Math.floor(rnd()*(i+1));[FL[i],FL[j]]=[FL[j],FL[i]]}}
     const pl=[];for(let i=0;i<np;i++){const hn=window.TB_LOS?HP[i]:HP[(i+k)%8];pl.push({ai:!MM,fac:window.TB_LOS?F[FL[i]]:F[(i+k)%3],hero:hn,name:hn,team:team(i),diff})}
-    closeModal();A.startWith({map:'teamberg',diff,players:pl});if(MM)G.players.forEach(P=>{P.ai=true});
+    closeModal();A.startWith({map:'teamberg',diff,players:pl});/* Taverne: Computer heuern sonst alle aus derselben Namensliste in fester Reihenfolge an – der dritte in der Zugreihenfolge bekam fast immer Märchenkönig Ludwig (+350 Gold pro Tag) und stand an Tag 14 bei 140 % (12/2026: „Held statt Platz“ über den zweiten Helden). Für die Messung wird die Reihenfolge je Anfrage ausgelost; TAVERNE=1 lässt sie wie im Spiel */if(!window.TB_TAV&&!window.__hp0){window.__hp0=hirePool;hirePool=function(o,f){return shuffle(__hp0(o,f).slice())}}if(MM)G.players.forEach(P=>{P.ai=true});
     const W=G.W,own=TB.own,halb=TB.halb,TN=G.players.map(p=>p.team!=null?+p.team:0),at=o=>idx(o.x,o.y),[mx,my]=TB.mid;
     /* je Spieler Tal und Hälfte aus der Lage seiner Hauptstadt */
     const cap=G.players.map((p,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i)),info=cap.map(t=>{const hv=halb[at(t)];return {tal:hv>=0?hv>>1:-1,h:hv>=0?hv&1:-1,own:own[at(t)]}});
@@ -44,7 +44,7 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
      cap.forEach((t,i)=>{if(capBy[i]==null&&t.owner!==i)capBy[i]=[G.day,t.owner]});G.players.forEach((P,i)=>{if(P.out&&outDay[i]==null)outDay[i]=G.day})};
     /* Stärke und Minen am Tagesanfang ablesen, bevor der erste Spieler zieht. Vorher wurde alle 10 ms abgefragt – ein Zug dauert etwa so lange, der Wert fiel also mitten in den Zug von Platz 2 oder 3 (Truppen gerade aus der Stadt geholt bzw. noch nicht gekauft): Platz 3 erschien mit 140 %, Platz 2 mit 83 % (12/2026) */let tagM=0;const _ai=aiTurn;aiTurn=async function(p){if(G.day!==tagM){tagM=G.day;if([14,21,28].includes(tagM)){str[tagM]=G.players.map((q,i)=>playerStr(i));mines[tagM]=G.players.map((q,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}}await _ai(p);after(p)};
     const _bt=battle;battle=async function(a,d){const w=await _bt(a,d);if(d.kind==='mon'&&d.ref&&w===0){const g=guards.find(g=>g.id===d.ref.id);if(g)g.fight.push(a.owner)}return w};/* Sieg im Kampf gegen einen Wächter */
-    const str={},mines={};UI.simMaxDay=maxDay;let fin=false,seen=0;const t1=Date.now();endTurn().then(()=>fin=true);
+    const str={},mines={};UI.simMaxDay=maxDay;let fin=false,seen=0;const t1=Date.now();/* Platz 1 zieht auch an Tag 1: endTurn() allein beendet seinen ersten Zug ungespielt, er lag dann einen Tag zurück */aiTurn(0).then(()=>endTurn()).then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<900000){await new Promise(r=>setTimeout(r,10));
      seen=G.day}
     aiTurn=_ai;battle=_bt;after(-1);
