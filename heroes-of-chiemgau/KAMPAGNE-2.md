@@ -62,6 +62,25 @@ Soleleitung, dort wurde das Holz für die Saline geschlagen) und der Leitung nac
 Täler und See von Hand weiten. Gelände-Vorschau aus echten Höhendaten: Berge ab 1250 m → 42 % Wiese, 31 % Berg; ab 1600 m → 54 % Wiese,
 17 % Berg, der Untersberg schrumpft dann aber auf einen kleinen Fleck (Wald jeweils rund 27 %, im Spiel unbegehbar wie Gebirge).
 
+### Nachtrag zur Karte, zweite Runde (18.12.2026)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Chiemgau | **Die Kampagne beginnt im Chiemgau**: Kapitel I in der Ecke unten rechts der heutigen Karte – gerade noch Ruhpolding, nach rechts bis Bad Reichenhall. Juli schlägt das Holz um Ruhpolding. Die Elfen tauchen im Süden auf; ob sie dort eine Stadt brauchen oder nur immer wieder stören, ist offen |
+| Hallein | **Kommt als dritte Salzstadt** auf die neue Karte (am Ostrand, etwas hereingerückt) |
+| Dörfer | Bischofswiesen und Marktschellenberg sind **neutrale Bauerndörfer** (kleine Städte ohne Herrn, auf den beiden Wegen nach Berchtesgaden) |
+| Gebirge | **Mittelweg** (Berge ab etwa 1400 m); Wasser von Hand weiten; Wald in den Tälern ausdünnen, aber Wald nutzen |
+| Geländearten | Auch **Sand/Innleite** nutzen und **Stadtboden um die Städte** (wie auf den Zufallskarten) – das soll den Unterschied zwischen dem Salzreich und den Elfen im Gebirge sichtbar machen |
+| Flüsse | Nicht vergessen (fehlten im ersten Bild) |
+| Gesamtbild | Die Karte soll **realistisch und abwechslungsreich** aussehen; der Norden war im ersten Bild zu grün – nur Wiese ist zu langweilig |
+
+Damit stehen die Orte der neuen Karte: Salzstädte Salzburg, Bad Reichenhall, Hallein · Elfenorte Berchtesgaden, Zauberwald, Schöne Au ·
+Bauerndörfer Bischofswiesen, Marktschellenberg. Grobentwurf 2 (Planungsbild aus echten Höhen- und Flächendaten, 50 × 77 Felder):
+Wiese 29 %, Äcker 3 %, Wald 26 %, Gebirge 23 %, Schnee 2 %, Wasser 6 %, Sand 3 %, Moor 1 %, Stadtboden 1 %, Wege 6 % – begehbar 45 %.
+Darin von Hand: Salzach, Saalach, Berchtesgadener und Königsseer Ache, acht Wege entlang der echten Straßen (darunter beide Pässe
+und der Weg am Kartenrand „nach Inzell und Ruhpolding“), Leopoldskroner Moos, Wimbachgries als Kiesstrom, Königssee auf drei bis vier
+Felder geweitet und mit begehbarem Ufer, Ecke oben links Wald. Die Skripte dafür liegen nur im Arbeitsordner der Sitzung, nicht im Repo.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
