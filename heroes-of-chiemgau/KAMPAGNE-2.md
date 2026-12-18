@@ -133,6 +133,21 @@ Der Spieler: „Die Grundlage ist sonst super.“ Kleinigkeiten dürfen später 
 - Die Planungsbilder (Grobentwurf 1–4) und ihre Skripte liegen nur im Arbeitsordner der Sitzung. Nachbauen lässt sich der Entwurf aus den Angaben in
   diesem Abschnitt: Rahmen, Orte, Flüsse, Wege, Steige, Almen und die gemessenen Wegzeiten.
 
+### Nachtrag zur Geschichte (18.12.2026, dritte Fragerunde)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Kaiser einschläfern | **Erst auf der Karte, dann im Kampf:** Juli pflanzt am Untersberg neue Bäume, ein Held mit Rabenruf holt dort die Raben zurück, das Heer des Kaisers wird müde; zum Schluss schläfert ihn ein Held im Kampf mit dem Bergschlaf ein |
+| Die Alten | **Halten sich heraus:** Die Alten, darunter die drei Lehrmeisterinnen, hüten den Schlaf des Kaisers und mischen sich nie ein. Die Jungen kämpfen ohne ihren Segen. David und Julebär müssen die Alten in Kapitel V erst gewinnen |
+| Bekannte Figuren | **Paracelsus** (braut das Bartwuchsmittel). Jennerwein, Tassilo und Sepp der Gamsjäger wurden nicht gewählt |
+| Zweites Gegenseiten-Kapitel | Offen – der Spieler will erst die Verteilung aller Kapitel sehen und im Gespräch klären |
+
+Vorschlag von Claude zur Verteilung (im Gespräch, noch nicht entschieden): I Juli (Gegenseite, alte Karte Ruhpolding–Bad Reichenhall) ·
+II erste Elfenheldin gegen Juli (Berchtesgaden, Hallthurm) · III beide Elfenhelden im Wettstreit über die zwei Pässe nach Bad Reichenhall ·
+IV Sisi und Paracelsus (Gegenseite, Salzburg und Hallein, Zutaten und Nordsteig zum Hochthron) · V David und Julebär bei den drei
+Lehrmeisterinnen (Süden, Königssee) · VI alle fünf auf der ganzen Karte gegen Sisi und den Kaiser. Dazu der Gedanke: Die Jungen
+beherrschen die Kampfzauber, nur die Alten die beiden Hüterzauber Rabenruf und Bergschlaf – die Lösung braucht beide Generationen.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
