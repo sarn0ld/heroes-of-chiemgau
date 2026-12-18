@@ -42,11 +42,11 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
      for(const x of boss)if(x.day==null&&!ids.has(x.id)){x.day=G.day;x.by=p}
      if(fort.day==null&&fortT&&fortT.owner>=0){fort.day=G.day;fort.by=fortT.owner}
      cap.forEach((t,i)=>{if(capBy[i]==null&&t.owner!==i)capBy[i]=[G.day,t.owner]});G.players.forEach((P,i)=>{if(P.out&&outDay[i]==null)outDay[i]=G.day})};
-    const _ai=aiTurn;aiTurn=async function(p){await _ai(p);after(p)};
+    /* Stärke und Minen am Tagesanfang ablesen, bevor der erste Spieler zieht. Vorher wurde alle 10 ms abgefragt – ein Zug dauert etwa so lange, der Wert fiel also mitten in den Zug von Platz 2 oder 3 (Truppen gerade aus der Stadt geholt bzw. noch nicht gekauft): Platz 3 erschien mit 140 %, Platz 2 mit 83 % (12/2026) */let tagM=0;const _ai=aiTurn;aiTurn=async function(p){if(G.day!==tagM){tagM=G.day;if([14,21,28].includes(tagM)){str[tagM]=G.players.map((q,i)=>playerStr(i));mines[tagM]=G.players.map((q,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}}await _ai(p);after(p)};
     const _bt=battle;battle=async function(a,d){const w=await _bt(a,d);if(d.kind==='mon'&&d.ref&&w===0){const g=guards.find(g=>g.id===d.ref.id);if(g)g.fight.push(a.owner)}return w};/* Sieg im Kampf gegen einen Wächter */
     const str={},mines={};UI.simMaxDay=maxDay;let fin=false,seen=0;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<900000){await new Promise(r=>setTimeout(r,10));
-     if(G.day!==seen){seen=G.day;if([14,21,28].includes(seen)){str[seen]=G.players.map((p,i)=>playerStr(i));mines[seen]=G.players.map((p,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}}}
+     seen=G.day}
     aiTurn=_ai;battle=_bt;after(-1);
     const towns=i=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length,tt={};G.players.forEach((P,i)=>{if(!P.out)tt[TN[i]]=(tt[TN[i]]||0)+towns(i)+.001});
     const win=G.over?TN[G.players.findIndex(P=>!P.out)]:+Object.keys(tt).sort((a,b)=>tt[b]-tt[a])[0];
