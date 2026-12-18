@@ -879,6 +879,7 @@ function genWorld(o){
  const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:hb?HB.W:tb?TB.W:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:hb?HB.H:tb?TB.H:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
+ const fb=(x,i)=>{const k=tb&&Number.isInteger(x.farbe)&&PCOL[x.farbe]?x.farbe:platzFarbIdx(i,o.map);return [PCOL[k],PCOLN[k]]}/* Farbe und Farbname: „Teams hinterm Berg“ – die der Dialogzeile (farbe), sonst nach Nummer */
  const listOf=hero=>[nm.ally,nm.austria||[],nm.enemy].find(l=>l.some(x=>parseName(x).n===hero))||nm.ally;
  const allyFor=hero=>{const a=(hero?listOf(hero):nm.ally).slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
  const tOrd=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tOrd.includes(t))tOrd.push(t)});
@@ -892,7 +893,7 @@ function genWorld(o){
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
    if(!cg&&!wb&&!hb){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
    return nm.enemy.filter(free)}),
-  players:slots.map((x,i)=>({name:x.ai?`Computer (${platzFarbName(i,o.map)})`:(x.name||`Spieler ${i+1}`),color:platzFarbe(i,o.map),f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
+  players:slots.map((x,i)=>({name:x.ai?`Computer (${fb(x,i)[1]})`:(x.name||`Spieler ${i+1}`),color:fb(x,i)[0],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
  const isl=new Uint8Array(W*H);let towns,extra=null;
@@ -1294,8 +1295,7 @@ function tbRot(x,y,q){for(;q>0;q--)[x,y]=[TB.W-1-y,x];return [x,y]}
 function tbSp(x,y){return [x,TB.H-1-y]}
 /* Kessel der Mitte: wellig, aber dreh- UND spiegelgleich – gerechnet wird im ersten Achtel (Beträge, größerer Wert zuerst), so ist jede der acht Lagen bitgenau gleich */
 function tbKessel(dx,dy){let a=Math.abs(dx),b=Math.abs(dy);if(b>a)[a,b]=[b,a];if(!a)return true;const w=Math.atan2(b,a);return Math.hypot(a,b)<=TB.rad+.8*Math.cos(4*w)+.45*Math.cos(8*w)}
-/* Spieler auf die Talhälften verteilen (Sitz = Tal×2+Hälfte). Welche Plätze sich ein Tal teilen, bestimmt allein tbGruppen (dieselbe Regel färbt die Zeilen in der Einrichtung);
-   hier wird nur ausgelost, welches echte Tal eine Gruppe bekommt und welche Hälfte jeder darin – mit HB_FEST Gruppe g = Tal g und Hälften in Platzreihenfolge (Tests, Messungen) */
+/* Spieler auf die Talhälften verteilen (Sitz = Tal×2+Hälfte); mit HB_FEST Gruppe g = Tal g und Hälften in Platzreihenfolge (Tests, Messungen) */
 /* Startorte: mit tal (0–3, höchstens zwei je Tal, bei allen gesetzt – kommt aus den Rahmen der Einrichtung) genau diese Talgruppen, sonst die Regel tbGruppen (Tests, Messungen, alte Aufrufe). Welches echte Tal eine Gruppe bekommt und welche Hälfte jeder, wird ausgelost */
 function tbSitze(slots){const tl=slots.map(x=>x.tal),fest=tl.every(t=>Number.isInteger(t)&&t>=0&&t<4)&&[0,1,2,3].every(t=>tl.filter(x=>x===t).length<=2),g=fest?tl:tbGruppen(slots.map((x,i)=>x.team!=null?+x.team:i)),tal=[0,1,2,3],hf=tal.map(()=>[0,1]);if(!window.HB_FEST){shuffle(tal);hf.forEach(h=>shuffle(h))}
  const n=[0,0,0,0];return g.map(k=>k<0?-1:tal[k]*2+hf[k][n[k]++])}
@@ -3502,7 +3502,7 @@ const A={
   /* „wählt selbst“: vorerst ein freier Held als Platzhalter – gewählt wird beim ersten Zug */
   const taken=new Set([N.hero,...nSlots().map(k=>N.pl[k]).filter(q=>q.t!=='none').map(q=>q.t==='human'?q.hero:q.aiHero)]);
   const holder=()=>{const n=DEF_NAMES.ally.map(l=>parseName(l).n).find(n=>!taken.has(n))||DEF_NAMES.austria.map(l=>parseName(l).n).find(n=>!taken.has(n));taken.add(n);return n};
-  const tbT=k=>N.map==='teamberg'?{tal:k%4}:{}/* Teams hinterm Berg: Tal = Rahmen im Dialog (Platz k und k+4) */,players=[{ai:false,fac:myFac,hero:N.hero,name:N.hero,team:N.team0,...tbT(0)}];
+  const tbT=k=>N.map==='teamberg'?{tal:k%4,farbe:platzFarbIdx(k,N.map)}:{}/* farbe: Farbe der Dialogzeile – leere Plätze fallen weg, die Spielernummern rücken auf *//* Teams hinterm Berg: Tal = Rahmen im Dialog (Platz k und k+4) */,players=[{ai:false,fac:myFac,hero:N.hero,name:N.hero,team:N.team0,...tbT(0)}];
   for(const k of nSlots()){const q=N.pl[k];if(q.t==='none')continue;
    // Verbündete spielen die eigene Fraktion, Gegner die andere
    const selfH=q.t==='human'&&q.hero==='self',selfF=q.t==='human'&&q.fac==='self',hh=selfH?holder():null;

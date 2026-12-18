@@ -2372,7 +2372,12 @@ T('teams hinterm berg: eigene Farbfolge der Plätze (Rahmen Blau+Türkis, Rot+Ro
  const r=await pg.evaluate(async()=>{const PL8=[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},...[1,2,3,4,5,6,7].map(i=>({ai:true,fac:['kingdom','covenant','stronghold'][i%3],diff:'normal'}))];
   /* Dialog: Farbe und Name je Zeile */
   closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=teamberg]').checked=true;A.ngMapNext();await sleep(150);
-  const dlg=[0,1,2,3,4,5,6,7].map(k=>{const b=$('#mr'+k+' b');return {n:b.textContent.replace('● ',''),c:getComputedStyle(b).color}});closeModal();
+  const dlg=[0,1,2,3,4,5,6,7].map(k=>{const b=$('#mr'+k+' b');return {n:b.textContent.replace('● ',''),c:getComputedStyle(b).color}});
+  /* echter Start mit leeren Plätzen in der Mitte (Rot und Grün auf „—“): Spielernummern rücken auf, Farbe, Name und Tal bleiben die der Dialogzeile */
+  const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}))};set('#pt1','none');set('#pt3','none');let o2=null;{const sw=A.startWith;A.startWith=(o,on)=>{o2=JSON.parse(JSON.stringify(o));return sw.call(A,o,on)};try{A.ngPlayersNext()}finally{A.startWith=sw}}await sleep(100);closeModal();
+  const akt=[0,2,4,5,6,7],sitz=i=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]>>1:-1};
+  const leer={n:G.players.length,ok:G.players.map((p,i)=>{const d=dlg[akt[i]],c=document.createElement('b');c.style.color=p.color;document.body.appendChild(c);const cc=getComputedStyle(c).color;c.remove();return cc===d.c&&(i===0||p.name==='Computer ('+d.n+')')&&platzFarbName(i)===d.n}),namen:G.players.map(p=>p.name).join(),
+   paare:[[0,2],[1,4]].map(([a,b])=>sitz(a)===sitz(b)).concat([[0,1],[0,3],[1,3],[3,5],[2,5]].map(([a,b])=>sitz(a)!==sitz(b))),san:(()=>{const st=JSON.parse(JSON.stringify(G));const vor=st.players.map(p=>p.color).join();sanitizeState(st);return st.players.map(p=>p.color).join()===vor})()};
   const rgb=h=>{const d=document.createElement('b');d.style.color=h;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
   const spiel=m=>{__start(Object.assign({map:m,players:m==='hinterm'?PL8.slice(0,4):PL8},m==='rnd'?{map:undefined,w:112,h:112}:{}));return G.players.map(p=>({c:p.color,n:p.name}))};
   const tb=spiel('teamberg'),gleich=tb.map((p,k)=>rgb(p.c)===dlg[k].c&&(k===0||p.n.includes(dlg[k].n))),info=[1,5].map(k=>platzFarbName(k));
@@ -2381,8 +2386,8 @@ T('teams hinterm berg: eigene Farbfolge der Plätze (Rahmen Blau+Türkis, Rot+Ro
   /* alter Stand (vor der eigenen Farbfolge gespeichert): Farben stehen im Stand, die Namen folgen der gespeicherten Farbe */
   G.players.forEach((p,i)=>p.color=PCOL[i]);const alt=[2,4,6].map(k=>platzFarbName(k));
   const hb=spiel('hinterm').map(p=>p.c),rnd=spiel('rnd').map(p=>p.c);
-  return {alt,dlg:dlg.map(d=>d.n).join(),tb:tb.map(p=>p.c),namen:tb.map(p=>p.n),gleich,info,san,hb,rnd,PCOL:PCOL.slice(0,8)}});
- eq(r.dlg,'Blau,Rot,Gelb,Grün,Türkis,Rosa,Orange,Lila','Farbnamen im Dialog (Platzreihenfolge)');
+  return {leer,alt,dlg:dlg.map(d=>d.n).join(),tb:tb.map(p=>p.c),namen:tb.map(p=>p.n),gleich,info,san,hb,rnd,PCOL:PCOL.slice(0,8)}});
+ eq(r.dlg,'Blau,Rot,Gelb,Grün,Türkis,Rosa,Orange,Lila','Farbnamen im Dialog (Platzreihenfolge)');eq(r.leer.n,6,'Start ohne Rot und Grün: Spieler');ok(r.leer.ok.every(Boolean),'Start ohne Rot und Grün: Farbe/Name ≠ Dialogzeile: '+r.leer.namen+' '+r.leer.ok);ok(r.leer.paare.every(Boolean),'Start ohne Rot und Grün: Talpartner nicht wie im Rahmen '+r.leer.paare);ok(r.leer.san,'sanitizeState ändert die Farben (Start ohne Rot und Grün)');
  const soll=[0,1,6,2,5,7,3,4].map(i=>r.PCOL[i]);eq(r.tb.join(),soll.join(),'Farben im Spiel');ok(r.gleich.every(Boolean),'Farbe/Name im Spiel ≠ Dialog: '+JSON.stringify(r.namen)+' '+r.gleich);
  eq(r.namen.slice(1).join(),'Computer (Rot),Computer (Gelb),Computer (Grün),Computer (Türkis),Computer (Rosa),Computer (Orange),Computer (Lila)','Namen der Computer');eq(r.info.join(),'Rot,Rosa','Farbname in der Infoleiste');
  eq(r.san.join(),soll.join(),'sanitizeState auf teamberg');eq(r.alt.join(),'Grün,Lila,Gelb','alter Stand: Farbname passt zur gespeicherten Farbe');eq(r.hb.join(),r.PCOL.slice(0,4).join(),'Hinterm Berg: alte Farbfolge');eq(r.rnd.join(),r.PCOL.join(),'Zufallskarte: alte Farbfolge')});
