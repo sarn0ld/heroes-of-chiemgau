@@ -226,6 +226,12 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   nach dem Boss); im Menschen-Modell an Tag 31–34. Wer sie nimmt, gewinnt in 51–77 % (Computer) bzw. 20–32 % (Modell).
 - **Fraktionen:** im Team-Spiel ausgeglichen (Siege 23–26 %). Zu acht jeder gegen jeden baut der Grabesbund als Computer auf
   „normal“ langsamer auf (75–86 % Stärke an Tag 14, zuerst ausgeschieden 26–36 %) – Thema der KI, nicht der Karte.
+- **Nach „Lücken, mehr Funde, mehr Kreaturen“** (Kontrolllauf, 96 Partien, 4 Teams × 2, Computer normal, bis Tag 100):
+  Talhälften 25 : 25 %, Stärke je Startort an Tag 14 zwischen 93 und 103 %, Minen an Tag 14 überall 5,4–5,6; je Tal
+  21/27/31/21 % (bei 96 Partien ±4 Punkte, nur ein Lauf). Tempo etwas schneller: Talnachbarn erreichen sich an Tag 6
+  (vorher 8–9), Boss fällt um Tag 26 (vorher 30), Festung um Tag 50 (vorher 51). Achswächter fallen zu 92–98 % im Kampf,
+  2–8 % fliehen oder schließen sich an. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell,
+  schwer/brutal.
 
 ## Offen
 
