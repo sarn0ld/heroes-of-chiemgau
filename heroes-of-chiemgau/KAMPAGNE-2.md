@@ -39,6 +39,29 @@ Drei Teile: was der Spieler entschieden hat, was davon abgeleitet nur Entwurf is
 | Davids Lehre | Bei **drei Lehrmeisterinnen** an drei echten Orten; jede lehrt einen Zauber, wenn David vorher eine Aufgabe für sie erledigt |
 | Neue Karte | Idee des Spielers: für Davids Kapitel eine **eigene kleine Karte mit Berchtesgaden, Königssee und Untersberg**, geografisch genau und schön. Neue Karten dürfen alle Geländetexturen der Zufallskarten nutzen (die große Karte kommt mit weniger aus) |
 
+### Nachtrag zur Karte (18.12.2026, nach dem ersten Kartenbild)
+
+Gezeigt wurde ein Rahmen auf der echten Karte: Breite 47,505–47,815, Länge 12,815–13,09 (mit Hallein bis 13,115), hochkant,
+etwa 46–50 × 77 Felder, ein Feld rund 450 m. Entfernung vom Chiemsee (Chieming, Luftlinie): Westrand 20 km, Bad Reichenhall 31 km,
+Salzburg 38 km, Berchtesgaden 45 km. Bad Reichenhall liegt noch in der Ecke unten rechts der heutigen Chiemgau-Karte.
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Geografie | Die echte Karte ist die **Grundlage**, aber nicht streng: Es soll nicht nur Gebirge geben. **Berge erst ab einer gewissen Höhe**, damit genug Wiese bleibt |
+| Königssee | **Ganz drauf**; rundherum nicht gleich steiles Gebirge |
+| Ecke oben links | Bleibt Wald |
+| Städte | **Salzburg, Bad Reichenhall** (klingen nach Salz), **Berchtesgaden, Zauberwald** (statt Ramsau), **Schöne Au** (statt Schönau) – die drei letzten klingen nach Elfen |
+| Dörfer | **Bischofswiesen und Marktschellenberg** klingen nach Haberern und bäuerlichen Menschen |
+| Gestrichen als Städte | Großgmain, Grödig, Ramsau sagen dem Spieler wenig – dort höchstens Bergwerke oder Ähnliches. Offen, ob Bischofswiesen und Marktschellenberg richtige Städte werden |
+| Zahl der Städte | Wenige Städte sind in Ordnung („vielleicht eine Kampagne, wo man wenig Städte braucht“) |
+| Sorge | Die Gegend liegt nicht im Chiemgau – das Spiel heißt weiter „Heroes of Chiemgau“ |
+
+Vorschläge von Claude dazu, noch offen: Kapitel I im Chiemgau beginnen (Traunstein, Ruhpolding, Inzell – dorthin führte die
+Soleleitung, dort wurde das Holz für die Saline geschlagen) und der Leitung nach Osten folgen; **Hallein** als dritte Salzstadt
+(drei Salzstädte, drei Elfenorte, zwei Bauerndörfer dazwischen); Berggrenze um 1400 m, Untersberg und Watzmann bewusst groß lassen,
+Täler und See von Hand weiten. Gelände-Vorschau aus echten Höhendaten: Berge ab 1250 m → 42 % Wiese, 31 % Berg; ab 1600 m → 54 % Wiese,
+17 % Berg, der Untersberg schrumpft dann aber auf einen kleinen Fleck (Wald jeweils rund 27 %, im Spiel unbegehbar wie Gebirge).
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
