@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kartenlabor – Zufallskarten</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1d1710;color:#f0e2c0;font:14px/1.3 Georgia,serif;-webkit-text-size-adjust:100%}
+.w{max-width:900px;margin:0 auto;padding:0 6px 10px}
+/* Karte bleibt oben stehen, Regler direkt darunter – alles auf einen Blick */
+#oben{position:sticky;top:0;z-index:5;background:#1d1710;padding:4px 0 3px}
+#kw{position:relative;width:min(100%,44vh);width:min(100%,44dvh);margin:0 auto}
+canvas{display:block;width:100%;aspect-ratio:1;border:1px solid #6b5533;border-radius:6px;background:#000;touch-action:manipulation}
+#kurz{position:absolute;left:1px;right:1px;bottom:1px;background:rgba(20,15,8,.78);font-size:12px;padding:2px 6px;border-radius:0 0 5px 5px;text-align:center;pointer-events:none}
+#kurz b{color:#ffd77a;font-size:14px}
+#lup{position:absolute;right:5px;top:5px;background:rgba(20,15,8,.78);font-size:11px;padding:2px 6px;border-radius:5px;pointer-events:none}
+#pre{display:flex;gap:5px;overflow-x:auto;padding:4px 0;-webkit-overflow-scrolling:touch}
+#pre button{flex:0 0 auto;white-space:nowrap;padding:5px 9px;font-size:13px}
+.p{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;background:#2b2217;border:1px solid #6b5533;border-radius:8px;padding:6px 8px}
+.p label{display:flex;flex-direction:column;font-size:12px;min-width:0}
+.p label b{display:flex;justify-content:space-between;font-weight:normal;white-space:nowrap}
+.p label b span{color:#ffd77a}
+.p input[type=range]{width:100%;margin:1px 0;height:22px}
+.p select{font-size:13px;height:24px;width:100%}
+.bt{display:flex;gap:5px;margin:5px 0}
+button{background:#7a5a2c;color:#fff;border:1px solid #c9a35b;border-radius:6px;padding:6px 4px;font:13px Georgia,serif;flex:1}
+button.on{background:#3f6b3a;border-color:#9fd08a}
+.st{font-size:13px;background:#2b2217;border:1px solid #6b5533;border-radius:8px;padding:8px;margin:8px 0}
+.st .big{font-size:17px;color:#ffd77a}
+#dlg input,#dlg textarea{width:100%;font-size:16px;margin:4px 0;padding:4px}
+#dlg textarea{height:90px;font-size:12px}
+#meml button{flex:0 0 auto;padding:1px 8px;margin-left:6px}
+.hint{font-size:12px;opacity:.8;margin:6px 0}
+code{font-size:12px;word-break:break-all;color:#ffd77a}
+</style></head><body><div class="w">
+<div id="oben"><div id="kw"><canvas id="cv"></canvas><div id="lup">🔍 antippen</div><div id="kurz">Lade Bilder…</div></div></div>
+<div id="pre"></div>
+<div class="p" id="ctl"></div>
+<div class="bt"><button onclick="neueSaat()">🎲 Neue Saat</button><button onclick="merken()">⭐ Merken</button><button onclick="einfuegen()">📋 Einfügen</button></div>
+<div class="st" id="dlg" style="display:none"></div>
+<div class="st" id="st"></div>
+<div class="st">Diese Einstellung an Claude schicken oder aufheben (mit „📋 Einfügen“ kommt sie zurück):<br><code id="code"></code><div class="bt"><button onclick="kopieren(this)">Zeile kopieren</button></div><textarea id="kopf" readonly style="display:none;width:100%;height:60px;font-size:12px"></textarea></div>
+<div class="st" id="meml"></div>
+<div class="hint">Gezeichnet wird mit den echten Texturen und Übergängen des Spiels. Wege, Städte und Figuren fehlen hier. Tipp auf die Karte: Lupe an dieser Stelle, so groß wie im Spiel bei Zoom 1. Noch ein Tipp: zurück zur Übersicht.</div>
+</div>
+<script>
+/*BILDER*/
+function noiseSrc(){}
+/*NOISE*/
+const R=(function(){
+/*WKSRC*/
+;return {draw:drawTerrainRegion,texKey,TPR,TER,FULL,IMG,set:(g,wm)=>{G=g;WM=wm}};})();
+
+/* Regler */
+const P={n:84,e:8,m:8,spr:2,ein:1,min:8,wasser:20,berg:87,leite:1,saat:4242};
+const PRE={'Deine 2 (8/8, Wasser 20)':{e:8,m:8,spr:2,ein:1,min:8,wasser:20,berg:87},'Deine 1 (5/8, Wasser 26)':{e:5,m:8,spr:2,ein:0,min:5,wasser:26,berg:85},'Jetzt':{e:7,m:5,spr:4.5,ein:0,min:5,wasser:25,berg:80},'Mittelweg A':{e:8,m:6,spr:2,ein:1,min:5,wasser:25,berg:80}};
+let MEM={};try{MEM=JSON.parse(localStorage.getItem('kartenlabor')||'{}')}catch(e){}
+function memSave(){try{localStorage.setItem('kartenlabor',JSON.stringify(MEM))}catch(e){}}
+function zeile(Q){return `Raster ${Q.e}/${Q.m}, Einstreuung ${Q.spr} %, Einzelfelder ${Q.ein===8?'alles glätten':Q.ein?'≤'+Q.ein+' (min. '+Q.min+')':'aus'}, Wasser ${Q.wasser}, Berge ${Q.berg}, Innleite ${Q.leite?'an':'aus'}, Größe ${Q.n}, Saat ${Q.saat}`}
+/* gelbe Zeile wieder einlesen (auch mehrere Zeilen „Name: …“ aus der Liste der gemerkten) */
+function lies(t){const m=t.match(/Raster\s*(\d+)\s*\/\s*(\d+)/);if(!m)return null;const Q={e:+m[1],m:+m[2]},z=(re,k,f)=>{const x=t.match(re);if(x)Q[k]=f?f(x):+String(x[1]).replace(',','.')};
+ z(/Einstreuung\s*([\d.,]+)/,'spr');z(/Wasser\s*(\d+)/,'wasser');z(/Berge\s*(\d+)/,'berg');z(/Gr(?:ö|oe)(?:ß|ss)e\s*(\d+)/,'n');z(/Saat\s*(\d+)/,'saat');z(/Innleite\s*(an|aus)/,'leite',x=>x[1]==='an'?1:0);
+ const ez=t.match(/Einzelfelder\s*(aus|alles gl[^,]*|[≤<]=?\s*(\d))(?:\s*\(min\.\s*(\d)\))?/);if(ez){Q.ein=ez[1]==='aus'?0:ez[2]?+ez[2]:8;if(ez[3])Q.min=+ez[3]}return Q}
+/* Eingaben stehen in der Seite selbst: prompt()/alert() sind im Vorschaufenster der App gesperrt */
+let memOk=true;try{localStorage.setItem('kartenlabor_t','1');localStorage.removeItem('kartenlabor_t')}catch(e){memOk=false}
+function dlgZu(){const d=document.getElementById('dlg');d.style.display='none';d.innerHTML=''}
+function dlg(html){const d=document.getElementById('dlg');d.innerHTML=html;d.style.display='';d.scrollIntoView({block:'nearest'});const f=d.querySelector('input,textarea');if(f){f.focus();if(f.select)f.select()}}
+function merken(){let n=1;while(MEM['Meine '+n])n++;dlg(`Name für diese Einstellung:<input id="dn" value="Meine ${n}" onkeydown="if(event.key==='Enter')merkenOk()"><div class="bt"><button onclick="merkenOk()">⭐ Speichern</button><button onclick="dlgZu()">Abbrechen</button></div>`)}
+function merkenOk(){const n=(document.getElementById('dn').value||'').replace(/[:<>&]/g,'').trim();if(!n)return;MEM[n]={...P};memSave();dlgZu();baueRegler();const pre=document.getElementById('pre');pre.scrollLeft=pre.scrollWidth}
+function einfuegen(){dlg(`Zeile(n) hier einfügen (die gelbe Zeile oder die Liste der gemerkten):<textarea id="dt"></textarea><div id="dm" style="color:#ff9c7a"></div><div class="bt"><button onclick="einfuegenOk()">Übernehmen</button><button onclick="dlgZu()">Abbrechen</button></div>`)}
+function einfuegenOk(){const t=document.getElementById('dt').value||'';let n=0,last=null;
+ for(const ln of t.split(/\n|(?=⭐)/)){const Q=lies(ln);if(!Q)continue;n++;last=Q;const nm=ln.match(/^\s*⭐?\s*([^:]{1,40}):\s*Raster/);if(nm){MEM[nm[1].trim()]={...P,...Q}}}
+ if(!n){document.getElementById('dm').textContent='Das konnte ich nicht lesen. Die Zeile muss „Raster …“ enthalten.';return}memSave();Object.assign(P,last);dlgZu();baueRegler();zeichne()}
+function kopieren(b){const t=zeile(P),ta=document.getElementById('kopf'),zeig=()=>{ta.style.display='';ta.value=t;ta.focus();ta.select();try{if(document.execCommand('copy')){ok();ta.style.display='none'}}catch(e){}},ok=()=>{b.textContent='Kopiert ✓';setTimeout(()=>b.textContent='Zeile kopieren',1500)};try{navigator.clipboard.writeText(t).then(ok,zeig)}catch(e){zeig()}}
+function vergessen(n){if(MEM[n]){delete MEM[n];memSave();baueRegler()}}
+const CTL=[['e','Fläche Höhe',4,14,1,''],['m','Fläche Feuchte',3,12,1,''],
+ ['spr','Einstreuung Wald/Berg',0,8,0.5,' %'],['wasser','Wasser',10,40,1,''],
+ ['ein','Einzelfelder weg',[[0,'aus'],[1,'≤ 1 gleicher Nachbar'],[2,'≤ 2 gleiche Nachbarn'],[3,'≤ 3 gleiche Nachbarn'],[8,'alles glätten']]],
+ ['min','… ab Nachbarn neuer Art',3,8,1,''],
+ ['berg','Berge ab',65,95,1,''],['n','Größe',[[48,'Klein 48'],[64,'Mittel 64'],[84,'Groß 84'],[112,'Riesig 112'],[140,'Gigantisch 140']]],
+ ['leite','Innleite am Ufer',[[1,'an'],[0,'aus']]]];
+const ctl=document.getElementById('ctl');
+function baueRegler(){ctl.innerHTML='';for(const c of CTL){const l=document.createElement('label');
+ if(Array.isArray(c[2])){l.innerHTML=`<b>${c[1]}</b>`;const s=document.createElement('select');for(const [v,t] of c[2]){const o=document.createElement('option');o.value=v;o.textContent=t;if(+v===+P[c[0]])o.selected=true;s.appendChild(o)}s.onchange=()=>{P[c[0]]=+s.value;planen()};l.appendChild(s)}
+ else{l.innerHTML=`<b>${c[1]}<span>${P[c[0]]}${c[5]}</span></b>`;const r=document.createElement('input');r.type='range';r.min=c[2];r.max=c[3];r.step=c[4];r.value=P[c[0]];r.oninput=()=>{P[c[0]]=+r.value;l.querySelector('span').textContent=r.value+c[5];planen()};l.appendChild(r)}
+ ctl.appendChild(l)}
+ const pre=document.getElementById('pre');pre.innerHTML='';for(const [T,cls] of [[PRE,''],[MEM,'on']])for(const k in T){const b=document.createElement('button');b.textContent=(cls?'⭐ ':'')+k;b.className=cls;b.onclick=()=>{Object.assign(P,T[k]);baueRegler();zeichne()};pre.appendChild(b)}
+ const ml=document.getElementById('meml'),mk=Object.keys(MEM);ml.style.display=mk.length?'':'none';ml.innerHTML=(memOk?'Gemerkt (als Text aufheben, mit „📋 Einfügen“ kommen alle zurück):':'Gemerkt – <b style="color:#ff9c7a">dieses Fenster kann nichts dauerhaft speichern</b>. Die Zeilen bitte als Text aufheben, mit „📋 Einfügen“ kommen sie zurück:')+'<br>';
+ mk.forEach(k=>{const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;margin-top:4px';const c=document.createElement('code');c.style.flex='1';c.textContent='⭐ '+k+': '+zeile(MEM[k]);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>vergessen(k);d.appendChild(c);d.appendChild(x);ml.appendChild(d)})}
+let tmr=null;function planen(){clearTimeout(tmr);tmr=setTimeout(zeichne,250)}
+function neueSaat(){P.saat=1+Math.floor(Math.random()*2e9);zeichne()}
+
+/* Gelände wie terrRandom im Spiel (ohne Wege und Städte), mit einstellbaren Werten */
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+function rng(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function gelaende(Q){Q=Q||P;const W=Q.n,H=Q.n,orand=Math.random;Math.random=rng(Q.saat);const terr=new Array(W*H);
+ try{const e=noise(W,H,Q.e),m=noise(W,H,Q.m),wa=Q.wasser/100,be=Q.berg/100,sn=be-0.12;
+ for(let i=0;i<W*H;i++){const ev=e[i],mv=m[i];let t;
+  if(ev<wa)t='water';else if(ev>be)t='mount';else if(ev>sn)t=mv>0.72?'forest':'snow';
+  else if(mv>0.74)t='forest';else if(mv>0.6)t='swamp';else if(mv<0.22)t='sand';else if(mv<0.36)t='dirt';else t='grass';
+  if(R.TER[t].p&&Math.random()<Q.spr/100)t=Math.random()<.6?'forest':'mount';terr[i]=t}
+ if(Q.ein===8){const T2=terr.slice();for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){if(x+dx<0||y+dy<0||x+dx>=W||y+dy>=H)continue;const t=T2[(y+dy)*W+x+dx];c[t]=(c[t]||0)+1}let best=T2[i],bn=c[T2[i]]||0;for(const k in c)if(c[k]>bn&&c[k]>=5){best=k;bn=c[k]}terr[i]=best}}
+ else if(Q.ein>0){const T2=terr.slice();for(let i=0;i<W*H;i++){if(T2[i]==='water')continue;const x=i%W,y=(i/W)|0,c={};for(const [dx,dy] of D8){if(x+dx<0||y+dy<0||x+dx>=W||y+dy>=H)continue;const t=T2[(y+dy)*W+x+dx];c[t]=(c[t]||0)+1}if((c[T2[i]]||0)>Q.ein)continue;let best=null,bn=0;for(const k in c)if(k!=='water'&&c[k]>bn&&c[k]>=Q.min){best=k;bn=c[k]}if(best)terr[i]=best}}
+ if(Q.leite){const lt=noise(W,H,6);for(let i=0;i<W*H;i++){const g=terr[i];if(g!=='grass'&&g!=='dirt'&&g!=='sand')continue;const x=i%W,y=(i/W)|0;if(lt[i]<0.55)continue;let w=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(x+dx>=0&&y+dy>=0&&x+dx<W&&y+dy<H&&terr[(y+dy)*W+x+dx]==='water')w=1;if(w)terr[i]='leite'}}
+ }finally{Math.random=orand}
+ /* Winterwald: Wald mit mindestens zwei verschneiten Nachbarn */
+ const wm=new Uint8Array(W*H);for(let j=0;j<W*H;j++){if(terr[j]!=='forest')continue;const x=j%W,y=(j/W)|0;let n=0;for(const [dx,dy] of D8)if(x+dx>=0&&y+dy>=0&&x+dx<W&&y+dy<H&&terr[(y+dy)*W+x+dx]==='snow')n++;if(n>=2)wm[j]=1}
+ return {W,H,terr,labels:[],map:'random',wm}}
+
+
+/* Zeichenzeit: 36 Kacheln (Zoom 1) auf drei festen Karten, zweimal – der schnellere Durchgang zählt (Zwischenbilder warm); Vergleich mit der heutigen Einstellung auf denselben Saaten */
+const JETZT={e:7,m:5,spr:4.5,ein:0,min:5,wasser:25,berg:80,leite:1};let ztT=null,ztN=0,ztTxt='Zeichenzeit: wird gemessen …';let ztKurz='misst …';
+function messPass(Q){const c=new OffscreenCanvas(384,384),g=c.getContext('2d');let t=0;for(const sd of [1000,8919,16838,24757]){const k=gelaende({...Q,n:64,saat:sd});R.set({W:k.W,H:k.H,terr:k.terr,labels:[],map:'random'},k.wm);const t0=performance.now();for(let cy=2;cy<6;cy++)for(let cx=2;cx<6;cx++){g.setTransform(1,0,0,1,-cx*384,-cy*384);g.clearRect(cx*384,cy*384,384,384);R.draw(g,cx*8-1,cy*8-1,cx*8+8,cy*8+8)}t+=performance.now()-t0}
+ if(K)R.set({W:K.W,H:K.H,terr:K.terr,labels:[],map:'random'},K.wm);return t/64}
+/* abwechselnd heutige und eingestellte Werte messen (je dreimal, der schnellste Durchgang zählt) – sonst verfälscht das Warmlaufen des Browsers den Vergleich */
+function zeitPlanen(){clearTimeout(ztT);const my=++ztN;ztTxt='Zeichenzeit: wird gemessen …';ztKurz='misst …';const Q={...P};let a=Infinity,b=Infinity,i=0;
+ const step=()=>{if(my!==ztN)return;try{if(i%2===0)a=Math.min(a,messPass(JETZT));else b=Math.min(b,messPass(Q))}catch(e){ztTxt='Zeichenzeit: lässt sich hier nicht messen';ztKurz='';const z=document.getElementById('zt');if(z)z.innerHTML=ztTxt;return}
+  if(++i<6){ztT=setTimeout(step,30);return}const d=Math.round((b/a-1)*100),f=v=>v.toFixed(1).replace('.',',');
+  ztTxt=`Zeichenzeit je Kachel auf diesem Gerät: <span class="big">${f(b)} ms</span> · heute im Spiel ${f(a)} ms → <b style="color:${d<=-4?'#9fd08a':d>=4?'#ff9c7a':'#f0e2c0'}">${d<=-4?Math.abs(d)+' % schneller':d>=4?d+' % langsamer':'etwa gleich'}</b>`;ztKurz=`<b style="color:${d<=-4?'#9fd08a':d>=4?'#ff9c7a':'#f0e2c0'}">${d<=-4?Math.abs(d)+' % schneller':d>=4?d+' % langsamer':'gleich schnell'}</b>`;kurz();const z=document.getElementById('zt');if(z)z.innerHTML=ztTxt};
+ ztT=setTimeout(step,600)}
+let K=null,lupe=null;const TS=48;
+function zeichne(){const g=gelaende();K=g;R.set({W:g.W,H:g.H,terr:g.terr,labels:[],map:'random'},g.wm);male();zeitPlanen();statistik(g);code()}
+function male(){const g=K,cv=document.getElementById('cv'),dpr=Math.min(2,devicePixelRatio||1),cw=cv.clientWidth||600,px=Math.round(cw*dpr);cv.width=px;cv.height=px;
+ const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+ if(lupe){const n=cw/TS,L=px/(n*TS),x0=Math.max(0,Math.min(g.W-n,lupe[0]-n/2)),y0=Math.max(0,Math.min(g.H-n,lupe[1]-n/2));c.setTransform(L,0,0,L,-x0*TS*L,-y0*TS*L);R.draw(c,Math.max(0,Math.floor(x0)-1),Math.max(0,Math.floor(y0)-1),Math.min(g.W-1,Math.ceil(x0+n)+1),Math.min(g.H-1,Math.ceil(y0+n)+1))}
+ else{const L=px/(g.W*TS);c.setTransform(L,0,0,L,0,0);R.draw(c,0,0,g.W-1,g.H-1)}
+ document.getElementById('lup').textContent=lupe?'Lupe (Zoom 1) – antippen: Übersicht':'🔍 antippen'}
+document.getElementById('cv').addEventListener('click',e=>{if(!K)return;if(lupe)lupe=null;else{const r=e.target.getBoundingClientRect();lupe=[(e.clientX-r.left)/r.width*K.W,(e.clientY-r.top)/r.height*K.H]}male()});
+const NAME={water:'Wasser',sand:'Sand',dirt:'Erde',swamp:'Sumpf',leite:'Innleite',grass:'Wiese',forest:'Wald',snow:'Schnee',mount:'Berg'};
+let kzU='';function kurz(){document.getElementById('kurz').innerHTML=`<b>${kzU}</b> Übergänge/Feld · ${ztKurz}`}
+function statistik(g){const W=g.W,N=W*g.H;let bl=0;const cnt={};
+ for(let i=0;i<N;i++){const x=i%W,y=(i/W)|0,me=R.texKey(i);cnt[g.terr[i]]=(cnt[g.terr[i]]||0)+1;for(const [dx,dy] of D8){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=g.H)continue;const k=R.texKey(yy*W+xx);if(k!==me&&R.TPR[k]>R.TPR[me])bl++}}
+ let mx=0;const seen=new Uint8Array(N);for(let i=0;i<N;i++){if(seen[i]||g.terr[i]!=='mount')continue;let c=0;const st=[i];seen[i]=1;while(st.length){const j=st.pop();c++;const x=j%W,y=(j/W)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=g.H)continue;const q=yy*W+xx;if(!seen[q]&&g.terr[q]==='mount'){seen[q]=1;st.push(q)}}}mx=Math.max(mx,c)}
+ const an=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${NAME[k]||k} ${Math.round(v/N*100)} %`).join(' · ');
+ kzU=(bl/N).toFixed(2).replace('.',',');kurz();document.getElementById('st').innerHTML=`<span class="big">${(bl/N).toFixed(2)}</span> Übergänge je Feld <span style="opacity:.7">(jetzt im Spiel ≈ 1,86 · Mittelweg A ≈ 1,46 · Haberer &amp; Habsburger 1,12)</span><br>Größtes Gebirge: ${mx} Felder · Saat ${P.saat}<br>${an}<br><span id="zt">${ztTxt}</span>`}
+function code(){document.getElementById('code').textContent=zeile(P)}
+
+/* Bilder laden, dann los */
+(async()=>{const ld=(u)=>new Promise(r=>{const i=new Image();i.onload=()=>createImageBitmap(i).then(r,()=>r(i));i.onerror=()=>r(null);i.src=u});
+ for(const k in B_FULL){const b=await ld(B_FULL[k]);if(b)R.FULL[k]=b}for(const k in B_IMG){const b=await ld(B_IMG[k]);if(b)R.IMG[k]=b}
+ baueRegler();zeichne();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;male()}})})();
+</script></body></html>
