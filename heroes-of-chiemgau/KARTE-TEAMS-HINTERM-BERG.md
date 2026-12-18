@@ -2,7 +2,7 @@
 
 Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg'`. Code: Abschnitt „Karte ‚Teams hinterm Berg‘“ in
 `index.html` (`TB`, `tbRot`, `tbSp`, `tbKessel`, `tbSitze`, `terrTeamberg`, `landmarksTB`, `tbFestung`), Talgruppen der Einrichtung
-(`tbGruppen`, `tbMark`, `TB_FARBE`), gemeinsame Regeln beider Bergkarten über `bergKarte()`. Tests `teams hinterm berg: …` und
+(`tbGruppen`, `tbRahmen`), gemeinsame Regeln beider Bergkarten über `bergKarte()`. Tests `teams hinterm berg: …` und
 `ki: teams hinterm berg …` in `tests/run.js`, Messung `tests/fairness-tb.js`. Die Vorlage und ihre Lehren stehen in
 `KARTE-HINTERM-BERG.md` – zuerst lesen.
 
@@ -16,7 +16,11 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
 - **Bewachte Brücken:** der Fluss trennt die Talhälften; hinüber (und zum Pass) geht es nur an einem Wächter vorbei.
 - **Boss wie bei „Hinterm Berg“** (`HB_BOSS`, `HB_BOSS_WOCHEN`, dieselben vier Bosse).
 - **Mitte stärker:** besetzte Festung und mehr Beute.
-- In der Einrichtung zeigen Rahmen und Schild „Tal A“–„Tal D“, wer zusammen in einem Tal startet.
+- **Einrichtung:** um die Spieler eines Tals ein gemeinsamer, einheitlicher Rahmen (keine Talfarben, kein Schild „Tal A“ …;
+  zuerst gebaut mit bunten Rahmen und Schild, vom Spieler verworfen). In der Zeile steht die Spielerfarbe („● Rot“) statt
+  „Spieler n“. Die Zugreihenfolge bleibt (Voreinstellung Teams 1,2,3,4,1,2,3,4); die Zeilen werden im Dialog nur nach Tal
+  sortiert und wandern beim Umstellen von Team oder Typ sofort mit (`tbRahmen` hängt die Zeilen um, kein Neuaufbau).
+  Leere Plätze („—“) stehen ohne Rahmen darunter. Welches Tal es wird, zeigt der Dialog nicht (wird beim Start ausgelost).
 - **Startstädte nur mit vorhandenen Stadtbildern** (statt neuer Orte ohne Bild): Westtal Prien am Chiemsee (Nordhälfte) und
   Aschau im Chiemgau (Süd), Nordtal Marquartstein (West) und Traunstein (Ost), Osttal Ruhpolding (Nord) und Bad Reichenhall
   (Süd), Südtal Kufstein (West) und Walchsee (Ost). Alle haben Bilder für alle drei Fraktionen (`TOWN_IMG`).
@@ -60,8 +64,8 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
 - **Festung Reit im Winkl:** neutral, Zitadelle, Taverne, Behausungen 1–5, Garnison aus den Einheiten 1–6 ihrer Fraktion
   (`tbFestung`), `TB_FESTUNG` × Start-Boss × Monsterfaktor der Stufe – auf „normal“ rund 29 400 Stärke, je Fraktion gleich.
   Die Garnison wächst nicht.
-- **Startorte** (`tbSitze`): Die Regel steht einmal in `tbGruppen(teams)` (ohne Zufall; färbt auch die Zeilen im
-  Mitspieler-Dialog): Teams in der Reihenfolge ihres ersten Platzes; solange ein Team zwei Unplatzierte hat und ein Tal ganz
+- **Startorte** (`tbSitze`): Die Regel steht einmal in `tbGruppen(teams)` (ohne Zufall; ordnet auch die Zeilen im
+  Mitspieler-Dialog in Rahmen): Teams in der Reihenfolge ihres ersten Platzes; solange ein Team zwei Unplatzierte hat und ein Tal ganz
   frei ist, kommen beide ins selbe Tal; die Übrigen einzeln zuerst in ein leeres Tal, sonst neben einen Verbündeten, sonst in
   die erste freie Hälfte. Welches Tal und welche Hälfte, wird ausgelost (`HB_FEST=1`: der Reihe nach). Unbesetzte Startorte
   sind bewachte neutrale Städte.
