@@ -1361,7 +1361,7 @@ function perfOn(){if(PERF===undefined){PERF=isPreview()?{f:[],e:[],t0:performanc
    'tippDauer' [Art, ms, Ziel] ab 8 ms (eigene Behandlung von pointerdown/pointerup/click), 'langeAufgabe' [ms, vor wie vielen ms begonnen] (Browser, ab 50 ms, nur Chrome),
    'eingabe' [Art, Wartezeit bis zur Behandlung, Behandlung, bis zum nächsten Bild, vor wie vielen ms] ab 64 ms (nur Chrome) */
 function perfLausch(){
- for(const [n,ev] of [['autoSave','speichern'],['findPaths','wegsuche'],['renderSide','seitenmenue'],['wkMsg','werkstattAnkunft']]){const f=window[n];if(typeof f!=='function')continue;window[n]=function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const d=performance.now()-t;if(d>=4)perfEv(ev,Math.round(d))}}}
+ for(const [n,ev] of [['autoSave','speichern'],['svRun','speichernText'],['findPaths','wegsuche'],['renderSide','seitenmenue'],['wkMsg','werkstattAnkunft']]){const f=window[n];if(typeof f!=='function')continue;window[n]=function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const d=performance.now()-t;if(d>=4)perfEv(ev,Math.round(d))}}}
  if(WK&&WK.w)WK.w.onmessage=wkMsg;/* Werkstatt lief schon: ihre Antworten über die gemessene Fassung */
  let tp=null;const ziel=t=>{try{return String(t&&(t.id||(t.closest&&t.closest('button')&&t.closest('button').textContent.trim())||t.className||t.tagName)||'').slice(0,16)}catch(e){return ''}};
  for(const ty of ['pointerdown','pointerup','click']){addEventListener(ty,()=>{tp=[performance.now(),ty]},{capture:true,passive:true});addEventListener(ty,e=>{if(!tp||tp[1]!==ty)return;const d=performance.now()-tp[0];tp=null;if(d>=8)perfEv('tippDauer',ty,Math.round(d),ziel(e.target))},{passive:true})}
@@ -1540,7 +1540,10 @@ function heroById(id){return G.heroes.find(h=>h.id===id)}
 function zocMap(){const z=new Int32Array(G.W*G.H).fill(-1);for(const o of G.objs)if(o.type==='mon')for(const [dx,dy] of D8){const nx=o.x+dx,ny=o.y+dy;if(inMap(nx,ny))z[idx(nx,ny)]=o.id}return z}
 function tcost(h,i){const c=TER[G.terr[i]].cost,l=skl(h,'pfadfinder');return c>100&&l?Math.round(100+(c-100)*(1-0.25*l)):c}
 function stepCost(from,to,h){const fx=from%G.W,fy=(from/G.W)|0,tx=to%G.W,ty=(to/G.W)|0;return tcost(h,to)*((fx!==tx&&fy!==ty)?1.414:1)}
+/* Beim Heldenwechsel und beim Tippen fragen mehrere Stellen direkt nacheinander denselben Weg ab (Plan wiederherstellen, „reicht die Bewegung?“). Das Ergebnis gilt bis zum Ende des laufenden Aufrufs weiter (danach verworfen) – nur für Menschen, nicht in Simulationen. Gigantische Karte am Galaxy: 13–21 ms je Suche (12/2026) */
+let _fpC=null;
 function findPaths(h,meet){
+ const fk=!UI.sim&&isHuman(h.owner)?h.id+','+h.x+','+h.y+','+(meet?1:0)+','+h.owner+','+G.objs.length+','+G.heroes.length+','+UI.fogv:null;if(fk&&_fpC&&_fpC.k===fk&&_fpC.g===G)return _fpC.P;
  const W=G.W,N=W*G.H,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),occ=new Int8Array(N);
  for(const o of G.objs)occ[idx(o.x,o.y)]=o.type==='mon'?4:1;
  for(const o of G.heroes)if(o!==h)occ[idx(o.x,o.y)]=o.owner===h.owner?2:3;
@@ -1549,7 +1552,7 @@ function findPaths(h,meet){
  while(hp.size){const [d,u]=hp.pop();if(d>dist[u])continue;if(u!==s&&occ[u])continue;const zo=u!==s&&z[u]>=0;const ux=u%W,uy=(u/W)|0;
   for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(occ[v]===2&&!meet))continue;if(zo&&occ[v]!==4)continue;if(fog&&!fog[v])continue;
    const nd=d+tcost(h,v)*(dx&&dy?1.414:1);if(nd<dist[v]){dist[v]=nd;prev[v]=u;hp.push(nd,v)}}}
- return {dist,prev,s};
+ const P={dist,prev,s};if(fk){const c=_fpC={k:fk,g:G,P};Promise.resolve().then(()=>{if(_fpC===c)_fpC=null})}return P;
 }
 function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push(v);return st.reverse()}
 
@@ -1581,7 +1584,7 @@ function newDay(){
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;if(UI.town)A.closeTown();closeModal();UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
+ if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;if(UI.town)A.closeTown();closeModal();svFlush();/* ausstehendes Speichern vor dem Zugende schreiben */UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
  {const P=G.players[G.cur];if(P&&!P.ai)P.own=G.objs.filter(x=>(x.type==='town'||x.type==='mine')&&x.owner===G.cur).map(x=>x.id)}/* für den Bericht beim nächsten Zugbeginn */
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
@@ -1621,9 +1624,23 @@ function lzUnpack(z){const n=z.length;if(!n)return '';const dict=[0,1,2],res=[];
   let e;if(c<size&&dict[c]!==undefined)e=dict[c];else if(c===size)e=w+w[0];else throw new Error('lz');
   res.push(e);dict[size++]=w+e[0];w=e;if(--enl===0){enl=1<<bits;bits++}}}
 /* Große Spielstände gepackt ablegen, beim Lesen erkennen (ungepackte alte Stände laden weiter). Nur für Spielstände: kk_auto, kk_last, kk_save_<n>, kk_cs_, kk_cp_, kk_on_, kk_up_, kk_rep_ */
-function lsSet(k,v){if(typeof v==='string'&&v.length>1000){try{v='\u0001'+lzPack(v)}catch(e){}}localStorage.setItem(k,v)}
-function lsGet(k){const v=localStorage.getItem(k);return v&&v.charCodeAt(0)===1?lzUnpack(v.slice(1)):v}
-function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online){try{lsSet('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=stateStr();if(G.camp){try{lsSet('kk_cs_'+G.camp.c,st)}catch(e){try{localStorage.removeItem('kk_repq');lsSet('kk_cs_'+G.camp.c,st)}catch(e2){}}return}/* Kampagne nur im eigenen Platz: das Einzelspiel in kk_auto bleibt erhalten und lässt sich weiterspielen */try{lsSet('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');lsSet('kk_auto',st)}catch(e2){}}}
+function lsSet(k,v){if(SV&&SV.wait&&SV.wait.key===k){SV.wait=null;SV.n++}/* jemand schreibt denselben Stand direkt: die Antwort vom Packen darf ihn nicht überschreiben */if(typeof v==='string'&&v.length>1000){try{v='\u0001'+lzPack(v)}catch(e){}}localStorage.setItem(k,v)}
+function lsGet(k){if(SV&&(SV.due||SV.wait)&&(k==='kk_auto'||k.startsWith('kk_cs_')))svFlush();const v=localStorage.getItem(k);return v&&v.charCodeAt(0)===1?lzUnpack(v.slice(1)):v}
+/* Speichern im Hintergrund (12/2026): nach Bewegungen und Aktionen wird nicht mehr im selben Moment gespeichert (gigantische Karte am Galaxy: 64–75 ms Stillstand), sondern kurz danach;
+   der Stand wird dann im Hauptstrang nur in Text gewandelt, gepackt wird in einem eigenen Strang (SV.w), geschrieben wieder hier (localStorage gibt es nur im Hauptstrang).
+   autoSave() speichert weiter sofort und vollständig (Menü, App verlassen, Zugende, Update). Wer einen Spielstand liest (lsGet), bekommt vorher alles Ausstehende geschrieben (svFlush).
+   SV.due = Speichern steht aus (Zeitgeber läuft), SV.wait = Text ist beim Packen {n,key,st,g}; eine veraltete Antwort (anderes Spiel, inzwischen sofort gespeichert, Spiel vorbei) wird verworfen */
+let SV=null;
+function svOn(){if(SV===false)return false;if(!SV){try{if(UI.noSaveWorker||typeof Worker!=='function'||typeof Blob!=='function'){SV=false;return false}
+  const w=new Worker(URL.createObjectURL(new Blob([lzPack.toString()+';onmessage=e=>{const m=e.data;postMessage({n:m.n,z:lzPack(m.st)})}'],{type:'text/javascript'})));SV={w,n:0,due:0,t:null,wait:null};w.onmessage=svMsg;
+  w.onerror=()=>{const o=SV;SV=false;try{o.w.terminate()}catch(e){}if(o&&(o.due||o.wait)){clearTimeout(o.t);try{autoSave()}catch(e){}}}}catch(e){SV=false;return false}}return true}
+function autoSaveSpaeter(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(G.online||!svOn()){autoSave();return}clearTimeout(SV.t);SV.due=1;SV.t=setTimeout(svRun,250)}
+function svRun(){if(!SV)return;SV.due=0;if(!G||UI.sim||G.over||G.mode!=='map'||!myTurn())return;if(UI.busy){SV.due=1;SV.t=setTimeout(svRun,250);return}if(G.online){autoSave();return}
+ const st=stateStr(),n=++SV.n;SV.wait={n,key:G.camp?'kk_cs_'+G.camp.c:'kk_auto',st,g:G};SV.w.postMessage({n,st})}
+function svMsg(e){const m=e.data,w=SV&&SV.wait;if(!w||w.n!==m.n)return;SV.wait=null;if(w.g!==G||G.over)return;const v='\u0001'+m.z;try{localStorage.setItem(w.key,v)}catch(x){try{localStorage.removeItem('kk_repq');localStorage.setItem(w.key,v)}catch(x2){}}}
+/* alles Ausstehende jetzt schreiben: einen Text, der noch beim Packen ist, hier selbst packen; ein noch nicht begonnenes Speichern sofort nachholen */
+function svFlush(){if(!SV||!(SV.due||SV.wait))return;const w=SV.wait;SV.wait=null;SV.n++;if(w&&w.g===G&&G&&!G.over){try{lsSet(w.key,w.st)}catch(e){}}if(SV.due){clearTimeout(SV.t);SV.due=0;try{autoSave()}catch(e){}}}
+function autoSave(){if(!G||UI.sim||G.over||G.mode!=='map'||UI.busy||!myTurn())return;if(SV){clearTimeout(SV.t);SV.due=0;SV.wait=null;SV.n++}/* sofort speichern ersetzt alles Ausstehende */if(G.online){try{lsSet('kk_on_'+G.online.id,JSON.stringify({version:G.online.version,state:stateForUpload()}))}catch(e){}return}const st=stateStr();if(G.camp){try{lsSet('kk_cs_'+G.camp.c,st)}catch(e){try{localStorage.removeItem('kk_repq');lsSet('kk_cs_'+G.camp.c,st)}catch(e2){}}return}/* Kampagne nur im eigenen Platz: das Einzelspiel in kk_auto bleibt erhalten und lässt sich weiterspielen */try{lsSet('kk_auto',st)}catch(e){/* Speicher voll: wartende Berichte opfern, Autosave geht vor */try{localStorage.removeItem('kk_repq');lsSet('kk_auto',st)}catch(e2){}}}
 function hasLocalSave(){try{return !!(lsGet('kk_auto')||lsGet('kk_last'))}catch(e){return false}}
 function readAuto(){try{const s=lsGet('kk_auto');const g=s?JSON.parse(s):null;return g&&g.camp?null:g}catch(e){return null}}/* nur das Einzelspiel; Kampagnen speichern in kk_cs_<kampagne> */
 /* früher schrieb die Kampagne auch nach kk_auto: solchen Stand in den Kampagnenplatz übernehmen (falls dort keiner) und kk_auto freigeben */
@@ -3174,7 +3191,7 @@ const A={
  nextAction(){const na=nextTarget();if(!na)return;if(na.h)A.selHero(na.h.id);else{UI.tvis=UI.tvis||{};UI.tvis[na.t.id+':'+G.day]=UI.tvc=(UI.tvc||0)+1;A.openTown(na.t.id)}},
  nextHero(){if(UI.busy||!G||G.mode!=='map')return;if(UI.town)A.closeTown();/* aus der Stadt: zurück zur Karte */const hs=myHeroes();if(!hs.length)return;const i=hs.findIndex(h=>h.id===UI.sel);const order=hs.slice(i+1).concat(hs.slice(0,i+1));const n=order.find(h=>canStep(h))||order[0];A.selHero(n.id)},
  async go(){if(UI.busy||!UI.path||!myTurn())return;if(UI.path.hid!==UI.sel&&heroById(UI.sel)){pathSync();renderSide();return}/* Weg eines anderen Helden: nicht ihn losschicken */const h=heroById(UI.path.hid);if(!h)return;if(!canStep(h)){toast('Nicht genug Bewegungspunkte – morgen geht es weiter.');renderSide();return}UI.busy=true;const steps=UI.path.steps.slice();const dest=UI.path.dest;
-  UI.path=null;UI.walking=h.id;UI.walkStop=false;try{await moveHero(h,steps)}finally{UI.walking=null;UI.walkStop=false}UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSave();
+  UI.path=null;UI.walking=h.id;UI.walkStop=false;try{await moveHero(h,steps)}finally{UI.walking=null;UI.walkStop=false}UI.busy=false;if(idx(h.x,h.y)===dest||!G.heroes.includes(h))delete h.plan;autoSaveSpaeter();
   if(G.heroes.includes(h)&&idx(h.x,h.y)!==dest&&h.plan===dest&&!G.over&&!UI.xch&&UI.sel===h.id){/* nach „Nicht angreifen“ (Plan gelöscht) keinen Weg wiederherstellen */const P=findPaths(h,!!heroAt(dest));if(P.dist[dest]<Infinity)UI.path={hid:h.id,dest,steps:pathTo(P,dest)}}renderSide()},
  slot(key,i){if(!canAct())return;
   const inTown=!!UI.town;const s=UI.asel;
@@ -3194,7 +3211,7 @@ const A={
   if(keep>=0){const t=src[keep];const same=dst.find(x=>x&&x.t===t.t);if(same&&t.n>1){same.n+=t.n-1;t.n=1}}UI.asel=null;renderExchange()},
  xArt(k,i){if(!canAct())return;const from=heroById(k==='xa'?UI.xch.a:UI.xch.b),to=heroById(k==='xa'?UI.xch.b:UI.xch.a);const a=from.arts.splice(i,1)[0];if(!a)return;to.arts.push(a);
   from.mp=Math.min(from.mp,maxMp(from));from.mana=Math.min(from.mana,maxMana(from));toast(`${artIcon(a,18)} ${ART[a].n} → ${to.name}`);renderExchange()},
- xClose(){UI.xch=null;UI.asel=null;closeModal();renderSide();autoSave()},
+ xClose(){UI.xch=null;UI.asel=null;closeModal();renderSide();autoSaveSpaeter()},
  tsec(k){tsecOpen(k);UI.tsec[k]=!UI.tsec[k];try{localStorage.setItem('kk_tsec',JSON.stringify(UI.tsec))}catch(e){}renderTown()},
  ssec(k){/* Bereiche im Seitenmenü auf-/zuklappen (gleicher Speicher wie in der Stadt) */tsecOpen(k);UI.tsec[k]=!UI.tsec[k];try{localStorage.setItem('kk_tsec',JSON.stringify(UI.tsec))}catch(e){}renderSide();if(k==='sk'&&tsecOpen(k))drawMini();else if(k==='sk')miniFree()},
  heroRow(id){/* Heldenzeile: Tippen wählt aus (Karte rückt hin, Menü bleibt offen); Doppeltipp wählt aus und schließt das Menü, damit man den Helden auf der Karte sieht. Infos über den Knopf „Infos“ */const now=performance.now(),dbl=UI.rowTap&&UI.rowTap.id===id&&now-UI.rowTap.t<400;UI.rowTap={id,t:now};if(dbl){UI.rowTap=null;A.selHero(id,!UI.mobile);return}if(UI.sel!==id)A.selHero(id,true)},
@@ -3206,7 +3223,7 @@ const A={
  pickDone(){if(!G)return;const me=ME(),P=G.players[me];if(!P||!P.pick)return;const v=n=>{const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:null};let f=v('pkf');if(f==='random')f=pick(FACS);const nh=applyPick(me,v('pkh'),f);if(nh)UI.sel=nh.id;closeModal();toast(`${nh?esc(nh.name):''} zieht in den Kampf!`);autoSave();const r=UI.pickRes;UI.pickRes=null;if(r)r()},
  copyVer(){/* Version in die Zwischenablage (für Fehlermeldungen) */const v=APP_VER.startsWith('__')?'Entwicklung':APP_VER;const ok=()=>{toast('📋 Version '+v+' kopiert')},alt=()=>{try{const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){toast('Version: '+v)}};try{navigator.clipboard?navigator.clipboard.writeText(v).then(ok,alt):alt()}catch(e){alt()}},
  async updCheck(){if(APP_VER.startsWith('__')){toast('Entwicklungsversion – kein Update');return}_newVer=null;toast('🔄 Suche nach neuer Version …');await checkUpdate();if(!_newVer)toast('✅ Du hast die neueste Version ('+esc(APP_VER)+')')},
- closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSave()},
+ closeTown(){UI.town=null;UI.townShown=null;UI.asel=null;closeModal();renderSide();autoSaveSpaeter()},
  build(id){if(!canAct())return;const t=objById(UI.town);const b=townBuilds(t).find(x=>x.id===id);if(!b||t.b[id]||!b.req.every(r=>t.b[r])||t.built||!canAfford(G.players[ME()],b.cost))return;doBuild(t,id);sfx('build');toast(`🔨 ${b.n} errichtet!`);renderTown()},
  recruitN(k,n){if(!canAct())return;A.recruit(k,n)},
  recruit(k,nn){if(!canAct())return;const t=objById(UI.town),P=G.players[ME()],u=recUnit(t,k),T=U[u];let n=nn||0;n=Math.min(n,t.av[k],maxAfford(P,T.cost));if(n<=0)return;
@@ -3258,7 +3275,7 @@ const A={
   A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.peek=false;UI.rb=null;layer=null;A.load('kk_save_'+n)},
  async saveDel(n,mode){if(await ask('✖ Platz '+n+' löschen?',saveLabel(saveMeta(n)),['Löschen','Abbrechen'])===0){try{localStorage.removeItem('kk_save_'+n);localStorage.removeItem('kk_savem_'+n)}catch(e){}}
   if(mode==='save')A.saveMenu();else A.loadMenu(UI.saveBack==='closeModal()')},
- menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar,.toast').forEach(e=>e.remove());
+ menu(){/* Spiel verlassen: speichern, schließen – „Weiterspielen“ bzw. die Online-Liste holen es zurück */svFlush();if(G&&!G.over&&!UI.busy)try{autoSave()}catch(e){}A.side(false);G=null;C=null;UI.town=null;UI.path=null;UI.peek=false;UI.rb=null;layer=null;document.querySelectorAll('#peekbar,#rbbar,.toast').forEach(e=>e.remove());
   /* wie beim frischen Start: Leiste unten, Kopfzeile, Infoleiste und Karte leeren */['mact','mhud','status','side'].forEach(id=>{const e=document.getElementById(id);if(e&&id!=='side'){e.innerHTML='';e._src=e._parts=null}});try{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}catch(e){}startScreen(false)},
  sndToggle(){sndSet(!SND.on);const b=$('#sndBtn');if(b)b.innerHTML=SND.on?'🔊 Ton: an':'🔇 Ton: aus';const v=$('#sndVol');if(v)v.disabled=!SND.on;if(SND.on)setTimeout(()=>sfx('click'),60)},
  sndVol(v){sndSet(null,v/100)},
@@ -3551,7 +3568,7 @@ async function openTurnGame(){await refreshOnlineList();const l=myOnlineGames().
  if(l.length===1){const g=l[0];loadOnline(g.id,g.token,g.server)}else{if(G&&$('#modal').style.display!=='flex')startScreen(!!G);A.onlineList();toast(`⚔️ Du bist in ${l.length} Spielen dran`)}}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='turn')openTurnGame()});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.installPrompt=e;if(!G&&$('#modal').style.display==='flex'&&UI.page==='start')startScreen(false)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){svFlush();autoSave()}});addEventListener('pagehide',()=>{svFlush()});
 window.addEventListener('pagehide',autoSave);
 // Zurück-Taste: erst Fenster schließen, dann zweimal zum Verlassen
 function backTrap(){try{if(!history.state||!history.state.kk)history.pushState({kk:1},'')}catch(e){}}
@@ -3859,7 +3876,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
   if(!e.win&&!e.lose&&id!=='start')autoReport(null,'camp:'+id);/* Tracking: jedes Ereignis (Ziele, Briefe, Wächter, Wipfel); Start und Ende melden sich selbst (Wunsch des Spielers, 12/2026) */
   if(e.win||e.lose){await campEnd(!!e.win,!!says,(e.win?'Ziel erreicht: ':'Ereignis: ')+id);return 'stop'}if(e.stop)r='stop'}/* says: der Abschlussdialog dieses Ereignisses lief schon */
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
- if(r&&!UI.sim){renderSide();try{autoSave()}catch(x){}}return r}
+ if(r&&!UI.sim){renderSide();try{autoSaveSpaeter()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
 async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}

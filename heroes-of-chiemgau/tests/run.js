@@ -443,6 +443,27 @@ T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen
   for(const z of [0.5,0.3,1.2,0.8]){UI.z=z;UI.zoomT=0;UI.lastSig=null;for(let k=0;k<12;k++){UI.cam.x+=60;UI.cam.y+=40*(k%2?1:-1);UI.lastSig=null;await sleep(120)}await sleep(1500)/* Aufräumen nach dem Wischen abwarten (chunkTrim) */;out.push(mb())}
   document.createElement=ce;return out});
  console.log('   Canvas-Speicher (MB) nach Start und je Zoomstufe:',r.join(' / '));ok(Math.max(...r)<140,'zu viel Canvas-Speicher: '+r.join(' / '))},{serial:true});
+T('speichern: nach Aktionen wird im Hintergrund gespeichert – nicht sofort, aber wer den Stand liest, bekommt den neuesten; sofortiges Speichern und App-Verlassen gehen vor, eine veraltete Antwort überschreibt nichts; ohne Hintergrund-Strang wie bisher',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);autoSave();const roh=()=>localStorage.getItem('kk_auto'),gold=v=>JSON.parse(v&&v.charCodeAt(0)===1?lzUnpack(v.slice(1)):v).players[0].res.gold,P=G.players[0];const o={};
+  P.res.gold=4711;autoSaveSpaeter();o.nichtSofort=gold(roh())!==4711;o.steht=!!(SV&&SV.due);o.lesen=JSON.parse(lsGet('kk_auto')).players[0].res.gold;o.nachLesen=gold(roh());
+  P.res.gold=4712;autoSaveSpaeter();await sleep(1200);o.hintergrund=gold(roh());o.gepackt=roh().charCodeAt(0)===1;o.gleich=roh()==='\u0001'+lzPack(JSON.stringify(G));o.leer=!SV.due&&!SV.wait;
+  /* veraltete Antwort: Text ist beim Packen, inzwischen wird sofort gespeichert */P.res.gold=1;svRun();const unterwegs=!!SV.wait;P.res.gold=2;autoSave();await sleep(800);o.veraltet=[unterwegs,gold(roh())];
+  /* anderes Spiel inzwischen: Antwort verwerfen */P.res.gold=3;svRun();const g0=G;G=JSON.parse(JSON.stringify(G));await sleep(800);o.anderesSpiel=gold(roh());G=g0;
+  /* App verlassen */P.res.gold=5;autoSaveSpaeter();Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));o.verlassen=gold(roh());delete document.visibilityState;
+  /* beim Packen unterwegs und dann lesen */P.res.gold=6;svRun();o.lesenUnterwegs=JSON.parse(lsGet('kk_auto')).players[0].res.gold;
+  /* über eine echte Aktion: Stadt schließen */P.res.gold=7;A.closeTown();o.aktion=[!!SV.due,gold(roh())];await sleep(1200);o.aktionDanach=gold(roh());
+  /* ohne Hintergrund-Strang */try{SV.w.terminate()}catch(e){}SV=null;UI.noSaveWorker=true;P.res.gold=8;autoSaveSpaeter();o.ohne=gold(roh());UI.noSaveWorker=false;return o});
+ ok(r.nichtSofort&&r.steht,'Speichern nach einer Aktion läuft noch sofort: '+JSON.stringify(r));ok(r.lesen===4711&&r.nachLesen===4711,'wer liest, bekommt nicht den neuesten Stand: '+JSON.stringify(r));
+ ok(r.hintergrund===4712&&r.gepackt&&r.gleich&&r.leer,'Hintergrund-Speichern schreibt nicht denselben gepackten Stand wie das sofortige: '+JSON.stringify(r));
+ ok(r.veraltet[0]&&r.veraltet[1]===2,'veraltete Antwort hat den sofort gespeicherten Stand überschrieben: '+JSON.stringify(r.veraltet));ok(r.anderesSpiel===2,'Antwort für ein anderes Spiel wurde geschrieben: '+r.anderesSpiel);
+ ok(r.verlassen===5,'beim Verlassen der App nicht sofort gespeichert: '+r.verlassen);ok(r.lesenUnterwegs===6,'Lesen während des Packens liefert alten Stand: '+r.lesenUnterwegs);
+ ok(r.aktion[0]&&r.aktion[1]!==7&&r.aktionDanach===7,'Stadt schließen speichert nicht im Hintergrund: '+JSON.stringify([r.aktion,r.aktionDanach]));ok(r.ohne===8,'ohne Hintergrund-Strang wird nicht sofort gespeichert: '+r.ohne)});
+T('wegsuche: dieselbe Abfrage im selben Aufruf wird nur einmal gerechnet, danach neu; nach einem Schritt, für Computer und in Simulationen nie aus dem Merker',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(200);const h=__h(),a=findPaths(h),b=findPaths(h),m=findPaths(h,true);await sleep(0);const c=findPaths(h);
+  UI.sim=true;const d=findPaths(h),e=findPaths(h);UI.sim=false;let gleich=true;for(let i=0;i<a.dist.length;i++)if(a.dist[i]!==d.dist[i]||a.prev[i]!==d.prev[i]){gleich=false;break}
+  const f=findPaths(h);const x0=h.x;const ziel=[...D8].map(([dx,dy])=>[h.x+dx,h.y+dy]).find(([x,y])=>inMap(x,y)&&f.dist[idx(x,y)]<Infinity);const hx=h.x,hy=h.y;h.x=ziel[0];h.y=ziel[1];const g=findPaths(h);h.x=hx;h.y=hy;
+  const ki=G.heroes.find(q=>G.players[q.owner].ai),k1=ki&&findPaths(ki),k2=ki&&findPaths(ki);return {selbe:a===b,meet:m!==a,danach:c!==a,sim:d!==e&&d!==a,gleich,schritt:g!==f&&g.s!==f.s,ki:!ki||k1!==k2}});
+ ok(r.selbe,'zweite Abfrage im selben Aufruf rechnet neu');ok(r.meet&&r.danach&&r.schritt,'Merker liefert ein falsches Ergebnis weiter: '+JSON.stringify(r));ok(r.sim&&r.ki,'Merker gilt auch in Simulation oder für Computer: '+JSON.stringify(r));ok(r.gleich,'Ergebnis mit und ohne Merker verschieden')});
 T('grafik-protokoll: hält fest, was außerhalb der Bilder Zeit kostet – langsames Speichern, eine langsame Tipp-Behandlung und die Kartengröße',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(400);const P=perfOn();if(!P)return {aus:1};const lahm=ms=>{const t=performance.now();while(performance.now()-t<ms);};
   /* Speichern künstlich langsam */const st=stateStr;stateStr=function(){lahm(15);return st.apply(this,arguments)};const e0=P.e.length;autoSave();stateStr=st;const sp=P.e.slice(e0).find(e=>e[1]==='speichern');
