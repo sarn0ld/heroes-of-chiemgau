@@ -24,6 +24,11 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
   unverändert; kein Schild „Tal …“, keine Talfarben. Welches echte Tal ein Rahmen wird und welche Hälfte jeder, wird beim
   Start ausgelost. (Verlauf: zuerst bunte Rahmen mit Schild, dann nach `tbGruppen` sortierte, wandernde Rahmen – beides
   vom Spieler verworfen.) Technisch: der Start gibt jedem Spieler `tal` (0–3) mit, `tbSitze` setzt danach.
+- **Eigene Farbfolge der Plätze** (Wunsch des Spielers): Platz 1 Blau, 2 Rot, 3 Gelb, 4 Grün, 5 Türkis, 6 Rosa, 7 Orange,
+  8 Lila (`TB_FARBEN`, Indizes in `PCOL`) – so stehen in den Rahmen Blau+Türkis, Rot+Rosa, Gelb+Orange, Grün+Lila. Nur die
+  Farben sind anders; Rahmen (Platz k und k+4), Zugreihenfolge und Voreinstellung 1,2,3,4,1,2,3,4 bleiben. Alle Stellen lesen
+  die Farbe über `platzFarbe`/`platzFarbName`; im Spiel gilt die gespeicherte `G.players[i].color` (vorher angefangene
+  Spiele behalten ihre alten Farben, die Farbnamen folgen der gespeicherten Farbe).
 - **Startstädte nur mit vorhandenen Stadtbildern** (statt neuer Orte ohne Bild): Westtal Prien am Chiemsee (Nordhälfte) und
   Aschau im Chiemgau (Süd), Nordtal Marquartstein (West) und Traunstein (Ost), Osttal Ruhpolding (Nord) und Bad Reichenhall
   (Süd), Südtal Kufstein (West) und Walchsee (Ost). Alle haben Bilder für alle drei Fraktionen (`TOWN_IMG`).

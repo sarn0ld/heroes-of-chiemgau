@@ -498,6 +498,11 @@ function ME(){return UI.me||0}
 function isMe(p){return p===ME()&&isHuman(p)}
 function myTurn(){return G.cur===ME()&&isHuman(G.cur)}
 const PCOL=['#3a7bd5','#d53a3a','#3aa55a','#e08a2a','#9a4ad5','#2ab5b5','#d8c43a','#e05aa8','#9be03c','#9a6a3a']/* Spieler 9 hellgrün statt weiß: weiß war von neutralen Städten (hellgrau) kaum zu unterscheiden */,PCOLN=['Blau','Rot','Grün','Orange','Lila','Türkis','Gelb','Rosa','Hellgrün','Braun'];
+/* Farbe eines Platzes: auf „Teams hinterm Berg“ eigene Folge (Indizes in PCOL), damit die festen Rahmen (Platz k und k+4) farblich zusammenpassen – Blau+Türkis, Rot+Rosa, Gelb+Orange, Grün+Lila (Wunsch des Spielers); Zugreihenfolge unverändert. map: Karte (Dialog: N.map, beim Erzeugen o.map, sonst G.map) */
+const TB_FARBEN=[0,1,6,2,5,7,3,4];function platzFarbIdx(i,map){if(map===undefined)map=typeof G!=='undefined'&&G?G.map:null;return map==='teamberg'&&TB_FARBEN[i]!=null?TB_FARBEN[i]:i}
+function platzFarbe(i,map){return PCOL[platzFarbIdx(i,map)]}
+/* Farbname im Spiel: nach der gespeicherten Farbe des Spielers (alte Stände behalten so Farbe und Namen zusammen), sonst nach der Folge der Karte */
+function platzFarbName(i,map){const p=map===undefined&&typeof G!=='undefined'&&G&&G.players&&G.players[i],k=p?PCOL.indexOf(p.color):-1;return PCOLN[k>=0?k:platzFarbIdx(i,map)]}
 function emptyArmy(){return [null,null,null,null,null,null,null]}
 function armyCount(a){return a.filter(Boolean).length}
 function addUnits(arr,t,n){let i=arr.findIndex(s=>s&&s.t===t);if(i>=0){arr[i].n+=n;return true}i=arr.findIndex(s=>!s);if(i>=0){arr[i]={t,n};return true}return false}
@@ -887,7 +892,7 @@ function genWorld(o){
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
    if(!cg&&!wb&&!hb){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
    return nm.enemy.filter(free)}),
-  players:slots.map((x,i)=>({name:x.ai?`Computer (${PCOLN[i]})`:(x.name||`Spieler ${i+1}`),color:PCOL[i],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
+  players:slots.map((x,i)=>({name:x.ai?`Computer (${platzFarbName(i,o.map)})`:(x.name||`Spieler ${i+1}`),color:platzFarbe(i,o.map),f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
 
  const isl=new Uint8Array(W*H);let towns,extra=null;
@@ -992,7 +997,7 @@ function genWorld(o){
  if(wb){const ffaW=tOrd.length===nP&&nP>2;G.players.forEach((pl,k)=>{const c=capOf(k);if(!c)return;if(ffaW)pl.res.gold+=(WBG_FFA_GOLD[nP]||{})[c.name]||0;else if(['Universum','Achatz'].includes(c.name)){for(const r in WBG_SUED)pl.res[r]+=WBG_SUED[r];if(G.players.some((q,j)=>(capOf(j)||{}).name==='Achatz'))pl.res.gold+=c.name==='Universum'?WBG_SUED2:-WBG_SUED2}
   /* zu zweit in der Altstadt: die Kinowerkstatt liegt am Rand, bekommt mehr, der Rote Turm weniger */if(!ffaW&&['Kinowerkstatt','Roter Turm'].includes(c.name)&&G.players.some((q,j)=>(capOf(j)||{}).name==='Kinowerkstatt')&&G.players.some((q,j)=>(capOf(j)||{}).name==='Roter Turm'))pl.res.gold+=c.name==='Kinowerkstatt'?WBG_NORD2:-WBG_NORD2})}/* zu zweit im Süden: das Universum liegt abseits, bekommt mehr, Achatz weniger *//* Wasserburg: Ausgleich für den Süden (weniger Bars in der Nähe) */
  if(big){const m=1;G.players.forEach((pl,k)=>{const c=capOf(k);if(c&&c.bonus){pl.res.gold+=HH_SUED.gold*m;pl.res.crystal+=HH_SUED.crystal*m;pl.res.ore+=HH_SUED.ore*m}})}
- G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(pl.pick&&pl.pick.h){G.usedNames=G.usedNames.filter(n=>n!==h.name);h.name=`Unbekannt (${PCOLN[k]})`;h.pend=1;h.traits=[];h.title='Unbekannter Held';pl.name=`${PCOLN[k]} (wählt noch)`;loadImg('h_unbekannt','img/helden/unbekannt.webp')}if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
+ G.players.forEach((pl,k)=>{const c=capOf(k);const h=makeHero(k,pl.f,c.x,c.y,true);if(pl.pick&&pl.pick.h){G.usedNames=G.usedNames.filter(n=>n!==h.name);h.name=`Unbekannt (${platzFarbName(k)})`;h.pend=1;h.traits=[];h.title='Unbekannter Held';pl.name=`${platzFarbName(k)} (wählt noch)`;loadImg('h_unbekannt','img/helden/unbekannt.webp')}if(o.diff==='hard'&&pl.bot){h.army[0].n+=10;h.army[1].n+=4}if(o.diff==='brutal'&&pl.bot){h.army[0].n+=30;h.army[1].n+=14;h.army[2]=h.army[2]||{t:FAC[pl.f].units[2],n:8};h.army[3]=h.army[3]||{t:FAC[pl.f].units[3],n:3}}
   if(big&&c.bonus&&pools1(c.name)){h.army[0].n+=8;h.army[1].n+=4}/* Südhelden starten im Team-Modus mit mehr Truppen */
   reveal(k,c.x,c.y,7)});
  if(berg)G.players.forEach((pl,k)=>{const c0=capOf(k),c=c0&&G.objs.find(x=>x.type==='town'&&x.x===c0.x&&x.y===c0.y);if(!c||!pl.bot||(pl.diff||o.diff)!=='brutal')return;if(!c.gar)c.gar=emptyArmy();HB_BRUTAL_GAR.forEach(([s,n])=>addUnits(c.gar,FAC[pl.f].units[s],n))});/* Hinterm Berg, brutal: mehr Truppen in der Startstadt – Ausgleich für den stärkeren Pass-Boss (Wunsch des Spielers, 12/2026) */
@@ -1840,7 +1845,7 @@ function pickDialog(){const me=ME(),P=G.players[me],pk=P.pick,cur=G.heroes.find(
  const card=e=>{const pq=perksOf(e.d);return `<label class="hp"><input type="radio" name="pkh" value="${esc(e.n)}"><span class="pic"><img src="${imgV(`img/helden/${slug(e.n)}.webp`)}" alt="" width="84" height="84" style="object-fit:contain" onerror="this.outerHTML='<span style=&quot;font-size:60px&quot;>🧑</span>'"></span><b>${esc(e.n)}</b><span class="small">${pq.title}</span><span class="pk">${pq.list.slice(0,4).join('<br>')}</span></label>`};
  const grp=(t,l)=>{const a=l.map(parseName).filter(e=>!used.has(e.n));return a.length?`<h3>${t}</h3><div class="hpick">${a.map(card).join('')}</div>`:''};
  const fcard=(v,img,t,d)=>facCard('pkf',v,img,t,d,v===P.f);
- return new Promise(res=>{UI.pickRes=res;/* data-wait: „Zurück“ schließt die Pflicht-Wahl nicht */modal(`<div class="panel mpanel" data-wait="1"><h2 style="text-align:center">⚔️ Wähle deinen Start</h2><p class="small" style="text-align:center">Du spielst <b style="color:${P.color}">${PCOLN[me]}</b>.</p>
+ return new Promise(res=>{UI.pickRes=res;/* data-wait: „Zurück“ schließt die Pflicht-Wahl nicht */modal(`<div class="panel mpanel" data-wait="1"><h2 style="text-align:center">⚔️ Wähle deinen Start</h2><p class="small" style="text-align:center">Du spielst <b style="color:${P.color}">${platzFarbName(me)}</b>.</p>
   ${pk.h?`${grp('Freunde',DEF_NAMES.ally)}${grp('Österreicher (untot)',DEF_NAMES.austria)}${grp('Bösewichte',DEF_NAMES.enemy)}`:''}
   ${pk.f?`<h3>Fraktion</h3><div class="hpick">${FACS.map(f=>fcard(f,`<img src="${imgV(`img/orte/${f}.webp`)}" alt="" width="84" height="84" style="object-fit:contain">`,FAC[f].n,FAC_D[f])).join('')}${fcard('random','<span style="font-size:60px">🎲</span>','Zufall','eine der drei')}</div>`:''}
   <div class="choice"><button class="btn big mbtn" onclick="A.pickDone()">⚔️ Los geht’s!</button></div></div>`);
@@ -1986,7 +1991,7 @@ async function moveHero(h,steps){
    if(G.players[h.owner].bot&&o&&o.type==='town'&&townGrace(o,h.owner))break;/* Computer: Held in geschützter Stadt nicht angreifen */
    if(tutOn()&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay&&await tutFight(h,eh)){UI.path=null;delete h.plan;break}/* Tutorial: zu starker Held – nicht angreifen */
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
-    if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${PCOLN[eh.owner]||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
+    if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${platzFarbName(eh.owner)||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
    h.mp-=c;did=true;
    if(G.camp&&eh.stay&&isMe(h.owner))await campEv('meet',{h,e:eh});/* Kampagne: Dialog vor dem Kampf mit einem Wächter */
    const w=await battle(side('hero',h),side('hero',eh));if(G.camp&&isMe(h.owner)&&!G.over)await campEv('have');
@@ -2413,12 +2418,12 @@ function heroFateLog(ls,ws,esc,human,loot){const h=ls.ref,i=idx(h.x,h.y);
  (G.evlog=G.evlog||[]).push(ev);if(G.evlog.length>40)G.evlog.shift();
  if(!human&&fateFor(ev,ME())){ev.seen.push(ME());toast(fateTxt(ev),5000)}}
 function outBy(ev){return ev.wo!=null&&ev.wo>=0?', besiegt von '+(ev.wo===ME()?'dir':pColWord(ev.wo)):''}
-function pColWord(o){const p=G.players[o];return p?`<b style="color:${p.color}">${p.ai?PCOLN[o]:esc(p.name)}</b>`:'?'}
+function pColWord(o){const p=G.players[o];return p?`<b style="color:${p.color}">${p.ai?platzFarbName(o):esc(p.name)}</b>`:'?'}
 function fateFor(ev,p){if(p==null||!isHuman(p)||ev.seen.includes(p))return false;if(ev.ty==='out')return ev.o!==p;return ally(ev.o,p)||(ev.wo>=0&&ally(ev.wo,p))||!!(G.fog[p]&&G.fog[p][ev.i])}
 function fateTxt(ev){const nm=(n,o)=>o!=null&&o>=0&&G.players[o]?`<b style="color:${G.players[o].color}">${esc(n)}</b>`:esc(n);
  const by=ev.wn?nm(ev.wn,ev.wo):esc(ev.by);
  if(ev.ty==='out')return `${pColWord(ev.o)} ist ausgeschieden – keine Helden und keine Städte mehr${outBy(ev)}`;
- const hn=`Der Held&nbsp;${nm(ev.n,ev.o)}${G.players[ev.o]&&G.players[ev.o].ai?' ('+PCOLN[ev.o]+')':''}`;/* klar: nur ein Held, nicht der ganze Spieler */
+ const hn=`Der Held&nbsp;${nm(ev.n,ev.o)}${G.players[ev.o]&&G.players[ev.o].ai?' ('+platzFarbName(ev.o)+')':''}`;/* klar: nur ein Held, nicht der ganze Spieler */
  return ev.ty==='flee'?`🏃 ${hn} ist vor ${by} geflohen`:ev.ty==='surrender'?`🏳️ ${hn} hat vor ${by} kapituliert`:`⚔️ ${hn} wurde von ${by} besiegt`}
 /* Bericht „Während du weg warst“: besiegte/geflohene Helden (mit Beute und Taverne), verlorene Städte und Minen – bleibt stehen, Tipp springt zur Stelle */
 function reportRows(me){const rows=[],P=G.players[me],pn=o=>{const p=G.players[o];return p?`<b style="color:${p.color}">${esc(p.name)}</b>`:'?'};
@@ -3099,7 +3104,7 @@ function drawCombatBg(g){
  ctx.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<40;k++){ctx.beginPath();ctx.arc(hash(k,1)*VW,hash(k,2)*VH,10+hash(k,3)*40,0,7);ctx.fill()}}}
 /* Farbe einer Kampfseite: Spielerfarbe, Wildtiere und neutrale Städte grau; f<1 dunkelt ab (weiße Zahlen bleiben lesbar) */
 const WILD_COL='#7a7a7a';
-function cSideCol(i,f){const sd=C&&C.sides[i],o=sd?sd.owner:-1,c=(o!=null&&o>=0&&PCOL[o])?PCOL[o]:WILD_COL;if(f==null||f===1)return c;const n=parseInt(c.slice(1),16),m=v=>Math.round(f<1?v*f:v+(255-v)*Math.min(1,f-1)).toString(16).padStart(2,'0');/* f>1: aufhellen für Schrift */return '#'+m(n>>16)+m((n>>8)&255)+m(n&255)}
+function cSideCol(i,f){const sd=C&&C.sides[i],o=sd?sd.owner:-1,pc=o!=null&&o>=0&&G&&G.players&&G.players[o]?G.players[o].color:null,c=o!=null&&o>=0?(PCOL.includes(pc)?pc:platzFarbe(o)||WILD_COL):WILD_COL/* Farbe des Spielers (auf „Teams hinterm Berg“ eigene Folge) */;if(f==null||f===1)return c;const n=parseInt(c.slice(1),16),m=v=>Math.round(f<1?v*f:v+(255-v)*Math.min(1,f-1)).toString(16).padStart(2,'0');/* f>1: aufhellen für Schrift */return '#'+m(n>>16)+m((n>>8)&255)+m(n&255)}
 function drawCombatRest(g){
  const plan=attackPlan();
  for(let i=0;i<CW*CH;i++){const [cx,cy]=hc(i);hexPath(cx,cy,g.R-1);
@@ -3623,8 +3628,8 @@ function ngDefaults(N){const key=N.map==='random'?'r:'+N.size:N.map;if(N.defFor=
  for(let k=1;k<=9;k++){const q=N.pl[k];q.t=k<=nAi?(k===1&&N.kind!=='solo'?'human':'ai'):'none';q.team=g?(k%2?2:1):tb?(k%4)+1:k+1}}/* Teams hinterm Berg: du Team 1, dann 2, 3, 4, dein Verbündeter wieder Team 1 … – wie bei „Gigantisch“ abwechselnd ziehen *//* 5 gegen 5 abwechselnd ziehen (du, Gegner, Verbündeter …): sonst gewinnt das Team, das als Block zuletzt zieht (gemessen 25 von 36) */
 function ngPlayers(){const N=UI.ng;UI.page='ng';const o=(v,l,sel)=>`<option value="${v}" ${sel?'selected':''}>${l}</option>`,solo=N.kind==='solo',hh=N.map==='hh',nT=nSlots().length+1;
  const start=k=>N.map==='chiemgau'?` <span class="small">· ${['Wasserburg','Traunstein','Rosenheim','Burghausen'][k]}</span>`:'';
- const tb=N.map==='teamberg',nm=k=>tb?PCOLN[k]:'Spieler '+(k+1)/* Teams hinterm Berg: Farbname statt „Spieler n“ */,tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${Array.from({length:nT},(_,t)=>t+1).map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
- const row=k=>{if(!k)return `<div class="mrow" id="mr0"><div><b style="color:${PCOL[0]}">● ${nm(0)}</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>`;const q=N.pl[k];return `<div class="mrow" id="mr${k}"><div><b style="color:${PCOL[k]}">● ${nm(k)}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
+ const tb=N.map==='teamberg',nm=k=>tb?platzFarbName(k,N.map):'Spieler '+(k+1)/* Teams hinterm Berg: Farbname statt „Spieler n“ */,tsel=(id,v)=>`<select id="${id}" class="tsel" aria-label="Team">${Array.from({length:nT},(_,t)=>t+1).map(t=>o(t,'Team '+t,+v===t)).join('')}</select>`;
+ const row=k=>{if(!k)return `<div class="mrow" id="mr0"><div><b style="color:${platzFarbe(0,N.map)}">● ${nm(0)}</b>${start(0)}</div><div class="msel"><div class="mme"><b>${N.hero} (du)</b></div>${tsel('pt0t',N.team0)}</div></div>`;const q=N.pl[k];return `<div class="mrow" id="mr${k}"><div><b style="color:${platzFarbe(k,N.map)}">● ${nm(k)}</b>${start(k)}</div><div class="msel"><select id="pt${k}" onchange="A.prow(${k})">${solo?'':o('human','Mensch',q.t==='human')}${o('ai','Computer',q.t==='ai')}${o('none','—',q.t==='none')}</select>
   <span id="pw${k}" ${q.t==='none'?'hidden':''}>${tsel('pt'+k+'t',q.team)}</span>
   <select id="ph${k}" class="wide" ${q.t==='none'?'hidden':''} aria-label="Held">${heroOpts(q.t,q.t==='ai'?(q.aiHero||'auto'):(N.mode==='online'&&N.kind==='friends'&&!q.heroSet?'self':q.hero))}</select>
   <select id="pd${k}" class="wide" ${q.t!=='ai'?'hidden':''} aria-label="Stufe">${o('easy','Leicht',q.diff==='easy')}${o('normal','Normal',q.diff==='normal')}${o('hard','Schwer',q.diff==='hard')}${o('brutal','Brutal',q.diff==='brutal')}</select>
@@ -3654,7 +3659,7 @@ function describeTile(i){
  if(!G.fog[ME()][i])return 'Unerforscht';
  const o=objAt(i),h=heroAt(i);let s=TER[G.terr[i]].n;
  if(h&&o&&o.type==='town'&&!ally(h.owner,ME()))s=`${townIcon(o,20)} ${o.name} (feindlich) – ${heroIcon(h,20)} ${h.name} verteidigt – Stärke: ${strVs(heroById(UI.sel),o)}`;/* Held in der Stadt: Stadt + Garrison zählen mit */
- else if(h)s=`${heroIcon(h,20)} ${h.name} · ${PCOLN[h.owner]||''} · Stufe ${h.level}${h.owner===ME()?' – eigener Held':ally(h.owner,ME())?' – Verbündeter':' – Stärke: '+strVs(heroById(UI.sel),h)}`;
+ else if(h)s=`${heroIcon(h,20)} ${h.name} · ${platzFarbName(h.owner)||''} · Stufe ${h.level}${h.owner===ME()?' – eigener Held':ally(h.owner,ME())?' – Verbündeter':' – Stärke: '+strVs(heroById(UI.sel),h)}`;
  else if(o){const oi=iconHtml(objKey(o),'',24)+' ';switch(o.type){case 'town':s=`${townIcon(o,20)} ${o.name} (${o.owner===ME()?'deine Stadt':o.owner<0?'neutral':ally(o.owner,ME())?'verbündet':'feindlich'})${!ally(o.owner,ME())?(armyCount(o.gar)||heroAt(i)?' – Stärke: '+strVs(heroById(UI.sel),o):' – <span style="color:#7f7">unbewacht</span>'):''}`;break;case 'res':s=`${resIcon(o.kind,18)} ${o.amt} ${RNAME[o.kind]}`;break;case 'camp':s=oi+(o.alm?'Almhütte (Gold + Rohstoffe)':'Lagerfeuer');break;case 'chest':s=`${oi}${o.name||'Schatztruhe'}`;break;
   case 'art':s=`${artIcon(o.a,18)} ${ART[o.a].n} (${artDesc(o.a)})`;break;case 'mine':s=`${oi}${o.name||mineName(o.kind)} – ${o.owner===ME()?'deine':o.owner<0?'unbesetzt':ally(o.owner,ME())?'verbündet':'feindlich'} (+${mineInc(o.kind)}/Tag)`;break;
   case 'chapel':s=`${oi}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf`;break;case 'maypole':s=`${oi}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf`;break;
@@ -4443,7 +4448,7 @@ function stateKnown(g){try{const uk=x=>x&&x.t&&!U[x.t],fk=f=>f&&!FAC[f];
 function needUpdate(id,token,server){UI.reopenAfter=1;try{sessionStorage.setItem('kk_reopen',JSON.stringify({id,token,server}))}catch(e){}
  modal(`<div class="panel" style="max-width:420px;text-align:center"><h2>✨ Neue Version nötig</h2><p>Diese Partie nutzt Neuerungen, die deine Version noch nicht kennt (zum Beispiel eine neue Fraktion).</p><div class="choice even"><button class="btn big" onclick="A.doUpdate()">✨ Jetzt aktualisieren</button><button class="btn big" onclick="closeModal();startScreen(false)">Zurück</button></div></div>`)}
 function sanitizeState(g){const walk=v=>{if(typeof v==='string')return v.replace(/[<>"'`]/g,'');if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=walk(v[i]);return v}if(v&&typeof v==='object'){for(const k in v)v[k]=walk(v[k]);return v}return v};
- walk(g);(g.players||[]).forEach((p,i)=>{if(!/^#[0-9a-f]{3,8}$/i.test(p.color||''))p.color=PCOL[i]||'#888';p.name=String(p.name||'').slice(0,40)});
+ walk(g);(g.players||[]).forEach((p,i)=>{if(!/^#[0-9a-f]{3,8}$/i.test(p.color||''))p.color=platzFarbe(i,g.map)||'#888';p.name=String(p.name||'').slice(0,40)});
  for(const h of g.heroes||[]){h.id=+h.id|0;h.name=String(h.name||'').slice(0,40)}for(const o of g.objs||[]){o.id=+o.id|0;if(o.to!=null)o.to=+o.to|0}return g}
 function myOnlineGames(){let l=[];try{l=JSON.parse(localStorage.getItem('kk_online')||'[]')}catch(e){}
  /* das gerade offene Spiel weiß selbst am besten, wer dran ist (der gemerkte Eintrag kann veraltet sein) */

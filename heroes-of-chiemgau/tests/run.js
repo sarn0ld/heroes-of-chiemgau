@@ -2233,7 +2233,7 @@ T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu
   const lies=()=>{const ks=nSlots(),rows=ks.map(j=>$('#pt'+j)).filter(Boolean);return {zeilen:rows.length,t:rows.map(e=>e.value),tm:ks.map(j=>+$('#pt'+j+'t').value),t0:+$('#pt0t').value,hint:$('#modal').innerText}};
   sel('teamberg');await sleep(150);const tb=lies();
   /* vier feste Rahmen = vier Täler mit je zwei Startorten (Platz k und k+4); Zeilen als Farbname. Team/Typ ändern lässt jede Zeile, wo sie ist */
-  const nm=r=>PCOLN[+r.id.slice(2)],tal=()=>[...document.querySelectorAll('#tbBox .tbtal')].map(d=>[...d.children].map(nm).join('+')).join(' ')+(document.querySelectorAll('#modal .mrow').length===[...document.querySelectorAll('#tbBox .tbtal>.mrow')].length?'':' + Zeilen außerhalb');
+  const nm=r=>r.querySelector('b').textContent.replace('● ',''),tal=()=>[...document.querySelectorAll('#tbBox .tbtal')].map(d=>[...d.children].map(nm).join('+')).join(' ')+(document.querySelectorAll('#modal .mrow').length===[...document.querySelectorAll('#tbBox .tbtal>.mrow')].length?'':' + Zeilen außerhalb');
   const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}))},neu=async()=>{A.ngMapShow();await sleep(100);sel('teamberg');await sleep(150)};
   const txt0=$('#modal').innerText,hoch=()=>[0,...nSlots()].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));const tal0=tal(),h0=hoch(),panel0=$('#modal .panel'),els0=[...$('#modal').querySelectorAll('.mrow,select')];
   const nach=[];for(const [id,v] of [['#pt4t','2'],['#pt7','none'],['#pt1t','1'],['#pt2','none'],['#pt3t','8'],['#pt7','ai'],['#pt7t','5'],['#pt5t','3'],['#pt0t','4']]){set(id,v);await sleep(20);nach.push(tal())}
@@ -2253,7 +2253,7 @@ T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu
  eq(r.tb.zeilen,7,'Mitspieler-Zeilen');eq(r.tb.t.join(),'ai,ai,ai,ai,ai,ai,ai','alle Computer');eq([r.tb.t0,...r.tb.tm].join(),'1,2,3,4,1,2,3,4','Teams');ok(/Ein Rahmen = ein Tal mit zwei Startorten: wer im selben Rahmen steht, startet im selben Tal\./.test(r.tb.hint),'Hinweiszeile fehlt');ok(!/Spieler \d|Tal [A-D]/.test(r.txt0),'„Spieler n“ oder „Tal A“ im Dialog: '+r.txt0.slice(0,300));ok(/Blau[\s\S]*Juli \(du\)/.test(r.txt0),'eigene Zeile ohne Farbname/Held');
  eq(r.hb.zeilen,3,'Hinterm Berg: Zeilen');ok(/Spieler 2/.test(r.hb.hint)&&!/Ein Rahmen = ein Tal/.test(r.hb.hint),'Hinterm Berg: Dialog wie bisher');ok(!r.hbBox,'Hinterm Berg zeigt Talrahmen');eq(r.hb.t.join(),'ai,none,none','Hinterm Berg: ein Gegner');eq([r.hb.t0,...r.hb.tm].join(),'1,2,3,4','Hinterm Berg: jeder sein Team');
  ok(r.got,'Start nicht aufgerufen');eq(r.got.map,'teamberg','Karte beim Start');eq(r.got.players.length,8,'Spieler beim Start');eq(r.got.players.map(p=>p.team).join(),'1,2,3,4,1,2,3,4','Teams beim Start');ok(!r.got.w,'feste Karte ohne Größe');
- const FEST='Blau+Lila Rot+Türkis Grün+Gelb Orange+Rosa';eq(r.tal0,FEST,'Rahmen der Voreinstellung');r.nach.forEach((t,i)=>eq(t,FEST,'Rahmen nach Änderung '+(i+1)));eq(r.got.players.map(p=>p.tal).join(),'0,1,2,3,0,1,2,3','tal beim Start');
+ const FEST='Blau+Türkis Rot+Rosa Gelb+Orange Grün+Lila';eq(r.tal0,FEST,'Rahmen der Voreinstellung');r.nach.forEach((t,i)=>eq(t,FEST,'Rahmen nach Änderung '+(i+1)));eq(r.got.players.map(p=>p.tal).join(),'0,1,2,3,0,1,2,3','tal beim Start');
  ok(r.got2,'Start (Rot, Gelb leer) nicht aufgerufen');eq(r.got2.players.length,6,'Spieler beim Start (Rot, Gelb leer)');eq(r.got2.players.map(p=>p.tal).join(),'0,2,3,0,1,3','tal beim Start (Rot, Gelb leer)');ok(r.hbGot&&r.hbGot.players.every(p=>!('tal' in p)),'Hinterm Berg übergibt tal');ok(r.gleich,'Dialog wurde neu aufgebaut oder Auswahl verloren');
  eq(r.tg.join(' '),'01230123 01230123 0012 120031','tbGruppen');ok(!r.hbTal,'Hinterm Berg zeigt Talgruppen');eq(r.h0.slice(1,4).join(),r.hbHoch.join(),'Rahmen machen die Zeilen höher');
  eq(r.fr.t.join(),'human,ai,ai,ai,ai,ai,ai','Freunde: Platz 2 ein Mensch');eq(r.fr.tm.join(),'2,3,4,1,2,3,4','Freunde: Teams')});
@@ -2368,6 +2368,24 @@ T('teams hinterm berg: ohne tal starten Verbündete im selben Tal – Spiel und 
   return {fehl:fehl.slice(0,6),nFehl:fehl.length,s0:s0.size,t0:t0.size,f1,f2,n:fest.length+zuf.length}})()`);
  eq(r.fehl.join(' | '),'','Talgruppen der Einrichtung und Startorte im Spiel weichen ab ('+r.nFehl+' Fälle)');ok(r.n>=26,'zu wenige Aufteilungen geprüft');
  ok(r.s0>=4&&r.t0>=3,'Spieler 1 bekommt nicht zufällig Tal und Hälfte: '+r.s0+' Sitze, '+r.t0+' Täler in 16 Starts');eq(r.f1,r.f2,'mit HB_FEST nicht immer gleich');eq(r.f1.split(',')[0],'0','mit HB_FEST startet Spieler 1 nicht im ersten Sitz')});
+T('teams hinterm berg: eigene Farbfolge der Plätze (Rahmen Blau+Türkis, Rot+Rosa, Gelb+Orange, Grün+Lila) – im Spiel dieselben Farben und Namen wie im Dialog, andere Karten unverändert, auch nach sanitizeState',async pg=>{
+ const r=await pg.evaluate(async()=>{const PL8=[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},...[1,2,3,4,5,6,7].map(i=>({ai:true,fac:['kingdom','covenant','stronghold'][i%3],diff:'normal'}))];
+  /* Dialog: Farbe und Name je Zeile */
+  closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=teamberg]').checked=true;A.ngMapNext();await sleep(150);
+  const dlg=[0,1,2,3,4,5,6,7].map(k=>{const b=$('#mr'+k+' b');return {n:b.textContent.replace('● ',''),c:getComputedStyle(b).color}});closeModal();
+  const rgb=h=>{const d=document.createElement('b');d.style.color=h;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
+  const spiel=m=>{__start(Object.assign({map:m,players:m==='hinterm'?PL8.slice(0,4):PL8},m==='rnd'?{map:undefined,w:112,h:112}:{}));return G.players.map(p=>({c:p.color,n:p.name}))};
+  const tb=spiel('teamberg'),gleich=tb.map((p,k)=>rgb(p.c)===dlg[k].c&&(k===0||p.n.includes(dlg[k].n))),info=[1,5].map(k=>platzFarbName(k));
+  /* übernommener Online-Stand: Farben fehlen bzw. sind ungültig → wieder die Folge der Karte */
+  const st=JSON.parse(JSON.stringify(G));st.players.forEach(p=>p.color='kaputt');sanitizeState(st);const san=st.players.map(p=>p.color);
+  /* alter Stand (vor der eigenen Farbfolge gespeichert): Farben stehen im Stand, die Namen folgen der gespeicherten Farbe */
+  G.players.forEach((p,i)=>p.color=PCOL[i]);const alt=[2,4,6].map(k=>platzFarbName(k));
+  const hb=spiel('hinterm').map(p=>p.c),rnd=spiel('rnd').map(p=>p.c);
+  return {alt,dlg:dlg.map(d=>d.n).join(),tb:tb.map(p=>p.c),namen:tb.map(p=>p.n),gleich,info,san,hb,rnd,PCOL:PCOL.slice(0,8)}});
+ eq(r.dlg,'Blau,Rot,Gelb,Grün,Türkis,Rosa,Orange,Lila','Farbnamen im Dialog (Platzreihenfolge)');
+ const soll=[0,1,6,2,5,7,3,4].map(i=>r.PCOL[i]);eq(r.tb.join(),soll.join(),'Farben im Spiel');ok(r.gleich.every(Boolean),'Farbe/Name im Spiel ≠ Dialog: '+JSON.stringify(r.namen)+' '+r.gleich);
+ eq(r.namen.slice(1).join(),'Computer (Rot),Computer (Gelb),Computer (Grün),Computer (Türkis),Computer (Rosa),Computer (Orange),Computer (Lila)','Namen der Computer');eq(r.info.join(),'Rot,Rosa','Farbname in der Infoleiste');
+ eq(r.san.join(),soll.join(),'sanitizeState auf teamberg');eq(r.alt.join(),'Grün,Lila,Gelb','alter Stand: Farbname passt zur gespeicherten Farbe');eq(r.hb.join(),r.PCOL.slice(0,4).join(),'Hinterm Berg: alte Farbfolge');eq(r.rnd.join(),r.PCOL.join(),'Zufallskarte: alte Farbfolge')});
 T('teams hinterm berg: mit tal (Rahmen der Einrichtung) teilen sich genau die Spieler mit gleichem tal ein Tal – auch Verbündete getrennt und Gegner zusammen; ungültiges tal → tbGruppen',async pg=>{
  const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=(tm,tl)=>tm.map((t,i)=>Object.assign(i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t},tl&&tl[i]!==undefined?{tal:tl[i]}:{}));
   const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});
