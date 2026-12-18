@@ -193,6 +193,12 @@ Lehrmeisterinnen (kein Gegner, Hinweise) · VII Julebär sucht die Raben (auswei
 | Alternativen | Im Zweifel zwei Fassungen zeichnen lassen |
 | Heldinnen | Fünf Heldinnen der Bergelfen: **Leo** (Zauberin, blaue Gewänder mit Enzian), **Zuzanne** (Kriegerin, Hornbrille), **Lina** (Magierin und Lehrmeisterin, rotes Filzgewand), **Loni** (Bogenschützin, grüne Robe, schwarze Accessoires), **Laura** (Heilerin, weiß, goldener Schmuck) – je zwei Porträt-Fassungen liegen vor |
 
+**Auswahl der Heldinnen-Porträts (Spieler, 19.12.2026):** Leo: Fassung b, gut so. Laura: Fassung a genau so, aber beim Lächeln sollen zwei
+Schneidezähne leicht zu sehen sein. Lina: Fassung a, aber Haare glatt und weniger, kein Schmuck, Robe aus einfachem rotem Filz, Gesicht
+runder und freundlicher. Loni: Fassung b mit glatteren Haaren oben, ohne Ohrringe, Halsband ohne den Zapfen. Zuzanne: Fassung a mit
+Gesicht und Haaren von b, die Haare einen Tick dunkler. Die Änderungsaufträge liegen in `entwuerfe/bergelfen/auftraege/hk*.txt`
+(Ergebnis `…_c`); sie konnten zunächst nicht laufen, weil Codex „Ausgabengrenze des Arbeitsbereichs erreicht“ meldete.
+
 Beobachtung aus dem Vergleichsbild: Die erste Farbgebung (Moosgrün, Grau) ist auf der grünen Kampfwiese unauffällig; die helle Fassung
 (Naturweiß, Silber, Akzente und Magie in Türkis) sticht deutlich besser heraus – Auswahl offen. Kräuterzauberin und Wetterruferin haben
 ähnliche Umrisse; für die Wetterruferin eher die Fassung mit erhobenem Stab und Gewitterwolke nehmen und die Größen stärker staffeln.
