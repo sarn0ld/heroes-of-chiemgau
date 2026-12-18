@@ -2293,8 +2293,8 @@ T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitt
   out.bruecken=[0,1,2,3].map(r=>G.terr.filter((t,i)=>t==='bridge'&&talVon(i)===r).length);out.offen=G.terr.map((t,i)=>t==='bridge'&&!mon[i]?i%W+','+((i/W)|0):0).filter(Boolean).join(' ');
   out.achsW=[0,1,2,3].map(r=>mons.filter(m=>{const i=idx(m.x,m.y);return achse[i]&&!m.boss&&(own[i]===5+r||talVon(i)===r)}).length);
   out.bosse=mons.filter(m=>m.boss).map(m=>U[m.t].n).sort().join();out.bossSchild=mons.filter(m=>U[m.t].boss&&!m.boss).length;out.mood=monMood(G.heroes[0],mons.find(m=>m.boss)).kind;
-  /* falls es das Merkmal schon gibt: Achswächter tragen wache:1 und schließen sich auch einer übermächtigen Armee nicht an */
-  out.wache=mons.some(m=>m.wache)?(()=>{const h=G.heroes[0],a0=h.army;h.army=emptyArmy();h.army[0]={t:'cyc',n:999};const f=[];for(const m of mons){const i=idx(m.x,m.y);if(achse[i]&&!m.boss){if(!m.wache)f.push('ohne@'+m.x+','+m.y);const k=monMood(h,m).kind;if(k==='join'||k==='flee')f.push(k+'@'+m.x+','+m.y)}else if(m.wache)f.push('fremd@'+m.x+','+m.y)}h.army=a0;return f.join(' ')})():'';
+  /* Achswächter tragen wache:1 (nur zum Erkennen), verhalten sich aber wie eine gleich starke normale Kreatur (Entscheidung des Spielers, 12/2026): gegen eine riesige Übermacht fliehen sie oder schließen sich an, genau wie dieselbe Kreatur ohne Merkmal */
+  out.wache=(()=>{const h=G.heroes[0],a0=h.army,f=[];let n=0;h.army=emptyArmy();h.army[0]={t:'cyc',n:999};for(const m of mons){const i=idx(m.x,m.y);if(achse[i]&&!m.boss){n++;if(!m.wache)f.push('ohne@'+m.x+','+m.y);const k=monMood(h,m).kind,c={...m};delete c.wache;const k2=monMood(h,c).kind;if(!k)f.push('keinAngebot@'+m.x+','+m.y);if(k!==k2)f.push(k+'≠'+k2+'@'+m.x+','+m.y)}else if(m.wache)f.push('fremd@'+m.x+','+m.y)}h.army=a0;return n?f.join(' '):'keine Achswächter'})();
   const d=hbDist(idx(towns[0].x,towns[0].y));out.lost=G.objs.filter(o=>d[idx(o.x,o.y)]===Infinity).map(o=>o.type+'@'+o.x+','+o.y).join(' ');
   const seen={},dup=[];for(const o of G.objs){const k=o.x+','+o.y;if(seen[k])dup.push(k);seen[k]=1}out.dup=dup.join(' ');
   out.fix=[1,2,4,8].map(n=>{__start({map:'teamberg',players:${TB8}.slice(0,n)});const s={},d2=[];for(const o of G.objs){const k=o.x+','+o.y;if(s[k])d2.push(k);s[k]=1}return fixReach()+(d2.length?' doppelt '+d2.join(' '):'')}).join();
@@ -2303,7 +2303,7 @@ T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitt
  eq(r.boss.join(' | '),'','ohne Bosskampf Mitte oder ein anderes Tal erreichbar');eq(r.partner.join(),'','die andere Talhälfte ist auch über die Achswächter nicht erreichbar');eq(r.mitte.join(),'','aus der Mitte ohne Bosskampf ein Tal erreichbar');
  for(const p of r.pass){ok(p.tor,'Tor am Passanfang ohne Wächter: '+JSON.stringify(r.pass));ok(p.mitte,'Boss nicht (genau einmal) in der Mitte des Passes: '+JSON.stringify(r.pass))}
  ok(r.bruecken.every(b=>b===r.bruecken[0]&&b>=1),'Brücken je Tal: '+r.bruecken);eq(r.offen,'','Brücke ohne Wächter');ok(r.achsW.every(n=>n===r.achsW[0]&&n>=2),'Achswächter (Brücken + Tor) je Tal: '+r.achsW);
- eq(r.bosse,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse wie bei „Hinterm Berg“');eq(r.bossSchild,0,'Boss ohne Merkmal boss:1');eq(r.mood,null,'Boss verhandelt');eq(r.wache,'','Achswächter (wache)');
+ eq(r.bosse,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse wie bei „Hinterm Berg“');eq(r.bossSchild,0,'Boss ohne Merkmal boss:1');eq(r.mood,null,'Boss verhandelt');eq(r.wache,'','Achswächter (wache) verhalten sich nicht wie normale Kreaturen');
  eq(r.ohneTal,'','begehbares Feld ohne Tal/Mitte/Pass (TB.own −1)');eq(r.lost,'','unerreichbar');eq(r.dup,'','zwei Objekte auf einem Feld');eq(r.fix,'0,0,0,0','fixReach mit 1, 2, 4, 8 Spielern (schlägt Wege frei oder zwei Objekte auf einem Feld)')});
 T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Goldminen und zwei Artefakte (eins die Krone), Diagonalen Venedigermandl → Schatztruhe → Kristallmine, alle Beute in Nischen; Festung besetzt und doppelt so stark wie ein Boss',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
@@ -2345,6 +2345,18 @@ T('teams hinterm berg: Verbündete starten im selben Tal – Spiel und Talgruppe
   return {fehl:fehl.slice(0,6),nFehl:fehl.length,s0:s0.size,t0:t0.size,f1,f2,n:fest.length+zuf.length}})()`);
  eq(r.fehl.join(' | '),'','Talgruppen der Einrichtung und Startorte im Spiel weichen ab ('+r.nFehl+' Fälle)');ok(r.n>=26,'zu wenige Aufteilungen geprüft');
  ok(r.s0>=4&&r.t0>=3,'Spieler 1 bekommt nicht zufällig Tal und Hälfte: '+r.s0+' Sitze, '+r.t0+' Täler in 16 Starts');eq(r.f1,r.f2,'mit HB_FEST nicht immer gleich');eq(r.f1.split(',')[0],'0','mit HB_FEST startet Spieler 1 nicht im ersten Sitz')});
+T('teams hinterm berg: Startstädte mit eigenem Stadtbild in allen drei Fraktionen, jede in der richtigen Himmelsrichtung ihres Tals',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const [mx,my]=TB.mid,f=[];
+  /* Tal (W/N/O/S vom Kessel aus) und Talhälfte (quer zur Talrichtung) jeder Startstadt */
+  const soll={'Prien am Chiemsee':'W-N','Aschau im Chiemgau':'W-S','Marquartstein':'N-W','Traunstein':'N-O','Ruhpolding':'O-N','Bad Reichenhall':'O-S','Kufstein':'S-W','Walchsee':'S-O'};
+  const tw=G.objs.filter(o=>o.type==='town'&&!o.festung&&o.name!=='Reit im Winkl'),lage={};
+  for(const t of tw){const dx=t.x-mx,dy=t.y-my,tal=Math.abs(dx)>Math.abs(dy)?(dx<0?'W':'O'):(dy<0?'N':'S');
+   /* Partnerstadt im selben Tal: Hälfte = Seite gegenüber der Partnerstadt */const p=tw.find(o=>o!==t&&TB.own[idx(o.x,o.y)]===TB.own[idx(t.x,t.y)]);
+   const h=tal==='W'||tal==='O'?(t.y<p.y?'N':'S'):(t.x<p.x?'W':'O');lage[t.name]=tal+'-'+h;
+   for(const fc of ['kingdom','covenant','stronghold']){const k=townImgKey({name:t.name,f:fc});if(k==='t_'+fc)f.push(t.name+'/'+fc+': Ersatzbild')}}
+  return {lage,soll,f:f.join(' | '),n:tw.length}})()`);
+ eq(r.n,8,'Startstädte');eq(JSON.stringify(r.lage,Object.keys(r.soll).sort()),JSON.stringify(r.soll,Object.keys(r.soll).sort()),'Lage der Startstädte');eq(r.f,'','Stadt ohne eigenes Stadtbild');
+ for(const n of Object.keys(r.soll))for(const s of ['','-grab','-ork']){const k=n.toLowerCase().replace(/ /g,'-')+s;ok(fs.existsSync(path.join(ROOT,'img/orte/'+k+'.webp')),'Bild fehlt: '+k)}});
 T('ki: teams hinterm berg – Regeln der Bergkarten: zweiter Held ab Tag 2, Pass-Boss des eigenen Tals für jede Talstadt (nie für die Festung), brutale Startgarnison',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});
   const p=1,P=G.players[p],own=TB.own,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),h=G.heroes.find(x=>x.owner===p),bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),out={berg:bergKarte()};

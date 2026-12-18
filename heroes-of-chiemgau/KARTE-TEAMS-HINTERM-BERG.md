@@ -17,6 +17,11 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
 - **Boss wie bei „Hinterm Berg“** (`HB_BOSS`, `HB_BOSS_WOCHEN`, dieselben vier Bosse).
 - **Mitte stärker:** besetzte Festung und mehr Beute.
 - In der Einrichtung zeigen Rahmen und Schild „Tal A“–„Tal D“, wer zusammen in einem Tal startet.
+- **Startstädte nur mit vorhandenen Stadtbildern** (statt neuer Orte ohne Bild): Westtal Prien am Chiemsee (Nordhälfte) und
+  Aschau im Chiemgau (Süd), Nordtal Marquartstein (West) und Traunstein (Ost), Osttal Ruhpolding (Nord) und Bad Reichenhall
+  (Süd), Südtal Kufstein (West) und Walchsee (Ost). Alle haben Bilder für alle drei Fraktionen (`TOWN_IMG`).
+- **Wächter auf Brücken und am Tor verhalten sich wie normale Kreaturen:** sie können fliehen oder sich anschließen
+  (vorher wie die Bosse weder noch). Die Bosse verhandeln weiter nie.
 
 ## Aufbau
 
@@ -34,9 +39,10 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
   unbegehbar – niemand schlüpft schräg durch. Zwei **Brücken** (`TB.bruecke`, Spalten auf geraden, ein Feld breiten Stücken).
 - **Tor:** Der Pass ist ein gerader, ein Feld breiter Gang auf der Achse. Sein erstes Feld (`TB.tor`) ist von jeder Talhälfte
   nur schräg über ein Uferfeld zu erreichen. Der sichere Weg Stadt → Tor (`TB.pfad`) bleibt frei von Funden und Sperrzonen.
-- **Achswächter** (`wache:1`): auf jeder Brücke und auf dem Tor steht ein Wächter; er sperrt das Feld selbst. Wie die Bosse
-  schließen sie sich nie an und fliehen nie (`monMood`) – ohne Kampf erreicht keine Talhälfte die andere. In der Mitte des
-  Passes steht der Boss.
+- **Achswächter** (`wache:1`): auf jeder Brücke und auf dem Tor steht ein Wächter; er sperrt das Feld selbst. Das Merkmal dient
+  nur zum Erkennen (Tests, Messskript): im Spiel verhalten sie sich wie normale Kreaturen (`monMood`), fliehen also vor großer
+  Übermacht oder schließen sich an – ohne Kampf, Flucht oder Anschluss erreicht keine Talhälfte die andere. In der Mitte des
+  Passes steht der Boss (verhandelt nie).
 - **Inventar je Talhälfte = ein ganzes Tal von „Hinterm Berg“** (gemeinsame Liste `HB_INV`, 4 Gipfelkreuze, 2 Almen,
   Aussichtskanzel, die drei Linden, Einödhof, Erzmine). `landmarksTB` sucht Plätze nur in der Nordhälfte der Vorlage und setzt
   jedes Objekt über `put` in alle 8 Lagen.
@@ -133,7 +139,8 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
 - **Achswächter:** Mit Torwächter ×1,3 fiel das Tor im Mittel an Tag 7, oft an Tag 2–5 (der Startheld eines Computers ist dann
   schon doppelt so stark); mit ×2,2 fällt es an Tag 11–13 (Teams) bzw. 17–21 (jeder gegen jeden), Brücken an Tag 10–11 bzw.
   13–20. Der erste Wächter eines Tals fällt im Mittel an Tag 7–9, frühestens an Tag 3; im Menschen-Modell an Tag 12. Kein
-  Wächter verschwindet ohne Kampf.
+  Wächter verschwindet ohne Kampf. (Gemessen, als die Wächter noch weder flohen noch sich anschlossen; seitdem nicht neu
+  gemessen.)
 - **Tempo:** Größere Täler (574 → 670 Felder) haben nichts verschoben (Boss Tag 28–30 → 30, Menschen-Modell 38 → 37).
   Das Menschen-Modell lag bei „Hinterm Berg“ zwei Wochen hinter dem echten Spiel – für den Zeitpunkt zählt das echte Spiel.
 - **Festung** (Garnison = 2 × Start-Boss): Computer nehmen sie in 81–100 % der Partien, im Mittel um Tag 46–61 (drei Wochen
@@ -152,7 +159,5 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
 - **Schneeberg-Bild:** verschneite Berge sind das vorhandene Bergbild auf Schneeboden, aufgehellt (`tbSchneeberg`); ein eigenes
   Bild müsste Codex malen (Anmeldung durch den Spieler).
 - **Kachel-Werkstatt:** kein Test vergleicht die Schneeberge dieser Karte pixelgenau mit der eigenen Zeichnung.
-- **Stadtbilder** für Sachrang, Unterwössen, Ruhpolding, Inzell, Walchsee, Kössen fehlen (`TOWN_IMG`), dort erscheint das
-  Bild der Fraktion.
 - Online-Spiel auf der Karte ist nicht ausprobiert (Server nimmt bis 10 Plätze, keine Kartenliste).
 - Eine Partie mit einem Menschen ist nur angespielt, nicht durchgespielt.
