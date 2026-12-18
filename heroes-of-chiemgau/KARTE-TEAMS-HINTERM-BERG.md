@@ -81,7 +81,7 @@ beide Bergkarten. `aiPassBoss` greift erst, wenn der Torwächter gefallen ist (v
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
 (wie die Voreinstellung), `ffa` = zu acht jeder gegen jeden, `zwei` = 2 Teams × 2, `solo` = 4 Einzelne. `MENSCH=6,0.7,3` davor:
 alle nach dem Menschen-Modell; `SET="…"` für Stellschrauben; `JOBS=2` für weniger Seiten zugleich; `LOS=1` lost Helden und
-Fraktionen je Partie aus (sonst wandern sie fest durch die Plätze); `TAVERNE=1` lässt die Tavernenreihenfolge wie im Spiel.
+Fraktionen je Partie aus (sonst wandern sie fest durch die Plätze); `TAVERNE=fest` stellt die frühere feste Tavernenreihenfolge der Computer wieder her.
 Das Skript nennt Siege, Stärke und Minen je Tal, je Startort (alle acht), je Talhälfte und je Sitzplatz. Sinnvoll sind Vielfache von
 24 Partien (96 Partien: eine Siegquote je Tal schwankt um etwa ±4 Punkte). 96 Partien `teams` bis Tag 100 dauern allein etwa
 8 Minuten.
@@ -93,11 +93,13 @@ Zugreihenfolge lässt sich nicht vom Talpaar trennen.
 
 **Drei Fallen, in die diese Sitzung getappt ist** (keine lag an der Karte):
 
-1. *Held statt Platz, über die Taverne:* Computer heuern alle aus derselben Namensliste in fester Reihenfolge an (`hirePool`).
-   Der dritte in der Zugreihenfolge bekam fast immer Märchenkönig Ludwig (+350 Gold pro Tag) und stand an Tag 14 bei 140 %
-   Truppenstärke, der zweite die Salzgräfin (83 %). Das Skript lost die Reihenfolge je Anfrage aus (`TAVERNE=1` lässt sie wie im
-   Spiel). Im Menschen-Modell tritt es nicht auf (Menschen heuern aus der Freundesliste an). Im Spiel selbst ist nichts geändert –
-   Entscheidung des Spielers steht aus (siehe „Offen“).
+1. *Held statt Platz, über die Taverne:* Computer heuerten alle aus derselben Namensliste in fester Reihenfolge an.
+   Wer als Zweiter anheuerte, bekam fast immer Märchenkönig Ludwig (+350 Gold pro Tag) und stand an Tag 14 bei 130–140 %
+   Truppenstärke, der davor die Salzgräfin (83–88 %). **Seit 12/2026 losen Computer im Spiel aus, welchen weiteren Helden sie
+   anheuern** (Entscheidung des Spielers; nicht in Kampagnen; Ludwigs Gold bleibt) – Kontrolle mit 48 Partien: der auffällige
+   Platz 132 % → 98 %. `TAVERNE=fest` stellt für Vergleiche die alte Reihenfolge wieder her. Die Läufe in der Tabelle unten
+   sind vor dieser Änderung gerechnet; die „bereinigten“ losten die Reihenfolge schon im Skript aus. Im Menschen-Modell trat es
+   nie auf (Menschen heuern aus der Freundesliste an).
 2. *Ablesen mitten im Zug:* Die Stärke wurde alle 10 ms abgefragt, ein Computerzug dauert etwa so lange. Jetzt wird am
    Tagesanfang abgelesen, bevor der erste Spieler zieht. (`tests/fairness-hb.js` fragt noch auf die alte Art ab – Werte je Tal
    sind davon nicht betroffen, weil die Täler dort durch die Plätze wandern.)
@@ -152,10 +154,8 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
 
 - **Wächter fallen in zwei Wellen:** Die Stärke der Computer springt mit dem Rekrutieren an Tag 8; ein Achswächter fällt
   deshalb entweder an Tag 2–5 oder erst danach. Enger an „Ende der ersten Woche“ ginge es nur über die KI.
-- **Zweiter Held der Computer:** feste Reihenfolge der Taverne (siehe Falle 1) – auslosen, Ludwigs Gold senken oder lassen?
-  Frage liegt beim Spieler. Betrifft alle Karten mit drei oder mehr Computern (aus dem Code geschlossen, nur hier gemessen).
-- **Fraktion „automatisch“:** Verbündete spielen die Fraktion des Spielers, jeder Gegner bekommt einzeln eine der beiden
-  anderen ausgelost (wie auf allen Karten); zwei Gegner im selben Team können gemischt sein. Frage liegt beim Spieler.
+- **Fraktion „automatisch“** bleibt, wie sie ist (Entscheidung des Spielers 12/2026): Verbündete spielen die Fraktion des
+  Spielers, jeder Gegner bekommt einzeln eine der beiden anderen ausgelost.
 - **Schneeberg-Bild:** verschneite Berge sind das vorhandene Bergbild auf Schneeboden, aufgehellt (`tbSchneeberg`); ein eigenes
   Bild müsste Codex malen (Anmeldung durch den Spieler).
 - **Kachel-Werkstatt:** kein Test vergleicht die Schneeberge dieser Karte pixelgenau mit der eigenen Zeichnung.
