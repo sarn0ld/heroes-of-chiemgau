@@ -124,6 +124,15 @@ Almen am Ende von Steigen: Gotzenalm, Königsbachalm, Priesbergalm, Kührointalm
 Blaueisalm, Reiteralm. Offen für den Bau: Der Süden hat durch das Auflockern viel Wald verloren – fürs Elfengefühl wieder Gehölze mit
 schmalen Waldwegen setzen, vor allem rund um den Zauberwald.
 
+### Karte: Grundlage steht (18.12.2026, nach Grobentwurf 4)
+
+Der Spieler: „Die Grundlage ist sonst super.“ Kleinigkeiten dürfen später angepasst werden, wenn die Geschichte es braucht. Für den Bau gilt noch:
+
+- **Süden wieder dichter bewalden** (Elfenland), mit **schmalen Wegen durch den Wald** – vor allem im und um den Zauberwald.
+- **Kein begehbares Feld ohne Zugang:** über die Salzach **zwei Brücken**; zu jeder Waldlichtung führt ein kleiner Pfad (keine Straße, aber begehbar).
+- Die Planungsbilder (Grobentwurf 1–4) und ihre Skripte liegen nur im Arbeitsordner der Sitzung. Nachbauen lässt sich der Entwurf aus den Angaben in
+  diesem Abschnitt: Rahmen, Orte, Flüsse, Wege, Steige, Almen und die gemessenen Wegzeiten.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
