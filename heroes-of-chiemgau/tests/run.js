@@ -2260,7 +2260,7 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
  eq(r.obj.join(' '),'','Objekte nicht in allen acht Lagen gleich ('+r.nObj+' Abweichungen)');eq(r.bild,8,'die acht Lagen bilden die erste Talhälfte nicht auf alle acht Hälften ab');
  ok(r.felder.every(n=>n===r.felder[0]&&n>300),'begehbare Felder je Talhälfte: '+r.felder);eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
  ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w<Infinity),'Weg Stadt → Festung ungleich: '+r.dbg.weg)});
-T('teams hinterm berg: jede Talhälfte hat das Inventar und etwa die Fläche eines ganzen Tals von „Hinterm Berg“, die drei Linden lehren überall denselben starken Zauber',async pg=>{
+T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ und mindestens dessen Fläche (höchstens das 1,4-Fache), die drei Linden lehren überall denselben starken Zauber',async pg=>{
  const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?'kanzel':/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
   const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return Object.keys(c).sort().map(k=>k+'='+c[k]).join(' ')},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
   window.HB_FEST=1;__start({map:'hinterm',players:P4});const hb={inv:inv(i=>HB.own[i]===0),fl:fl(i=>HB.own[i]===0),dbg:HB.dbg.felder[0]};
@@ -2269,7 +2269,7 @@ T('teams hinterm berg: jede Talhälfte hat das Inventar und etwa die Fläche ein
    lindenS:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>TB.halb[idx(o.x,o.y)]).sort().join()}})()`);
  for(let s=0;s<8;s++)eq(r.inv[s],r.hb.inv,'Inventar der Talhälfte '+s+' (wie ein Tal von „Hinterm Berg“, mit Wächterstärken)');
  ok(/gipfel=4/.test(r.hb.inv)&&/alm=2/.test(r.hb.inv)&&/kanzel=1/.test(r.hb.inv)&&/linden=1/.test(r.hb.inv)&&/hof=1/.test(r.hb.inv)&&/mine:ore=/.test(r.hb.inv),'Vergleichsinventar unvollständig: '+r.hb.inv);
- ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);ok(Math.abs(r.fl[0]/r.hb.fl-1)<=0.1,'Fläche einer Talhälfte '+r.fl[0]+' statt etwa '+r.hb.fl+' (±10 %) wie ein Tal von „Hinterm Berg“');eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
+ ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);ok(r.fl[0]>=r.hb.fl&&r.fl[0]<=r.hb.fl*1.4,'Fläche einer Talhälfte '+r.fl[0]+' – soll mindestens so groß wie ein Tal von „Hinterm Berg“ ('+r.hb.fl+') sein, höchstens das 1,4-Fache');eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
  eq(r.lindenS,'0,1,2,3,4,5,6,7','die drei Linden: je Talhälfte einmal');ok(r.linden.every(l=>l===r.linden[0]&&SPL2.includes(l)),'die drei Linden lehren nicht überall denselben starken Zauber: '+r.linden)});
 T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitte und andere Täler nur am Boss vorbei; alles erreichbar, fixReach mit 1, 2, 4 und 8 Spielern ohne Arbeit',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;

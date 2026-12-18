@@ -1265,11 +1265,11 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
    (sicherer Weg, „erstes Feld“) nur im Norden gerechnet und gespiegelt; TB.dbg.spiegel zählt verbliebene Abweichungen (muss 0 sein). */
 const TB={W:113,H:113,seed:20271,mid:[56,56],rad:15,/* Festung genau in der Mitte (ungerade Größe), Kessel etwa ±15 */
  /* Vorlage = Nordhälfte des Westtals (Achse = Zeile 56); die Südhälfte entsteht gespiegelt. Ellipsen [x,y,rx,ry] mit verrauschtem Rand, Stadt, See vor dem Pass (genau auf der Achse), erstes Passfeld (Tor) */
- form:[[10,22,6.5,8],[11,34,8,8],[15,45,11,8],[22,52,11,5],[12,53,8,4]],stadt:[20,44],see:[25.5,56.5,3.9,3.7],tor:30,
+ form:[[10,22,6.5,8],[11,34,8,8],[15,45,11,8],[22,52,11,5],[12,53,8,4],[6,13,5,5],[26,37,6,4.5],[32,44,5,3.2],[36,47.5,3.5,2.2],[4,44,4,6]],stadt:[20,44],see:[25.5,56.5,3.9,3.7],tor:30,
  /* Fluss auf der Achse: je Spalte, wie weit der Arm von der Achse abweicht (0 = einfacher Fluss, 1 = drei Felder breit, 2 = zwei Arme um eine bewaldete Insel). Der Arm weicht allmählich ab und kehrt zurück:
     linsenförmige Inseln verschiedener Länge (spitz an den Enden), dazwischen breite Stücke ohne Insel; Brücken (Spalten) nur auf geraden, ein Feld breiten Stücken */
  arm:[0,0,1,1,0,0,0,1,2,2,2,2,2,2,1,0,0,0,1,2,2,1],bruecke:[5,16],
- gipfel:[[13,26],[4,33],[5,44],[23,40]],alm:[[8,21],[16,50]],kanzel:[28,50],linden:[11,15],hof:[3,51],mine:[8,48],
+ gipfel:[[13,26],[4,33],[5,44],[23,40]],alm:[[8,21],[16,50]],kanzel:[39,49],linden:[11,15],hof:[3,51],mine:[8,48],
  /* gleiche Reihenfolge wie HB.reg (Boss, Pass, See von dort); tn/kurz = Startstädte [Nordhälfte der Vorlage, Südhälfte]; gn/an = Gipfel und Almen [Nordhälfte…, Südhälfte…] */
  reg:[
   {k:'west',tn:['Aschau im Chiemgau','Sachrang'],kurz:['Aschau','Sachrang'],gn:['Kampenwand','Hochries','Heuberg','Geigelstein','Spitzstein','Klausenberg','Zellerhorn','Laubenstein'],an:['Käseralm','Priener Hütte','Frasdorfer Hütte','Steinlingalm']},
@@ -1308,11 +1308,11 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
    const d=TB.nis.diag;nische(d.n,d.w,q,-1);const i2=P(d.n2[0],d.n2[1],q,-1),i1=P(d.n[0],d.n[1],q,-1);own[i2]=4;T[i2]='snow';/* Kristallmine hinter der Truhe: nur über das Truhenfeld erreichbar */
    for(const [ex,ey] of D8){const j=idx(i2%W+ex,yy(i2)+ey);if(j!==i1&&own[j]===4){own[j]=-1;T[j]='mount';fels[j]=1}}}
   /* Vorlage: welche Felder beansprucht das Westtal in jeder Drehlage? Wo sich zwei Lagen oder Tal und Mitte zu nahe kämen, bleibt ein Grat stehen (wie bei „Hinterm Berg“) */
-  const m0=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=idx(x,y);if(x<Math.min(y,H-1-y)&&form(x,y)+(N(n1,i)-.5)*.7+(N(n4,i)-.5)*.5<1.02)m0.push(i)}
+  const m0=[];for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=idx(x,y);if(x<Math.min(y,H-1-y)&&form(x,y)+(N(n1,i)-.5)*.95+(N(n4,i)-.5)*.6<1.02/* kräftig verrauschter Rand: Buchten und Ausläufer */)m0.push(i)}
   for(const i of m0)for(let q=0;q<4;q++){const j=rI(i,q);cand[j]=cand[j]===-1||cand[j]===q?q:-2}
   const zone=i=>{if(cand[i]!==0)return false;const x=i%W,y=yy(i);if(x<2||y<2||x>W-3||y>H-3)return false;
    for(let ey=-2;ey<=2;ey++)for(let ex=-2;ex<=2;ex++){const j=idx(x+ex,y+ey);if(own[j]===4||(cand[j]!==-1&&cand[j]!==0))return false}return true},vorl=i=>own[i]<0&&cand[i]>=-1&&cand[i]<=0/* Fels der Vorlage, den keine andere Lage beansprucht */;
-  for(const i of m0)if(zone(i)){own[i]=0;T[i]=N(n2,i)>0.75?'forest':'grass'}
+  for(const i of m0)if(zone(i)){own[i]=0;T[i]=N(n2,i)>0.75?'forest':N(n3,i)>0.8?'mount'/* einzelne Felsköpfe im Tal */:'grass'}
   for(const [x,y] of TB.gipfel)for(const cy of [y+.5,H-y-.5])ell(x+.5,cy,1.6,1.3,i=>{if(own[i]===0||vorl(i)){T[i]='mount';fels[i]=1}});
   /* Stadt und Torzugang frei */
   {const auf=i=>{if(!zone(i))return;own[i]=0;if(!pas(i))T[i]='grass';fels[i]=0;keep[i]=1};for(const s of [0,1]){ell(tx+.5,s?H-ty-.5:ty+.5,3.2,3.2,auf);ell(X0-.5,s?H-A+1.5:A-.5,1.6,1.6,auf)}}
@@ -1360,7 +1360,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
   for(let i=0;i<W*H;i++)if(own[i]>=0&&own[i]<4&&T[i]==='grass'&&n3[i]<0.24)T[i]='dirt';
   {const d=new Int16Array(W*H).fill(99),q=[];for(let i=0;i<W*H;i++)if(pas(i)&&own[i]<5){d[i]=0;q.push(i)}
    for(let k=0;k<q.length;k++){const u=q[k],ux=u%W,uy=yy(u);for(const [dx,dy] of D8){if(!inMap(ux+dx,uy+dy))continue;const v=idx(ux+dx,uy+dy);if(d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}}}
-   for(let i=0;i<W*H;i++)if(T[i]==='mount'&&!fels[i]&&d[i]+(n4[i]-.5)*3.2<=2.9)T[i]='forest'}
+   for(let i=0;i<W*H;i++)if(T[i]==='mount'&&!fels[i]&&own[i]<0/* Felsköpfe im Tal bleiben Fels */&&d[i]+(n4[i]-.5)*3.2<=3.5/* breiter Bergwald: nackter Fels nur als Kern der Grate, an Gipfeln und am Rand */)T[i]='forest'}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
   TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
