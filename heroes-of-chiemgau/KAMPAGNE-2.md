@@ -165,6 +165,22 @@ oder die Zeit abläuft. Vorschlag von Claude (im Gespräch, offen): acht Kapitel
 wieder gut (kein Gegner, Aufgaben der drei Elfenorte) · IV Wettlauf der zwei Elfenhelden · V Sisi und Paracelsus · VI David bei den
 Lehrmeisterinnen (kein Gegner, Hinweise) · VII Julebär sucht die Raben (ausweichen statt kämpfen) · VIII Finale.
 
+### Nachtrag zu den Kapiteln (18.12.2026, Rückmeldung auf den Vorschlag mit acht Kapiteln)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Kapitel I (Juli) | **Juli nimmt Sägewerke ein, die im Wald liegen; daraufhin wird der Wald rundherum auf der Karte zu Wiese.** Dazwischen lauern immer wieder die Elfen. (Statt Schneise entlang markierter Bäume) |
+| Raben statt Tage | Gefällt („witzig“) |
+| „Juli macht es wieder gut“ | **Gestrichen** – das Kapitel ist unrund. Das Lustige am Zusammenprall muss anders unterkommen |
+| Zwei Elfenhelden | **Wettlauf um alle Sägewerke und Behausungen** (Sägewerke statt Minen); **ab einer bestimmten Zahl stoßen sie auf starken Widerstand** |
+| Paracelsus | **Findet die Zutaten auf den Almen im Elfenland nur, bringt sie nirgends hin** – damit es nicht dem Abt-Kapitel gleicht |
+| Sisi | **Eigenes weiteres Kapitel: Sisi nimmt den Berg ein, um den Kaiser zu wecken** |
+| Lehrmeisterinnen | Wird auch ohne Gegner gut. **David und Julebär werden zusammen gespielt, beide als Helden.** Schnitzeljagd ja, aber **keine Marterl** als Hinweisgeber |
+| Julebärs Raben-Kapitel | Kann sich der Spieler nicht vorstellen – **entfällt** |
+| Den Kaiser spielen | **Gefällt besser:** Der böse König startet ganz mächtig und spielt gegen alle. Oder: er ist plötzlich mächtig, und man spielt noch einmal Sisi. **Noch überlegen** |
+| Salzgräfin | Idee: **„Stadt ausbauen“ als Ziel für die Gräfin** – alles ausbauen, bevor jemand kommt (noch vage) |
+| Weitere Ziele | **Durchhalten** gefällt. **Verbot** grundsätzlich ja, aber nur wenn es passt (das Beispiel „David ohne Skateboard“ nicht) |
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
