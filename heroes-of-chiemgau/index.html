@@ -1289,7 +1289,11 @@ const TB={W:113,H:113,seed:20271,mid:[56,56],rad:15,/* Festung genau in der Mitt
   {k:'nord',tn:['Traunstein','Marquartstein'],kurz:['Traunstein','Marquartstein'],gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg','Friedenrath','Haberspitz','Zwölferspitz','Schnappenberg'],an:['Staudacher Alm','Piesenhausener Hochalm','Agergschwendalm','Jochbergalm']},
   {k:'sued',tn:['Kufstein','Walchsee'],kurz:['Kufstein','Walchsee'],gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn','Unterberghorn','Wandberg','Brennkopf','Naunspitze'],an:['Gwirchtalm','Stallenalm','Ottenalm','Winkelalm']}]};
 /* Stellschrauben (let: Messungen setzen sie per SET=…): TB_WACHE = [Stufe, Faktor] der Achswächter [Brücke Talende, Brücke Talmitte, Tor]; TB_FESTUNG = Garnison der Festung als Vielfaches des Pass-Bosses zu Beginn; TB_MITTE = Faktoren der Wächter vor [Goldmine, Artefakt, Schatz mit Kristallmine] */
-let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=2,TB_MITTE=[3,3,4];
+let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_LUECKEN=8/* Lücken zwischen den Buchten je Talhälfte */,TB_LUECKE_MIN=5/* nur wo der Weg außen herum mindestens so viele Schritte länger ist */,TB_NISCHE=250/* bewachte Dinge eher in Nischen: Abzug je Feld, das der Wächter neu sperrt (in Hundertsteln eines Schritts) */,TB_SPERRE=0/* so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=2,TB_MITTE=[3,3,4];
+/* Zugabe je Talhälfte zum Inventar aus HB_INV (Rückmeldung des Spielers 12/2026: zu wenig zu finden, zu wenig neutrale Einheiten): [Art, Entfernung, Sorte bzw. Artefakt-Nr., Menge, Wächterstufe, Wächterfaktor].
+   Ohne Wächterstufe liegt der Fund frei (kleine Haufen nahe der Stadt, für die ersten Tage und Zweithelden), die reicheren weiter weg mit Wächter. Keine Minen (die Hälfte hat schon sechs) */
+const TB_MEHR=[['res',3,'wood',5],['res',4,'ore',5],['res',5,'gold',500],['chest',7],['res',8,'wood',6],['res',10,'crystal',3],['res',12,'gold',600],
+ ['res',14,'ore',12,3],['chest',16,0,0,3,1.2],['res',18,'gold',1500,4],['res',20,'crystal',7,4,1.2],['chest',22,0,0,4,1.3],['res',24,'wood',15,5],['art',26,6,0,5,1.3]];
 /* Feld um q Vierteldrehungen im Uhrzeigersinn um die Festung drehen bzw. an der Achse des Westtals spiegeln */
 function tbRot(x,y,q){for(;q>0;q--)[x,y]=[TB.W-1-y,x];return [x,y]}
 function tbSp(x,y){return [x,TB.H-1-y]}
@@ -1306,7 +1310,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
  HB.reg.forEach((H0,r)=>{const R=TB.reg[r];R.q=H0.q;R.boss=H0.boss;R.pn=H0.pn;R.see=H0.see;
   R.gipfel=R.gn.map((n,k)=>{const [x,y]=TB.gipfel[k&3];return [n,...tbRot(x,k<4?y:H-1-y,R.q)]})});
  campSeeded(TB.seed,()=>{const n1=noise(W,H,6),n2=noise(W,H,4),n3=noise(W,H,7),n4=noise(W,H,5),N=(n,i)=>n[idx(i%W,Math.min(yy(i),H-1-yy(i)))]/* gefaltete Zeile: Süden = Spiegelbild des Nordens */,
-   keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),cand=new Int8Array(W*H).fill(-1),insel=new Uint8Array(W*H);let konflikt=0;
+   keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),cand=new Int8Array(W*H).fill(-1),insel=new Uint8Array(W*H),luecken=[]/* Felder je Lücke zwischen den Buchten */;let konflikt=0;
   T.fill('mount');
   /* Mitte: ganz verschneiter Kessel */
   for(let dy=-18;dy<=18;dy++)for(let dx=-18;dx<=18;dx++)if(tbKessel(dx,dy)){const i=idx(mx+dx,my+dy);own[i]=4;T[i]='snow'}
@@ -1351,6 +1355,27 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
    for(let v=b;v>=0;v=pv[v])for(const j of [v,sp(v)]){own[j]=0;if(!pas(j)){T[j]='grass';fels[j]=0}}}
   /* abgeschnittene Flecken einer Hälfte zuwachsen lassen (im Norden bestimmt, gespiegelt) */
   {const d=hbDist(idx(tx,ty),v=>own[v]===0&&yy(v)<A);for(let i=0;i<W*H;i++)if(yy(i)<A&&own[i]===0&&pas(i)&&d[i]===Infinity){T[i]='forest';T[sp(i)]='forest'}}
+  /* Lücken zwischen den Buchten (Rückmeldung des Spielers 12/2026: man soll auch ohne Kampf von Bucht zu Bucht kommen): wo zwei Stellen der Nordhälfte nur durch einen dünnen Riegel (1–4 Felder)
+     getrennt sind, der Weg außen herum aber weit ist, wird der Riegel 2–3 Felder breit geöffnet – die größte Abkürzung zuerst, TB_LUECKEN-mal, nicht zu nah an einer früheren Lücke. Geöffnet wird nur weit
+     weg von Fluss, Pass, Mitte und der Grenze zum Nachbartal (Dreieck x < y−2), also bleibt die Hälfte nach außen dicht. Ohne Zufallszahlen (sonst verschöbe sich die Zierde danach); gespiegelt */
+  {const auf=i=>{const x=i%W,y=yy(i);if(y<3||y>A-5||x<2||x>=y-2||pas(i)||T[i]==='water'||insel[i]||keep[i]||fels[i])return false;
+    for(let ey=-2;ey<=2;ey++)for(let ex=-2;ex<=2;ex++){const j=idx(x+ex,y+ey);if(own[j]===4||own[j]>=5||(cand[j]!==-1&&cand[j]!==0))return false}return true};
+   const tal=i=>own[i]===0&&pas(i)&&yy(i)<A,dd=new Int16Array(W*H),ds=new Int32Array(W*H),Q=new Int32Array(W*H);let st=0;
+   /* Schritte von a zu den Zielen zs (Breitensuche, endet, sobald alle Ziele erreicht sind; Stempel statt neuer Felder) */
+   const schritte=(a,zs)=>{const g=++st;let n=1,rest=zs.length;ds[a]=g;dd[a]=0;Q[0]=a;for(let k=0;k<n&&rest;k++){const u=Q[k],ux=u%W,uy=yy(u);for(const [dx,dy] of D8){const v=idx(ux+dx,uy+dy);if(ds[v]===g||!tal(v))continue;ds[v]=g;dd[v]=dd[u]+1;Q[n++]=v;if(zs.includes(v))rest--}}return v=>ds[v]===g?dd[v]:99};
+   const offen=[];luecken.length=0;TB.luecke=new Uint8Array(W*H);/* Felder der Lücken (Vorlage, Nordhälfte): landmarksTB stellt dort keine Wächter hin */
+   for(let n=0;n<TB_LUECKEN;n++){let best=null,bw=TB_LUECKE_MIN-1;
+    for(let a=0;a<W*H;a++){if(!tal(a))continue;const ax=a%W,ay=yy(a),kand=[];
+     for(const [dx,dy] of D8){if(dx<0||(dx===0&&dy<0))continue;/* jede Richtung nur einmal je Paar */const zw=[];let b=-1;
+      for(let k=1;k<=5;k++){const x=ax+dx*k,y=ay+dy*k;if(!inMap(x,y))break;const c=idx(x,y);if(tal(c)){if(k>1)b=c;break}if(k===5||!auf(c))break;zw.push(c)}
+      if(b<0||offen.some(([ox,oy])=>Math.hypot(ox-(ax+b%W)/2,oy-(ay+yy(b))/2)<7))continue;kand.push({zw,dx,dy,b})}
+     if(!kand.length)continue;const d=schritte(a,kand.map(k=>k.b));
+     for(const {zw,dx,dy,b} of kand){const w=d(b)-zw.length-1-(dx&&dy?1:0)/* schräge Lücken sind schmaler */;if(w>bw){bw=w;best={zw,dx,dy,m:[(ax+b%W)/2,(ay+yy(b))/2]}}}}
+    if(!best)break;offen.push(best.m);
+    /* Riegel öffnen, dazu je Feld ein Nachbar quer zur Lücke (Seite nach dem gefalteten Rauschen: unregelmäßig), in der Mitte beide – 2–3 Felder breit */
+    const {dx,dy}=best,seite=dx&&dy?[[dx,0],[0,dy]]/* schräg: die beiden geraden Nachbarn füllen die Treppe */:[[-dy,dx],[dy,-dx]],neu=[];
+    best.zw.forEach((c,k)=>{neu.push(c);const mitte=k===best.zw.length>>1,s=N(n4,c)>.5?0:1;for(const e of mitte?[0,1]:[s]){const j=idx(c%W+seite[e][0],yy(c)+seite[e][1]);if(auf(j))neu.push(j)}});
+    for(const c of neu){TB.luecke[c]=1;for(const j of [c,sp(c)]){own[j]=0;T[j]='grass';fels[j]=0}}luecken.push(neu.length)}}
   /* Startstadt der Nordhälfte: am gewünschten Ort, rundum frei; die Südstadt gespiegelt */
   const frei=i=>{const x=i%W,y=yy(i);return y<A-1&&own[i]===0&&pas(i)&&D8.every(([dx,dy])=>{const j=idx(x+dx,y+dy);return own[j]===0&&pas(j)})};
   let st=idx(tx,ty);{let bs=1e9;for(let y=ty-6;y<=ty+6;y++)for(let x=tx-6;x<=tx+6;x++){const i=idx(x,y);if(!frei(i))continue;const s=Math.hypot(x-tx,y-ty);if(s<bs){bs=s;st=i}}}
@@ -1380,7 +1405,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
     const r=Math.hypot(i%W-mx,yy(i)-my),zen=clamp((TB.rad+16-r)/12,0,1),kamm=1-2*Math.abs(n5[i]-.5),sc=.55*kamm+.45*n6[i]+.42*zen-(d[i]<=1?.5:d[i]===2?.18:0)-(r<=TB.rad+5?.22:0)/* direkt am Kessel eingestreuter Winterwald */;
     if(sc<=TB_FELS)T[i]='forest'}}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
-  TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
+  TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,luecken,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
  TB.reg.forEach(R=>{for(const [n,x,y] of R.gipfel)L.push({t:n,x:x+.5,y:y+1.15,k:'mount'});
   const [lx,ly]=tbRot(Math.floor(TB.see[0]),Math.floor(TB.see[1]),R.q);L.push({t:R.see,x:lx+.5,y:ly+.5,k:'lake2'});
@@ -1388,12 +1413,12 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
  L.push({t:'Zahmer Kaiser',x:18.5,y:112.2,k:'region2'},{t:'Loferer Steinberge',x:96,y:112.2,k:'region2'},{t:'Chiemgauer Alpen',x:30,y:1.2,k:'region2'}/* nicht über der Quelle des Nordtals (Kartenmitte) */);
  return towns}
 /* Inventar: Plätze nur in der Nordhälfte des Westtals gesucht (Wegentfernung ab der Nordstadt, nur innerhalb der Hälfte), put setzt jedes Objekt in alle acht Lagen
-   (4 Drehungen × Spiegelung); je Talhälfte so viel wie ein ganzes Tal von „Hinterm Berg“. Achswächter (Brücken, Tor) und Boss je Tal einmal; die Mitte in allen acht Lagen gleich */
+   (4 Drehungen × Spiegelung); je Talhälfte so viel wie ein ganzes Tal von „Hinterm Berg“ plus die Zugabe TB_MEHR. Achswächter (Brücken, Tor) und Boss je Tal einmal; die Mitte in allen acht Lagen gleich */
 function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,[mx,my]=TB.mid,A=my,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p,
  rI=(i,q)=>{const [x,y]=tbRot(i%W,(i/W)|0,q);return idx(x,y)},sp=i=>{const [x,y]=tbSp(i%W,(i/W)|0);return idx(x,y)},yy=i=>(i/W)|0;
  const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
  const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP)),INV=HB_INV;
- const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null);/* je Partie ausgelost, in allen Tälern und Hälften gleich */
+ const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null),wahl2=TB_MEHR.map(e=>e[4]?uT(e[4]):null);/* je Partie ausgelost, in allen Tälern und Hälften gleich */
  const frei8=i=>{const x=i%W,y=yy(i);return D8.every(([dx,dy])=>!inMap(x+dx,y+dy)||!occ[idx(x+dx,y+dy)])},pnb=i=>{const x=i%W,y=yy(i);let c=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy)))c++;return c};
  const t=towns.find(o=>o.name===TB.reg[0].tn[0]),D=hbDist(idx(t.x,t.y),v=>own[v]===0&&halb[v]===0),tor=idx(TB.tor,A);let far=0;for(let i=0;i<W*H;i++)if(halb[i]===0&&own[i]===0&&D[i]<Infinity&&D[i]>far)far=D[i];
  const stauch=Math.min(1.2,(far-250)/(INV[INV.length-1][1]*100))/* bis ans Ende der Hälfte verteilen, höchstens ein Fünftel weiter */;TB.dbg.far=Math.round(far);
@@ -1401,21 +1426,51 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
  const putA=(i,f)=>TB.reg.forEach(R=>{const j=rI(i,R.q);occ[j]=1;at(j,f(R,j))});/* auf der Achse: je Tal einmal */
  const steg=i=>{const x=i%W,y=yy(i);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const t=G.terr[idx(x+dx,y+dy)];if(t==='bridge'||t==='road')return true}return false};/* Brücken und Brückenköpfe bleiben frei */
  const pfadN=(i,r)=>{const x=i%W,y=yy(i);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(inMap(x+dx,y+dy)&&TB.pfad[idx(x+dx,y+dy)])return true;return false};/* Abstand zum sicheren Weg Stadt → Tor */
- const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&!TB.pfad[i]&&(!block||pnb(i)>=7);
+ const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&R0[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&!TB.pfad[i]&&!TB.luecke[i]&&(!block||pnb(i)>=7);
  const streu=i=>(Math.imul(i+977,2654435761)>>>8)%160;/* fester Zufall je Feld: sonst lägen alle Funde in einer Reihe genau in Zeile und Spalte der Stadt */
- const platz=(d,block,mon)=>{const z=d*100*stauch;let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block)||(mon&&pfadN(i,1)))continue;const s=Math.abs(D[i]-z)+streu(i);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
- const nah=(x,y,block)=>{let best=-1,bs=1e9;for(let i=0;i<W*H;i++){if(!ok(i,block))continue;const s=Math.hypot(i%W-x,yy(i)-y);if(s<bs){bs=s;best=i}}if(best>=0)occ[best]=1;return best};
- const wacht=(i,u,n)=>{const x=i%W,y=yy(i);let best=-1,bs=1e9;for(const [dx,dy] of D8){if(!inMap(x+dx,y+dy))continue;const j=idx(x+dx,y+dy);if(own[j]!==0||halb[j]!==0||!pas(j)||occ[j]||pfadN(j,1))continue;if(D[j]<bs){bs=D[j];best=j}}if(best>=0){occ[best]=1;put(best,()=>({type:'mon',t:u,n}))}};
- TB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y,true);if(i>=0)put(i,(R,j,h)=>({type:'stone',name:'Gipfelkreuz '+R.gn[h*4+k]}))});
- TB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0)put(i,(R,j,h)=>({type:'camp',alm:1,name:R.an[h*2+k]}))});
- {const u6=uT(6),u4=uT(4);let i=nah(TB.kanzel[0],TB.kanzel[1])/* nahe am Tor: deckt Pass und Boss auf */;if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));
-  {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp2=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(TB.linden[0],TB.linden[1]);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp:sp2}));wacht(i,u5,mN(5,1.2))}}
-  i=nah(TB.hof[0],TB.hof[1],true);if(i>=0){put(i,(R,j,h)=>({type:'castle',hof:1,name:'Einödhof '+R.kurz[h],img:'hb-einoedhof'}));wacht(i,u6,mN(6,2))}
-  i=nah(TB.mine[0],TB.mine[1],true);if(i>=0){put(i,(R,j,h)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+R.kurz[h]}));wacht(i,u4,mN(4,1.2))}}
- INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block,a==='mon');if(i<0)return;
-  put(i,(R,j,h)=>a==='mon'?{type:'mon',t:wahl[k],n:mN(v,f)}:a==='res'?{type:'res',kind:v,amt:e[3]}:a==='mine'?{type:'mine',kind:v,owner:-1,name:mineName(v)+' '+R.kurz[h]}:a==='chest'?{type:'chest'}:
-   a==='art'?{type:'art',a:artK[v]}:a==='shrine'?{type:'shrine',sp:spK[0]}:a==='well'?{type:'well'}:{type:a,name:a==='chapel'?'Wallfahrtskapelle':'Maibaum '+R.kurz[h]});
-  if(a!=='res'&&a!=='mon'&&g)wacht(i,wahl[k],mN(g,f))});
+ /* Weg ohne Kampf (Rückmeldung des Spielers 12/2026: nicht überall braucht man einen Helden mit Armee): Felder neben einer Kreatur und bleibende Objekte sperren, R0 = was von der Stadt aus ohne Kampf erreichbar ist
+    (nur die Vorlage-Hälfte, die anderen sieben sind gleich). Eine neue Kreatur oder ein bleibendes Objekt darf davon außer den Feldern, die es selbst belegt oder bewacht, höchstens TB_SPERRE abschneiden –
+    Kreaturen bewachen Dinge, keine Durchgänge. Die Felder neben den Achswächtern (Brücken, Tor) sperren von Anfang an */
+ const ts=idx(t.x,t.y),hf=[],zo=new Uint8Array(W*H),blk=new Uint8Array(W*H),Q=new Int32Array(W*H),um=(j,f)=>{const x=j%W,y=yy(j);for(let ey=-1;ey<=1;ey++)for(let ex=-1;ex<=1;ex++)f(idx(x+ex,y+ey))};
+ for(let i=0;i<W*H;i++)if(halb[i]===0&&pas(i))hf.push(i);
+ const hm=new Uint8Array(W*H),mk=new Int32Array(W*H),spM=new Int32Array(W*H),R0=new Uint8Array(W*H);let gen=0;for(const i of hf)hm[i]=1;/* Stempel statt neuer Felder je Suche: die Suche läuft einige tausend Mal */
+ const sicher=s=>{const g=++gen;let n=1;mk[ts]=g;Q[0]=ts;for(let k=0;k<n;k++){const u=Q[k],ux=u%W,uy=yy(u);for(const [dx,dy] of D8){const v=idx(ux+dx,uy+dy);if(mk[v]===g||!hm[v]||zo[v]||blk[v]||(s&&spM[v]===s))continue;mk[v]=g;Q[n++]=v}}return g};
+ const neuR0=()=>{const g=sicher(0);for(const v of hf)R0[v]=mk[v]===g?1:0};
+ const verlust=(wj,ding)=>{const s=++gen;if(wj>=0)um(wj,v=>{spM[v]=s});if(ding>=0)spM[ding]=s;const g=sicher(s);let n=0;for(const v of hf)if(R0[v]&&mk[v]!==g&&spM[v]!==s)n++;return n};/* abgeschnitten: Wächter auf wj, bleibendes Objekt auf ding */
+ neuR0();
+ for(const x of TB.bruecke){const i=idx(x,A);if(G.terr[i]==='bridge')um(i,v=>{zo[v]=1})}um(tor,v=>{zo[v]=1});neuR0();
+ /* Wachplatz neben einem Ding: kein anderes Objekt daneben (sonst bewachte er es mit), nicht am sicheren Weg; zuerst wenig abschneiden, dann auf der Seite zur Stadt */
+ const lueN=j=>{let n=false;um(j,v=>{if(TB.luecke[v])n=true});return n};/* die Lücken zwischen den Buchten bleiben unbewacht */
+ const zneu=j=>{let n=0;um(j,v=>{if(halb[v]===0&&pas(v)&&!zo[v]&&!blk[v])n++});return n};/* so viele Felder sperrt ein Wächter auf j neu */
+ const wNeu=i=>{let m=9;for(const [dx,dy] of D8){const j=idx(i%W+dx,yy(i)+dy);if(halb[j]===0&&pas(j)&&!occ[j]&&!zo[j]&&!steg(j)&&!pfadN(j,1)&&!lueN(j))m=Math.min(m,zneu(j))}return m};/* kleinste neue Wachzone eines Dings auf i */
+ const wachPlatz=(i,dauer)=>{const x=i%W,y=yy(i);let best=-1,bs=1e9,bl=0;for(const [dx,dy] of D8){const j=idx(x+dx,y+dy);if(halb[j]!==0||!pas(j)||occ[j]||zo[j]||steg(j)||pfadN(j,1)||lueN(j))continue;let frei=true;um(j,v=>{if(v!==i&&v!==j&&occ[v])frei=false});if(!frei)continue;
+   const l=verlust(j,dauer?i:-1),s=l*1e6+zneu(j)*TB_NISCHE+D[j];if(s<bs){bs=s;best=j;bl=l}}return {j:best,l:best<0?1e9:bl}};
+ const wacht=(i,u,n)=>{const {j}=wachPlatz(i,false);if(j<0){TB.dbg.ohneWache=(TB.dbg.ohneWache||0)+1;return false}occ[j]=1;put(j,()=>({type:'mon',t:u,n}));um(j,v=>{zo[v]=1});neuR0();return true};
+ const dauerhaft=i=>{blk[i]=1;neuR0()};/* Mine, Brunnen, Schrein … bleiben stehen und sperren ihr Feld */
+ /* Platz für ein Ding in Entfernung d (Wegentfernung ab der Stadt): mit Wächter nur, wo der Wächter nichts abschneidet; bewachte Dinge eher in Nischen (weniger begehbare Nachbarn, kleinere Wachzone) */
+ const platz=(d,block,g)=>{const z=d*100*stauch,c=[];for(const i of hf)if(ok(i,block))c.push([Math.abs(D[i]-z)+streu(i)+(g?wNeu(i)*TB_NISCHE:0),i]);c.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  let best=-1,bl=1e9;for(const [,i] of c.slice(0,g||block?40:1)){const l=g?wachPlatz(i,block).l:block?verlust(-1,i):0;if(l<bl){bl=l;best=i}if(l<=TB_SPERRE)break}
+  if(best>=0)occ[best]=1;return best};
+ const nah=(x,y,w)=>{const c=hf.filter(i=>ok(i,true)).map(i=>[Math.hypot(i%W-x,yy(i)-y),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const [,i] of c)if(verlust(-1,i)<=TB_SPERRE&&(!w||wachPlatz(i,true).l<=TB_SPERRE)){occ[i]=1;return i}return -1};
+ TB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0){put(i,(R,j,h)=>({type:'stone',name:'Gipfelkreuz '+R.gn[h*4+k]}));dauerhaft(i)}});
+ TB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0){put(i,(R,j,h)=>({type:'camp',alm:1,name:R.an[h*2+k]}));dauerhaft(i)}});
+ {const u6=uT(6),u4=uT(4);let i=nah(TB.kanzel[0],TB.kanzel[1])/* nahe am Tor: deckt Pass und Boss auf */;if(i>=0){put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));dauerhaft(i)}
+  {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp2=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(TB.linden[0],TB.linden[1],1);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp:sp2}));dauerhaft(i);wacht(i,u5,mN(5,1.2))}}
+  i=nah(TB.hof[0],TB.hof[1],1);if(i>=0){put(i,(R,j,h)=>({type:'castle',hof:1,name:'Einödhof '+R.kurz[h],img:'hb-einoedhof'}));dauerhaft(i);wacht(i,u6,mN(6,2))}
+  i=nah(TB.mine[0],TB.mine[1],1);if(i>=0){put(i,(R,j,h)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+R.kurz[h]}));dauerhaft(i);wacht(i,u4,mN(4,1.2))}}
+ /* Inventar eines Tals von „Hinterm Berg“ (HB_INV) und die Zugabe dieser Karte (TB_MEHR) nach Entfernung gemischt; erst alle Dinge, dann die frei stehenden Kreaturen aus HB_INV als Wächter an Dinge */
+ const liste=[...INV.map((e,k)=>({a:e[0],d:e[1],v:e[2],g:e[0]==='res'||e[0]==='mon'?0:e[3],f:e[4],amt:e[0]==='res'?e[3]:0,u:wahl[k],mon:e[0]==='mon'?e:null})),
+  ...TB_MEHR.map((e,k)=>({a:e[0],d:e[1],v:e[2],amt:e[3],g:e[4],f:e[5],u:wahl2[k],frei:!e[4]}))].map((o,k)=>({...o,k})).sort((a,b)=>a.d-b.d||a.k-b.k),funde=[];
+ for(const o of liste){if(o.mon)continue;const {a,v,g,f}=o,block=a!=='res'&&a!=='chest'&&a!=='art',i=platz(o.d,block,g);if(i<0)continue;
+  put(i,(R,j,h)=>a==='res'?{type:'res',kind:v,amt:o.amt}:a==='mine'?{type:'mine',kind:v,owner:-1,name:mineName(v)+' '+R.kurz[h]}:a==='chest'?{type:'chest'}:
+   a==='art'?{type:'art',a:artK[v]||artK[0]}:a==='shrine'?{type:'shrine',sp:spK[0]}:a==='well'?{type:'well'}:{type:a,name:a==='chapel'?'Wallfahrtskapelle':'Maibaum '+R.kurz[h]});
+  if(block)dauerhaft(i);const w=g?wacht(i,o.u,mN(g,f)):false;if(!block||a==='well'||a==='chapel'||a==='maypole')funde.push({i,frei:o.frei||(a==='res'&&o.amt<(v==='gold'?800:v==='crystal'?5:10)),w})/* kleine Haufen bleiben unbewacht */}
+ TB.dbg.ohneFund=0;/* frei stehende Kreaturen aus HB_INV: an das unbewachte Ding (Truhe, starker Haufen, Brunnen, Kapelle, Maibaum; nicht direkt vor der Stadt), dessen Entfernung am besten passt */
+ for(const o of liste){if(!o.mon)continue;const z=o.d*100*stauch,c=funde.filter(q=>!q.w&&!q.frei&&D[q.i]>=500).map(q=>[Math.abs(D[q.i]-z)+streu(q.i)+wNeu(q.i)*TB_NISCHE,q]).sort((p,q)=>p[0]-q[0]||p[1].i-q[1].i).map(p=>p[1]);
+  let fertig=false;for(const q of c){const {j,l}=wachPlatz(q.i,false);if(j>=0&&l<=TB_SPERRE){q.w=wacht(q.i,o.u,mN(o.v,o.mon[4]));fertig=true;break}}
+  if(!fertig){TB.dbg.ohneFund++;const i=platz(o.d,true,0);if(i>=0){occ[i]=0;if(!zo[i]&&!pfadN(i,1)&&!lueN(i)&&verlust(i,-1)<=TB_SPERRE){occ[i]=1;put(i,()=>({type:'mon',t:o.u,n:mN(o.v,o.mon[4])}));um(i,v=>{zo[v]=1});neuR0()}}}}
+ /* Kontrollzahl: ohne Kampf erreichbare Felder der Hälfte (bleibende Objekte zählen mit, wenn man sie von einem solchen Feld aus besuchen kann und sie nicht bewacht sind) */
+ {let n=0;for(const v of hf)if(R0[v]||(blk[v]&&!zo[v]&&D8.some(([dx,dy])=>R0[idx(v%W+dx,yy(v)+dy)])))n++;TB.dbg.sicher=[n,hf.length]}
  /* Achse: Wächter auf den Brücken (Talende schwächer, Talmitte stärker) und auf dem Tor, der Boss mitten im Pass – alle stehen auf ihrem Feld und sperren es */
  {const uw=TB_WACHE.map(([s])=>uT(s)),wn=k=>mN(TB_WACHE[k][0],TB_WACHE[k][1]);TB.bruecke.forEach((x,k)=>{const i=idx(x,A);if(G.terr[i]==='bridge')putA(i,()=>({type:'mon',t:uw[k],n:wn(k),wache:1}))});
   TB.reg.forEach(R=>{occ[R.cells[0]]=1;at(R.cells[0],{type:'mon',t:uw[2],n:wn(2),wache:1});const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(1,Math.round(HB_BOSS*dm)),boss:1})})}

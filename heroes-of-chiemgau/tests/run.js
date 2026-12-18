@@ -2289,17 +2289,60 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
  eq(r.obj.join(' '),'','Objekte nicht in allen acht Lagen gleich ('+r.nObj+' Abweichungen)');eq(r.bild,8,'die acht Lagen bilden die erste Talhälfte nicht auf alle acht Hälften ab');
  ok(r.felder.every(n=>n===r.felder[0]&&n>300),'begehbare Felder je Talhälfte: '+r.felder);eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
  ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w<Infinity),'Weg Stadt → Festung ungleich: '+r.dbg.weg)});
-T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ und mindestens dessen Fläche (höchstens das 1,4-Fache), die drei Linden lehren überall denselben starken Zauber',async pg=>{
+T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ plus die Zugabe TB_MEHR (Funde und ihre Wächter, keine Minen), mindestens dessen Fläche (höchstens das 1,4-Fache) und dichter Verteiltes als dort; die drei Linden lehren überall denselben starken Zauber',async pg=>{
  const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?'kanzel':/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
-  const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return Object.keys(c).sort().map(k=>k+'='+c[k]).join(' ')},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
-  window.HB_FEST=1;__start({map:'hinterm',players:P4});const hb={inv:inv(i=>HB.own[i]===0),fl:fl(i=>HB.own[i]===0),dbg:HB.dbg.felder[0]};
+  const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return c},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
+  window.HB_FEST=1;__start({map:'hinterm',players:P4});const hb={inv:inv(i=>HB.own[i]===0),fl:fl(i=>HB.own[i]===0)};
   __start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const S=[0,1,2,3,4,5,6,7];
-  return {hb,inv:S.map(s=>inv(i=>TB.halb[i]===s)),fl:S.map(s=>fl(i=>TB.halb[i]===s)),dbg:TB.dbg.felder,linden:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>o.sp),
-   lindenS:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>TB.halb[idx(o.x,o.y)]).sort().join()}})()`);
- for(let s=0;s<8;s++)eq(r.inv[s],r.hb.inv,'Inventar der Talhälfte '+s+' (wie ein Tal von „Hinterm Berg“, mit Wächterstärken)');
- ok(/gipfel=4/.test(r.hb.inv)&&/alm=2/.test(r.hb.inv)&&/kanzel=1/.test(r.hb.inv)&&/linden=1/.test(r.hb.inv)&&/hof=1/.test(r.hb.inv)&&/mine:ore=/.test(r.hb.inv),'Vergleichsinventar unvollständig: '+r.hb.inv);
- ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);ok(r.fl[0]>=r.hb.fl&&r.fl[0]<=r.hb.fl*1.4,'Fläche einer Talhälfte '+r.fl[0]+' – soll mindestens so groß wie ein Tal von „Hinterm Berg“ ('+r.hb.fl+') sein, höchstens das 1,4-Fache');eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
+  /* Zugabe als Kategorien: Funde wie in cat, die Wächter nur gezählt (ihre Stärke kommt aus mN wie bei allen anderen) */
+  const mehr={};let mehrW=0;for(const e of TB_MEHR){const k=e[0]==='res'?'res:'+e[2]+e[3]:e[0];mehr[k]=(mehr[k]||0)+1;if(e[4])mehrW++}
+  /* Differenz Talhälfte − Tal von „Hinterm Berg“: alles von dort muss da sein (mit gleichen Wächterstärken), übrig nur die Zugabe */
+  const diff=S.map(s=>{const c=inv(i=>TB.halb[i]===s),f=[];for(const k in hb.inv){if((c[k]||0)<hb.inv[k])f.push('fehlt '+k);c[k]=(c[k]||0)-hb.inv[k]}
+   let mon=0;for(const k in c){if(!c[k])continue;if(/^mon:/.test(k)){mon+=c[k];continue}if(c[k]!==(mehr[k]||0))f.push(k+' '+c[k]+' statt '+(mehr[k]||0))}for(const k in mehr)if(!c[k])f.push('fehlt Zugabe '+k);
+   if(mon!==mehrW)f.push('zusätzliche Kreaturen '+mon+' statt '+mehrW);return f.join(', ')});
+  const hbS=Object.keys(hb.inv).sort().map(k=>k+'='+hb.inv[k]).join(' '),zahl=(c,re)=>Object.keys(c).filter(k=>re.test(k)).reduce((a,k)=>a+c[k],0);
+  return {hbS,diff,mehr:TB_MEHR.filter(e=>e[0]==='mine').length,fl:S.map(s=>fl(i=>TB.halb[i]===s)),hbFl:hb.fl,dbg:TB.dbg.felder,
+   dichte:[zahl(hb.inv,/^(res|chest|art)/)/hb.fl,zahl(inv(i=>TB.halb[i]===0),/^(res|chest|art)/)/fl(i=>TB.halb[i]===0)],
+   linden:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>o.sp),lindenS:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>TB.halb[idx(o.x,o.y)]).sort().join()}})()`);
+ for(let s=0;s<8;s++)eq(r.diff[s],'','Inventar der Talhälfte '+s+' (ein Tal von „Hinterm Berg“ mit Wächterstärken, dazu TB_MEHR)');eq(r.mehr,0,'TB_MEHR enthält Minen');
+ ok(/gipfel=4/.test(r.hbS)&&/alm=2/.test(r.hbS)&&/kanzel=1/.test(r.hbS)&&/linden=1/.test(r.hbS)&&/hof=1/.test(r.hbS)&&/mine:ore=/.test(r.hbS),'Vergleichsinventar unvollständig: '+r.hbS);
+ ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
+ /* Fläche: die Lücken zwischen den Buchten dürfen die Hälfte nicht aufblähen (höchstens das 1,4-Fache eines Tals von „Hinterm Berg“) – sonst wäre sie gerodet statt bewaldet.
+    Dichte: früher war die Schranke „gleiches Inventar auf höchstens 1,4-facher Fläche“ (nicht zu dünn verteilt); seit der Zugabe (Spieler 12/2026: zu wenig zu finden) liegt je Feld mehr als in einem Tal von „Hinterm Berg“ */
+ ok(r.fl[0]>=r.hbFl&&r.fl[0]<=r.hbFl*1.4,'Fläche einer Talhälfte '+r.fl[0]+' – soll mindestens so groß wie ein Tal von „Hinterm Berg“ ('+r.hbFl+') sein, höchstens das 1,4-Fache');
+ ok(r.dichte[1]>r.dichte[0]*1.15,'Funde je 100 Felder: Talhälfte '+(100*r.dichte[1]).toFixed(1)+', Tal von „Hinterm Berg“ '+(100*r.dichte[0]).toFixed(1)+' – soll deutlich dichter sein');
  eq(r.lindenS,'0,1,2,3,4,5,6,7','die drei Linden: je Talhälfte einmal');ok(r.linden.every(l=>l===r.linden[0]&&SPL2.includes(l)),'die drei Linden lehren nicht überall denselben starken Zauber: '+r.linden)});
+/* Rückmeldung des Spielers (12/2026): zu wenig zu finden, zu wenig neutrale Einheiten, und zwischen den Buchten kommt man nur mit Kampf weiter */
+T('teams hinterm berg: Funde (Haufen, Truhen, Artefakte) 33–35 und Kreaturen 26–28 je Talhälfte, in allen acht gleich; einige Funde liegen frei nahe der Stadt',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const W=G.W,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),mons=G.objs.filter(o=>o.type==='mon');
+  const S=[0,1,2,3,4,5,6,7],in_=(o,s)=>halb[idx(o.x,o.y)]===s,fund=o=>o.type==='res'||o.type==='chest'||o.type==='art',wach=o=>mons.some(m=>Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=1);
+  return S.map(s=>{const t=towns[s],f=G.objs.filter(o=>fund(o)&&in_(o,s));return {f:f.length,m:mons.filter(m=>in_(m,s)).length,mine:G.objs.filter(o=>o.type==='mine'&&in_(o,s)).length,
+   nahFrei:f.filter(o=>!wach(o)&&Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y))<=8).length,frei:f.filter(o=>!wach(o)).length}})})()`);
+ const z=JSON.stringify(r[0]);for(const h of r)eq(JSON.stringify(h),z,'Talhälften verschieden');
+ ok(r[0].f>=33&&r[0].f<=35,'Funde je Talhälfte '+r[0].f+' (soll 33–35)');ok(r[0].m>=26&&r[0].m<=28,'Kreaturen je Talhälfte '+r[0].m+' (soll 26–28)');eq(r[0].mine,6,'Minen je Talhälfte (keine zusätzlichen)');
+ ok(r[0].nahFrei>=4,'unbewachte Funde bis 8 Felder um die Stadt: '+r[0].nahFrei);ok(r[0].frei>=12,'unbewachte Funde je Talhälfte: '+r[0].frei)});
+T('teams hinterm berg: ohne Kampf erreicht man von der Stadt aus mindestens 78 % der eigenen Talhälfte (fast alles außer den Wachzonen), in allen acht gleich; jede Kreatur bewacht ein Ding und schneidet nichts ab, die Lücken zwischen den Buchten sind frei',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,N=W*G.H,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),mons=G.objs.filter(o=>o.type==='mon'),pas=i=>TER[G.terr[i]].p;
+  /* gesperrt: Felder neben oder unter einer Kreatur (dort beginnt ein Kampf) und bleibende Objekte (man besucht sie, geht aber nicht hindurch); Funde hebt man auf und geht weiter */
+  const zone=new Uint8Array(N),obj=new Uint8Array(N);for(const o of G.objs){if(o.type==='mon')for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(inMap(o.x+dx,o.y+dy))zone[idx(o.x+dx,o.y+dy)]=1}else if(o.type!=='res'&&o.type!=='chest'&&o.type!=='art')obj[idx(o.x,o.y)]=1}
+  const lauf=(s,ohne)=>{const t=towns[s],a=idx(t.x,t.y),m=new Uint8Array(N),q=[a];m[a]=1;const z=ohne?new Uint8Array(N):zone;if(ohne)for(const o of mons)if(o!==ohne)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inMap(o.x+dx,o.y+dy))z[idx(o.x+dx,o.y+dy)]=1;
+   for(let k=0;k<q.length;k++){const u=q[k];for(const [dx,dy] of D8){const x=u%W+dx,y=((u/W)|0)+dy;if(!inMap(x,y))continue;const v=idx(x,y);if(m[v]||halb[v]!==s||!pas(v)||z[v]||obj[v])continue;m[v]=1;q.push(v)}}
+   /* ohne Kampf erreicht: begangene Felder und unbewachte bleibende Objekte daneben (man kann sie besuchen) */
+   let n=0;for(let i=0;i<N;i++)if(halb[i]===s&&pas(i)&&(m[i]||(obj[i]&&!z[i]&&D8.some(([dx,dy])=>inMap(i%W+dx,((i/W)|0)+dy)&&m[idx(i%W+dx,((i/W)|0)+dy)]))))n++;return {n,m}};
+  return [0,1,2,3,4,5,6,7].map(s=>{const tot=G.terr.filter((t,i)=>halb[i]===s&&TER[t].p).length,ausser=G.terr.filter((t,i)=>halb[i]===s&&TER[t].p&&!zone[i]).length,{n,m}=lauf(s);
+   /* Kreaturen der Hälfte: steht jede bei einem Ding (Fund, Mine, Schrein …)? Schneidet eine etwas ab – würde man ohne sie mehr erreichen als ihre eigene Wachzone? */
+   let ohneDing=0,sperrt=0;for(const o of mons){if(halb[idx(o.x,o.y)]!==s)continue;if(!G.objs.some(p=>p!==o&&p.type!=='mon'&&p.type!=='town'&&Math.max(Math.abs(p.x-o.x),Math.abs(p.y-o.y))<=1))ohneDing++;
+    const mo=lauf(s,o).m;let neu=0;for(let i=0;i<N;i++)if(mo[i]&&!m[i]&&Math.max(Math.abs(i%W-o.x),Math.abs(((i/W)|0)-o.y))>1)neu++;if(neu)sperrt++}
+   /* die Lücken zwischen den Buchten (Felder der Vorlage, TB.luecke) bleiben unbewacht */
+   const lue=s?null:{n:TB.luecke?TB.luecke.reduce((a,b)=>a+b,0):0,bewacht:TB.luecke?mons.filter(o=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(TB.luecke[idx(o.x+dx,o.y+dy)])return true;return false}).length:0};
+   return {tot,n,anteil:n/tot,ausser:n/ausser,ohneDing,sperrt,lue,dbg:(TB.dbg.sicher||[]).join('/')}})})()`);
+ const z=r.map(h=>h.n+'/'+h.tot);ok(z.every(x=>x===z[0]),'ohne Kampf erreichbar je Talhälfte ungleich: '+z);
+ ok(r[0].anteil>=0.78,'ohne Kampf erreichbar: '+(100*r[0].anteil).toFixed(1)+' % der Talhälfte (soll mindestens 78 %; vorher 68 %)');
+ ok(r[0].ausser>=0.97,'ohne Kampf erreichbar: '+(100*r[0].ausser).toFixed(1)+' % der Felder außerhalb der Wachzonen (soll mindestens 97 %)');
+ eq(r[0].n+'/'+r[0].tot,r[0].dbg,'TB.dbg.sicher zählt anders als der Test');
+ ok(r[0].lue.n>=6,'Lücken zwischen den Buchten: '+r[0].lue.n+' Felder');eq(r[0].lue.bewacht,0,'Kreaturen an einer Lücke zwischen den Buchten');
+ for(const h of r){eq(h.ohneDing,0,'Kreaturen ohne Ding daneben');eq(h.sperrt,0,'Kreaturen, die einen Durchgang sperren (ohne sie erreichte man mehr als ihre Wachzone)')}});
 T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitte und andere Täler nur am Boss vorbei; alles erreichbar, fixReach mit 1, 2, 4 und 8 Spielern ohne Arbeit',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
   const W=G.W,N=W*G.H,own=TB.own,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),[mx,my]=TB.mid;

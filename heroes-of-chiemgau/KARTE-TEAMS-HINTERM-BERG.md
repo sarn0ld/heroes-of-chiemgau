@@ -57,8 +57,9 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
   Übermacht oder schließen sich an – ohne Kampf, Flucht oder Anschluss erreicht keine Talhälfte die andere. In der Mitte des
   Passes steht der Boss (verhandelt nie).
 - **Inventar je Talhälfte = ein ganzes Tal von „Hinterm Berg“** (gemeinsame Liste `HB_INV`, 4 Gipfelkreuze, 2 Almen,
-  Aussichtskanzel, die drei Linden, Einödhof, Erzmine). `landmarksTB` sucht Plätze nur in der Nordhälfte der Vorlage und setzt
-  jedes Objekt über `put` in alle 8 Lagen.
+  Aussichtskanzel, die drei Linden, Einödhof, Erzmine) **plus die Zugabe `TB_MEHR`** (seit 12/2026, siehe unten). `landmarksTB`
+  sucht Plätze nur in der Nordhälfte der Vorlage und setzt jedes Objekt über `put` in alle 8 Lagen. `HB_INV` bleibt unverändert,
+  „Hinterm Berg“ entsteht bitgleich wie vorher.
 - **Zierde (Wünsche des Spielers 12/2026):** Täler mit Seitental und Ausläufer zum Kessel hin, verrauschter Rand, Felsköpfe im
   Tal. Welche unbegehbaren Felder Wald und welche Fels sind, ist **nicht** gespiegelt (jedes Tal sieht anders aus; im Spiel
   hängt nichts davon ab): Fels in Stöcken und Kämmen (`TB_FELS`), zur Mitte hin mehr, am Talrand ein Waldsaum. Fels in einem
@@ -80,11 +81,74 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
   sind bewachte neutrale Städte.
 - **Stellschrauben** (`let`, Messungen setzen sie über `SET=…`): `TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]]` (Stufe und Faktor für
   Brücke am Talende, Brücke zur Talmitte, Tor), `TB_FESTUNG=2`, `TB_MITTE=[3,3,4]` (Wächter vor Goldmine, Artefakt,
-  Schatz mit Kristallmine), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald).
+  Schatz mit Kristallmine), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald), `TB_LUECKEN=8` (höchstens so viele Lücken
+  zwischen den Buchten je Hälfte), `TB_LUECKE_MIN=5` (nur wo der Weg außen herum mindestens so viele Schritte länger ist),
+  `TB_SPERRE=0` (so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden), `TB_NISCHE=250`
+  (bewachte Dinge eher in Nischen: Abzug je neu gesperrtem Feld, in Hundertsteln eines Schritts). Die Zugabe selbst steht in
+  der Liste `TB_MEHR` (`const`).
 
-**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 670 (ein Tal von „Hinterm Berg“: 555), Weg Stadt → Festung 5579
-(dort 4058), fernster Punkt der Hälfte 3280 (dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter).
-Gelände der ganzen Karte: 48 % begehbar, 30 % Wald, 19 % Fels, 3 % Wasser.
+**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 683 (vor den Lücken 670; ein Tal von „Hinterm Berg“: 555), Weg Stadt →
+Festung 5579 (dort 4058), fernster Punkt der Hälfte 3121 (dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter),
+`luecken` = Felder je geöffneter Lücke (4, 4, 2, 3), `sicher` = ohne Kampf erreichbare Felder / alle (546/683).
+Gelände der ganzen Karte: 49 % begehbar, 29 % Wald, 19 % Fels, 3 % Wasser.
+
+## Rückmeldung nach dem Probespielen (12/2026): Lücken, mehr Funde, mehr Kreaturen
+
+Wörtlich vom Spieler: „Der Wald bildet Buchten. Es wäre schön, wenn man zwischen den Buchten auch hin und her kommt. Also wenn
+ein paar Lücken zwischen den Waldstücken wären, damit man nicht überall einen Helden mit Einheiten braucht, um weiterzukommen.“
+Und: „Mir kommt sehr wenig vor, was da rumliegt und wie viele neutrale Einheiten rumstehen. Ist das bei der anderen Karte auch
+so wenig? Ist ja richtig schwierig, da was aufzubauen.“ (Im Umkreis von 20 Schritten um die Startstadt lagen je 100 Felder
+2,6 Funde und 3,5 Kreaturen; „Hinterm Berg“ 3,5/3,3, Chiemgau, Haberer & Habsburger und Zufallskarten rund 5 und 4–4,5.)
+
+**Befund:** Die Talhälfte war schon fast ein einziges offenes Gebiet mit Waldzungen – abgeschlossene Kessel gab es kaum. Der
+Eindruck „überall braucht man eine Armee“ kam von den Kreaturen: Die frei stehenden aus `HB_INV` landeten oft genau in den
+Engstellen zwischen zwei Waldzungen, die Wächter der Funde standen auf der Seite zur Stadt, also im Durchgang. Ohne Kampf
+erreichte man von der Stadt aus 458 von 670 Feldern (68 %); 5 Kreaturen sperrten einen Durchgang (die obere Bucht an der
+Kampenwand war nur über eine Kette von Wächtern zu erreichen).
+
+**Geändert (nur `teamberg`):**
+- **Lücken** (`terrTeamberg`, nach dem Zuwachsen abgeschnittener Flecken): Wo zwei Stellen der Nordhälfte nur durch einen
+  dünnen Riegel (1–4 Felder Wald oder Fels) getrennt sind, der Weg außen herum aber mindestens `TB_LUECKE_MIN` Schritte länger
+  ist, wird der Riegel 2–3 Felder breit geöffnet (größte Abkürzung zuerst, mindestens 7 Felder von einer früheren Lücke, Breite
+  nach dem gefalteten Rauschen unregelmäßig; schräge Lücken als Treppe mit geraden Nachbarn, damit kein Schachbrett entsteht).
+  Geöffnet wird nur im Dreieck x < y−2, mindestens 2 Felder weg von Mitte, Pass und den Ansprüchen der anderen Drehlagen, nicht
+  in den letzten 4 Zeilen vor dem Fluss und nicht in Felsen mit fester Bedeutung (Gipfel, Pass, Nischen, Fluss) – die Hälfte
+  bleibt nach außen dicht. Ohne Zufallszahlen, gespiegelt. Ergebnis: 4 Lücken mit 13 Feldern je Hälfte (u. a. eine zweite
+  Verbindung von der Kampenwand-Bucht ins Tal); mehr fand der Algorithmus nicht, weil es kaum lange Umwege gibt. Die Felder der
+  Lücken merkt sich `TB.luecke`; dort und daneben stellt `landmarksTB` keine Wächter und kein Ding hin.
+- **Kreaturen bewachen Dinge, keine Durchgänge** (`landmarksTB`): `R0` = von der Stadt ohne Kampf erreichbare Felder der
+  Vorlage-Hälfte (gesperrt sind Felder neben Kreaturen und bleibende Objekte; die Felder neben den Achswächtern von Anfang an).
+  Jeder Wächter und jedes bleibende Objekt darf davon außer den Feldern, die es selbst belegt oder bewacht, höchstens
+  `TB_SPERRE` (= 0) abschneiden; Wachplätze ohne anderes Objekt daneben, nicht neben einer anderen Kreatur, nicht am
+  Brückenkopf. Bewachte Dinge suchen eher Nischen (kleinere Wachzone, `TB_NISCHE`). Die acht frei stehenden Kreaturen aus
+  `HB_INV` stellen sich an ein unbewachtes Ding (Truhe, starker Haufen, Brunnen, Kapelle, Maibaum; nicht näher als 5 Schritte
+  an der Stadt), dessen Entfernung zu ihrer passt; kleine Haufen (Gold < 800, Kristall < 5, Holz/Erz < 10) bleiben frei.
+- **Zugabe `TB_MEHR`** (14 Funde, 7 davon mit Wächter, keine Minen, höchstens ein Artefakt): frei nahe der Stadt 5 Holz, 5 Erz,
+  500 Gold, eine Truhe, 6 Holz, 3 Kristall, 600 Gold; bewacht weiter weg 12 Erz (Stufe 3), Truhe (3 ×1,2), 1500 Gold (4),
+  7 Kristall (4 ×1,2), Truhe (4 ×1,3), 15 Holz (5), ein Artefakt (5 ×1,3). Gemischt mit `HB_INV` nach Entfernung gesetzt.
+- Die Mitte (Kessel, Festung, Nischen) ist unverändert.
+
+**Zahlen je Talhälfte (alle 8 gleich), vorher → nachher:**
+
+| | vorher | nachher |
+|---|---|---|
+| begehbare Felder | 670 | 683 |
+| ohne Kampf erreichbar (Felder neben Kreaturen gesperrt; unbewachte Gebäude zählen als besuchbar) | 458 (68,4 %) | 546 (79,9 %) |
+| davon außerhalb der Wachzonen | 86 % | 100 % |
+| Funde (Haufen, Truhen, Artefakte) | 21 (13 Haufen, 6 Truhen, 2 Artefakte) | 35 (23 Haufen: 7 Gold, 6 Holz, 5 Erz, 5 Kristall; 9 Truhen; 3 Artefakte) |
+| davon unbewacht / bis 8 Felder um die Stadt | 15 / 6 | 18 / 12 |
+| Kreaturen | 20 | 27 |
+| davon neben einem Ding / sperren einen Durchgang | 12 / 5 | 27 / 0 |
+| Minen | 6 | 6 |
+
+Der Richtwert des Auftrags (85 % ohne Kampf erreichbar) ist mit 26–28 Kreaturen nicht zu schaffen, wenn die Felder neben den
+Kreaturen mitzählen: jede sperrt im Mittel etwa 4–5 begehbare Felder (gemessen 137 von 683 Feldern in Wachzonen, also höchstens
+80 %). Außerhalb der Wachzonen ist jetzt alles ohne Kampf erreichbar. Tests: „Funde … 33–35 und Kreaturen 26–28“ und „ohne
+Kampf erreicht man … mindestens 78 %“ (beide gegen den alten Stand rot: 21 Funde bzw. 68,4 %).
+
+**Offen:** Fairness und Tempo nach der Änderung nicht gemessen (mehr Funde, mehr Kreaturen und offenere Täler können Boss-, Festungs-
+und Wächterzeitpunkte verschieben). Die Erzeugung der Karte dauert etwas länger (gemessen am Rechner etwa 90–180 statt 50–110 ms,
+die Suche nach Wach- und Lückenplätzen).
 
 **KI:** `aiHbHire`, `aiHeroCap` (zweiter Held ab Tag 2), `aiPassBoss`, Winterwald und die brutale Startgarnison gelten für
 beide Bergkarten. `aiPassBoss` greift erst, wenn der Torwächter gefallen ist (vorher gibt es keinen Weg zum Boss).
