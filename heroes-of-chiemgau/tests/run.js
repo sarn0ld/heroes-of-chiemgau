@@ -245,6 +245,24 @@ T('taverne: Computer heuern nie einen Freund an (auch als Verbündete)',async pg
    for(let p=1;p<4;p++){const t=G.objs.find(o=>o.type==='town'&&o.owner===p)||G.objs.find(o=>o.type==='town');const own=t.owner;t.owner=p;for(let i=0;i<12;i++){const h=hireHero(t);if(fr.has(baseName(h.name)))bad.push(map+':'+p+':'+h.name);removeHero(h)}t.owner=own}}
   return bad});
  eq(r.length,0,'Computer hat Freunde angeheuert: '+r.join(', '))});
+T('taverne: Computer losen weitere Helden aus (nicht immer derselbe Platz bekommt Märchenkönig Ludwig), nie doppelt; Kampagne feste Reihenfolge; Menschen bekommen genau den angezeigten Helden',async pg=>{
+ const r=await pg.evaluate(async()=>{const R=40,lud=[0,0,0,0],dup=[],early=[];
+  /* (a)+(b): vier Computer, jeder heuert der Reihe nach an (früher: Platz 2 bekam in jeder Partie Ludwig); dann weiter bis über die freien Namen hinaus */
+  for(let k=0;k<R;k++){closeModal();A.startWith({diff:'normal',map:'chiemgau',players:[0,1,2,3].map(i=>({ai:true,fac:'kingdom',team:i+1}))});
+   const ts=[0,1,2,3].map(p=>G.objs.find(o=>o.type==='town'&&o.owner===p));const names=G.heroes.map(h=>h.name);
+   for(let w=0;w<4;w++)for(let p=0;p<4;p++){const P=G.players[p];P.res.gold=99999;const free=hirePool(p,P.f).filter(e=>!names.includes(e.n)).length;const h=makeHero(p,P.f,ts[p].x,ts[p].y,false);
+    if(w===0&&/Ludwig/.test(h.name))lud[p]++;if(names.includes(h.name))dup.push(h.name);if(free&&/ (II|III|IV|V)$/.test(h.name))early.push(h.name);names.push(h.name)}}
+  /* (c): Kampagnenmission – Computer nehmen weiter den ersten freien Namen */
+  localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');campStart('maibaum',0);await sleep(300);closeModal();const camp=[];
+  for(let p=0;p<G.players.length;p++){const P=G.players[p];if(!P.ai)continue;for(let i=0;i<4;i++){const used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const want=(hirePool(p,P.f).filter(e=>!used.has(e.n))[0]||{}).n;if(!want)break;const h=makeHero(p,P.f,0,0,false);camp.push([want,h.name]);removeHero(h)}}
+  /* (d): Menschen bekommen genau den Helden, den die Taverne zeigt */
+  const hum=[];for(let i=0;i<8;i++){__start();const t=__myTown(),P=G.players[0];t.b.tavern=1;const hh=heroAt(idx(t.x,t.y));if(hh)hh.x+=1;const k=i%2,c=tavernCands(t,P)[k];P.res.gold=20000;UI.town=t.id;A.hire(k);const nh=G.heroes[G.heroes.length-1];hum.push([c.n,nh.name,JSON.stringify(c.army)===JSON.stringify(nh.army.filter(Boolean))]);const h2=heroAt(idx(t.x,t.y));if(h2)h2.x+=1}
+  return {R,lud,dup,early,camp,hum}});
+ const tot=r.lud.reduce((a,b)=>a+b,0);ok(tot>=r.R*0.7,'Ludwig kaum vergeben: '+r.lud);
+ ok(Math.max(...r.lud)<=r.R*0.6,'immer derselbe Platz bekommt Ludwig (je Platz in '+r.R+' Partien): '+r.lud);/* gelost je Platz etwa 1/3 der Partien (≈13 von 40, Streuung ±3) – über 24 praktisch nie */
+ eq(r.dup.length,0,'Name doppelt vergeben: '+r.dup.slice(0,5));eq(r.early.length,0,'Nachfahre, obwohl noch freie Namen da sind: '+r.early.slice(0,5));
+ ok(r.camp.length>=2,'Kampagne: keine Computer-Anheuerung geprüft');ok(r.camp.every(([a,b])=>a===b),'Kampagne: nicht die feste Reihenfolge: '+JSON.stringify(r.camp));
+ ok(r.hum.every(([a,b,c])=>a===b&&c),'Mensch bekommt einen anderen Helden oder andere Truppen als angezeigt: '+JSON.stringify(r.hum))});
 T('taverne: Angebot bleibt beim Wechsel zwischen Städten verschiedener Fraktionen gleich, nur die Truppe passt sich an (auch alte Spielstände)',async pg=>{
  const r=await pg.evaluate(()=>{__start();const P=G.players[0],t1=__myTown(),t2=G.objs.find(o=>o.type==='town'&&o!==t1);t1.b.tavern=1;t2.b.tavern=1;t2.f=t1.f==='covenant'?'kingdom':'covenant';
   const fa=t=>FAC[t.f].units;const show=t=>tavernCands(t,P).map(c=>({n:c.n,a:JSON.stringify(c.army),own:c.army.filter(Boolean).every(x=>fa(t).includes(x.t))}));
@@ -795,7 +813,7 @@ T('ki: weicht übermächtigen Helden aus und zieht sich in die Stadt zurück',as
  ok(r.chest,'Truhe neben dem Feind geholt');ok(r.alive,'Held gefallen');ok(r.inTown,'nicht in die Stadt zurückgezogen')},{timeout:30000});
 T('ki: auf brutal bündeln Nebenhelden nur, wenn der Hauptheld damit eine Garnison oder einen feindlichen Helden schlagen kann',async pg=>{
  const r=await pg.evaluate(async()=>{const run=async gar=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon'&&o.type!=='res'&&o.type!=='chest'&&o.type!=='mine'&&o.type!=='camp');const p=1;G.players[p].diff='brutal';G.day=20;const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
-  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:40};b.army[1]={t:FAC[b.f].units[1],n:20};
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t,heroCandidates(p,t.f,1)[0]);/* fester Held (erster freier Name): Computer losen sonst aus, und die Stärke des Nebenhelden hängt am Helden */b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:40};b.army[1]={t:FAC[b.f].units[1],n:20};
   const me=G.heroes.find(x=>x.owner===0);G.heroes=G.heroes.filter(x=>x.owner===p);const ms=armyStr(m.army,m),bs=armyStr(b.army,b);
   for(const o of G.objs)if(o.type==='town'&&o.owner!==p){o.owner=-1;o.gar=emptyArmy()}const z=G.objs.find(o=>o.type==='town'&&o.owner===-1);z.gar=emptyArmy();z.gar[0]={t:'dragon',n:1};const per=armyStr(z.gar);z.gar[0].n=Math.max(1,Math.round((gar==='mittel'?(ms+bs*0.6):(ms+bs)*3)/1.15/per));
   for(const o of G.objs)if(o.type==='town'&&o.owner===-1&&(o!==z||gar==='held')){o.gar=emptyArmy();o.gar[0]={t:'dragon',n:500}}
@@ -805,7 +823,7 @@ T('ki: auf brutal bündeln Nebenhelden nur, wenn der Hauptheld damit eine Garnis
  ok(!(r.mittel.skip||r.stark.skip||r.held.skip),'SKIP');ok(r.held.goal&&String(r.held.goal).startsWith('h'),'kein Bündelziel gegen schlagbaren Helden: '+r.held.goal);ok(r.held.main>0,'bündelt nicht gegen schlagbaren Helden');ok(r.mittel.goal,'kein Bündelziel, obwohl gemeinsam schlagbar');ok(r.mittel.main>0,'Nebenheld bündelt nicht');ok(!r.stark.goal,'Bündelziel, obwohl auch gemeinsam zu stark');eq(r.stark.main,0,'bündelt ohne Nutzen')},{timeout:40000});
 T('ki: auf schwer bringen Nebenhelden ihre Truppen zum Haupthelden',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;G.objs=G.objs.filter(o=>o.type!=='mon');const p=1;G.players[p].diff='hard';const m=G.heroes.find(x=>x.owner===p);m.army=emptyArmy();m.army[0]={t:FAC[m.f].units[5],n:5};
-  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t);b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:20};b.army[1]={t:FAC[b.f].units[1],n:10};
+  const t=G.objs.find(o=>o.type==='town'&&o.owner===p);t.b.tavern=1;G.players[p].res.gold=99999;if(heroAt(idx(t.x,t.y)))m.x++;const b=hireHero(t,heroCandidates(p,t.f,1)[0]);/* fester Held (erster freier Name): Computer losen sonst aus, und die Stärke des Nebenhelden hängt am Helden */b.mp=maxMp(b);b.army=emptyArmy();b.army[0]={t:FAC[b.f].units[0],n:20};b.army[1]={t:FAC[b.f].units[1],n:10};
   const P=findPaths(b,true);if(P.dist[idx(m.x,m.y)]===Infinity)return {skip:true};G.heroes=G.heroes.filter(x=>x.owner===p);const n0=armyCount(m.army);await aiHeroTurn(b);
   return {main:armyCount(m.army)-n0,left:b.army.filter(Boolean).length}});
  if(r.skip)return;ok(r.main>0,'Hauptheld bekam nichts');eq(r.left,1,'Nebenheld behält eine Truppe')},{timeout:30000});
