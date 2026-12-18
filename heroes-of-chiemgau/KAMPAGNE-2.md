@@ -25,6 +25,20 @@ Drei Teile: was der Spieler entschieden hat, was davon abgeleitet nur Entwurf is
 | Truppen | Halb Elfen, halb Sagentiere, alles **eigenständige neue Einheiten**. Mehrere Fernkämpfer (Schützen, Zauberinnen). Bei den Sagentieren soll man die Magie spüren. **Nicht:** Wolpertinger, Percht, Venedigermandl, Tatzelwurm – auch kein Drache. „Gamsreiter“ klingt etwas lächerlich |
 | Karten | Vor allem der **Alpenteil der großen Karte**, bei Bedarf nach unten erweitert. **Nur echte Orte.** Keine Karte im Inneren des Berges. „Hinterm Berg“ nur zurückhaltend, höchstens als Ausschnitt (auch von „Teams hinterm Berg“, das in einer anderen Sitzung entsteht) |
 
+### Nachtrag aus der zweiten Fragerunde (18.12.2026)
+
+| Thema | Entscheidung |
+|---|---|
+| Oberste Einheit | **Berggeist**: der Berg steht auf – riesige Gestalt aus Fels, Wurzeln und Moos mit Geweih; langsam, hält enorm viel aus, schützt die Fernkämpfer |
+| Heimat | **Berchtesgaden** ist die Hauptstadt der Bergelfen |
+| Juli | Wechselt **in der Mitte**: In Kapitel II kämpft man als Bergelfen gegen den Juli, den man in Kapitel I selbst hochgespielt hat; am Ende sieht er es ein |
+| Zauber | **Nur Bergzauber, dazu ein einziger Ausreißer mit Wirtshausnamen: die „Watschn“, die David in seiner Lehre selbst erfindet.** Die Liste in `IDEEN.md` war ein erster Wurf. Die Zauber sollen zur Kampagne passen und dort eingesetzt werden |
+| Zauberliste | Richtung stimmt: Bergnebel, Wurzelgriff, Arnika, Rabenruf, Bergschlaf, Föhn, Lawine, Versteinern, Alpenglühen. **„Echo“ gefällt nicht.** |
+| Kartenzauber | Gipfelblick, Heimweg und auch Fliegen **aufheben für eine spätere Kampagne** – Zauber, die nur auf der Karte wirken, gibt es noch nicht, und die Geschichte braucht sie nicht |
+| Schlüssel fürs Finale | **Bergschlaf**, am besten **zusammen mit dem Rabenruf**, macht den Kaiser wieder müde |
+| Davids Lehre | Bei **drei Lehrmeisterinnen** an drei echten Orten; jede lehrt einen Zauber, wenn David vorher eine Aufgabe für sie erledigt |
+| Neue Karte | Idee des Spielers: für Davids Kapitel eine **eigene kleine Karte mit Berchtesgaden, Königssee und Untersberg**, geografisch genau und schön. Neue Karten dürfen alle Geländetexturen der Zufallskarten nutzen (die große Karte kommt mit weniger aus) |
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte

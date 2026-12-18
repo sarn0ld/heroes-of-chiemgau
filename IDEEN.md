@@ -154,6 +154,8 @@ Zauber zur Auswahl – jeder soll etwas können, was es noch nicht gibt (heute: 
 
 Für die Karte (gäbe es zum ersten Mal):
 
+**Spieler, 18.12.2026:** Zauber, die nur auf der Karte wirken (Heimweg, Gipfelblick, dazu als neue Idee **Fliegen**), erst mit einer späteren Kampagne einführen – nicht mit den Bergelfen.
+
 - **Heimweg:** Held steht sofort in der nächsten eigenen Stadt, der Tag ist für ihn vorbei.
 - **Gipfelblick:** deckt einen großen Umkreis auf.
 
