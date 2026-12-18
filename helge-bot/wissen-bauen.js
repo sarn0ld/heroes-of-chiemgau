@@ -77,8 +77,9 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
       hh:'Die große Karte: Bayern im Norden gegen die untoten Österreicher im Süden, mit Bergen, Salzbergwerken und Fähren.',
       wasserburg:'Die Stadt Wasserburg am Inn im Kleinen: Altstadt in der Innschleife, Gassen und Pflaster, die Städte sind Bars und Wirtshäuser; über den Inn geht es nur über Brücken und Fähre.',
       hinterm:'Vier gleich gebaute Täler der Chiemgauer Alpen; jedes Tal ist nur über einen schmalen Pass mit Wächter mit der verschneiten Mitte verbunden, wo eine leere Festung und viele Schätze warten. Eigene Wesen wie Gams, Percht und Venedigermandl.',
+      teamberg:'Wie „Hinterm Berg“, nur größer und für Teams: vier gleiche Täler der Chiemgauer Alpen mit je zwei Startorten, getrennt durch einen Fluss mit bewachten Brücken. Verbündete starten im selben Tal; jedes Tal hat einen Pass mit Boss zur verschneiten Mitte, wo die Festung Reit im Winkl mit starker Besatzung und noch mehr Schätzen wartet. Gedacht für vier Teams zu zweit, geht aber auch jeder gegen jeden zu acht.',
       random:'Jedes Mal neu erzeugt.'};
-    for(const k in MAPN)add('Karte '+txt(MAPN[k]),`Karte „${txt(MAPN[k])}“ – Spieler: ${{chiemgau:'bis 4',hh:'bis 6',wasserburg:'bis 4',hinterm:'bis 4',random:'bis 4'}[k]||'?'}. ${KB[k]||''}`);
+    for(const k in MAPN)add('Karte '+txt(MAPN[k]),`Karte „${txt(MAPN[k])}“ – Spieler: ${{chiemgau:'bis 4',hh:'bis 6',wasserburg:'bis 4',hinterm:'bis 4',teamberg:'bis 8',random:'bis 10'}[k]||'?'}. ${KB[k]||''}`);
     /* Anleitung aus dem Spiel, Absatz für Absatz */
     const hp=document.createElement('div');try{const alt=window.modal;window.modal=h=>{hp.innerHTML=h};A.help();window.modal=alt}catch(e){}
     hp.querySelectorAll('p,li').forEach(p=>{const x=txt(p.innerHTML);if(x.length>20)add('Anleitung: '+x.split(':')[0].slice(0,40),x,'anleitung')});

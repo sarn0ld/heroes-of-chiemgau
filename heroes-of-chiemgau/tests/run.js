@@ -2208,6 +2208,32 @@ T('zufall: Gigantisch 5 gegen 5 – Verbündete starten nebeneinander, 10 Teams 
    const caps=G.players.map((_,i)=>G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap));let fr=0,nf=0,fe=0,ne=0;for(let a=0;a<10;a++)for(let b=a+1;b<10;b++){const d=Math.hypot(caps[a].x-caps[b].x,caps[a].y-caps[b].y);if(G.players[a].team===G.players[b].team){fr+=d;nf++}else{fe+=d;ne++}}
    return {freund:nf?Math.round(fr/nf):0,feind:Math.round(fe/ne),teams:new Set(G.players.map(p=>p.team)).size,namen:new Set(G.players.map((p,i)=>startHeroName(i))).size}};return {t:run(1),f:run(0)}});
  ok(r.t.freund<r.t.feind*0.8,'Verbündete stehen nicht beisammen: '+JSON.stringify(r.t));eq(r.t.teams,2,'5 gegen 5');eq(r.f.teams,10,'10 Teams');eq(r.t.namen,10,'Heldennamen nicht verschieden')});
+T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu zweit voreingestellt',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const sel=v=>{document.querySelector(`input[name=map][value=${v}]`).checked=true;A.ngMapNext()};
+  const lab=document.querySelector('input[name=map][value=teamberg]'),l=lab&&lab.closest('label'),pn=$('#modal .panel').getBoundingClientRect(),lr=l&&l.getBoundingClientRect(),breit=l?{l:Math.round(lr.left),r:Math.round(lr.right),pl:Math.round(pn.left),pr:Math.round(pn.right),sw:l.scrollWidth,cw:l.clientWidth,doc:document.documentElement.scrollWidth}:null,txt=l?l.innerText:'';
+  const lies=()=>{const ks=nSlots(),rows=ks.map(j=>$('#pt'+j)).filter(Boolean);return {zeilen:rows.length,t:rows.map(e=>e.value),tm:ks.map(j=>+$('#pt'+j+'t').value),t0:+$('#pt0t').value,hint:$('#modal').innerText}};
+  sel('teamberg');await sleep(150);const tb=lies();
+  /* Talgruppen: Schild und Rahmen je Zeile; Team ändern bzw. Platz leeren zieht sie ohne Neuaufbau nach */
+  const tal=()=>[0,...nSlots()].map(k=>{const t=$('#tbt'+k);return t&&!t.hidden?t.textContent.replace('Tal ','')+(getComputedStyle($('#mr'+k)).borderTopColor===getComputedStyle(t).backgroundColor?'':'?'):'-'}).join('');
+  const hoch=()=>[0,...nSlots()].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));const tal0=tal(),h0=hoch(),panel0=$('#modal .panel');
+  $('#pt4t').value='2';$('#pt4t').dispatchEvent(new Event('change',{bubbles:true}));await sleep(50);const tal1=tal();$('#pt7').value='none';$('#pt7').dispatchEvent(new Event('change',{bubbles:true}));await sleep(50);const tal2=tal(),gleich=panel0===$('#modal .panel'),rahmen7=$('#mr7').style.borderColor;
+  const tg=[[1,2,3,4,1,2,3,4],[1,2,3,4,5,6,7,8],[1,1,2,3],[1,2,3,3,4,5]].map(t=>tbGruppen(t).join(''));
+  A.ngMapShow();await sleep(100);sel('hinterm');await sleep(150);const hb=lies();A.ngMapShow();await sleep(100);sel('teamberg');await sleep(150);
+  let got=null;const sw=A.startWith;A.startWith=(o,on)=>{got=JSON.parse(JSON.stringify(o))};try{A.ngPlayersNext()}finally{A.startWith=sw}
+  /* Freunde am selben Handy: Platz 2 ist ein Mensch, die übrigen Computer */
+  closeModal();A.ng('friends');UI.ng.mode='local';await sleep(100);A.ngHeroNext();await sleep(150);sel('teamberg');await sleep(150);const fr=lies();closeModal();
+  /* zum Vergleich: Hinterm Berg mit drei Computern – gleich hohe Zeilen, keine Talgruppen */
+  A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);sel('hinterm');await sleep(150);const hbTal=!!$('#tbt0')||$('#mr1').style.borderColor;$('#pt2').value='ai';A.prow(2);$('#pt3').value='ai';A.prow(3);const hbHoch=[1,2,3].map(k=>Math.round($('#mr'+k).getBoundingClientRect().height));closeModal();
+  return {da:!!lab,breit,txt,tb,hb,got,fr,name:MAPN.teamberg,tal0,tal1,tal2,h0,hbHoch,gleich,rahmen7,tg,hbTal}});
+ ok(r.da,'Karte fehlt in der Auswahl');ok(/bis 8 Spieler/.test(r.txt),'Hinweis in der Auswahl: '+r.txt);eq(r.name,'Teams hinterm Berg','Kartenname');
+ ok(r.breit.l>=r.breit.pl-0.5&&r.breit.r<=r.breit.pr+0.5&&r.breit.sw<=r.breit.cw+1&&r.breit.doc<=375,'Eintrag läuft am kleinen iPhone über: '+JSON.stringify(r.breit));
+ eq(r.tb.zeilen,7,'Mitspieler-Zeilen');eq(r.tb.t.join(),'ai,ai,ai,ai,ai,ai,ai','alle Computer');eq([r.tb.t0,...r.tb.tm].join(),'1,2,3,4,1,2,3,4','Teams');ok(/Gleicher Rahmen = gleiches Tal/.test(r.tb.hint),'Hinweiszeile fehlt');
+ eq(r.hb.zeilen,3,'Hinterm Berg: Zeilen');eq(r.hb.t.join(),'ai,none,none','Hinterm Berg: ein Gegner');eq([r.hb.t0,...r.hb.tm].join(),'1,2,3,4','Hinterm Berg: jeder sein Team');
+ ok(r.got,'Start nicht aufgerufen');eq(r.got.map,'teamberg','Karte beim Start');eq(r.got.players.length,8,'Spieler beim Start');eq(r.got.players.map(p=>p.team).join(),'1,2,3,4,1,2,3,4','Teams beim Start');ok(!r.got.w,'feste Karte ohne Größe');
+ eq(r.tal0,'ABCDABCD','Talgruppen der Voreinstellung (Schild = Rahmenfarbe)');eq(r.tal1,'DABCADBC','Talgruppen nach Teamwechsel von Spieler 5');eq(r.tal2,'CABDACB-','Talgruppen ohne Spieler 8');eq(r.rahmen7,'','leerer Platz ohne Rahmen');ok(r.gleich,'Dialog wurde neu aufgebaut');
+ eq(r.tg.join(' '),'01230123 01230123 0012 120031','tbGruppen');ok(!r.hbTal,'Hinterm Berg zeigt Talgruppen');eq(r.h0.slice(1,4).join(),r.hbHoch.join(),'Schild macht die Zeilen höher');
+ eq(r.fr.t.join(),'human,ai,ai,ai,ai,ai,ai','Freunde: Platz 2 ein Mensch');eq(r.fr.tm.join(),'2,3,4,1,2,3,4','Freunde: Teams')});
 T('zufall: Einrichtung – je Größe gleich ein paar Computergegner, „Gigantisch“ als 5 gegen 5 vorbelegt, bis zu 9 Mitspieler und 10 Teams wählbar',async pg=>{
  const r=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(100);const pick=async k=>{document.querySelector('input[name=map][value=random]').checked=true;document.querySelector(`input[name=size][value=${k}]`).checked=true;A.ngMapNext();await sleep(150);
    const rows=nSlots().map(j=>$('#pt'+j)).filter(Boolean),ai=rows.filter(e=>e.value==='ai').length,teams=$('#pt0t').options.length;const tm=nSlots().filter(j=>$('#pt'+j).value==='ai').map(j=>+$('#pt'+j+'t').value);A.ngMapShow();await sleep(100);return {zeilen:rows.length,ai,teams,tm}};

@@ -34,9 +34,9 @@ const stand=g=>{try{return g&&g.state?(typeof g.state==='string'?JSON.parse(g.st
 /* Welche Art meint der Text? '' = neueste aus Online, Kampagne, Tutorial */
 export function artAus(text){const t=String(text||'').toLowerCase();
   return /online|mehrspieler|multiplayer/.test(t)?'online':/kamp[aeo]\w*n|kapitel|campaign/.test(t)?'kampagne':/tutor|schule/.test(t)?'tutorial':/solo|einzel|singleplayer/.test(t)?'solo':''}   /* auch vertippt: „Kampanien“, „Kampange“ – „Kampf“ zählt nicht */
-/* Welche Karte? (meta.map) – „mein Berg-Spiel“, „hinter dem Berg“, „in Wasserburg“ */
+/* Welche Karte? (meta.map) – „mein Berg-Spiel“, „hinter dem Berg“, „in Wasserburg“, „Teams hinterm Berg“ (vor dem einfachen Berg prüfen) */
 export function karteAus(text){const t=String(text||'').toLowerCase();
-  return /\bberg\b|hinter(m| dem) berg|bergspiel|berg-?partie/.test(t)?'hinterm':/wasserburg/.test(t)?'wasserburg':/haberer|habsburg|große karte|grosse karte/.test(t)?'hh':/zufallskarte|zufällige karte/.test(t)?'random':/chiemgau-?karte|karte chiemgau|auf (der )?chiemgau/.test(t)?'chiemgau':''}
+  return /teams? hinter(m| dem) berg|team-?berg|berg zu (acht|8|viert)|berg mit teams/.test(t)?'teamberg':/\bberg\b|hinter(m| dem) berg|bergspiel|berg-?partie/.test(t)?'hinterm':/wasserburg/.test(t)?'wasserburg':/haberer|habsburg|große karte|grosse karte/.test(t)?'hh':/zufallskarte|zufällige karte/.test(t)?'random':/chiemgau-?karte|karte chiemgau|auf (der )?chiemgau/.test(t)?'chiemgau':''}
 /* „das längste Spiel“, „das wo ich so lang gespielt hab“: die Partie mit den meisten Tagen */
 export const LAENGSTE=/längst|am längsten|lang(e)? gespielt|meisten tage/i;
 /* Welcher Abschnitt ist gemeint? '' = nur der Kurzbericht */
