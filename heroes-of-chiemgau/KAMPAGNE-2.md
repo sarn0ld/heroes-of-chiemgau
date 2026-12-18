@@ -1,0 +1,136 @@
+# Kampagne 2 – die Bergelfen (Planung)
+
+Arbeitstitel: „Die Raben vom Untersberg“ (nicht entschieden). Stand 18.12.2026: erste Fragerunde mit dem Spieler ist durch,
+**noch nichts gebaut**. Vorbild für Umfang und Bauweise ist die erste Kampagne (`KAMPAGNE.md`, `KAMPAGNE-TECHNIK.md`).
+Drei Teile: was der Spieler entschieden hat, was davon abgeleitet nur Entwurf ist, und was noch fehlt.
+
+## 1. Fest – Entscheidungen des Spielers (18.12.2026)
+
+| Thema | Entscheidung |
+|---|---|
+| Umfang | Etwa so lang wie „Die Maibäume des Schicksals“ (5 Kapitel, im Probedurchlauf 2,5 h), gern etwas länger, wenn es die Geschichte braucht |
+| Schwierigkeit | Etwa wie die erste Kampagne (dort durchgehend „schwer“, Finale „brutal“) |
+| Glanzstück | Ein neues Volk: die **Bergelfen** – magiebegabte Aufrührer in Wald und Berg |
+| Name | Überall „Bergelfen“. Sie selbst nennen sich wohl „Salige“, das Wort kommt aber voraussichtlich nicht vor |
+| Einführung | **Erst nur in der Kampagne.** Wer die Kampagne geschafft hat, kann die Bergelfen danach im Einzelspiel und online spielen (Freischaltung) |
+| Anfang der Geschichte | „Salz frisst Wald“: Die **Salzgräfin** lässt den Bergwald für ihre Salinen schlagen und heuert **Juli** an. Juli arbeitet also zuerst für die falsche Seite |
+| Bösewicht | Gräfin vorn, **Sisi** dahinter (wird erst in der Mitte enthüllt) |
+| Kaiser im Untersberg | Vorläufig: Er **wacht auf und hört auf niemanden**. **Kein Bündnis mit Sisi** – am Ende kämpfen drei Parteien gegeneinander. Vorbehalt des Spielers: Wird das zu viel, kommt ein Kapitel dazu oder das Aufwachen entfällt. Erst den Rest planen |
+| Seiten | Viermal die gute Seite (Bergelfen und die Freunde, die ihnen am Ende helfen), zweimal die Gegenseite |
+| Freunde | Sollen vorkommen, müssen nicht alle spielbar sein. **Juli** als Einstieg. **David und Julebär** diesmal mehr: Julebär hat als Druide Kontakt zu den Elfen, David will als Magier ihre Zauber lernen. **Arne und Stefan** höchstens als Brieffreunde |
+| Elfenhelden | **Mindestens zwei neue**, in der Kampagne eingeführt. Sagengestalten; ob sie heißen und aussehen wie echte Freunde, entscheidet der Spieler später |
+| Idee fürs Doppelkapitel | In einem Kapitel beide Elfenhelden zugleich spielen, im freundschaftlichen **Wettstreit**: Wer vertreibt mehr Truppen der Gräfin oder des Kaisers? Die eine etwas übermütiger, der andere etwas tapferer. Mit Dialogen drumherum (Idee, kein Muss) |
+| Ton | Die Bergelfen sind für sich genommen **stolz und zornig, aber auch sanft und weltfremd**. Der Witz entsteht aus dem Zusammenprall mit Juli und seiner Welt. **Keine Streiche** (wirkt lächerlich). **Keine gemeinsame Sache mit den Haberfeldtreibern** – die haben nur ähnliche Ziele |
+| Aussehen | Elfen im Berggewand (Loden, Edelweiß, Bergkristall, Silber). Bei den Einheiten auch Moos, Rinde, Geweih, Flechten, Federn |
+| Truppen | Halb Elfen, halb Sagentiere, alles **eigenständige neue Einheiten**. Mehrere Fernkämpfer (Schützen, Zauberinnen). Bei den Sagentieren soll man die Magie spüren. **Nicht:** Wolpertinger, Percht, Venedigermandl, Tatzelwurm – auch kein Drache. „Gamsreiter“ klingt etwas lächerlich |
+| Karten | Vor allem der **Alpenteil der großen Karte**, bei Bedarf nach unten erweitert. **Nur echte Orte.** Keine Karte im Inneren des Berges. „Hinterm Berg“ nur zurückhaltend, höchstens als Ausschnitt (auch von „Teams hinterm Berg“, das in einer anderen Sitzung entsteht) |
+
+## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
+
+### Geschichte
+
+**Teil 1, Salz frisst Wald.** Die Salzgräfin braucht für ihre Sudpfannen Holz ohne Ende; um Reichenhall ist alles kahl (so war es
+wirklich: die Soleleitung nach Traunstein wurde 1617–1619 gebaut, weil das Holz ausging). Jetzt ist der Bergwald am Untersberg dran.
+Juli, der beste Holzfäller, nimmt den Auftrag an. Der Wald wehrt sich; dahinter stehen die jungen Bergelfen. Ihre Alten haben
+geschworen, sich nie in die Händel der Menschen einzumischen – die Jungen begehren also zweimal auf, gegen die Gräfin und gegen die
+eigenen Alten. Julebär kennt die Elfen von früher und schreibt Juli ins Gewissen.
+
+**Teil 2, der Kaiser.** Nach der Sage schläft im Untersberg ein Kaiser mit seinen Edelleuten am Marmortisch. Sein Bart wächst um den
+Tisch; zweimal ist er herum, nach der dritten Runde wacht er auf. Alle hundert Jahre lässt er nachsehen, ob die Raben noch um den Berg
+fliegen – wenn ja, schläft er weiter. Wacht er auf, kommt die letzte Schlacht auf dem Walserfeld vor Salzburg, am verdorrten Birnbaum.
+Versorgt wird er von den Untersberger Mandln. Welcher Kaiser es ist, erzählt jeder anders (Karl der Große, Barbarossa, ursprünglich
+wohl Karl V., ein Habsburger).
+
+**Die Verbindung.** Der Wald, den Juli fällt, ist der Wald der Raben: ohne Bäume keine Raben, ohne Raben kein Schlaf. Die Gräfin will nur
+Holz; Sisi hinter ihr will den Kaiser, den sie für einen Habsburger hält, und mit ihm das Land. Für die dritte Runde des Bartes könnte
+Paracelsus ein Bartwuchsmittel brauen. Der Kaiser wacht auf, hat von Habsburg nie gehört und hört auf niemanden. Lösung am Ende: Der
+Bart muss ab, die Raben müssen zurück, dann schläft er weiter.
+
+### Kapitelgerüst (sechs Kapitel, viermal gut, zweimal Gegenseite)
+
+| Kapitel | Man spielt | Worum es geht |
+|---|---|---|
+| I – Holz für die Gräfin | Juli (Gegenseite) | Sägewerke im Bergwald besetzen, während der Wald sich wehrt; die Bergelfen sieht man zuerst von außen |
+| II – Die Jungen vom Berg | erste Elfenheldin | erste Elfenstadt, die Gräfin aus dem Wald werfen; nur die unteren Einheiten |
+| III – Zwei Sturköpfe | beide Elfenhelden | Wettstreit: wer vertreibt mehr Trupps der Gräfin; Ende der Salzgeschichte |
+| IV – Der Bart des Kaisers | Sisi (Gegenseite) | Zutaten fürs Bartwuchsmittel rechtzeitig in den Berg bringen; der Kaiser wacht auf |
+| V – David geht in die Lehre | David und Julebär | Elfenzauber lernen, die Alten überzeugen, die Raben zurückholen |
+| VI – Die Schlacht am Birnbaum | alle zusammen | drei Parteien: Bergelfen und Freunde, Sisi, der Kaiser |
+
+Mit jedem Kapitel kommen Einheiten und Zauber der Bergelfen dazu (I von außen, II untere Stufen, III mittlere, V Zauber, VI alles).
+
+### Einschätzung zum Finale mit drei Parteien
+
+Passt gut und ist eher einfacher zu bauen als ein Bündnis mit Sisi (einen Seitenwechsel mitten im Kapitel kann das Spiel nicht).
+Schwieriger wird das Abstimmen: Zwei Computer, die sich auch gegenseitig bekämpfen, machen den Ausgang wechselhafter als ein einzelner
+Gegner wie der Abt. Stellschrauben: Lage (der Kaiser bricht zwischen Sisi und dem Spieler aus dem Berg, Salzburg liegt direkt daneben),
+fester Zeitpunkt des Erwachens, klares Siegziel. In sechs Kapiteln geht es auf, wenn die Salzgeschichte mit Kapitel III endet und der
+Kaiser am Ende von IV erwacht. Ein siebtes Kapitel braucht es nur, wenn Wettstreit und Davids Lehre beide groß werden sollen.
+
+### Die Bergelfen als Volk (erste Skizze)
+
+- Gegenstück zur Horde: zerbrechlich im Nahkampf, stark aus der Ferne und mit Magie; Magiergilde bis Stufe III (steht schon in `IDEEN.md`).
+- Sieben Einheiten, Arbeitsnamen, alles offen:
+
+| Stufe | Einheit | Art | Rolle |
+|---|---|---|---|
+| 1 | Almhüter | Elf | junge Elfen mit Bergstock, Nahkampf |
+| 2 | Zirbenschützin | Elf | Fernkampf |
+| 3 | Rabenschwarm | Sagentier | fliegt, stört gegnerische Schützen (die Raben des Untersbergs) |
+| 4 | Kräuterzauberin | Elf | Fernkampf mit Magie, heilt |
+| 5 | Goldhorn oder Geisterluchs | Sagentier | schneller Nahkämpfer (weiße Gams mit goldenen Hörnern; Luchs, den man kaum sieht) |
+| 6 | Wetterruferin | Elf | Fernkampf, Blitz springt über |
+| 7 | offen | Sagentier | kein Drache; Vorschläge: weißer Hirsch mit leuchtendem Geweih, Berggeist aus Fels, Wurzeln und Moos |
+
+- Reiter: Hirsch statt Gams (wirkt würdevoller), falls es Reiter geben soll.
+- Drei Fernkämpfer hat sonst kein Volk – die Paarungen müssen gemessen werden (`tests/duell.js`).
+- Helden (Arbeitsnamen nach Bergpflanzen, bis der Spieler entscheidet): **Arnika**, die übermütige Bergmagierin, und **Enzian**, der
+  tapfere Hüter.
+
+### Echte Orte für die Geschichte
+
+Schon auf der großen Karte: Bad Reichenhall mit Alter Saline, Saline Traunstein, Solequelle Piding, Salzbergwerk Berchtesgaden,
+Berchtesgaden, Untersberg, Watzmann, Hoher Göll, Reiteralpe, Salzburg, Grödig, Anleger Schönau und St. Bartholomä am Königssee,
+Ruhpolding (die Wälder dort versorgten die Saline Traunstein wirklich). Neu zu setzen wären: Walserfeld mit dem Birnbaum (bei
+Salzburg), Zauberwald am Hintersee bei Ramsau (heißt wirklich so), Schellenberger Eishöhle (Eingang in den Untersberg), Lattengebirge
+mit der „Schlafenden Hexe“. Nur mit Erweiterung nach Süden: Steinernes Meer, Funtensee.
+
+## 3. Offen – Lücken für die nächsten Fragerunden
+
+**Geschichte**
+1. Kaiser endgültig (aufwachen ja/nein), Siegziel im Finale (beide besiegen? nur den Kaiser?), was aus Sisi wird.
+2. Wann und wodurch wechselt Juli die Seite – und kämpft man als Bergelfen vorher gegen ihn?
+3. Wen spielt man im zweiten Gegenseiten-Kapitel (Sisi, die Gräfin, jemand anderes)?
+4. Die Alten der Bergelfen: Gibt es den Streit zwischen Jung und Alt?
+5. Welche bekannten Figuren treten auf (Jennerwein, Tassilo, Ludwig, Paracelsus, Mozart, Hofer, Sepp, Sennerin, Heinz, Graf vom Inn)?
+   Welche Rolle haben die Haberfeldtreiber als eigene Kraft?
+6. Arne und Stefan: nur Briefe oder Verstärkung im Finale?
+7. Was wird am Ende aus der Salzgräfin? Titel der Kampagne.
+
+**Bergelfen**
+8. Die sieben Einheiten, vor allem die oberste Stufe und das Reittier.
+9. Zauber: Die zwölf Ideen in `IDEEN.md` heißen nach dem Wirtshaus (Watschn, Starkbier, Vollrausch) – passt das zu stolzen Elfen?
+10. Elfenhelden: Namen, Berufe, Eigenheiten, wie viele; Freunde ja oder nein; Heldennamen fürs freie Spiel.
+11. Wo wohnen die Bergelfen (echter Ort für ihre Stadt)? Gebäude, Stadtbilder (im freien Spiel braucht jede Stadt eine vierte Fassung).
+12. Freischaltung: je Gerät? Muss online jeder Mitspieler sie haben? Dürfen Computergegner vorher schon Bergelfen sein?
+13. Reihenfolge beim Bau: erst das ganze Volk, dann die Kampagne – oder die Kampagne mit dem halben Volk und die Freischaltung später.
+
+**Kapitel und Karten**
+14. Sechs oder sieben Kapitel, Reihenfolge.
+15. Karte fürs Wettstreit-Kapitel; Erweiterung der großen Karte nach Süden.
+16. Ziel von Kapitel I (nicht wieder „99 Holz“ wie in der ersten Kampagne).
+17. Besonderes je Kapitel: Zähler im Wettstreit, Frist „Bart“, Startvorteil zur Wahl.
+18. Welche Helden nehmen ihre Entwicklung mit, Stufengrenzen.
+
+**Technik (später)**
+19. Eine Erweiterung der großen Karte darf die alten Kampagnenkarten nicht verschieben (`CAMP_FP`) – eigene Variante der Karte.
+20. Dritte Computerpartei im Finale messen (`tests/kampagne-sim.js`); die neue Kampagne bekommt die KI-Regeln Umweg und Zielabsprache.
+
+## 4. Quellen der Recherche
+
+- Haberfeldtreiben im Namen von „Kaiser Karl im Untersberg“ (Reischenhart 1851, Egmating 1892): https://content.bautz.de/neuerscheinungen-2015/pdf/9783959480796.pdf
+- Sage vom Kaiser: https://www.berchtesgaden.de/sagen/kaiser-karl-vom-untersberg und https://www.salzburgerland.com/de/magazin/kaiser-karl-im-untersberg-und-sein-langer-bart-apokalypse-am-walserfeld/
+- Salz und Holz, Soleleitung: https://Traunstein.de/media/4374/salzgeschichtetraunstein_layout-6_anpassungen-final.pdf
+- Salige und Wildfrauen: https://en.wikipedia.org/wiki/Salige_Frau und https://www.berchtesgaden.de/sagen/die-wildfrauen-am-untersberg
+- Erzählmuster der Vorbilder (nur Muster, keine Geschichten übernehmen): neues Volk über die Kampagne einführen, ein Kapitel auf der
+  Gegenseite, ein geweckter Herrscher gehorcht nicht, Startvorteil zur Wahl.
