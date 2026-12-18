@@ -40,6 +40,13 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
 - **Inventar je Talhälfte = ein ganzes Tal von „Hinterm Berg“** (gemeinsame Liste `HB_INV`, 4 Gipfelkreuze, 2 Almen,
   Aussichtskanzel, die drei Linden, Einödhof, Erzmine). `landmarksTB` sucht Plätze nur in der Nordhälfte der Vorlage und setzt
   jedes Objekt über `put` in alle 8 Lagen.
+- **Zierde (Wünsche des Spielers 12/2026):** Täler mit Seitental und Ausläufer zum Kessel hin, verrauschter Rand, Felsköpfe im
+  Tal. Welche unbegehbaren Felder Wald und welche Fels sind, ist **nicht** gespiegelt (jedes Tal sieht anders aus; im Spiel
+  hängt nichts davon ab): Fels in Stöcken und Kämmen (`TB_FELS`), zur Mitte hin mehr, am Talrand ein Waldsaum. Fels in einem
+  welligen Gürtel um den Kessel (etwa Kessel + 10) wird als Schneeberg gezeichnet (`tbSchneeMaske`, `tbSchneeberg`, Maske
+  `hbWinterM` mit 1 = Winterwald, 2 = Schneeberg, auch in der Kachel-Werkstatt). Die Aussichtskanzel steht am Ende des
+  Ausläufers am Waldrand, 22,5 Felder von der Festung: sie deckt Tor, Pass, Boss und 185 Felder der Mitte auf, die Festung
+  nicht (so gewollt).
 - **Mitte:** Kessel `tbKessel` (Radius 15, ganz verschneit, dreh- und spiegelsymmetrisch, im ersten Achtel gerechnet).
   Je Viertel in Randnischen: zwei Goldminen, zwei Artefakte (eines die Krone der Könige); auf jeder Diagonale eine
   Doppelnische Venedigermandl → benannte Schatztruhe → Kristallmine. Frei liegend je Viertel 2× 3000 Gold, 2× 10 Kristall,
@@ -54,10 +61,11 @@ Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen,
   sind bewachte neutrale Städte.
 - **Stellschrauben** (`let`, Messungen setzen sie über `SET=…`): `TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]]` (Stufe und Faktor für
   Brücke am Talende, Brücke zur Talmitte, Tor), `TB_FESTUNG=2`, `TB_MITTE=[3,3,4]` (Wächter vor Goldmine, Artefakt,
-  Schatz mit Kristallmine).
+  Schatz mit Kristallmine), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald).
 
-**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 574 (ein Tal von „Hinterm Berg“: 555), Weg Stadt → Festung 5520
-(dort 4058), fernster Punkt der Hälfte 3455 (dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter).
+**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 670 (ein Tal von „Hinterm Berg“: 555), Weg Stadt → Festung 5579
+(dort 4058), fernster Punkt der Hälfte 3280 (dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter).
+Gelände der ganzen Karte: 48 % begehbar, 30 % Wald, 19 % Fels, 3 % Wasser.
 
 **KI:** `aiHbHire`, `aiHeroCap` (zweiter Held ab Tag 2), `aiPassBoss`, Winterwald und die brutale Startgarnison gelten für
 beide Bergkarten. `aiPassBoss` greift erst, wenn der Torwächter gefallen ist (vorher gibt es keinen Weg zum Boss).
@@ -66,7 +74,9 @@ beide Bergkarten. `aiPassBoss` greift erst, wenn der Torwächter gefallen ist (v
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
 (wie die Voreinstellung), `ffa` = zu acht jeder gegen jeden, `zwei` = 2 Teams × 2, `solo` = 4 Einzelne. `MENSCH=6,0.7,3` davor:
-alle nach dem Menschen-Modell; `SET="…"` für Stellschrauben; `JOBS=2` für weniger Seiten zugleich. Sinnvoll sind Vielfache von
+alle nach dem Menschen-Modell; `SET="…"` für Stellschrauben; `JOBS=2` für weniger Seiten zugleich; `LOS=1` lost Helden und
+Fraktionen je Partie aus (sonst wandern sie fest durch die Plätze); `TAVERNE=1` lässt die Tavernenreihenfolge wie im Spiel.
+Das Skript nennt Siege, Stärke und Minen je Tal, je Startort (alle acht), je Talhälfte und je Sitzplatz. Sinnvoll sind Vielfache von
 24 Partien (96 Partien: eine Siegquote je Tal schwankt um etwa ±4 Punkte). 96 Partien `teams` bis Tag 100 dauern allein etwa
 8 Minuten.
 
@@ -75,14 +85,68 @@ wandern je Partie einen Platz weiter, acht verschiedene Starthelden werden je Bl
 je Partie einen Platz weiter. Einschränkung: Platz i und Platz i+4 teilen sich wegen `tbGruppen` immer ein Tal – ein Vorteil der
 Zugreihenfolge lässt sich nicht vom Talpaar trennen.
 
-**Messwerte:** noch nicht eingetragen – die ersten Läufe (je 96 Partien `teams`, `ffa` und `teams` nach dem Menschen-Modell) rechnen noch.
+**Drei Fallen, in die diese Sitzung getappt ist** (keine lag an der Karte):
+
+1. *Held statt Platz, über die Taverne:* Computer heuern alle aus derselben Namensliste in fester Reihenfolge an (`hirePool`).
+   Der dritte in der Zugreihenfolge bekam fast immer Märchenkönig Ludwig (+350 Gold pro Tag) und stand an Tag 14 bei 140 %
+   Truppenstärke, der zweite die Salzgräfin (83 %). Das Skript lost die Reihenfolge je Anfrage aus (`TAVERNE=1` lässt sie wie im
+   Spiel). Im Menschen-Modell tritt es nicht auf (Menschen heuern aus der Freundesliste an). Im Spiel selbst ist nichts geändert –
+   Entscheidung des Spielers steht aus (siehe „Offen“).
+2. *Ablesen mitten im Zug:* Die Stärke wurde alle 10 ms abgefragt, ein Computerzug dauert etwa so lange. Jetzt wird am
+   Tagesanfang abgelesen, bevor der erste Spieler zieht. (`tests/fairness-hb.js` fragt noch auf die alte Art ab – Werte je Tal
+   sind davon nicht betroffen, weil die Täler dort durch die Plätze wandern.)
+3. *Platz 1 verliert Tag 1:* `endTurn()` beendet seinen ersten Zug ungespielt. Das Skript lässt ihn jetzt zuerst ziehen.
+   Dazu loste der einfache Zufall der ersten Fassung ungleich (Stefan kam in 96 Partien nur 2-mal auf Platz 7).
+
+**Ergebnisse (12/2026, je Lauf 96 Partien bis Tag 100, wenn nicht anders angegeben; `LOS=1` = Helden und Fraktionen je Partie
+ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
+
+| Lauf | Siege je Tal W/O/N/S | Stärke je Tal Tag 14 | Talhälften: Siege, Stärke Tag 14 | Nachbarn erreichen sich | Boss fällt | Festung fällt |
+|---|---|---|---|---|---|---|
+| 4 Teams × 2, Computer normal, alte Talform | 23 / 22 / 23 / 32 % | 98–102 % | 25 : 25 %, 99 : 101 % | Tag 7 | Tag 28 | Tag 52 (100 %) |
+| 8 jeder gegen jeden, normal, alte Talform | 10 / 14 / 12 / 15 % | 96–103 % | 11 : 14 %, 100 : 100 % | Tag 7 | Tag 35 | Tag 57 (83 %) |
+| 4 Teams × 2, Menschen-Modell schwer, alte Talform | 22 / 23 / 24 / 31 % | 99–101 % | 25 : 25 %, 102 : 98 % | Tag 12 | Tag 38 | Tag 34 (100 %) |
+| 4 Teams × 2, normal, neue Talform | 26 / 24 / 25 / 25 % | 99–102 % | 25 : 25 %, 102 : 98 % | Tag 9 | Tag 30 | Tag 53 (100 %) |
+| 8 jeder gegen jeden, normal, neue Talform | 14 / 10 / 13 / 14 % | 96–105 % | 14 : 11 %, 106 : 94 % | Tag 9 | Tag 34 | Tag 53 (90 %) |
+| 4 Teams × 2, Menschen-Modell schwer, neue Talform | 23 / 33 / 25 / 19 % | 97–102 % | 25 : 25 %, 101 : 99 % | Tag 12 | Tag 37 | Tag 31 (100 %) |
+| **4 Teams × 2, normal, bereinigtes Skript** | 31 / 25 / 29 / 15 % | 98–102 % | 25 : 25 %, 100 : 100 % | Tag 8 | Tag 30 | Tag 51 (99 %) |
+| **8 jeder gegen jeden, normal, bereinigt** | 13 / 12 / 13 / 12 % | 93–106 % | 13 : 12 %, 102 : 98 % | Tag 9 | Tag 33 | Tag 51 (93 %) |
+| **4 Einzelne, normal, bereinigt** | 26 / 21 / 27 / 26 % | 94–103 % | 20 : 31 %, 99 : 101 % | – | Tag 27 | Tag 46 (93 %) |
+| **2 Teams × 2, normal, bereinigt (48 Partien)** | 41 / 54 / 54 / 50 % (fair 50) | 96–107 % | 50 : 50 %, 98 : 102 % | Tag 8 | Tag 30 | Tag 61 (81 %) |
+
+- **Täler:** Über die fünf Team-Läufe gewinnt jedes Tal 22–27 % (West 25, Ost 25, Nord 25, Süd 24 %); mal liegt eines vorn,
+  mal dasselbe hinten. Bei 96 Partien schwankt eine Quote um ±4 Punkte.
+- **Startorte im Aufbau** (192 Partien bis Tag 15, vier Teams): alle acht bei 97–103 % Stärke und 5,5–5,6 Minen, Hälften
+  100 : 100 %. Im bereinigten Team-Lauf an Tag 21 alle acht bei 98–102 %.
+- **Talhälften im Duell** (jeder gegen jeden): Hauptstadt des Talnachbarn erobert 762-mal von der einen, 719-mal von der anderen
+  Hälfte (drei Läufe) – im Zufallsbereich. Die 106 : 94 % eines Laufs entstehen erst durch die Duelle.
+- **Zugreihenfolge im Duell:** Wer von zwei Gegnern im selben Tal früher zieht, gewinnt öfter (Plätze 1–4 an Tag 28 bei
+  116 %, 5–8 bei 84 %; 59 % der Siege). Kommt aus der Reihenfolge, nicht aus dem Gelände.
+- **Zugreihenfolge der Teams:** über fünf Team-Läufe (480 Partien) gewinnen die Teams auf den Plätzen 1/5 und 3/7 rund 27 und
+  30 %, die auf 2/6 und 4/8 je rund 21 % – knapp außerhalb des Zufallsbereichs, nicht geklärt (zwei der Läufe enthielten noch
+  die feste Taverne; bei unbeendeten Partien gewinnt bei Gleichstand an Städten das Team mit der kleineren Nummer).
+- **Achswächter:** Mit Torwächter ×1,3 fiel das Tor im Mittel an Tag 7, oft an Tag 2–5 (der Startheld eines Computers ist dann
+  schon doppelt so stark); mit ×2,2 fällt es an Tag 11–13 (Teams) bzw. 17–21 (jeder gegen jeden), Brücken an Tag 10–11 bzw.
+  13–20. Der erste Wächter eines Tals fällt im Mittel an Tag 7–9, frühestens an Tag 3; im Menschen-Modell an Tag 12. Kein
+  Wächter verschwindet ohne Kampf.
+- **Tempo:** Größere Täler (574 → 670 Felder) haben nichts verschoben (Boss Tag 28–30 → 30, Menschen-Modell 38 → 37).
+  Das Menschen-Modell lag bei „Hinterm Berg“ zwei Wochen hinter dem echten Spiel – für den Zeitpunkt zählt das echte Spiel.
+- **Festung** (Garnison = 2 × Start-Boss): Computer nehmen sie in 81–100 % der Partien, im Mittel um Tag 46–61 (drei Wochen
+  nach dem Boss); im Menschen-Modell an Tag 31–34. Wer sie nimmt, gewinnt in 51–77 % (Computer) bzw. 20–32 % (Modell).
+- **Fraktionen:** im Team-Spiel ausgeglichen (Siege 23–26 %). Zu acht jeder gegen jeden baut der Grabesbund als Computer auf
+  „normal“ langsamer auf (75–86 % Stärke an Tag 14, zuerst ausgeschieden 26–36 %) – Thema der KI, nicht der Karte.
 
 ## Offen
 
 - **Wächter fallen in zwei Wellen:** Die Stärke der Computer springt mit dem Rekrutieren an Tag 8; ein Achswächter fällt
   deshalb entweder an Tag 2–5 oder erst danach. Enger an „Ende der ersten Woche“ ginge es nur über die KI.
-- **Fraktion „automatisch“:** alle Verbündeten spielen die Fraktion des Spielers, alle Gegner zusammen eine andere (wie auf
-  den Zufallskarten). Bei vier Teams wäre je Team eine eigene stimmiger – nicht entschieden.
+- **Zweiter Held der Computer:** feste Reihenfolge der Taverne (siehe Falle 1) – auslosen, Ludwigs Gold senken oder lassen?
+  Frage liegt beim Spieler. Betrifft alle Karten mit drei oder mehr Computern (aus dem Code geschlossen, nur hier gemessen).
+- **Fraktion „automatisch“:** Verbündete spielen die Fraktion des Spielers, jeder Gegner bekommt einzeln eine der beiden
+  anderen ausgelost (wie auf allen Karten); zwei Gegner im selben Team können gemischt sein. Frage liegt beim Spieler.
+- **Schneeberg-Bild:** verschneite Berge sind das vorhandene Bergbild auf Schneeboden, aufgehellt (`tbSchneeberg`); ein eigenes
+  Bild müsste Codex malen (Anmeldung durch den Spieler).
+- **Kachel-Werkstatt:** kein Test vergleicht die Schneeberge dieser Karte pixelgenau mit der eigenen Zeichnung.
 - **Stadtbilder** für Sachrang, Unterwössen, Ruhpolding, Inzell, Walchsee, Kössen fehlen (`TOWN_IMG`), dort erscheint das
   Bild der Fraktion.
 - Online-Spiel auf der Karte ist nicht ausprobiert (Server nimmt bis 10 Plätze, keine Kartenliste).
