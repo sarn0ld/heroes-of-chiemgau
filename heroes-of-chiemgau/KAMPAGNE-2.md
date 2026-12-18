@@ -148,6 +148,23 @@ IV Sisi und Paracelsus (Gegenseite, Salzburg und Hallein, Zutaten und Nordsteig 
 Lehrmeisterinnen (Süden, Königssee) · VI alle fünf auf der ganzen Karte gegen Sisi und den Kaiser. Dazu der Gedanke: Die Jungen
 beherrschen die Kampfzauber, nur die Alten die beiden Hüterzauber Rabenruf und Bergschlaf – die Lösung braucht beide Generationen.
 
+### Nachtrag zu Umfang und Zielen (18.12.2026)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Umfang | Es ist viel Geschichte – **ein oder zwei Kapitel mehr** sind erwünscht. Die Kampagne **darf gern 4 Stunden** dauern |
+| Kapitel ohne Gegner | Gern wieder Kapitel **ohne wirklichen Gegner** (wie Stefans Kapitel III der ersten Kampagne: Truppen sammeln, Hinweisen folgen) – so etwa Davids Kapitel bei den Lehrmeisterinnen |
+| Kapitel I | „Holz zur Saline liefern“ erinnert **zu sehr an Kapitel I der ersten Kampagne** (auch wenn es Julis Beruf ist) – anderes Ziel suchen |
+| Ziele | **Gegenstände in feindlichem Land finden** gefällt. Kampf und Städte einnehmen dürfen in den Hintergrund treten; nicht alles soll aufs Kämpfen hinauslaufen |
+
+Ziele in den Vorbildern (nachgelesen): bestimmten Gegenstand finden oder in eine Stadt bringen · Kreaturen oder Rohstoffe ansammeln · Stadt
+ausbauen · Gral über Obelisken finden und ein Gebäude dafür bauen · bestimmten Helden, bestimmtes Monster oder alle Monster besiegen · alle
+Minen oder alle Behausungen besetzen · eine Frist überstehen; Niederlage, wenn ein bestimmter Held fällt, eine bestimmte Stadt verloren geht
+oder die Zeit abläuft. Vorschlag von Claude (im Gespräch, offen): acht Kapitel – I Juli hält alle Sägewerke oder schlägt eine Schneise
+(Karte verändert sich) · II Elfenheldin gegen Juli mit Rabenzähler statt Tagen (24 Raben nach einer Fassung der Sage) · III Juli macht es
+wieder gut (kein Gegner, Aufgaben der drei Elfenorte) · IV Wettlauf der zwei Elfenhelden · V Sisi und Paracelsus · VI David bei den
+Lehrmeisterinnen (kein Gegner, Hinweise) · VII Julebär sucht die Raben (ausweichen statt kämpfen) · VIII Finale.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
