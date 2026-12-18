@@ -156,8 +156,8 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   deshalb entweder an Tag 2–5 oder erst danach. Enger an „Ende der ersten Woche“ ginge es nur über die KI.
 - **Fraktion „automatisch“** bleibt, wie sie ist (Entscheidung des Spielers 12/2026): Verbündete spielen die Fraktion des
   Spielers, jeder Gegner bekommt einzeln eine der beiden anderen ausgelost.
-- **Schneeberg-Bild:** verschneite Berge sind das vorhandene Bergbild auf Schneeboden, aufgehellt (`tbSchneeberg`); ein eigenes
-  Bild müsste Codex malen (Anmeldung durch den Spieler).
+- **Schneeberge bleiben, wie sie sind** (Entscheidung des Spielers 12/2026): das vorhandene Bergbild auf Schneeboden, aufgehellt
+  (`tbSchneeberg`) – „sieht so auch gut aus“. Ein eigenes Bild von Codex ist nicht nötig.
 - **Kachel-Werkstatt:** kein Test vergleicht die Schneeberge dieser Karte pixelgenau mit der eigenen Zeichnung.
 - Online-Spiel auf der Karte ist nicht ausprobiert (Server nimmt bis 10 Plätze, keine Kartenliste).
 - Eine Partie mit einem Menschen ist nur angespielt, nicht durchgespielt.
