@@ -181,6 +181,22 @@ Lehrmeisterinnen (kein Gegner, Hinweise) · VII Julebär sucht die Raben (auswei
 | Salzgräfin | Idee: **„Stadt ausbauen“ als Ziel für die Gräfin** – alles ausbauen, bevor jemand kommt (noch vage) |
 | Weitere Ziele | **Durchhalten** gefällt. **Verbot** grundsätzlich ja, aber nur wenn es passt (das Beispiel „David ohne Skateboard“ nicht) |
 
+### Bilder: Entwürfe von Codex (Nacht 18./19.12.2026)
+
+76 Entwürfe liegen in `entwuerfe/bergelfen/` (Stammordner, nur Sitzungs-Zweig; Übersichtsblätter und Aufträge dort, Erklärung in der
+`README.md`). **Nichts davon ist eingebaut**, der Spieler wählt aus. Vorgaben des Spielers dazu:
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Farben | Müssen sich **von den anderen Völkern abheben** (Königreich blau-weiß, Grabesbund dunkelrot-lila, Horde braun-orange) |
+| Einheiten | Einander **ähnlich, aber auf dem Schlachtfeld leicht zu unterscheiden: Umriss und Größe variieren** |
+| Alternativen | Im Zweifel zwei Fassungen zeichnen lassen |
+| Heldinnen | Fünf Heldinnen der Bergelfen: **Leo** (Zauberin, blaue Gewänder mit Enzian), **Zuzanne** (Kriegerin, Hornbrille), **Lina** (Magierin und Lehrmeisterin, rotes Filzgewand), **Loni** (Bogenschützin, grüne Robe, schwarze Accessoires), **Laura** (Heilerin, weiß, goldener Schmuck) – je zwei Porträt-Fassungen liegen vor |
+
+Beobachtung aus dem Vergleichsbild: Die erste Farbgebung (Moosgrün, Grau) ist auf der grünen Kampfwiese unauffällig; die helle Fassung
+(Naturweiß, Silber, Akzente und Magie in Türkis) sticht deutlich besser heraus – Auswahl offen. Kräuterzauberin und Wetterruferin haben
+ähnliche Umrisse; für die Wetterruferin eher die Fassung mit erhobenem Stab und Gewitterwolke nehmen und die Größen stärker staffeln.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
