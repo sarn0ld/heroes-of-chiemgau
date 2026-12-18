@@ -452,17 +452,28 @@ T('speichern: nach Aktionen wird im Hintergrund gespeichert – nicht sofort, ab
   /* App verlassen */P.res.gold=5;autoSaveSpaeter();Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));o.verlassen=gold(roh());delete document.visibilityState;
   /* beim Packen unterwegs und dann lesen */P.res.gold=6;svRun();o.lesenUnterwegs=JSON.parse(lsGet('kk_auto')).players[0].res.gold;
   /* über eine echte Aktion: Stadt schließen */P.res.gold=7;A.closeTown();o.aktion=[!!SV.due,gold(roh())];await sleep(1200);o.aktionDanach=gold(roh());
-  /* ohne Hintergrund-Strang */try{SV.w.terminate()}catch(e){}SV=null;UI.noSaveWorker=true;P.res.gold=8;autoSaveSpaeter();o.ohne=gold(roh());UI.noSaveWorker=false;return o});
+  /* gesperrt (Marsch, Dialog, Kampf): Vormerkung bleibt stehen und wird danach geschrieben; App verlassen oder Menü verliert die vorige Aktion nicht */
+  P.res.gold=20;autoSaveSpaeter();UI.busy=true;document.dispatchEvent(new Event('visibilitychange'));o.gesperrt=[!!SV.due,gold(roh())];await sleep(600);o.gesperrtWeiter=!!SV.due;UI.busy=false;await sleep(1200);o.nachSperre=gold(roh());
+  P.res.gold=21;autoSaveSpaeter();G.mode='combat';await sleep(600);o.kampf=!!SV.due;G.mode='map';await sleep(1200);o.nachKampf=gold(roh());
+  /* vor dem Losgehen wird ein vorgemerktes Speichern schon in Text gewandelt; im Menü landet er im Speicher, obwohl gerade gesperrt ist */P.res.gold=22;autoSaveSpaeter();svVor();o.vor=[!SV.due,!!SV.wait];UI.busy=true;svFlush();o.vorGeschrieben=gold(roh());UI.busy=false;
+  /* Pack-Strang antwortet nicht: Text wird beim nächsten Mal selbst geschrieben, beim zweiten Mal läuft es ohne Strang weiter */const w0=SV.w;SV.w={postMessage(){},terminate(){}};P.res.gold=30;svRun();P.res.gold=31;svRun();o.stumm1=gold(roh());P.res.gold=32;svRun();o.stumm2=[SV===false,gold(roh())];try{w0.terminate()}catch(e){}SV=null;
+  /* ohne Hintergrund-Strang */UI.noSaveWorker=true;P.res.gold=8;autoSaveSpaeter();o.ohne=gold(roh());UI.noSaveWorker=false;return o});
  ok(r.nichtSofort&&r.steht,'Speichern nach einer Aktion läuft noch sofort: '+JSON.stringify(r));ok(r.lesen===4711&&r.nachLesen===4711,'wer liest, bekommt nicht den neuesten Stand: '+JSON.stringify(r));
  ok(r.hintergrund===4712&&r.gepackt&&r.gleich&&r.leer,'Hintergrund-Speichern schreibt nicht denselben gepackten Stand wie das sofortige: '+JSON.stringify(r));
  ok(r.veraltet[0]&&r.veraltet[1]===2,'veraltete Antwort hat den sofort gespeicherten Stand überschrieben: '+JSON.stringify(r.veraltet));ok(r.anderesSpiel===2,'Antwort für ein anderes Spiel wurde geschrieben: '+r.anderesSpiel);
  ok(r.verlassen===5,'beim Verlassen der App nicht sofort gespeichert: '+r.verlassen);ok(r.lesenUnterwegs===6,'Lesen während des Packens liefert alten Stand: '+r.lesenUnterwegs);
+ ok(r.gesperrt[0]&&r.gesperrtWeiter&&r.nachSperre===20,'Vormerkung geht verloren, wenn beim Verlassen gerade gesperrt ist: '+JSON.stringify([r.gesperrt,r.gesperrtWeiter,r.nachSperre]));ok(r.kampf&&r.nachKampf===21,'Vormerkung geht im Kampf verloren: '+JSON.stringify([r.kampf,r.nachKampf]));
+ ok(r.vor[0]&&r.vor[1]&&r.vorGeschrieben===22,'vor dem Losgehen wird der vorgemerkte Stand nicht gesichert: '+JSON.stringify([r.vor,r.vorGeschrieben]));ok(r.stumm1===30&&r.stumm2[0]&&r.stumm2[1]===32,'stummer Pack-Strang: Stände gehen verloren: '+JSON.stringify([r.stumm1,r.stumm2]));
  ok(r.aktion[0]&&r.aktion[1]!==7&&r.aktionDanach===7,'Stadt schließen speichert nicht im Hintergrund: '+JSON.stringify([r.aktion,r.aktionDanach]));ok(r.ohne===8,'ohne Hintergrund-Strang wird nicht sofort gespeichert: '+r.ohne)});
 T('übersicht: am Handy wird das zugeklappte Seitenmenü nicht neu aufgebaut – beim Öffnen steht der aktuelle Stand drin, die Leiste unten bleibt aktuell',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);A.side(true);await sleep(100);A.side(false);await sleep(100);const P=G.players[0],top=()=>document.getElementById('sTop').innerText;
   P.res.gold=123456;const vor=top();renderSide();const zu=top();const hud=document.getElementById('mhud').innerText;A.side(true);await sleep(100);const auf=top();A.side(false);
   UI.mobile=false;P.res.gold=654321;renderSide();const rechner=top();UI.mobile=true;return {zuGleich:vor===zu,zuAlt:!/123456/.test(zu),hud:/123456/.test(hud),auf:/123456/.test(auf),rechner:/654321/.test(rechner)}});
  ok(r.zuGleich&&r.zuAlt,'zugeklapptes Seitenmenü wird am Handy noch aufgebaut: '+JSON.stringify(r));ok(r.hud,'Anzeige oben zeigt das neue Gold nicht');ok(r.auf,'nach dem Öffnen steht nicht der aktuelle Stand im Seitenmenü');ok(r.rechner,'am Computer wird das Seitenmenü nicht mehr aufgebaut')});
+T('übersicht: wechselt das Layout von Handy auf breit (Tablet drehen), ist das Seitenmenü gefüllt, auch wenn es am Handy nie offen war',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);document.getElementById('sDyn').innerHTML='';document.getElementById('sDyn')._src=null;document.getElementById('sDyn')._parts=null;return document.getElementById('sDyn').innerText.length});
+ await pg.setViewportSize({width:1280,height:800});await pg.waitForTimeout(400);const n=await pg.evaluate(()=>[UI.mobile,document.getElementById('sDyn').innerText.length]);
+ ok(r===0,'Vorbereitung');ok(!n[0]&&n[1]>100,'Seitenmenü nach dem Wechsel auf breit leer: '+JSON.stringify(n))});
 T('wegsuche: dieselbe Abfrage im selben Aufruf wird nur einmal gerechnet, danach neu; nach einem Schritt, für Computer und in Simulationen nie aus dem Merker',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(200);const h=__h(),a=findPaths(h),b=findPaths(h),m=findPaths(h,true);await sleep(0);const c=findPaths(h);
   UI.sim=true;const d=findPaths(h),e=findPaths(h);UI.sim=false;let gleich=true;for(let i=0;i<a.dist.length;i++)if(a.dist[i]!==d.dist[i]||a.prev[i]!==d.prev[i]){gleich=false;break}
