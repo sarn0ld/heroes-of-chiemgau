@@ -90,6 +90,14 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 - **Nach jeder Balance-Änderung** die Schwierigkeit messen (mindestens 200/300/200 Partien).
   - Bei Abweichungen über das KI-Einkommen nachsteuern: `AIF(p)`, `WBG_AI`, `BRUTAL_GOLD`.
 
+**Computer losen weitere Helden aus (18.12.2026, Entscheidung des Spielers):** Bis dahin heuerten alle Computer aus derselben
+Namensliste in fester Reihenfolge an; wer als Zweiter anheuerte, bekam fast immer Märchenkönig Ludwig (+350 Gold pro Tag) und
+war damit rund 40 % stärker als die anderen (gefunden bei „Teams hinterm Berg“, `KARTE-TEAMS-HINTERM-BERG.md`). Jetzt wird
+unter den freien Namen gelost (nicht in Kampagnen, Ludwigs Gold bleibt). Kontrolle `node tests/schwierigkeit.js` auf dem
+Chiemgau, vorher → nachher, Siege des Spielers: leicht 179 → 177 von 200, normal 124 → 133 von 200, schwer 31 → 24 von 300
+(10 % → 8 %) – alles im Zufallsbereich. Ältere Messungen je Sitzplatz (alle Karten mit drei oder mehr Computern) enthalten
+die feste Reihenfolge und sind dort nicht mehr vergleichbar.
+
 ### Menschlichere Messung (Menschen-Modell, ab 12/2026)
 
 - **Warum:** In `tests/schwierigkeit.js` spielt Spieler 0 sonst mit der KI-Logik. Echte Spieler spielen anders, deshalb taugt KI gegen KI nur für Vergleiche unter Computern.
