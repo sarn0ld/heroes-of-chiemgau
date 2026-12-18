@@ -114,4 +114,36 @@ auftrag('z2_zauber', K_ZAUBER, [
  ('alpengluehen', 'Alpenglühen: ein Felsgipfel, der in rotgoldenem Abendlicht aufglüht, mit Strahlenkranz.'),
  ('watschn', 'Watschn: eine große flache Hand im Schwung mit Bewegungslinien und einem hellen Stern am Aufprall.'),
 ])
+# ---- zweite Fassungen, wo nur eine vorlag ----
+auftrag('o4_elfenorte_b', K_ORT, [
+ ('zauberwald_b', 'Zauberwald (andere Fassung): Elfenort tief im uralten Bergwald, Häuser sind in riesige hohle Baumstämme und unter überhängende bemooste Felsen gebaut, Wurzelbrücken über einen klaren Bach, ein Steinkreis mit Bergkristallen in der Mitte, Nebel zwischen den Stämmen, im Hintergrund ein kleiner grüner See. ' + ELFORT),
+ ('schoene_au_b', 'Schöne Au (andere Fassung): Elfenort direkt am Wasser eines langen, tiefgrünen Bergsees zwischen sehr steilen Felswänden, Häuser auf Pfählen über dem Wasser, ein langer geschwungener Steg mit Laternen, schlanke Boote mit geschnitztem Schwanenhals, auf einer kleinen Insel davor eine einzelne Hütte. ' + ELFORT),
+])
+auftrag('h2_helden_b', K_HELD, [
+ ('heldin_bergmagierin_b', 'Junge Bergmagierin der Bergelfen (andere Fassung), übermütig, frech und furchtlos: spitze Ohren, kurzes zerzaustes weißblondes Haar mit einer Strähne in Enzianblau, Sommersprossen, breites herausforderndes Grinsen, hochgeschlossene Lodenjacke in Steingrau mit Edelweißstickerei, eine Rabenfeder hinter dem Ohr, zwischen ihren Fingern knistert silberweißes Licht.'),
+ ('held_hueter_b', 'Junger Hüter der Bergelfen (andere Fassung), tapfer, ruhig, verlässlich: spitze Ohren, breite Schultern, kurzer dunkelblonder Bart, wettergegerbtes Gesicht, moosgrüner Lodenumhang mit Kapuze, Brustschutz aus Rinde und Silber, in der Hand ein Speer mit Kristallspitze, an der Schulter lehnt der Kopf einer weißen Gams.'),
+])
+# ---- der Kaiser und sein Heer (Menschen aus dem Berg, keine Elfen) ----
+K_KAISER = STIL + "\n\n" + "Das Heer des Kaisers aus dem Untersberg: Ritter des frühen Mittelalters, die tausend Jahre im Berg geschlafen haben: altertümliche Rüstungen (Schuppenpanzer, Kettenhemd, Spangenhelm), verblichenes Purpur und angelaufenes Eisen, Staub, Spinnweben und Marmorstaub, lange Bärte, Augen mit kaltem bläulich-weißem Glimmen. Ernst, grimmig, bedrohlich – keine Skelette, keine Untoten, lebendige Menschen aus einer anderen Zeit.\n\n" + EINHEIT
+auftrag('e7_kaiser', K_KAISER, [
+ ('kaiser_einheit', 'Der Kaiser selbst auf dem Schlachtfeld: riesiger, breitschultriger alter Kaiser mit eiserner Bügelkrone, ein sehr langer weißer Bart ist mehrfach um den Leib gewickelt wie ein Gürtel, Schuppenpanzer unter verblichenem Purpurmantel, in der Hand ein gewaltiges altes Schwert, in der anderen ein Reichsapfel aus Marmor; schreitet schwer nach rechts.'),
+ ('schlafender_ritter', 'Ritter aus dem Berg (Fußtruppe des Kaisers): schwer gerüsteter Krieger mit Spangenhelm, langem grauem Bart, großem Rundschild mit verblasstem Adler, Flügellanze, von den Schultern rieselt Staub, an Helm und Schild hängen Spinnweben; marschiert steif nach rechts.'),
+])
+# ---- Gebäude der Bergelfen (für später, wenn das Volk frei spielbar wird) ----
+K_GEB = STIL + "\n\n" + "Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf einem kleinen Sockel aus Gras, Fels und Wurzeln, von schräg oben, wie die beigefügten Gebäude (gleiche Größe im Bild, gleiche Blickrichtung), transparenter Hintergrund, keine Menschen, keine Schrift, keine blau-weißen Fahnen.\n\n" + ELFORT
+auftrag('g1_gebaeude', K_GEB, [
+ ('geb_rathaus', 'Rathaus der Bergelfen: Versammlungshalle aus hellem Zirbenholz mit hohem, geschwungenem Schindeldach, geschnitzten Giebeln mit Hirschköpfen, breite Treppe, Laternen mit silberweißem Licht.'),
+ ('geb_kapitol', 'Kapitol der Bergelfen (prächtigere Stufe des Rathauses): große Halle, die um einen uralten Baum herumgebaut ist, dessen Krone durch das Dach wächst, Säulen aus lebendem Holz, ein großer Bergkristall über dem Eingang, Banner in Moosgrün und Silber.'),
+ ('geb_zitadelle', 'Zitadelle der Bergelfen: Wehranlage aus Felsblöcken und dicht verflochtenen lebenden Bäumen und Dornenhecken statt Mauern, Wachtürme aus Holz in den Baumkronen, ein Tor aus Wurzeln, Raben auf den Zinnen.'),
+])
+auftrag('g2_gebaeude', K_GEB, [
+ ('geb_taverne', 'Taverne der Bergelfen: gemütliche Almhütte aus dunklem Holz unter einer großen Zirbe, Tische aus Baumscheiben davor, Krüge aus Ton, Kräuterbündel am Vordach, warmes Licht in den Fenstern.'),
+ ('geb_marktplatz', 'Marktplatz der Bergelfen: Stände aus Ästen und Leinen mit Dächern aus Moos, Körbe mit Bergkräutern, Pilzen, Käse, Honig und Bergkristallen, eine Waage aus Silber, ein kleiner Brunnen aus einem hohlen Stamm.'),
+ ('ort_bergelfen', 'Allgemeines Stadtbild der Bergelfen (für beliebige Orte): kleine Elfensiedlung am Berghang mit einer Halle, einigen Baumhäusern, Stegen und einem Wasserfall, als rundliche Insel-Vignette von schräg oben.'),
+])
+auftrag('g3_gebaeude', K_GEB, [
+ ('geb_magiergilde1', 'Magiergilde der Bergelfen, Stufe I: ein Steinkreis aus hüfthohen Felsen mit einem schlichten Holzpavillon, in der Mitte ein einzelner leuchtender Bergkristall, Kräutergarten ringsum.'),
+ ('geb_magiergilde2', 'Magiergilde der Bergelfen, Stufe II: der Steinkreis ist gewachsen, ein schlanker Turm aus Holz und Fels mit Wendeltreppe steht daneben, drei schwebende Bergkristalle, silberne Lichtbahnen zwischen den Steinen.'),
+ ('geb_magiergilde3', 'Magiergilde der Bergelfen, Stufe III (die höchste): ein hoher Turm wächst wie ein Felszahn aus dem Steinkreis, um die Spitze kreisen Wolken, Raben und ein Ring aus großen Bergkristallen, Blitze aus silbernem Licht, Schnee auf der Spitze.'),
+])
 print(sorted(os.listdir(A)))
