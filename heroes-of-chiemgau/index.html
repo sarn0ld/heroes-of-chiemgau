@@ -1138,8 +1138,14 @@ let hbWinterK=null,hbWinterM=null;
 function bergKarte(){return !!G&&(G.map==='hinterm'||G.map==='teamberg')}
 function hbWinter(i){if(!G||!bergKarte()&&G.map!=='random')return false;if(hbWinterK!==G.terr){hbWinterK=G.terr;const W=G.W,H=G.H,m=hbWinterM=new Uint8Array(W*H);
   if(G.map==='random'){/* Zufallskarten: Winterwald nur, wo der Wald an Schnee grenzt (mindestens zwei verschneite Nachbarn) */for(let j=0;j<W*H;j++){if(G.terr[j]!=='forest')continue;const x=j%W,y=(j/W)|0;let n=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&G.terr[idx(x+dx,y+dy)]==='snow')n++;if(n>=2)m[j]=1}return m[i]===1}
-  for(let j=0;j<W*H;j++){if(G.terr[j]!=='snow')continue;const x=j%W,y=(j/W)|0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inMap(x+dx,y+dy)&&G.terr[idx(x+dx,y+dy)]==='forest'&&Math.hypot(x+dx-(G.W>>1),y+dy-(G.H>>1))<=(G.map==='teamberg'?TB.rad:HB.rad)+6/* nur der Wald um den Kessel (bis 6 Felder außerhalb), nicht einzelne Flecken neben dem verschneiten Passstück */)m[idx(x+dx,y+dy)]=1}}
+  for(let j=0;j<W*H;j++){if(G.terr[j]!=='snow')continue;const x=j%W,y=(j/W)|0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(inMap(x+dx,y+dy)&&G.terr[idx(x+dx,y+dy)]==='forest'&&Math.hypot(x+dx-(G.W>>1),y+dy-(G.H>>1))<=(G.map==='teamberg'?TB.rad:HB.rad)+6/* nur der Wald um den Kessel (bis 6 Felder außerhalb), nicht einzelne Flecken neben dem verschneiten Passstück */)m[idx(x+dx,y+dy)]=1}
+  if(G.map==='teamberg')tbSchneeMaske(m)}
  return hbWinterM[i]===1}
+/* „Teams hinterm Berg“: Fels in einem Gürtel um den Kessel ist verschneit (Maskenwert 2; Winterwald ist 1) – nur Darstellung. Rand des Gürtels wellig und etwas zufällig (fest je Feld, aus G.terr allein
+   berechnet, also auch für geladene Spielstände gleich), draußen noch einzelne verschneite Gipfel in kleinen Gruppen, die in grauen Fels übergehen */
+function tbSchneeMaske(m){const W=G.W,cx=G.W>>1,cy=G.H>>1;for(let j=0;j<W*G.H;j++){if(G.terr[j]!=='mount')continue;const x=j%W,y=(j/W)|0,r=Math.hypot(x-cx,y-cy),a=Math.atan2(y-cy,x-cx);
+  const rand=TB.rad+10+2.5*Math.sin(3*a+.8)+1.6*Math.sin(7*a+2.3)+(hash(j,71)-.5)*2.4;if(r<rand||(r<rand+5&&hash(idx(x>>1,y>>1),72)<.4*(rand+5-r)/5))m[j]=2}}
+function tbSchneeberg(i){return !!G&&G.map==='teamberg'&&G.terr[i]==='mount'&&(hbWinter(i),hbWinterM[i]===2)}
 function terrHinterm(){const W=HB.W,H=HB.H,T=G.terr,L=G.labels,[mx,my]=HB.mid,own=new Int8Array(W*H).fill(-1),towns=[],pas=i=>TER[T[i]].p,rI=(i,q)=>{const [x,y]=hbRot(i%W,(i/W)|0,q);return idx(x,y)};
  const form=(x,y)=>{let s=9;for(const [cx,cy,rx,ry] of HB.form)s=Math.min(s,Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry));return s};
  HB.reg.forEach(R=>{R.gipfel=R.gn.map((n,k)=>[n,...hbRot(HB.gipfel[k][0],HB.gipfel[k][1],R.q)]);R.alm=R.an.map((n,k)=>[n,...hbRot(HB.alm[k][0],HB.alm[k][1],R.q)])});
@@ -1277,7 +1283,7 @@ const TB={W:113,H:113,seed:20271,mid:[56,56],rad:15,/* Festung genau in der Mitt
   {k:'nord',tn:['Unterwössen','Marquartstein'],kurz:['Unterwössen','Marquartstein'],gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg','Friedenrath','Haberspitz','Zwölferspitz','Schnappenberg'],an:['Staudacher Alm','Piesenhausener Hochalm','Agergschwendalm','Jochbergalm']},
   {k:'sued',tn:['Walchsee','Kössen'],kurz:['Walchsee','Kössen'],gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn','Unterberghorn','Wandberg','Brennkopf','Naunspitze'],an:['Gwirchtalm','Stallenalm','Ottenalm','Winkelalm']}]};
 /* Stellschrauben (let: Messungen setzen sie per SET=…): TB_WACHE = [Stufe, Faktor] der Achswächter [Brücke Talende, Brücke Talmitte, Tor]; TB_FESTUNG = Garnison der Festung als Vielfaches des Pass-Bosses zu Beginn; TB_MITTE = Faktoren der Wächter vor [Goldmine, Artefakt, Schatz mit Kristallmine] */
-let TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=2,TB_MITTE=[3,3,4];
+let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=2,TB_MITTE=[3,3,4];
 /* Feld um q Vierteldrehungen im Uhrzeigersinn um die Festung drehen bzw. an der Achse des Westtals spiegeln */
 function tbRot(x,y,q){for(;q>0;q--)[x,y]=[TB.W-1-y,x];return [x,y]}
 function tbSp(x,y){return [x,TB.H-1-y]}
@@ -1360,7 +1366,13 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
   for(let i=0;i<W*H;i++)if(own[i]>=0&&own[i]<4&&T[i]==='grass'&&n3[i]<0.24)T[i]='dirt';
   {const d=new Int16Array(W*H).fill(99),q=[];for(let i=0;i<W*H;i++)if(pas(i)&&own[i]<5){d[i]=0;q.push(i)}
    for(let k=0;k<q.length;k++){const u=q[k],ux=u%W,uy=yy(u);for(const [dx,dy] of D8){if(!inMap(ux+dx,uy+dy))continue;const v=idx(ux+dx,uy+dy);if(d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}}}
-   for(let i=0;i<W*H;i++)if(T[i]==='mount'&&!fels[i]&&own[i]<0/* Felsköpfe im Tal bleiben Fels */&&d[i]+(n4[i]-.5)*3.2<=3.5/* breiter Bergwald: nackter Fels nur als Kern der Grate, an Gipfeln und am Rand */)T[i]='forest'}
+   /* Bergwald und Fels zwischen den Tälern – reine Zierde (beides unbegehbar; Begehbares, Objekte und Wege ändern sich nicht): Fels in unregelmäßigen Stöcken und Kämmen (Rauschen, Kamm = Band um den Mittelwert),
+      am Talrand meist ein Waldsaum, zur Mitte hin deutlich mehr Fels (um den Kessel überwiegend), nach außen weniger. Das Rauschen ist nicht gefaltet: Wald und Fels dürfen je Tal verschieden liegen
+      (nichts im Spiel unterscheidet sie außer dem Bild; Wunsch des Spielers 12/2026: wieder etwas mehr Berg, es bleibt ein Waldlevel). Erst nach allem anderen ausgelost, damit sich keine frühere Zufallszahl verschiebt */
+   const n5=noise(W,H,6),n6=noise(W,H,9);
+   for(let i=0;i<W*H;i++){if(T[i]!=='mount'||fels[i]||own[i]>=0)continue;/* Felsköpfe im Tal, Gipfel, Grat am Pass und Nischen bleiben Fels */
+    const r=Math.hypot(i%W-mx,yy(i)-my),zen=clamp((TB.rad+16-r)/12,0,1),kamm=1-2*Math.abs(n5[i]-.5),sc=.55*kamm+.45*n6[i]+.42*zen-(d[i]<=1?.5:d[i]===2?.18:0)-(r<=TB.rad+5?.22:0)/* direkt am Kessel eingestreuter Winterwald */;
+    if(sc<=TB_FELS)T[i]='forest'}}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
   TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
@@ -1486,7 +1498,7 @@ function chunkSeen(){const f=G.fog[ME()],k=UI.fogv+':'+ME()+':'+G.W;if(seenCache
  for(let i=0;i<G.W*G.H;i++)if(f[i]){const x=i%G.W,y=(i/G.W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(inMap(nx,ny))a[((ny/CHK)|0)*cw+((nx/CHK)|0)]=1}}seenCache=a;seenKey=k;return a}
 function anyChunk(cx,cy){for(const L of [2,1.5,1,0.75,0.5]){const c=chunks.get(cx+','+cy+','+L);if(c)return c}return null}
 let chunkBudget=1,overview=null;
-function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?(hbWinter(i)?'#b9c6c4':'#3d6a2e'):t==='mount'?'#857a68':TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
+function buildOverview(){const k=6;overview=document.createElement('canvas');overview.width=G.W*k;overview.height=G.H*k;const c=overview.getContext('2d');for(let i=0;i<G.W*G.H;i++){const t=G.terr[i];c.fillStyle=t==='road'||t==='bridge'?'#9a8050':t==='forest'?(hbWinter(i)?'#b9c6c4':'#3d6a2e'):t==='mount'?(tbSchneeberg(i)?'#a9b3bc':'#857a68'):TER[t].c;c.fillRect((i%G.W)*k,((i/G.W)|0)*k,k,k)}}
 function getChunk(cx,cy,noNew){const S=chunkScale(),key=cx+','+cy+','+S;let c=chunks.get(key);if(c){chunks.delete(key);chunks.set(key,c);c._u=performance.now();return c}
  /* Herausgezoomt: eine schon vorhandene schärfere Kachel (höchstens doppelte Auflösung) tut es auch – verkleinert sieht sie gleich aus, und nach dem Herauszoomen muss fast nichts neu entstehen */
  for(const L of [1,1.5,2])if(L>S&&L<=2*S){const k2=cx+','+cy+','+L;c=chunks.get(k2);if(c){chunks.delete(k2);chunks.set(k2,c);c._u=performance.now();return c}}
@@ -1513,7 +1525,7 @@ let chunkTrimT=0;
 let WK=null;const WK_MAX=6,WK_DECO=['o_tanne','o_laubbaum','o_schneetanne','o_berg','o_dachhaus1','o_dachhaus2','o_dachhaus3','o_dachhaus4'];
 function wkSrc(){const fns=[hash,shade,idx,inMap,texKey,gtex,scaled,blendTile,blendTerrain,deco,drawTerrainRegion,cvFree].map(f=>f.toString()).join('\n');
  return `const clamp=${clamp.toString()};const TS=${TS},CHK=${CHK},D8=${JSON.stringify(D8)},TPR=${JSON.stringify(TPR)},TER=${JSON.stringify(TER)},EMO=${JSON.stringify(EMO)},SCL_MAX=${SCL_MAX*.6}/* nur Geländetexturen und Bäume, keine Symbole */,BLC_MAX=${BLC_MAX};let G=null,WM=null,sclPx=0,sclN=0,blcPx=0;const FULL={},IMG={},SCL=new Map(),BLC=new Map();
-const document={createElement:()=>new OffscreenCanvas(1,1)};${WK_CPU?'{const gc=OffscreenCanvas.prototype.getContext;OffscreenCanvas.prototype.getContext=function(t,o){return gc.call(this,t,Object.assign({willReadFrequently:true},o||{}))}}':''}function gfxLow(){}function hbWinter(i){return !!(WM&&WM[i])}
+const document={createElement:()=>new OffscreenCanvas(1,1)};${WK_CPU?'{const gc=OffscreenCanvas.prototype.getContext;OffscreenCanvas.prototype.getContext=function(t,o){return gc.call(this,t,Object.assign({willReadFrequently:true},o||{}))}}':''}function gfxLow(){}function hbWinter(i){return !!(WM&&WM[i]===1)}function tbSchneeberg(i){return !!(WM&&WM[i]===2)}
 ${fns}
 onmessage=e=>{const m=e.data;
  if(m.t==='img'){const T=m.full?FULL:IMG;if(T[m.k]){for(const v of SCL.values())cvFree(v.c);SCL.clear();sclPx=0;for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}/* nur ein ersetztes Bild macht Zwischenbilder ungültig */T[m.k]=m.b;return}
@@ -1625,7 +1637,7 @@ function wbgObstacles(t,siege){const H=n=>'wbg-h-'+n;
  if(t==='bridge')return ['fass','karren','biertisch','kuebel'].map(H);
  if(t==='grass'||t==='road')return [H('holz'),H('karren'),H('fass'),'laubbaum',H('holz')];
  return null}
-function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
+function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';if(t==='mount'&&tbSchneeberg(i))return 'snow';return t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t}
 /* Wasserburg hat eigene, aufeinander abgestimmte Texturen (img/gelaende/wbg-*.webp) */
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
@@ -1666,8 +1678,8 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  let VX0=X0,VY0=Y0,VX1=X1,VY1=Y1;if(!M.b&&!M.c&&M.a>0&&M.d>0&&c.canvas){VX0=Math.max(X0,Math.floor(-M.e/M.a/TS));VY0=Math.max(Y0,Math.floor(-M.f/M.d/TS));VX1=Math.min(X1,Math.ceil((c.canvas.width-M.e)/M.a/TS)-1);VY1=Math.min(Y1,Math.ceil((c.canvas.height-M.f)/M.d/TS)-1)}
  const eachV=f=>{for(let y=VY0;y<=VY1;y++)for(let x=VX0;x<=VX1;x++)f(x,y,idx(x,y))};
  eachV((x,y,i)=>{const t=G.terr[i];
-  let base=TER[t].c;if(t==='forest')base='#3d7a32';if(t==='mount')base='#7a6e58';
-  const tk=t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t==='forest'&&hbWinter(i)?'snow':t,tex=gtex(tk);
+  const sb=t==='mount'&&tbSchneeberg(i);let base=TER[t].c;if(t==='forest')base='#3d7a32';if(t==='mount')base=sb?'#d6dde3':'#7a6e58';
+  const tk=t==='road'?'grass':t==='bridge'?'water':t==='dach'?'pflaster':t==='forest'&&hbWinter(i)?'snow':sb?'snow'/* Schneeberg: Schneeboden */:t,tex=gtex(tk);
   if(tex){const st=scaled(tex,4*TS*SC),sw=st.width/4,sh=st.height/4;c.drawImage(st,(x%4)*sw,(y%4)*sh,sw,sh,x*TS,y*TS,TE,TE)}
   else{c.fillStyle=base;c.fillRect(x*TS,y*TS,TS+.5,TS+.5);
    for(let k=0;k<7;k++){c.fillStyle=shade(base,0.85+hash(i,k)*0.3);const s=3+hash(i,k+20)*5;c.fillRect(x*TS+hash(i,k+40)*(TS-s),y*TS+hash(i,k+60)*(TS-s),s,s)}
@@ -1691,7 +1703,7 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
  each((x,y,i)=>{const t=G.terr[i];
   if(t==='forest'){const winter=hbWinter(i),snowy=winter||(y>0&&G.terr[idx(x,y-1)]==='snow');for(let k=0;k<3;k++){const con=snowy||hash(i,9)<.5;deco(c,winter&&IMG.o_schneetanne?'o_schneetanne':con?'o_tanne':'o_laubbaum',con?'🌲':'🌳',x*TS+10+hash(i,k+1)*28,y*TS+12+hash(i,k+2)*26,20+hash(i,k)*8,DM)}}
   if(t==='dach'){/* Wasserburg: Altstadthäuser als Bild, je zwei Nachbarn gleich (ruhige Häuserzeilen) */const im=IMG['o_dachhaus'+(1+Math.floor(hash(idx(x>>1,y),3)*4))];if(im){const s=TS*1.55;c.drawImage(scaled(im,Math.ceil(s*SC)),x*TS+TS/2-s/2,y*TS+TS-s+6,s,s)}}
-  if(t==='mount')deco(c,'o_berg','⛰️',x*TS+TS/2+(hash(i,1)-.5)*6,y*TS+TS/2+2,40,DM);
+  if(t==='mount'){const bx=x*TS+TS/2+(hash(i,1)-.5)*6,by=y*TS+TS/2+2;deco(c,'o_berg','⛰️',bx,by,40,DM);if(tbSchneeberg(i)&&IMG.o_berg){/* Schneeberg: dasselbe Bergbild aufgehellt darüber (eigenes Bild folgt, wenn Codex wieder malen kann) */const op=c.globalCompositeOperation,al=c.globalAlpha;c.globalCompositeOperation='lighter';c.globalAlpha=.3;deco(c,'o_berg','⛰️',bx,by,40,DM);c.globalCompositeOperation=op;c.globalAlpha=al}}
   if(t==='bridge'&&!FULL.g_bridge){c.strokeStyle='#5a3d1e';c.lineWidth=3;c.strokeRect(x*TS+6,y*TS+6,TS-12,TS-12)}
  });
  const LF={region2:['italic bold 22px Georgia','rgba(255,255,255,.75)','rgba(0,0,0,.6)'],village:['600 15px Georgia','#2b1d0e','#f4ead0'],mount:['bold 14px Georgia','#fff','#000'],lake:['italic bold 34px Georgia','#e4f1ff','#1b3a5c'],lake2:['italic 17px Georgia','#e4f1ff','#1b3a5c'],
