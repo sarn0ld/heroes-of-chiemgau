@@ -2234,6 +2234,133 @@ T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu
  eq(r.tal0,'ABCDABCD','Talgruppen der Voreinstellung (Schild = Rahmenfarbe)');eq(r.tal1,'DABCADBC','Talgruppen nach Teamwechsel von Spieler 5');eq(r.tal2,'CABDACB-','Talgruppen ohne Spieler 8');eq(r.rahmen7,'','leerer Platz ohne Rahmen');ok(r.gleich,'Dialog wurde neu aufgebaut');
  eq(r.tg.join(' '),'01230123 01230123 0012 120031','tbGruppen');ok(!r.hbTal,'Hinterm Berg zeigt Talgruppen');eq(r.h0.slice(1,4).join(),r.hbHoch.join(),'Schild macht die Zeilen höher');
  eq(r.fr.t.join(),'human,ai,ai,ai,ai,ai,ai','Freunde: Platz 2 ein Mensch');eq(r.fr.tm.join(),'2,3,4,1,2,3,4','Freunde: Teams')});
+/* „Teams hinterm Berg“: acht Plätze (Spieler 1 Mensch, sieben Computer), feste Spieler-Listen für die Kartentests */
+const TB8=JSON.stringify([{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},...['covenant','stronghold','kingdom','covenant','stronghold','kingdom','covenant'].map(f=>({ai:true,fac:f,diff:'normal'}))]);
+T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Startorte – jede Vierteldrehung und die Spiegelung jedes Tals bilden Gelände, Täler, Hälften und Objekte aufeinander ab',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,H=G.H,own=TB.own,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl');
+  /* die acht Lagen: q Vierteldrehungen um die Festung, davor wahlweise die Spiegelung an der Achse des Westtals (= Achse des Osttals; Nord- und Südtal tauschen) */
+  const rot=([x,y])=>[W-1-y,x],sp=([x,y])=>[x,H-1-y],gs=[];for(let q=0;q<4;q++)for(const s of [0,1])gs.push(p=>{if(s)p=sp(p);for(let k=0;k<q;k++)p=rot(p);return p});
+  const kl=o=>o<0?'-':o<4?'t':o===4?'m':'p',mitte=o=>own[idx(o.x,o.y)]===4;
+  /* was gleich sein muss: alles außer Namen, Boss-Art und der Art des Artefakts in den Nischen der Mitte */
+  const key=o=>o.type==='mon'?(o.boss?'boss':'mon:'+o.t)+'x'+o.n+(o.wache?'w':''):o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?(mitte(o)?'art':'art:'+o.a):o.type==='shrine'?'shrine:'+o.sp+(o.img||''):o.type==='stone'?'stone'+(o.view||''):o.type==='camp'?'camp'+(o.alm||''):o.type==='castle'?'castle'+(o.hof||''):o.type;
+  const at=new Map(G.objs.map(o=>[idx(o.x,o.y),o])),feld=[],obj=[],bild=new Set();let zuord=0;
+  for(const g of gs){const pO={},pH={};
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const [u,v]=g([x,y]),a=idx(x,y),b=idx(u,v),A=TER[G.terr[a]],B=TER[G.terr[b]];
+    if(kl(own[a])!==kl(own[b])||!A.p!==!B.p||(A.p&&A.cost!==B.cost)||(halb[a]<0)!==(halb[b]<0)){if(feld.length<8)feld.push(x+','+y+'→'+u+','+v);continue}
+    /* Täler, Pässe und Talhälften gehen als Ganzes ineinander über (eine feste Zuordnung je Lage) */
+    for(const [M,m] of [[pO,own],[pH,halb]])if(m[a]>=0&&m[a]!==4){if(M[m[a]]==null)M[m[a]]=m[b];else if(M[m[a]]!==m[b])zuord++}}
+   for(const o of G.objs){const [u,v]=g([o.x,o.y]),p=at.get(idx(u,v));if(!p||key(p)!==key(o))obj.push(key(o)+'@'+o.x+','+o.y+'→'+(p?key(p):'nichts'))}
+   bild.add(pH[0])}
+  const sitz=towns.filter(t=>t!==fort).map(t=>halb[idx(t.x,t.y)]).join(),felder=[0,1,2,3,4,5,6,7].map(s=>G.terr.filter((t,i)=>halb[i]===s&&TER[t].p).length);
+  return {map:G.map,W,H,fort:fort&&[fort.x,fort.y,fort.owner],mid:TB.mid.join(),feld,obj:obj.slice(0,8),nObj:obj.length,zuord,bild:bild.size,sitz,felder,dbg:TB.dbg,nTown:towns.length}})()`);
+ eq(r.map,'teamberg','Karte');eq(r.W+'×'+r.H,'113×113','Größe');eq(r.mid,'56,56','Mitte');eq((r.fort||[]).join(),'56,56,-1','Festung Reit im Winkl genau in der Mitte, neutral');eq(r.nTown,9,'Städte (8 Startorte + Festung)');
+ eq(r.sitz,'0,1,2,3,4,5,6,7','jede Talstadt steht in ihrer Talhälfte (Stadt k = Sitz k)');
+ eq(r.feld.join(' '),'','Gelände (begehbar, Wegkosten, Tal/Mitte/Pass, Achse) nicht in allen acht Lagen gleich');eq(r.zuord,0,'Täler oder Talhälften gehen nicht als Ganzes ineinander über');
+ eq(r.obj.join(' '),'','Objekte nicht in allen acht Lagen gleich ('+r.nObj+' Abweichungen)');eq(r.bild,8,'die acht Lagen bilden die erste Talhälfte nicht auf alle acht Hälften ab');
+ ok(r.felder.every(n=>n===r.felder[0]&&n>300),'begehbare Felder je Talhälfte: '+r.felder);eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
+ ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w<Infinity),'Weg Stadt → Festung ungleich: '+r.dbg.weg)});
+T('teams hinterm berg: jede Talhälfte hat das Inventar und etwa die Fläche eines ganzen Tals von „Hinterm Berg“, die drei Linden lehren überall denselben starken Zauber',async pg=>{
+ const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?'kanzel':/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
+  const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return Object.keys(c).sort().map(k=>k+'='+c[k]).join(' ')},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
+  window.HB_FEST=1;__start({map:'hinterm',players:P4});const hb={inv:inv(i=>HB.own[i]===0),fl:fl(i=>HB.own[i]===0),dbg:HB.dbg.felder[0]};
+  __start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const S=[0,1,2,3,4,5,6,7];
+  return {hb,inv:S.map(s=>inv(i=>TB.halb[i]===s)),fl:S.map(s=>fl(i=>TB.halb[i]===s)),dbg:TB.dbg.felder,linden:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>o.sp),
+   lindenS:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>TB.halb[idx(o.x,o.y)]).sort().join()}})()`);
+ for(let s=0;s<8;s++)eq(r.inv[s],r.hb.inv,'Inventar der Talhälfte '+s+' (wie ein Tal von „Hinterm Berg“, mit Wächterstärken)');
+ ok(/gipfel=4/.test(r.hb.inv)&&/alm=2/.test(r.hb.inv)&&/kanzel=1/.test(r.hb.inv)&&/linden=1/.test(r.hb.inv)&&/hof=1/.test(r.hb.inv)&&/mine:ore=/.test(r.hb.inv),'Vergleichsinventar unvollständig: '+r.hb.inv);
+ ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);ok(Math.abs(r.fl[0]/r.hb.fl-1)<=0.1,'Fläche einer Talhälfte '+r.fl[0]+' statt etwa '+r.hb.fl+' (±10 %) wie ein Tal von „Hinterm Berg“');eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
+ eq(r.lindenS,'0,1,2,3,4,5,6,7','die drei Linden: je Talhälfte einmal');ok(r.linden.every(l=>l===r.linden[0]&&SPL2.includes(l)),'die drei Linden lehren nicht überall denselben starken Zauber: '+r.linden)});
+T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitte und andere Täler nur am Boss vorbei; alles erreichbar, fixReach mit 1, 2, 4 und 8 Spielern ohne Arbeit',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,N=W*G.H,own=TB.own,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),[mx,my]=TB.mid;
+  /* Tal eines Feldes: TB.own, bei Feldern ohne Zuordnung das Tal der nächsten Talstadt (Stadt 2r und 2r+1 liegen in Tal r) */
+  const talVon=i=>{if(own[i]>=0)return own[i]<4?own[i]:own[i]>=5?own[i]-5:-1;let b=-1,bd=1e9;towns.slice(0,8).forEach((c,k)=>{const d=Math.hypot(c.x-i%W,c.y-((i/W)|0));if(d<bd){bd=d;b=k>>1}});return b};
+  const mons=G.objs.filter(o=>o.type==='mon'),mon=new Uint8Array(N),achse=new Uint8Array(N),boss=new Uint8Array(N);
+  for(const m of mons){const i=idx(m.x,m.y);mon[i]=1;if(halb[i]<0&&own[i]!==4)achse[i]=1;/* Achsfelder: nicht in einer Talhälfte, nicht in der Mitte (Brücken, Tor, Boss) */if(m.boss)boss[i]=1}
+  const out={ohne:[],achse:[],boss:[],partner:[],mitte:[]},leck=(d,erl)=>{const l=[];for(let i=0;i<N;i++)if(d[i]<Infinity&&!erl(i))l.push(i%W+','+((i/W)|0));return l.slice(0,4).join(' ')};
+  for(let s=0;s<8;s++){const t=towns[s],a=idx(t.x,t.y),r=own[a],hier=i=>halb[i]===s||(halb[i]<0&&(own[i]===r||own[i]<0));
+   /* ohne jeden Kampf (alle Kreaturenfelder gesperrt): nur die eigene Hälfte; nur die Achswächter und Bosse gesperrt: ebenso – die Hälften trennt also kein Wächter im Tal, sondern nur die Achse */
+   const l1=leck(hbDist(a,v=>!mon[v]),hier),l2=leck(hbDist(a,v=>!achse[v]),hier);if(l1)out.ohne.push(s+': '+l1);if(l2)out.achse.push(s+': '+l2);
+   /* nur die Bosse gesperrt: das ganze eigene Tal mit Pass bis vor den Boss, nichts von der Mitte oder anderen Tälern */
+   const d3=hbDist(a,v=>!boss[v]),l3=leck(d3,i=>own[i]===r||own[i]===5+r||own[i]<0/* Felder ohne Zuordnung prüft „ohneTal“ */);if(l3)out.boss.push(s+': '+l3);const p=towns[s^1];if(d3[idx(p.x,p.y)]===Infinity)out.partner.push(s)}
+  {const l=leck(hbDist(idx(fort.x,fort.y),v=>!boss[v]),i=>own[i]===4||own[i]>=5);if(l)out.mitte.push(l)}
+  /* Pässe: Tor (erstes Passfeld vom Tal aus) mit einem Wächter, Boss in der Mitte des Passes; Brücken alle bewacht */
+  out.pass=[0,1,2,3].map(r=>{const c=[];for(let i=0;i<N;i++)if(own[i]===5+r)c.push(i);c.sort((a,b)=>Math.hypot(b%W-mx,((b/W)|0)-my)-Math.hypot(a%W-mx,((a/W)|0)-my));
+   const bk=c.map((i,k)=>boss[i]?k:-1).filter(k=>k>=0),tor=mons.find(m=>idx(m.x,m.y)===c[0]);return {n:c.length,bk:bk.join(),mitte:bk.length===1&&Math.abs(bk[0]-(c.length-1)/2)<=1,tor:!!tor&&!tor.boss}});
+  /* jedes begehbare Feld gehört zu einem Tal, zur Mitte oder zu einem Pass (TB.own −1 = Fels) */
+  out.ohneTal=G.terr.map((t,i)=>TER[t].p&&own[i]<0?t+'@'+i%W+','+((i/W)|0):0).filter(Boolean).slice(0,8).join(' ');
+  out.bruecken=[0,1,2,3].map(r=>G.terr.filter((t,i)=>t==='bridge'&&talVon(i)===r).length);out.offen=G.terr.map((t,i)=>t==='bridge'&&!mon[i]?i%W+','+((i/W)|0):0).filter(Boolean).join(' ');
+  out.achsW=[0,1,2,3].map(r=>mons.filter(m=>{const i=idx(m.x,m.y);return achse[i]&&!m.boss&&(own[i]===5+r||talVon(i)===r)}).length);
+  out.bosse=mons.filter(m=>m.boss).map(m=>U[m.t].n).sort().join();out.bossSchild=mons.filter(m=>U[m.t].boss&&!m.boss).length;out.mood=monMood(G.heroes[0],mons.find(m=>m.boss)).kind;
+  /* falls es das Merkmal schon gibt: Achswächter tragen wache:1 und schließen sich auch einer übermächtigen Armee nicht an */
+  out.wache=mons.some(m=>m.wache)?(()=>{const h=G.heroes[0],a0=h.army;h.army=emptyArmy();h.army[0]={t:'cyc',n:999};const f=[];for(const m of mons){const i=idx(m.x,m.y);if(achse[i]&&!m.boss){if(!m.wache)f.push('ohne@'+m.x+','+m.y);const k=monMood(h,m).kind;if(k==='join'||k==='flee')f.push(k+'@'+m.x+','+m.y)}else if(m.wache)f.push('fremd@'+m.x+','+m.y)}h.army=a0;return f.join(' ')})():'';
+  const d=hbDist(idx(towns[0].x,towns[0].y));out.lost=G.objs.filter(o=>d[idx(o.x,o.y)]===Infinity).map(o=>o.type+'@'+o.x+','+o.y).join(' ');
+  const seen={},dup=[];for(const o of G.objs){const k=o.x+','+o.y;if(seen[k])dup.push(k);seen[k]=1}out.dup=dup.join(' ');
+  out.fix=[1,2,4,8].map(n=>{__start({map:'teamberg',players:${TB8}.slice(0,n)});const s={},d2=[];for(const o of G.objs){const k=o.x+','+o.y;if(s[k])d2.push(k);s[k]=1}return fixReach()+(d2.length?' doppelt '+d2.join(' '):'')}).join();
+  return out})()`);
+ eq(r.ohne.join(' | '),'','ohne Kampf erreicht eine Talhälfte mehr als sich selbst (Sitz: Felder)');eq(r.achse.join(' | '),'','an den Achswächtern vorbei (nur über Kreaturen im Tal) erreichbar');
+ eq(r.boss.join(' | '),'','ohne Bosskampf Mitte oder ein anderes Tal erreichbar');eq(r.partner.join(),'','die andere Talhälfte ist auch über die Achswächter nicht erreichbar');eq(r.mitte.join(),'','aus der Mitte ohne Bosskampf ein Tal erreichbar');
+ for(const p of r.pass){ok(p.tor,'Tor am Passanfang ohne Wächter: '+JSON.stringify(r.pass));ok(p.mitte,'Boss nicht (genau einmal) in der Mitte des Passes: '+JSON.stringify(r.pass))}
+ ok(r.bruecken.every(b=>b===r.bruecken[0]&&b>=1),'Brücken je Tal: '+r.bruecken);eq(r.offen,'','Brücke ohne Wächter');ok(r.achsW.every(n=>n===r.achsW[0]&&n>=2),'Achswächter (Brücken + Tor) je Tal: '+r.achsW);
+ eq(r.bosse,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse wie bei „Hinterm Berg“');eq(r.bossSchild,0,'Boss ohne Merkmal boss:1');eq(r.mood,null,'Boss verhandelt');eq(r.wache,'','Achswächter (wache)');
+ eq(r.ohneTal,'','begehbares Feld ohne Tal/Mitte/Pass (TB.own −1)');eq(r.lost,'','unerreichbar');eq(r.dup,'','zwei Objekte auf einem Feld');eq(r.fix,'0,0,0,0','fixReach mit 1, 2, 4, 8 Spielern (schlägt Wege frei oder zwei Objekte auf einem Feld)')});
+T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Goldminen und zwei Artefakte (eins die Krone), Diagonalen Venedigermandl → Schatztruhe → Kristallmine, alle Beute in Nischen; Festung besetzt und doppelt so stark wie ein Boss',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,own=TB.own,[mx,my]=TB.mid,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),mons=G.objs.filter(o=>o.type==='mon'),m4=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),pas=(x,y)=>inMap(x,y)&&TER[G.terr[idx(x,y)]].p;
+  const out={};out.gruen=G.terr.map((t,i)=>own[i]===4&&TER[t].p&&t!=='snow'?t+'@'+i%W+','+((i/W)|0):0).filter(Boolean).slice(0,6).join(' ');out.schneeAussen=G.terr.filter((t,i)=>t==='snow'&&own[i]<4).length;
+  out.winter=G.terr.filter((t,i)=>t==='forest'&&hbWinter(i)).length;out.winterFern=G.terr.filter((t,i)=>t==='forest'&&hbWinter(i)&&Math.hypot(i%W-mx,((i/W)|0)-my)>TB.rad+7).length;
+  out.gold=m4.filter(o=>o.type==='mine'&&o.kind==='gold').length;out.kris=m4.filter(o=>o.type==='mine'&&o.kind==='crystal').length;out.art=m4.filter(o=>o.type==='art').length;out.krone=m4.filter(o=>o.type==='art'&&o.a==='crown').length;
+  out.truhe=m4.filter(o=>o.type==='chest'&&o.name).length;out.vened=m4.filter(o=>o.type==='mon'&&o.t==='vened').length;out.haufen=m4.filter(o=>o.type==='res').length;
+  /* Diagonale: Kristallmine nur über die Truhe erreichbar, die Truhe liegt am Venedigermandl, alle drei auf der Diagonale */
+  out.diag=m4.filter(o=>o.type==='mine'&&o.kind==='crystal').map(o=>{const nb=D8.map(([dx,dy])=>[o.x+dx,o.y+dy]).filter(([x,y])=>pas(x,y)),c=nb.length===1&&G.objs.find(q=>q.x===nb[0][0]&&q.y===nb[0][1]),v=c&&c.type==='chest'&&mons.find(m=>m.t==='vened'&&Math.max(Math.abs(m.x-c.x),Math.abs(m.y-c.y))===1),dg=q=>Math.abs(q.x-mx)===Math.abs(q.y-my);
+   return !c||c.type!=='chest'?'Mine@'+o.x+','+o.y+' offen ('+nb.length+' Nachbarn)':!v?'Truhe@'+c.x+','+c.y+' ohne Venedigermandl':!(dg(o)&&dg(c)&&dg(v))?'nicht auf der Diagonale @'+o.x+','+o.y:''}).filter(Boolean).join(' ');
+  /* Nischen: jedes begehbare Nachbarfeld einer Beute gehört zu einem Wächter oder grenzt an ihn (bei der Kristallmine: das Truhenfeld) */
+  const wach=(x,y)=>mons.some(m=>Math.max(Math.abs(m.x-x),Math.abs(m.y-y))<=1);
+  out.offen=m4.filter(o=>o.type==='art'||o.type==='mine'||o.type==='chest').filter(o=>D8.some(([dx,dy])=>{const x=o.x+dx,y=o.y+dy;if(!pas(x,y)||wach(x,y))return false;const q=G.objs.find(p=>p.x===x&&p.y===y);return !(o.type==='mine'&&o.kind==='crystal'&&q&&q.type==='chest')&&!(o.type==='chest'&&q&&q.type==='mine'&&q.kind==='crystal')/* Truhe und Kristallmine dahinter bilden zusammen die Nische */})).map(o=>o.type+'@'+o.x+','+o.y).join(' ');
+  /* Festung: ausgebaut, Garnison gegen die Bosse zu Beginn; je Fraktion gleich stark */
+  const bs=mons.filter(m=>m.boss).map(m=>m.n*U[m.t].aiv),bm=bs.reduce((a,b)=>a+b,0)/bs.length;
+  out.fort={owner:fort.owner,b:['citadel','tavern','d1','d2','d3','d4','d5'].filter(k=>!fort.b[k]).join(),f:fort.f,str:armyStr(fort.gar)/bm};
+  out.jeFak=FACS.map(f=>{const tw={...fort,f,b:{...fort.b},gar:emptyArmy()};tbFestung(tw,1);return armyStr(tw.gar)/bm});
+  out.festungNah=fort.b.citadel&&mons.filter(m=>Math.max(Math.abs(m.x-mx),Math.abs(m.y-my))<=1).length;
+  return out})()`);
+ eq(r.gruen,'','die Mitte ist nicht ganz verschneit');eq(r.schneeAussen,0,'Schnee außerhalb von Mitte und Pass');ok(r.winter>100,'Winterwald um den Kessel fehlt ('+r.winter+' Felder)');eq(r.winterFern,0,'Winterwald weit weg vom Kessel');
+ eq(r.gold,8,'Goldminen der Mitte (zwei je Viertel)');eq(r.art,8,'Artefakte der Mitte (zwei je Viertel)');eq(r.krone,4,'Kronen (eine je Viertel)');eq(r.kris,4,'Kristallminen (eine je Diagonale)');eq(r.truhe,4,'benannte Schatztruhen');eq(r.vened,4,'Venedigermandl');ok(r.haufen>=8,'frei liegende Haufen in der Mitte: '+r.haufen);
+ eq(r.diag,'','Diagonale Venedigermandl → Truhe → Kristallmine');eq(r.offen,'','Beute der Mitte ohne Wächter erreichbar');
+ eq(r.fort.owner,-1,'Festung neutral');eq(r.fort.b,'','Festung nicht ausgebaut (fehlt)');ok(r.fort.str>=1.5&&r.fort.str<=2.5,'Garnison der Festung '+r.fort.str.toFixed(2)+'-fach eines Start-Bosses (soll etwa doppelt)');
+ const m=r.jeFak.reduce((a,b)=>a+b,0)/r.jeFak.length;ok(r.jeFak.every(x=>Math.abs(x/m-1)<=0.1),'Festung je Fraktion nicht gleich stark: '+r.jeFak.map(x=>x.toFixed(2)));eq(r.festungNah,0,'Kreatur direkt an der Festung')});
+T('teams hinterm berg: Verbündete starten im selben Tal – Spiel und Talgruppen der Einrichtung (tbGruppen) stimmen für viele Teamaufteilungen überein, Täler und Hälften ausgelost',async pg=>{
+ const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=tm=>tm.map((t,i)=>i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t});
+  const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});
+  const fest=[[1,2,3,4,1,2,3,4],[1,2,3,4,5,6,7,8],[1,2,3,4],[1,1,2,2],[1,1,1,1,2,2,2,2],[1,1,1,2,2,2,3,3],[1,2,3,4,5],[1],[1,2],[2,1,2,1,3,3],[1,1,1,1,1,1,1,2],[3,3,1,2,1,2,4]];
+  const zuf=[];let sd=7;const rnd=n=>{sd=(sd*1103515245+12345)%2147483648;return sd%n};for(let k=0;k<14;k++){const n=1+rnd(8),nt=1+rnd(n);zuf.push(Array.from({length:n},()=>1+rnd(nt)))}
+  const fehl=[];for(const tm of [...fest,...zuf]){__start({map:'teamberg',players:mk(tm)});const s=sitze(),g=tbGruppen(tm),tal=s.map(x=>x>>1);
+   if(s.some(x=>x<0)||new Set(s).size!==s.length){fehl.push(tm.join('')+': Sitze '+s);continue}
+   for(let i=0;i<tm.length;i++)for(let j=i+1;j<tm.length;j++)if((tal[i]===tal[j])!==(g[i]===g[j]))fehl.push(tm.join('')+': Spieler '+(i+1)+'/'+(j+1)+' Tal '+tal+' Gruppen '+g.join(''));
+   /* unbesetzte Talstädte bewacht und neutral, die Festung neutral */
+   const tw=G.objs.filter(o=>o.type==='town');for(const t of tw)if(t.owner<0&&t.name!=='Reit im Winkl'&&!(t.b.citadel&&armyStr(t.gar)>0))fehl.push(tm.join('')+': '+t.name+' unbewacht');if(tw.find(t=>t.name==='Reit im Winkl').owner!==-1)fehl.push(tm.join('')+': Festung besetzt')}
+  /* ohne HB_FEST ausgelost, mit HB_FEST immer gleich und Spieler 1 im ersten Sitz */
+  const s0=new Set(),t0=new Set();for(let k=0;k<16;k++){__start({map:'teamberg',players:mk([1,2,3,4,1,2,3,4])});const s=sitze();s0.add(s[0]);t0.add(s[0]>>1)}
+  window.HB_FEST=1;const f1=(__start({map:'teamberg',players:mk([1,2,3,4,5,6,7,8])}),sitze().join()),f2=(__start({map:'teamberg',players:mk([1,2,3,4,5,6,7,8])}),sitze().join());delete window.HB_FEST;
+  return {fehl:fehl.slice(0,6),nFehl:fehl.length,s0:s0.size,t0:t0.size,f1,f2,n:fest.length+zuf.length}})()`);
+ eq(r.fehl.join(' | '),'','Talgruppen der Einrichtung und Startorte im Spiel weichen ab ('+r.nFehl+' Fälle)');ok(r.n>=26,'zu wenige Aufteilungen geprüft');
+ ok(r.s0>=4&&r.t0>=3,'Spieler 1 bekommt nicht zufällig Tal und Hälfte: '+r.s0+' Sitze, '+r.t0+' Täler in 16 Starts');eq(r.f1,r.f2,'mit HB_FEST nicht immer gleich');eq(r.f1.split(',')[0],'0','mit HB_FEST startet Spieler 1 nicht im ersten Sitz')});
+T('ki: teams hinterm berg – Regeln der Bergkarten: zweiter Held ab Tag 2, Pass-Boss des eigenen Tals für jede Talstadt (nie für die Festung), brutale Startgarnison',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});
+  const p=1,P=G.players[p],own=TB.own,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),h=G.heroes.find(x=>x.owner===p),bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),out={berg:bergKarte()};
+  G.day=1;out.cap1=aiHeroCap(p);G.day=2;out.cap2=aiHeroCap(p);
+  /* Spieler 2 bekommt nacheinander jede Talstadt (Held dort, schwach; Garnison stark – zusammen reicht es für den Boss): gebündelt wird für den Boss genau dieses Tals */
+  const nimm=t=>{for(const o of towns)if(o.owner===p)o.owner=0;t.owner=p;h.x=t.x;h.y=t.y;h.army=emptyArmy();h.army[0]={t:'spear',n:1};t.gar=emptyArmy();t.gar[0]={t:'sword',n:600}};
+  /* Tor-Wächter besiegt: für jede Talstadt der Boss genau ihres Tals */
+  const torW=G.objs.filter(o=>o.type==='mon'&&!o.boss&&own[idx(o.x,o.y)]>=5);out.torW=torW.length;G.objs=G.objs.filter(o=>!torW.includes(o));
+  out.boss=towns.filter(t=>t!==fort).map((t,k)=>{nimm(t);G.day=10+k;delete P._pb;const v=aiPassBoss(p),r=own[idx(t.x,t.y)];return v&&v.b&&own[idx(v.b.x,v.b.y)]===5+r?'ok':v&&v.b?'Tal '+(own[idx(v.b.x,v.b.y)]-5)+' statt '+r:'keiner'});
+  nimm(fort);G.day=30;delete P._pb;const vf=aiPassBoss(p);out.festung=vf&&vf.b?'Boss @'+vf.b.x+','+vf.b.y:null;
+  /* brutal: zusätzliche Truppen in den Startstädten der Computer, auf normal nicht */
+  out.gar=['normal','brutal'].map(d=>{__start({map:'teamberg',players:${TB8}.map((x,i)=>i?{...x,diff:d}:x)});return G.players.map((_,i)=>Math.round(armyStr(G.objs.find(o=>o.type==='town'&&o.owner===i).gar))>0?1:0).join('')});
+  delete window.HB_FEST;return out})()`);
+ ok(r.berg,'bergKarte() gilt nicht');eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2 (zweiter Held)');
+ eq(r.torW,4,'Tor-Wächter');eq(r.boss.join(),'ok,ok,ok,ok,ok,ok,ok,ok','Pass-Boss je Talstadt (Sitz 0–7, Tor schon frei)');eq(r.festung,null,'für die Festung in der Mitte wird ein Boss angesteuert');
+ eq(r.gar[0],'00000000','Startgarnison auf normal');eq(r.gar[1],'01111111','brutale Startgarnison nur bei den Computern')});
 T('zufall: Einrichtung – je Größe gleich ein paar Computergegner, „Gigantisch“ als 5 gegen 5 vorbelegt, bis zu 9 Mitspieler und 10 Teams wählbar',async pg=>{
  const r=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(100);const pick=async k=>{document.querySelector('input[name=map][value=random]').checked=true;document.querySelector(`input[name=size][value=${k}]`).checked=true;A.ngMapNext();await sleep(150);
    const rows=nSlots().map(j=>$('#pt'+j)).filter(Boolean),ai=rows.filter(e=>e.value==='ai').length,teams=$('#pt0t').options.length;const tm=nSlots().filter(j=>$('#pt'+j).value==='ai').map(j=>+$('#pt'+j+'t').value);A.ngMapShow();await sleep(100);return {zeilen:rows.length,ai,teams,tm}};
