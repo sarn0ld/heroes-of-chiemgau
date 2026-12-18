@@ -443,6 +443,18 @@ T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen
   for(const z of [0.5,0.3,1.2,0.8]){UI.z=z;UI.zoomT=0;UI.lastSig=null;for(let k=0;k<12;k++){UI.cam.x+=60;UI.cam.y+=40*(k%2?1:-1);UI.lastSig=null;await sleep(120)}await sleep(1500)/* Aufräumen nach dem Wischen abwarten (chunkTrim) */;out.push(mb())}
   document.createElement=ce;return out});
  console.log('   Canvas-Speicher (MB) nach Start und je Zoomstufe:',r.join(' / '));ok(Math.max(...r)<140,'zu viel Canvas-Speicher: '+r.join(' / '))},{serial:true});
+T('darstellung: blendet Chrome am Android-Handy die Adressleiste aus (Fenster höher als die Seite), füllt das Spiel die neue Höhe – kein leerer Streifen unter der Aktionsleiste; kommt sie zurück, gilt wieder die alte Höhe',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();closeModal();await sleep(300);const de=document.documentElement,h0=de.clientHeight,v0=VH,unten=()=>Math.round(document.getElementById('mact').getBoundingClientRect().bottom);
+  const setH=h=>Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>h});const u0=unten();
+  /* am iPhone bleibt alles beim Alten */setH(h0+56);dispatchEvent(new Event('resize'));const ios=[de.style.height,unten()];
+  IOS=false;dispatchEvent(new Event('resize'));const hoch=[de.style.height,unten(),Math.round(VH-v0),cv.height];
+  setH(h0);dispatchEvent(new Event('resize'));const zur=[de.style.height,unten(),Math.round(VH-v0)];
+  /* ohne resize-Ereignis: die Meldung des sichtbaren Bereichs reicht (verzögert) */setH(h0+40);visualViewport.dispatchEvent(new Event('resize'));await sleep(400);const vv=[de.style.height,unten()];
+  delete window.innerHeight;IOS=true;return {h0,u0,ios,hoch,zur,vv,dpr:effDpr()}});
+ ok(r.ios[0]===''&&r.ios[1]===r.u0,'am iPhone darf sich nichts ändern: '+JSON.stringify(r.ios));
+ ok(r.hoch[0]===(r.h0+56)+'px'&&r.hoch[1]===r.h0+56&&r.hoch[2]===56,'Spiel füllt die größere Höhe nicht (leerer Streifen): '+JSON.stringify(r));
+ ok(r.zur[0]===''&&r.zur[1]===r.u0&&r.zur[2]===0,'nach dem Einblenden der Leiste nicht zurück auf die alte Höhe: '+JSON.stringify(r.zur));
+ ok(r.vv[0]===(r.h0+40)+'px'&&r.vv[1]===r.h0+40,'Meldung des sichtbaren Bereichs allein reicht nicht: '+JSON.stringify(r.vv))});
 T('darstellung: Nebel hat weiche Ränder (Übergang über mehrere Pixel), tief im Nebel bleibt alles ganz dunkel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();const f=G.fog[0];f.fill(0);const cx=35,cy=32;for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++)if(x<cx)f[y*G.W+x]=1;UI.fogv++;centerOn(cx,cy);UI.z=1;UI.lastSig=null;layer=null;await sleep(1500);
   /* Zeile durch die Mitte: von links (aufgedeckt) nach rechts (Nebel) */const y=Math.round(cv.height/2),d=ctx.getImageData(0,y,cv.width,1).data,L=[];for(let i=0;i<d.length;i+=4)L.push(d[i]+d[i+1]+d[i+2]);
