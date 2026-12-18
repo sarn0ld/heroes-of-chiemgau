@@ -111,17 +111,22 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
 | 4 Teams × 2, Menschen-Modell schwer, neue Talform | 23 / 33 / 25 / 19 % | 97–102 % | 25 : 25 %, 101 : 99 % | Tag 12 | Tag 37 | Tag 31 (100 %) |
 | **4 Teams × 2, normal, bereinigtes Skript** | 31 / 25 / 29 / 15 % | 98–102 % | 25 : 25 %, 100 : 100 % | Tag 8 | Tag 30 | Tag 51 (99 %) |
 | **8 jeder gegen jeden, normal, bereinigt** | 13 / 12 / 13 / 12 % | 93–106 % | 13 : 12 %, 102 : 98 % | Tag 9 | Tag 33 | Tag 51 (93 %) |
-| **4 Einzelne, normal, bereinigt** | 26 / 21 / 27 / 26 % | 94–103 % | 20 : 31 %, 99 : 101 % | – | Tag 27 | Tag 46 (93 %) |
+| **4 Einzelne, normal, bereinigt (drei Etappen, 384 Partien)** | 23 / 24 / 31 / 23 % | 94–107 % | 25 : 25 %, 99 : 101 % | – | Tag 27 | Tag 46 (93 %) |
 | **2 Teams × 2, normal, bereinigt (48 Partien)** | 41 / 54 / 54 / 50 % (fair 50) | 96–107 % | 50 : 50 %, 98 : 102 % | Tag 8 | Tag 30 | Tag 61 (81 %) |
 
 - **Täler:** Über die fünf Team-Läufe gewinnt jedes Tal 22–27 % (West 25, Ost 25, Nord 25, Süd 24 %); mal liegt eines vorn,
   mal dasselbe hinten. Bei 96 Partien schwankt eine Quote um ±4 Punkte.
+- **Vier Einzelne, Etappen einzeln:** Täler 26/21/27/26, 23/17/41/20 und 22/28/27/23 % – das Nordtal lag in der zweiten Etappe
+  weit vorn (41 %), in der dritten (192 Partien) wieder bei 27 %: Ausreißer. Talhälften 20 : 31, 28 : 22 und 27 : 23 %.
+- **Startorte im Duell** (192 Partien jeder gegen jeden bis Tag 40): Hälften 98 : 102 % Stärke, Hauptstadt des Nachbarn erobert
+  495- gegen 503-mal; die Süd-Hälften lagen einmal 115 : 83, im nächsten Lauf 90 : 108 % – kein fester Vorteil.
 - **Startorte im Aufbau** (192 Partien bis Tag 15, vier Teams): alle acht bei 97–103 % Stärke und 5,5–5,6 Minen, Hälften
   100 : 100 %. Im bereinigten Team-Lauf an Tag 21 alle acht bei 98–102 %.
 - **Talhälften im Duell** (jeder gegen jeden): Hauptstadt des Talnachbarn erobert 762-mal von der einen, 719-mal von der anderen
   Hälfte (drei Läufe) – im Zufallsbereich. Die 106 : 94 % eines Laufs entstehen erst durch die Duelle.
 - **Zugreihenfolge im Duell:** Wer von zwei Gegnern im selben Tal früher zieht, gewinnt öfter (Plätze 1–4 an Tag 28 bei
-  116 %, 5–8 bei 84 %; 59 % der Siege). Kommt aus der Reihenfolge, nicht aus dem Gelände.
+  116 %, 5–8 bei 84 %; 59 % der Siege; im Lauf bis Tag 40 an Tag 21 104–125 gegen 78–91 %, ausgeschieden 41–46 gegen
+  50–60 %). Kommt aus der Reihenfolge, nicht aus dem Gelände; betrifft nur Computer gegeneinander im selben Tal.
 - **Zugreihenfolge der Teams:** über fünf Team-Läufe (480 Partien) gewinnen die Teams auf den Plätzen 1/5 und 3/7 rund 27 und
   30 %, die auf 2/6 und 4/8 je rund 21 % – knapp außerhalb des Zufallsbereichs, nicht geklärt (zwei der Läufe enthielten noch
   die feste Taverne; bei unbeendeten Partien gewinnt bei Gleichstand an Städten das Team mit der kleineren Nummer).
