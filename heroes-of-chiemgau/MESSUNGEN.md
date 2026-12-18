@@ -322,3 +322,17 @@ Veröffentlicht wird seit 12/2026 über GitHub (`.github/workflows/spiel-veroeff
 Gemessen 12/2026 (2 Läufe, Median), vor/nach „Minikarte nur bei offenem Seitenmenü“: Start 26/15 lange Bilder (Blockade 3261/103 ms), Laufen 16/14 (2608/37 ms), Schieben 25/0 (1767/37 ms), Zoomen 17/5 (1033/29 ms). Übrige lange Bilder bei Start, Laufen und Zoomen sind echte GPU-Arbeit von SwiftShader (Hauptthread frei); wie viel davon am Gerät bleibt, zeigt das Grafik-Protokoll (Feld 10 = Blockade).
 
 Einzelmessung der Verbesserungen dieser Sitzung (12/2026, `tools/gpu-messung.js`, je 3–5 Läufe, Median, je eine Verbesserung abgeschaltet; lange Bilder Start/Laufen/Schieben/Zoomen): aktuell 9–10/13/0/4. Ohne Minikarten-Fix 23/16/26/19 (Blockade 1,3–2,7 s je Abschnitt) – der große Brocken. Ohne Nebel-/Objektflicken Laufen 18 statt 13 (2,9 statt 2,1 s). Ohne Kachel-Werkstatt, ohne halbscharfe erste Kacheln, ohne Umrechnen nach dem Zoomen, ohne Wiederverwendung schärferer Kacheln: im Rauschen (hier rechnen SwiftShader und Werkstatt auf denselben 4 Kernen; die Werkstatt senkt aber den Spielcode in langen Bildern beim Start von ~100 auf ~35 ms). Diese wirken vor allem auf „Texturen schneller da“ und „Schieben gleich nach dem Zoomen“ (früher mit CPU-Drosselung gemessen), was dieser Ablauf nicht erfasst. Erster Lauf einer Reihe ist kalt (Startwerte schlechter) – Reihenfolge mischen.
+
+## Kachelzeit in der Werkstatt messen (12/2026)
+
+`node tools/kachel-profil.js [maßstab=2] [datei=index.html]` baut wie das Spiel einen Worker aus `wkSrc()`, malt je Karte (Zufallskarte 84, Haberer & Habsburger) 36 Kacheln viermal und nennt die Zeit je Kachel: „kalt“ (erster Durchgang, Texturen und Übergangsstücke entstehen) und „warm“ (bester der drei weiteren). Dazu je eine Fassung ohne Grundtextur, Übergänge, Bäume/Berge, Wege, Abdunkeln – der Unterschied zu „ganz“ ist der Anteil dieses Teils. Etwa 15 s je Karte. Alten Stand vergleichen: `git show <commit>:heroes-of-chiemgau/index.html > index-alt.html` und als Datei angeben (danach wieder löschen). Gemessen wird ohne Apple-Kennung, also Werkstatt auf dem Prozessor wie am Android-Handy; am iPhone malt sie auf der Grafikkarte, dort ist Skalieren billiger und der Gewinn kleiner.
+
+Gemessen 12/2026 (Maßstab 2 = Handy bei Zoom 1, warm, je Kachel):
+
+| Stand | Zufallskarte 84 | Haberer & Habsburger |
+|---|---|---|
+| Speicher der Übergangsstücke 1,2 Mio. Pixel (alt) | etwa 20 ms | etwa 12 ms |
+| Stücke zugeschnitten, Speicher 2,5/4 Mio. | 8,3–9,5 ms | 9,0–9,6 ms |
+| dazu Grundtextur ohne Zugabe, Bäume/Berge auf ganzen Pixeln, nur Felder auf der Fläche | 4,2 ms | 4,2 ms |
+
+Anteile danach (Zufallskarte): Grundtextur etwa 1,5 ms, Übergänge 0,7, Wege 0,4–0,9, Bäume/Berge 0,3, Abdunkeln 0,15, Zeichenfläche und Übergabe 0,5. Kalt bleiben etwa 8–10 ms, davon rund 5 ms für den Bau der Übergangsstücke. Probiert und ohne Wirkung: Wege nur in Kacheln mit Wegen, Wegstriche zu einem Pfad bündeln. Offene Ideen: vorbereitete Masken für die Übergangsstücke (schnelleres erstes Malen, kostet Speicher); nach dem Hineinzoomen alte Kacheln früher aufräumen (Spitze 71 MB bei 40 MB Grenze – das bestimmt den Wert des Speicherwächters).
