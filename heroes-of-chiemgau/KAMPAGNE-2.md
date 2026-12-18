@@ -81,6 +81,27 @@ Darin von Hand: Salzach, Saalach, Berchtesgadener und Königsseer Ache, acht Weg
 und der Weg am Kartenrand „nach Inzell und Ruhpolding“), Leopoldskroner Moos, Wimbachgries als Kiesstrom, Königssee auf drei bis vier
 Felder geweitet und mit begehbarem Ufer, Ecke oben links Wald. Die Skripte dafür liegen nur im Arbeitsordner der Sitzung, nicht im Repo.
 
+### Nachtrag zur Karte, dritte Runde (18.12.2026, nach Grobentwurf 2)
+
+Grobentwurf 2 „sieht schon ganz gut aus“. Wünsche des Spielers, in Grobentwurf 3 eingearbeitet:
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Königssee | **Noch breiter**, gern mit einem **kleinen Inselchen** (gibt es wirklich: Christlieger im Norden des Sees). **Mehr Wiesen rund um den See** |
+| Schöne Au | **Südlicher, näher an den See** als in Wirklichkeit (im Entwurf am Westufer) |
+| Dörfer | Bischofswiesen und Marktschellenberg lagen zu nah an Berchtesgaden und zu weit von Bad Reichenhall und Salzburg – **beide ein Stück nach Norden auf der Straße** (das könnte sonst unfair werden). Dafür darf es vom geografisch Genauen abweichen |
+| Brücken | Über die Flüsse steuern, wo man hinüberkommt. **Nach Hallein soll man nicht leicht kommen**: Brücke eher im Norden |
+| Untersberg | **Steige**, damit er begehbarer wird |
+| Süden, Wald | Almen und Steige in den Fels schneiden; Wald mit Lichtungen statt großer Platten (Vorschlag von Claude, vom Spieler bestätigt) |
+
+Stand Grobentwurf 3: begehbar 52 % (Wiese 34, Äcker 3, Sand 3, Schnee 2, Moor 1, Wege 6, Steige 1, Stadtboden 1), Wald 21 %, Gebirge 21 %,
+Wasser 6 %. Wegstrecken auf der Straße: Bad Reichenhall–Bischofswiesen etwa 18 Felder, Berchtesgaden–Bischofswiesen etwa 14 (vorher
+24 zu 8); Salzburg–Marktschellenberg etwa 25, Berchtesgaden–Marktschellenberg etwa 19 (vorher 31 zu 14). Ein Held schafft auf der Straße
+rund 21 Felder am Tag. Vier Steige führen auf den Untersberg, je einer von Norden (Fürstenbrunn), Osten (Marktschellenberg), Süden
+(Berchtesgadener Seite) und Westen (Hallthurm); sie treffen sich auf der kleinen Hochfläche am Hochthron. Hallein ist nur über die
+Brücke an der Mündung der Ache im Norden erreichbar; das Rossfeld östlich von Berchtesgaden ist eine Sackgasse (Grenzkamm).
+Almen: Gotzenalm, Jenner, Kühroint, Trischübel, Salet, Rossfeld, Lattenalm. Erreichbarkeit aller Orte ist im Planungsbild nicht geprüft.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
