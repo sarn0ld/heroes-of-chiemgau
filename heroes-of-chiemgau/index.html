@@ -1449,11 +1449,13 @@ function texKey(i){const t=G.terr[i];if(t==='forest'&&hbWinter(i))return 'snow';
 function gtex(k){return (G&&G.map==='wasserburg'&&FULL['g_wbg-'+k])||FULL['g_'+k]}
 // Übergänge zwischen Geländearten: jede Variante (Textur, Richtung, Musterstelle) wird nur einmal gebaut und wiederverwendet
 /* begrenzt nach Fläche (BLC_MAX Pixel) statt nach Anzahl; zuletzt Benutztes bleibt (beim Start entstehen Kacheln in zwei Größen abwechselnd – leeren beim Größenwechsel ließ alle Übergänge immer wieder neu entstehen) */
-const BLC=new Map(),BLC_MAX=1.2e6;let blcPx=0,blcTW=0;
+const BLC=new Map(),BLC_MAX=CHUNK_MAX<2e7?2.5e6:4e6;/* 12/2026: 1,2 Mio. reichten am Handy (doppelte Auflösung) nur für 131 von rund 765 Stücken einer Zufallskarte – 60 % wurden bei jeder Kachel neu gebaut (Kachel 19,5 statt 4,6 ms). Jetzt zugeschnittene Stücke (halber Platz je Stück) und mehr Platz: 4 Mio. (16 MB) reichen für jede Karte; Apple-Geräte 2,5 Mio. (10 MB, Canvas-Speicher knapp): feste Karten ganz, Zufallskarten zu etwa 85 % */let blcPx=0,blcTW=0;
 function blcClear(){for(const t of BLC.values())cvFree(t);BLC.clear();blcPx=0}
 function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+TW+(G&&G.map==='wasserburg'?'w':'');let t=BLC.get(key);if(t){BLC.delete(key);BLC.set(key,t);return t}
  const tex0=gtex(nk);if(!tex0)return null;const tex=scaled(tex0,4*TW),sw=tex.width/4,sh=tex.height/4,D=0.6;/* breiterer weicher Verlauf (0,85) probiert und verworfen: Einzelfelder und schmale Bäche verschwammen (Spieler, 12/2026) *//* Übergang reicht weiter ins Nachbarfeld (vorher 0,6 und steil, 12/2026) */
- t=document.createElement('canvas');t.width=t.height=TW;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}
+ /* nur der Teil des Felds mit Inhalt wird gespeichert (Randstück 60 %, Eckstück etwa 40 % der Fläche) – so passen etwa doppelt so viele Stücke in denselben Speicher */
+ const RW=Math.min(TW,Math.ceil(TW*D)+1),RC=Math.min(TW,Math.ceil(TW*D*1.05)+1),bw=dx?(dy?RC:RW):TW,bh=dy?(dx?RC:RW):TW,bx=dx>0?TW-bw:0,by=dy>0?TW-bh:0;
+ t=document.createElement('canvas');t.width=bw;t.height=bh;const g=t.getContext('2d');if(!g){cvFree(t);gfxLow();return null}t._x=bx/TW;t._y=by/TW;t._w=bw/TW;t._h=bh/TW;g.translate(-bx,-by);
  g.drawImage(tex,ox*sw,oy*sh,sw,sh,0,0,TW,TW);
  g.globalCompositeOperation='destination-in';let gr;
  if(dx&&dy){const cx=dx>0?TW:0,cy=dy>0?TW:0;gr=g.createRadialGradient(cx,cy,0,cx,cy,TW*D*1.05)}
@@ -1465,7 +1467,7 @@ function blendTile(nk,dx,dy,ox,oy,TW){const key=nk+dx+','+dy+','+ox+','+oy+','+T
  for(let k=0;k<4;k++){const h1=hash(i*8+k,j),h2=hash(j*8+k,i);const t2=0.15+h1*0.7;let px,py;
   if(dx&&!dy){px=dx>0?TW*(1-D*(.35+h2*.4)):TW*D*(.35+h2*.4);py=TW*t2}else if(dy&&!dx){py=dy>0?TW*(1-D*(.35+h2*.4)):TW*D*(.35+h2*.4);px=TW*t2}else{/* Eckstück: Flecken auf einem Bogen um die Ecke, nicht im deckenden Kern (sonst war das Eckstück fast leer und die Bänder daneben endeten abrupt) */const an=h1*1.5708,rr=TW*D*(.4+h2*.4),ax=Math.cos(an)*rr,ay=Math.sin(an)*rr;px=dx>0?TW-ax:ax;py=dy>0?TW-ay:ay}
   const r=TW*(.08+h2*.1),rg=g.createRadialGradient(px,py,0,px,py,r);rg.addColorStop(0,'rgba(0,0,0,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(px-r,py-r,2*r,2*r)}
- while(blcPx>BLC_MAX&&BLC.size){const k0=BLC.keys().next().value,o=BLC.get(k0);BLC.delete(k0);blcPx-=o.width*o.height;cvFree(o)}BLC.set(key,t);blcPx+=TW*TW;return t}
+ while(blcPx>BLC_MAX&&BLC.size){const k0=BLC.keys().next().value,o=BLC.get(k0);BLC.delete(k0);blcPx-=o.width*o.height;cvFree(o)}BLC.set(key,t);blcPx+=bw*bh;return t}
 function blendTerrain(c,each){
  const sc=c.getTransform().a||1,TW=Math.ceil(TS*sc);
  each((x,y,i)=>{const me=texKey(i);let L=null;
@@ -1473,7 +1475,7 @@ function blendTerrain(c,each){
    if(nk===me||TPR[nk]<TPR[me])continue;
    if(dx&&dy&&(texKey(idx(x+dx,y))===nk||texKey(idx(x,y+dy))===nk))continue;
    (L||(L=[])).push([TPR[nk],nk,dx,dy])}
-  /* nach Rangfolge malen, niedrigste zuerst: sonst übermalte z. B. das Wiesenstück das Schneestück, und neben dem Schneefeld entstand eine harte Kante (12/2026) */if(L){if(L.length>1)L.sort((p,q)=>p[0]-q[0]);for(const q of L){const t=blendTile(q[1],q[2],q[3],x%4,y%4,TW);if(t)c.drawImage(t,x*TS,y*TS,TS,TS)}}})}
+  /* nach Rangfolge malen, niedrigste zuerst: sonst übermalte z. B. das Wiesenstück das Schneestück, und neben dem Schneefeld entstand eine harte Kante (12/2026) */if(L){if(L.length>1)L.sort((p,q)=>p[0]-q[0]);for(const q of L){const t=blendTile(q[1],q[2],q[3],x%4,y%4,TW);if(t)c.drawImage(t,(x+t._x)*TS,(y+t._y)*TS,t._w*TS,t._h*TS)}}})}
 function drawTerrainRegion(c,X0,Y0,X1,Y1){
  X0=Math.max(0,X0);Y0=Math.max(0,Y0);X1=Math.min(G.W-1,X1);Y1=Math.min(G.H-1,Y1);
  const each=f=>{for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)f(x,y,idx(x,y))},SC=c.getTransform().a||1;
