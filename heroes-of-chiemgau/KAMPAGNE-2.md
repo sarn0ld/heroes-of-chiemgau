@@ -266,6 +266,17 @@ Bad Reichenhall nach Kapitel III (in VI als Stadt von Sisi angenommen)?
 Entwurf dazu (Rahmen „Der Knappe zählt die Raben“, Tabelle der Oberhand, Lösung für Kapitel II, Rollen der Heldinnen, erste Dialoge):
 **`KAMPAGNE-2-TEXTE.md`**. Danach wären es ein Prolog (Paracelsus) und sieben Kapitel.
 
+### Mehr Kern des Spiels (Spieler, 19.12.2026)
+
+- **Finale:** Ziel ist **nur**, dass der Kaiser wieder schläft (Sisi muss nicht besiegt werden).
+- **Sorge:** In dieser Kampagne wird zu wenig normal gekämpft und zu selten eine Stadt eingenommen – näher am Kern des Spiels bleiben?
+- **Kapitel II:** Die Raben-Rettung überzeugt den Spieler noch nicht.
+
+Vorschlag von Claude dazu (offen): Stadt, Aufbau und ein Gegner mit Stadt in fast jedem Kapitel, das besondere Ziel kommt obendrauf. Ohne Stadt
+bleiben nur der kurze Prolog und Davids Lehre. Kapitel II als gewöhnlicher Feldzug: Leo hat einen Elfenort, Juli ein Lager; **Sieg = Juli schlagen,
+bevor das Hauptheer der Gräfin eintrifft** (Tageslimit). Danach erzählt der Knappe, dass die Gräfin den Wald trotzdem nimmt und die Elfen sich
+zurückziehen. Kapitel III endet mit der Eroberung von Bad Reichenhall. Die Raben bleiben Rahmen des Erzählers und Ziel im Finale, keine Mechanik in II.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
