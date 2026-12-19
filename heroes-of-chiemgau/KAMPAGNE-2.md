@@ -295,6 +295,11 @@ Vorschläge von Claude dazu stehen in `KAMPAGNE-2-TEXTE.md` (offen): Kapitel IV 
 stehen drei Salzstädte gegen drei Elfenorte, wenn der Kaiser erwacht. Kapitel VI als „Drei Prüfungen“ mit dem grünenden Birnbaum als Uhr.
 Im Finale steht der Kaiser fest am Birnbaum auf dem Walserfeld, nur seine Ritter ziehen umher.
 
+Nachtrag (Spieler, 19.12.2026, gegen 2:40 Uhr): **Der Knappe zählt die Raben, nicht den Birnbaum.** Die Spannung in Kapitel VI ist da. **Das Bäumepflanzen
+wirkt unrund** (schwer abzubilden und zu verstehen). **Drei Lehrmeisterinnen heißt: es sollten auch drei Zauber sein, die man braucht.** Falls es Romantik braucht:
+Lina steht auf Julebär, Zuzanne auf Juli, Laura auf Arne, Fenja auf David, Leo auf Stefan. Vorschlag von Claude dazu in `KAMPAGNE-2-TEXTE.md`: drei Zauber in fester
+Reihenfolge – Waldsegen (Laura), Rabenruf (Lina), Bergschlaf (Tobis Mutter); der Waldsegen ersetzt das Pflanzen.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
