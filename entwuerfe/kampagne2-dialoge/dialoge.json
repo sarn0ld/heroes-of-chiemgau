@@ -1,0 +1,628 @@
+[
+ {
+  "id": "prolog",
+  "nr": "Prolog",
+  "titel": "Drei Zutaten",
+  "spielt": "Paracelsus, ohne Stadt",
+  "ziel": "Finde die drei Zutaten.",
+  "beats": [
+   {
+    "id": "p1",
+    "wann": "Kampagnenbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Alle hundert Jahre steige ich hinauf und zähle die Raben. Vierundzwanzig. Es sind immer vierundzwanzig.\n\nDann steige ich wieder hinunter und sage: „Majestät, sie fliegen noch.“ Und er sagt nichts, weil er schläft. Das ist die ganze Arbeit.\n\nMan könnte meinen, dabei kann nichts schiefgehen.",
+     "Im Untersberg schläft ein Kaiser. Sein Bart wächst um einen Tisch aus Marmor, zweimal ist er schon herum.\n\nIch bin sein Knappe. Alle hundert Jahre sehe ich nach, ob die Raben noch um den Berg fliegen. Solange sie fliegen, schläft er weiter.\n\nVierundzwanzig Raben. Tausend Jahre lang. Ich hatte einen ruhigen Posten.",
+     "Die Leute im Tal erzählen, im Untersberg schlafe ein Kaiser, und wenn die Raben nicht mehr fliegen, wache er auf.\n\nDie meisten halten das für ein Märchen. Ich nicht. Ich bringe ihm seit tausend Jahren das Kissen.\n\nVierundzwanzig Raben fliegen um den Berg. Heute noch."
+    ]
+   },
+   {
+    "id": "p2",
+    "wann": "gleich danach",
+    "art": "Brief",
+    "wer": "Brief mit Sternsiegel",
+    "v": [
+     "Werter Paracelsus,\n\nich benötige drei Dinge aus dem Gebirge: den Bart einer weißen Gams, die Wurzel vom Gelben Enzian und einen Splitter vom Marmor des Untersbergs.\n\nFragt nicht, wozu. Ihr werdet bezahlt, nicht eingeweiht.",
+     "Paracelsus,\n\nIhr rühmt Euch, jede Tinktur der Welt brauen zu können. Beweist es.\n\nGamsbart von einer weißen Gams. Wurzel vom Gelben Enzian. Marmor vom Untersberg. Bringt alles drei nach Hallein und schweigt darüber.\n\nGesiegelt mit einem Stern, ohne Namen."
+    ]
+   },
+   {
+    "id": "p3",
+    "wann": "Paracelsus antwortet",
+    "art": "Dialog",
+    "wer": "Paracelsus",
+    "v": [
+     "Paracelsus: Ein Gamsbart, eine Wurzel, ein Stein. Ich habe in Basel gelehrt, und jetzt schickt man mich Blumen pflücken.",
+     "Paracelsus: Haarwuchs. Das riecht nach Haarwuchs. Für wen braut man ein Haarwuchsmittel mit Marmor? Nun gut. Wer zahlt, hat recht.",
+     "Paracelsus: „Fragt nicht, wozu.“ Ich bin Gelehrter, Fragen ist mein Beruf. Aber ich bin auch tot und knapp bei Kasse."
+    ]
+   },
+   {
+    "id": "p4",
+    "wann": "bei der weißen Gams",
+    "art": "Dialog",
+    "wer": "Fenja und Paracelsus",
+    "v": [
+     "Fenja: Schau, Mimi, ein Gerippe mit Hut. Was will denn der Herr bei meiner Gams?\nParacelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.\nFenja: Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.",
+     "Fenja: Halt. Weiter oben wohnt die Gams, und die mag keinen Besuch.\nParacelsus: Ich benötige lediglich ihren Bart.\nFenja: Ihren Bart. Soso. Und ich benötige meine Ruhe. Einer von uns zweien geht heut leer aus.",
+     "Paracelsus: Aus dem Weg, Kind. Ich komme im Namen der Heilkunst.\nFenja: Ich bin dreihundertzwölf. Und du bist tot, was willst du mir von Heilkunst erzählen?\nParacelsus: Das war unnötig persönlich."
+    ]
+   },
+   {
+    "id": "p5",
+    "wann": "alle drei Zutaten gefunden",
+    "art": "Dialog",
+    "wer": "Paracelsus, dann der Knappe",
+    "v": [
+     "Paracelsus: Alle drei. Jetzt wüsste ich nur gern, wem hier oben ein so langer Bart wachsen soll.\nDer Knappe: Ich hätte da eine Vermutung gehabt. Mich hat nur keiner gefragt.",
+     "Paracelsus: Gamsbart, Enzian, Marmor. Drei Tropfen davon, und einem Stein wächst ein Bart.\nDer Knappe: Ich habe an dem Abend schlecht geschlafen. Ich wusste nicht, warum."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap1",
+  "nr": "I",
+  "titel": "Holz für die Gräfin",
+  "spielt": "Juli, mit Ruhpolding",
+  "ziel": "Besetze alle sechs Sägewerke.",
+  "beats": [
+   {
+    "id": "a1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Vierundzwanzig. Aber sie sitzen unruhig. Unten im Tal hackt einer.",
+     "Vierundzwanzig Raben, wie immer. Nur der Wind riecht heute nach Sägespänen."
+    ]
+   },
+   {
+    "id": "a2",
+    "wann": "gleich danach",
+    "art": "Brief",
+    "wer": "Die Salzgräfin",
+    "v": [
+     "Meister Juli,\n\nman sagt, Ihr fällt einen Baum schneller, als andere ihn ansehen. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.\n\nIm Bannwald hinter Ruhpolding stehen sechs Sägewerke still. Bringt sie zum Laufen. Ich zahle gut und frage nicht, wie.",
+     "Meister Juli,\n\nSalz ist Feuer, und Feuer ist Holz. Mir fehlt das Holz.\n\nSechs Sägewerke im Bannwald gehören auf dem Papier mir. Im Wald sieht man das anders. Ändert das.\n\nIhr bekommt das Doppelte von dem, was Ihr verlangt. Dafür stellt Ihr keine Fragen."
+    ]
+   },
+   {
+    "id": "a3",
+    "wann": "Juli antwortet",
+    "art": "Dialog",
+    "wer": "Juli",
+    "v": [
+     "Juli: Gut zahlen und nicht fragen. So eine Kundschaft hätt ich gern öfter.",
+     "Juli: Das Doppelte. Für Bäume umhauen. Wo ist der Haken? Egal, erst hau ich, dann such ich den Haken.",
+     "Juli: Letztes Jahr hab ich die Welt gerettet und einen feuchten Händedruck gekriegt. Jetzt zahlt mal eine. Auf geht's."
+    ]
+   },
+   {
+    "id": "a4",
+    "wann": "Tag 2",
+    "art": "Brief",
+    "wer": "Stefan",
+    "v": [
+     "Juli, du arbeitest jetzt für eine Gräfin? Trägst du dann auch Handschuhe?",
+     "Juli,\n\nArne sagt, du hackst jetzt für die Salzgräfin. Sag ihr, ihr Salz ist zu teuer. Und bring mir einen Sack mit.\n\nStefan",
+     "Juli! Eine Gräfin! Vergiss nicht, dich zu verbeugen. Aber leg vorher die Axt weg, sonst gibt's Tote."
+    ]
+   },
+   {
+    "id": "a5",
+    "wann": "am ersten Sägewerk",
+    "art": "Dialog",
+    "wer": "Zuzanne und Juli",
+    "v": [
+     "Zuzanne: Du bist also der mit der Axt. Ich hab gewettet, dass du größer bist.\nJuli: Und du bist?\nZuzanne: Die, die dir die Axt wegnimmt. Um was wetten wir?",
+     "Zuzanne: Schau an, ein Holzfäller. Mit Karohemd und allem. Hat dich deine Mama so angezogen?\nJuli: Das Hemd hat Tradition.\nZuzanne: Dann pass gut drauf auf, Schatz. Gleich hat's ein Loch.",
+     "Zuzanne: Stopp, Großer. Das Sägewerk ist zu.\nJuli: Seit wann?\nZuzanne: Seit ich davorstehe. Du darfst gern klopfen."
+    ]
+   },
+   {
+    "id": "a6",
+    "wann": "am dritten Sägewerk",
+    "art": "Dialog",
+    "wer": "Loni und Juli",
+    "v": [
+     "Juli: Mein Hut!\nLoni: Der nächste sitzt tiefer.",
+     "Loni: Umdrehen.\nJuli: Und wenn nicht?\nLoni: Dann zähl ich bis eins."
+    ]
+   },
+   {
+    "id": "a7",
+    "wann": "am fünften Sägewerk",
+    "art": "Dialog",
+    "wer": "Fenja und Juli",
+    "v": [
+     "Fenja: Du bist der, der so laut ist. Die Mimi kriegt Kopfweh von deiner Säge.\nJuli: Wer ist die Mimi?\nFenja: Die hinter dir.",
+     "Fenja: Setz dich her, Holzfäller. Magst an Kas?\nJuli: Ihr wollt mich doch aufhalten.\nFenja: Ich halt dich auf. Mit Kas. Die Zuzanne macht's mit Geschrei, jeder wie er kann."
+    ]
+   },
+   {
+    "id": "a8",
+    "wann": "nach jedem besetzten Sägewerk",
+    "art": "Erzähler",
+    "wer": "Erzähler",
+    "v": [
+     "Die Säge kreischt, und rundherum wird es hell. Wo gestern Wald war, steht Juli jetzt in der Sonne. Er weiß noch nicht, dass ihm das nicht gefallen sollte.",
+     "Wieder ein Sägewerk, wieder ein Stück Himmel mehr. Juli nennt das Fortschritt. Der Wald hat ein anderes Wort dafür."
+    ]
+   },
+   {
+    "id": "a9",
+    "wann": "nach dem vierten Sägewerk",
+    "art": "Brief",
+    "wer": "Julebär",
+    "v": [
+     "Juli,\n\nLina hat mir geschrieben. Du kennst sie nicht, aber sie kennt den Wald, in dem du gerade stehst, seit er ein Setzling war.\n\nWeißt du eigentlich, für wen du da hackst?",
+     "Juli,\n\nich hör, du hast Arbeit. Das freut mich. Ich hör auch, wo. Das freut mich weniger.\n\nIm Bannwald wohnt jemand. Frag sie, bevor du weitermachst. Sie beißen nicht. Meistens.\n\nDein Julebär"
+    ]
+   },
+   {
+    "id": "a10",
+    "wann": "Ziel erfüllt",
+    "art": "Dialog",
+    "wer": "Die Salzgräfin, dann Juli",
+    "v": [
+     "Die Salzgräfin (Brief): Ordentliche Arbeit. Der Bannwald war aber nur die Probe.\n\nAm Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Fragt nicht, warum gerade den.\nJuli: Schon wieder „fragt nicht“. Langsam frag ich mich was.",
+     "Die Salzgräfin (Brief): Sechs von sechs. Ihr seid Euer Geld wert.\n\nPackt zusammen. Der nächste Wald steht am Untersberg, und er muss ganz weg. Nicht das meiste. Alles.\nJuli: Alles. Wer braucht denn alles?"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap2",
+  "nr": "II",
+  "titel": "Leo und der Holzfäller",
+  "spielt": "Leo, mit einem Elfenort",
+  "ziel": "Schlage Juli, bevor das Heer der Gräfin eintrifft.",
+  "beats": [
+   {
+    "id": "b1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Ich zähle. Ich zähle noch einmal. Dreiundzwanzig. Das ist nicht gut. In tausend Jahren hat nie einer gefehlt.",
+     "Dreiundzwanzig. Ich habe dem Kaiser nichts gesagt. Einer kann sich ja verflogen haben."
+    ]
+   },
+   {
+    "id": "b2",
+    "wann": "gleich danach",
+    "art": "Brief",
+    "wer": "Lina",
+    "v": [
+     "Leo, Kleines,\n\ndie Großen streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur schwer von Begriff.",
+     "Leo,\n\ndie Alten sagen: Wir hüten, wir kämpfen nicht. Schön für die Alten.\n\nDer Holzfäller heißt Juli. Hau ihm eins auf den Hut, und dann sag ihm, was er da fällt. In dieser Reihenfolge, anders hört er nicht zu.\n\nDeine Lina"
+    ]
+   },
+   {
+    "id": "b3",
+    "wann": "Leo antwortet",
+    "art": "Dialog",
+    "wer": "Leo",
+    "v": [
+     "Leo: Schwer von Begriff. Na, das krieg ich hin.",
+     "Leo: Erst auf den Hut, dann reden. Ich mach's lieber freundlich. Freundlich tut länger weh.",
+     "Leo: Alle sagen, ich bin zu klein für so was. Das sagen sie immer, bis es vorbei ist."
+    ]
+   },
+   {
+    "id": "b4",
+    "wann": "an einem Rabenbaum (Raben schließen sich an)",
+    "art": "Dialog",
+    "wer": "Leo",
+    "v": [
+     "Leo: Kommt, ihr Schönen. Hier wird es laut.",
+     "Leo: Ihr kennt mich, ich kenn euch. Fliegt mit, bis das hier vorbei ist."
+    ]
+   },
+   {
+    "id": "b5",
+    "wann": "das Heer der Gräfin kommt in Sicht",
+    "art": "Erzähler",
+    "wer": "Erzähler",
+    "v": [
+     "Das ist nicht Julis Trupp. Das ist das Heer der Gräfin, und es ist zu groß für eine einzelne Elfe. Leo geht ihm aus dem Weg.",
+     "Staub über der Straße von Reichenhall. So viele Lanzen hat Leo in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören."
+    ]
+   },
+   {
+    "id": "b6",
+    "wann": "Juli ist geschlagen",
+    "art": "Dialog",
+    "wer": "Leo und Juli",
+    "v": [
+     "Juli: Halt. Wer bist jetzt du?\nLeo: Ich bin die Leo. Du bist der Juli. Du fällst gerade meinen Wald um.\nJuli: Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.\nLeo: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war achthundert Jahre alt.\nJuli: …\nLeo: Der daneben neunhundert. In dem hat meine Großmutter gewohnt.\nJuli: Jetzt hör auf.\nLeo: Ich hör schon auf. Ich frag nur: Hat dir die Gräfin gesagt, was sie mit dem Wald will? Sie hat Holz für hundert Jahre. Sie will, dass hier nichts mehr steht.\nJuli: „Fragt nicht, warum.“ Herrschaftszeiten.",
+     "Leo: So. Jetzt sitzt du, jetzt hörst du zu.\nJuli: Eine halbe Portion mit Blümchenkleid haut mich um. Das erzähl ich keinem.\nLeo: Erzähl's ruhig. Und erzähl dazu, was du gefällt hast. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.\nJuli: Raben. Wegen Raben das ganze Theater?\nLeo: Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.\nJuli: … Der hat mir geschrieben. Ich hab's nicht fertig gelesen.",
+     "Leo: Tut's weh?\nJuli: Nur der Stolz.\nLeo: Der wächst nach. Die Bäume nicht so schnell. Magst du wissen, wie alt der war, auf dem du sitzt?\nJuli: Nein.\nLeo: Siebenhundertvierzig.\nJuli: Ich hab doch gesagt nein!\nLeo: Ich weiß. Ich wollt nur, dass du's weißt."
+    ]
+   },
+   {
+    "id": "b7",
+    "wann": "Abschluss",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Der Holzfäller ging heim. Die Gräfin zuckte mit den Schultern und schickte hundert andere.\n\nAm Abend stand am Untersberg kein Wald mehr. Neun Raben saßen bei einer kleinen Elfe auf der Schulter und sahen zu.\n\nNeun. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.",
+     "Juli legte die Axt weg. Es half nichts mehr. Am nächsten Morgen kam das Heer der Gräfin, und Holzfäller gibt es wie Sand am Inn.\n\nLeo räumte den Ort. Man kann einen Krieg verlieren und trotzdem jemanden gewinnen.\n\nNeun Raben. Ich habe dreimal gezählt, es wurden nicht mehr."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap3",
+  "nr": "III",
+  "titel": "Die Wette",
+  "spielt": "Zuzanne und Fenja, dazu Loni",
+  "ziel": "Nehmt Bad Reichenhall ein. Dazu die Wette: Wer besetzt mehr Sägewerke?",
+  "beats": [
+   {
+    "id": "c1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Neun. Neun ist nicht vierundzwanzig. Aber neun ist auch nicht null, und der Bart ist erst zweimal um den Tisch.",
+     "Neun Raben, und im Tal wird gestritten. Lauter als sonst. Diesmal sind es die Elfen."
+    ]
+   },
+   {
+    "id": "c2",
+    "wann": "gleich danach",
+    "art": "Dialog",
+    "wer": "Zuzanne, Fenja, Loni",
+    "v": [
+     "Zuzanne: Fenja! Herzblatt! Sitzt du schon wieder da und kraulst Katzen, während die Leo ganz allein einen Holzfäller um den Finger wickelt?\nFenja: Die Mimi hat's im Kreuz.\nZuzanne: Die Gräfin hat vierzehn Sägewerke, und meine beste Freundin hat's mit der Katz. Pass auf, Schatz: Ich hol mir mehr davon zurück als du. Mit links. Rückwärts.\nFenja: Um was?\nZuzanne: Wer verliert, kämmt einen Winter lang deine Katzen.\nFenja: Die kämm ich doch eh selber.\nZuzanne: Siehst du, so lieb bin ich zu dir. Du kannst gar nicht verlieren. Komm her, lass dich drücken, und dann lauf, ich geb dir zehn Schritte Vorsprung.\nLoni: Ich zähle mit. Jemand muss ja.",
+     "Zuzanne: Die Kleine haut einen Holzfäller um, und wir zwei schnitzen Löffel. Mir ist fad, Fenja. Mir ist so fad, dass ich gleich jemanden heirate.\nFenja: Wen?\nZuzanne: Den Erstbesten. Oder wir holen uns die Sägewerke zurück, und wer weniger schafft, zahlt beim Wirt bis Lichtmess.\nFenja: Wir haben keinen Wirt.\nZuzanne: Dann bauen wir einen. Hand drauf, du faule Schönheit.\nLoni: Vierzehn Sägewerke. Ich schreibe mit. Und ich trinke nichts.",
+     "Fenja: Zuzanne, ich fordere dich.\nZuzanne: Du? Mich? Hast du Fieber, Schatz?\nFenja: Die Mimi sagt, du redest nur. Vierzehn Sägewerke hat die Gräfin. Wer mehr holt.\nZuzanne: Die Katze sagt das. Na warte. Wenn ich gewinn, sagt die Katze ein Jahr lang gar nichts.\nFenja: Und wenn ich gewinn, sagst du ein Jahr lang gar nichts.\nLoni: Das wette ich mit."
+    ]
+   },
+   {
+    "id": "c3",
+    "wann": "Zwischenstände",
+    "art": "Dialog",
+    "wer": "Zuzanne, Fenja, Loni",
+    "v": [
+     "Zuzanne: Drei zu eins! Fenjalein, ich wink dir von vorn!\nFenja: Ich hab Brotzeit gemacht. Mit leerem Magen besetzt man nichts.\nLoni: Vier zu vier. Ihr redet zu viel.",
+     "Fenja: Zwei zu drei. Für mich.\nZuzanne: Das war meins! Ich war zuerst da, ich hab nur noch kurz gejubelt!\nFenja: Jubeln zählt nicht.\nLoni: Jubeln zählt nicht."
+    ]
+   },
+   {
+    "id": "c4",
+    "wann": "ab dem fünften Sägewerk",
+    "art": "Brief",
+    "wer": "Die Salzgräfin, Bekanntmachung",
+    "v": [
+     "Hiermit erkläre ich die sogenannten Bergelfen zu Holzdieben.\n\nMein Heer rückt aus. Wer danach noch ein Sägewerk besetzt hält, den lasse ich einsalzen.\n\nGezeichnet: die Salzgräfin zu Reichenhall",
+     "An die Bewohner des Waldes:\n\nMeine Geduld ist zu Ende und mein Heer unterwegs. Gebt die Sägewerke zurück, dann vergesse ich die Sache.\n\nAndernfalls gilt: Was mein Salz nicht haltbar macht, braucht man auch nicht aufzuheben."
+    ]
+   },
+   {
+    "id": "c5",
+    "wann": "letztes Sägewerk, vor Bad Reichenhall",
+    "art": "Dialog",
+    "wer": "Loni, Zuzanne, Fenja",
+    "v": [
+     "Loni: Sieben zu sieben. Unentschieden.\nZuzanne: Unentschieden gibt's nicht!\nLoni: Dann kämmt ihr die Katzen gemeinsam.\nZuzanne: Na gut. Aber ich krieg die Schwarzweiße, die mag mich.\nFenja: Die mag niemanden. Darum passt ihr ja so gut zusammen.",
+     "Loni: Sieben zu sieben.\nZuzanne: Dann zählt die Stadt. Wer zuerst in Reichenhall am Tor ist!\nFenja: Du rennst, ich komm nach. Irgendwer muss ja deinen Schild tragen, den hast du am dritten Sägewerk vergessen.\nZuzanne: … Du bist die Beste.\nFenja: Ich weiß."
+    ]
+   },
+   {
+    "id": "c6",
+    "wann": "Bad Reichenhall erobert",
+    "art": "Erzähler",
+    "wer": "Erzähler, dann der Knappe",
+    "v": [
+     "Die Gräfin war fort. In ihrer Schreibstube lagen Briefe, alle gesiegelt mit einem Stern.\n\n„Der Wald muss fallen, gleich was es kostet. Das Salz dürft Ihr behalten.“\n\nDie Gräfin hatte nie Holz gebraucht. Sie hatte einen Auftrag.\n\nDer Knappe: Den Stern kenne ich. Den trägt eine am Kleid, die schon lange tot sein müsste.",
+     "Reichenhall gehörte den Elfen, die Sudpfannen waren kalt. Zum ersten Mal seit Wochen wurde im Zauberwald gesungen.\n\nLoni fand die Briefe. Sie las sie zweimal und sang nicht mit.\n\n„Die Raben müssen fort. Wie, ist mir gleich.“ Kein Name darunter, nur ein Stern.\n\nDer Knappe: Ich kenne die Handschrift. In Salzburg gehen nachts die Lichter an."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap4",
+  "nr": "IV",
+  "titel": "Der Bart des Kaisers",
+  "spielt": "Sisi, mit Salzburg und Hallein",
+  "ziel": "Hole Bad Reichenhall zurück und erreiche den Hochthron.",
+  "beats": [
+   {
+    "id": "d1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Neun Raben. Sie fliegen nur noch nachts, und nicht mehr um den Berg.",
+     "Neun. Und unten am Nordsteig steht jemand und schaut herauf. Eine Frau in Weiß. Sie schaut schon sehr lange."
+    ]
+   },
+   {
+    "id": "d2",
+    "wann": "gleich danach",
+    "art": "Dialog",
+    "wer": "Sisi und Paracelsus",
+    "v": [
+     "Sisi: Tausend Jahre schläft er da oben. Ein Kaiser! Und draußen regieren Holzfäller und Bierbrauer.\nParacelsus: Majestät, die Tinktur ist fertig. Drei Tropfen auf die Bartspitze. Ich muss allerdings auf die Nebenwirkungen hinweisen –\nSisi: Ihr müsst gar nichts. Wir steigen hinauf.",
+     "Sisi: Die Gräfin war ein Werkzeug, und Werkzeuge gehen kaputt. Den Rest erledige ich selbst.\nParacelsus: Darf ich fragen, wessen Bart –\nSisi: Der eines Kaisers. Meines Kaisers. Er wird aufstehen, und dieses Land wird wieder wissen, wem es gehört.\nParacelsus: Ich hatte auf einen Kahlkopf mit Geld gehofft.",
+     "Paracelsus: Hier ist sie. Gamsbart, Enzian, Marmor, dreimal destilliert. Sie riecht nach nassem Hund.\nSisi: Sie riecht nach Zukunft.\nParacelsus: Majestät, Zukunft riecht anders. Ich habe an beidem gerochen."
+    ]
+   },
+   {
+    "id": "d3",
+    "wann": "Bad Reichenhall zurückerobert",
+    "art": "Dialog",
+    "wer": "Sisi",
+    "v": [
+     "Sisi: Drei Salzstädte, wie es sich gehört. Die Elfen dürfen ihre Bäume behalten. Vorerst.",
+     "Sisi: Reichenhall. Ich habe hier einmal eine Kur gemacht. Es hat nicht geholfen, wie man sieht."
+    ]
+   },
+   {
+    "id": "d4",
+    "wann": "Wächterin am Nordsteig",
+    "art": "Dialog",
+    "wer": "Loni und Sisi",
+    "v": [
+     "Loni: Hier geht es nicht weiter.\nSisi: Kind, ich war Kaiserin. Für mich geht es immer weiter.\nLoni: Dann eben nicht für Euch. Für Eure Leute.",
+     "Loni: Neun Raben sind noch da. Die neun kriegt Ihr nicht.\nSisi: Ich brauche sie nicht. Ich brauche nur, dass sie wegsehen."
+    ]
+   },
+   {
+    "id": "d5",
+    "wann": "am Hochthron",
+    "art": "Dialog",
+    "wer": "Erzähler, Sisi, der Kaiser, der Knappe",
+    "v": [
+     "Erzähler: Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.\nSisi: Erhebt Euch, Karl! Euer Haus ruft Euch. Habsburg ruft Euch!\nDer Kaiser: … Wer?\nSisi: Habsburg. Eure Familie. Euer Blut.\nDer Kaiser: Kenn ich nicht. Wer hat Euch in meinen Berg gelassen?\nDer Knappe: Ich nicht. Das möchte ich festgehalten haben.",
+     "Erzähler: Der Bart schließt die dritte Runde. Im Berg wird es sehr still. Dann öffnet der Kaiser ein Auge.\nSisi: Majestät. Ich bin Elisabeth, Kaiserin von Österreich. Ich bringe Euch Euer Reich zurück.\nDer Kaiser: Österreich. Ist das das hinter Passau?\nSisi: Das ist … ja. Im Wesentlichen.\nDer Kaiser: Dann gehört es mir schon. Wer seid Ihr, dass Ihr mir schenkt, was mir gehört?\nDer Knappe: Ich habe ihr gewinkt, dass sie gehen soll. Sie hat es nicht gesehen.",
+     "Erzähler: Drei Tropfen genügen. Der Kaiser atmet tief ein, zum ersten Mal seit tausend Jahren.\nDer Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Keiner, Majestät. Die Dame hat sie vertrieben.\nSisi: Für Euch, Majestät! Damit Ihr herrscht, und ich an Eurer Seite!\nDer Kaiser: Ihr habt mich geweckt. Dafür gibt es bei uns keinen Platz an der Seite. Dafür gibt es einen Platz im Graben."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap5",
+  "nr": "V",
+  "titel": "Der Kaiser räumt auf",
+  "spielt": "der Kaiser, ohne Stadt",
+  "ziel": "Nimm fünf Städte ein. Der Kaiser wirbt nichts an.",
+  "beats": [
+   {
+    "id": "e1",
+    "wann": "Missionsbeginn",
+    "art": "Dialog",
+    "wer": "Der Knappe und der Kaiser",
+    "v": [
+     "Der Knappe: Er ist wach. Ich habe es ja gesagt. Mir hört nur keiner zu.\nDer Kaiser: Knappe. Wo ist der Feind?\nDer Knappe: Das ist ein wenig unübersichtlich geworden, Majestät.\nDer Kaiser: Dann fangen wir vorne an.",
+     "Der Kaiser: Die Sage sagt: Wenn ich erwache, kommt die letzte Schlacht. Gegen wen?\nDer Knappe: Das steht nicht dabei, Majestät.\nDer Kaiser: Schlampig. Dann gegen alle.",
+     "Der Kaiser: Wer regiert jetzt?\nDer Knappe: Im Norden eine tote Kaiserin, im Süden Elfen, dazwischen ein Holzfäller.\nDer Kaiser: Ein Holzfäller.\nDer Knappe: Er ist sehr beliebt, Majestät.\nDer Kaiser: Holt mein Schwert."
+    ]
+   },
+   {
+    "id": "e2",
+    "wann": "vor der ersten Stadt",
+    "art": "Dialog",
+    "wer": "Der Kaiser und der Knappe",
+    "v": [
+     "Der Kaiser: Was ist das für eine Stadt?\nDer Knappe: Hallein, Majestät. Sie machen dort Salz.\nDer Kaiser: Zu meiner Zeit hat man dafür Sklaven gehabt.\nDer Knappe: Heute nennt man es Lehre, Majestät.",
+     "Der Kaiser: Warum läuten die?\nDer Knappe: Sie haben Euch kommen sehen, Majestät.\nDer Kaiser: Gut. Dann muss ich nicht klopfen."
+    ]
+   },
+   {
+    "id": "e3",
+    "wann": "Sisi in Sicht",
+    "art": "Dialog",
+    "wer": "Sisi und der Kaiser",
+    "v": [
+     "Sisi: Ich habe Euch geweckt! Ihr schuldet mir ein Reich!\nDer Kaiser: Ich schulde dir tausend Jahre Schlaf. Die treibe ich jetzt ein.",
+     "Sisi: Wir sind beide Kaiser. Wir könnten teilen.\nDer Kaiser: Ich habe mit meinen Brüdern geteilt. Es hat mir nicht gefallen."
+    ]
+   },
+   {
+    "id": "e4",
+    "wann": "fünf Städte eingenommen",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Fünf Städte in drei Wochen. Er stellte sich auf das Walserfeld, hängte den Schild an den dürren Birnbaum und wartete auf die letzte Schlacht.\n\nSo steht es in der Sage. Ich hatte gehofft, die Sage irrt sich.",
+     "Er hat nichts geplündert und nichts verbrannt. Er hat nur überall dieselbe Frage gestellt: „Wer hat das erlaubt?“ Niemand wusste eine Antwort.\n\nJetzt steht er am Birnbaum auf dem Walserfeld. Wer dort hingeht, kommt nicht zurück. Ich bringe ihm weiter das Kissen. Er benutzt es nicht."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap6",
+  "nr": "VI",
+  "titel": "Davids Lehre",
+  "spielt": "David und Julebär, ohne Stadt",
+  "ziel": "Gewinne die drei Lehrmeisterinnen und lerne Wurzelgriff, Rabenruf und Bergschlaf.",
+  "beats": [
+   {
+    "id": "f1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Draußen ist es still. So still war es noch nie. Kein Rabe, keine Säge, nur sein Schild klappert am Birnbaum.",
+     "Kein Rabe. Ich zähle trotzdem jeden Morgen. Man gewöhnt sich die Arbeit nicht so schnell ab."
+    ]
+   },
+   {
+    "id": "f2",
+    "wann": "gleich danach",
+    "art": "Dialog",
+    "wer": "Julebär und David",
+    "v": [
+     "Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben noch.\nDavid: Wo?\nJulebär: Eine kenn ich. Gut sogar. Die anderen zwei müssen wir suchen.\nDavid: Dann los. Ich nehm das Brett.",
+     "David: Drei uralte Zauber, und keiner steht in einem Buch?\nJulebär: Elfen schreiben nichts auf. Die merken sich's einfach tausend Jahre.\nDavid: Angeberinnen.\nJulebär: Sag das der Lina ins Gesicht. Ich schau zu."
+    ]
+   },
+   {
+    "id": "f3",
+    "wann": "im Zauberwald: Lina",
+    "art": "Dialog",
+    "wer": "Lina, Julebär, David",
+    "v": [
+     "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.",
+     "Lina: Da ist er ja. Und grau ist er geworden! Komm her, lass dich anschauen. Wer ist der Dünne mit dem Brett?\nJulebär: Das ist David. Er will bei dir lernen.\nLina: Bei mir lernt man nicht, bei mir überlebt man. Zeig, was du kannst, Dünner.",
+     "Julebär: Lina.\nLina: Vierzig Jahre kein Brief, und dann steht er da und sagt „Lina“.\nJulebär: Ich hab jeden Herbst geschrieben.\nLina: Jeden Herbst! Ich wollte jeden Tag. Na komm rein. Der Wurzelgriff lernt sich nicht von allein, und dein Freund sieht aus, als ob er's nötig hat."
+    ]
+   },
+   {
+    "id": "f4",
+    "wann": "nach Lina",
+    "art": "Brief",
+    "wer": "Arne",
+    "v": [
+     "David,\n\nfalls ihr eine Heilerin sucht: Am Königssee hat mich vor Jahren eine wieder zusammengeflickt, nach der Sache mit dem Lindwurm. Weißblond, redet wenig, lächelt viel. Laura heißt sie.\n\nSie wohnt auf der kleinen Insel. Sag ihr einen Gruß vom Blechritter – so hat sie mich genannt, und Stefan hat es leider gehört.",
+     "David,\n\nStefan sagt, ihr sucht Zauberinnen. Ich kenne eine. Sie hat mir einmal das Leben gerettet und dabei kein Wort gesagt. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nInsel im Königssee. Laura. Seid höflich.\n\nArne"
+    ]
+   },
+   {
+    "id": "f5",
+    "wann": "auf der Insel: Laura",
+    "art": "Dialog",
+    "wer": "Laura und David",
+    "v": [
+     "Laura: Der Blechritter schickt dich. Geht es ihm gut?\nDavid: Er redet noch von dir.\nLaura: … Die Raben sind bei mir. Neun. Ich bring dir bei, wie man sie ruft. Die anderen fünfzehn müssen sie selber holen.",
+     "David: Arne sagt, du redest wenig.\nLaura: Arne redet genug für zwei.\nDavid: Das stimmt.\nLaura: Setz dich. Der Rabenruf ist kein Wort. Er ist eine Bitte. Bitten musst du erst lernen, das sehe ich schon."
+    ]
+   },
+   {
+    "id": "f6",
+    "wann": "hoch am Berg: Tobis Mutter",
+    "art": "Dialog",
+    "wer": "Tobis Mutter, Julebär, David",
+    "v": [
+     "Tobis Mutter: Ihr wollt den Bergschlaf. Den Zauber, der einen Kaiser tausend Jahre hält. Und wer hat den Wald gefällt, der ihn gehalten hat? Einer von euch.\nJulebär: Einer von uns, ja. Und der schämt sich dafür mehr, als er zugibt.\nTobis Mutter: Dann geht erst zu den anderen beiden. Erst der Wald, dann die Raben, dann der Schlaf. In dieser Reihenfolge ist er eingeschlafen.",
+     "Tobis Mutter: Tausend Jahre habe ich gehütet. Dann kommt ihr Kurzlebigen, und in einem Sommer ist alles hin.\nDavid: Wir wollen's wieder richten.\nTobis Mutter: Wollen. Das Wort habt ihr erfunden. Kannst du den Wurzelgriff?\nDavid: Ja.\nTobis Mutter: Den Rabenruf?\nDavid: Seit gestern.\nTobis Mutter: Dann hast du schneller gelernt als mein Tobi. Sag ihm das nicht. Komm her.",
+     "David: Entschuldigung, sind Sie die Uralte?\nTobis Mutter: Sehe ich uralt aus?\nDavid: Nein! Gar nicht! Im Gegenteil, also –\nJulebär: David. Hör auf zu reden.\nTobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Dafür kriegt er die erste Lektion umsonst."
+    ]
+   },
+   {
+    "id": "f7",
+    "wann": "Davids eigener Zauber",
+    "art": "Dialog",
+    "wer": "Lina und David",
+    "v": [
+     "Lina: Der Bergschlaf ist kein Angriff. Du bittest den Berg, die Augen zuzumachen. Ganz ruhig.\nDavid: Und wenn's schnell gehen muss?\nLina: Dann geht es nicht.\nDavid: Dann erfind ich was für schnell. Schau: So. (es klatscht)\nLina: Das ist kein Zauber. Das ist eine Ohrfeige.\nDavid: Wirkt aber.",
+     "David: Drei Zauber, drei Runden. Und was mach ich, wenn mir in der Zeit einer eine reinhaut?\nLina: Aushalten.\nDavid: Oder ich hau zuerst. Pass auf. (es klatscht)\nLina: Was war das?\nDavid: Eine Watschn. Altes Chiemgauer Geheimwissen.\nLina: … Zeig das noch mal."
+    ]
+   },
+   {
+    "id": "f8",
+    "wann": "Abschluss",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Drei Zauber in einem Kopf, und der Kopf gehört einem, der auf einem Brett fährt. Ich habe schon Schlimmeres gesehen. Aber nicht oft.",
+     "Erst der Wald, dann die Raben, dann der Schlaf. Er sagt es sich jeden Abend vor. Wenn er es am Birnbaum durcheinanderbringt, fange ich mit dem Zählen von vorne an."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kap7",
+  "nr": "VII",
+  "titel": "Die Schlacht am Birnbaum",
+  "spielt": "Leo, Zuzanne, Fenja, Juli, David, Julebär",
+  "ziel": "Schläfere den Kaiser am Birnbaum ein: Wurzelgriff, Rabenruf, Bergschlaf.",
+  "beats": [
+   {
+    "id": "g1",
+    "wann": "Missionsbeginn",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Kein Rabe. Er steht am Birnbaum und wartet auf die letzte Schlacht. Ich glaube, heute kommt sie.",
+     "Null. Seit Wochen null. Aber von Süden kommen sechs, und einer davon fährt auf einem Brett."
+    ]
+   },
+   {
+    "id": "g2",
+    "wann": "gleich danach (Kamera auf jeden Sprecher)",
+    "art": "Dialog",
+    "wer": "Die Sechs",
+    "v": [
+     "Juli: Ich hab den Wald umgehauen, ich hol ihn zurück. Mehr sag ich dazu nicht.\nLeo: Das war schon mehr als sonst.\nZuzanne: Fenja, wer zuerst am Birnbaum ist!\nFenja: Diesmal nicht, Schatz. Diesmal gehen wir zusammen.\nDavid: Wurzelgriff, Rabenruf, Bergschlaf. Wurzelgriff, Rabenruf, Bergschlaf.\nJulebär: Er kann's. Lasst ihn einfach in Ruhe murmeln.",
+     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir steigern uns.\nZuzanne: Und wenn's schiefgeht?\nFenja: Dann kämm ich die Katzen eben allein.\nJulebär: Keiner haut ihn tot. Das geht nicht, und es wär auch schad um ihn. David, du bleibst hinten, bis wir dich rufen.\nDavid: Ich bleib hinten. Ich bin gern hinten."
+    ]
+   },
+   {
+    "id": "g3",
+    "wann": "Tag 2",
+    "art": "Brief",
+    "wer": "Stefan und Arne",
+    "v": [
+     "Juli,\n\nich schick dir zwölf Oger. Arne schickt Ritter und einen Brief an eine Heilerin, den du bitte NICHT liest.\n\nHau drauf. Stefan",
+     "An die Sechs,\n\nBurghausen steht zu euch. Meine Ritter sind unterwegs. Stefan schickt Oger, sie sind schneller da, weil sie nicht auf der Straße bleiben.\n\nMit festem Gruß, Arne\n\nPS von Stefan: Er hat drei Fassungen von dem Brief geschrieben."
+    ]
+   },
+   {
+    "id": "g4",
+    "wann": "Sisi in Sicht",
+    "art": "Dialog",
+    "wer": "Sisi",
+    "v": [
+     "Sisi: Ihr wollt ihn wieder schlafen legen? Tut das. Was danach übrig ist, gehört ohnehin mir.",
+     "Sisi: Er steht vor meiner Stadt und sieht mich nicht einmal an. Macht mit ihm, was ihr wollt. Aber macht es schnell."
+    ]
+   },
+   {
+    "id": "g5",
+    "wann": "vor dem Kaiser",
+    "art": "Dialog",
+    "wer": "Der Kaiser, Juli, Leo",
+    "v": [
+     "Der Kaiser: Ein Holzfäller. Elfen. Ein Zauberer auf einem Brett. Das ist die letzte Schlacht?\nJuli: Mehr haben wir nicht.\nDer Kaiser: Zu meiner Zeit hätte man sich mehr Mühe gegeben.\nLeo: Zu deiner Zeit hat man dich schlafen gelegt. Wir machen's genauso.",
+     "Der Kaiser: Wer von euch hat die Raben vertrieben?\nJuli: Ich. Mit der Axt. Ich wusst's nicht besser.\nDer Kaiser: Dann bist du der Einzige hier, der die Wahrheit sagt. Komm her und kämpf."
+    ]
+   },
+   {
+    "id": "g6",
+    "wann": "im Kampf, nach dem Rabenruf",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Da sind sie. Ich zähle nicht, ich hab jetzt keine Zeit. Aber es sind viele.",
+     "Erst die Wurzeln. Dann ein Schrei über dem Feld, und der Himmel wird schwarz vor Flügeln. Er sieht hinauf. Zum ersten Mal sieht er hinauf."
+    ]
+   },
+   {
+    "id": "g7",
+    "wann": "der Kaiser schläft ein",
+    "art": "Dialog",
+    "wer": "Der Kaiser und der Knappe",
+    "v": [
+     "Der Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Vierundzwanzig, Majestät.\nDer Kaiser: Dann war es doch nicht die letzte Schlacht.\nDer Knappe: Nein, Majestät. Legt Euch hin.",
+     "Der Kaiser: Ich bin müde.\nDer Knappe: Ich weiß, Majestät.\nDer Kaiser: Weck mich, wenn es so weit ist.\nDer Knappe: Selbstverständlich, Majestät. (Den Teufel werd ich tun.)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "epilog",
+  "nr": "Epilog",
+  "titel": "Gute Nacht",
+  "spielt": "–",
+  "ziel": "–",
+  "beats": [
+   {
+    "id": "h1",
+    "wann": "nach dem Sieg",
+    "art": "Erzähler",
+    "wer": "Der Knappe",
+    "v": [
+     "Vierundzwanzig. Ich habe dreimal nachgezählt.\n\nDer Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand zu den Katzen der Wildhüterin gebracht. Sie schlafen jetzt darauf.\n\nAm Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.\n\nGute Nacht.",
+     "Vierundzwanzig Raben fliegen um den Untersberg.\n\nDie Gräfin siedet wieder Salz, mit Holz, das sie bezahlt. Die Kaiserin sitzt in Salzburg und schreibt Briefe, die keiner beantwortet. Paracelsus verkauft ein Haarwuchsmittel. Es soll wirken.\n\nJuli pflanzt. Die Elfen sehen zu und verbessern ihn. Er lässt es sich gefallen, vor allem von einer.\n\nUnd ich? Ich habe wieder hundert Jahre frei. Gute Nacht.",
+     "Der Bart ist ab, die Raben sind da, der Kaiser schläft.\n\nEr hat im Schlaf noch einmal gefragt: „Wer hat das erlaubt?“ Ich habe gesagt: „Ein Holzfäller, Majestät.“ Da hat er gelächelt. Ich habe ihn in tausend Jahren nicht lächeln sehen.\n\nDraußen pflanzen sie einen Wald. Er wird krumm und schief, sagt die kleine Elfe, und genau so soll er sein.\n\nVierundzwanzig. Gute Nacht, Majestät."
+    ]
+   }
+  ]
+ }
+]
