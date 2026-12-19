@@ -330,7 +330,7 @@ Königreich-Fassungen mit blau-weißem Zeichen (`…_koenig_b`), neun Gebäude n
 Bergelfen-Fassungen alter Städte nach dem neuen Grundsatz.
 
 **Heldinnen-Porträts, Stand 19.12.2026 (Spieler):** Leo **b**, Laura **c**, Loni **c**, Lina **l** (ganz neu: Pony, schulterlang unter der Kapuze, rote Filzrobe,
-Edelweißbrosche, Zauber aus Lichtranken). Noch offen: Zuzanne d, Fenja c, Tobis Mutter c (dritte Runde, noch nicht bewertet).
+Edelweißbrosche, Zauber aus Lichtranken). Ebenfalls gewählt: Zuzanne **d**, Fenja **c**, Tobis Mutter **c** – damit stehen alle sieben Porträts fest.
 
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 

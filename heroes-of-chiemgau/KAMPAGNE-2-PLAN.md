@@ -33,6 +33,8 @@ Auswahlseite; die Wahl des Spielers liegt in der Datenbank der Seite, Sammlung `
 | Laura | Heilerin auf der Insel im Königssee | Arnes Brief; Lehrmeisterin VI | nicht spielbar |
 | Tobis Mutter | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI | nicht spielbar |
 
+Gewählte Porträts (`entwuerfe/bergelfen/helden/`): Leo b, Zuzanne d, Fenja c, Loni c, Lina l, Laura c, Tobis Mutter c.
+
 **Freunde:** Juli (spielbar I und VII, Gegner in II), David und Julebär (spielbar VI und VII), Arne und Stefan (Briefe; schicken zum Finale je einen Trupp).
 **Gegenseite:** die Salzgräfin (bis Kapitel III), Sisi mit Paracelsus (ab Kapitel III sichtbar), der Kaiser mit seinem Knappen (ab Kapitel IV wach).
 Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, Fenja und David, Leo und Stefan.
