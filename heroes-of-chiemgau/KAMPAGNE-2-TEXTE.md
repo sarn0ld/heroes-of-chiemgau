@@ -25,31 +25,50 @@ mit seinem Blick aus dem Berg und einer Zahl – so hängt alles an einem Faden,
 
 Wunsch des Spielers: Die Elfen stecken zuerst ein und erholen sich dann; Sisi und die Elfen sind etwa gleich stark, wenn der Kaiser dazukommt.
 
-| Kapitel | Man spielt | Gräfin / Sisi | Bergelfen | Kaiser | Gefühl am Ende |
+| Kapitel | Man spielt | Sieg | Gräfin / Sisi | Bergelfen | Kaiser |
 |---|---|---|---|---|---|
-| Prolog – Drei Zutaten | Paracelsus | im Verborgenen | ahnungslos | schläft | Rätsel: Wozu braucht einer einen Gamsbart? |
-| I – Holz für die Gräfin | Juli | steigt auf | stören nur | schläft | Juli hat gut verdient. Irgendwas stimmt nicht. |
-| II – Leo und der Holzfäller | Leo | gewinnt den Wald | **ganz unten** | schläft unruhig | Wald verloren, einen Holzfäller gewonnen |
-| III – Die Wette | Zuzanne und Fenja, dazu Loni | Gräfin stürzt, **Sisi tritt hervor** | **erholen sich** | schläft unruhig | Gleichstand: Sisi hat das Salz, die Elfen die Berge |
-| IV – Der Bart des Kaisers | Sisi | greift nach dem Berg | halten dagegen, gleich stark | **erwacht** | Sisi hat gewonnen – eine Sekunde lang |
-| V – Der Kaiser räumt auf | der Kaiser | geschlagen | zurückgedrängt | **über allen** | Jetzt haben alle dasselbe Problem |
-| VI – Davids Lehre | David und Julebär | leckt die Wunden | sammeln sich | wartet am Birnbaum | Hoffnung: Es gibt einen Weg |
-| VII – Die Schlacht am Birnbaum | Elfen und Freunde | dritte Seite | **Wende** | schläft wieder ein | Ruhe |
+| Prolog – Drei Zutaten | Paracelsus (ohne Stadt, kurz) | drei Zutaten gefunden | im Verborgenen | ahnungslos | schläft |
+| I – Holz für die Gräfin | Juli mit Ruhpolding | alle Sägewerke besetzt | steigt auf | haben ein Waldlager als Stadt, stören | schläft |
+| II – Leo und der Holzfäller | Leo mit einem Elfenort | Juli schlagen | übermächtiges Heer im Anmarsch | **ganz unten** | schläft unruhig |
+| III – Die Wette | Zuzanne und Fenja, dazu Loni | Bad Reichenhall einnehmen; der Wettlauf um die Sägewerke ist der Witz des Kapitels | Gräfin stürzt, **Sisi tritt hervor** | **erholen sich** | schläft unruhig |
+| IV – Der Bart des Kaisers | Sisi mit Salzburg und Hallein | Bad Reichenhall zurückholen, dann den Hochthron erobern | holt auf: drei Salzstädte gegen drei Elfenorte | gleich stark | **erwacht** |
+| V – Der Kaiser räumt auf | der Kaiser (ohne Stadt, wirbt nichts an) | fünf beliebige Städte einnehmen | geschlagen | zurückgedrängt | **über allen** |
+| VI – Davids Lehre | David und Julebär (ohne Stadt) | drei Lehrmeisterinnen gewonnen | leckt die Wunden | sammeln sich | wartet am Birnbaum |
+| VII – Die Schlacht am Birnbaum | sechs Helden: Leo, Zuzanne, Fenja, Juli, David, Julebär | der Kaiser schläft wieder | dritte Seite, muss nicht besiegt werden | **Wende** | steht am Birnbaum |
+
+Fünfmal wird normal aufgebaut, gekämpft und erobert, zweimal nicht (Prolog und Kapitel VI) – so will es der Spieler.
 
 Damit sind es ein kurzer Prolog und sieben Kapitel. Paracelsus rückt als Prolog nach vorn (Idee des Spielers): Man sammelt Zutaten, ohne zu
 wissen wofür – die Auflösung kommt erst in Kapitel IV.
 
-## 3. Wie Kapitel II ein Sieg sein kann, obwohl die Elfen verlieren
+## 3. Wie Kapitel II ein Sieg ist, obwohl die Elfen verlieren
 
-Leo ist allein und hat kein Heer, das die Gräfin aufhalten könnte. Ihr Ziel ist deshalb nicht, den Wald zu halten, sondern **zu retten, was zu
-retten ist**:
+Ein gewöhnlicher kleiner Feldzug (Entscheidung des Spielers: „Juli schlagen ist ein gutes Ziel“):
 
-- Jeden Tag fällt ein weiterer Rabenbaum (das ist die Uhr des Kapitels). Besucht Leo einen Baum, bevor er fällt, ziehen seine Raben mit ihr.
-- Hat sie genug Raben gerettet (Vorschlag: neun), stellt sie Juli. Er hört ihr zu und legt die Axt nieder.
-- **Sieg:** neun Raben gerettet und Juli überzeugt. **Niederlage:** weniger als neun Bäume übrig, bevor sie neun gerettet hat.
-- Das Heer der Gräfin steht als übermächtiger Gegner auf der Karte. Man weicht ihm aus, man schlägt es nicht.
-- Danach erzählt der Knappe, dass die Gräfin den Wald trotzdem fällt – sie braucht Juli nicht mehr. Der Spieler hat sein Ziel erreicht,
-  die Elfen haben trotzdem verloren. Aus den neun geretteten Raben wird im Finale wieder vierundzwanzig.
+- Leo hat einen Elfenort, Juli sein Lager am Waldrand. **Sieg: Juli schlagen.** Danach das Gespräch, in dem sie ihn überzeugt.
+- Das **Heer der Gräfin** steht übermächtig auf der Karte und rückt näher – daran merkt man, dass die Elfen noch unterlegen sind.
+- **Rabenschwärme schließen sich Leo an**, wenn sie die Rabenbäume besucht – wie die Bären bei Julebär und die Horde bei Stefan in der ersten Kampagne.
+  Kein Zähler im Kapitel; gezählt wird nur vom Knappen am Anfang und am Ende.
+- Im Abschluss erzählt der Knappe, dass die Gräfin den Wald trotzdem nimmt.
+
+### Kapitel VI: Wo liegt die Spannung ohne Gegner?
+
+Vorschlag „Drei Prüfungen“, etwas länger als Stefans Kapitel der ersten Kampagne:
+
+- **Die Uhr ist der Birnbaum.** In der Sage beginnt die letzte Schlacht, wenn der verdorrte Birnbaum wieder grünt. Der Knappe meldet jede Woche: ein Trieb, ein
+  Ast, die halbe Krone. Ist er ganz grün, zieht der Kaiser los – bis dahin müssen beide Zauber gelernt sein.
+- **Kein Nachschub.** David und Julebär haben keine Stadt. Truppen bekommen sie nur von Sagentieren, die sich Julebär anschließen, und von den Lehrmeisterinnen.
+- **Die Wege werden enger.** Jede Woche besetzen Ritter des Kaisers einen weiteren Pass oder Steig. Wer trödelt, muss sich später durchkämpfen.
+- **Zwei Helden, drei Orte.** Die Lehrmeisterinnen wohnen weit auseinander (Zauberwald, Insel im Königssee, hoch am Berg). Man muss die beiden aufteilen.
+- **Jede Lehrmeisterin ist anders zu gewinnen:** Lina sofort, sie ist Julebärs alte Freundin, stellt aber eine Kampfprobe. Laura findet man nur über Arnes Tipp und
+  drei Kräuter von drei Almen. **Tobis Mutter**, die Uralte, sagt zuerst Nein – sie hütet den Bergschlaf und gibt ihn erst her, wenn sie einen Beweis sieht,
+  dass Menschen auch pflanzen können: den ersten Setzling, den Juli gesetzt hat.
+
+### Kapitel VII: Der Kaiser bleibt stehen
+
+Der Kaiser steht fest am Birnbaum auf dem Walserfeld (so steht es in der Sage: er hängt seinen Schild an den Baum und wartet). Seine Ritter ziehen von dort aus
+über die Karte. Sisi sitzt gleich daneben in Salzburg und hat ihn als Nachbarn. Drei Schritte: Juli pflanzt am Untersberg, ein Held mit Rabenruf holt die Raben
+zurück (das Heer des Kaisers wird müde), dann zieht man zum Birnbaum und schläfert ihn im Kampf mit dem Bergschlaf ein.
 
 ## 4. Die Heldinnen und ihre Rollen
 
@@ -199,11 +218,11 @@ Neun. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliege
 *Der Knappe:* Neun. Neun ist nicht vierundzwanzig. Aber neun ist auch nicht null, und der Bart ist erst zweimal um den Tisch.
 
 *Zuzanne und Fenja (Missionsbeginn):*
-**Zuzanne:** Die Kleine hat mit einem Lächeln einen Holzfäller umgedreht. Und wir sitzen hier und schnitzen Löffel.
+**Zuzanne:** Fenja! Herzblatt! Sitzt du schon wieder da und kraulst Katzen, während die Leo ganz allein einen Holzfäller um den Finger wickelt?
 
-**Fenja:** Ich schnitz gern Löffel.
+**Fenja:** Die Mimi hat's im Kreuz.
 
-**Zuzanne:** Fenja. Die Gräfin hat vierzehn Sägewerke. Ich hol mir mehr davon zurück als du.
+**Zuzanne:** Die Mimi hat's im Kreuz. Die Gräfin hat vierzehn Sägewerke, und meine beste Freundin hat's mit der Katz. Pass auf, Schatz: Ich hol mir mehr davon zurück als du. Mit links. Rückwärts.
 
 **Fenja:** Um was?
 
@@ -211,14 +230,14 @@ Neun. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliege
 
 **Fenja:** Die kämm ich doch eh selber.
 
-**Zuzanne:** Eben. Du hast nichts zu verlieren.
+**Zuzanne:** Siehst du, so lieb bin ich zu dir. Du kannst gar nicht verlieren. Komm her, lass dich drücken, und dann lauf, ich geb dir zehn Schritte Vorsprung.
 
 **Loni:** Ich zähle mit. Jemand muss ja.
 
-**Ziel: Besetzt alle Sägewerke und Behausungen der Gräfin. Stand: Zuzanne 0 – Fenja 0.**
+**Ziel: Nehmt Bad Reichenhall ein. Dazu die Wette: Wer besetzt mehr Sägewerke? Stand: Zuzanne 0 – Fenja 0.**
 
 *Zwischenstände (wechselnd, wenn eine vorn liegt):*
-**Zuzanne:** Drei zu eins! Fenja, schläfst du?
+**Zuzanne:** Drei zu eins! Fenjalein, ich wink dir von vorn!
 
 **Fenja:** Ich hab Brotzeit gemacht. Mit leerem Magen besetzt man nichts.
 
@@ -237,6 +256,10 @@ Mein Heer rückt aus. Wer danach noch ein Sägewerk besetzt hält, den lasse ich
 **Zuzanne:** Unentschieden gibt's nicht!
 
 **Loni:** Dann kämmt ihr die Katzen gemeinsam.
+
+**Zuzanne:** Na gut. Aber ich krieg die Schwarzweiße, die mag mich.
+
+**Fenja:** Die mag niemanden. Darum passt ihr ja so gut zusammen.
 
 *Abschluss (Erzähler, Bild: verlassene Saline, auf dem Tisch Briefe mit Sternsiegel):*
 Die Gräfin war fort. In ihrer Schreibstube lagen Briefe, alle gesiegelt mit einem Stern.
@@ -297,6 +320,20 @@ Die Gräfin hatte nie Holz gebraucht. Sie hatte einen Auftrag.
 
 **Lina:** Ja eben. Ich war nur kurz Kräuter holen.
 
+*Arne, Brief:*
+David,
+
+falls ihr eine Heilerin sucht: Am Königssee hat mich vor Jahren eine wieder zusammengeflickt, nach der Sache mit dem Lindwurm. Weißblond, redet wenig, lächelt viel. Laura heißt sie.
+
+Sie wohnt auf der kleinen Insel. Sag ihr einen Gruß vom Blechritter – so hat sie mich genannt, und Stefan hat es leider gehört.
+
+*Tobis Mutter (die Uralte, hoch am Berg):*
+**Tobis Mutter:** Ihr wollt den Bergschlaf. Den Zauber, der einen Kaiser tausend Jahre hält. Und wer hat den Wald gefällt, der ihn gehalten hat? Einer von euch.
+
+**Julebär:** Einer von uns, ja. Und derselbe setzt gerade den ersten Baum.
+
+**Tobis Mutter:** Bringt mir den Baum. Dann reden wir.
+
 *David bei der ersten Lektion:*
 **Lina:** Der Bergschlaf ist kein Angriff. Du bittest den Berg, die Augen zuzumachen. Sprich mir nach, ganz ruhig.
 
@@ -330,11 +367,13 @@ Ich steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nicht
 
 Gute Nacht.
 
-## 6. Was beim Schreiben noch aufgefallen ist
+## 6. Stand der Rückmeldungen (Spieler, 19.12.2026)
 
-- **Die Gräfin verschwindet nach Kapitel III ganz.** Das ist sauber, lässt aber eine Figur ohne Ende zurück. Ein Satz im Epilog würde reichen.
-- **Sisi hat nach Kapitel V wenig zu tun.** Im Finale ist sie dritte Seite – ob sie dort besiegt werden muss, ist offen.
-- **Arne kommt noch gar nicht vor**, Stefan nur mit einem Brief. Vorschlag: Arne schreibt in Kapitel IV einen besorgten Brief über „bleiche Soldaten an der Salzach“, beide schicken zum Finale je einen Trupp.
-- **Im Finale sind es sechs Helden** (Leo, Zuzanne, Fenja, Juli, David, Julebär), das Spiel erlaubt bisher fünf. Entweder die Grenze für dieses Kapitel anheben oder eine bleibt als Wächterin in Berchtesgaden.
-- **Die Uralte** (dritte Lehrmeisterin) hat noch keinen Namen und keine Szene; sie hütet den Bergschlaf und gibt ihn zuletzt her.
+- **Der Knappe als Erzähler: sehr gute Idee.** Das Herunterzählen der Raben im Kapitel störte, als Rahmen ist es super.
+- Der Dialog Juli und Leo geht in die richtige Richtung.
+- **Zuzanne noch frecher, der Umgang dabei liebevoller** (oben überarbeitet).
+- **Arne gibt den Tipp zu Laura** (sie hat ihn einmal geheilt). **Sechs Helden im Finale** als Ausnahme sind gut.
+- **Die Uralte ist „Tobis Mutter“** – uralt, auf dem Bild aber trotzdem schön.
+- Fünfmal kämpfen, zweimal nicht: gut so. Im Finale muss nur der Kaiser wieder schlafen.
+- Noch offen: die Gräfin hat kein Ende (ein Satz im Epilog würde reichen); Stefan hat erst einen Brief.
 - **Kapitel I spielt im Chiemgau, der Rabenwald steht am Untersberg.** Deshalb fliegen in Kapitel I noch alle vierundzwanzig; der Verlust beginnt erst in Kapitel II.
