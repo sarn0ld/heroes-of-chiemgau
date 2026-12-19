@@ -53,7 +53,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | 3 | Klingentänzerin | schneller Nahkampf, schlägt zweimal zu | **vom Spieler gewählt** (statt Silberdistel-Wache) |
 | 4 | Mooshüter | zäher Block | gefällt |
 | 5 | Eulenreiterin | fliegt, greift nur mit Magie an (keine Lanze, keine Krallen) | Fassung c in Arbeit |
-| 6 | Sternseherin (neu) | zweite starke Zauberin | Vorschlag; zwei Bildfassungen in Arbeit |
+| 6 | Sternseherin (neu) | stärkste Zauberin, teuer: Lichtsplitter treffen mehrere Gegner und durchschlagen einen Teil der Verteidigung | **vom Spieler bestätigt** |
 | 7 | Berggeist | der Größte | festgelegt |
 
   Die **Raben** gehören zu keinem Volk: freies Sagentier am Untersberg (wie der Wolpertinger), schließen sich in Kapitel II Leo an und kommen mit dem Rabenruf.
