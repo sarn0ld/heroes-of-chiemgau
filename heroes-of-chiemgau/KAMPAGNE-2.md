@@ -249,6 +249,23 @@ Der Spieler will es nicht zu kompliziert; „Die Nacht der Ritter“ ist deshalb
 Offen dazu: Muss Sisi im Finale besiegt werden oder reicht der Kaiser? Dürfen in III und VII beide Helden nicht fallen, oder genügt einer? Wem gehört
 Bad Reichenhall nach Kapitel III (in VI als Stadt von Sisi angenommen)?
 
+### Wünsche zur Dramaturgie und zu den Heldinnen (Spieler, 19.12.2026)
+
+| Thema | Wunsch des Spielers |
+|---|---|
+| Gefallene Helden | Achtung: Sie tauchen im Spiel immer wieder in der Taverne auf – „Held fällt = verloren“ passt nicht überall |
+| Paracelsus | Könnte schon **als Prolog** nach den Zutaten suchen (Idee) |
+| Kapitel II | **Leo allein.** Sie überzeugt Juli, **aber die Gräfin siegt am Ende trotzdem** – die Elfen sollen hier noch nicht am Gewinnen sein, der Spieler soll trotzdem gewinnen können |
+| Kapitel III | Wettlauf der kämpferischen Heldinnen: **Zuzanne fordert Fenja heraus**, **Loni** als ernste Dritte |
+| Lina | **Alte Freundin von Julebär** – die Brücke zwischen den Freunden und den Bergelfen |
+| Laura, Lina | Eher in Briefen oder als Gastauftritt |
+| Kapitel I | Juli darf dort schon gegen die Heldinnen kämpfen |
+| Spannungsbogen | Überlegen, **welche Seite wann die Oberhand hat**: Die Elfen stecken erst ein und erholen sich über die Kapitel; **Sisi und Elfen etwa gleich stark, wenn der Bergkaiser dazukommt** |
+| Texte | Erste Dialoge und Erzählerstimmen entwerfen, um zu sehen, ob ein runder gemeinsamer Rahmen entsteht |
+
+Entwurf dazu (Rahmen „Der Knappe zählt die Raben“, Tabelle der Oberhand, Lösung für Kapitel II, Rollen der Heldinnen, erste Dialoge):
+**`KAMPAGNE-2-TEXTE.md`**. Danach wären es ein Prolog (Paracelsus) und sieben Kapitel.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
