@@ -307,6 +307,28 @@ Nachtrag (Spieler, 19.12.2026, gegen 2:55 Uhr): **Zauber auf der Karte sind zur�
 auch der frühere Stand „erst auf der Karte, dann im Kampf“ fürs Einschläfern überholt. Vorschlag von Claude (in `KAMPAGNE-2-TEXTE.md`): drei gewöhnliche Kampfzauber in
 fester Reihenfolge im letzten Kampf – Wurzelgriff (Lina), Rabenruf (Laura), Bergschlaf (Tobis Mutter); das Finale ist sonst ein normaler Feldzug zum Birnbaum.
 
+### Auswahl der Bilder (Spieler, 19.12.2026 morgens)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Heldinnen fertig | **Laura c**, **Loni c**, **Leo b** |
+| Lina | c passt noch nicht: Haare über der Schulter abschneiden, Pony; Blick lieber; rund ist gut, Kinn aber weniger spitz; Haut viel blasser, Sommersprossen |
+| Zuzanne | c mit glatteren Haaren und weniger weißen Strähnen |
+| Fenja | Haltung von a, Kleidung von b, kein Stab; Katzen getauscht: die schwarz-weiße etwas dünner auf der Schulter, die rot-weiße etwas dicker im Arm |
+| Tobis Mutter | Fassung b, aber viel älter; Ausschnitt etwas tiefer |
+| Einheiten gut | **Silberdistel mit Speer** („super“) und ihre aufgerüstete Fassung, **Hirschreiter**, **Wetterruferin** und Sturmruferin, **Zirbenschützin** und Meisterschützin, **Mooshüter**, **Sternenhirsch** (Kronenhirsch 2); Bergkönig (Berggeist 2) „nicht schlecht“ |
+| Einheiten eher nicht | **Kräuterzauberin kommt wohl nicht vor.** Gletscherwolf gefällt nicht. Quelljungfer fraglich. Klingentänzerin vielleicht |
+| Neue Idee | Aus der Adlerreiterin könnte eine **Eulenreiterin** werden – ohne Bogen |
+| Neue Orte, Königreich | Es fehlt das Erkennungszeichen: **ein kleines blau-weißes Highlight** wie bei den anderen Städten des Königreichs, nicht alles voller Flaggen |
+| Bergelfen-Fassungen der Städte | Können vorerst so bleiben. Grundsatz: **eine normale Stadt, von den Elfen übernommen** – mehr Wald und Grün und das Banner, sonst nicht viel anders; elfische Dächer müssen nicht sein |
+| Gebäude der Bergelfen | Die **geschwungenen Dächer passen nicht**, es soll natürlicher aussehen. **Den weißen Kristall wieder statt Türkis** |
+| Banner | Gut so |
+| Watschn | **Fassung c** |
+
+Dafür läuft die dritte Runde bei Codex (`entwuerfe/bergelfen/auftraege3.py`): Lina d, Zuzanne d, Fenja c, Tobis Mutter c, zwei Eulenreiterinnen, die sechs
+Königreich-Fassungen mit blau-weißem Zeichen (`…_koenig_b`), neun Gebäude natürlicher mit weißem Kristall (`…_c`) und die acht noch fehlenden
+Bergelfen-Fassungen alter Städte nach dem neuen Grundsatz.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
