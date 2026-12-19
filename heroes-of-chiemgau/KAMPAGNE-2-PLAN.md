@@ -46,16 +46,16 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 
 | Stufe | Einheit | aufgerüstet | Rolle | Stand |
 |---|---|---|---|---|
-| 1 | Silberdistel-Wache mit Speer | Distelgarde | Fußtruppe | Wunsch des Spielers (statt Almhüter); Bild in Arbeit |
+| 1 | Silberdistel-Wache mit Speer | Distelgarde | Fußtruppe | „super“, auch die aufgerüstete Fassung |
 | 2 | Zirbenschützin | Meisterschützin | Fernkampf | gefällt |
-| 3 | Rabenschwarm | Rabenkönig | fliegt, stört Schützen | Fassung a schwer zu erkennen; neue Fassungen in Arbeit |
+| 3 | Rabenschwarm | Rabenkönig | fliegt, stört Schützen | neue Fassungen c und d liegen vor, noch nicht bewertet |
 | 4 | Mooshüter | Moosältester | zäher Nahkämpfer | gefällt |
 | 5 | Wetterruferin | Sturmruferin | Fernkampf, Blitz springt über | gefällt besser als die Kräuterzauberin |
-| 6 | Kronenhirsch | Sternenhirsch | schnell, stärkt Nachbarn | gefällt; Alternative Hirschreiter (Lanze muss gerade sein) |
+| 6 | Kronenhirsch | Sternenhirsch | schnell, stärkt Nachbarn | gefällt; der Hirschreiter gefällt ebenfalls – einer von beiden oder ein Tausch gegen den Rabenschwarm ist offen |
 | 7 | Berggeist | Bergkönig | sehr groß, hält enorm viel aus | vom Spieler gewählt |
 
-  Weitere Entwürfe zum Vergleich: Goldhorn, Geisterluchs, Bartgeier, Steinbockreiterin, Kräuterzauberin; in Arbeit Schnee-Uhu, Adlerreiterin,
-  Kristallwächterin, Klingentänzerin, Gletscherwolf, Quelljungfer. Werte erst bei der Umsetzung, dann jede Paarung messen (`tests/duell.js`).
+  Stand 19.12. morgens: Kräuterzauberin und Gletscherwolf fallen weg, Quelljungfer fraglich, Klingentänzerin vielleicht, Eulenreiterin (ohne Bogen) als neue Idee in Arbeit.
+  Weitere Entwürfe: Goldhorn, Geisterluchs, Bartgeier, Steinbockreiterin, Schnee-Uhu, Kristallwächterin. Werte erst bei der Umsetzung, dann jede Paarung messen (`tests/duell.js`).
 - **Zauber (nur Kampfzauber; Zauber auf der Karte sind zurückgestellt):**
 
 | Stufe | Zauber | Wirkung |
