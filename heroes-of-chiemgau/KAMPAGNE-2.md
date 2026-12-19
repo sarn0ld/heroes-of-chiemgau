@@ -334,7 +334,7 @@ Edelweißbrosche, Zauber aus Lichtranken). Ebenfalls gewählt: Fenja **c**, Tobi
 
 **Freigaben (Spieler, 19.12.2026 mittags):** Alle Einheiten-Entwürfe „sehen gut aus so“ (Sternseherin a/b, Eulenreiterin c, Klingentänzerin, Raben c/d, Moosältester, Bergkönig, Sternenhirsch).
 Neue Orte in allen Fassungen (Königreich mit blau-weißem Zeichen, Grabesbund, Horde, Bergelfen), die übernommenen Städte und die Gebäude der Bergelfen (`…_c`): **alle gut so.**
-Zuzanne e doch noch einmal: etwas längere und etwas blondere Haare (als Kind blond, jetzt Richtung Braun) – neue Fassungen g, h.
+Zuzanne e doch noch einmal: etwas längere und etwas blondere Haare (als Kind blond, jetzt Richtung Braun) – neue Fassungen g, h; **gewählt: Zuzanne g.**
 
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
