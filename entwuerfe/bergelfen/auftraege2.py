@@ -10,10 +10,11 @@ STIL = re.search(r'STIL = """(.*?)"""', src, re.S).group(1).split('\n\n')[0]
 ELFORT = re.search(r'ELFORT = "(.*?)"\n', src).group(1)
 ANF = "Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.\n\n"
 ENDE = "\n\nNenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).\n"
-BANNER = "Banner, Fahnen und Wappen der Bergelfen sehen überall gleich aus: tannengrünes Tuch mit einem silbernen Edelweiß in der Mitte."
+BANNER = "Wo ein Banner, eine Fahne oder ein Wappen der Bergelfen vorkommt, sieht es überall gleich aus: tannengrünes Tuch mit einem silbernen Edelweiß in der Mitte."
+FREI = "Die Bergelfen sind keine uniformierte Armee: Jede Figur darf individuell gekleidet sein, die meisten tragen weder Banner noch Wappen."
 FARBE = ("Farben der Bergelfen (verbindlich): Gewänder in Naturweiß und hellem Silbergrau, dazu deutlich sichtbares Tannen- und Moosgrün – etwa ein Drittel der Kleidung "
          "(Umhang, Weste, Kapuze oder Waffenrock) ist grün; Akzente und alle Magie in leuchtendem Bergsee-Türkis; Schmuck aus Silber und Bergkristall. Kein Blau-Weiß-Rautenmuster. "
-         "Die Figur soll auf einer grünen Wiese hell hervorstechen und sich klar von blau-weißen Rittern, dunkelroten Untoten und braun-orangen Orks unterscheiden. " + BANNER)
+         "Die Figur soll auf einer grünen Wiese hell hervorstechen und sich klar von blau-weißen Rittern, dunkelroten Untoten und braun-orangen Orks unterscheiden. " + FREI + " " + BANNER)
 EINH = ("Einheiten der Bergelfen (schlanke, stolze Elfen mit spitzen Ohren im Berggewand; Sagentiere mit spürbarer Magie): Ganzkörper, Blick und Bewegung nach rechts, anatomisch korrekt, "
         "klare, unverwechselbare Silhouette, die Figur füllt etwa 85 % der Bildhöhe. Die beigefügten Bilder sind bisherige Entwürfe desselben Volkes: gleicher Malstil, gleiche Größe im Bild.")
 VL = []   # (auftrag, [vorlagen], suche)
@@ -23,7 +24,7 @@ def ref(quelle, name):
     return name
 BANNERBILD = "\n\nGanz am Ende ist zusätzlich ein Bild des Banners der Bergelfen beigefügt (grünes Tuch mit silbernem Edelweiß). Genau so sehen ihre Banner und Wappen aus; es zählt nicht zu den oben genannten Vorlagen."
 def auftrag(datei, kopf, bilder, vorlagen, suche=False, banner=None):
-    if banner is None: banner = datei[:2] in ('eu', 'ov', 'oe', 'gb')
+    if banner is None: banner = datei[:2] in ('ov', 'oe', 'gb')
     if banner: kopf = kopf + BANNERBILD; vorlagen = list(vorlagen) + ['banner.png']
     t = ANF + STIL + "\n\n" + kopf + "\n\nBilder:\n" + "\n".join(f"{i + 1}. {n} — {b}" for i, (n, b) in enumerate(bilder)) + ENDE
     open(os.path.join(A, datei + '.txt'), 'w', encoding='utf-8').write(t); VL.append((datei, vorlagen, suche))
