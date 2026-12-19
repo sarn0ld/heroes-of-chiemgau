@@ -300,6 +300,10 @@ wirkt unrund** (schwer abzubilden und zu verstehen). **Drei Lehrmeisterinnen hei
 Lina steht auf Julebär, Zuzanne auf Juli, Laura auf Arne, Fenja auf David, Leo auf Stefan. Vorschlag von Claude dazu in `KAMPAGNE-2-TEXTE.md`: drei Zauber in fester
 Reihenfolge – Waldsegen (Laura), Rabenruf (Lina), Bergschlaf (Tobis Mutter); der Waldsegen ersetzt das Pflanzen.
 
+Nachtrag (Spieler, 19.12.2026, gegen 2:55 Uhr): **Zauber auf der Karte sind zurückgestellt und kommen in dieser Kampagne nicht vor** – auch kein Waldzauber. Damit ist
+auch der frühere Stand „erst auf der Karte, dann im Kampf“ fürs Einschläfern überholt. Vorschlag von Claude (in `KAMPAGNE-2-TEXTE.md`): drei gewöhnliche Kampfzauber in
+fester Reihenfolge im letzten Kampf – Wurzelgriff (Lina), Rabenruf (Laura), Bergschlaf (Tobis Mutter); das Finale ist sonst ein normaler Feldzug zum Birnbaum.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
