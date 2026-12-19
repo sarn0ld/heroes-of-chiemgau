@@ -329,6 +329,9 @@ Dafür läuft die dritte Runde bei Codex (`entwuerfe/bergelfen/auftraege3.py`): 
 Königreich-Fassungen mit blau-weißem Zeichen (`…_koenig_b`), neun Gebäude natürlicher mit weißem Kristall (`…_c`) und die acht noch fehlenden
 Bergelfen-Fassungen alter Städte nach dem neuen Grundsatz.
 
+**Heldinnen-Porträts, Stand 19.12.2026 (Spieler):** Leo **b**, Laura **c**, Loni **c**, Lina **l** (ganz neu: Pony, schulterlang unter der Kapuze, rote Filzrobe,
+Edelweißbrosche, Zauber aus Lichtranken). Noch offen: Zuzanne d, Fenja c, Tobis Mutter c (dritte Runde, noch nicht bewertet).
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
