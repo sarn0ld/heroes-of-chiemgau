@@ -48,7 +48,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 |---|---|---|---|
 | 1 | Zirbenschützin | Fernkampf | **vom Spieler festgelegt** |
 | 2 | Wetterruferin | Fernkampf mit Magie | vom Spieler gewünscht („gleich noch Magier“) |
-| 3 | Silberdistel-Wache mit Speer *oder* Klingentänzerin | einziger Schutz vorn | Vorschlag; offen |
+| 3 | Klingentänzerin | schneller Nahkampf, schlägt zweimal zu | **vom Spieler gewählt** (statt Silberdistel-Wache) |
 | 4 | Mooshüter | zäher Block | gefällt |
 | 5 | Eulenreiterin | fliegt, greift nur mit Magie an (keine Lanze, keine Krallen) | Fassung c in Arbeit |
 | 6 | Sternseherin (neu) | zweite starke Zauberin | Vorschlag; zwei Bildfassungen in Arbeit |
