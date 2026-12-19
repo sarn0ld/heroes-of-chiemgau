@@ -19,7 +19,7 @@ mit seinem Blick aus dem Berg und einer Zahl – so hängt alles an einem Faden,
 | IV | 9 → 0 | „Kein Rabe. Und er hat sich gerade am Bart gekratzt.“ |
 | V | 0 | „Er ist wach. Ich habe es ja gesagt. Mir hört nur keiner zu.“ |
 | VI | 0 | „Draußen ist es still. So still war es noch nie.“ |
-| VII | 0 → 8 → 16 → 24 | „Vierundzwanzig. Gute Nacht, Majestät.“ |
+| VII | 0 → 24 | „Vierundzwanzig. Gute Nacht, Majestät.“ |
 
 ## 2. Wer hat wann die Oberhand?
 
@@ -53,17 +53,18 @@ Ein gewöhnlicher kleiner Feldzug (Entscheidung des Spielers: „Juli schlagen i
 
 ### Kapitel VI: Drei Lehrmeisterinnen, drei Zauber
 
-Drei Lehrmeisterinnen heißt drei Zauber, und alle drei braucht man im Finale – in fester Reihenfolge:
+Zauber, die auf der Landkarte wirken, sind zurückgestellt und kommen in dieser Kampagne nicht vor (Spieler, 19.12.2026). Die drei Zauber sind deshalb
+gewöhnliche **Kampfzauber**, und man braucht alle drei im letzten Kampf gegen den Kaiser – in fester Reihenfolge:
 
-| Lehrmeisterin | Zauber | Wer lernt ihn | Wozu im Finale |
+| Lehrmeisterin | Zauber | Wirkung im Kampf | Im Kampf gegen den Kaiser |
 |---|---|---|---|
-| **Laura**, Heilerin auf der Insel im Königssee | **Waldsegen** – heilt, was gefällt wurde | David | Die Kahlschläge am Untersberg werden wieder Wald (auf der Karte sichtbar: aus Wiese wird Wald) |
-| **Lina**, Julebärs alte Freundin im Zauberwald | **Rabenruf** | Julebär | Die Raben kehren in den Wald zurück, das Heer des Kaisers wird müde |
-| **Tobis Mutter**, die Uralte hoch am Berg | **Bergschlaf** | David | Der Kaiser schläft im Kampf wieder ein |
+| **Lina**, Julebärs alte Freundin im Zauberwald | **Wurzelgriff** | ein gegnerischer Trupp kann nicht laufen | Der Wald hält ihn fest |
+| **Laura**, Heilerin auf der Insel im Königssee (sie pflegt die geretteten Raben aus Kapitel II) | **Rabenruf** | ruft einen Schwarm Raben aufs Feld | Die Raben kreisen wieder um ihn |
+| **Tobis Mutter**, die Uralte hoch am Berg | **Bergschlaf** | ein gegnerischer Trupp schläft | Er schläft ein, der Kampf ist gewonnen |
 
-Tobis Mutter gibt ihren Zauber zuletzt her: „Erst der Wald, dann die Raben, dann der Schlaf. In dieser Reihenfolge ist er eingeschlafen, in dieser
-schläft er wieder ein.“ So lernt der Spieler in Kapitel VI die drei Schritte, die er im Finale gehen muss. **Das Pflanzen durch Juli entfällt** (dem
-Spieler zu unrund) – der Waldsegen ersetzt es und kehrt um, was in Kapitel I und II geschah.
+David lernt alle drei, Julebär öffnet ihm die Türen. Tobis Mutter gibt ihren Zauber zuletzt her: „Erst der Wald, dann die Raben, dann der Schlaf. In dieser
+Reihenfolge ist er eingeschlafen, in dieser schläft er wieder ein.“ **Das Pflanzen und ein Waldzauber auf der Karte entfallen** (dem Spieler zu unrund).
+Dass der Wald nachwächst, erzählt nur der Epilog.
 
 Wo die Spannung liegt (vom Spieler bestätigt: „Spannung ist da“), etwas länger als Stefans Kapitel der ersten Kampagne:
 
@@ -77,9 +78,9 @@ Wo die Spannung liegt (vom Spieler bestätigt: „Spannung ist da“), etwas lä
 ### Kapitel VII: Der Kaiser bleibt stehen
 
 Der Kaiser steht fest am Birnbaum auf dem Walserfeld (so steht es in der Sage: er hängt seinen Schild an den Baum und wartet). Seine Ritter ziehen von dort aus
-über die Karte. Sisi sitzt gleich daneben in Salzburg. Drei Schritte, drei Zauber: Ein Held mit **Waldsegen** besucht die drei Kahlschläge am Untersberg –
-der Wald wächst nach. Ein Held mit **Rabenruf** ruft dort die Raben; mit jedem Wald kommen acht zurück, der Knappe zählt acht, sechzehn, vierundzwanzig.
-Dann zieht man zum Birnbaum und schläfert den Kaiser im Kampf mit dem **Bergschlaf** ein.
+über die Karte, Sisi sitzt gleich daneben in Salzburg. Das Kapitel ist ein gewöhnlicher großer Feldzug: sich zum Birnbaum durchkämpfen. Im Kampf gegen den Kaiser
+selbst hilft Draufhauen nicht – sein Trupp steht jede Runde wieder auf. Erst **Wurzelgriff, dann Rabenruf, dann Bergschlaf** auf ihn, dann schläft er ein und der
+Knappe zählt wieder vierundzwanzig. Auf der Karte passiert dafür nichts Besonderes.
 
 ## 4. Die Heldinnen und ihre Rollen
 
@@ -345,7 +346,7 @@ Sie wohnt auf der kleinen Insel. Sag ihr einen Gruß vom Blechritter – so hat 
 
 **Julebär:** Einer von uns, ja. Und der schämt sich dafür mehr, als er zugibt.
 
-**Tobis Mutter:** Dann lernt erst, den Wald zu heilen. Dann ruft die Raben. Erst der Wald, dann die Raben, dann der Schlaf. In dieser Reihenfolge ist er eingeschlafen.
+**Tobis Mutter:** Dann geht erst zu den anderen beiden. Erst der Wald, dann die Raben, dann der Schlaf. In dieser Reihenfolge ist er eingeschlafen.
 
 *David bei der ersten Lektion:*
 **Lina:** Der Bergschlaf ist kein Angriff. Du bittest den Berg, die Augen zuzumachen. Sprich mir nach, ganz ruhig.
@@ -362,19 +363,14 @@ Sie wohnt auf der kleinen Insel. Sag ihr einen Gruß vom Blechritter – so hat 
 
 ### Kapitel VII – Die Schlacht am Birnbaum (Auszug)
 
-*Am ersten Kahlschlag, nach dem Waldsegen:*
-**Juli:** Die stehen ja kreuz und quer. Da kommt doch kein Fuhrwerk durch.
-
-**Leo:** Das nennt man Wald, Juli.
-
-**Juli:** Ja, ich hab's selber gehört.
-
-*Der Knappe:* Acht. Ich habe acht gezählt. Ich sage es ihm noch nicht, sonst freue ich mich zu früh.
+*Im letzten Kampf, nach dem Rabenruf (der Knappe):* Da sind sie. Ich zähle nicht, ich hab jetzt keine Zeit. Aber es sind viele.
 
 *Epilog – der Knappe:*
 Vierundzwanzig. Ich habe dreimal nachgezählt.
 
 Der Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand zu den Katzen der Wildhüterin gebracht. Sie schlafen jetzt darauf.
+
+Am Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.
 
 Ich steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.
 
