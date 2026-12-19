@@ -332,6 +332,10 @@ Bergelfen-Fassungen alter Städte nach dem neuen Grundsatz.
 **Heldinnen-Porträts, Stand 19.12.2026 (Spieler):** Leo **b**, Laura **c**, Loni **c**, Lina **l** (ganz neu: Pony, schulterlang unter der Kapuze, rote Filzrobe,
 Edelweißbrosche, Zauber aus Lichtranken). Ebenfalls gewählt: Fenja **c**, Tobis Mutter **c**. Zuzanne d doch nicht: braune statt grauer Haare, hinten kürzer – gewählt **Zuzanne e** (brauner, kurzer Zopf). Damit stehen alle sieben Porträts fest.
 
+**Freigaben (Spieler, 19.12.2026 mittags):** Alle Einheiten-Entwürfe „sehen gut aus so“ (Sternseherin a/b, Eulenreiterin c, Klingentänzerin, Raben c/d, Moosältester, Bergkönig, Sternenhirsch).
+Neue Orte in allen Fassungen (Königreich mit blau-weißem Zeichen, Grabesbund, Horde, Bergelfen), die übernommenen Städte und die Gebäude der Bergelfen (`…_c`): **alle gut so.**
+Zuzanne e doch noch einmal: etwas längere und etwas blondere Haare (als Kind blond, jetzt Richtung Braun) – neue Fassungen g, h.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
