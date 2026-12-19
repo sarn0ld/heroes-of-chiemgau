@@ -208,6 +208,23 @@ Beobachtung aus dem Vergleichsbild: Die erste Farbgebung (Moosgrün, Grau) ist a
 (Naturweiß, Silber, Akzente und Magie in Türkis) sticht deutlich besser heraus – Auswahl offen. Kräuterzauberin und Wetterruferin haben
 ähnliche Umrisse; für die Wetterruferin eher die Fassung mit erhobenem Stab und Gewitterwolke nehmen und die Größen stärker staffeln.
 
+### Entscheidungen vom 19.12.2026 (nachts)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Kaiser | **Man spielt den Kaiser** (nicht noch einmal Sisi) |
+| Salzgräfin | Das Ziel „Stadt ausbauen“ **entfällt** |
+| Farben der Bergelfen | Die **helle Fassung** (Naturweiß, Silber, Türkis) ist gut, **mit etwas mehr Grün** |
+| Banner | **Überall gleich: grün mit silbernem Edelweiß** (Einheiten, Städte, Gebäude). Stadtbilder und Gebäude der Elfen dürfen dafür umgefärbt werden, müssen aber nicht gleich aussehen |
+| Einheiten | **Gut:** Kronenhirsch, Mooshüter, Zirbenschützin; Wetterruferin gefällt besser als Kräuterzauberin. **Nicht:** Almhüter – lieber die **Silberdistel-Wache mit Speeren**. Rabenschwarm a ist schwer zu erkennen. Beim Hirschreiter muss die **Lanze gerade** sein. Weitere Fassungen und andere Einheiten ausprobieren |
+| Zauber | Bei der Watschn sitzt der Knall auf der falschen Seite |
+| Städte | **Alle Städte brauchen später Fassungen für alle Völker.** Die neuen Städte müssen **wiedererkennbar** sein (Vorlagen aus dem Netz; Codex darf selbst suchen) |
+
+Dafür vorbereitet (`entwuerfe/bergelfen/auftraege2.py`, Ablauf `nacht.sh`): 39 Aufträge mit rund 84 Bildern – überarbeitete Heldinnen und Fenja, Watschn,
+Einheiten in „hell mit Grün“ (Überarbeitungen, neue Ideen, aufgerüstete Fassungen der Favoriten), die sechs neuen Orte nach Fotos in der Fassung des
+Königreichs und daraus je Grabesbund, Horde und Bergelfen, Bergelfen-Fassungen der 23 vorhandenen Stadtbilder, Gebäude heller mit Banner.
+Start laut Wunsch ab 03:45 Uhr im Minutentakt bis höchstens 04:00 Uhr; meldet Codex wieder eine Grenze, wird nichts mehr gestartet.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
