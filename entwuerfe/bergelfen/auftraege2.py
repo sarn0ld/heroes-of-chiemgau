@@ -21,7 +21,10 @@ def ref(quelle, name):
     z = os.path.join(RF, name)
     if not os.path.exists(z): Image.open(quelle).convert('RGBA').save(z)
     return name
-def auftrag(datei, kopf, bilder, vorlagen, suche=False):
+BANNERBILD = "\n\nGanz am Ende ist zusätzlich ein Bild des Banners der Bergelfen beigefügt (grünes Tuch mit silbernem Edelweiß). Genau so sehen ihre Banner und Wappen aus; es zählt nicht zu den oben genannten Vorlagen."
+def auftrag(datei, kopf, bilder, vorlagen, suche=False, banner=None):
+    if banner is None: banner = datei[:2] in ('eu', 'ov', 'oe', 'gb')
+    if banner: kopf = kopf + BANNERBILD; vorlagen = list(vorlagen) + ['banner.png']
     t = ANF + STIL + "\n\n" + kopf + "\n\nBilder:\n" + "\n".join(f"{i + 1}. {n} — {b}" for i, (n, b) in enumerate(bilder)) + ENDE
     open(os.path.join(A, datei + '.txt'), 'w', encoding='utf-8').write(t); VL.append((datei, vorlagen, suche))
 def ent(n): return ref(E + 'einheiten/' + n + '.webp', 'entwurf-' + n + '.png')
@@ -71,6 +74,10 @@ auftrag('eu10_auf3', AUF, [
  ('berggeist_2', 'Bergkönig (aufgerüsteter Berggeist, erstes Bild): noch gewaltiger, Schultern und Geweih mit Schnee und Eis bedeckt, breitere Kristalladern, die türkis-weiß glühen, eine Krone aus Felszacken, kleine Lawinen rieseln von den Armen.'),
  ('silberdistel_speer_2', 'Distelgarde (aufgerüstete Silberdistel-Wache, zweites Bild): prächtigere Silberrüstung mit Kristallbesatz, Flügelspeer mit langer Klinge, größerer Distelschild mit Bergkristall in der Mitte, langer tannengrüner Umhang, hoher Federbusch.'),
 ], [ref(E + 'einheiten/berggeist_a.webp', 'entwurf-berggeist_a.png'), ent('silberdistel_hell')])
+# ---------- Banner (zuerst malen, dann überall als Vorlage mitgeben) ----------
+auftrag('kb_banner', "Ein einzelner Gegenstand, gerade von vorn gesehen, transparenter Hintergrund, keine Schrift.", [
+ ('banner_bergelfen', 'Das Banner der Bergelfen: hochformatiges Banner, das an einer Querstange aus hellem Holz hängt; tannengrünes Tuch mit schmaler silberner Borte, in der Mitte groß ein silbernes Edelweiß (klar und einfach, auch sehr klein erkennbar), unten läuft das Tuch in zwei Zipfeln aus; an den Enden der Stange kleine Bergkristalle.'),
+], ['objekte-gipfelkreuz.png'], banner=False)
 # ---------- Watschn ----------
 auftrag('zw_watschn', "Zaubersymbol wie das beigefügte Symbol (gleiche Art, gleiche Größe, kräftige Farben, auch sehr klein erkennbar), transparenter Hintergrund, keine Schrift.", [
  ('watschn_b', 'Watschn: eine große offene Hand von der Seite gesehen, die kräftig von links nach rechts schlägt. Die Handfläche zeigt nach rechts. Der helle Knall-Stern sitzt RECHTS, direkt vor der Handfläche, dort wo sie auftrifft. Die Bewegungslinien liegen LINKS hinter dem Handrücken.'),
@@ -108,7 +115,7 @@ for k, (name, merk, fotos) in NEU.items():
 ALT = ['wasserburg-am-inn', 'kloster-gars', 'trostberg', 'burghausen', 'prien-am-chiemsee', 'rosenheim', 'traunstein', 'ruhpolding', 'kufstein', 'walchsee', 'bad-reichenhall', 'salzburg',
        'aschau-im-chiemgau', 'marquartstein', 'reit-im-winkl', 'cafe-central', 'queens', 'roter-turm', 'stechl-keller', 'universum', 'achatz', 'kinowerkstatt', 'huberwirt-am-kellerberg']
 EALT = ("Stadtbilder als rundliche Insel-Vignette von schräg oben, transparenter Hintergrund, keine Schrift. Die ersten beigefügten Bilder zeigen Orte aus dem Spiel (in der Reihenfolge der Liste unten), "
-        "das LETZTE Bild ist ein Beispiel für eine Siedlung der Bergelfen. Male jeden Ort noch einmal als Fassung der Bergelfen: gleiche Lage, gleicher Blickwinkel, gleiche Berge und Gewässer, "
+        "das Bild danach ist ein Beispiel für eine Siedlung der Bergelfen. Male jeden Ort noch einmal als Fassung der Bergelfen: gleiche Lage, gleicher Blickwinkel, gleiche Berge und Gewässer, "
         "das Wahrzeichen des Ortes (Burg, Kirche, Turm, Brücke, besonderes Haus) bleibt an derselben Stelle und erkennbar, ist aber von den Bergelfen umgebaut. " + ELF)
 for i in range(0, len(ALT), 3):
     teil = ALT[i:i + 3]

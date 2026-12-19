@@ -225,6 +225,12 @@ Einheiten in „hell mit Grün“ (Überarbeitungen, neue Ideen, aufgerüstete F
 Königreichs und daraus je Grabesbund, Horde und Bergelfen, Bergelfen-Fassungen der 23 vorhandenen Stadtbilder, Gebäude heller mit Banner.
 Start laut Wunsch ab 03:45 Uhr im Minutentakt bis höchstens 04:00 Uhr; meldet Codex wieder eine Grenze, wird nichts mehr gestartet.
 
+Nachtrag (19.12.2026): Das **Banner wird zuerst gemalt** und allen Bergelfen-Aufträgen als Vorlage mitgegeben; aufgerüstete Fassungen und Gebäude
+kommen **vor** den Bergelfen-Fassungen der vorhandenen Städte; nach 04:00 Uhr wird nur noch alle 15 Minuten probiert. Zur Gegenseite (vier von acht
+Kapiteln): Der Spieler lässt es so; fällt noch ein gutes Elfen-Kapitel ein, gern – ist später eines zu viel, wird gestrichen oder zusammengelegt.
+Vorschlag von Claude dafür (offen): **„Die Nacht der Ritter“** nach dem Kaiser-Kapitel – die beiden Elfenhelden halten Berchtesgaden einige Tage
+gegen das Heer des Kaisers, bis die Alten den Berggeist wecken (Ziel „Durchhalten“, das dem Spieler gefällt).
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
