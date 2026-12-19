@@ -231,6 +231,24 @@ Kapiteln): Der Spieler lässt es so; fällt noch ein gutes Elfen-Kapitel ein, ge
 Vorschlag von Claude dafür (offen): **„Die Nacht der Ritter“** nach dem Kaiser-Kapitel – die beiden Elfenhelden halten Berchtesgaden einige Tage
 gegen das Heer des Kaisers, bis die Alten den Berggeist wecken (Ziel „Durchhalten“, das dem Spieler gefällt).
 
+### Kapitelplan mit Siegbedingungen (Vorschlag von Claude, 19.12.2026 – noch nicht abgesegnet)
+
+Der Spieler will es nicht zu kompliziert; „Die Nacht der Ritter“ ist deshalb gestrichen. Der Berggeist ist die stärkste Einheit der Bergelfen, keine Partei.
+
+| Nr. | Man spielt | Sieg | Wer sich entgegenstellt | Niederlage |
+|---|---|---|---|---|
+| I | Juli (für die Gräfin) | alle sechs Sägewerke im Wald zugleich besetzt | Elfentrupps an jedem Kahlschlag, die Sägewerke zurückholen; keine gegnerische Stadt | Juli fällt |
+| II | erste Elfenheldin | Juli besiegen | Juli als Computer mit seiner Entwicklung aus I, Holzknechte der Gräfin | Raben auf null (statt Tageslimit) oder Heldin fällt |
+| III | beide Elfenhelden | alle Sägewerke und Behausungen der Gräfin besetzt; Zähler, wer mehr holt | Salzgräfin (Bad Reichenhall); ab dem fünften Sägewerk rückt ihr Hauptheer aus | einer der beiden fällt |
+| IV | Paracelsus | alle Zutaten im Besitz (nur finden) | Wächter an den Almen, streifende Elfenhelden; keine eigene Stadt, kein Nachschub | Paracelsus fällt |
+| V | Sisi | Wächter am Nordsteig schlagen und den Hochthron erreichen | Bergelfen als Computer (beide Elfenhelden mit Entwicklung aus III) | Sisi fällt oder Salzburg geht verloren |
+| VI | der Kaiser | Salzburg, Hallein und Bad Reichenhall einnehmen | Sisi und die Bergelfen, beide als Computer; der Kaiser kann nichts anwerben | der Kaiser fällt |
+| VII | David und Julebär | alle drei Lehrmeisterinnen gefunden, ihre Aufgaben erfüllt, Bergschlaf und Rabenruf gelernt | kein Gegenspieler; wilde Kreaturen und stehende Rittertrupps | einer der beiden fällt |
+| VIII | zwei Elfenhelden, Juli, David, Julebär | Juli pflanzt an den Kahlschlägen, ein Held mit Rabenruf holt die Raben zurück (0 → 24), dann den Kaiser im Kampf mit Bergschlaf einschläfern | der Kaiser (ohne Stadt, vom Hochthron aus) und Sisi (Salzburg, Hallein) | alle Elfenorte verloren |
+
+Offen dazu: Muss Sisi im Finale besiegt werden oder reicht der Kaiser? Dürfen in III und VII beide Helden nicht fallen, oder genügt einer? Wem gehört
+Bad Reichenhall nach Kapitel III (in VI als Stadt von Sisi angenommen)?
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
