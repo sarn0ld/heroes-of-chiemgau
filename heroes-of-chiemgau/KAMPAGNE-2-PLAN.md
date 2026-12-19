@@ -42,20 +42,21 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 - **Wesen:** stolz und zornig, aber auch sanft und weltfremd; keine uniformierte Armee. Der Witz entsteht aus dem Zusammenprall mit Julis Welt.
 - **Farben:** Naturweiß und Silber, dazu deutlich Tannen- und Moosgrün, Magie in Türkis. Banner überall gleich: grün mit silbernem Edelweiß.
 - **Spielweise:** zerbrechlich im Nahkampf, stark aus der Ferne und mit Magie; als einziges Volk Magiergilde bis Stufe III.
-- **Einheiten (Vorschlag nach den Rückmeldungen zu den Entwürfen; Umriss und Größe bewusst verschieden):**
+- **Einheiten (Stand 19.12.2026, Wunsch des Spielers: viel Fernkampf und Magie, bewusst zerbrechlich und schwierig zu spielen):**
 
-| Stufe | Einheit | aufgerüstet | Rolle | Stand |
-|---|---|---|---|---|
-| 1 | Silberdistel-Wache mit Speer | Distelgarde | Fußtruppe | „super“, auch die aufgerüstete Fassung |
-| 2 | Zirbenschützin | Meisterschützin | Fernkampf | gefällt |
-| 3 | Rabenschwarm | Rabenkönig | fliegt, stört Schützen | neue Fassungen c und d liegen vor, noch nicht bewertet |
-| 4 | Mooshüter | Moosältester | zäher Nahkämpfer | gefällt |
-| 5 | Wetterruferin | Sturmruferin | Fernkampf, Blitz springt über | gefällt besser als die Kräuterzauberin |
-| 6 | Kronenhirsch | Sternenhirsch | schnell, stärkt Nachbarn | gefällt; der Hirschreiter gefällt ebenfalls – einer von beiden oder ein Tausch gegen den Rabenschwarm ist offen |
-| 7 | Berggeist | Bergkönig | sehr groß, hält enorm viel aus | vom Spieler gewählt |
+| Stufe | Einheit | Rolle | Stand |
+|---|---|---|---|
+| 1 | Zirbenschützin | Fernkampf | **vom Spieler festgelegt** |
+| 2 | Wetterruferin | Fernkampf mit Magie | vom Spieler gewünscht („gleich noch Magier“) |
+| 3 | Silberdistel-Wache mit Speer *oder* Klingentänzerin | einziger Schutz vorn | Vorschlag; offen |
+| 4 | Mooshüter | zäher Block | gefällt |
+| 5 | Eulenreiterin | fliegt, greift nur mit Magie an (keine Lanze, keine Krallen) | Fassung c in Arbeit |
+| 6 | Sternseherin (neu) | zweite starke Zauberin | Vorschlag; zwei Bildfassungen in Arbeit |
+| 7 | Berggeist | der Größte | festgelegt |
 
-  Stand 19.12. morgens: Kräuterzauberin und Gletscherwolf fallen weg, Quelljungfer fraglich, Klingentänzerin vielleicht, Eulenreiterin (ohne Bogen) als neue Idee in Arbeit.
-  Weitere Entwürfe: Goldhorn, Geisterluchs, Bartgeier, Steinbockreiterin, Schnee-Uhu, Kristallwächterin. Werte erst bei der Umsetzung, dann jede Paarung messen (`tests/duell.js`).
+  Die **Raben** gehören zu keinem Volk: freies Sagentier am Untersberg (wie der Wolpertinger), schließen sich in Kapitel II Leo an und kommen mit dem Rabenruf.
+  Gestrichen: Kräuterzauberin, Gletscherwolf; fraglich: Quelljungfer, Hirschreiter. Neue Einheiten bekommen weiße statt türkiser Magie, die bestehenden bleiben.
+  Vier Fernkämpferinnen machen das Volk sehr zerbrechlich – so gewollt; Werte und Paarungen müssen besonders sorgfältig gemessen werden (`tests/duell.js`).
 - **Zauber (nur Kampfzauber; Zauber auf der Karte sind zurückgestellt):**
 
 | Stufe | Zauber | Wirkung |
