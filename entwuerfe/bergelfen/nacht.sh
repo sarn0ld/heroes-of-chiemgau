@@ -36,6 +36,7 @@ q='/home/user/heroes-of-chiemgau/entwuerfe/bergelfen/objekte/banner_bergelfen.we
 if os.path.exists(q): Image.open(q).convert('RGBA').save('/tmp/claude-0/s/433661026353/scratchpad/codex/refs/banner.png'); print('Banner als Vorlage bereit')
 PY
 runde hk4_zuzanne hl6_fenja zw_watschn
+runde hl7_tobis_mutter
 runde eu1_silberdistel eu2_raben eu3_reiter_wetter
 runde eu4_schuetzin on_berchtesgaden on_hallein
 runde on_bischofswiesen on_marktschellenberg on_schoene_au

@@ -277,6 +277,24 @@ bleiben nur der kurze Prolog und Davids Lehre. Kapitel II als gewöhnlicher Feld
 bevor das Hauptheer der Gräfin eintrifft** (Tageslimit). Danach erzählt der Knappe, dass die Gräfin den Wald trotzdem nimmt und die Elfen sich
 zurückziehen. Kapitel III endet mit der Eroberung von Bad Reichenhall. Die Raben bleiben Rahmen des Erzählers und Ziel im Finale, keine Mechanik in II.
 
+### Entscheidungen zu Rahmen und Kapiteln (Spieler, 19.12.2026, gegen 2 Uhr)
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Erzähler | **Der Knappe, der die Raben zählt, ist eine sehr gute Idee.** Das Herunterzählen im Kapitel störte; als Rahmen ist es super |
+| Verhältnis | **Fünfmal kämpfen, zweimal nicht** – näher am Kern des Spiels bleiben |
+| Kapitel I | Die Elfen haben dort auch eine Stadt; **Ziel bleiben die Sägewerke** |
+| Kapitel II | **Juli schlagen.** Der Dialog Leo und Juli passt. Das Heer der Gräfin zeigt, dass die Elfen noch unterlegen sind. **Rabenschwärme (als Einheit) schließen sich Leo an**, wie die Bären bei Julebär oder die Horde bei Stefan |
+| Kapitel III | Der **Wettlauf bleibt als kecker Witz zentral**; die Einnahme von Bad Reichenhall zeigt, wer die Oberhand gewinnt |
+| Kapitel V | Ziel etwa: **drei bis fünf beliebige Städte** einnehmen |
+| Kapitel VI | Ruhig, darf **länger dauern als Stefans Kapitel**; offen war, wie es verpackt wird und wo die Spannung liegt |
+| Finale | **Sechs Helden als Ausnahme**; Ziel nur: der Kaiser schläft wieder |
+| Figuren | **Zuzanne noch frecher, im Umgang liebevoller.** **Arne gibt einen Tipp zu Laura** (sie hat ihn einmal geheilt). **Die Uralte ist „Tobis Mutter“** – uralt, auf dem Bild trotzdem schön |
+
+Vorschläge von Claude dazu stehen in `KAMPAGNE-2-TEXTE.md` (offen): Kapitel IV beginnt mit zwei Städten, Sisi holt zuerst Bad Reichenhall zurück – dann
+stehen drei Salzstädte gegen drei Elfenorte, wenn der Kaiser erwacht. Kapitel VI als „Drei Prüfungen“ mit dem grünenden Birnbaum als Uhr.
+Im Finale steht der Kaiser fest am Birnbaum auf dem Walserfeld, nur seine Ritter ziehen umher.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
