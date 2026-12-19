@@ -4,6 +4,9 @@ Arbeitstitel: „Die Raben vom Untersberg“ (nicht entschieden). Stand 18.12.20
 **noch nichts gebaut**. Vorbild für Umfang und Bauweise ist die erste Kampagne (`KAMPAGNE.md`, `KAMPAGNE-TECHNIK.md`).
 Drei Teile: was der Spieler entschieden hat, was davon abgeleitet nur Entwurf ist, und was noch fehlt.
 
+> **Der gültige, ausgearbeitete Plan steht in `KAMPAGNE-2-PLAN.md`** (Stand 19.12.2026). Diese Datei ist das Protokoll der Entscheidungen in zeitlicher
+> Reihenfolge – bei Widerspruch gilt der jüngste Eintrag. Die Abschnitte 2 („Entwurf“) und 3 („Offen“) weiter unten sind der Stand vom ersten Abend und überholt.
+
 ## 1. Fest – Entscheidungen des Spielers (18.12.2026)
 
 | Thema | Entscheidung |
