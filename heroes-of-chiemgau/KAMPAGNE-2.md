@@ -336,6 +336,11 @@ Edelweißbrosche, Zauber aus Lichtranken). Ebenfalls gewählt: Fenja **c**, Tobi
 Neue Orte in allen Fassungen (Königreich mit blau-weißem Zeichen, Grabesbund, Horde, Bergelfen), die übernommenen Städte und die Gebäude der Bergelfen (`…_c`): **alle gut so.**
 Zuzanne e doch noch einmal: etwas längere und etwas blondere Haare (als Kind blond, jetzt Richtung Braun) – neue Fassungen g, h; **gewählt: Zuzanne g.**
 
+**Laut überlegt und vorerst verworfen (Spieler, 20.12.2026): „Lassen wir es so, wie es war.“** Durchgedacht wurden: Leo und Lina tauschen die Rollen (Lina bleibt Julebärs
+alte Liebe, Leo e als Lehrmeisterin); im Finale vier Elfen und ein Freund nach Wahl; ein Brief an Arne oder Stefan als Entscheidung; Arne und Stefan kommen gemeinsam
+als Verstärkung ins Finale; Arne begleitet David und Julebär zu Laura. Offen bleibt der Stufenabstand im Finale (Juli und Leo höchstens 6, David und Julebär 12) –
+Vorschlag von Claude: alle zum Finale auf mindestens Stufe 10 anheben.
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
