@@ -39,14 +39,37 @@
     ]
    },
    {
+    "id": "p6",
+    "wann": "beim Gelben Enzian (vor der Gams)",
+    "art": "Dialog",
+    "wer": "Paracelsus",
+    "v": [
+     "Paracelsus: Gelber Enzian. Die Bauern brennen Schnaps daraus. Ich brenne Wissenschaft daraus. Der Unterschied ist das Etikett.",
+     "Paracelsus: Eine Wurzel, so lang wie mein Arm. Wenn das hier jemand sieht, glaubt er, ich hätte es auf den Schnaps abgesehen.\nDer Knappe: Hat er auch. Er hat nur noch keinen Magen dafür.",
+     "Paracelsus: Enzian. Bitter wie meine Studenten in Basel. Einpacken."
+    ]
+   },
+   {
+    "id": "p7",
+    "wann": "am Marmorbruch (Fürstenbrunn)",
+    "art": "Dialog",
+    "wer": "Paracelsus, dann der Knappe",
+    "v": [
+     "Paracelsus: Untersberger Marmor. Aus dem Stein ist der Tisch gemacht, um den der Bart wächst. Das sagt man jedenfalls.\nDer Knappe: Das sagt man nicht nur.",
+     "Paracelsus: Ein Splitter Marmor. Ausgerechnet vom Untersberg. Die Tinktur soll wohl wissen, wo sie hingehört.",
+     "Paracelsus: Hier haben sie Kirchen und Kaiserbrunnen herausgeschlagen. Ich brauche nur ein Stück so groß wie ein Daumen. Bescheidenheit ist eine Tugend der Toten."
+    ]
+   },
+   {
     "id": "p4",
     "wann": "bei der weißen Gams",
     "art": "Dialog",
     "wer": "Fenja und Paracelsus",
     "v": [
-     "Fenja: Schau, Mimi, ein Gerippe mit Hut. Was will denn der Herr bei meiner Gams?\nParacelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.\nFenja: Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.",
+     "Fenja: Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei meiner Gams?\nParacelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.\nFenja: Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.",
      "Fenja: Halt. Weiter oben wohnt die Gams, und die mag keinen Besuch.\nParacelsus: Ich benötige lediglich ihren Bart.\nFenja: Ihren Bart. Soso. Und ich benötige meine Ruhe. Einer von uns zweien geht heut leer aus.",
-     "Paracelsus: Aus dem Weg, Kind. Ich komme im Namen der Heilkunst.\nFenja: Ich bin dreihundertzwölf. Und du bist tot, was willst du mir von Heilkunst erzählen?\nParacelsus: Das war unnötig persönlich."
+     "Paracelsus: Aus dem Weg, Kind. Ich komme im Namen der Heilkunst.\nFenja: Ich bin dreihundertzwölf. Und du bist tot, was willst du mir von Heilkunst erzählen?\nParacelsus: Das war unnötig persönlich.",
+     "Fenja: Schau, Lue, ein Gerippe mit Hut. Erst pflückt er unseren Enzian, und jetzt will er auch noch was von unserer Gams?\nParacelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.\nFenja: Die Gams sagt nein. Der Lue und der Kamek sagen auch nein. Ich bin die Freundliche von uns vieren."
     ]
    },
    {
@@ -96,7 +119,9 @@
     "v": [
      "Juli: Gut zahlen und nicht fragen. So eine Kundschaft hätt ich gern öfter.",
      "Juli: Das Doppelte. Für Bäume umhauen. Wo ist der Haken? Egal, erst hau ich, dann such ich den Haken.",
-     "Juli: Letztes Jahr hab ich die Welt gerettet und einen feuchten Händedruck gekriegt. Jetzt zahlt mal eine. Auf geht's."
+     "Juli: Letztes Jahr hab ich die Welt gerettet und einen feuchten Händedruck gekriegt. Jetzt zahlt mal eine. Auf geht's.",
+     "Juli: Keine Fragen. Passt mir. Ich hau sowieso lieber erst und frag dann.",
+     "Juli: Erst hauen, dann fragen. Wobei – fragen soll ich ja gar nicht. Umso besser."
     ]
    },
    {
@@ -107,7 +132,9 @@
     "v": [
      "Juli, du arbeitest jetzt für eine Gräfin? Trägst du dann auch Handschuhe?",
      "Juli,\n\nArne sagt, du hackst jetzt für die Salzgräfin. Sag ihr, ihr Salz ist zu teuer. Und bring mir einen Sack mit.\n\nStefan",
-     "Juli! Eine Gräfin! Vergiss nicht, dich zu verbeugen. Aber leg vorher die Axt weg, sonst gibt's Tote."
+     "Juli! Eine Gräfin! Vergiss nicht, dich zu verbeugen. Aber leg vorher die Axt weg, sonst gibt's Tote.",
+     "Juli,\n\neine Gräfin! Trägst du jetzt Samthandschuhe beim Holzhacken? Und einen Hut mit Gamsbart, damit man dich im Wald schon von Weitem sieht?\n\nPass gut auf den Hut auf. So ein Hut zieht Ärger an.\n\nStefan",
+     "Juli, Arne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam. Schick mir ein Bild. Stefan"
     ]
    },
    {
@@ -137,7 +164,7 @@
     "art": "Dialog",
     "wer": "Fenja und Juli",
     "v": [
-     "Fenja: Du bist der, der so laut ist. Die Mimi kriegt Kopfweh von deiner Säge.\nJuli: Wer ist die Mimi?\nFenja: Die hinter dir.",
+     "Fenja: Du bist der, der so laut ist. Der Kamek kriegt Kopfweh von deiner Säge.\nJuli: Wer ist der Kamek?\nFenja: Der hinter dir.",
      "Fenja: Setz dich her, Holzfäller. Magst an Kas?\nJuli: Ihr wollt mich doch aufhalten.\nFenja: Ich halt dich auf. Mit Kas. Die Zuzanne macht's mit Geschrei, jeder wie er kann."
     ]
    },
@@ -197,7 +224,10 @@
     "wer": "Lina",
     "v": [
      "Leo, Kleines,\n\ndie Großen streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur schwer von Begriff.",
-     "Leo,\n\ndie Alten sagen: Wir hüten, wir kämpfen nicht. Schön für die Alten.\n\nDer Holzfäller heißt Juli. Hau ihm eins auf den Hut, und dann sag ihm, was er da fällt. In dieser Reihenfolge, anders hört er nicht zu.\n\nDeine Lina"
+     "Leo,\n\ndie Alten sagen: Wir hüten, wir kämpfen nicht. Schön für die Alten.\n\nDer Holzfäller heißt Juli. Hau ihm eins auf den Hut, und dann sag ihm, was er da fällt. In dieser Reihenfolge, anders hört er nicht zu.\n\nDeine Lina",
+     "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur ein rechter Sturkopf.",
+     "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er habe ein gutes Herz – man müsse es nur erst unter dem Karohemd finden.",
+     "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl. Er höre nur erst zu, wenn man ihm eins auf den Hut gibt."
     ]
    },
    {
@@ -208,7 +238,10 @@
     "v": [
      "Leo: Schwer von Begriff. Na, das krieg ich hin.",
      "Leo: Erst auf den Hut, dann reden. Ich mach's lieber freundlich. Freundlich tut länger weh.",
-     "Leo: Alle sagen, ich bin zu klein für so was. Das sagen sie immer, bis es vorbei ist."
+     "Leo: Alle sagen, ich bin zu klein für so was. Das sagen sie immer, bis es vorbei ist.",
+     "Leo: Ein Sturkopf. Na, mit denen kenn ich mich aus.",
+     "Leo: Ein gutes Herz unterm Karohemd. Dann such ich halt.",
+     "Leo: Erst auf den Hut, dann zuhören. Das krieg ich hin."
     ]
    },
    {
@@ -237,7 +270,7 @@
     "art": "Dialog",
     "wer": "Leo und Juli",
     "v": [
-     "Juli: Halt. Wer bist jetzt du?\nLeo: Ich bin die Leo. Du bist der Juli. Du fällst gerade meinen Wald um.\nJuli: Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.\nLeo: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war achthundert Jahre alt.\nJuli: …\nLeo: Der daneben neunhundert. In dem hat meine Großmutter gewohnt.\nJuli: Jetzt hör auf.\nLeo: Ich hör schon auf. Ich frag nur: Hat dir die Gräfin gesagt, was sie mit dem Wald will? Sie hat Holz für hundert Jahre. Sie will, dass hier nichts mehr steht.\nJuli: „Fragt nicht, warum.“ Herrschaftszeiten.",
+     "Juli: Halt. Wer bist jetzt du?\nLeo: Ich bin die Leo. Du bist der Juli. Du fällst gerade meinen Wald um.\nJuli: Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.\nLeo: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war achthundert Jahre alt.\nJuli: …\nLeo: Der daneben neunhundert. In dem hat meine Großmutter gewohnt.\nJuli: Jetzt hör auf.\nLeo: Ich hör schon auf. Ich frag nur: Hat dir die Gräfin gesagt, was sie mit dem Wald will? Sie hat Holz für hundert Jahre. Sie will, dass hier nichts mehr steht.\nJuli: „Keine Fragen.“ Herrschaftszeiten.",
      "Leo: So. Jetzt sitzt du, jetzt hörst du zu.\nJuli: Eine halbe Portion mit Blümchenkleid haut mich um. Das erzähl ich keinem.\nLeo: Erzähl's ruhig. Und erzähl dazu, was du gefällt hast. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.\nJuli: Raben. Wegen Raben das ganze Theater?\nLeo: Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.\nJuli: … Der hat mir geschrieben. Ich hab's nicht fertig gelesen.",
      "Leo: Tut's weh?\nJuli: Nur der Stolz.\nLeo: Der wächst nach. Die Bäume nicht so schnell. Magst du wissen, wie alt der war, auf dem du sitzt?\nJuli: Nein.\nLeo: Siebenhundertvierzig.\nJuli: Ich hab doch gesagt nein!\nLeo: Ich weiß. Ich wollt nur, dass du's weißt."
     ]
@@ -277,9 +310,9 @@
     "art": "Dialog",
     "wer": "Zuzanne, Fenja, Loni",
     "v": [
-     "Zuzanne: Fenja! Herzblatt! Sitzt du schon wieder da und kraulst Katzen, während die Leo ganz allein einen Holzfäller um den Finger wickelt?\nFenja: Die Mimi hat's im Kreuz.\nZuzanne: Die Gräfin hat vierzehn Sägewerke, und meine beste Freundin hat's mit der Katz. Pass auf, Schatz: Ich hol mir mehr davon zurück als du. Mit links. Rückwärts.\nFenja: Um was?\nZuzanne: Wer verliert, kämmt einen Winter lang deine Katzen.\nFenja: Die kämm ich doch eh selber.\nZuzanne: Siehst du, so lieb bin ich zu dir. Du kannst gar nicht verlieren. Komm her, lass dich drücken, und dann lauf, ich geb dir zehn Schritte Vorsprung.\nLoni: Ich zähle mit. Jemand muss ja.",
+     "Zuzanne: Fenja! Herzblatt! Sitzt du schon wieder da und kraulst Katzen, während die Leo ganz allein einen Holzfäller um den Finger wickelt?\nFenja: Der Kamek hat's im Kreuz.\nZuzanne: Die Gräfin hat vierzehn Sägewerke, und meine beste Freundin hat's mit dem Kater. Pass auf, Schatz: Ich hol mir mehr davon zurück als du. Mit links. Rückwärts.\nFenja: Um was?\nZuzanne: Wer verliert, kämmt einen Winter lang den Lue und den Kamek.\nFenja: Die kämm ich doch eh selber.\nZuzanne: Siehst du, so lieb bin ich zu dir. Du kannst gar nicht verlieren. Komm her, lass dich drücken, und dann lauf, ich geb dir zehn Schritte Vorsprung.\nLoni: Ich zähle mit. Jemand muss ja.",
      "Zuzanne: Die Kleine haut einen Holzfäller um, und wir zwei schnitzen Löffel. Mir ist fad, Fenja. Mir ist so fad, dass ich gleich jemanden heirate.\nFenja: Wen?\nZuzanne: Den Erstbesten. Oder wir holen uns die Sägewerke zurück, und wer weniger schafft, zahlt beim Wirt bis Lichtmess.\nFenja: Wir haben keinen Wirt.\nZuzanne: Dann bauen wir einen. Hand drauf, du faule Schönheit.\nLoni: Vierzehn Sägewerke. Ich schreibe mit. Und ich trinke nichts.",
-     "Fenja: Zuzanne, ich fordere dich.\nZuzanne: Du? Mich? Hast du Fieber, Schatz?\nFenja: Die Mimi sagt, du redest nur. Vierzehn Sägewerke hat die Gräfin. Wer mehr holt.\nZuzanne: Die Katze sagt das. Na warte. Wenn ich gewinn, sagt die Katze ein Jahr lang gar nichts.\nFenja: Und wenn ich gewinn, sagst du ein Jahr lang gar nichts.\nLoni: Das wette ich mit."
+     "Fenja: Zuzanne, ich fordere dich.\nZuzanne: Du? Mich? Hast du Fieber, Schatz?\nFenja: Der Lue sagt, du redest nur. Vierzehn Sägewerke hat die Gräfin. Wer mehr holt.\nZuzanne: Der Kater sagt das. Na warte. Wenn ich gewinn, sagt der Kater ein Jahr lang gar nichts.\nFenja: Und wenn ich gewinn, sagst du ein Jahr lang gar nichts.\nLoni: Das wette ich mit."
     ]
    },
    {
@@ -308,7 +341,7 @@
     "art": "Dialog",
     "wer": "Loni, Zuzanne, Fenja",
     "v": [
-     "Loni: Sieben zu sieben. Unentschieden.\nZuzanne: Unentschieden gibt's nicht!\nLoni: Dann kämmt ihr die Katzen gemeinsam.\nZuzanne: Na gut. Aber ich krieg die Schwarzweiße, die mag mich.\nFenja: Die mag niemanden. Darum passt ihr ja so gut zusammen.",
+     "Loni: Sieben zu sieben. Unentschieden.\nZuzanne: Unentschieden gibt's nicht!\nLoni: Dann kämmt ihr den Lue und den Kamek gemeinsam.\nZuzanne: Na gut. Aber ich krieg den Kamek, der mag mich.\nFenja: Der mag niemanden. Darum passt ihr ja so gut zusammen.",
      "Loni: Sieben zu sieben.\nZuzanne: Dann zählt die Stadt. Wer zuerst in Reichenhall am Tor ist!\nFenja: Du rennst, ich komm nach. Irgendwer muss ja deinen Schild tragen, den hast du am dritten Sägewerk vergessen.\nZuzanne: … Du bist die Beste.\nFenja: Ich weiß."
     ]
    },
@@ -550,7 +583,7 @@
     "wer": "Die Sechs",
     "v": [
      "Juli: Ich hab den Wald umgehauen, ich hol ihn zurück. Mehr sag ich dazu nicht.\nLeo: Das war schon mehr als sonst.\nZuzanne: Fenja, wer zuerst am Birnbaum ist!\nFenja: Diesmal nicht, Schatz. Diesmal gehen wir zusammen.\nDavid: Wurzelgriff, Rabenruf, Bergschlaf. Wurzelgriff, Rabenruf, Bergschlaf.\nJulebär: Er kann's. Lasst ihn einfach in Ruhe murmeln.",
-     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir steigern uns.\nZuzanne: Und wenn's schiefgeht?\nFenja: Dann kämm ich die Katzen eben allein.\nJulebär: Keiner haut ihn tot. Das geht nicht, und es wär auch schad um ihn. David, du bleibst hinten, bis wir dich rufen.\nDavid: Ich bleib hinten. Ich bin gern hinten."
+     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir steigern uns.\nZuzanne: Und wenn's schiefgeht?\nFenja: Dann kämm ich den Lue und den Kamek eben allein.\nJulebär: Keiner haut ihn tot. Das geht nicht, und es wär auch schad um ihn. David, du bleibst hinten, bis wir dich rufen.\nDavid: Ich bleib hinten. Ich bin gern hinten."
     ]
    },
    {
@@ -618,7 +651,7 @@
     "art": "Erzähler",
     "wer": "Der Knappe",
     "v": [
-     "Vierundzwanzig. Ich habe dreimal nachgezählt.\n\nDer Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand zu den Katzen der Wildhüterin gebracht. Sie schlafen jetzt darauf.\n\nAm Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.\n\nGute Nacht.",
+     "Vierundzwanzig. Ich habe dreimal nachgezählt.\n\nDer Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand der Wildhüterin gebracht. Lue und Kamek schlafen jetzt darauf.\n\nAm Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.\n\nGute Nacht.",
      "Vierundzwanzig Raben fliegen um den Untersberg.\n\nDie Gräfin siedet wieder Salz, mit Holz, das sie bezahlt. Die Kaiserin sitzt in Salzburg und schreibt Briefe, die keiner beantwortet. Paracelsus verkauft ein Haarwuchsmittel. Es soll wirken.\n\nJuli pflanzt. Die Elfen sehen zu und verbessern ihn. Er lässt es sich gefallen, vor allem von einer.\n\nUnd ich? Ich habe wieder hundert Jahre frei. Gute Nacht.",
      "Der Bart ist ab, die Raben sind da, der Kaiser schläft.\n\nEr hat im Schlaf noch einmal gefragt: „Wer hat das erlaubt?“ Ich habe gesagt: „Ein Holzfäller, Majestät.“ Da hat er gelächelt. Ich habe ihn in tausend Jahren nicht lächeln sehen.\n\nDraußen pflanzen sie einen Wald. Er wird krumm und schief, sagt die kleine Elfe, und genau so soll er sein.\n\nVierundzwanzig. Gute Nacht, Majestät."
     ]

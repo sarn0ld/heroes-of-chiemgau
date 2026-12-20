@@ -53,7 +53,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | 3 | Klingentänzerin | schneller Nahkampf, schlägt zweimal zu | **vom Spieler gewählt** (statt Silberdistel-Wache) |
 | 4 | Mooshüter | zäher Block | gefällt |
 | 5 | Eulenreiterin | fliegt, greift nur mit Magie an (keine Lanze, keine Krallen) | Fassung c in Arbeit |
-| 6 | Sternseherin (neu) | stärkste Zauberin, teuer: Lichtsplitter treffen mehrere Gegner und durchschlagen einen Teil der Verteidigung | **vom Spieler bestätigt** |
+| 6 | Sternseherin (Bild c: uralt, graues Haar) | stärkste Zauberin, teuer: Lichtsplitter treffen mehrere Gegner und durchschlagen einen Teil der Verteidigung | **vom Spieler bestätigt** |
 | 7 | Berggeist | der Größte | festgelegt |
 
   Die **Raben** gehören zu keinem Volk: freies Sagentier am Untersberg (wie der Wolpertinger), schließen sich in Kapitel II Leo an und kommen mit dem Rabenruf.
@@ -103,7 +103,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Man spielt** Paracelsus ohne Stadt mit fester kleiner Truppe (Untote). Kein Nachschub.
 - **Sieg:** Gamsbart, Enzianwurzel und Marmorsplitter im Besitz (drei Quest-Gegenstände, wie die Wipfel der ersten Kampagne). **Niederlage:** Paracelsus fällt.
 - **Gegner:** Wächter an den Fundorten; an der weißen Gams steht Fenja als fester Wächter mit Dialog (p4). Keine Partei mit Stadt.
-- **Texte:** p1 Knappe, p2 Brief mit Sternsiegel, p3, p4, p5. Der Auftraggeber bleibt unbekannt – Auflösung in Kapitel IV.
+- **Texte:** p1 Knappe (Wunsch des Spielers: in zwei bis drei Erzählschritte mit je einem Bild aufteilen), p2 Brief mit Sternsiegel, p3, p6 Enzian, p4 Gams (Fenja mit ihren Katern Lue und Kamek), p7 Marmor, p5. Der Auftraggeber bleibt unbekannt – Auflösung in Kapitel IV.
 
 ### Kapitel I – Holz für die Gräfin (etwa 25 Minuten)
 - **Man spielt** Juli mit Ruhpolding (Königreich). Die Elfen haben ein Waldlager als Stadt (Computer) und drei feste Wächterinnen an Sägewerken:
