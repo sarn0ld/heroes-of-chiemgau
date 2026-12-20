@@ -46,3 +46,5 @@ neu('h1',
  "Vierundzwanzig Raben fliegen um den Untersberg. Am Hang wächst schon wieder das erste Grün.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts. Das ist die ganze Arbeit.\n\nGute Nacht.")
 json.dump(K, open(P, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('ok')
+# Nachtrag: Rabenzählung schlüssig gemacht (c1, d1, f1, g1, g7), Lonis Schlusswort als neue Stelle g8; eigene Fassungen von b2 und c2
+# als Fassung erhalten, dann 17 Stellen mit überholter Wahl in der Datenbank abgewählt (w = null), damit der Spieler sie leicht findet.

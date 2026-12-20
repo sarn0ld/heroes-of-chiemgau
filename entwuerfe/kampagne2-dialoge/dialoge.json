@@ -227,7 +227,8 @@
      "Leo,\n\ndie Alten sagen: Wir hüten, wir kämpfen nicht. Schön für die Alten.\n\nDer Holzfäller heißt Juli. Hau ihm eins auf den Hut, und dann sag ihm, was er da fällt. In dieser Reihenfolge, anders hört er nicht zu.\n\nDeine Lina",
      "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur ein rechter Sturkopf.",
      "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er habe ein gutes Herz – man müsse es nur erst unter dem Karohemd finden.",
-     "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl. Er höre nur erst zu, wenn man ihm eins auf den Hut gibt."
+     "Leo,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl. Er höre nur erst zu, wenn man ihm eins auf den Hut gibt.",
+     "Leo, \n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur schwer von Begriff."
     ]
    },
    {
@@ -301,7 +302,8 @@
     "wer": "Der Knappe",
     "v": [
      "Neun. Neun ist nicht vierundzwanzig. Aber neun ist auch nicht null, und der Bart ist erst zweimal um den Tisch.",
-     "Neun Raben, und im Tal wird gestritten. Lauter als sonst. Diesmal sind es die Elfen."
+     "Neun Raben, und im Tal wird gestritten. Lauter als sonst. Diesmal sind es die Elfen.",
+     "Neun. Sie fliegen nicht mehr um den Berg, nur noch drüben am See, wo die Elfe sie hingebracht hat. Zum Glück ist der Bart erst zweimal herum."
     ]
    },
    {
@@ -317,7 +319,8 @@
      "Fenja: Zuzanne. Steh auf, du Faulpelz.\nZuzanne: Ich lieg nicht faul, ich lieg strategisch.\nFenja: Die Gräfin hat vierzehn Sägewerke. Ich hol mir mehr als du.\nZuzanne: Du? Mit dem Lue auf der Schulter und dem Kamek im Arm? Du kommst ja nicht mal den Hang rauf, Schätzchen.\nFenja: Die zwei tragen mich, wenn's sein muss.\nZuzanne: Na gut. Wer verliert, trägt die andere einen Tag lang huckepack.\nFenja: Ich bin leichter als du.\nZuzanne: Das war gemein. Und wahr. Abgemacht.\nLoni: Mitgezählt.",
      "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Beim Kartenspielen.\nZuzanne: Das zählt nicht, du hast den Lue in meine Karten schauen lassen.\nFenja: Der Lue spielt halt gut.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt, hat ein Jahr lang das letzte Wort.\nFenja: Du hast doch eh immer das letzte Wort.\nZuzanne: Dann gewinn ich ja nur, was ich schon hab. Ist doch lieb von mir.\nLoni: Zähl ich.",
      "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Zapfenweitwurf.\nZuzanne: Das zählt nicht, der Lue hat meinen Zapfen gefressen.\nFenja: Der Kater frisst halt gern.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\nLoni: Ich zähl mit.",
-     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Letzten Sommer. Wer zuerst am Gipfelkreuz ist.\nZuzanne: Da bin ich gestolpert! Über deinen Kater!\nFenja: Der Kamek lag da schon vorher.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\nLoni: Ich zähl mit."
+     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Letzten Sommer. Wer zuerst am Gipfelkreuz ist.\nZuzanne: Da bin ich gestolpert! Über deinen Kater!\nFenja: Der Kamek lag da schon vorher.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\nLoni: Ich zähl mit.",
+     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Beim Kartenspielen.\nZuzanne: Das zählt nicht, du hast den Lue in meine Karten schauen lassen.\nFenja: Der Kater spielt halt gut.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\n\nLoni: ich zähl mit!"
     ]
    },
    {
@@ -380,7 +383,8 @@
      "Neun Raben. Sie fliegen nur noch nachts, und nicht mehr um den Berg.",
      "Neun. Und unten am Nordsteig steht jemand und schaut herauf. Eine Frau in Weiß. Sie schaut schon sehr lange.",
      "Neun Raben gibt es noch. Aber sie bleiben drüben am Königssee, bei der Heilerin. Um den Berg fliegt keiner mehr.\n\nUnd am Marmortisch wächst der Bart. Ganz langsam.",
-     "Neun. Aber nicht hier. Seit der Wald fort ist, kommen sie nicht mehr an den Berg.\n\nIch habe mich heute nicht getraut, ihm zu sagen, dass sie noch fliegen. Er hat sich am Bart gekratzt."
+     "Neun. Aber nicht hier. Seit der Wald fort ist, kommen sie nicht mehr an den Berg.\n\nIch habe mich heute nicht getraut, ihm zu sagen, dass sie noch fliegen. Er hat sich am Bart gekratzt.",
+     "Neun Raben gibt es noch. Die Elfe hat sie zur Heilerin an den Königssee gebracht, und dort bleiben sie. Um den Berg fliegt keiner mehr.\n\nUnd am Marmortisch wächst der Bart. Ganz langsam."
     ]
    },
    {
@@ -494,7 +498,8 @@
     "wer": "Der Knappe",
     "v": [
      "Draußen ist es still. So still war es noch nie. Kein Rabe, keine Säge, nur sein Schild klappert am Birnbaum.",
-     "Kein Rabe. Ich zähle trotzdem jeden Morgen. Man gewöhnt sich die Arbeit nicht so schnell ab."
+     "Kein Rabe. Ich zähle trotzdem jeden Morgen. Man gewöhnt sich die Arbeit nicht so schnell ab.",
+     "Draußen ist es still. Kein Rabe am Berg, keine Säge im Wald. Nur sein Schild klappert am Birnbaum."
     ]
    },
    {
@@ -589,7 +594,8 @@
     "wer": "Der Knappe",
     "v": [
      "Kein Rabe. Er steht am Birnbaum und wartet auf die letzte Schlacht. Ich glaube, heute kommt sie.",
-     "Null. Seit Wochen null. Aber von Süden kommen sechs, und einer davon fährt auf einem Brett."
+     "Null. Seit Wochen null. Aber von Süden kommen sechs, und einer davon fährt auf einem Brett.",
+     "Kein Rabe am Berg. Er steht am Birnbaum und wartet auf die letzte Schlacht. Ich glaube, heute kommt sie."
     ]
    },
    {
@@ -656,7 +662,19 @@
     "wer": "Der Kaiser und der Knappe",
     "v": [
      "Der Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Vierundzwanzig, Majestät.\nDer Kaiser: Dann war es doch nicht die letzte Schlacht.\nDer Knappe: Nein, Majestät. Legt Euch hin.",
-     "Der Kaiser: Ich bin müde.\nDer Knappe: Ich weiß, Majestät.\nDer Kaiser: Weck mich, wenn es so weit ist.\nDer Knappe: Selbstverständlich, Majestät. (Den Teufel werd ich tun.)"
+     "Der Kaiser: Ich bin müde.\nDer Knappe: Ich weiß, Majestät.\nDer Kaiser: Weck mich, wenn es so weit ist.\nDer Knappe: Selbstverständlich, Majestät. (Den Teufel werd ich tun.)",
+     "Der Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Vierundzwanzig, Majestät. Die neun vom See und die fünfzehn, die fortgeflogen waren. Alle wieder da.\nDer Kaiser: Dann war es doch nicht die letzte Schlacht.\nDer Knappe: Nein, Majestät. Legt Euch hin."
+    ]
+   },
+   {
+    "id": "g8",
+    "wann": "nach dem Einschlafen",
+    "art": "Dialog",
+    "wer": "Loni",
+    "v": [
+     "Loni: Vierundzwanzig. Ich hab mitgezählt.",
+     "Juli: Und mein Hut?\nLoni: Der bleibt weg.",
+     "Zuzanne: Loni, sag doch auch mal was!\nLoni: Gut gemacht.\nZuzanne: … Sie hat was gesagt!"
     ]
    }
   ]
