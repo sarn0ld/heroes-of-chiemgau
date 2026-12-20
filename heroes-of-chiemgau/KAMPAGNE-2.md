@@ -341,6 +341,16 @@ alte Liebe, Leo e als Lehrmeisterin); im Finale vier Elfen und ein Freund nach W
 als Verstärkung ins Finale; Arne begleitet David und Julebär zu Laura. Offen bleibt der Stufenabstand im Finale (Juli und Leo höchstens 6, David und Julebär 12) –
 Vorschlag von Claude: alle zum Finale auf mindestens Stufe 10 anheben.
 
+### Finale mit allen Helden (Spieler, 20.12.2026 abends)
+
+- **Alle Heldinnen und alle Freunde kommen im Finale vor:** Wen man vorher gespielt hat, spielt man selbst (mit übernommener Stufe): Leo, Zuzanne, Fenja, Juli, David, Julebär.
+  Alle anderen sind **verbündete Computerparteien**: Loni, Lina, Laura, Tobis Mutter (Elfen) sowie Arne und Stefan, die persönlich mit Rittern und Ogern kommen.
+- **Sisi** greift im Finale immer wieder an. Ob sie im Epilog vorkommt, wird später entschieden – eher nicht.
+- **Die Gräfin** ist mit Kapitel III gut verabschiedet (Sisi: „Werkzeuge gehen kaputt“) – kein eigenes Ende nötig.
+- **Gegenseite in der Mitte** (IV, V) bleibt so; im Probespiel prüfen.
+- Rabenzählung des Knappen schlüssig gemacht: Nach Kapitel II bringt Leo die neun Raben zu Laura an den Königssee; um den Berg fliegt keiner mehr, deshalb kann der Bart den
+  Kaiser wecken; der Rabenruf holt im Finale die neun und die fünfzehn Fortgeflogenen zurück. Lonis trockenes Schlusswort im Finale (g8).
+
 ## 2. Entwurf – von Claude abgeleitet, noch nicht abgesegnet
 
 ### Geschichte
