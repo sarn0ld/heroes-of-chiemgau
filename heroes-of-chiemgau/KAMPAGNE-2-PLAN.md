@@ -13,6 +13,7 @@ Auswahlseite; die Wahl des Spielers liegt in der Datenbank der Seite, Sammlung `
 |---|---|
 | Titel | Arbeitstitel „Die Raben vom Untersberg“ |
 | Umfang | Prolog und sieben Kapitel, zusammen etwa 4 Stunden (erste Kampagne: 2,5 Stunden in fünf Kapiteln) |
+| Stufengrenze | **für alle Helden 7** (Wunsch des Spielers, 20.12.2026) – so kommen im Finale alle etwa gleich stark an |
 | Schwierigkeit | wie die erste Kampagne: durchgehend „schwer“, im Finale der Kaiser „brutal“; von Hand je Kapitel abgestimmt |
 | Verhältnis | fünfmal normal aufbauen, kämpfen, erobern; zweimal ohne Stadt (Prolog, Kapitel VI) |
 | Rahmen | Der Knappe des Kaisers erzählt und zählt am Anfang jedes Kapitels die Raben (24 → 9 → 0 → 24) |
@@ -110,7 +111,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
   Zuzanne (a5), Loni (a6), Fenja (a7).
 - **Sieg:** alle sechs Sägewerke gleichzeitig besetzt. **Niederlage:** regulär.
 - **Besonders:** Wird ein Sägewerk besetzt, werden die Waldfelder ringsum zu Wiese (a8) und geben den Weg zum nächsten frei; Elfentrupps holen Sägewerke zurück.
-- **Übernahme:** Julis Entwicklung wird gespeichert (er ist in Kapitel II der Gegner). Stufengrenze 6.
+- **Übernahme:** Julis Entwicklung wird gespeichert (er ist in Kapitel II der Gegner). Stufengrenze 7.
 - **Texte:** a1 bis a10. Am Ende kündigt die Gräfin den Wald am Untersberg an.
 
 ### Kapitel II – Leo und der Holzfäller (etwa 25 Minuten)
@@ -118,7 +119,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Sieg:** Juli schlagen (Computer mit seiner Entwicklung aus I, eigenes Lager). **Niederlage:** regulär oder Tageslimit – dann ist das Heer der Gräfin da.
 - **Besonders:** Rabenschwärme an den Rabenbäumen schließen sich Leo kostenlos an (b4). Das Heer der Gräfin steht als übermächtiger, langsam nachrückender
   Gegner auf der Karte (b5) – ausweichen, nicht schlagen.
-- **Übernahme:** Leos Entwicklung. Stufengrenze 6.
+- **Übernahme:** Leos Entwicklung. Stufengrenze 7.
 - **Texte:** b1 bis b7. Der Abschluss erzählt, dass die Gräfin den Wald trotzdem nimmt; neun Raben bleiben.
 
 ### Kapitel III – Die Wette (etwa 35 Minuten)
@@ -126,14 +127,14 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Sieg:** Bad Reichenhall einnehmen. **Niederlage:** regulär.
 - **Besonders:** Zähler in der Zielanzeige, wer von beiden mehr Sägewerke und Behausungen besetzt hat (c3); ab dem fünften rückt das Hauptheer der Gräfin aus (c4).
   Der Wettlauf ist der Witz des Kapitels und entscheidet nichts über Sieg oder Niederlage; die Siegerin bekommt einen kleinen Vorteil fürs Finale (Vorschlag).
-- **Übernahme:** beide Entwicklungen. Stufengrenze 9.
+- **Übernahme:** beide Entwicklungen. Stufengrenze 7.
 - **Texte:** c1 bis c6. Am Ende die Briefe mit dem Sternsiegel – Sisi tritt hervor.
 
 ### Kapitel IV – Der Bart des Kaisers (etwa 35 Minuten)
 - **Man spielt** Sisi mit Salzburg und Hallein (Grabesbund), Paracelsus als zweiter Held.
 - **Sieg:** erst Bad Reichenhall zurückerobern, dann die Wächterin am Nordsteig schlagen (Loni, d4) und den Hochthron erreichen. **Niederlage:** regulär.
 - **Gegner:** die Bergelfen als Computer mit den Entwicklungen aus II und III.
-- **Übernahme:** Sisis Entwicklung. Stufengrenze 11.
+- **Übernahme:** Sisis Entwicklung. Stufengrenze 7.
 - **Texte:** d1 bis d5. Am Hochthron erwacht der Kaiser und gehorcht nicht.
 
 ### Kapitel V – Der Kaiser räumt auf (etwa 25 Minuten)
@@ -147,7 +148,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Sieg:** Wurzelgriff (Lina im Zauberwald), Rabenruf (Laura auf der Insel) und Bergschlaf (Tobis Mutter hoch am Berg) gelernt. **Niederlage:** David oder Julebär fällt.
 - **Spannung:** kein Nachschub; jede Woche besetzen Ritter des Kaisers einen weiteren Pass; zwei Helden, drei weit entfernte Orte; jede Lehrmeisterin ist anders
   zu gewinnen (Lina: Kampfprobe · Laura: über Arnes Tipp und drei Kräuter von drei Almen · Tobis Mutter: erst wenn die beiden anderen Zauber gelernt sind).
-- **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 12.
+- **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 7.
 - **Texte:** f1 bis f8.
 
 ### Kapitel VII – Die Schlacht am Birnbaum (etwa 55 Minuten)
