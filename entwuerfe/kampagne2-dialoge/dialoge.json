@@ -315,7 +315,9 @@
      "Fenja: Zuzanne, ich fordere dich.\nZuzanne: Du? Mich? Hast du Fieber, Schatz?\nFenja: Der Lue sagt, du redest nur. Vierzehn Sägewerke hat die Gräfin. Wer mehr holt.\nZuzanne: Der Kater sagt das. Na warte. Wenn ich gewinn, sagt der Kater ein Jahr lang gar nichts.\nFenja: Und wenn ich gewinn, sagst du ein Jahr lang gar nichts.\nLoni: Das wette ich mit.",
      "Zuzanne: Fenja, Herzerl! Sitzt du schon wieder in der Sonn und kraulst deine zwei Kater?\nFenja: Der Kamek hat's im Kreuz. Und du hast's im Mundwerk.\nZuzanne: Die Leo hat einen Holzfäller umgedreht, und wir zwei schauen zu. Ich hol mir mehr Sägewerke zurück als du. Mit verbundenen Augen.\nFenja: Mit deiner Brille siehst du doch eh nix.\nZuzanne: Um was wetten wir?\nFenja: Wer verliert, kocht den ganzen Winter. Für alle.\nZuzanne: Du kochst doch eh besser.\nFenja: Eben. Drum gewinn ich.\nLoni: Ich zähl.",
      "Fenja: Zuzanne. Steh auf, du Faulpelz.\nZuzanne: Ich lieg nicht faul, ich lieg strategisch.\nFenja: Die Gräfin hat vierzehn Sägewerke. Ich hol mir mehr als du.\nZuzanne: Du? Mit dem Lue auf der Schulter und dem Kamek im Arm? Du kommst ja nicht mal den Hang rauf, Schätzchen.\nFenja: Die zwei tragen mich, wenn's sein muss.\nZuzanne: Na gut. Wer verliert, trägt die andere einen Tag lang huckepack.\nFenja: Ich bin leichter als du.\nZuzanne: Das war gemein. Und wahr. Abgemacht.\nLoni: Mitgezählt.",
-     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Beim Kartenspielen.\nZuzanne: Das zählt nicht, du hast den Lue in meine Karten schauen lassen.\nFenja: Der Lue spielt halt gut.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt, hat ein Jahr lang das letzte Wort.\nFenja: Du hast doch eh immer das letzte Wort.\nZuzanne: Dann gewinn ich ja nur, was ich schon hab. Ist doch lieb von mir.\nLoni: Zähl ich."
+     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Beim Kartenspielen.\nZuzanne: Das zählt nicht, du hast den Lue in meine Karten schauen lassen.\nFenja: Der Lue spielt halt gut.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt, hat ein Jahr lang das letzte Wort.\nFenja: Du hast doch eh immer das letzte Wort.\nZuzanne: Dann gewinn ich ja nur, was ich schon hab. Ist doch lieb von mir.\nLoni: Zähl ich.",
+     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Gestern. Gegen dich. Zapfenweitwurf.\nZuzanne: Das zählt nicht, der Lue hat meinen Zapfen gefressen.\nFenja: Der Kater frisst halt gern.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\nLoni: Ich zähl mit.",
+     "Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?\nFenja: Letzten Sommer. Wer zuerst am Gipfelkreuz ist.\nZuzanne: Da bin ich gestolpert! Über deinen Kater!\nFenja: Der Kamek lag da schon vorher.\nZuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!\nLoni: Ich zähl mit."
     ]
    },
    {
@@ -376,7 +378,9 @@
     "wer": "Der Knappe",
     "v": [
      "Neun Raben. Sie fliegen nur noch nachts, und nicht mehr um den Berg.",
-     "Neun. Und unten am Nordsteig steht jemand und schaut herauf. Eine Frau in Weiß. Sie schaut schon sehr lange."
+     "Neun. Und unten am Nordsteig steht jemand und schaut herauf. Eine Frau in Weiß. Sie schaut schon sehr lange.",
+     "Neun Raben gibt es noch. Aber sie bleiben drüben am Königssee, bei der Heilerin. Um den Berg fliegt keiner mehr.\n\nUnd am Marmortisch wächst der Bart. Ganz langsam.",
+     "Neun. Aber nicht hier. Seit der Wald fort ist, kommen sie nicht mehr an den Berg.\n\nIch habe mich heute nicht getraut, ihm zu sagen, dass sie noch fliegen. Er hat sich am Bart gekratzt."
     ]
    },
    {
@@ -418,7 +422,8 @@
     "v": [
      "Erzähler: Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.\nSisi: Erhebt Euch, Karl! Euer Haus ruft Euch. Habsburg ruft Euch!\nDer Kaiser: … Wer?\nSisi: Habsburg. Eure Familie. Euer Blut.\nDer Kaiser: Kenn ich nicht. Wer hat Euch in meinen Berg gelassen?\nDer Knappe: Ich nicht. Das möchte ich festgehalten haben.",
      "Erzähler: Der Bart schließt die dritte Runde. Im Berg wird es sehr still. Dann öffnet der Kaiser ein Auge.\nSisi: Majestät. Ich bin Elisabeth, Kaiserin von Österreich. Ich bringe Euch Euer Reich zurück.\nDer Kaiser: Österreich. Ist das das hinter Passau?\nSisi: Das ist … ja. Im Wesentlichen.\nDer Kaiser: Dann gehört es mir schon. Wer seid Ihr, dass Ihr mir schenkt, was mir gehört?\nDer Knappe: Ich habe ihr gewinkt, dass sie gehen soll. Sie hat es nicht gesehen.",
-     "Erzähler: Drei Tropfen genügen. Der Kaiser atmet tief ein, zum ersten Mal seit tausend Jahren.\nDer Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Keiner, Majestät. Die Dame hat sie vertrieben.\nSisi: Für Euch, Majestät! Damit Ihr herrscht, und ich an Eurer Seite!\nDer Kaiser: Ihr habt mich geweckt. Dafür gibt es bei uns keinen Platz an der Seite. Dafür gibt es einen Platz im Graben."
+     "Erzähler: Drei Tropfen genügen. Der Kaiser atmet tief ein, zum ersten Mal seit tausend Jahren.\nDer Kaiser: Knappe. Wie viele Raben?\nDer Knappe: Keiner, Majestät. Die Dame hat sie vertrieben.\nSisi: Für Euch, Majestät! Damit Ihr herrscht, und ich an Eurer Seite!\nDer Kaiser: Ihr habt mich geweckt. Dafür gibt es bei uns keinen Platz an der Seite. Dafür gibt es einen Platz im Graben.",
+     "Erzähler: Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.\nSisi: Erhebt Euch, Kaiser Karl! Das Haus Habsburg ruft Euch!\nDer Kaiser: … Habs-was?\nSisi: Habsburg. Euer Haus. Ihr seid der Fünfte Eures Namens.\nDer Kaiser: Ich bin der Erste. Und der Einzige. Wer hat Euch in meinen Berg gelassen?\nDer Knappe: Ich nicht. Das möchte ich festgehalten haben."
     ]
    }
   ]
@@ -458,7 +463,8 @@
     "wer": "Sisi und der Kaiser",
     "v": [
      "Sisi: Ich habe Euch geweckt! Ihr schuldet mir ein Reich!\nDer Kaiser: Ich schulde dir tausend Jahre Schlaf. Die treibe ich jetzt ein.",
-     "Sisi: Wir sind beide Kaiser. Wir könnten teilen.\nDer Kaiser: Ich habe mit meinen Brüdern geteilt. Es hat mir nicht gefallen."
+     "Sisi: Wir sind beide Kaiser. Wir könnten teilen.\nDer Kaiser: Ich habe mit meinen Brüdern geteilt. Es hat mir nicht gefallen.",
+     "Sisi: Wir sind beide Kaiser. Wir könnten teilen.\nDer Kaiser: Ich habe einmal mit meinem Bruder geteilt. Es hat mir nicht gefallen. Ihm auch nicht."
     ]
    },
    {
@@ -468,7 +474,8 @@
     "wer": "Der Knappe",
     "v": [
      "Fünf Städte in drei Wochen. Er stellte sich auf das Walserfeld, hängte den Schild an den dürren Birnbaum und wartete auf die letzte Schlacht.\n\nSo steht es in der Sage. Ich hatte gehofft, die Sage irrt sich.",
-     "Er hat nichts geplündert und nichts verbrannt. Er hat nur überall dieselbe Frage gestellt: „Wer hat das erlaubt?“ Niemand wusste eine Antwort.\n\nJetzt steht er am Birnbaum auf dem Walserfeld. Wer dort hingeht, kommt nicht zurück. Ich bringe ihm weiter das Kissen. Er benutzt es nicht."
+     "Er hat nichts geplündert und nichts verbrannt. Er hat nur überall dieselbe Frage gestellt: „Wer hat das erlaubt?“ Niemand wusste eine Antwort.\n\nJetzt steht er am Birnbaum auf dem Walserfeld. Wer dort hingeht, kommt nicht zurück. Ich bringe ihm weiter das Kissen. Er benutzt es nicht.",
+     "Fünf Städte. Dann stellte er sich auf das Walserfeld, hängte den Schild an den dürren Birnbaum und wartete auf die letzte Schlacht.\n\nSo steht es in der Sage. Ich hatte gehofft, die Sage irrt sich."
     ]
    }
   ]
@@ -528,7 +535,9 @@
     "wer": "Laura und David",
     "v": [
      "Laura: Der Blechritter schickt dich. Geht es ihm gut?\nDavid: Er redet noch von dir.\nLaura: … Die Raben sind bei mir. Neun. Ich bring dir bei, wie man sie ruft. Die anderen fünfzehn müssen sie selber holen.",
-     "David: Arne sagt, du redest wenig.\nLaura: Arne redet genug für zwei.\nDavid: Das stimmt.\nLaura: Setz dich. Der Rabenruf ist kein Wort. Er ist eine Bitte. Bitten musst du erst lernen, das sehe ich schon."
+     "David: Arne sagt, du redest wenig.\nLaura: Arne redet genug für zwei.\nDavid: Das stimmt.\nLaura: Setz dich. Der Rabenruf ist kein Wort. Er ist eine Bitte. Bitten musst du erst lernen, das sehe ich schon.",
+     "Laura: Der Blechritter schickt dich. Geht es ihm gut?\nDavid: Er redet noch von dir.\nLaura: … Die Raben sind bei mir. Ich bring dir bei, wie man sie ruft. Wenn du rufst, kommen alle.\nLaura: Den Schlaf aber hütet die Älteste von uns. Tobis Mutter. Hoch über dem See, wo im Sommer noch Schnee liegt. Und sag nicht „uralt“ zu ihr.",
+     "Laura: Grüß den Blechritter von mir.\nDavid: Mach ich. Er wird rot werden.\nLaura: Das wird er. Hör zu: Der Rabenruf ist kein Befehl, er ist eine Bitte. Bitten musst du lernen.\nLaura: Und wenn du's kannst, geh hinauf zu Tobis Mutter. Sie hütet den Bergschlaf. Sei höflich. Und sag bloß nicht „uralt“."
     ]
    },
    {
@@ -539,7 +548,8 @@
     "v": [
      "Tobis Mutter: Ihr wollt den Bergschlaf. Den Zauber, der einen Kaiser tausend Jahre hält. Und wer hat den Wald gefällt, der ihn gehalten hat? Einer von euch.\nJulebär: Einer von uns, ja. Und der schämt sich dafür mehr, als er zugibt.\nTobis Mutter: Dann geht erst zu den anderen beiden. Erst der Wald, dann die Raben, dann der Schlaf. In dieser Reihenfolge ist er eingeschlafen.",
      "Tobis Mutter: Tausend Jahre habe ich gehütet. Dann kommt ihr Kurzlebigen, und in einem Sommer ist alles hin.\nDavid: Wir wollen's wieder richten.\nTobis Mutter: Wollen. Das Wort habt ihr erfunden. Kannst du den Wurzelgriff?\nDavid: Ja.\nTobis Mutter: Den Rabenruf?\nDavid: Seit gestern.\nTobis Mutter: Dann hast du schneller gelernt als mein Tobi. Sag ihm das nicht. Komm her.",
-     "David: Entschuldigung, sind Sie die Uralte?\nTobis Mutter: Sehe ich uralt aus?\nDavid: Nein! Gar nicht! Im Gegenteil, also –\nJulebär: David. Hör auf zu reden.\nTobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Dafür kriegt er die erste Lektion umsonst."
+     "David: Entschuldigung, sind Sie die Uralte?\nTobis Mutter: Sehe ich uralt aus?\nDavid: Nein! Gar nicht! Im Gegenteil, also –\nJulebär: David. Hör auf zu reden.\nTobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Dafür kriegt er die erste Lektion umsonst.",
+     "David: Entschuldigung, sind Sie die Uralte?\nTobis Mutter: Sehe ich uralt aus?\nDavid: Nein! Gar nicht! Im Gegenteil, also –\nJulebär: David. Hör auf zu reden.\nTobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Für ihn mache ich eine Ausnahme: Er bekommt den Bergschlaf ohne Prüfung."
     ]
    },
    {
@@ -549,7 +559,8 @@
     "wer": "Lina und David",
     "v": [
      "Lina: Der Bergschlaf ist kein Angriff. Du bittest den Berg, die Augen zuzumachen. Ganz ruhig.\nDavid: Und wenn's schnell gehen muss?\nLina: Dann geht es nicht.\nDavid: Dann erfind ich was für schnell. Schau: So. (es klatscht)\nLina: Das ist kein Zauber. Das ist eine Ohrfeige.\nDavid: Wirkt aber.",
-     "David: Drei Zauber, drei Runden. Und was mach ich, wenn mir in der Zeit einer eine reinhaut?\nLina: Aushalten.\nDavid: Oder ich hau zuerst. Pass auf. (es klatscht)\nLina: Was war das?\nDavid: Eine Watschn. Altes Chiemgauer Geheimwissen.\nLina: … Zeig das noch mal."
+     "David: Drei Zauber, drei Runden. Und was mach ich, wenn mir in der Zeit einer eine reinhaut?\nLina: Aushalten.\nDavid: Oder ich hau zuerst. Pass auf. (es klatscht)\nLina: Was war das?\nDavid: Eine Watschn. Altes Chiemgauer Geheimwissen.\nLina: … Zeig das noch mal.",
+     "Lina: Der Wurzelgriff ist kein Angriff. Du bittest den Wald festzuhalten. Ganz ruhig.\nDavid: Und wenn's schnell gehen muss?\nLina: Dann geht es nicht.\nDavid: Dann erfind ich was für schnell. Schau: So. (es klatscht)\nLina: Das ist kein Zauber. Das ist eine Ohrfeige.\nDavid: Wirkt aber."
     ]
    },
    {
@@ -588,7 +599,10 @@
     "wer": "Die Sechs",
     "v": [
      "Juli: Ich hab den Wald umgehauen, ich hol ihn zurück. Mehr sag ich dazu nicht.\nLeo: Das war schon mehr als sonst.\nZuzanne: Fenja, wer zuerst am Birnbaum ist!\nFenja: Diesmal nicht, Schatz. Diesmal gehen wir zusammen.\nDavid: Wurzelgriff, Rabenruf, Bergschlaf. Wurzelgriff, Rabenruf, Bergschlaf.\nJulebär: Er kann's. Lasst ihn einfach in Ruhe murmeln.",
-     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir steigern uns.\nZuzanne: Und wenn's schiefgeht?\nFenja: Dann kämm ich den Lue und den Kamek eben allein.\nJulebär: Keiner haut ihn tot. Das geht nicht, und es wär auch schad um ihn. David, du bleibst hinten, bis wir dich rufen.\nDavid: Ich bleib hinten. Ich bin gern hinten."
+     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir steigern uns.\nZuzanne: Und wenn's schiefgeht?\nFenja: Dann kämm ich den Lue und den Kamek eben allein.\nJulebär: Keiner haut ihn tot. Das geht nicht, und es wär auch schad um ihn. David, du bleibst hinten, bis wir dich rufen.\nDavid: Ich bleib hinten. Ich bin gern hinten.",
+     "Leo: Sechs gegen einen Kaiser.\nJuli: Letztes Jahr waren's fünf gegen einen Abt. Wir werden mehr.\nZuzanne: Und er wird älter. Das gleicht sich aus.\nFenja: Der Lue und der Kamek sind auch dabei. Also acht.\nDavid: Wurzeln, Raben, Schlaf. Wurzeln, Raben, Schlaf.\nJulebär: Er kann's. Lasst ihn in Ruhe murmeln.",
+     "Juli: Ich hab mit dem Ganzen angefangen. Dann hör ich auch damit auf.\nLeo: Du hörst nicht auf. Du hilfst. Das ist was anderes.\nZuzanne: Wer zuerst am Birnbaum ist!\nFenja: Nicht schon wieder.\nDavid: Ich bleib hinten, bis ihr mich ruft. Ich bin gern hinten.\nJulebär: Keiner haut ihn tot. Das geht nicht. Wir legen ihn schlafen.",
+     "Julebär: Er steht am Birnbaum und wartet. Zwischen uns und ihm stehen seine Ritter. Und daneben sitzt die Kaiserin in Salzburg und wartet, wer übrig bleibt.\nLeo: Dann bleiben wir übrig.\nJuli: So einfach?\nLeo: So einfach."
     ]
    },
    {
@@ -598,7 +612,9 @@
     "wer": "Stefan und Arne",
     "v": [
      "Juli,\n\nich schick dir zwölf Oger. Arne schickt Ritter und einen Brief an eine Heilerin, den du bitte NICHT liest.\n\nHau drauf. Stefan",
-     "An die Sechs,\n\nBurghausen steht zu euch. Meine Ritter sind unterwegs. Stefan schickt Oger, sie sind schneller da, weil sie nicht auf der Straße bleiben.\n\nMit festem Gruß, Arne\n\nPS von Stefan: Er hat drei Fassungen von dem Brief geschrieben."
+     "An die Sechs,\n\nBurghausen steht zu euch. Meine Ritter sind unterwegs. Stefan schickt Oger, sie sind schneller da, weil sie nicht auf der Straße bleiben.\n\nMit festem Gruß, Arne\n\nPS von Stefan: Er hat drei Fassungen von dem Brief geschrieben.",
+     "Erzähler: Von Norden her blitzt es auf der Straße. Ritter in Blau und Weiß, und dahinter, viel zu laut, eine Horde Oger.\nArne: Wir haben den Brief bekommen.\nStefan: Ich hab ihn vorgelesen bekommen. Arne liest so langsam.\nArne: Ich lese gründlich.\nStefan: Wo ist der Kaiser? Ich hab extra den großen Prügel mitgenommen.",
+     "Stefan: Juli! Du lebst! Und du hast den Hut verloren!\nJuli: Erschossen. Von einer Elfe.\nStefan: Respekt.\nArne: Wir sind da, um zu helfen. Wo sollen wir hin?\nJulebär: Haltet uns die Ritter vom Leib. Den Kaiser machen wir."
     ]
    },
    {
@@ -618,7 +634,9 @@
     "wer": "Der Kaiser, Juli, Leo",
     "v": [
      "Der Kaiser: Ein Holzfäller. Elfen. Ein Zauberer auf einem Brett. Das ist die letzte Schlacht?\nJuli: Mehr haben wir nicht.\nDer Kaiser: Zu meiner Zeit hätte man sich mehr Mühe gegeben.\nLeo: Zu deiner Zeit hat man dich schlafen gelegt. Wir machen's genauso.",
-     "Der Kaiser: Wer von euch hat die Raben vertrieben?\nJuli: Ich. Mit der Axt. Ich wusst's nicht besser.\nDer Kaiser: Dann bist du der Einzige hier, der die Wahrheit sagt. Komm her und kämpf."
+     "Der Kaiser: Wer von euch hat die Raben vertrieben?\nJuli: Ich. Mit der Axt. Ich wusst's nicht besser.\nDer Kaiser: Dann bist du der Einzige hier, der die Wahrheit sagt. Komm her und kämpf.",
+     "Der Kaiser: Wer von euch hat die Raben vertrieben?\nJuli: Ich. Mit der Axt. Ich wusst's nicht besser.\nDer Kaiser: Dann bist du der Einzige hier, der die Wahrheit sagt.\nLeo: Er hat's wieder gutgemacht. Jetzt bist du dran.",
+     "Der Kaiser: Tausend Jahre habe ich geschlafen, um diese Schlacht zu schlagen.\nLeo: Dann tut's uns leid. Aber du musst noch ein bisschen weiterschlafen.\nDer Kaiser: Weiterschlafen? Ich bin gerade erst aufgestanden!\nZuzanne: Kennen wir. Es hilft nichts."
     ]
    },
    {
@@ -658,7 +676,9 @@
     "v": [
      "Vierundzwanzig. Ich habe dreimal nachgezählt.\n\nDer Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand der Wildhüterin gebracht. Lue und Kamek schlafen jetzt darauf.\n\nAm Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.\n\nGute Nacht.",
      "Vierundzwanzig Raben fliegen um den Untersberg.\n\nDie Gräfin siedet wieder Salz, mit Holz, das sie bezahlt. Die Kaiserin sitzt in Salzburg und schreibt Briefe, die keiner beantwortet. Paracelsus verkauft ein Haarwuchsmittel. Es soll wirken.\n\nJuli pflanzt. Die Elfen sehen zu und verbessern ihn. Er lässt es sich gefallen, vor allem von einer.\n\nUnd ich? Ich habe wieder hundert Jahre frei. Gute Nacht.",
-     "Der Bart ist ab, die Raben sind da, der Kaiser schläft.\n\nEr hat im Schlaf noch einmal gefragt: „Wer hat das erlaubt?“ Ich habe gesagt: „Ein Holzfäller, Majestät.“ Da hat er gelächelt. Ich habe ihn in tausend Jahren nicht lächeln sehen.\n\nDraußen pflanzen sie einen Wald. Er wird krumm und schief, sagt die kleine Elfe, und genau so soll er sein.\n\nVierundzwanzig. Gute Nacht, Majestät."
+     "Der Bart ist ab, die Raben sind da, der Kaiser schläft.\n\nEr hat im Schlaf noch einmal gefragt: „Wer hat das erlaubt?“ Ich habe gesagt: „Ein Holzfäller, Majestät.“ Da hat er gelächelt. Ich habe ihn in tausend Jahren nicht lächeln sehen.\n\nDraußen pflanzen sie einen Wald. Er wird krumm und schief, sagt die kleine Elfe, und genau so soll er sein.\n\nVierundzwanzig. Gute Nacht, Majestät.",
+     "Vierundzwanzig. Ich habe dreimal nachgezählt.\n\nDer Bart ist ab. Lue und Kamek schlafen jetzt darauf.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft.\n\nGute Nacht.",
+     "Vierundzwanzig Raben fliegen um den Untersberg. Am Hang wächst schon wieder das erste Grün.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts. Das ist die ganze Arbeit.\n\nGute Nacht."
     ]
    }
   ]
