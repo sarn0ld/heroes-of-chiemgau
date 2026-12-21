@@ -342,6 +342,13 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Getrennt davon wird geprüft (12/2026), ob Computer starke Gegner (höchste Stufen, Bosse) vor dem Angriff zu schwach einschätzen und deshalb ganze Heere verlieren; dort geht es nur um die Einschätzung, nicht um den Kampf.
 - Nach einem Bau die Schwierigkeit neu messen (`tests/schwierigkeit.js`).
 
+### Fliehende Computerhelden weichen starken Kreaturen aus (Idee, vom Spieler vorgemerkt 12/2026)
+
+- Heute darf ein fliehender Computerheld auf ein Feld neben einer Kreatur laufen (`aiFleeTile` prüft keine Wächterzone); dort beginnt sofort ein Kampf, den niemand vorher geprüft hat. So entstehen Angriffe als Unterlegener (in einer Partie des Spielers: 19 760 gegen Seraphen mit 21 456, alles verloren).
+- Gemessen (12/2026, 16 Partien „Teams hinterm Berg“, schwer/brutal bis Tag 30): 83 solche Fluchtkämpfe, 6 verloren; alle Kämpfe mit Verhältnis unter 1 waren Fluchten.
+- Idee: beim Fliehen Felder neben einer Kreatur auslassen, außer sie ist schwach. Wirkt auf allen Karten – danach die Schwierigkeit neu messen (normal, schwer, brutal).
+- „Vielleicht irgendwann“ – nicht ohne Wunsch des Spielers bauen.
+
 ## Hinten angestellt
 
 - **Andere Bilder für Truhen und Schatzorte** (Fass, Schmugglerkiste, Opferstock …) – nur Optik.
