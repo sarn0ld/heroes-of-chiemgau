@@ -1417,7 +1417,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
  L.push({t:'Zahmer Kaiser',x:18.5,y:112.2,k:'region2'},{t:'Loferer Steinberge',x:96,y:112.2,k:'region2'},{t:'Chiemgauer Alpen',x:30,y:1.2,k:'region2'}/* nicht über der Quelle des Nordtals (Kartenmitte) */);
  return towns}
 /* Inventar: Plätze nur in der Nordhälfte des Westtals gesucht (Wegentfernung ab der Nordstadt, nur innerhalb der Hälfte), put setzt jedes Objekt in alle acht Lagen
-   (4 Drehungen × Spiegelung); je Talhälfte so viel wie ein ganzes Tal von „Hinterm Berg“ plus die Zugabe TB_MEHR. Achswächter (Brücken, Tor) und Boss je Tal einmal; die Mitte in allen acht Lagen gleich */
+   (4 Drehungen × Spiegelung); je Talhälfte so viel wie ein ganzes Tal von „Hinterm Berg“ plus die Zugabe TB_MEHR. Achswächter (Brücken, Tor) und Boss je Tal einmal; die Mitte in allen vier Drehungen gleich (gespiegelt stehen andere Einheiten als Wachen, gleich stark) */
 function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,[mx,my]=TB.mid,A=my,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p,
  rI=(i,q)=>{const [x,y]=tbRot(i%W,(i/W)|0,q);return idx(x,y)},sp=i=>{const [x,y]=tbSp(i%W,(i/W)|0);return idx(x,y)},yy=i=>(i/W)|0;
  const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
@@ -2820,7 +2820,7 @@ function aiSafeStop(h,steps,th,key){if(!th.length||!steps.length||!G.players[h.o
 /* „Hinterm Berg“ (Wunsch des Spielers, 12/2026): Ein Computer kam oft nie durch den Pass – allein war kein Held stark genug für den Boss, zusammengelegt wurde nicht.
    Steht der Boss vor dem eigenen Tal noch und reichen alle Helden und Garnisonen zusammen (90 %) für die nötige Übermacht AI_BOSS_F, der Haupt-Held allein aber nicht,
    liefert das {m:Haupt-Held,b:Boss}: die anderen Helden bringen ihm dann ihre Truppen (aiHeroTurn), die Garnison holt er wie sonst auch in der Stadt ab. Sonst null. Alle Stufen außer leicht, je Tag einmal. */
-let AI_BOSS_F=2.2/* 12/2026 2,0 → 2,2 (Wunsch des Spielers): der Boss kämpft etwa 1,4-mal so stark wie seine Stärkezahl, bei genau doppelter Stärke verlor der Computer im Probekampf 73 % der Armee */,AI_BOSS_V=15000,AI_HB_BUND=true,AI_HB_EINER=true;/* let: Messungen schalten um */
+let AI_BOSS_F=2.1/* 12/2026 2,0 → 2,1 (Wunsch des Spielers: gilt auch für das veröffentlichte „Hinterm Berg“, deshalb nur ein kleiner Schritt; zwischenzeitlich 2,2): der Boss kämpft etwa 1,4-mal so stark wie seine Stärkezahl, bei genau doppelter Stärke verlor der Computer im Probekampf 73 % der Armee */,AI_BOSS_V=15000,AI_HB_BUND=true,AI_HB_EINER=true;/* let: Messungen schalten um */
 function aiPassBoss(p){const P=G.players[p];if(!bergKarte()||!AI_HB_BUND||!P.bot||pDiff(p)==='easy')return null;const key=G.day+':'+G.heroes.length;if(P._pb&&P._pb.k===key)return P._pb.v;let v=null;
  const hs=G.heroes.filter(h=>h.owner===p&&!h.stay);let m=null,ms=-1;for(const h of hs){const s=armyStr(h.army,h)*(1+0.1*h.level);if(s>ms){ms=s;m=h}}
  if(m&&pDiff(p)==='brutal'&&AI_HB_EINER&&hs.length>1)v={m,b:null};/* brutal (Wunsch des Spielers, 12/2026): sofort und immer bündeln – nur der Haupt-Held kämpft, die anderen behalten einen Trupp, sammeln ein und bringen ihm die Rekruten aus der Stadt; so gehen auch im Tal weniger Truppen verloren */

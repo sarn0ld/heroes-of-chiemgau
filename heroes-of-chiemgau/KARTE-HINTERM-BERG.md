@@ -163,14 +163,15 @@ und auf brutal nur einer von drei in die Mitte, und die Täler der Computer blie
 - Wer zuerst in der Mitte steht, sperrt die anderen aus (die KI zieht nicht in Reichweite eines übermächtigen Feindes). Arne war auf normal
   zweimal an Tag 4–5 durch (der Boss hat dort erst 4 Mann). Nicht geändert.
 
-**Geändert (nur diese Karte, nicht leicht):** Pass-Boss erst ab doppelter Stärke (`AI_BOSS_F=2.0`, seit 12/2026 2,2 – siehe unten; Rohwert `aiv` ohne Bedrohungsfaktor), dann aber wichtigstes Ziel
+**Geändert (nur diese Karte, nicht leicht):** Pass-Boss erst ab doppelter Stärke (`AI_BOSS_F=2.0`, seit 12/2026 2,1 – siehe unten; Rohwert `aiv` ohne Bedrohungsfaktor), dann aber wichtigstes Ziel
 (`AI_BOSS_V`); `aiPassBoss`: reicht keiner allein, aber alle Helden und Garnisonen zusammen (90 %), bringen die anderen Helden dem stärksten ihre Truppen;
 zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`aiHbHire`, `aiHeroCap`).
 
-**Boss-Schwelle 2,2 (12/2026, Wunsch des Spielers):** `AI_BOSS_F` 2,0 → 2,2, für beide Bergkarten. Grund: Gemessen kämpft der Boss
+**Boss-Schwelle 2,1 (12/2026, Wunsch des Spielers):** `AI_BOSS_F` 2,0 → 2,1, für beide Bergkarten. Zuerst war 2,2 gesetzt (die Nachmessung unten gilt für 2,2);
+weil die Schwelle auch für das veröffentlichte „Hinterm Berg“ gilt, wurde daraus nur ein kleiner Schritt auf 2,1 – **2,1 wird noch nachgemessen.** Grund: Gemessen kämpft der Boss
 etwa 1,4-mal so stark, wie seine Stärkezahl sagt; bei genau doppelter Stärke gewann der Computer im Probekampf 78 % und verlor
-dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nur 2,2, nicht mehr.
-**Nachgemessen** (12/2026, derselbe Stand, `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer; 2,0 über `SET='AI_BOSS_F=2.0'`, ein Lauf; 2,2 zwei Läufe):
+dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nicht mehr.
+**Nachgemessen mit 2,2** (12/2026, derselbe Stand, `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer; 2,0 über `SET='AI_BOSS_F=2.0'`, ein Lauf; 2,2 zwei Läufe):
 Boss fällt Ø Tag 30 → 32–33, verlorene Boss-Angriffe je Partie und Computer 0,06–0,14 → 0,00–0,06, selbst durch den Pass 89–94 % → 83–98 %,
 Festung fällt Ø Tag 26 → 27–28. Täler 22/25/28/25 % (2,0) bzw. 36/19/20/25 % und 27/28/17/28 % (2,2) – je 64 Partien, Schwankung.
 Nicht neu gemessen: ein Mensch gegen drei Computer (früher 52 % Siege bei 2,0, 47 % bei 2,2 – Tabelle unten).

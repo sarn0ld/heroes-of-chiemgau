@@ -16,8 +16,8 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
 - **Bewachte Brücken:** der Fluss trennt die Talhälften; hinüber (und zum Pass) geht es nur an einem Wächter vorbei.
 - **Boss wie bei „Hinterm Berg“** (`HB_BOSS`, `HB_BOSS_WOCHEN`, dieselben vier Bosse).
 - **Mitte stärker:** besetzte Festung und mehr Beute.
-- **Einrichtung:** vier feste, einheitliche Rahmen = vier Täler mit je zwei Startorten: Platz 1+5 (Blau, Lila), 2+6 (Rot,
-  Türkis), 3+7 (Grün, Gelb), 4+8 (Orange, Rosa). **Wer im selben Rahmen steht, startet im selben Tal** – keine automatische
+- **Einrichtung:** vier feste, einheitliche Rahmen = vier Täler mit je zwei Startorten: Platz 1+5 (Blau, Türkis), 2+6 (Rot,
+  Rosa), 3+7 (Gelb, Orange), 4+8 (Grün, Lila) – Farben siehe „Eigene Farbfolge der Plätze“. **Wer im selben Rahmen steht, startet im selben Tal** – keine automatische
   Verteilung, die Zeilen wandern nie; Teams sind frei (Verbündete in verschiedenen Tälern, Gegner im selben Tal erlaubt).
   „Verbündete starten zusammen“ ist nur noch die Voreinstellung (Teams 1,2,3,4,1,2,3,4). Ein leerer Platz („—“) bleibt im
   Spiel eine bewachte neutrale Stadt. In der Zeile steht die Spielerfarbe („● Rot“) statt „Spieler n“, Zugreihenfolge
@@ -41,7 +41,8 @@ Stand und Messungen der zweiten Bergkarte (12/2026). Kartenschlüssel `'teamberg
 **Fair durch Bauweise:** Es gibt nur eine halbe Vorlage – die Nordhälfte des Westtals. Die Südhälfte ist ihr Spiegelbild
 (Achse = Zeile 56), die anderen drei Täler sind Vierteldrehungen. Alle 8 Startorte sind dadurch Feld für Feld und Objekt für
 Objekt gleich (4 Drehungen × Spiegelung); unterscheiden dürfen sich nur Namen, die Boss-Art, die Art der Artefakte in der Mitte
-und – nur in der Spiegelung – die Einheit der Stufe-7-Wachen der Mitte (gleich stark, in der Drehung gleich).
+und – nur in der Spiegelung – die Einheit der vier Wachen vor Goldminen und Artefakten in der Mitte (Einhorn Stufe 6, Seraph,
+  Behemoth, Knochendrache Stufe 7; am Start gleich stark, in der Drehung gleich).
 
 - `terrTeamberg` baut das Westtal wie `terrHinterm` (Ellipsen `TB.form` mit verrauschtem Rand, `cand`/`zone` lassen Grate
   stehen), liest Rauschen aber nur über die gefaltete Zeile, rechnet reihenfolgeabhängige Schritte (sicherer Weg Stadt → Tor)
@@ -66,15 +67,15 @@ und – nur in der Spiegelung – die Einheit der Stufe-7-Wachen der Mitte (glei
   hängt nichts davon ab): Fels in Stöcken und Kämmen (`TB_FELS`), zur Mitte hin mehr, am Talrand ein Waldsaum. Fels in einem
   welligen Gürtel um den Kessel (etwa Kessel + 10) wird als Schneeberg gezeichnet (`tbSchneeMaske`, `tbSchneeberg`, Maske
   `hbWinterM` mit 1 = Winterwald, 2 = Schneeberg, auch in der Kachel-Werkstatt). Die Aussichtskanzel steht am Ende des
-  Ausläufers am Waldrand, 22,5 Felder von der Festung: sie deckt Tor, Pass, Boss und 185 Felder der Mitte auf, die Festung
-  nicht (so gewollt).
+  Ausläufers am Waldrand (Westtal Nordhälfte auf 34,48), 23,4 Felder von der Festung: mit Sichtweite 18 deckt sie Tor, Pass
+  (alle 10 Felder), Boss und 163 Felder der Mitte auf (nachgemessen 12/2026 mit der Regel von `reveal`, dx²+dy² ≤ r²+1; streng
+  im Kreis r = 18 wären es 158), die Festung nicht (so gewollt).
 - **Mitte:** Kessel `tbKessel` (Radius 15, ganz verschneit, dreh- und spiegelsymmetrisch, im ersten Achtel gerechnet).
   Je Viertel in Randnischen: zwei Goldminen, zwei Artefakte (eines die Krone der Könige); auf jeder Diagonale eine
   Doppelnische Venedigermandl → benannte Schatztruhe → Kristallmine. Frei liegend je Viertel 2× 3000 Gold, 2× 10 Kristall,
   2× 12 Holz, 2× 12 Erz, auf jeder Diagonale eine Alm. Wachen der Mitte: je Viertel fünf verschiedene Einheiten – vor
   Goldminen und Artefakten Einhorn, Seraph, Behemoth, Knochendrache (`TB_KESSEL7`, fest, gleich stark), auf der Diagonale das
-  Venedigermandl; sie wachsen nur jede zweite Woche (Merkmal `kessel`, `TB_KESSEL_WOCHEN`) – siehe „Rückmeldung nach der Partie
-  mit Diplomatie“.
+  Venedigermandl; sie wachsen nur jede zweite Woche (Merkmal `kessel`, `TB_KESSEL_WOCHEN`) – siehe „Zweite Runde“ unter „Rückmeldung nach der Partie mit Diplomatie“.
 - **Festung Reit im Winkl:** neutral, Zitadelle, Taverne, Behausungen 1–5, Garnison aus den Einheiten 1–6 ihrer Fraktion
   (`tbFestung`), `TB_FESTUNG` (1,75) × Start-Boss × Monsterfaktor der Stufe – auf „normal“ rund 25 800 Stärke (bis 12/2026 mit 2: 29 400),
   je Fraktion gleich.
@@ -151,14 +152,18 @@ Kreaturen mitzählen: jede sperrt im Mittel etwa 4–5 begehbare Felder (gemesse
 80 %). Außerhalb der Wachzonen ist jetzt alles ohne Kampf erreichbar. Tests: „Funde … 33–35 und Kreaturen 26–28“ und „ohne
 Kampf erreicht man … mindestens 78 %“ (beide gegen den alten Stand rot: 21 Funde bzw. 68,4 %).
 
-**Offen:** Fairness und Tempo nach der Änderung nicht gemessen (mehr Funde, mehr Kreaturen und offenere Täler können Boss-, Festungs-
-und Wächterzeitpunkte verschieben). Die Erzeugung der Karte dauert etwas länger (gemessen am Rechner etwa 90–180 statt 50–110 ms,
+**Fairness und Tempo** nach der Änderung: Kontrolllauf im Abschnitt „Messung“ („Nach ‚Lücken, mehr Funde, mehr Kreaturen‘“;
+nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal). Die Erzeugung der Karte dauert etwas länger (gemessen am Rechner etwa 90–180 statt 50–110 ms,
 die Suche nach Wach- und Lückenplätzen).
 
 **KI:** `aiHbHire`, `aiHeroCap` (zweiter Held ab Tag 2), `aiPassBoss`, Winterwald und die brutale Startgarnison gelten für
 beide Bergkarten. `aiPassBoss` greift erst, wenn der Torwächter gefallen ist (vorher gibt es keinen Weg zum Boss).
 
 ## Rückmeldung nach der Partie mit Diplomatie (12/2026): Wachen der Mitte
+
+> **Überholt:** Dieser Abschnitt beschreibt den Zwischenstand der ersten Runde (Kreaturen der Mitte wachsen nicht, zwei
+> Behemoths, Test „Kreaturen der Mitte wachsen nicht …“). Gültig ist „Zweite Runde“ weiter unten: fünf verschiedene
+> Einheiten, Wachstum jede zweite Woche, Test „Kreaturen der Mitte wachsen nur jede zweite Woche …“.
 
 **Was passiert war:** Der Spieler spielte Königreich mit einem Helden mit Diplomatie 3. Damals loste `landmarksTB` je Partie
 **eine** Stufe-7-Einheit für alle acht Goldminen-Wachen und eine für alle acht Artefakt-Wachen aus (auch aufgewertete Formen).
@@ -172,7 +177,7 @@ dort lieber die Garnison nicht anwachsen lassen, damit der Computer sich traut.�
 gemeint und gebaut ist: die Kreaturen der Mitte wachsen nicht.) Diplomatie als Taktik bleibt erlaubt, die Regel zum Anschließen
 (`monMood`) und die KI sind unverändert.
 
-**Was gebaut ist:**
+**Was gebaut war (Zwischenstand, überholt):**
 - **Feste Wachen verschiedener Völker** (`TB_KESSEL7`, in jedem Viertel gleich, gleiche Drehrichtung wie vorher; s<0 = erste
   Nische eines Paars, bei den Artefakten die mit der Krone):
 
@@ -197,12 +202,12 @@ gemeint und gebaut ist: die Kreaturen der Mitte wachsen nicht.) Diplomatie als T
   und alles danach entstehen mit gleicher Saat genau wie vorher (geprüft: mit festem Zufall sind bei „Teams hinterm Berg“ alle
   Objekte, Gelände und Helden gleich, nur Art und Zahl der Stufe-7-Wachen nicht; „Hinterm Berg“, Chiemgau, Haberer & Habsburger,
   Wasserburg und eine Zufallskarte bitgleich).
-- **Die Kreaturen der Mitte wachsen nicht:** die vier Stufe-7-Stapel und das Venedigermandl jedes Viertels tragen `kessel:1`;
+- **Die Kreaturen der Mitte wuchsen nicht** (überholt, jetzt jede zweite Woche): die vier Stufe-7-Stapel und das Venedigermandl jedes Viertels tragen `kessel:1`;
   `newDay` lässt Kreaturen mit diesem Merkmal beim Wochenwechsel aus. Kreaturen in den Tälern, Achswächter und Pass-Bosse wachsen
   wie bisher; „Hinterm Berg“ setzt das Merkmal nicht. Alte Spielstände ohne das Merkmal wachsen weiter wie vorher.
-- Tests: „Wachen der Mitte …“ (vier Stapel je Viertel, mindestens drei Völker, gleich stark bis auf eine Einheit, in allen vier
+- Tests damals: „Wachen der Mitte …“ (vier Stapel je Viertel, mindestens drei Völker, gleich stark bis auf eine Einheit, in allen vier
   Vierteln gleich, doppeltes Volk vor Mine und Artefakt; normal und schwer) und „Kreaturen der Mitte wachsen nicht …“ (auch
-  Gegenprobe „Hinterm Berg“ und alter Stand ohne Merkmal). Gegen den alten Stand sind beide rot.
+  Gegenprobe „Hinterm Berg“ und alter Stand ohne Merkmal; beide seit der zweiten Runde umgebaut, siehe dort).
 
 **Neue Ausgaben des Messskripts** (`tests/fairness-tb.js`, nach der Festung): wann die erste Mine der Mitte (Gold und Kristall,
 12 Stück) fällt und in wie viel Prozent der Partien; zu Beginn von Tag 21/28/35/50, wie viele dieser Minen einem Spieler gehören
@@ -219,7 +224,7 @@ Mitte (12 Minen Gold und Kristall, 20 Wachen ohne Bosse): erste Mine fällt in 1
 
 Offen: die große Messung mit den neuen Wachen (Mitte, Siege je Fraktion, Menschen-Modell mit Diplomatie) steht noch aus.
 
-### Zweite Runde (12/2026): fünf verschiedene Einheiten, langsames Wachstum, leichtere Festung, Boss ab 2,2
+### Zweite Runde (12/2026): fünf verschiedene Einheiten, langsames Wachstum, leichtere Festung, Boss ab 2,2 (jetzt 2,1)
 
 **Entscheidungen des Spielers** (wörtlich):
 1. „Es müssen nur möglichst viele verschiedene Einheiten in der Mitte stehen. Also maximal 4 gleiche wegen der Symmetrie. Die
@@ -264,13 +269,16 @@ Offen: die große Messung mit den neuen Wachen (Mitte, Siege je Fraktion, Mensch
 
 - **Festung leichter:** `TB_FESTUNG` 2 → 1,75. Garnison (Stärke ohne Held) normal 29 422 → 25 784, schwer und brutal
   39 740 → 34 764 (Pass-Boss zu Beginn: normal 22 077, schwer/brutal 26 983).
-- **Boss ab 2,2:** `AI_BOSS_F` 2,0 → 2,2 (gilt für beide Bergkarten, siehe `KARTE-HINTERM-BERG.md`). Sonst an der KI nichts.
+- **Boss ab 2,2, inzwischen 2,1:** `AI_BOSS_F` 2,0 → 2,2 (gilt für beide Bergkarten, siehe `KARTE-HINTERM-BERG.md`). Danach auf
+  Wunsch des Spielers auf 2,1 gesenkt – die Schwelle gilt auch für das veröffentlichte „Hinterm Berg“, deshalb nur ein kleiner
+  Schritt. Die Messungen in diesem Dokument sind mit 2,2 gerechnet; **2,1 wird noch nachgemessen.** Sonst an der KI nichts.
 - **Zufallsfolge unverändert:** mit festem Zufall sind Täler, Gelände, Helden und alle Objekte außerhalb der Mitte sowie die
   Plätze in der Mitte gleich wie vorher (geprüft auf normal, schwer, brutal); `CAMP_FP` und die anderen Karten unberührt.
 - Tests: „Wachen der Mitte …“ (fünf verschiedene Einheiten je Viertel, jede höchstens viermal, vier Wachen gleich stark bis auf
   eine Einheit, Krone nicht beim Stapel der niedrigsten Stufe, Drehung), „Kreaturen der Mitte wachsen nur jede zweite Woche …“
   (Tag 8/15/22/29 einzeln geprüft), Festung 1,75-fach, KI-Test „Pass-Boss erst ab 2,2-facher Stärke“ (2,05-fach kein Angriff,
-  2,25-fach Angriff). Gegen den alten Stand sind alle vier rot.
+  2,25-fach Angriff; jetzt „ab 2,1-facher Stärke“: 1,97–2,05-fach kein Angriff, 2,15–2,3-fach Angriff). Gegen den alten Stand
+  waren alle vier rot. Seit dem Code-Review prüft „Wachen der Mitte“ je Stapel genau die Stückzahl aus der Bezugsstärke.
 
 Offen: Messung mit den neuen Werten (Mitte, Festung, Boss-Zeitpunkte und Verluste) steht noch aus.
 
@@ -354,7 +362,7 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   2–8 % fliehen oder schließen sich an. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell,
   schwer/brutal.
 - **Nach „Wachen der Mitte“** (je 96 Partien, 4 Teams × 2, Computer normal, bis Tag 100; Zwischenstand = gemischte, gleich starke
-  Wachen ohne Wachstum, Garnison 2, Boss ab 2,0; Endstand = fünf Einheiten, Wachstum jede zweite Woche, Garnison 1,75, Boss ab 2,2):
+  Wachen ohne Wachstum, Garnison 2, Boss ab 2,0; Endstand = fünf Einheiten, Wachstum jede zweite Woche, Garnison 1,75, Boss ab 2,2 – gemessen mit 2,2; 2,1 wird noch nachgemessen):
 
   | | vorher | Zwischenstand | Endstand |
   |---|---|---|---|
@@ -369,6 +377,32 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
 
   Völker im Endstand je 25 % Siege. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal,
   ein Held mit Diplomatie.
+
+## Code-Review (12/2026, zweite Runde)
+
+**Geprüft und in Ordnung:** 57 Welten anderer Karten (Chiemgau, Haberer & Habsburger, Wasserburg, Hinterm Berg, Zufallskarten,
+Kampagnen) entstehen bitgleich wie vorher; 36 Welten `teamberg` symmetrisch (Drehung und Spiegelung) und dicht, auch mit
+übertriebenen Stellschrauben; alte Spielstände laden; die Kartenerzeugung dauert am Handy etwa 0,15–0,3 s länger (einmalig beim
+Start).
+
+**Behobene Befunde** (nur Tests, Doku, ein Kommentar):
+- Wackliger Test „Pass-Boss erst ab …“, Teil „bündeln“: Mit ausgelostem zweitem Helden (Märchenkönig Ludwig, Heldenbonus 1,09)
+  lag die Quote bei 0,996 und der Test war in etwa jedem dritten Start rot. Jetzt `army(1.15,2)` für beide Helden: zusammen
+  ×0,9 mindestens 2,38-fach auch bei Bonus 1,0, jeder allein höchstens 1,5-fach.
+- Taverne: zwei neue Tests – in Kampagnen keine Nachfahren-Regel (Angebot wie `heroCandidates`), und ein gemerktes Angebot mit
+  einem Freund-Nachfahren rechts wird rechts neu ausgelost, links bleibt es stehen (beide gegen den veränderten Code rot).
+- „Wachen der Mitte“ prüft je Stapel genau die Stückzahl aus der Bezugsstärke (unabhängig nachgerechnet) statt „gleich stark bis
+  auf ein Stück“; ein Stück mehr Einhorn fällt auf.
+- Inventartest: `TB.dbg.ohneFund` = 0, `TB.dbg.ohneWache` = 0, die drei Artefakte je Talhälfte verschieden und keins wie in der
+  Mitte (das Artefakt der Zugabe `TB_MEHR`, `artK[6]`).
+- Doku: Aussichtskanzel nachgemessen, Farbpaare, Stufe der Wachen, überholter Zwischenstand gekennzeichnet; Kommentar in
+  `landmarksTB` (Mitte nur in den vier Drehungen gleich).
+- Boss-Schwelle auf Wunsch des Spielers 2,2 → 2,1 (siehe „Zweite Runde“).
+
+**Bekannte Kleinigkeiten (nicht geändert):**
+- Die vier Wachen sind nur am Start gleich stark: Wachstum rundet je Stapel auf, auf „normal“ an Tag 43 Seraph 21 456 gegen
+  Einhorn 17 688.
+- Sind alle 65 anderen Namen samt Nachfahren vergeben, steht in der Taverne rechts doch ein Freund (praktisch unerreichbar).
 
 ## Offen
 
