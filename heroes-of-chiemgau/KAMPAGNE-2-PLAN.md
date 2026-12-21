@@ -1,7 +1,7 @@
 # Kampagne 2 – ausgearbeiteter Plan („Die Raben vom Untersberg“)
 
-Stand 21.12.2026. **Das ist der gültige Plan.** Geschichte, Dialoge, Heldinnen, Einheiten, Orte und Gebäude sind vom Spieler festgelegt; **gebaut ist noch nichts**.
-Die Umsetzung beginnt erst auf Wunsch des Spielers. `KAMPAGNE-2.md` ist das Protokoll aller Entscheidungen in zeitlicher Reihenfolge (bei Widerspruch gilt
+Stand 21.12.2026. **Das ist der gültige Plan.** Geschichte, Dialoge, Heldinnen, Einheiten, Orte und Gebäude sind vom Spieler festgelegt; **der Bau läuft seit 21.12.2026**
+(Volk, Karte, Gerüst, Prolog und Kapitel I stehen – technischer Plan und Stand: `KAMPAGNE-2-TECHNIK.md`). `KAMPAGNE-2.md` ist das Protokoll aller Entscheidungen in zeitlicher Reihenfolge (bei Widerspruch gilt
 dieser Plan bzw. der jüngste Eintrag dort).
 
 ## 0. Übergabe für eine neue Sitzung – wo was liegt
@@ -10,7 +10,8 @@ dieser Plan bzw. der jüngste Eintrag dort).
 |---|---|
 | Dieser Plan (gültig) | `heroes-of-chiemgau/KAMPAGNE-2-PLAN.md` |
 | Protokoll der Entscheidungen | `heroes-of-chiemgau/KAMPAGNE-2.md` |
-| **Gewählte Dialoge (gültige Texte, alle 56 Stellen)** | `entwuerfe/kampagne2-dialoge/GEWAEHLT.md` |
+| **Gewählte Dialoge (gültige Texte, Rollentausch Leo/Lina eingearbeitet; offen nur g9)** | `entwuerfe/kampagne2-dialoge/GEWAEHLT.md`; Tausch-Seite mit g9: https://claude.ai/artifact/2fG9xE6hUvKUVs6PwrjDc7 (`entwuerfe/kampagne2-dialoge/tausch/`) |
+| Technischer Umsetzungsplan und Baustand | `heroes-of-chiemgau/KAMPAGNE-2-TECHNIK.md` |
 | Rahmen, Spannungsbogen, ältere Textentwürfe | `heroes-of-chiemgau/KAMPAGNE-2-TEXTE.md` (Texte dort sind überholt, es gilt `GEWAEHLT.md`) |
 | Alle Dialogfassungen und Auswahlseite | `entwuerfe/kampagne2-dialoge/` (`dialoge.json`, `index.html`, Anpassungsskripte); Seite: https://claude.ai/artifact/475mcgY4CEgAXLxyfyctTg (nur für den Spieler; Datenbank-Sammlung `auswahl`, je Stelle `w` = Nummer der Fassung ab 0 oder `"e"` mit eigenem Text `t`, Anmerkung `n`) |
 | Bildentwürfe (WebP 512 px, zugeschnitten wie im Spiel) | `entwuerfe/bergelfen/<einheiten|helden|orte|gebaeude|objekte|zauber>/`; Übersichtsblätter `entwuerfe/bergelfen/*.jpg` |
@@ -238,6 +239,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    immer in `raster-bauen.py` ändern, mit `--einsetzen` übernehmen, `node tests/run.js bgl` laufen lassen.
    Tests: `node tests/run.js bgl`. Offen: Ausschnitte je Kapitel (mit den Kapiteln).
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
+   **Stand 21.12.2026: Gerüst, Kapitel I und Prolog gebaut** (versteckt, nur auf der Vorschau sichtbar) – Einzelheiten, Messwerte und offene Fragen in `KAMPAGNE-2-TECHNIK.md` Abschnitt 6 und 7.
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
 6. Veröffentlichen und Freischaltung erst, wenn der Spieler es will.
 

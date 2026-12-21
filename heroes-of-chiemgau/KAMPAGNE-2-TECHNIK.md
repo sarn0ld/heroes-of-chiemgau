@@ -72,15 +72,45 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 
 ## 6. Reihenfolge und Stand
 
-1. **Gerüst** (Abschnitt 2, Bausteine für Kapitel I) – in Arbeit.
-2. **Kapitel I** auf der alten Karte, Messung, Probespiel.
-3. Prolog, dann II bis VII der Reihe nach; je Kapitel: Ausschnitt als Bild zur Freigabe, bauen, messen, Probespiel.
-4. Bilder nach Bedarf je Kapitel (Knappe, Erzählbilder, Zutaten, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8.
-5. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
+1. **Gerüst – gebaut (21.12.2026).** `CAMP.raben` (versteckt: `hid`, nur Vorschau/lokal), Auswahl zweier Kampagnen (`campListe`, `campIds`, `campSichtbar`),
+   Kapitelnamen je Kampagne (`campRom`, `campKap`), ungebaute Kapitel `todo` („folgt“), Karte je Mission (`M.map`), Taverne der Elfen mit den namenlosen
+   Hüterinnen (`ELF_NEBEN`), Wolpi und Helge überspringen versteckte Kampagnen.
+2. **Kapitel I „Holz für die Gräfin“ – gebaut und gemessen.** Ausschnitt `[40,44,72,63]` der großen Karte; der Bannwald ist von Hand gemalt
+   (`raster`, erzeugt von `entwuerfe/kampagne2/kap1-bannwald.py`): Waldlager der Elfen in der Mitte, Elfenpfade zu sechs Sägewerken, jedes in einer Sackgasse hinter
+   einer Wächterin (Zuzanne, Loni, Fenja; `stay`, Dialog über `meet`) oder Tieren (`hueter`). Vom Tal führt nur ein Steig zu Zuzanne; besetzt Juli ein Sägewerk,
+   fällt der Wald im Umkreis 3 (`fell`) – erst das öffnet den Weg ins Innere und lässt die Elfen heraus. Die Elfen (Computer, „normal“, wenig Startmittel) holen
+   Sägewerke zurück, verlassen den Bannwald aber nie (`aiZone`) – Ruhpolding ist sicher. Sieg: alle sechs zugleich (`on:'hold'`).
+   Messung (`node tests/kampagne2-sim.js 100 1 45`, Menschen-Modell): Sieg 90 %, keine Niederlage, 10 % bis Tag 45 offen; Sieg im Median an Tag 25
+   (frühestens 18); Zuzanne fällt um Tag 5, Loni 9, Fenja 14, das Waldlager meist um Tag 10. Das Modell ist vorsichtiger als ein Mensch (greift Tiere erst
+   bei sechsfacher Übermacht an) – im Probespiel dürfte es schneller gehen.
+3. **Prolog „Drei Zutaten“ – gebaut.** Karte „Berchtesgadener Land“, Ausschnitt `[24,10,49,54]` (Osten: Fürstenbrunn, Marktschellenberg, Hallein, Rossfeld,
+   Ahornalm). Paracelsus ohne Stadt mit fester Truppe (40 Skelette, 18 Ghule, 8 Schemen), kein Anschluss von Kreaturen (`noJoin`), Städte verschlossen (`zu`).
+   Enzian am Rossfeld (Wölfe), Marmor am Bruch Fürstenbrunn (Haberfeldtreiber), Gamsbart hinter Fenja an der Ahornalm (einziger Weg). Sieg: alle drei im Besitz
+   (`on:'have'`). Gemessen mit Auto-Kämpfen: Paracelsus gewinnt alle drei Kämpfe nacheinander in 30 von 30 Durchgängen, im Median bleiben 60 % der Truppe
+   (mindestens 43 %). Das Menschen-Modell taugt hier nicht (läuft nicht zielgerichtet).
+4. Als Nächstes: Kapitel II „Lina und der Holzfäller“ (Raben schließen sich an, Julis Entwicklung aus I als Gegner, Heer der Gräfin), dann III bis VII.
+5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
+   der Knappe (`der-knappe`, Entwurf a; b liegt in `entwuerfe/bergelfen/helden/`), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`),
+   die drei Hüterinnen (`img/helden/hueterin-vom-bannwald` usw.).
+6. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
+
+**Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
+Namensliste gilt „alle Minen einer Art“ (`kind`); Zähler im Zieltext sind `{minen:<art>}` und `{haben:a,b,c}`; Städte einer Mission entstehen über
+`add` mit `type:'town'` (`campAddTown`) – so bekommen Parteien eine Stadt, die es auf der Karte nicht gibt (Startort außerhalb des Ausschnitts wählen, der fällt
+beim Zuschneiden weg). Missionen mit verschlossenem Wald tragen `zu:1`: `fixReach` schlägt dort nichts frei (auch nicht beim Laden). Gefällter Wald steht in
+`G.camp.vars.fell` und wird in `campUnpack` wieder eingespielt; beim Fällen bekommt `G.terr` eine neue Liste, damit Kartenbild und Werkstatt es merken (`mapKey`).
+`campHum(p)` = der Spieler der Kampagne, auch wenn ihn in Messungen der Computer führt.
+
+**Tests:** `node tests/run.js raben` (Menü, Prolog, Kapitel I: Aufbau, Ereignisse, Laden, Sieg, Computer gegen Computer, Dialoge am kleinen iPhone);
+Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem kleinen Playwright-Skript (Start über `campStart('raben',m)`, Dialoge über `#sayGo`).
 
 ## 7. Offene Fragen an den Spieler
 
 - g9: Wiedersehen von Lina und Julebär in Kapitel VII (Vorschläge auf der Tausch-Seite).
-- Eigenheit von Lina als spielbarer Heldin (Vorschlag: „Diplomatin“ – Kreaturen schließen sich eher an; Leo bleibt „Magierin“).
+- Eigenheit von Lina als spielbarer Heldin: vorläufig gebaut als „Diplomatin“ (+1 Wissen, beginnt mit Diplomatie); Leo „Magierin“ mit Enzian.
+- Die drei namenlosen Hüterinnen (Bannwald, Hoher Göll, Hintersee) für Tavernen und Computer der Elfen: Namen und Bilder recht so? In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
+- Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
+- Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
+- Der Knappe: Entwurf a oder b?
 - Freischaltung der Bergelfen online (je Gerät? müssen alle Mitspieler sie haben?).
 - Soll die zweite Kampagne erst nach der ersten wählbar sein? (Vorschlag: nein, frei wählbar.)

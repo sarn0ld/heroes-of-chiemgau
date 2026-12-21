@@ -1,6 +1,7 @@
 // Kampagne 2 („Die Raben vom Untersberg“) simulieren: Spieler 0 spielt wie ein Mensch (tests/mensch-modell.js), die Gegner nach den Missionsdaten.
 // Aufruf: node tests/kampagne2-sim.js <Partien> <Mission> [Tage=40]   (höchstens 100 Partien je Lauf; Mission = Index in CAMP.raben.ms, 1 = Kapitel I)
 // SET="…": JavaScript vor jeder Partie (Missionsdaten probeweise ändern, z. B. SET="CAMP.raben.ms[1].h[1].army=[['zirbe',30]]"); DEV=<datei.json>: Heldenentwicklung aus früheren Kapiteln.
+// MON=<Übermacht>: ab welcher Übermacht das Modell Monster angreift (Vorgabe 6; für Missionen ohne Nachschub, in denen Kämpfe Pflicht sind, etwa 2.5).
 // Misst: Ausgang (Sieg/Niederlage mit Grund, Tag), an welchem Tag wie viele Minen der Zielart besetzt waren, wann welcher Wächter fiel, Stärke beider Seiten an Tag 7/14/21, Stadtverlust.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
 const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||1),TAGE=+(process.argv[4]||40);
@@ -8,11 +9,11 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
 (async()=>{const b=await chromium.launch(),t0=Date.now(),res=[];let next=0;const code=fs.readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8');
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
-  await pg.evaluate(c=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(c)},code);
+  await pg.evaluate(([c,mon])=>{window.MENSCH_MON=mon;window.MENSCH_REF=0.7;(0,eval)(c)},[code,+process.env.MON||6]);
   while(next<N){next++;const r=await pg.evaluate(async([M,SET,DEV,TAGE])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.stringify(CAMP.raben.ms[M]);if(SET)(0,eval)(SET);
     campBuild('raben',M,DEV);const C0=CAMP.raben.ms[M];G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p&&!h.stay).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
-    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),stay=G.heroes.filter(h=>h.stay).map(h=>baseName(h.name)),kind=((C0.ev||[]).find(e=>e.on==='hold')||{}).kind||'wood';
+    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),stay=G.heroes.filter(h=>h.stay).map(h=>baseName(h.name)),kind=((C0.ev||[]).find(e=>e.on==='hold')||{}).kind||'wood',hab=(C0.ev||[]).find(e=>e.on==='have'&&e.win);
     const out={end:null,minen:{},fall:{},lostTown:null,foeTown:null,s:{},lv:null,h0:{}};
     const _ce=campEnd;campEnd=async function(win,said,why){if(!out.end)out.end={win:!!win,why:why||(win?'sieg':'niederlage'),day:G.day};return _ce.apply(this,arguments)};
     /* Ereignisse laufen im Spiel nur am Zug eines Menschen: vor dem Zug von Spieler 0 campTurn ausführen (wie tests/kampagne-sim.js) */
@@ -21,7 +22,9 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
     while(!fin&&G.day<TAGE&&!G.over&&Date.now()-t1<90000){await new Promise(r=>setTimeout(r,10));const d=G.day;if(d===d0)continue;d0=d;
      out.minen[d]=G.objs.filter(o=>o.type==='mine'&&o.kind===kind&&o.owner===0).length;for(const n of stay)if(out.fall[n]==null&&!G.heroes.some(h=>baseName(h.name)===n))out.fall[n]=d;
      if(out.lostTown==null&&home&&home.owner!==0)out.lostTown=d;const ft=G.objs.filter(o=>o.type==='town'&&o.key==='Waldlager')[0];if(out.foeTown==null&&ft&&ft.owner===0)out.foeTown=d;
-     if([3,5,7,10,14,21,28].includes(d))out.s[d]=[str(0),str(1)];const j=G.heroes.find(h=>h.owner===0);if(j)out.lv=j.level;out.h0[d]=G.heroes.filter(h=>h.owner===0).length}
+     if(hab&&!out.end&&new Set(G.heroes.filter(h=>h.owner===0).flatMap(h=>h.arts).filter(a=>hab.arts.includes(a))).size>=hab.n){out.end={win:true,why:'Ziel erreicht: '+(hab.id||'have'),day:d};G.over=true}/* Ziel „Gegenstände besitzen“: das Spiel prüft es nur für Menschen */
+     if(!out.end&&!G.heroes.some(h=>h.owner===0)&&!G.objs.some(o=>o.type==='town'&&o.owner===0)){out.end={win:false,why:'alle Helden und Städte verloren',day:d};G.over=true}
+     if([3,5,7,10,14,21,28].includes(d))out.s[d]=[str(0),str(1)];const j=G.heroes.find(h=>h.owner===0);if(j){out.lv=j.level;out.arm=Math.round(armyStr(j.army,j))}out.h0[d]=G.heroes.filter(h=>h.owner===0).length}
     out.day=G.day;campEnd=_ce;aiTurn=_at;CAMP.raben.ms[M]=(0,eval)('('+Ms+')');return out},[M,process.env.SET||'',DEVJ,TAGE]).catch(e=>({err:String(e)}));
    await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
@@ -36,4 +39,5 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
  const names=[...new Set(ok.flatMap(r=>Object.keys(r.fall)))];console.log('Wächter gefallen (Median Tag, Anteil):',names.map(n=>`${n}: ${med(ok.map(r=>r.fall[n]))} (${ok.filter(r=>r.fall[n]!=null).length}/${ok.length})`).join(' · ')||'-');
  console.log('Stärke Spieler gegen Gegner (Median):',DAYS.map(d=>`T${d}: ${med(ok.map(r=>r.s[d]&&r.s[d][0]))}/${med(ok.map(r=>r.s[d]&&r.s[d][1]))}`).join('  '));
  console.log('Stadt verloren:',ok.filter(r=>r.lostTown!=null).length,'· Waldlager erobert:',ok.filter(r=>r.foeTown!=null).length,'(Median Tag',med(ok.map(r=>r.foeTown))+')','· Stufe des Helden am Ende (Median):',med(ok.map(r=>r.lv)));
+ console.log('Stärke des ersten Helden am Ende (Median):',med(ok.map(r=>r.arm)));
  console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();
