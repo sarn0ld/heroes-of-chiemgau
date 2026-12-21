@@ -415,6 +415,43 @@ rundere Flecken), `streu` (feste Streuung je Feld, zerrissenere Ränder), `rand`
 Stadtring, `TB.pfad` ohne Sumpf, Steig/Pfad Erde, Bucht Wiese, mindestens 40 Flecken, Median 2–6, größter ≤ 40) – gegen den alten
 Stand rot. Bestehende Tests unverändert grün.
 
+### Sand nur am Wasser (12/2026)
+
+**Wunsch des Spielers:** „Dort, wo Sand ist, muss auch irgendwo in der Nähe rundherum angrenzend 1 oder 2 Felder Wasser sein. Oder 3
+oder 4. Sonst passen die Kampfhintergründe nicht.“ (Ein Kampf auf Sand zeigt den Ufer-Hintergrund `k_sand`, gewählt nach dem Feld
+des Angreifers in `battleBg`.) Vorher lagen 13 der 15 Sandflecken je Hälfte ohne Wasser in der Wiese oder am Waldrand.
+
+**Regel** (im Bodenarten-Block von `terrTeamberg`): Jeder Sandfleck (über Kanten oder Ecken zusammenhängend) berührt Wasser.
+Die Begehbarkeit bleibt: Wasser entsteht nur aus unbegehbaren Feldern, deren acht Bilder (Drehungen × Spiegelung) alle umwandelbar
+sind (`umw`): Wald oder Fels, nicht `fels` (Grat, Eckfels, Pass und sein Fels, Brücken-/Flussfels, Gipfel, Kesselnischen), nicht
+Mitte/Pass (`own` ≥ 4) und nicht näher als `TB.rad`+8 an der Festung, keine Flussinsel, nicht am Kartenrand, nicht neben einer
+Gipfel-Beschriftung. 1. Sand wird nur noch höchstens zwei Felder von Wasser oder einem umwandelbaren Feld gewählt; ein Fleck bleibt
+nur, wenn er schon Wasser berührt oder Platz für mindestens die Hälfte seines Tümpels hat – sonst entfällt er und weitere Felder
+werden nachgezogen (in kleinen Schritten), bis der Anteil steht. 2. Jeder Fleck ohne Wasser bekommt einen Tümpel: bis 2 Sandfelder
+1 Wasserfeld, bis 5 zwei, bis 9 drei, sonst vier; Kern ist das umwandelbare Nachbarfeld mit den meisten Sandnachbarn (Wald vor Fels
+– Felsbilder verdecken ein einzelnes Wasserfeld fast ganz), dann wächst er über Kanten (kompakt, nah am Sand). Liegt ein Fleck
+schon an einem eben angelegten Tümpel, bekommt er keinen eigenen. Alles in der Vorlage bestimmt und in alle acht Lagen gesetzt
+(Tümpel stehen also überall an derselben Stelle, auch wo die Zierde Wald/Fels sonst je Tal verschieden ist); keine Zufallszahlen.
+Die Tümpel werden ganz am Ende angelegt, nach Sumpf, Erde und Pflaster – sie ziehen keinen Sumpf, Sand oder Erde nach sich und
+zählen nicht als Fluss oder See. `TB.tuempel` = Felder je Tümpel in der Vorlage, `TB.tuempelM` = alle Tümpelfelder.
+
+**Ergebnis** (Saat der Karte, je Hälfte, alle acht gleich): Sand 80 Felder = 10,9 % wie vorher (die meisten Wiesenfelder liegen
+ohnehin höchstens zwei Felder vom Waldrand), 13 Sandflecken (vorher 15; 8er-Nachbarschaft, Größen 1–17, Median 4): 2 am Fluss/See,
+11 an einem Tümpel. 10 Tümpel mit zusammen 22 Wasserfeldern (Größen 1, 1, 1, 2, 2, 2, 2, 3, 4, 4), über alle acht Lagen 175 aus
+Wald, eines aus Fels. Begehbare Felder je Hälfte unverändert 731; mit festem Zufall sind alle Objekte und Beschriftungen bitgleich zu vorher,
+die anderen Karten ebenso.
+
+**Wasser wird sonst nirgends anders behandelt als Wald/Fels**, geprüft: `landmarksTB` (nur `pas`, Brücken, Straßen), Wegsuche
+und `hbDist` (nur begehbar), `reveal`/Kanzel/Plattform (Sicht ohne Gelände), Winter- und Schneemaske (`hbWinter` nur Wald am
+Schnee, `tbSchneeMaske` nur Fels – Tümpel liegen weit weg vom Kessel), `fixReach` (rechnet Wasser teurer, greift aber nur bei
+abgeschnittenen Gebieten, und es bleibt alles erreichbar), `genWorld` (kein Freischlagen auf Bergkarten). Im Bodenarten-Block
+selbst fragen `flussW`/`seeW`/`wald` nur vor dem Anlegen der Tümpel.
+
+**Test:** „Sand nur am Wasser – …“ (jeder Sandfleck jeder Hälfte berührt Wasser, Tümpel 1–4 Felder, achtmal so viele
+Tümpelfelder wie in der Vorlage und Feld für Feld in allen acht Lagen, keiner auf Grat/Eckfels/Pass/Mitte/Rand, jeder am Sand,
+731 begehbare Felder je Hälfte, kein Objekt auf Wasser) – gegen den alten Stand rot (13 von 15 Flecken je Hälfte ohne Wasser).
+Zielbereich Sand im Bodenarten-Test 9–14 → 7–12 % (Sand nur am Wasser; lieber weniger Sand als Sand ohne Wasser).
+
 ### Pflaster um die Städte (12/2026)
 
 Wunsch des Spielers: Steinplatten um die Städte wie auf den Zufallskarten („das würde hübsch aussehen“). Um jede Talstadt sind die

@@ -2382,13 +2382,35 @@ T('teams hinterm berg: Bodenarten – Sand, Erde und Sumpf in vielen kleinen Fle
   const fl=[],seen=new Uint8Array(N);for(let i=0;i<N;i++){if(halb[i]!==0||!TB.boden||!TB.boden[i]||seen[i])continue;let q=[i],n=0;seen[i]=1;while(q.length){const u=q.pop();n++;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const v=idx(u%W+dx,((u/W)|0)+dy);if(!seen[v]&&halb[v]===0&&TB.boden[v]&&T[v]===T[i]){seen[v]=1;q.push(v)}}}fl.push(n)}fl.sort((a,b)=>a-b);
   return {ant,art,ring,kante,eckeP,pfad,pfadSumpf,steig:feste(TB.steig,'dirt'),weg:feste([...TB.sichtWeg,TB.platt],'dirt'),bucht:feste(TB.bucht,'grass'),fl,dbg:TB.dbg}})()`);
  const a=r.ant[0];
- ok(a.sand>=9&&a.sand<=14,'Sand '+a.sand+' % (Ziel 9–14)');ok(a.dirt>=11&&a.dirt<=16,'Erde '+a.dirt+' % (Ziel 11–16)');ok(a.swamp>=5&&a.swamp<=9,'Sumpf '+a.swamp+' % (Ziel 5–9)');ok(a.grass>=60&&a.grass<=75,'Wiese '+a.grass+' %');
+ ok(a.sand>=7&&a.sand<=12,'Sand '+a.sand+' % (Ziel 7–12: Sand nur noch am Wasser, lieber weniger als ohne Wasser – gemessen 10,9 %)');ok(a.dirt>=11&&a.dirt<=16,'Erde '+a.dirt+' % (Ziel 11–16)');ok(a.swamp>=5&&a.swamp<=9,'Sumpf '+a.swamp+' % (Ziel 5–9)');ok(a.grass>=60&&a.grass<=75,'Wiese '+a.grass+' %');
  eq(r.ant.map(x=>JSON.stringify(x)).join(' '),Array(8).fill(JSON.stringify(a)).join(' '),'Anteile je Hälfte verschieden');
  eq(r.art.join(' '),'','Bodenart nicht Feld für Feld in allen acht Lagen gleich');eq(r.dbg.konflikt,0,'Konflikt beim Übertragen');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
  eq(r.ring.join(' '),'','Ring um die Talstädte nicht ganz Wiese oder Pflaster');eq(r.kante.join(' '),'','Pflaster fehlt an den vier Kanten der Talstädte (Steinplatten wie auf Zufallskarten)');eq(new Set(r.eckeP).size,1,'Pflaster-Ecken je Talstadt verschieden: '+r.eckeP);ok(r.eckeP[0]<4,'Pflaster nicht rundlich (alle vier Ecken): '+r.eckeP[0]);ok(r.pfad>10,'sicherer Weg fehlt');eq(r.pfadSumpf,0,'Sumpf auf dem sicheren Weg Stadt → Tor');
  eq(r.steig,0,'Steig nicht überall Erde');eq(r.weg,0,'Pfad zur Plattform nicht überall Erde');eq(r.bucht,0,'Bucht nicht überall Wiese');
  /* kleinteilig: viele Flecken, typisch wenige Felder, keine großen Zonen */
  const med=r.fl[r.fl.length>>1],max=r.fl[r.fl.length-1];ok(r.fl.length>=40,'nur '+r.fl.length+' Flecken');ok(med>=2&&med<=6,'typische Fleckgröße '+med);ok(max<=40,'größter Fleck '+max+' Felder ('+r.fl.join()+')')});
+T('teams hinterm berg: Sand nur am Wasser – jeder Sandfleck jeder Talhälfte berührt Fluss, See oder einen Tümpel (1–4 Felder, nur aus Wald oder Fels), Tümpel in allen acht Lagen gleich, begehbare Felder unverändert, kein Wasser auf Grat, Eckfels, Pass, Mitte oder Kartenrand',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,H=G.H,N=W*H,halb=TB.halb,T=G.terr,pas=i=>TER[T[i]].p,[mx,my]=TB.mid,M=TB.tuempelM||new Uint8Array(N);
+  const rot=([x,y])=>[W-1-y,x],sp=([x,y])=>[x,H-1-y],gs=[];for(let q=0;q<4;q++)for(const s of [0,1])gs.push(p=>{if(s)p=sp(p);for(let k=0;k<q;k++)p=rot(p);return p});
+  /* Sandflecken (über Kanten oder Ecken zusammenhängend) je Hälfte: wie viele berühren kein Wasser */
+  const ohne=[],nFl=[];for(let h=0;h<8;h++){const seen=new Uint8Array(N);let n=0,o=0;for(let i=0;i<N;i++){if(halb[i]!==h||T[i]!=='sand'||seen[i])continue;n++;const f=[i];seen[i]=1;let nass=false;
+    for(let k=0;k<f.length;k++){const u=f[k];for(const [dx,dy] of D8){if(!inMap(u%W+dx,((u/W)|0)+dy))continue;const v=idx(u%W+dx,((u/W)|0)+dy);if(T[v]==='water')nass=true;if(!seen[v]&&T[v]==='sand'){seen[v]=1;f.push(v)}}}
+    if(!nass){o++;if(ohne.length<6)ohne.push(h+':'+(i%W)+','+((i/W)|0)+' ('+f.length+' Felder)')}}nFl.push(n+'/'+o)}
+  /* Tümpel der Vorlage: Größen, je Lage dieselben Felder, nichts Geschütztes */
+  const tl=TB.tuempel||[],gr=tl.map(t=>t.length),lage=[],schutz=[];let nM=0;for(let i=0;i<N;i++)if(M[i]){nM++;if(T[i]!=='water')lage.push('kein Wasser@'+(i%W)+','+((i/W)|0))}
+  for(const t of tl)for(const c of t){const x=c%W,y=(c/W)|0;
+   for(const g of gs){const [u,v]=g([x,y]),j=idx(u,v);if(!M[j]||T[j]!=='water')lage.push(x+','+y+'→'+u+','+v);if(u<1||v<1||u>W-2||v>H-2||TB.own[j]>=4||Math.hypot(u-mx,v-my)<=TB.rad+8)schutz.push('Rand/Mitte/Pass@'+u+','+v)}
+   if(y-x<2||x+y<=TB_ECKFELS+3)schutz.push('Grat/Eckfels@'+x+','+y)}
+  /* Felder neben einem Sandfleck der Vorlage: jeder Tümpel berührt Sand */
+  const amSand=tl.filter(t=>!t.some(c=>D8.some(([dx,dy])=>T[idx(c%W+dx,((c/W)|0)+dy)]==='sand'))).length;
+  const felder=[0,1,2,3,4,5,6,7].map(s=>T.filter((t,i)=>halb[i]===s&&TER[t].p).length);
+  return {ohne,nFl,gr,nM,lage:lage.slice(0,6),nLage:lage.length,schutz:schutz.slice(0,6),amSand,felder,objW:G.objs.filter(o=>T[idx(o.x,o.y)]==='water').length,dbg:TB.dbg}})()`);
+ eq(r.ohne.join(' '),'','Sandflecken ohne Wasser daneben (Hälfte:Feld) – Flecken je Hälfte/davon ohne Wasser: '+r.nFl.join(' '));
+ ok(r.nFl.every(x=>x===r.nFl[0])&&parseInt(r.nFl[0])>=8,'Sandflecken je Hälfte: '+r.nFl.join(' '));
+ ok(r.gr.length>=3&&r.gr.every(n=>n>=1&&n<=4),'Tümpel je Hälfte 1–4 Felder: '+r.gr.join());eq(r.nM,8*r.gr.reduce((a,b)=>a+b,0),'Tümpelfelder nicht genau achtmal die der Vorlage');
+ eq(r.lage.join(' '),'','Tümpel nicht in allen acht Lagen gleich ('+r.nLage+')');eq(r.schutz.join(' '),'','Tümpel auf geschütztem Feld');eq(r.amSand,0,'Tümpel ohne Sand daneben');
+ eq(r.felder.join(),'731,731,731,731,731,731,731,731','begehbare Felder je Talhälfte (Tümpel nur aus Wald oder Fels)');eq(r.objW,0,'Objekt auf Wasser');eq(r.dbg.konflikt,0,'Konflikt');eq(r.dbg.spiegel,0,'Spiegel')});
 T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ plus die Zugabe TB_MEHR (Funde und ihre Wächter, keine Minen) und Ecke/Diagonale (Alm, Artefakt mit Wache, Aussichtsplattform), mindestens dessen Fläche (höchstens das 1,4-Fache) und dichter Verteiltes als dort; die drei Linden lehren überall denselben starken Zauber',async pg=>{
  const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?(o.view===TB_PLATTFORM&&/^Aussichtsplattform /.test(o.name||'')?'plattform':'kanzel'):/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
   const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return c},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
