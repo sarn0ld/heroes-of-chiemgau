@@ -353,6 +353,22 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   (vorher 8–9), Boss fällt um Tag 26 (vorher 30), Festung um Tag 50 (vorher 51). Achswächter fallen zu 92–98 % im Kampf,
   2–8 % fliehen oder schließen sich an. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell,
   schwer/brutal.
+- **Nach „Wachen der Mitte“** (je 96 Partien, 4 Teams × 2, Computer normal, bis Tag 100; Zwischenstand = gemischte, gleich starke
+  Wachen ohne Wachstum, Garnison 2, Boss ab 2,0; Endstand = fünf Einheiten, Wachstum jede zweite Woche, Garnison 1,75, Boss ab 2,2):
+
+  | | vorher | Zwischenstand | Endstand |
+  |---|---|---|---|
+  | Pass-Boss fällt (Ø Tag) | 26 | 26 | 30 |
+  | Festung fällt (Ø Tag, frühestens) | 50 (25) | 39 (17) | 39 (29) |
+  | erste Mine der Mitte (Ø Tag) | – | 23 | 25 |
+  | Minen der Mitte Tag 28 / 35 / 50 (von 12) | – | 2,8 / 6,3 / 8,6 | 1,8 / 4,8 / 8,6 |
+  | Wachen der Mitte weg Tag 35 / 50 (von 20), davon ohne Kampf | – | 14,0 / 18,9 (1,0 / 1,1) | 11,1 / 19,0 (0,5 / 0,8) |
+  | Talhälften | 25 : 25 % | 25 : 25 % | 25 : 25 % |
+  | je Tal West/Ost/Nord/Süd | 21/27/31/21 % | 26/20/26/28 % | 26/22/31/21 % |
+  | Stärke je Startort Tag 14 | 93–103 % | 94–105 % | 94–106 % |
+
+  Völker im Endstand je 25 % Siege. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal,
+  ein Held mit Diplomatie.
 
 ## Offen
 

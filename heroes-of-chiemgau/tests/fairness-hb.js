@@ -3,7 +3,7 @@
 // Aufruf: node tests/fairness-hb.js <Partien> [Stufe] [Höchsttag] [dreh]   – mit „dreh“ wandern auch die Täler durch die Sitzplätze (trennt Tal von Zugreihenfolge); die Fraktionen wandern je Partie ein Tal weiter (sonst misst man die Fraktion statt des Tals)
 const {chromium}=require('playwright'),path=require('path'),url=require('url');
 const n=+(process.argv[2]||8),diff=process.argv[3]||'normal',maxDay=+(process.argv[4]||100),dreh=process.argv[5]==='dreh',bossN=+(process.env.BOSS||0);
-(async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
+(async()=>{const b=await chromium.launch({args:["--allow-file-access-from-files"]})/* wie fairness-tb.js: unter file:// meldet die Kachel-Werkstatt sonst „Non-origin-clean ImageBitmap“ */;const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   if(process.env.MENSCH){const [m,r,bo]=process.env.MENSCH.split(',');await pg.evaluate(([m,r,c,bo,ein,arne])=>{window.MENSCH_MON=+m;window.MENSCH_REF=+r;window.MENSCH_BOSS=+bo||0;window.MENSCH_ALLE=ein?0:1;window.MENSCH_EIN=ein;window.MENSCH_ARNE=arne;(0,eval)(c)},[m,r,require('fs').readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8'),bo,!!process.env.EIN,!!process.env.ARNE])}

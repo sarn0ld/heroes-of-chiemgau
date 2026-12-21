@@ -169,7 +169,11 @@ zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`ai
 
 **Boss-Schwelle 2,2 (12/2026, Wunsch des Spielers):** `AI_BOSS_F` 2,0 → 2,2, für beide Bergkarten. Grund: Gemessen kämpft der Boss
 etwa 1,4-mal so stark, wie seine Stärkezahl sagt; bei genau doppelter Stärke gewann der Computer im Probekampf 78 % und verlor
-dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nur 2,2, nicht mehr. Nachmessung steht noch aus.
+dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nur 2,2, nicht mehr.
+**Nachgemessen** (12/2026, derselbe Stand, `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer; 2,0 über `SET='AI_BOSS_F=2.0'`, ein Lauf; 2,2 zwei Läufe):
+Boss fällt Ø Tag 30 → 32–33, verlorene Boss-Angriffe je Partie und Computer 0,06–0,14 → 0,00–0,06, selbst durch den Pass 89–94 % → 83–98 %,
+Festung fällt Ø Tag 26 → 27–28. Täler 22/25/28/25 % (2,0) bzw. 36/19/20/25 % und 27/28/17/28 % (2,2) – je 64 Partien, Schwankung.
+Nicht neu gemessen: ein Mensch gegen drei Computer (früher 52 % Siege bei 2,0, 47 % bei 2,2 – Tabelle unten).
 
 **Messung normal** (`EIN=1 TEAM=1 MENSCH=6,0.7,1.7 node tests/fairness-hb.js 100 normal 50`: ein „Mensch“ mit Königreich gegen drei verbündete Computer, je 100 Partien;
 und `node tests/fairness-hb.js 64 normal 100 dreh`: vier Computer). Je Computer: selbst durch den Pass / verlorene Boss-Angriffe je Partie / Minen Tag 14:
