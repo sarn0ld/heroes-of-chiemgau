@@ -1443,10 +1443,30 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
    for(let i=0;i<W*H;i++)if(halb[i]===0&&TB.pfad[i]&&T[i]==='swamp'){setze(i,'dirt');sumpf--;erde++}/* der sichere Weg führt trockenen Fußes am Seeufer entlang (ein Erdpfad durchs Sumpfufer) */
    const wahl=(soll,wert,darf)=>{const c=hf.filter(i=>T[i]==='grass'&&darf(i)).map(i=>[wert(i),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);return c.slice(0,Math.max(0,Math.round(soll))).map(e=>e[1])};
    for(const i of wahl(B.swamp*n-sumpf,i=>nu[i]+B.streu*streu(i)+(nah(i,2,seeW)?.22:nah(i,1,flussW)?.12:0),i=>!TB.pfad[i]&&!keep[i]))setze(i,'swamp');
-   for(const i of wahl(B.sand*n,i=>ns[i]+B.streu*streu(i)+(nah(i,2,flussW)?.2:0),()=>true))setze(i,'sand');
+   /* Sand nur am Wasser (Wunsch des Spielers 12/2026: „Dort, wo Sand ist, muss auch … angrenzend 1 oder 2 Felder Wasser sein. Oder 3 oder 4. Sonst passen die Kampfhintergründe nicht“ – ein Kampf auf Sand zeigt das Ufer):
+      jeder Sandfleck (über Kanten oder Ecken zusammenhängend) berührt Fluss, See oder einen Tümpel. Tümpel entstehen nur aus unbegehbaren Feldern (Wald, Fels), deren acht Bilder alle umwandelbar sind (umw):
+      nicht Grat, Eckfels, Pass, Brückenfels, Flussufer-Fels, Gipfel (fels), nicht Mitte/Kesselrand, nicht Flussinsel, nicht am Kartenrand. Sandfelder nur höchstens zwei Felder von Wasser oder umw; Flecken ohne Berührung entfallen
+      (dafür werden weitere Felder nachgezogen, bis der Anteil steht oder keine mehr übrig sind). Keine Zufallszahlen; Tümpel erst ganz am Ende, ohne Sumpf, Sand oder Erde nach sich zu ziehen (zählen nicht als Fluss oder See) */
+   const bild=j=>{const b=[];for(const k of [j,sp(j)])for(let q=0;q<4;q++)b.push(rI(k,q));return b},gip=TB.gipfel.flatMap(([x,y])=>[[x,y],[x,H-1-y]]),umw=new Uint8Array(W*H);
+   for(let j=0;j<W*H;j++){const x=j%W,y=yy(j);if(y>A||x>y+1||pas(j)||T[j]==='water'||insel[j]||insel[sp(j)]||!nah(j,1,v=>halb[v]===0)||gip.some(([gx,gy])=>Math.max(Math.abs(x-gx),Math.abs(y-gy))<=1))continue;
+    if(bild(j).every(k=>{const kx=k%W,ky=yy(k);return kx>0&&ky>0&&kx<W-1&&ky<H-1&&!pas(k)&&T[k]!=='water'&&!fels[k]&&own[k]<4&&Math.hypot(kx-mx,ky-my)>TB.rad+8}))umw[j]=1}
+   const kont=j=>T[j]==='water'||umw[j]===1,n8=(i,f)=>D8.some(([dx,dy])=>inMap(i%W+dx,yy(i)+dy)&&f(idx(i%W+dx,yy(i)+dy))),
+    flecken=S=>{const seen=new Uint8Array(W*H),out=[];for(const i of S){if(seen[i])continue;const f=[i];seen[i]=1;for(let k=0;k<f.length;k++){const u=f[k];for(const [dx,dy] of D8){if(!inMap(u%W+dx,yy(u)+dy))continue;const v=idx(u%W+dx,yy(u)+dy);if(!seen[v]&&S.has(v)){seen[v]=1;f.push(v)}}}out.push(f)}return out};
+   const sandC=hf.filter(i=>T[i]==='grass'&&nah(i,2,kont)).map(i=>[ns[i]+B.streu*streu(i)+(nah(i,2,flussW)?.2:0),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(e=>e[1]),sollS=Math.round(B.sand*n);
+   /* Plan eines Tümpels für einen Fleck: 1–4 Wasserfelder (bis 2 Sandfelder 1, bis 5 zwei, bis 9 drei, sonst vier); Kern ist das umwandelbare Nachbarfeld mit den meisten Sandnachbarn (Wald vor Fels – Felsbilder verdecken
+      ein einzelnes Wasserfeld fast ganz), dann wächst er über Kanten (kompakt, nah am Sand). Ein Fleck ohne Wasser braucht mindestens die Hälfte davon an Platz, sonst entfällt er (kein großer Sandfleck an einer Pfütze) */
+   const D4=[[1,0],[-1,0],[0,1],[0,-1]],tGr=f=>f.length<=2?1:f.length<=5?2:f.length<=9?3:4,teichPlan=f=>{const fs=new Set(f),m=tGr(f),ok=v=>umw[v]===1&&T[v]!=='water',teich=[],ts=new Set(),
+     nb=(v,S,d)=>d.filter(([dx,dy])=>inMap(v%W+dx,yy(v)+dy)&&S.has(idx(v%W+dx,yy(v)+dy))).length,nachbarn=(L,d)=>{const c=[];for(const i of L)for(const [dx,dy] of d){if(!inMap(i%W+dx,yy(i)+dy))continue;const v=idx(i%W+dx,yy(i)+dy);if(ok(v)&&!ts.has(v)&&!c.includes(v))c.push(v)}return c};
+    let c=nachbarn(f,D8);while(teich.length<m&&c.length){let b=-1,bw=-1e9;for(const v of c){const w=(teich.length?3*nb(v,ts,D4):0)+(n8(v,j=>fs.has(j))?1+.3*nb(v,fs,D8):0)+(T[v]==='forest'?.6:0)+.5*streu(v);if(w>bw||(w===bw&&v<b)){bw=w;b=v}}
+     teich.push(b);ts.add(b);c=nachbarn(teich,D4)}return teich};
+   let sandF=[];for(let k=sollS;;){sandF=flecken(new Set(sandC.slice(0,k))).filter(f=>f.some(i=>n8(i,j=>T[j]==='water'))||teichPlan(f).length>=Math.ceil(tGr(f)/2));const z=sandF.reduce((a,f)=>a+f.length,0);if(z>=sollS||k>=sandC.length)break;k+=Math.max(1,(sollS-z)>>2)/* in kleinen Schritten: ein nachgezogenes Feld kann einen verworfenen Fleck anschließen */}
+   for(const f of sandF)for(const i of f)setze(i,'sand');
    for(const i of wahl(B.dirt*n-erde,i=>ne[i]+B.streu*streu(i)+(nah(i,1,wald)?B.rand:0),()=>true))setze(i,'dirt')
    /* Pflaster um die Städte (Wunsch des Spielers 12/2026: Steinplatten wie auf den Zufallskarten): die vier Felder an den Kanten immer, die Ecken nur zum Teil (rundlich, fest je Feld) – in der Vorlage bestimmt und in alle acht Lagen übertragen. Wegkosten wie Wiese. Die Festung in der Mitte bleibt im Schnee (die Mitte ist ganz verschneit) */
-   for(const [dx,dy] of D8){const x=st%W+dx,y=yy(st)+dy;if(!inMap(x,y))continue;const i=idx(x,y);if(T[i]==='grass'&&(!dx||!dy||streu(i)<.4))setze(i,'pflaster')}}
+   for(const [dx,dy] of D8){const x=st%W+dx,y=yy(st)+dy;if(!inMap(x,y))continue;const i=idx(x,y);if(T[i]==='grass'&&(!dx||!dy||streu(i)<.4))setze(i,'pflaster')}
+   /* Tümpel anlegen (Plan siehe teichPlan), in alle acht Lagen; Flecken, die schon am Wasser liegen (auch an einem eben angelegten Tümpel), bekommen keinen */
+   TB.tuempel=[];TB.tuempelM=new Uint8Array(W*H);for(const f of sandF){if(f.some(i=>n8(i,j=>T[j]==='water')))continue;const teich=teichPlan(f);
+    for(const b of teich)for(const k of bild(b)){T[k]='water';TB.tuempelM[k]=1}if(teich.length)TB.tuempel.push(teich);else konflikt++/* darf nicht vorkommen: jeder Fleck berührt ein umwandelbares Feld */}}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
   TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,luecken,locker,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
