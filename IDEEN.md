@@ -335,6 +335,13 @@ Beispiele:
 
 Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der Gegner)? Orte helfen dem Menschen gegen den Computer – das macht das Spiel etwas leichter.
 
+### Computer im Kampf: eine Einheit bleibt hinten bei den Fernkämpfern (Idee des Spielers, 12/2026)
+
+- Der Computer behält im Kampf eine Einheit hinten, die seine Fernkämpfer schützt.
+- **Mehr soll sich am Kampfverhalten der Computer nicht ändern** – sonst verschiebt sich die ganze Schwierigkeit (ausdrücklicher Wunsch).
+- Getrennt davon wird geprüft (12/2026), ob Computer starke Gegner (höchste Stufen, Bosse) vor dem Angriff zu schwach einschätzen und deshalb ganze Heere verlieren; dort geht es nur um die Einschätzung, nicht um den Kampf.
+- Nach einem Bau die Schwierigkeit neu messen (`tests/schwierigkeit.js`).
+
 ## Hinten angestellt
 
 - **Andere Bilder für Truhen und Schatzorte** (Fass, Schmugglerkiste, Opferstock …) – nur Optik.
