@@ -40,15 +40,15 @@ Funktionen, alte Karten unverändert); neue Kampagnen bekommen die KI-Regeln Umw
 
 | Heldin | Porträt | Art | Auftritt | Vorschlag Eigenheit |
 |---|---|---|---|---|
-| Leo | `leo_b` | Zauberin, klein, freundlich, unbeirrbar | spielbar II und VII | Magierin; Enzian: +1 Wissen |
+| Leo | `leo_i` | Zauberin, Mitte vierzig, tätowierter Streifen über den Augen, bezauberndes Lächeln, düstere Rabenzauberin mit schadenfrohem Lachen; wohnt im Zauberwald, pflegt die neun Raben | Brief II; Lehrmeisterin VI (Rabenruf); Verbündete VII | – |
 | Zuzanne | `zuzanne_g` | Kriegerin, groß, frech, Hornbrille, dunkelblond-brünett | Wächterin I; spielbar III und VII | Kriegerin; Brille: +2 Wissen (vorhanden) |
 | Fenja | `fenja_f` | Wildhüterin, klein, kräftig, tätowiert, Kater Lue und Kamek | Wächterin Prolog und I; spielbar III und VII | Jägerin; Kater: Sagentiere schließen sich eher an |
 | Loni | `loni_c` | Bogenschützin, ernst, wortkarg | Wächterin I (schießt Juli den Hut weg), III, IV (Nordsteig); Verbündete VII; Schlusswort g8 | Jägerin (vorhanden) |
-| Lina | `lina_l` | Magierin, Lehrmeisterin (Wurzelgriff), Julebärs alte Freundin, rote Kapuzenrobe | Briefe I, II; Lehrmeisterin VI; Verbündete VII | – |
-| Laura | `laura_c` | Heilerin auf der Insel im Königssee (Rabenruf), pflegt die neun Raben | Lehrmeisterin VI; Verbündete VII | – |
+| Lina | `lina_p` (Fassung mit mehr Oberweite folgt) | herzliche Diplomatin, rund 300 (für Elfen jung), neugierig auf Fremde und fremde Kulturen; vor 40 Jahren in Julebär verliebt; hell rotblond, rote Kapuzenrobe | Brief I; spielbar II und VII | Magierin; Enzian: +1 Wissen |
+| Laura | `laura_c` | Heilerin auf der Insel im Königssee (Wurzelgriff) | Lehrmeisterin VI; Verbündete VII | – |
 | Tobis Mutter | `tobis_mutter_c` | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI; Verbündete VII (die Alten greifen endlich ein) | – |
 
-Alternative, vorerst nicht verwendet: `leo_e` (Leo etwa Mitte vierzig).
+**Rollentausch (Spieler, 21.12.2026):** Leo und Lina tauschen die Plätze – Lina spielt II und VII, Leo lehrt den Rabenruf, Laura den Wurzelgriff; Reihenfolge in VI Laura → Leo → Tobis Mutter, Lina kommt in VI nicht vor. Dialoge: `entwuerfe/kampagne2-dialoge/tausch/GEWAEHLT-TAUSCH.md`. Bei Brief I prüfen, ob er zu Lina als Diplomatin passt.
 
 **Freunde:** Juli (spielbar I und VII, Computergegner in II), David und Julebär (spielbar VI und VII), Arne und Stefan (Briefe; kommen im Finale an Tag 2
 **persönlich** als verbündete Computerpartei mit Rittern und Ogern).
@@ -135,13 +135,13 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Übernahme:** Julis Entwicklung wird gespeichert (er ist in Kapitel II der Gegner). Stufengrenze 7.
 - **Texte:** a1 bis a10. Am Ende kündigt die Gräfin den Wald am Untersberg an.
 
-### Kapitel II – Leo und der Holzfäller (etwa 25 Minuten)
-- **Man spielt** Leo mit einem kleinen Elfenort; untere Einheiten (Stufe 1 bis 3), Gilde I.
+### Kapitel II – Lina und der Holzfäller (etwa 25 Minuten)
+- **Man spielt** Lina mit einem kleinen Elfenort; untere Einheiten (Stufe 1 bis 3), Gilde I.
 - **Sieg:** Juli schlagen (Computer mit seiner Entwicklung aus I, eigenes Lager). **Niederlage:** regulär oder Tageslimit – dann ist das Heer der Gräfin da.
-- **Besonders:** Rabenschwärme an den Rabenbäumen schließen sich Leo kostenlos an (b4). Das Heer der Gräfin steht als übermächtiger, langsam nachrückender
+- **Besonders:** Rabenschwärme an den Rabenbäumen schließen sich Lina kostenlos an (b4). Das Heer der Gräfin steht als übermächtiger, langsam nachrückender
   Gegner auf der Karte (b5) – ausweichen, nicht schlagen.
-- **Übernahme:** Leos Entwicklung. Stufengrenze 7.
-- **Texte:** b1 bis b7. Der Abschluss erzählt, dass die Gräfin den Wald trotzdem nimmt; neun Raben bleiben.
+- **Übernahme:** Linas Entwicklung. Stufengrenze 7.
+- **Texte:** b1 bis b7. Der Abschluss erzählt, dass die Gräfin den Wald trotzdem nimmt; neun Raben bleiben und fliegen zu Leo in den Zauberwald.
 
 ### Kapitel III – Die Wette (etwa 35 Minuten)
 - **Man spielt** Zuzanne (Berchtesgaden) und Fenja (Zauberwald); Loni steht als Wächterin in Berchtesgaden. Einheiten bis Stufe 5, Gilde II.
@@ -166,17 +166,17 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 
 ### Kapitel VI – Davids Lehre (etwa 30 Minuten, darf länger sein als Stefans Kapitel)
 - **Man spielt** David und Julebär ohne Stadt. Truppen nur von Sagentieren, die sich Julebär anschließen, und von den Lehrmeisterinnen.
-- **Sieg:** Wurzelgriff (Lina im Zauberwald; ihre Kampfprobe – dabei erfindet David die Watschn, f7), Rabenruf (Laura auf der Insel; Arnes Brief f4 weist den Weg,
-  Laura gibt den Hinweis auf Tobis Mutter, f5) und Bergschlaf (Tobis Mutter hoch am Berg, ohne Prüfung nach Davids verstottertem Kompliment, f6). Reihenfolge der
+- **Sieg:** Wurzelgriff (Laura auf der Insel; Arnes Brief f4 kommt am zweiten Tag und weist den Weg, f5), Rabenruf (Leo im Zauberwald, f9; Laura schickt zu ihr,
+  Leo gibt den Hinweis auf Tobis Mutter) und Bergschlaf (Tobis Mutter hoch am Berg, ohne Prüfung nach Davids verstottertem Kompliment, f6). Reihenfolge der
   Zauber laut Tobis Mutter und Knappe (f8): erst die Wurzeln, dann die Raben, dann der Schlaf. **Niederlage:** David oder Julebär fällt.
 - **Spannung:** kein Nachschub; jede Woche besetzen Ritter des Kaisers einen weiteren Pass; zwei Helden, drei weit entfernte Orte.
-- **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 7.
-- **Texte:** f1 bis f8.
+- **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 7. Beide Helden lernen die drei Zauber. **Offen:** Die Watschn hat ohne f7 keinen Anlass mehr (Szene vom Spieler gestrichen) – neue Stelle finden oder Zauber weglassen.
+- **Texte:** f1, f2, f4, f5, f9, f6, f8 (f3 und f7 entfallen).
 
 ### Kapitel VII – Die Schlacht am Birnbaum (etwa 55 Minuten)
-- **Man spielt** sechs Helden mit ihrer Entwicklung (Ausnahme von der Fünfergrenze): Leo, Zuzanne, Fenja, Juli, David, Julebär; dazu die drei Elfenorte.
+- **Man spielt** sechs Helden mit ihrer Entwicklung (Ausnahme von der Fünfergrenze): Lina, Zuzanne, Fenja, Juli, David, Julebär; dazu die drei Elfenorte.
   Alle Einheiten, Gilde III, der Berggeist.
-- **Verbündete Computerparteien** (Wunsch des Spielers: alle Helden kommen vor): die Elfen-Partei mit Loni, Lina, Laura und Tobis Mutter (eigener Ort, bleiben eher
+- **Verbündete Computerparteien** (Wunsch des Spielers: alle Helden kommen vor): die Elfen-Partei mit Loni, Leo, Laura und Tobis Mutter (eigener Ort, bleiben eher
   bei ihren Städten); Arne und Stefan kommen an Tag 2 persönlich mit Rittern und Ogern (g3). Teams/`ally()` gibt es schon.
 - **Sieg:** nur eines – der Kaiser schläft wieder. Er steht fest am Birnbaum; sein Trupp steht jede Runde wieder auf, bis im selben Kampf nacheinander
   **Wurzelgriff, Rabenruf und Bergschlaf** auf ihn gewirkt werden (David kann alle drei). Sisi muss nicht besiegt werden. **Niederlage:** alle Elfenorte verloren.

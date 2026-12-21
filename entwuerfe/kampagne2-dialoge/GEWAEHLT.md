@@ -1,5 +1,7 @@
 # Die Raben vom Untersberg – gewählte Dialoge
 
+**Achtung (21.12.2026): Der Spieler hat die Variante „Leo und Lina tauschen“ gewählt.** Die Stellen b2–b7, c1, f2, f4, f5, g5 und die neue f9 gelten in der Fassung aus `tausch/GEWAEHLT-TAUSCH.md`; f3 und f7 entfallen. Kapitel II heißt „Lina und der Holzfäller“.
+
 Stand: Auswahl des Spielers auf der Auswahlseite (Datenbank „auswahl“), ausgelesen am 21.12.2026. **Alle Stellen sind entschieden.** Für die Umsetzung gelten diese Texte; die Anmerkungen sind erledigt bzw. als Regieanweisung zu lesen (p1: in zwei bis drei Erzählschritte mit Bild teilen; c3: Zwischenstände nur zu bestimmten Momenten, jeder Satz einmal). Anmerkungen des Spielers stehen als Zitat darunter.
 
 ## Prolog – Drei Zutaten

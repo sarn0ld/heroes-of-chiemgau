@@ -460,3 +460,6 @@ mit der „Schlafenden Hexe“. Nur mit Erweiterung nach Süden: Steinernes Meer
 - Salige und Wildfrauen: https://en.wikipedia.org/wiki/Salige_Frau und https://www.berchtesgaden.de/sagen/die-wildfrauen-am-untersberg
 - Erzählmuster der Vorbilder (nur Muster, keine Geschichten übernehmen): neues Volk über die Kampagne einführen, ein Kapitel auf der
   Gegenseite, ein geweckter Herrscher gehorcht nicht, Startvorteil zur Wahl.
+
+
+**Rollentausch gewählt (Spieler, 21.12.2026):** Entgegen dem Beschluss vom 20.12. tauschen Leo und Lina nun doch die Plätze. Lina ist die herzliche Diplomatin (rund 300, jung, neugierig auf Fremde, vor 40 Jahren in Julebär verliebt) und spielt II und VII; Leo (Mitte vierzig, tätowierter Streifen über den Augen, Porträt `leo_i`) lehrt im Zauberwald den Rabenruf; Laura lehrt den Wurzelgriff; Reihenfolge in VI Laura, Leo, Tobis Mutter, Lina kommt dort nicht vor. Beide Helden lernen die Zauber. Lina: `lina_p` mit deutlich mehr Oberweite, nicht freizügiger als `lina_r`. Dialoge: `entwuerfe/kampagne2-dialoge/tausch/GEWAEHLT-TAUSCH.md`.
