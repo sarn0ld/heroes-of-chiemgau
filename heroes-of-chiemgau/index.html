@@ -1282,14 +1282,19 @@ const TB={W:113,H:113,seed:20271,mid:[56,56],rad:15,/* Festung genau in der Mitt
     linsenförmige Inseln verschiedener Länge (spitz an den Enden), dazwischen breite Stücke ohne Insel; Brücken (Spalten) nur auf geraden, ein Feld breiten Stücken */
  arm:[0,0,1,1,0,0,0,1,2,2,2,2,2,2,1,0,0,0,1,2,2,1],bruecke:[5,16],
  gipfel:[[13,26],[4,33],[5,44],[23,40]],alm:[[8,21],[16,50]],kanzel:[39,49],linden:[11,15],hof:[3,51],mine:[8,48],
- /* gleiche Reihenfolge wie HB.reg (Boss, Pass, See von dort); tn/kurz = Startstädte [Nordhälfte der Vorlage, Südhälfte] – nur Städte mit eigenem Stadtbild (TOWN_IMG, alle drei Fraktionen); nach der Drehung liegt die Nordhälfte der Vorlage im Nordtal im Osten, im Osttal im Süden, im Südtal im Westen; gn/an = Gipfel und Almen [Nordhälfte…, Südhälfte…] */
+ /* Ecke und Diagonale (Wünsche des Spielers 12/2026, KARTE-TEAMS-HINTERM-BERG.md „Ecken und Diagonalen“): Felder der Vorlage, das Gelände ist fest (TB.seed). Bucht in der Kartenecke (Alm, Artefakt mit
+    Wache), einziger Zugang ein schmaler Steig aus Erde durch die Bergreihen; ein Pfad durch den Wald zur Aussichtsplattform direkt am Grat der Diagonale. Alles mit y−x ≥ 2: dazwischen bleibt der Grat */
+ bucht:[[2,4],[2,5],[3,5],[2,6],[3,6],[4,6],[3,7],[4,7],[5,7],[3,8],[4,8],[5,8],[6,8],[4,9],[5,9],[6,9],[7,9],[6,10],[7,10],[8,10]],
+ steig:[[4,10],[3,11],[3,12],[4,13],[4,14],[3,15],[3,16],[4,17],[4,18]],eckAlm:[8,10],eckArt:[2,4],
+ sichtWeg:[[17,22],[18,23],[19,23],[20,24],[21,24]],platt:[22,24],
+ /* gleiche Reihenfolge wie HB.reg (Boss, Pass, See von dort); tn/kurz = Startstädte [Nordhälfte der Vorlage, Südhälfte] – nur Städte mit eigenem Stadtbild (TOWN_IMG, alle drei Fraktionen); nach der Drehung liegt die Nordhälfte der Vorlage im Nordtal im Osten, im Osttal im Süden, im Südtal im Westen; gn/an = Gipfel und Almen [Nordhälfte…, Südhälfte…]; ea = Alm in der Ecke, pl = Flurname der Aussichtsplattform [Nordhälfte, Südhälfte] */
  reg:[
-  {k:'west',tn:['Prien am Chiemsee','Aschau im Chiemgau'],kurz:['Prien','Aschau'],gn:['Kampenwand','Hochries','Heuberg','Geigelstein','Spitzstein','Klausenberg','Zellerhorn','Laubenstein'],an:['Käseralm','Priener Hütte','Frasdorfer Hütte','Steinlingalm']},
-  {k:'ost',tn:['Bad Reichenhall','Ruhpolding'],kurz:['Bad Reichenhall','Ruhpolding'],gn:['Dürrnbachhorn','Sonntagshorn','Rauschberg','Hochfelln','Unternberg','Zinnkopf','Hörndlwand','Gurnwandkopf'],an:['Röthelmoosalm','Brander Alm','Bischofsfellnalm','Kaitlalm']},
-  {k:'nord',tn:['Traunstein','Marquartstein'],kurz:['Traunstein','Marquartstein'],gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg','Friedenrath','Haberspitz','Zwölferspitz','Schnappenberg'],an:['Staudacher Alm','Piesenhausener Hochalm','Agergschwendalm','Jochbergalm']},
-  {k:'sued',tn:['Kufstein','Walchsee'],kurz:['Kufstein','Walchsee'],gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn','Unterberghorn','Wandberg','Brennkopf','Naunspitze'],an:['Gwirchtalm','Stallenalm','Ottenalm','Winkelalm']}]};
+  {k:'west',tn:['Prien am Chiemsee','Aschau im Chiemgau'],kurz:['Prien','Aschau'],gn:['Kampenwand','Hochries','Heuberg','Geigelstein','Spitzstein','Klausenberg','Zellerhorn','Laubenstein'],an:['Käseralm','Priener Hütte','Frasdorfer Hütte','Steinlingalm'],ea:['Dalsenalm','Hofalm'],pl:['Gedererwand','Riesenkopf']},
+  {k:'ost',tn:['Bad Reichenhall','Ruhpolding'],kurz:['Bad Reichenhall','Ruhpolding'],gn:['Dürrnbachhorn','Sonntagshorn','Rauschberg','Hochfelln','Unternberg','Zinnkopf','Hörndlwand','Gurnwandkopf'],an:['Röthelmoosalm','Brander Alm','Bischofsfellnalm','Kaitlalm'],ea:['Moaralm','Zwieselalm'],pl:['Predigtstuhl','Zwiesel']},
+  {k:'nord',tn:['Traunstein','Marquartstein'],kurz:['Traunstein','Marquartstein'],gn:['Hochlerch','Hochgern','Hochplatte','Rudersburg','Friedenrath','Haberspitz','Zwölferspitz','Schnappenberg'],an:['Staudacher Alm','Piesenhausener Hochalm','Agergschwendalm','Jochbergalm'],ea:['Bründlingalm','Thoraualm'],pl:['Bründling','Schnappenkirche']},
+  {k:'sued',tn:['Kufstein','Walchsee'],kurz:['Kufstein','Walchsee'],gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn','Unterberghorn','Wandberg','Brennkopf','Naunspitze'],an:['Gwirchtalm','Stallenalm','Ottenalm','Winkelalm'],ea:['Kranzhornalm','Durchholzer Alm'],pl:['Pendling','Kranzhorn']}]};
 /* Stellschrauben (let: Messungen setzen sie per SET=…): TB_WACHE = [Stufe, Faktor] der Achswächter [Brücke Talende, Brücke Talmitte, Tor]; TB_FESTUNG = Garnison der Festung als Vielfaches des Pass-Bosses zu Beginn; TB_MITTE = Faktoren der Wächter vor [Goldmine, Artefakt, Schatz mit Kristallmine] */
-let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_LUECKEN=8/* Lücken zwischen den Buchten je Talhälfte */,TB_LUECKE_MIN=5/* nur wo der Weg außen herum mindestens so viele Schritte länger ist */,TB_NISCHE=250/* bewachte Dinge eher in Nischen: Abzug je Feld, das der Wächter neu sperrt (in Hundertsteln eines Schritts) */,TB_SPERRE=0/* so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=1.75/* 12/2026 2 → 1,75: einen Ticken leichter bewaffnet (Wunsch des Spielers) */,TB_MITTE=[3,3,4],TB_KESSEL_WOCHEN=2/* Kreaturen der Mitte (kessel:1) wachsen nur alle so viele Wochen (Tag 15, 29, …; wie die Pass-Bosse) */;
+let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_LUECKEN=8/* Lücken zwischen den Buchten je Talhälfte */,TB_LUECKE_MIN=5/* nur wo der Weg außen herum mindestens so viele Schritte länger ist */,TB_NISCHE=250/* bewachte Dinge eher in Nischen: Abzug je Feld, das der Wächter neu sperrt (in Hundertsteln eines Schritts) */,TB_SPERRE=0/* so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=1.75/* 12/2026 2 → 1,75: einen Ticken leichter bewaffnet (Wunsch des Spielers) */,TB_MITTE=[3,3,4],TB_KESSEL_WOCHEN=2/* Kreaturen der Mitte (kessel:1) wachsen nur alle so viele Wochen (Tag 15, 29, …; wie die Pass-Bosse) */,TB_PLATTFORM=12/* Sichtweite der Aussichtsplattformen am Grat der Diagonalen (die Kanzel hat 18) */,TB_ECKFELS=20/* Fels in den Kartenecken bis etwa x+y ≤ so viel (Rand verrauscht) */;
 /* Wachen der Mitte von „Teams hinterm Berg“ (je Viertel gleich, s<0 = erste, s>0 = zweite Nische eines Paars; Nische 0 der Artefakte = Krone): je Viertel lauter verschiedene Einheiten
    (Wunsch des Spielers 12/2026: höchstens viermal dieselbe Einheit in der Mitte – mit Diplomatie ist die Armee dann schnell voll), die Stufe-7-Einheiten der drei Völker in Grundform
    und das Einhorn (stärkste Kreatur ohne Volk außer Bossen und dem Venedigermandl, das auf der Diagonale steht); die Krone bewacht ein Behemoth, das Einhorn eine Goldmine */
@@ -1314,7 +1319,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
  HB.reg.forEach((H0,r)=>{const R=TB.reg[r];R.q=H0.q;R.boss=H0.boss;R.pn=H0.pn;R.see=H0.see;
   R.gipfel=R.gn.map((n,k)=>{const [x,y]=TB.gipfel[k&3];return [n,...tbRot(x,k<4?y:H-1-y,R.q)]})});
  campSeeded(TB.seed,()=>{const n1=noise(W,H,6),n2=noise(W,H,4),n3=noise(W,H,7),n4=noise(W,H,5),N=(n,i)=>n[idx(i%W,Math.min(yy(i),H-1-yy(i)))]/* gefaltete Zeile: Süden = Spiegelbild des Nordens */,
-   keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),cand=new Int8Array(W*H).fill(-1),insel=new Uint8Array(W*H),luecken=[]/* Felder je Lücke zwischen den Buchten */;let konflikt=0;
+   keep=new Uint8Array(W*H),fels=new Uint8Array(W*H),cand=new Int8Array(W*H).fill(-1),insel=new Uint8Array(W*H),luecken=[]/* Felder je Lücke zwischen den Buchten */;let konflikt=0,locker=0/* aufgelockerte Waldfelder zur Diagonale */;
   T.fill('mount');
   /* Mitte: ganz verschneiter Kessel */
   for(let dy=-18;dy<=18;dy++)for(let dx=-18;dx<=18;dx++)if(tbKessel(dx,dy)){const i=idx(mx+dx,my+dy);own[i]=4;T[i]='snow'}
@@ -1380,6 +1385,23 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
     const {dx,dy}=best,seite=dx&&dy?[[dx,0],[0,dy]]/* schräg: die beiden geraden Nachbarn füllen die Treppe */:[[-dy,dx],[dy,-dx]],neu=[];
     best.zw.forEach((c,k)=>{neu.push(c);const mitte=k===best.zw.length>>1,s=N(n4,c)>.5?0:1;for(const e of mitte?[0,1]:[s]){const j=idx(c%W+seite[e][0],yy(c)+seite[e][1]);if(auf(j))neu.push(j)}});
     for(const c of neu){TB.luecke[c]=1;for(const j of [c,sp(c)]){own[j]=0;T[j]='grass';fels[j]=0}}luecken.push(neu.length)}}
+  /* Ecken und Diagonalen (Wünsche des Spielers 12/2026): vorher blieben in jeder Kartenecke 188 und auf jeder Diagonale 16 Felder schwarz, auch wenn man jedes begehbare Feld betrat.
+     1. Grat: auf der Diagonale (Grenze zum Nachbartal, dem Spiegelbild der Vorlage) bleibt von der Kartenecke bis an die Mitte durchgehend Fels stehen (je Zeile die Felder y−x = −1, 0, 1),
+        dazu die Ecke selbst (bis etwa x+y ≤ TB_ECKFELS, Rand nach dem gefalteten Rauschen). fels = die Zierde macht daraus keinen Wald (zugewachsene Talflecken werden ebenfalls Fels); in allen acht Lagen gesetzt (Tal und Nachbartal teilen sich Grat und Ecke).
+     2. Wald zur Diagonale hin etwas auflockern: Felder mit mindestens vier begehbaren Nachbarn werden Wiese (ein Durchgang, nicht neben Pfad, Steig und Bucht, mindestens zwei Felder vom Grat).
+     3. Pfad (ein Feld breit, Erde) zur Aussichtsplattform am Grat; Bucht in der Ecke (Wiese) mit Steig aus Erde (TB.bucht, TB.steig, TB.sichtWeg, TB.platt). Alles gespiegelt;
+        TB.neu merkt die neuen Felder der Vorlage (landmarksTB stellt dort nichts aus dem Inventar hin und misst die Entfernungen des Inventars ohne sie) */
+  {const acht=(i,f)=>{for(const k of [i,sp(i)])for(let q=0;q<4;q++)f(rI(k,q))},grat=i=>{if(own[i]<0||(own[i]<4&&!pas(i)&&T[i]!=='water'&&!insel[i])/* auch zugewachsene Flecken des Tals (Wald mit own 0) */){T[i]='mount';fels[i]=1}};
+   for(let k=0;k<mx;k++){if(own[idx(k,k)]===4)break;for(const e of [0,1])acht(idx(k,k+e),grat)}
+   for(let y=0;y<A;y++)for(let x=0;x<=y;x++){const i=idx(x,y);if(x+y<=TB_ECKFELS+(N(n4,i)-.5)*6)acht(i,grat)}
+   /* Pfad und Steig nur, wenn sie wirklich ans Tal anschließen (die Felder gelten für TB.seed; mit anderer Saat sonst lieber nichts als ein Weg, den fixReach durch den Grat schlüge) */
+   const anTal=([x,y])=>D8.some(([dx,dy])=>{const j=idx(x+dx,y+dy);return own[j]===0&&pas(j)});TB.mitPlatt=anTal(TB.sichtWeg[0]);TB.mitEcke=anTal(TB.steig[TB.steig.length-1]);
+   TB.neu=new Uint8Array(W*H);const neu=(xy,t)=>{const i=idx(xy[0],xy[1]);for(const j of [i,sp(i)]){own[j]=0;T[j]=t;fels[j]=0}TB.neu[i]=1},weg=[...TB.sichtWeg,TB.platt,...TB.steig,...TB.bucht].map(([x,y])=>idx(x,y));
+   const nahWeg=i=>weg.some(j=>Math.max(Math.abs(j%W-i%W),Math.abs(yy(j)-yy(i)))<=1),lock=[];
+   for(let i=0;i<W*H;i++){const x=i%W,y=yy(i);if(own[i]>=0||fels[i]||keep[i]||T[i]==='water'||insel[i]||x<2||y>A-5||y-x<3||y-x>12||Math.hypot(x-mx,y-my)<TB.rad+6||nahWeg(i))continue;
+    let n=0;for(const [dx,dy] of D8){const j=idx(x+dx,y+dy);if(own[j]===0&&pas(j))n++}if(n>=4)lock.push(i)}
+   for(const i of lock)neu([i%W,yy(i)],'grass');locker=lock.length;
+   if(TB.mitPlatt){for(const c of TB.sichtWeg)neu(c,'dirt');neu(TB.platt,'dirt')}if(TB.mitEcke){for(const c of TB.steig)neu(c,'dirt');for(const c of TB.bucht)neu(c,'grass')}}
   /* Startstadt der Nordhälfte: am gewünschten Ort, rundum frei; die Südstadt gespiegelt */
   const frei=i=>{const x=i%W,y=yy(i);return y<A-1&&own[i]===0&&pas(i)&&D8.every(([dx,dy])=>{const j=idx(x+dx,y+dy);return own[j]===0&&pas(j)})};
   let st=idx(tx,ty);{let bs=1e9;for(let y=ty-6;y<=ty+6;y++)for(let x=tx-6;x<=tx+6;x++){const i=idx(x,y);if(!frei(i))continue;const s=Math.hypot(x-tx,y-ty);if(s<bs){bs=s;st=i}}}
@@ -1409,7 +1431,7 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
     const r=Math.hypot(i%W-mx,yy(i)-my),zen=clamp((TB.rad+16-r)/12,0,1),kamm=1-2*Math.abs(n5[i]-.5),sc=.55*kamm+.45*n6[i]+.42*zen-(d[i]<=1?.5:d[i]===2?.18:0)-(r<=TB.rad+5?.22:0)/* direkt am Kessel eingestreuter Winterwald */;
     if(sc<=TB_FELS)T[i]='forest'}}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
-  TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,luecken,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
+  TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,luecken,locker,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
  TB.reg.forEach(R=>{for(const [n,x,y] of R.gipfel)L.push({t:n,x:x+.5,y:y+1.15,k:'mount'});
   const [lx,ly]=tbRot(Math.floor(TB.see[0]),Math.floor(TB.see[1]),R.q);L.push({t:R.see,x:lx+.5,y:ly+.5,k:'lake2'});
@@ -1424,13 +1446,13 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
  const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP)),INV=HB_INV;
  const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null),wahl2=TB_MEHR.map(e=>e[4]?uT(e[4]):null);/* je Partie ausgelost, in allen Tälern und Hälften gleich */
  const frei8=i=>{const x=i%W,y=yy(i);return D8.every(([dx,dy])=>!inMap(x+dx,y+dy)||!occ[idx(x+dx,y+dy)])},pnb=i=>{const x=i%W,y=yy(i);let c=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy)))c++;return c};
- const t=towns.find(o=>o.name===TB.reg[0].tn[0]),D=hbDist(idx(t.x,t.y),v=>own[v]===0&&halb[v]===0),tor=idx(TB.tor,A);let far=0;for(let i=0;i<W*H;i++)if(halb[i]===0&&own[i]===0&&D[i]<Infinity&&D[i]>far)far=D[i];
+ const t=towns.find(o=>o.name===TB.reg[0].tn[0]),D=hbDist(idx(t.x,t.y),v=>own[v]===0&&halb[v]===0),tor=idx(TB.tor,A);let far=0;for(let i=0;i<W*H;i++)if(halb[i]===0&&own[i]===0&&!TB.neu[i]&&D[i]<Infinity&&D[i]>far)far=D[i];/* ohne Bucht, Steig, Pfad und Aufgelockertes: das Inventar verteilt sich wie vorher */
  const stauch=Math.min(1.2,(far-250)/(INV[INV.length-1][1]*100))/* bis ans Ende der Hälfte verteilen, höchstens ein Fünftel weiter */;TB.dbg.far=Math.round(far);
  const put=(i,f)=>TB.reg.forEach(R=>[i,sp(i)].forEach((k,h)=>{const j=rI(k,R.q);occ[j]=1;at(j,f(R,j,h))}));/* in beide Hälften jedes Tals */
  const putA=(i,f)=>TB.reg.forEach(R=>{const j=rI(i,R.q);occ[j]=1;at(j,f(R,j))});/* auf der Achse: je Tal einmal */
  const steg=i=>{const x=i%W,y=yy(i);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const t=G.terr[idx(x+dx,y+dy)];if(t==='bridge'||t==='road')return true}return false};/* Brücken und Brückenköpfe bleiben frei */
  const pfadN=(i,r)=>{const x=i%W,y=yy(i);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(inMap(x+dx,y+dy)&&TB.pfad[idx(x+dx,y+dy)])return true;return false};/* Abstand zum sicheren Weg Stadt → Tor */
- const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&R0[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&!TB.pfad[i]&&!TB.luecke[i]&&(!block||pnb(i)>=7);
+ const ok=(i,block)=>own[i]===0&&halb[i]===0&&pas(i)&&D[i]<Infinity&&!occ[i]&&R0[i]&&frei8(i)&&!steg(i)&&Math.max(Math.abs(i%W-t.x),Math.abs(yy(i)-t.y))>2&&Math.hypot(i%W-TB.tor,yy(i)-A)>2.5&&Math.hypot(i%W-TB.tor+1,yy(i)-A+1)>3.5/* der Torzugang bleibt frei */&&!TB.pfad[i]&&!TB.luecke[i]&&!TB.neu[i]&&(!block||pnb(i)>=7);
  const streu=i=>(Math.imul(i+977,2654435761)>>>8)%160;/* fester Zufall je Feld: sonst lägen alle Funde in einer Reihe genau in Zeile und Spalte der Stadt */
  /* Weg ohne Kampf (Rückmeldung des Spielers 12/2026: nicht überall braucht man einen Helden mit Armee): Felder neben einer Kreatur und bleibende Objekte sperren, R0 = was von der Stadt aus ohne Kampf erreichbar ist
     (nur die Vorlage-Hälfte, die anderen sieben sind gleich). Eine neue Kreatur oder ein bleibendes Objekt darf davon außer den Feldern, die es selbst belegt oder bewacht, höchstens TB_SPERRE abschneiden –
@@ -1473,6 +1495,13 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
  for(const o of liste){if(!o.mon)continue;const z=o.d*100*stauch,c=funde.filter(q=>!q.w&&!q.frei&&D[q.i]>=500).map(q=>[Math.abs(D[q.i]-z)+streu(q.i)+wNeu(q.i)*TB_NISCHE,q]).sort((p,q)=>p[0]-q[0]||p[1].i-q[1].i).map(p=>p[1]);
   let fertig=false;for(const q of c){const {j,l}=wachPlatz(q.i,false);if(j>=0&&l<=TB_SPERRE){q.w=wacht(q.i,o.u,mN(o.v,o.mon[4]));fertig=true;break}}
   if(!fertig){TB.dbg.ohneFund++;const i=platz(o.d,true,0);if(i>=0){occ[i]=0;if(!zo[i]&&!pfadN(i,1)&&!lueN(i)&&verlust(i,-1)<=TB_SPERRE){occ[i]=1;put(i,()=>({type:'mon',t:o.u,n:mN(o.v,o.mon[4])}));um(i,v=>{zo[v]=1});neuR0()}}}}
+ /* Ecke und Diagonale (Wünsche des Spielers 12/2026): Aussichtsplattform am Ende des Pfads, in der Bucht der Ecke eine Alm und ein Artefakt mit Wache. Zufallsfrei (Art des Artefakts, Einheit und Stärke der Wache
+    aus dem schon Ausgelosten), damit alles danach (Mitte, Festung, Helden) gleich bleibt. Artefakt: artK[2] – alle sieben Arten sind vergeben (je Hälfte drei, in der Mitte vier), so liegen in der Hälfte vier
+    verschiedene, eins davon auch in der Mitte. Die Wache steht nach dem Schema der Hälfte: Stufe, Faktor und Einheit des bewachten Inventars, dessen Entfernung am besten zu der des Artefakts passt */
+ if(TB.mitPlatt){const i=idx(TB.platt[0],TB.platt[1]);occ[i]=1;put(i,(R,j,h)=>({type:'stone',name:'Aussichtsplattform '+R.pl[h],img:'wbg-schoene-aussicht',view:TB_PLATTFORM}));dauerhaft(i)}
+ if(TB.mitEcke){const i=idx(TB.eckAlm[0],TB.eckAlm[1]);occ[i]=1;put(i,(R,j,h)=>({type:'camp',alm:1,name:R.ea[h]}));dauerhaft(i)}
+ if(TB.mitEcke){const i=idx(TB.eckArt[0],TB.eckArt[1]),z=D[i];let b=null;for(const o of liste)if(o.g&&o.u&&(!b||Math.abs(o.d*100*stauch-z)<Math.abs(b.d*100*stauch-z)))b=o;
+  occ[i]=1;put(i,()=>({type:'art',a:artK[2]}));TB.dbg.ecke={d:Math.round(z),g:b.g,f:b.f||1,u:b.u};wacht(i,b.u,mN(b.g,b.f))}
  /* Kontrollzahl: ohne Kampf erreichbare Felder der Hälfte (bleibende Objekte zählen mit, wenn man sie von einem solchen Feld aus besuchen kann und sie nicht bewacht sind) */
  {let n=0;for(const v of hf)if(R0[v]||(blk[v]&&!zo[v]&&D8.some(([dx,dy])=>R0[idx(v%W+dx,yy(v)+dy)])))n++;TB.dbg.sicher=[n,hf.length]}
  /* Achse: Wächter auf den Brücken (Talende schwächer, Talmitte stärker) und auf dem Tor, der Boss mitten im Pass – alle stehen auf ihrem Feld und sperren es */

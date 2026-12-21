@@ -59,12 +59,14 @@ und – nur in der Spiegelung – die Einheit der vier Wachen vor Goldminen und 
   Übermacht oder schließen sich an – ohne Kampf, Flucht oder Anschluss erreicht keine Talhälfte die andere. In der Mitte des
   Passes steht der Boss (verhandelt nie).
 - **Inventar je Talhälfte = ein ganzes Tal von „Hinterm Berg“** (gemeinsame Liste `HB_INV`, 4 Gipfelkreuze, 2 Almen,
-  Aussichtskanzel, die drei Linden, Einödhof, Erzmine) **plus die Zugabe `TB_MEHR`** (seit 12/2026, siehe unten). `landmarksTB`
+  Aussichtskanzel, die drei Linden, Einödhof, Erzmine) **plus die Zugabe `TB_MEHR`** (seit 12/2026, siehe unten) **plus Ecke und
+  Diagonale** (Alm und bewachtes Artefakt in der Bucht der Kartenecke, Aussichtsplattform am Grat; siehe „Ecken und Diagonalen“). `landmarksTB`
   sucht Plätze nur in der Nordhälfte der Vorlage und setzt jedes Objekt über `put` in alle 8 Lagen. `HB_INV` bleibt unverändert,
   „Hinterm Berg“ entsteht bitgleich wie vorher.
 - **Zierde (Wünsche des Spielers 12/2026):** Täler mit Seitental und Ausläufer zum Kessel hin, verrauschter Rand, Felsköpfe im
   Tal. Welche unbegehbaren Felder Wald und welche Fels sind, ist **nicht** gespiegelt (jedes Tal sieht anders aus; im Spiel
-  hängt nichts davon ab): Fels in Stöcken und Kämmen (`TB_FELS`), zur Mitte hin mehr, am Talrand ein Waldsaum. Fels in einem
+  hängt nichts davon ab): Fels in Stöcken und Kämmen (`TB_FELS`), zur Mitte hin mehr, am Talrand ein Waldsaum – außer auf dem
+  Grat der Diagonalen und in den Kartenecken, die in allen Tälern Fels sind (`fels`, siehe „Ecken und Diagonalen“). Fels in einem
   welligen Gürtel um den Kessel (etwa Kessel + 10) wird als Schneeberg gezeichnet (`tbSchneeMaske`, `tbSchneeberg`, Maske
   `hbWinterM` mit 1 = Winterwald, 2 = Schneeberg, auch in der Kachel-Werkstatt). Die Aussichtskanzel steht am Ende des
   Ausläufers am Waldrand (Westtal Nordhälfte auf 34,48), 23,4 Felder von der Festung: mit Sichtweite 18 deckt sie Tor, Pass
@@ -90,13 +92,17 @@ und – nur in der Spiegelung – die Einheit der vier Wachen vor Goldminen und 
   Schatz mit Kristallmine), `TB_KESSEL_WOCHEN=2` (Kreaturen der Mitte wachsen nur alle so viele Wochen), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald), `TB_LUECKEN=8` (höchstens so viele Lücken
   zwischen den Buchten je Hälfte), `TB_LUECKE_MIN=5` (nur wo der Weg außen herum mindestens so viele Schritte länger ist),
   `TB_SPERRE=0` (so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden), `TB_NISCHE=250`
-  (bewachte Dinge eher in Nischen: Abzug je neu gesperrtem Feld, in Hundertsteln eines Schritts). Die Zugabe selbst steht in
-  der Liste `TB_MEHR` (`const`).
+  (bewachte Dinge eher in Nischen: Abzug je neu gesperrtem Feld, in Hundertsteln eines Schritts), `TB_PLATTFORM=12` (Sichtweite
+  der Aussichtsplattformen), `TB_ECKFELS=20` (Fels in den Kartenecken bis etwa x+y ≤ so viel). Die Zugabe selbst steht in
+  der Liste `TB_MEHR` (`const`), Bucht, Steig, Pfad und Plattform als Felder der Vorlage in `TB` (`bucht`, `steig`, `eckAlm`,
+  `eckArt`, `sichtWeg`, `platt`).
 
-**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 683 (vor den Lücken 670; ein Tal von „Hinterm Berg“: 555), Weg Stadt →
-Festung 5579 (dort 4058), fernster Punkt der Hälfte 3121 (dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter),
-`luecken` = Felder je geöffneter Lücke (4, 4, 2, 3), `sicher` = ohne Kampf erreichbare Felder / alle (546/683).
-Gelände der ganzen Karte: 49 % begehbar, 29 % Wald, 19 % Fels, 3 % Wasser.
+**Kennzahlen** (`TB.dbg`): begehbare Felder je Talhälfte 731 (vor Ecke und Diagonale 683, vor den Lücken 670; ein Tal von
+„Hinterm Berg“: 555), Weg Stadt → Festung 5579 (dort 4058), fernster Punkt der Hälfte für das Inventar 3121 (ohne die neuen
+Felder gemessen; dort 4054 – die Hälfte ist kompakter, die Funde liegen dichter; die Bucht der Ecke liegt 4911 entfernt),
+`luecken` = Felder je geöffneter Lücke (4, 4, 2, 3), `locker` = aufgelockerte Waldfelder (13), `ecke` = Entfernung,
+Stufe, Faktor und Einheit der Wache am Artefakt der Ecke, `sicher` = ohne Kampf erreichbare Felder / alle (592/731).
+Gelände der ganzen Karte: 52 % begehbar, 24 % Wald, 21 % Fels, 3 % Wasser (vor Ecke und Diagonale 49/29/19/3).
 
 ## Rückmeldung nach dem Probespielen (12/2026): Lücken, mehr Funde, mehr Kreaturen
 
@@ -282,6 +288,95 @@ Offen: die große Messung mit den neuen Wachen (Mitte, Siege je Fraktion, Mensch
 
 Offen: Messung mit den neuen Werten (Mitte, Festung, Boss-Zeitpunkte und Verluste) steht noch aus.
 
+## Ecken und Diagonalen (12/2026): alles aufdeckbar, Berggrat, Bucht mit Steig, Aussichtsplattform
+
+**Befund:** Wer jedes begehbare Feld betrat (Heldensicht 5, `reveal` deckt dx²+dy² ≤ r²+1 auf) und alle acht Kanzeln besuchte,
+ließ 816 Felder schwarz: jede Kartenecke 188 Felder (etwa 14×14) und auf jeder Diagonale ein Fleck von 16 Feldern auf halber
+Strecke zwischen Ecke und Mitte (Schwerpunkte 24,24 usw.).
+
+**Wünsche des Spielers** (wörtlich):
+- „Kann man mit normaler Sicht alle Kacheln aufdecken, wenn man jedes begehbare Feld betritt? […] falls Kacheln schwarz
+  bleiben, würde ich vorschlagen, dass wir die Täler etwas ausweiten, sodass man diese Ecken auch noch erreichen kann. Dort
+  könnten ruhig noch Artefakte liegen. Und vielleicht eine Alm.“
+- „Mach vielleicht in den Diagonalen nochmal eine Aussichtsplattform ganz an den Rand, also direkt in den Wald. Zusätzlich
+  dazu, dass wir den Wald ein bisschen auflockern, sodass man dort noch hingehen kann. Vielleicht nur einen schmalen Pfad in
+  den Wald bis zur Aussichtsplattform.“
+- „Ein Stück ins Nachbartal schauen ist ok. Es ist sogar ganz gut, weil […] sich die Helden der unterlegenen Computergegner
+  gerne verstecken und dann muss man sie nicht so endlos lange suchen.“
+- „Die Karte heißt ja hinterm Berg. Deswegen ist es vielleicht gar nicht so gut, dass wir so viel Wald haben. Ein dünner Grat
+  von Berg sollte vielleicht auch bei den Diagonalen und auch in den Ecken auf jeden Fall stehen bleiben, damit der Name
+  gerechtfertigt bleibt.“
+- „In den Ecken, in den Bergreihen könnte ein schmaler Steig sein, der zu allem führt. Den würde ich mit der Textur von Erde
+  belegen.“
+
+**Was gebaut ist** (`terrTeamberg` nach den Lücken, `landmarksTB` nach dem Inventar; alles nur in der Vorlage, gespiegelt und
+gedreht wie der Rest – jede Talhälfte hat ihre eigene Bucht und Plattform, die beiden an einer Diagonale liegen spiegelbildlich
+links und rechts des Grats):
+- **Grat:** Auf jeder Diagonale (Grenze zwischen zwei Nachbartälern) bleibt von der Kartenecke bis an die Mitte durchgehend Fels
+  stehen: je Zeile die drei Felder y−x = −1, 0, 1 (quer gemessen gut zwei Felder). Das Tal darf bis y−x = 2 heran, das
+  Nachbartal bis x−y = 2 – zwei begehbare Felder beider Seiten berühren sich so nie, auch nicht schräg. Nahe der Mitte liegt
+  der Grat im Schneeberg-Gürtel und wird als Schneeberg gezeichnet (`tbSchneeMaske`, unverändert). Die Felder tragen `fels`:
+  die Zierde macht daraus keinen Wald, in allen Tälern gleich (sonst ist Wald/Fels je Tal verschieden).
+- **Ecken:** bis etwa x+y ≤ `TB_ECKFELS` (20, Rand ± 3 nach dem gefalteten Rauschen) ist alles Unbegehbare Fels, auch der früher
+  zugewachsene Talfleck (Wald mit `own` 0) dort.
+- **Bucht in der Ecke** (`TB.bucht`, 20 Felder Wiese, ein Streifen entlang des Grats von 2,4 bis 8,10): an ihrer Spitze an der
+  Ecke das Artefakt (2,4) mit Wache, am anderen Ende die Alm (8,10). **Einziger Zugang ist der Steig** (`TB.steig`, 9 Felder
+  Erde, leicht gewunden von 4,18 über 3,15/4,13/3,11 nach 4,10), der vom Nordende des Tals (5,19) durch die Bergreihen hinaufführt.
+  Steig und Alm sind ohne Kampf erreichbar; die Wache steht am Artefakt (Wachplatz wie alle, `wacht`) und schneidet nur ihre
+  eigene Zone ab (Spitze der Bucht). Name der Alm je Talhälfte `TB.reg[r].ea`.
+- **Wache des Artefakts nach dem vorhandenen Schema:** Stufe, Faktor und Einheit des bewachten Inventars (`HB_INV`, `TB_MEHR`),
+  dessen Platzentfernung am besten zur Entfernung des Artefakts passt – die Bucht liegt mit 4911 hinter dem fernsten Inventar
+  (3121), es ist die Truhe der Entfernung 28 (Stufe 5, Faktor 1); auf „normal“ etwa 4 Stück Stufe 5. Kein neuer Zufall.
+- **Artefakt:** `artK[2]`. Es gibt nur sieben Arten ohne Krone und Kampagnenstücke; die Hälfte hat schon drei (`artK[0]`,
+  `artK[1]`, `artK[6]`), die Mitte belegt je Viertel eine weitere (`artK[2..5]`). In der Hälfte liegen jetzt vier verschiedene,
+  das der Ecke liegt auch in einer Nische der Mitte (im Westviertel). Der Inventartest verlangt: vier verschiedene je Hälfte,
+  genau eins davon wie in der Mitte, und das ist das der Ecke.
+- **Pfad und Aussichtsplattform:** von der Talbucht bei 16,22 ein Pfad aus Erde (`TB.sichtWeg`: 17,22 → 18,23 → 19,23 → 20,24
+  → 21,24), ein Feld breit durch den Wald, bis zur Plattform 22,24 direkt am Grat (`TB.platt`). Objekt wie die Kanzel (`stone`,
+  Bild `wbg-schoene-aussicht`), Sichtweite `TB_PLATTFORM` = 12, Name „Aussichtsplattform “ + Flurname je Talhälfte
+  (`TB.reg[r].pl`: Gedererwand, Riesenkopf, Predigtstuhl, Zwiesel, Bründling, Schnappenkirche, Pendling, Kranzhorn).
+- **Wald aufgelockert:** Waldfelder der Vorlage zur Diagonale hin (2 < y−x ≤ 12, nicht in der Ecke, nicht nahe der Mitte, nicht
+  neben Pfad, Steig, Bucht), die schon mindestens vier begehbare Nachbarn haben, werden einmal Wiese: 13 Felder je Hälfte
+  (`TB.dbg.locker`).
+- **Inventar bleibt, wo es war, soweit es geht:** Die neuen Felder (`TB.neu`) bekommen nichts aus dem Inventar, und die
+  Entfernung „fernster Punkt“ (`far`) wird ohne sie gemessen. Trotzdem rücken 14 Dinge und Kreaturen der Hälfte um einige Felder:
+  die aufgelockerten Felder ändern Nachbarzahlen und Wege, und keine Wache darf Steig oder Pfad abschneiden. Zahl und Art bleiben.
+- Pfad und Steig werden nur angelegt, wenn sie ans Tal anschließen (`TB.mitPlatt`, `TB.mitEcke`) – die Felder gelten für
+  `TB.seed`; mit anderer Geländesaat lieber gar nichts als ein Weg, den `fixReach` durch den Grat schlüge.
+
+**Zahlen je Talhälfte (alle 8 gleich), vorher → nachher:**
+
+| | vorher | nachher |
+|---|---|---|
+| begehbare Felder | 683 | 731 (+13 aufgelockert, +5 Pfad, +1 Plattform, +9 Steig, +20 Bucht) |
+| ohne Kampf erreichbar | 546 (79,9 %) | 592 (81,0 %) |
+| Funde (Haufen, Truhen, Artefakte) | 35 | 36 |
+| Kreaturen | 27 | 28 |
+| Artefakte | 3 | 4 |
+| Almen | 2 | 3 |
+| Aussichtsorte | Kanzel (18) | Kanzel (18), Plattform (12) |
+| schwarz nach „alles betreten + alle Aussichtsorte“ (ganze Karte) | 816 | 0 (nur mit Sicht 5, ohne Aussichtsorte: 24) |
+
+**Blick ins Nachbartal:** Die Plattform (22,24) deckt mit Sicht 12 insgesamt 457 Felder auf, davon 82 begehbare der Nachbarhälfte
+jenseits des Grats (11 % von 731) und 137 der eigenen. Die Nachbarstadt (Marquartstein, 22,4 Felder entfernt) sieht man nicht.
+
+**Erzeugungszeit** (`genWorld` am Rechner, je 30 Läufe): vorher Median 59–67 ms, nachher 64–75 ms – im Rauschen der Messung,
+höchstens etwa 10 ms mehr.
+
+**Zufallsfolge:** Andere Karten entstehen bitgleich (Chiemgau, Haberer & Habsburger, Wasserburg, Hinterm Berg, zwei Zufallskarten
+mit festem Zufall alt gegen neu; `CAMP_FP` grün). Auf dieser Karte verschiebt sich die Zufallsfolge nach dem Gelände, weil
+`genWorld` die begehbaren Felder mischt (48 Felder je Hälfte mehr = 384 Zufallszahlen mehr) – mit gleicher Saat bekommen die
+Helden dort andere Startarmeen. Das Gelände selbst ist fest (`TB.seed`).
+
+**Tests:** „wer jedes erreichbare Feld betritt … kein Feld bleibt schwarz“ (mit dem echten `reveal`), „auf allen vier Diagonalen
+… durchgehender Berggrat … Kartenecken sind Fels“ (drei Welten mit festem Zufall, dazu die Geländesaaten 7 und 99), „je Talhälfte
+eine Aussichtsplattform … Bucht mit Alm und bewachtem Artefakt … nur über einen schmalen Steig aus Erde“ (für jede der acht
+Hälften einzeln: Plattform am Grat mit Sicht 12 am Ende eines Pfads aus Felder mit genau zwei begehbaren Nachbarn; Alm hinter
+mindestens sechs Feldern, von denen jedes allein den Zugang sperrt, alle Erde; Steig und Alm ohne Kampf, Artefakt nur mit
+Kampf; sonst nichts in der Bucht). Alle drei waren gegen den alten Stand rot (816 schwarze Felder; Wald auf Grat und Ecke;
+keine Plattform, keine Alm hinter einem Steig). Angepasst: Inventartest (Zugabe um Alm, Artefakt, Wache, Plattform erweitert;
+vier Artefakte), Funde 34–36 und Kreaturen 27–29. Der Trennungstest der Talhälften blieb unverändert grün.
+
 ## Messung
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
@@ -394,7 +489,8 @@ Start).
 - „Wachen der Mitte“ prüft je Stapel genau die Stückzahl aus der Bezugsstärke (unabhängig nachgerechnet) statt „gleich stark bis
   auf ein Stück“; ein Stück mehr Einhorn fällt auf.
 - Inventartest: `TB.dbg.ohneFund` = 0, `TB.dbg.ohneWache` = 0, die drei Artefakte je Talhälfte verschieden und keins wie in der
-  Mitte (das Artefakt der Zugabe `TB_MEHR`, `artK[6]`).
+  Mitte (das Artefakt der Zugabe `TB_MEHR`, `artK[6]`). Seit „Ecken und Diagonalen“ vier Artefakte, genau eins (das der Ecke)
+  auch in der Mitte.
 - Doku: Aussichtskanzel nachgemessen, Farbpaare, Stufe der Wachen, überholter Zwischenstand gekennzeichnet; Kommentar in
   `landmarksTB` (Mitte nur in den vier Drehungen gleich).
 - Boss-Schwelle auf Wunsch des Spielers 2,2 → 2,1 (siehe „Zweite Runde“).
@@ -406,6 +502,8 @@ Start).
 
 ## Offen
 
+- **Ecken und Diagonalen** (12/2026) sind nicht mit Partien nachgemessen (Fairness, Tempo); die Bucht liegt weit weg (4911),
+  ob Computer sie besuchen, ist nicht geprüft.
 - **Wächter fallen in zwei Wellen:** Die Stärke der Computer springt mit dem Rekrutieren an Tag 8; ein Achswächter fällt
   deshalb entweder an Tag 2–5 oder erst danach. Enger an „Ende der ersten Woche“ ginge es nur über die KI.
 - **Fraktion „automatisch“** bleibt, wie sie ist (Entscheidung des Spielers 12/2026): Verbündete spielen die Fraktion des

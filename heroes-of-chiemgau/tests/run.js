@@ -2307,27 +2307,30 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
  eq(r.obj.join(' '),'','Objekte nicht in allen acht Lagen gleich ('+r.nObj+' Abweichungen)');eq(r.bild,8,'die acht Lagen bilden die erste Talhälfte nicht auf alle acht Hälften ab');
  ok(r.felder.every(n=>n===r.felder[0]&&n>300),'begehbare Felder je Talhälfte: '+r.felder);eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
  ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w<Infinity),'Weg Stadt → Festung ungleich: '+r.dbg.weg)});
-T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ plus die Zugabe TB_MEHR (Funde und ihre Wächter, keine Minen), mindestens dessen Fläche (höchstens das 1,4-Fache) und dichter Verteiltes als dort; die drei Linden lehren überall denselben starken Zauber',async pg=>{
- const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?'kanzel':/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
+T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von „Hinterm Berg“ plus die Zugabe TB_MEHR (Funde und ihre Wächter, keine Minen) und Ecke/Diagonale (Alm, Artefakt mit Wache, Aussichtsplattform), mindestens dessen Fläche (höchstens das 1,4-Fache) und dichter Verteiltes als dort; die drei Linden lehren überall denselben starken Zauber',async pg=>{
+ const r=await pg.evaluate(`(()=>{const P4=${TB8}.slice(0,4),cat=o=>o.type==='mon'?'mon:'+o.n:o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='shrine'?(o.img==='hb-drei-linden'?'linden':'shrine'):o.type==='stone'?(o.view?(o.view===TB_PLATTFORM&&/^Aussichtsplattform /.test(o.name||'')?'plattform':'kanzel'):/^Gipfelkreuz/.test(o.name||'')?'gipfel':'stone'):o.type==='camp'?(o.alm?'alm':'camp'):o.type==='castle'?(o.hof?'hof':'castle'):o.type;
   const inv=sel=>{const c={};for(const o of G.objs)if(o.type!=='town'&&sel(idx(o.x,o.y))){const k=cat(o);c[k]=(c[k]||0)+1}return c},fl=sel=>G.terr.filter((t,i)=>TER[t].p&&sel(i)).length;
   window.HB_FEST=1;__start({map:'hinterm',players:P4});const hb={inv:inv(i=>HB.own[i]===0),fl:fl(i=>HB.own[i]===0)};
   __start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const S=[0,1,2,3,4,5,6,7];
   /* Zugabe als Kategorien: Funde wie in cat, die Wächter nur gezählt (ihre Stärke kommt aus mN wie bei allen anderen) */
   const mehr={};let mehrW=0;for(const e of TB_MEHR){const k=e[0]==='res'?'res:'+e[2]+e[3]:e[0];mehr[k]=(mehr[k]||0)+1;if(e[4])mehrW++}
+  /* Ecke und Diagonale (12/2026): je Hälfte eine Alm und ein Artefakt mit Wache in der Bucht der Kartenecke, eine Aussichtsplattform am Grat */
+  mehr.alm=(mehr.alm||0)+1;mehr.art=(mehr.art||0)+1;mehr.plattform=1;mehrW++;
   /* Differenz Talhälfte − Tal von „Hinterm Berg“: alles von dort muss da sein (mit gleichen Wächterstärken), übrig nur die Zugabe */
   const diff=S.map(s=>{const c=inv(i=>TB.halb[i]===s),f=[];for(const k in hb.inv){if((c[k]||0)<hb.inv[k])f.push('fehlt '+k);c[k]=(c[k]||0)-hb.inv[k]}
    let mon=0;for(const k in c){if(!c[k])continue;if(/^mon:/.test(k)){mon+=c[k];continue}if(c[k]!==(mehr[k]||0))f.push(k+' '+c[k]+' statt '+(mehr[k]||0))}for(const k in mehr)if(!c[k])f.push('fehlt Zugabe '+k);
    if(mon!==mehrW)f.push('zusätzliche Kreaturen '+mon+' statt '+mehrW);return f.join(', ')});
   const hbS=Object.keys(hb.inv).sort().map(k=>k+'='+hb.inv[k]).join(' '),zahl=(c,re)=>Object.keys(c).filter(k=>re.test(k)).reduce((a,k)=>a+c[k],0);
-  /* Artefakte je Talhälfte (zwei aus HB_INV, eins aus TB_MEHR = artK[6]): alle verschieden und keins wie in der Mitte */
+  /* Artefakte je Talhälfte (zwei aus HB_INV, eins aus TB_MEHR = artK[6], eins in der Ecke = artK[2]): alle vier verschieden; es gibt nur sieben Arten (ohne Krone und Kampagnenstücke) und die Mitte
+     belegt je Viertel eine andere (artK[2..5]), also kann höchstens eins der Hälfte auch in der Mitte liegen – genau das der Ecke, die übrigen drei nirgends sonst */
   const artH=S.map(s=>G.objs.filter(o=>o.type==='art'&&TB.halb[idx(o.x,o.y)]===s).map(o=>o.a).sort()),artM=new Set(G.objs.filter(o=>o.type==='art'&&TB.own[idx(o.x,o.y)]===4).map(o=>o.a));
   return {hbS,diff,mehr:TB_MEHR.filter(e=>e[0]==='mine').length,fl:S.map(s=>fl(i=>TB.halb[i]===s)),hbFl:hb.fl,dbg:TB.dbg.felder,ohneFund:TB.dbg.ohneFund,ohneWache:TB.dbg.ohneWache||0,
-   artH:artH.map(a=>a.join()),artDup:artH.filter(a=>new Set(a).size!==a.length||a.some(x=>artM.has(x))).length,nArt:artH[0].length,
+   artH:artH.map(a=>a.join()),artDup:artH.filter(a=>new Set(a).size!==a.length||a.filter(x=>artM.has(x)).length!==1).length,nArt:artH[0].length,artEcke:(()=>{const o=G.objs.find(o=>o.type==='art'&&o.x===TB.eckArt[0]&&o.y===TB.eckArt[1]);return !!o&&artM.has(o.a)})(),
    dichte:[zahl(hb.inv,/^(res|chest|art)/)/hb.fl,zahl(inv(i=>TB.halb[i]===0),/^(res|chest|art)/)/fl(i=>TB.halb[i]===0)],
    linden:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>o.sp),lindenS:G.objs.filter(o=>o.type==='shrine'&&o.img==='hb-drei-linden').map(o=>TB.halb[idx(o.x,o.y)]).sort().join()}})()`);
  for(let s=0;s<8;s++)eq(r.diff[s],'','Inventar der Talhälfte '+s+' (ein Tal von „Hinterm Berg“ mit Wächterstärken, dazu TB_MEHR)');eq(r.mehr,0,'TB_MEHR enthält Minen');
  eq(r.ohneFund,0,'TB.dbg.ohneFund: frei stehende Kreatur fand kein Ding zum Bewachen');eq(r.ohneWache,0,'TB.dbg.ohneWache: Wächter ohne Platz');
- eq(r.nArt,3,'Artefakte je Talhälfte');ok(r.artH.every(a=>a===r.artH[0]),'Artefakte je Hälfte verschieden: '+r.artH);eq(r.artDup,0,'Artefakt der Zugabe doppelt (in der Hälfte oder wie in der Mitte): '+r.artH[0]);
+ eq(r.nArt,4,'Artefakte je Talhälfte');ok(r.artH.every(a=>a===r.artH[0]),'Artefakte je Hälfte verschieden: '+r.artH);eq(r.artDup,0,'Artefakte einer Hälfte doppelt oder nicht genau eins wie in der Mitte: '+r.artH[0]);ok(r.artEcke,'das Artefakt, das auch in der Mitte liegt, ist nicht das der Ecke');
  ok(/gipfel=4/.test(r.hbS)&&/alm=2/.test(r.hbS)&&/kanzel=1/.test(r.hbS)&&/linden=1/.test(r.hbS)&&/hof=1/.test(r.hbS)&&/mine:ore=/.test(r.hbS),'Vergleichsinventar unvollständig: '+r.hbS);
  ok(r.fl.every(n=>n===r.fl[0]),'begehbare Felder je Hälfte ungleich: '+r.fl);eq(r.dbg.join(),r.fl.join(),'TB.dbg.felder zählt anders als die Karte');
  /* Fläche: die Lücken zwischen den Buchten dürfen die Hälfte nicht aufblähen (höchstens das 1,4-Fache eines Tals von „Hinterm Berg“) – sonst wäre sie gerodet statt bewaldet.
@@ -2336,13 +2339,13 @@ T('teams hinterm berg: jede Talhälfte hat das Inventar eines ganzen Tals von �
  ok(r.dichte[1]>r.dichte[0]*1.15,'Funde je 100 Felder: Talhälfte '+(100*r.dichte[1]).toFixed(1)+', Tal von „Hinterm Berg“ '+(100*r.dichte[0]).toFixed(1)+' – soll deutlich dichter sein');
  eq(r.lindenS,'0,1,2,3,4,5,6,7','die drei Linden: je Talhälfte einmal');ok(r.linden.every(l=>l===r.linden[0]&&SPL2.includes(l)),'die drei Linden lehren nicht überall denselben starken Zauber: '+r.linden)});
 /* Rückmeldung des Spielers (12/2026): zu wenig zu finden, zu wenig neutrale Einheiten, und zwischen den Buchten kommt man nur mit Kampf weiter */
-T('teams hinterm berg: Funde (Haufen, Truhen, Artefakte) 33–35 und Kreaturen 26–28 je Talhälfte, in allen acht gleich; einige Funde liegen frei nahe der Stadt',async pg=>{
+T('teams hinterm berg: Funde (Haufen, Truhen, Artefakte) 34–36 und Kreaturen 27–29 je Talhälfte (mit Ecke: ein Artefakt und seine Wache mehr), in allen acht gleich; einige Funde liegen frei nahe der Stadt',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;const W=G.W,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),mons=G.objs.filter(o=>o.type==='mon');
   const S=[0,1,2,3,4,5,6,7],in_=(o,s)=>halb[idx(o.x,o.y)]===s,fund=o=>o.type==='res'||o.type==='chest'||o.type==='art',wach=o=>mons.some(m=>Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=1);
   return S.map(s=>{const t=towns[s],f=G.objs.filter(o=>fund(o)&&in_(o,s));return {f:f.length,m:mons.filter(m=>in_(m,s)).length,mine:G.objs.filter(o=>o.type==='mine'&&in_(o,s)).length,
    nahFrei:f.filter(o=>!wach(o)&&Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y))<=8).length,frei:f.filter(o=>!wach(o)).length}})})()`);
  const z=JSON.stringify(r[0]);for(const h of r)eq(JSON.stringify(h),z,'Talhälften verschieden');
- ok(r[0].f>=33&&r[0].f<=35,'Funde je Talhälfte '+r[0].f+' (soll 33–35)');ok(r[0].m>=26&&r[0].m<=28,'Kreaturen je Talhälfte '+r[0].m+' (soll 26–28)');eq(r[0].mine,6,'Minen je Talhälfte (keine zusätzlichen)');
+ ok(r[0].f>=34&&r[0].f<=36,'Funde je Talhälfte '+r[0].f+' (soll 34–36)');ok(r[0].m>=27&&r[0].m<=29,'Kreaturen je Talhälfte '+r[0].m+' (soll 27–29)');eq(r[0].mine,6,'Minen je Talhälfte (keine zusätzlichen)');
  ok(r[0].nahFrei>=4,'unbewachte Funde bis 8 Felder um die Stadt: '+r[0].nahFrei);ok(r[0].frei>=12,'unbewachte Funde je Talhälfte: '+r[0].frei)});
 T('teams hinterm berg: ohne Kampf erreicht man von der Stadt aus mindestens 78 % der eigenen Talhälfte (fast alles außer den Wachzonen), in allen acht gleich; jede Kreatur bewacht ein Ding und schneidet nichts ab, die Lücken zwischen den Buchten sind frei',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
@@ -2400,6 +2403,65 @@ T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitt
  ok(r.bruecken.every(b=>b===r.bruecken[0]&&b>=1),'Brücken je Tal: '+r.bruecken);eq(r.offen,'','Brücke ohne Wächter');ok(r.achsW.every(n=>n===r.achsW[0]&&n>=2),'Achswächter (Brücken + Tor) je Tal: '+r.achsW);
  eq(r.bosse,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse wie bei „Hinterm Berg“');eq(r.bossSchild,0,'Boss ohne Merkmal boss:1');eq(r.mood,null,'Boss verhandelt');eq(r.wache,'','Achswächter (wache) verhalten sich nicht wie normale Kreaturen');
  eq(r.ohneTal,'','begehbares Feld ohne Tal/Mitte/Pass (TB.own −1)');eq(r.lost,'','unerreichbar');eq(r.dup,'','zwei Objekte auf einem Feld');eq(r.fix,'0,0,0,0','fixReach mit 1, 2, 4, 8 Spielern (schlägt Wege frei oder zwei Objekte auf einem Feld)')});
+/* Wünsche des Spielers (12/2026): mit normaler Sicht alles aufdecken können; dünner Berggrat auf den Diagonalen und in den Ecken; Aussichtsplattform am Grat; Bucht in der Ecke mit Steig aus Erde */
+T('teams hinterm berg: wer jedes erreichbare Feld betritt (Sicht 5) und alle Aussichtsorte besucht, deckt die ganze Karte auf – kein Feld bleibt schwarz, auch nicht in den Ecken und auf den Diagonalen',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,N=W*G.H,pas=i=>TER[G.terr[i]].p,ob=new Set(G.objs.map(o=>idx(o.x,o.y))),reach=new Uint8Array(N),q=[];
+  /* erreichbar: von allen Städten über begehbare Felder; Kreaturen zählen nicht (man kann sie besiegen), Felder mit Objekten betritt man auch */
+  for(const o of G.objs)if(o.type==='town'){const i=idx(o.x,o.y);reach[i]=1;q.push(i)}
+  for(let k=0;k<q.length;k++){const u=q[k];for(const [dx,dy] of D8){const x=u%W+dx,y=((u/W)|0)+dy;if(!inMap(x,y))continue;const v=idx(x,y);if(reach[v]||(!pas(v)&&!ob.has(v)))continue;reach[v]=1;if(pas(v))q.push(v)}}
+  /* Nebel eines Spielers leeren und mit dem echten reveal aufdecken: Heldensicht 5 auf jedem erreichbaren Feld, dann jeder Aussichtsort mit seiner Sichtweite */
+  const fog=G.fog[0];fog.fill(0);for(let i=0;i<N;i++)if(reach[i])reveal(0,i%W,(i/W)|0,5);let nur5=0;for(let i=0;i<N;i++)if(!fog[i])nur5++;
+  const sicht=G.objs.filter(o=>o.view);for(const o of sicht)reveal(0,o.x,o.y,o.view);
+  const schwarz=[];for(let i=0;i<N;i++)if(!fog[i])schwarz.push(i%W+','+((i/W)|0));
+  return {n:schwarz.length,bsp:schwarz.slice(0,8).join(' '),nur5,kanzel:sicht.filter(o=>o.view===18).length,platt:sicht.filter(o=>o.view&&o.view!==18).length,pv:typeof TB_PLATTFORM!=='undefined'?TB_PLATTFORM:null}})()`);
+ eq(r.n,0,'schwarze Felder (vorher 816: je Ecke 188, je Diagonale 16): '+r.bsp);eq(r.kanzel,8,'Aussichtskanzeln (Sicht 18)');eq(r.platt,8,'Aussichtsplattformen');eq(r.pv,12,'Sichtweite der Plattform (TB_PLATTFORM)');
+ ok(r.nur5>0,'ohne Aussichtsorte bliebe nichts schwarz – dann bräuchte es die Plattformen nicht ('+r.nur5+')')});
+T('teams hinterm berg: auf allen vier Diagonalen steht von der Kartenecke bis an die Mitte ein durchgehender Berggrat (Fels, kein Wald), die Kartenecken sind Fels – in mehreren Welten und auch mit anderer Geländesaat',async pg=>{
+ const r=await pg.evaluate(`(()=>{const s0=TB.seed,r0=Math.random,out=[];
+  const welt=(seed,sa)=>{TB.seed=seed;if(sa)Math.random=()=>{sa|=0;sa=sa+0x6D2B79F5|0;let t=Math.imul(sa^sa>>>15,1|sa);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+   window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;Math.random=r0;
+   const W=G.W,own=TB.own,f=[],rot=(x,y,q)=>{for(;q>0;q--)[x,y]=[W-1-y,x];return [x,y]};
+   for(let q=0;q<4;q++){
+    /* Diagonale: Feld k von der Ecke aus (in der Vorlage k,k) und die beiden Nachbarn quer (k,k+1 und k+1,k) – bis zum ersten Feld der Mitte */
+    let k=0,mitte=false;for(;k<W>>1;k++){const [x,y]=rot(k,k,q);if(own[idx(x,y)]===4){mitte=true;break}
+     for(const [a,b] of [[k,k],[k,k+1],[k+1,k]]){const [u,v]=rot(a,b,q),i=idx(u,v);if(own[i]!==4&&G.terr[i]!=='mount')f.push('Diagonale '+q+': '+G.terr[i]+'@'+u+','+v)}}
+    if(!mitte||k<30)f.push('Diagonale '+q+' erreicht die Mitte nicht ('+k+')');
+    /* Ecke (bis x+y ≤ 16): alles Unbegehbare ist Fels */
+    for(let y=0;y<=16;y++)for(let x=0;x+y<=16;x++){const [u,v]=rot(x,y,q),i=idx(u,v);if(!TER[G.terr[i]].p&&G.terr[i]!=='mount')f.push('Ecke '+q+': '+G.terr[i]+'@'+u+','+v)}}
+   return seed+'/'+(sa||'-')+': '+(f.slice(0,6).join(' ')||'ok')+(f.length>6?' … ('+f.length+')':'')};
+  for(const sa of [0x1a2b,0x3c4d,0x5e6f])out.push(welt(s0,sa));for(const sd of [7,99])out.push(welt(sd,0));TB.seed=s0;return out})()`);
+ for(const z of r)ok(/: ok$/.test(z),'Grat oder Ecke nicht durchgehend Fels – Saat/Zufall: '+z)});
+T('teams hinterm berg: je Talhälfte eine Aussichtsplattform (Sicht 12) direkt am Grat am Ende eines ein Feld breiten Pfads aus Erde, und eine Bucht mit Alm und bewachtem Artefakt, die man nur über einen schmalen Steig aus Erde erreicht (Steig und Alm ohne Kampf) – in allen acht Hälften gleich',async pg=>{
+ const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
+  const W=G.W,N=W*G.H,halb=TB.halb,pas=i=>TER[G.terr[i]].p,towns=G.objs.filter(o=>o.type==='town'),mons=G.objs.filter(o=>o.type==='mon'),at=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));
+  const nb=i=>D8.map(([dx,dy])=>[i%W+dx,((i/W)|0)+dy]).filter(([x,y])=>inMap(x,y)).map(([x,y])=>idx(x,y)),pasN=i=>nb(i).filter(pas).length;
+  const kanzel=G.objs.find(o=>o.type==='stone'&&o.view===18),zone=new Uint8Array(N);for(const m of mons)for(const v of [idx(m.x,m.y),...nb(idx(m.x,m.y))])zone[v]=1;
+  /* Breitensuche in der Hälfte s von der Stadt aus; gesperrt: Feld g, wahlweise Wachzonen und bleibende Objekte (ohne Kampf) */
+  const bfs=(s,g,ohneKampf)=>{const t=towns[s],a=idx(t.x,t.y),m=new Uint8Array(N),q=[a];m[a]=1;for(let k=0;k<q.length;k++)for(const v of nb(q[k])){if(m[v]||v===g||halb[v]!==s||!pas(v))continue;
+    const o=at.get(v);if(ohneKampf&&(zone[v]||(o&&o.type!=='res'&&o.type!=='chest'&&o.type!=='art'&&o.type!=='town'))){continue}m[v]=1;q.push(v)}return m};
+  const erreicht=(m,i)=>m[i]||nb(i).some(v=>m[v]);/* ein Objektfeld besucht man vom Nachbarfeld aus */
+  return [0,1,2,3,4,5,6,7].map(s=>{const f=[],inH=o=>halb[idx(o.x,o.y)]===s,frei=bfs(s,-1,true),alle=bfs(s,-1,false);
+   /* Plattform: genau eine je Hälfte, Bild wie die Kanzel, neben einem Felsfeld auf einer Diagonale der Karte (Grat), am Ende eines Pfads: Felder mit genau zwei begehbaren Nachbarn, Erde, bis ins Tal */
+   const pl=G.objs.filter(o=>o.type==='stone'&&o.view&&o.view!==18&&inH(o));if(pl.length!==1)f.push('Plattformen '+pl.length);const p=pl[0];let weg=0,erde=true;
+   if(p){const pi=idx(p.x,p.y);if(p.view!==12||p.img!==kanzel.img||!/^Aussichtsplattform /.test(p.name))f.push('Plattform '+p.view+' '+p.img+' '+p.name);
+    if(!nb(pi).some(v=>{const x=v%W,y=(v/W)|0;return G.terr[v]==='mount'&&(Math.abs(x-y)<=1||Math.abs(x+y-(W-1))<=1)}))f.push('Plattform nicht am Grat @'+p.x+','+p.y);
+    if(pasN(pi)!==1)f.push('Plattform hat '+pasN(pi)+' begehbare Nachbarn');let prev=pi,cur=nb(pi).find(pas);
+    while(cur!=null&&pasN(cur)===2){weg++;if(G.terr[cur]!=='dirt')erde=false;const n=nb(cur).find(v=>pas(v)&&v!==prev);prev=cur;cur=n}
+    if(weg<3)f.push('Pfad zur Plattform nur '+weg+' Felder');if(!erde)f.push('Pfad nicht aus Erde');if(!erreicht(frei,pi))f.push('Plattform nicht ohne Kampf erreichbar')}
+   /* Bucht: die Alm der Hälfte, vor der eine Kette von mindestens sechs Feldern liegt, von denen jedes allein den Zugang sperrt (Steig) – Erde, genau zwei begehbare Nachbarn */
+   let steig=[],ecke=null;for(const a of G.objs.filter(o=>o.type==='camp'&&o.alm&&inH(o))){const ai=idx(a.x,a.y),pv=new Int32Array(N).fill(-1),t=towns[s],st=idx(t.x,t.y),q=[st],m=new Uint8Array(N);m[st]=1;
+    for(let k=0;k<q.length&&!m[ai];k++)for(const v of nb(q[k]))if(!m[v]&&halb[v]===s&&pas(v)){m[v]=1;pv[v]=q[k];q.push(v)}
+    const cut=[];for(let v=pv[ai];v>=0&&v!==st;v=pv[v])if(!erreicht(bfs(s,v,false),ai))cut.push(v);/* Steig = die Sperrfelder mit genau zwei begehbaren Nachbarn (an beiden Enden schließt er an Bucht und Tal an) */
+    const k2=cut.filter(v=>pasN(v)===2);if(k2.length>=6){steig=k2;ecke=a}}
+   if(!ecke)f.push('keine Alm hinter einem Steig');else{if(steig.some(v=>G.terr[v]!=='dirt'))f.push('Steig nicht aus Erde: '+steig.map(v=>G.terr[v]).join());
+    if(!steig.every(v=>frei[v]))f.push('Steig nicht ohne Kampf begehbar');if(!erreicht(frei,idx(ecke.x,ecke.y)))f.push('Alm der Ecke nicht ohne Kampf erreichbar');
+    /* Artefakt in derselben Bucht (hinter dem Steig), mit einer Wache daneben, nicht ohne Kampf erreichbar */
+    const art=G.objs.filter(o=>o.type==='art'&&inH(o)&&!erreicht(bfs(s,steig[steig.length>>1],false),idx(o.x,o.y))&&erreicht(alle,idx(o.x,o.y)));
+    if(art.length!==1)f.push('Artefakte in der Bucht: '+art.length);else{const w=mons.filter(m=>Math.max(Math.abs(m.x-art[0].x),Math.abs(m.y-art[0].y))===1);if(w.length!==1)f.push('Wachen am Artefakt: '+w.length);if(frei[idx(art[0].x,art[0].y)])f.push('Artefakt ohne Kampf erreichbar')}
+    const sonst=G.objs.filter(o=>o!==ecke&&o.type!=='mon'&&inH(o)&&!erreicht(bfs(s,steig[steig.length>>1],false),idx(o.x,o.y))&&!art.includes(o));if(sonst.length)f.push('noch mehr in der Bucht: '+sonst.map(o=>o.type).join())}
+   return {f:f.join(', '),weg,steig:steig.length}})})()`);
+ for(let s=0;s<8;s++)eq(r[s].f,'','Talhälfte '+s);eq(r.map(h=>h.weg+'/'+h.steig).join(' '),Array(8).fill(r[0].weg+'/'+r[0].steig).join(' '),'Pfad/Steig je Hälfte verschieden lang');ok(r[0].steig>=6,'Steig nur '+r[0].steig+' Felder')});
 T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Goldminen und zwei Artefakte (eins die Krone), Diagonalen Venedigermandl → Schatztruhe → Kristallmine, alle Beute in Nischen; Festung besetzt und 1,75-mal so stark wie ein Boss',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
   const W=G.W,own=TB.own,[mx,my]=TB.mid,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),mons=G.objs.filter(o=>o.type==='mon'),m4=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),pas=(x,y)=>inMap(x,y)&&TER[G.terr[idx(x,y)]].p;
