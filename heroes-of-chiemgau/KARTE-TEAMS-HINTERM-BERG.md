@@ -575,6 +575,37 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   Völker im Endstand je 25 % Siege. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal,
   ein Held mit Diplomatie.
 
+- **Veröffentlichter Stand nachgemessen** (12/2026, Stand c5de90c: Ecken, Bodenarten, Pflaster, Tümpel, Boss ab 2,1, Regel für
+  Computer ohne Stadt; je 96 Partien bis Tag 100, `JOBS=2 node tests/fairness-tb.js 96 <stufe> 100 <modus>`):
+
+  | Modus | beendet | Talhälften Siege | Hälften Stärke Tag 14 | je Tal West/Ost/Nord/Süd | Boss fällt (Ø Tag) | Festung fällt | erste Mine der Mitte | Minen der Mitte Tag 50 |
+  |---|---|---|---|---|---|---|---|---|
+  | 8 jeder gegen jeden, normal | 23 | 13 : 12 % | 98 : 102 % | 14/14/11/11 % | 33 (in 89 %) | 70 %, Tag 47 | Tag 30 | 3,5 |
+  | 2 Teams × 2, normal (1. Lauf) | 86 | 50 : 50 % | 104 : 96 % | 34/44/55/67 % | 29 | 88 %, Tag 44 | Tag 28 | 7,1 |
+  | 2 Teams × 2, normal (2. Lauf) | 78 | 50 : 50 % | 98 : 102 % | 42/54/54/53 % | 29 | 93 %, Tag 43 | Tag 28 | 7,4 |
+  | 4 Einzelne, je allein im Tal, normal | 37 | 24 : 26 % | 100 : 100 % | 24/32/24/20 % | 26 | 90 %, Tag 37 | Tag 24 | 5,5 |
+  | 4 Teams × 2, schwer | 73 | 25 : 25 % | 98 : 102 % | 26/18/26/30 % | 27 | 99 %, Tag 46 | Tag 27 | 5,1 |
+  | 4 Teams × 2, brutal | 82 | 25 : 25 % | 99 : 101 % | 23/30/23/24 % | 26 | 100 %, Tag 30 | Tag 31 | 2,9 |
+  | 4 Teams × 2, Menschen-Modell (`MENSCH=6,0.7,3`, schwer) | 62 | 25 : 25 % | 98 : 102 % | 26/29/16/29 % | 43 | 100 %, Tag 35 | Tag 65 (in 86 %) | 0,2 |
+
+  - **Talhälften und Startorte:** in jedem Modus gleich (Siege 50 : 50 bzw. 25 : 25, Stärke 96–104 %).
+  - **Siege je Tal** schwanken von Lauf zu Lauf, das vorn liegende Tal wechselt (Nord 16–31 %, Süd 20–30 % in den Team-Läufen).
+    Zu zweit je Seite sind nur zwei Täler besetzt (je Tal rund 50 Partien, ±7 Punkte): beide Läufe zusammen West 39 %,
+    Ost 49 %, Nord 55 %, Süd 60 % – West liegt in beiden Läufen hinten (34 und 42 %), am Rand des Zufallsbereichs. Die Täler sind
+    Feld für Feld gleich; wenn es kein Zufall ist, liegt es an der Himmelsrichtung, in der die Computer suchen, nicht am Gelände.
+    Nicht weiter verfolgt.
+  - **Jeder gegen jeden:** Nur ein Viertel der Partien endet bis Tag 100; die Festung fällt in 70 % (frühere Stände: 83–93 %).
+    An der Regel für Computer ohne Stadt liegt es nicht (Gegenlauf mit `SET="AI_HEIMATLOS=9999"`: 76 %, Tag 47, 22 beendet –
+    im Zufallsbereich) und auch nicht an der Boss-Schwelle (zusätzlich `AI_BOSS_F=2.0`: 75 %, Tag 47, 21 beendet) –
+    der Unterschied stammt also aus einem früheren Umbau (Wachen der Mitte, mehr Funde) oder ist Zufall; nicht weiter verfolgt. Die vorderen Plätze der Zugreihenfolge gewinnen öfter (Plätze 1–4 zusammen 56–62 % in den drei
+    Läufen; drei Viertel der Partien sind unbeendet, dort entscheidet bei Gleichstand an Städten die kleinere Nummer – wie vorher,
+    siehe „Zugreihenfolge“). Der Grabesbund baut als Computer weiter langsam auf (79 % Stärke an Tag 14).
+  - **Brutal:** Die Computer nehmen die Festung früh (Tag 30, frühestens 12) und lassen die Minen der Mitte länger liegen
+    (2,9 von 12 an Tag 50; normal 7–9).
+  - **Menschen-Modell:** Boss erst um Tag 43 (das Modell verlangt dreifache Übermacht), die Minen der Mitte fasst es kaum an
+    (0,2 von 12 an Tag 50). In der echten Partie des Spielers fiel der Boss an Tag 25 – für das Tempo zählt das echte Spiel.
+  - **Fraktionen:** im Team-Spiel 21–29 % Siege auf jeder Stufe, ohne festes Muster.
+
 ## Code-Review (12/2026, zweite Runde)
 
 **Geprüft und in Ordnung:** 57 Welten anderer Karten (Chiemgau, Haberer & Habsburger, Wasserburg, Hinterm Berg, Zufallskarten,
