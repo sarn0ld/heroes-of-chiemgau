@@ -460,6 +460,25 @@ Hälften übertragen (im Bodenarten-Block von `terrTeamberg`). Wegkosten wie Wie
 Textur wird für diese Karte geladen und an die Kachel-Werkstatt geschickt (`wkSync`). Auf Wunsch des Spielers nicht nachgemessen
 und nicht im Code-Review.
 
+## Zweite Probepartie des Spielers (12/2026): Verstecken in der Eckbucht, Computer ohne Stadt
+
+Partie auf dem Stand mit Ecken, Bodenarten, Pflaster und Tümpeln: der Spieler (Königreich, Kufstein) mit einem verbündeten
+Computer gegen sechs Computer, alle „schwer“; Sieg an Tag 68, 43 Kämpfe gewonnen, 3 verloren.
+
+- **Aufbau:** an Tag 15 gleichauf mit den Computern (48 000 gegen 24 000–47 000), Tag 24: 106 000 gegen höchstens 90 000;
+  Pass-Boss an Tag 25 (5,2-fach überlegen), Festung an Tag 27 (Garnison 34 763, 9 % Verlust).
+- **Mitte:** Die Computer nahmen sie selbst – erste Wache an Tag 15, 12 der 20 Wachen fielen im Kampf gegen Computer, 6
+  verschwanden ohne Kampf, 2 standen am Ende noch. Keine Einheit der Mitte in den Armeen des Spielers (kein Held mit Diplomatie).
+- **Boss-Schwelle 2,1:** drei Computer griffen ihren Boss mit 2,26- bis 2,40-facher Stärke an, alle gewannen, Verlust 44–66 %.
+- **Problem:** Ab Tag 45 war die Partie entschieden, dauerte aber bis Tag 68. Ein Computer hatte ab Tag 45 keine Stadt mehr;
+  seine zwei Helden saßen ab Tag 42 in der Eckbucht der Nordwest-Ecke (einer mit rund 88 000 Stärke 21 Tage reglos auf der
+  Alm, der andere pendelte auf dem Steig). Die Aussichtsplattform reicht nicht bis in die Bucht (rund 20 Felder entfernt,
+  Sicht 12). Ein weiterer Computer lief mit einem letzten Helden (662 Stärke) bis Tag 54 herum.
+- **Entscheidung des Spielers:** „Der Computer ohne Stadt soll nach 7 Tagen eine Stadt angreifen. Wenn verfügbar eine leere.“
+  Kampagnen und Tutorial ausgenommen („ist richtig“). Gebaut als KI-Regel für alle freien Karten und Stufen (`AI_HEIMATLOS`,
+  `AI_HEIMAT_FEST`, Zähler `P.ohneStadt`; Beschreibung und Messung in `MESSUNGEN.md` → „Sicherer Haltepunkt“). An der Karte
+  selbst wurde dafür nichts geändert.
+
 ## Messung
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
@@ -595,6 +614,9 @@ Start).
   Festung Ø Tag 39 (frühestens 25), erste Mine der Mitte Ø Tag 25, Minen der Mitte Tag 35 / 50: 4,8 / 8,5 von 12, Minen im Tal
   Tag 14: 5,7. Je Tal 31/27/20/22 %, Stärke je Startort Tag 14: 94–103 %, Talhälften 99 : 101 %, Völker 23/27/25 %
   (Königreich/Grabesbund/Horde). Tor fällt Ø Tag 12 (vorher 14), innere Brücke Tag 10, äußere Tag 13.
+- **Nach der Regel „Computer ohne Stadt greift an“** (96 Partien, 4 Teams × 2, Computer normal, bis Tag 100): 71 Partien
+  beendet (vorher 58–66), Ø 79 Tage; je Tal 25/26/29/20 %, Stärke je Startort Tag 14: 94–105 %, Talhälften 103 : 97 %,
+  Pass-Boss Ø Tag 29, Festung Ø Tag 40, erste Mine der Mitte Ø Tag 25; Völker 23/26/26 % (Königreich/Grabesbund/Horde).
 
 ## Offen
 
