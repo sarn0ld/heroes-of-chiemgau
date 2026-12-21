@@ -4,7 +4,7 @@ Stand 19.12.2026, früh. **Das ist der gültige Plan**; `KAMPAGNE-2.md` ist das 
 (bei Widerspruch gilt der jüngste Eintrag dort). Der Spieler hat das Konzept abgesegnet („so gefällt mir das Konzept“); die Umsetzung beginnt
 erst auf seinen Wunsch. Was hier als *Vorschlag* steht, ist von Claude ausgearbeitet und noch nicht einzeln freigegeben.
 
-Dazu gehören: `KAMPAGNE-2-TEXTE.md` (Rahmen und Spannungsbogen), `entwuerfe/kampagne2-dialoge/` (alle Dialoge in mehreren Fassungen samt
+**Dialoge: fertig gewählt (21.12.2026) – gültige Texte in `entwuerfe/kampagne2-dialoge/GEWAEHLT.md`.** Dazu gehören: `KAMPAGNE-2-TEXTE.md` (Rahmen und Spannungsbogen), `entwuerfe/kampagne2-dialoge/` (alle Dialoge in mehreren Fassungen samt
 Auswahlseite; die Wahl des Spielers liegt in der Datenbank der Seite, Sammlung `auswahl`), `entwuerfe/bergelfen/` (Bildentwürfe).
 
 ## 1. Überblick
