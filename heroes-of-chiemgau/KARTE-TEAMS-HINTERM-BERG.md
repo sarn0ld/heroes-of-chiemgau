@@ -377,6 +377,44 @@ Kampf; sonst nichts in der Bucht). Alle drei waren gegen den alten Stand rot (81
 keine Plattform, keine Alm hinter einem Steig). Angepasst: Inventartest (Zugabe um Alm, Artefakt, Wache, Plattform erweitert;
 vier Artefakte), Funde 34–36 und Kreaturen 27–29. Der Trennungstest der Talhälften blieb unverändert grün.
 
+## Bodenarten (12/2026): Sand, Erde und Sumpf in kleinen Flecken
+
+**Wunsch des Spielers:** „Sand- und Stadttexturen verteilen, wie wir es bei der großen Zufallskarte auch haben“ (gemeint: die
+Bodenarten neben Wiese), und nachgeschoben: „natürlicher … durch so kleine Texturen, beziehungsweise kleine Feldarten, wie bei der
+großen Karte“ – also viele kleine, unregelmäßige Flecken statt großer Zonen. Vorher waren die Täler fast nur Wiese (Sand 0, Erde nur
+als ungespiegelte Zierde, Sumpf nur am See).
+
+**Regel** (`terrTeamberg`, ganz am Ende, nach der Zierde): nur die Vorlage (Nordhälfte des Westtals) wird bestimmt und in alle acht
+Lagen übertragen; umgefärbt wird nur Wiese, die Begehbarkeit bleibt, Wegkosten sind in allen Hälften gleich (`TB.dbg.konflikt`/
+`spiegel` = 0). Je Bodenart ein eigenes Rauschen (`noise` mit Maßstab 4 – ganzzahlig, sonst entstehen Streifen in Zeilen und Spalten
+–, dann mit den acht Nachbarn geglättet, das dämpft Einzelfelder). Sand bekommt am Fluss einen Zuschlag (Kiesbänke), Sumpf an See
+und Fluss, Erde am Waldrand. Je Art werden die Felder mit dem höchsten Wert genommen, bis der Anteil erreicht ist (Sumpf
+einschließlich des Seeufers, Erde einschließlich Steig und Pfad) – so stimmen die Anteile unabhängig vom Rauschen. Bleiben: Mitte,
+Pass, Brücken, Straßen, Steig, Pfad, Plattform, Bucht (Wiese), ein Feld Wiese um jede Stadt; kein Sumpf auf dem sicheren Weg
+`TB.pfad` und im Torzugang. Die fünf Sumpffelder des Seeufers, über die `TB.pfad` vorher lief, sind jetzt Erde (ein Erdpfad durchs
+Sumpfufer). Die alte Erd-Zierde (ungespiegelt, Rauschen `n3`) ist weg. Zufallszahlen werden erst nach allem anderen gezogen –
+Gelände, Zierde und Objekte davor bleiben gleich, andere Karten entstehen bitgleich.
+
+**Inventar bleibt, wo es war:** `landmarksTB` misst die Entfernungen ab der Stadt mit den Wegkosten vor dem Umfärben (`TB.boden` =
+alte Kosten je umgefärbtem Feld, `hbDist(s,ok,kost)`). Begründung: Inventar und Wächter sind nach Entfernungsbändern verteilt und so
+gemessen (Fairness, Funde je Hälfte); mit den neuen Kosten wären Dinge gerückt, ohne dass die Karte dadurch besser würde. Ergebnis:
+mit festem Zufall sind alle Objekte bitgleich zum Stand davor (0 gerückt).
+
+**Anteile je Talhälfte** (731 begehbare Felder, alle acht gleich): vorher Wiese 85–93 %, Sand 0, Erde 3,6–12,3 % (je Hälfte
+verschieden), Sumpf 3,7 %; jetzt Wiese 69,2 %, Sand 10,9 % (80), Erde 13 % (95), Sumpf 6,6 % (48). **Flecken** der umgefärbten Felder
+(über Kanten zusammenhängend, je Art): 58 je Hälfte, typisch 1–4 Felder (Median 3; schräg aneinanderstoßende zählen getrennt), einige
+6–11, einer 32 (Erde südlich der Stadt). Zum Vergleich Haberer & Habsburger: Erdflecken meist 1–3 Felder, größter 8–10.
+
+**Wege** (echte Kosten, Hundertstel Schritte): Stadt → Torzugang 1837 → 1531 (das Seeufer auf dem sicheren Weg ist jetzt Erde statt
+Sumpf), Stadt → fernster Punkt ohne Bucht 3121 → 3197, mit Bucht 4911 → 4911; Stadt → Festung 5579 → 5273.
+
+**Stellschrauben:** `TB_BODEN = {sand, dirt, swamp}` (Anteile), `sc` (Maßstab des Rauschens; ganzzahlig lassen), `glatt` (0–1,
+rundere Flecken), `streu` (feste Streuung je Feld, zerrissenere Ränder), `rand` (Zuschlag für Erde am Waldrand).
+
+**Test:** „Bodenarten – Sand, Erde und Sumpf in vielen kleinen Flecken …“ (Anteile, Feld für Feld gleich in allen acht Lagen,
+Stadtring, `TB.pfad` ohne Sumpf, Steig/Pfad Erde, Bucht Wiese, mindestens 40 Flecken, Median 2–6, größter ≤ 40) – gegen den alten
+Stand rot. Bestehende Tests unverändert grün.
+
 ## Messung
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
