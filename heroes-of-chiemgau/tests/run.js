@@ -2271,8 +2271,9 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
   /* die acht Lagen: q Vierteldrehungen um die Festung, davor wahlweise die Spiegelung an der Achse des Westtals (= Achse des Osttals; Nord- und Südtal tauschen) */
   const rot=([x,y])=>[W-1-y,x],sp=([x,y])=>[x,H-1-y],gs=[];for(let q=0;q<4;q++)for(const s of [0,1])gs.push(p=>{if(s)p=sp(p);for(let k=0;k<q;k++)p=rot(p);return p});
   const kl=o=>o<0?'-':o<4?'t':o===4?'m':'p',mitte=o=>own[idx(o.x,o.y)]===4;
-  /* was gleich sein muss: alles außer Namen, Boss-Art und der Art des Artefakts in den Nischen der Mitte */
-  const key=o=>o.type==='mon'?(o.boss?'boss':'mon:'+o.t)+'x'+o.n+(o.wache?'w':''):o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?(mitte(o)?'art':'art:'+o.a):o.type==='shrine'?'shrine:'+o.sp+(o.img||''):o.type==='stone'?'stone'+(o.view||''):o.type==='camp'?'camp'+(o.alm||''):o.type==='castle'?'castle'+(o.hof||''):o.type;
+  /* was gleich sein muss: alles außer Namen, Boss-Art, der Art des Artefakts in den Nischen der Mitte und dem Volk der Stufe-7-Wachen der Mitte
+     (je Viertel vier Völker-Stapel – gespiegelt stehen sie getauscht; dass sie in allen vier Vierteln gleich sind und gleich stark, prüft der Test „Wachen der Mitte“) */
+  const key=o=>o.type==='mon'?(o.boss?'boss':mitte(o)&&U[o.t].tier===7?'mitte7':'mon:'+o.t+'x'+o.n)+(o.wache?'w':'')+(o.kessel?'k':''):o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?(mitte(o)?'art':'art:'+o.a):o.type==='shrine'?'shrine:'+o.sp+(o.img||''):o.type==='stone'?'stone'+(o.view||''):o.type==='camp'?'camp'+(o.alm||''):o.type==='castle'?'castle'+(o.hof||''):o.type;
   const at=new Map(G.objs.map(o=>[idx(o.x,o.y),o])),feld=[],obj=[],bild=new Set();let zuord=0;
   for(const g of gs){const pO={},pH={};
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const [u,v]=g([x,y]),a=idx(x,y),b=idx(u,v),A=TER[G.terr[a]],B=TER[G.terr[b]];
@@ -2401,6 +2402,38 @@ T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Gol
  eq(r.diag,'','Diagonale Venedigermandl → Truhe → Kristallmine');eq(r.offen,'','Beute der Mitte ohne Wächter erreichbar');
  eq(r.fort.owner,-1,'Festung neutral');eq(r.fort.b,'','Festung nicht ausgebaut (fehlt)');ok(r.fort.str>=1.5&&r.fort.str<=2.5,'Garnison der Festung '+r.fort.str.toFixed(2)+'-fach eines Start-Bosses (soll etwa doppelt)');
  const m=r.jeFak.reduce((a,b)=>a+b,0)/r.jeFak.length;ok(r.jeFak.every(x=>Math.abs(x/m-1)<=0.1),'Festung je Fraktion nicht gleich stark: '+r.jeFak.map(x=>x.toFixed(2)));eq(r.festungNah,0,'Kreatur direkt an der Festung')});
+T('teams hinterm berg: Wachen der Mitte – je Viertel vier Stufe-7-Stapel verschiedener Völker (mindestens drei), gleich stark (höchstens eine Einheit Unterschied), in allen vier Vierteln gleich; Völker vor Goldminen und Artefakten gemischt',async pg=>{
+ const r=await pg.evaluate(`(()=>{const out=[];for(const diff of ['normal','hard']){window.HB_FEST=1;__start({map:'teamberg',diff,players:${TB8}});delete window.HB_FEST;
+  const W=G.W,H=G.H,own=TB.own,[mx,my]=TB.mid,rot=([x,y])=>[W-1-y,x],viertel=o=>{const dx=o.x-mx,dy=o.y-my;return Math.abs(dx)>=Math.abs(dy)?(dx<0?0:2):(dy<0?1:3)};
+  const m7=G.objs.filter(o=>o.type==='mon'&&!o.boss&&own[idx(o.x,o.y)]===4&&U[o.t].tier===7),neben=o=>G.objs.find(q=>(q.type==='mine'||q.type==='art')&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))===1);
+  const jeV=[0,1,2,3].map(v=>m7.filter(o=>viertel(o)===v));
+  /* Viertel 0 (West) in jedes andere drehen: dieselbe Einheit, dieselbe Zahl auf dem gedrehten Feld */
+  const at=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));let dreh=0;for(const o of jeV[0])for(let q=1;q<4;q++){let p=[o.x,o.y];for(let k=0;k<q;k++)p=rot(p);const b=at.get(idx(p[0],p[1]));if(!b||b.t!==o.t||b.n!==o.n||!b.kessel)dreh++}
+  out.push({diff,n:jeV.map(a=>a.length),voelker:jeV.map(a=>new Set(a.map(o=>U[o.t].f||'-')).size),
+   str:jeV[0].map(o=>[o.t,o.n,o.n*U[o.t].aiv,U[o.t].aiv,neben(o)?neben(o).type:'?']),dreh,kessel:m7.every(o=>o.kessel===1),
+   vened:G.objs.filter(o=>o.type==='mon'&&o.t==='vened'&&own[idx(o.x,o.y)]===4).map(o=>o.kessel||0).join(),
+   grund:m7.every(o=>!Object.values(UPG).includes(o.t)),
+   ohne:G.objs.filter(o=>o.type==='mon'&&o.kessel&&own[idx(o.x,o.y)]!==4).length})}return out})()`);
+ for(const x of r){const t=x.diff+': ';eq(x.n.join(),'4,4,4,4',t+'Stufe-7-Wachen je Viertel');ok(x.voelker.every(v=>v>=3),t+'Völker je Viertel: '+x.voelker);ok(x.grund,t+'aufgewertete Einheit unter den Wachen der Mitte');
+  eq(x.dreh,0,t+'Wachen der Mitte nicht in allen vier Vierteln gleich');ok(x.kessel,t+'Wache der Mitte ohne Merkmal kessel');eq(x.vened,'1,1,1,1',t+'Venedigermandl der Mitte mit Merkmal kessel');eq(x.ohne,0,t+'Kreatur außerhalb der Mitte mit Merkmal kessel');
+  const s=x.str.map(a=>a[2]),amax=Math.max(...x.str.map(a=>a[3]));ok(Math.max(...s)-Math.min(...s)<=amax,t+'Wachen nicht gleich stark: '+JSON.stringify(x.str));
+  /* jedes Volk, das zweimal steht, bewacht eine Goldmine und ein Artefakt */
+  const f={};for(const a of x.str)(f[a[0]]=f[a[0]]||[]).push(a[4]);ok(Object.values(f).every(l=>l.length<2||new Set(l).size===2),t+'ein Volk steht nur vor einer Art Beute: '+JSON.stringify(f))}});
+T('teams hinterm berg: Kreaturen der Mitte wachsen nicht (Stufe-7-Wachen und Venedigermandl), Kreaturen im Tal, Achswächter und Bosse wie bisher; auf „Hinterm Berg“ wächst die Mitte weiter',async pg=>{
+ const r=await pg.evaluate(`(()=>{const out={};
+  window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;UI.sim=true;
+  const own=TB.own,mons=G.objs.filter(o=>o.type==='mon'),mi=mons.filter(o=>!o.boss&&own[idx(o.x,o.y)]===4),tal=mons.filter(o=>!o.boss&&!o.wache&&own[idx(o.x,o.y)]<4),wa=mons.filter(o=>o.wache),bo=mons.filter(o=>o.boss);
+  const n0=a=>a.map(o=>o.n);const v={mi:n0(mi),tal:n0(tal),wa:n0(wa),bo:n0(bo)};for(const d of [7,14,21,28]){G.day=d;newDay()}
+  out.tb={mi:mi.length,miGleich:mi.every((o,k)=>o.n===v.mi[k]),tal:tal.length,talWachs:tal.every((o,k)=>o.n>v.tal[k]),waWachs:wa.every((o,k)=>o.n>v.wa[k]),boWachs:bo.every((o,k)=>o.n>v.bo[k]),
+   talErw:tal.every((o,k)=>{let n=v.tal[k];for(let w=0;w<4;w++)n=Math.ceil(n*1.08);return o.n===n})};
+  /* Spielstand ohne das Merkmal (alt): wächst wie früher */
+  for(const o of mi)delete o.kessel;const m1=n0(mi);G.day=35;newDay();out.tb.altWachs=mi.every((o,k)=>o.n>m1[k]||o.n===Math.ceil(m1[k]*1.08));
+  window.HB_FEST=1;__start({map:'hinterm',players:${TB8}.slice(0,4)});delete window.HB_FEST;UI.sim=true;
+  const hm=G.objs.filter(o=>o.type==='mon'&&!o.boss&&HB.own[idx(o.x,o.y)]===4),h0=n0(hm);for(const d of [7,14,21,28]){G.day=d;newDay()}
+  out.hb={n:hm.length,wachs:hm.every((o,k)=>o.n>h0[k]),kessel:G.objs.filter(o=>o.kessel).length};UI.sim=false;return out})()`);
+ ok(r.tb.mi>=20,'Kreaturen der Mitte: '+r.tb.mi);ok(r.tb.miGleich,'Kreaturen der Mitte sind nach vier Wochen gewachsen');ok(r.tb.tal>100&&r.tb.talWachs&&r.tb.talErw,'Kreaturen im Tal wachsen nicht wie bisher (je Woche 8 %, aufgerundet)');
+ ok(r.tb.waWachs,'Achswächter wachsen nicht mehr');ok(r.tb.boWachs,'Bosse wachsen nicht mehr (jede zweite Woche)');ok(r.tb.altWachs,'alter Spielstand ohne Merkmal: Mitte wächst nicht');
+ ok(r.hb.n>=4&&r.hb.wachs,'„Hinterm Berg“: Kreaturen der Mitte ('+r.hb.n+') wachsen nicht mehr');eq(r.hb.kessel,0,'„Hinterm Berg“: Merkmal kessel gesetzt')});
 T('teams hinterm berg: ohne tal starten Verbündete im selben Tal – Spiel und Regel tbGruppen stimmen für viele Teamaufteilungen überein, Täler und Hälften ausgelost',async pg=>{
  const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=tm=>tm.map((t,i)=>i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t});
   const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});

@@ -1,5 +1,5 @@
 // „Teams hinterm Berg“ (113×113, vier gedrehte Täler mit je zwei spiegelgleichen Startorten): Siege, Stärke und Ausscheiden je Tal, je Talhälfte und je Sitzplatz (Zugreihenfolge),
-// dazu wann die Achswächter (zwei Brücken + Tor je Tal), die Pass-Bosse und die besetzte Festung fallen und durch wen.
+// dazu wann die Achswächter (zwei Brücken + Tor je Tal), die Pass-Bosse und die besetzte Festung fallen und durch wen, und wann die Minen und Wachen der Mitte fallen.
 // Aufruf: node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [Modus]
 //   teams (Standard): 8 Computer, 4 Teams × 2, Zugreihenfolge abwechselnd wie im Menü (Platz k → Team k%4+1)   ffa: 8 Computer, jeder gegen jeden (je zwei Gegner in einem Tal)
 //   zwei: 2 Teams × 2 (zwei Täler besetzt, zwei mit neutralen Städten)                                           solo: 4 Einzelne, jeder allein in einem Tal (andere Hälfte neutral bewacht)
@@ -37,14 +37,17 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
      if(o.boss){if(ow>=5)boss.push({id:o.id,tal:ow-5,day:null,by:null});continue}
      if(ow>=5)guards.push({...g('tor'),tal:ow-5});else if(ow!==4&&halb[i]<0){const t=talAchse(i);if(t>=0)guards.push({...g('br'),tal:t})}}
     for(let t=0;t<4;t++){const br=guards.filter(g=>g.tal===t&&g.art==='br').sort((a,b)=>a.d-b.d);br.forEach((g,j)=>g.art=j===br.length-1&&br.length>1?'aussen':'innen')}/* innen = nah am Pass */
+    /* Mitte (Kessel): Minen (Gold und Kristall) und Wachen ohne Bosse (Stufe-7-Stapel, Venedigermandl) */
+    const mit=G.objs.filter(o=>o.type==='mon'&&!o.boss&&own[at(o)]===4).map(o=>({id:o.id,day:null,by:null,kampf:false,fight:[]})),mMin=G.objs.filter(o=>o.type==='mine'&&own[at(o)]===4),mitte={erst:null,besitz:{}};
     const fortT=G.objs.find(o=>o.type==='town'&&o.x===mx&&o.y===my)/* Festung genau in der Mitte (Merkmal festung geht beim Anlegen nicht mit) */,fort={day:null,by:null},capBy=cap.map(()=>null),outDay=G.players.map(()=>null);
     const after=p=>{const ids=new Set(G.objs.map(o=>o.id));
      for(const g of guards)if(g.day==null&&!ids.has(g.id)){g.day=G.day;g.by=p;g.kampf=g.fight.includes(p)}
      for(const x of boss)if(x.day==null&&!ids.has(x.id)){x.day=G.day;x.by=p}
+     for(const g of mit)if(g.day==null&&!ids.has(g.id)){g.day=G.day;g.by=p;g.kampf=g.fight.includes(p)}if(mitte.erst==null&&mMin.some(o=>o.owner>=0))mitte.erst=G.day;
      if(fort.day==null&&fortT&&fortT.owner>=0){fort.day=G.day;fort.by=fortT.owner}
      cap.forEach((t,i)=>{if(capBy[i]==null&&t.owner!==i)capBy[i]=[G.day,t.owner]});G.players.forEach((P,i)=>{if(P.out&&outDay[i]==null)outDay[i]=G.day})};
-    /* Stärke und Minen am Tagesanfang ablesen, bevor der erste Spieler zieht. Vorher wurde alle 10 ms abgefragt – ein Zug dauert etwa so lange, der Wert fiel also mitten in den Zug von Platz 2 oder 3 (Truppen gerade aus der Stadt geholt bzw. noch nicht gekauft): Platz 3 erschien mit 140 %, Platz 2 mit 83 % (12/2026) */let tagM=0;const _ai=aiTurn;aiTurn=async function(p){if(G.day!==tagM){tagM=G.day;if([14,21,28].includes(tagM)){str[tagM]=G.players.map((q,i)=>playerStr(i));mines[tagM]=G.players.map((q,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}}await _ai(p);after(p)};
-    const _bt=battle;battle=async function(a,d){const w=await _bt(a,d);if(d.kind==='mon'&&d.ref&&w===0){const g=guards.find(g=>g.id===d.ref.id);if(g)g.fight.push(a.owner)}return w};/* Sieg im Kampf gegen einen Wächter */
+    /* Stärke und Minen am Tagesanfang ablesen, bevor der erste Spieler zieht. Vorher wurde alle 10 ms abgefragt – ein Zug dauert etwa so lange, der Wert fiel also mitten in den Zug von Platz 2 oder 3 (Truppen gerade aus der Stadt geholt bzw. noch nicht gekauft): Platz 3 erschien mit 140 %, Platz 2 mit 83 % (12/2026) */let tagM=0;const _ai=aiTurn;aiTurn=async function(p){if(G.day!==tagM){tagM=G.day;if([14,21,28].includes(tagM)){str[tagM]=G.players.map((q,i)=>playerStr(i));mines[tagM]=G.players.map((q,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}if([21,28,35,50].includes(tagM))mitte.besitz[tagM]=mMin.filter(o=>o.owner>=0).length}await _ai(p);after(p)};
+    const _bt=battle;battle=async function(a,d){const w=await _bt(a,d);if(d.kind==='mon'&&d.ref&&w===0){const g=guards.find(g=>g.id===d.ref.id);if(g)g.fight.push(a.owner);const m=mit.find(g=>g.id===d.ref.id);if(m)m.fight.push(a.owner)}return w};/* Sieg im Kampf gegen einen Wächter */
     const str={},mines={};UI.simMaxDay=maxDay;let fin=false,seen=0;const t1=Date.now();/* Platz 1 zieht auch an Tag 1: endTurn() allein beendet seinen ersten Zug ungespielt, er lag dann einen Tag zurück */aiTurn(0).then(()=>endTurn()).then(()=>fin=true);
     while(!fin&&!G.over&&G.day<maxDay&&Date.now()-t1<900000){await new Promise(r=>setTimeout(r,10));
      seen=G.day}
@@ -53,7 +56,7 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
     const win=G.over?TN[G.players.findIndex(P=>!P.out)]:+Object.keys(tt).sort((a,b)=>tt[b]-tt[a])[0];
     return {np,nT:new Set(TN).size,tag:G.day,over:G.over,sek:Math.round((Date.now()-t1)/1000),chk,win,team:TN,tal:info.map(x=>x.tal),h:info.map(x=>x.h),
      fac:G.players.map(p=>p.f),held,ng:guards.length,fortOk:!!fortT,str,mines,outDay,capBy,fort,
-     guards:guards.map(({tal,art,day,by,kampf})=>({tal,art,day,by,kampf})),boss:boss.map(({tal,day,by})=>({tal,day,by}))}},[k,diff,maxDay,modus,bossN]);
+     mitte:{n:mit.length,nm:mMin.length,erst:mitte.erst,besitz:mitte.besitz,w:mit.map(({day,kampf})=>({day,kampf}))},guards:guards.map(({tal,art,day,by,kampf})=>({tal,art,day,by,kampf})),boss:boss.map(({tal,day,by})=>({tal,day,by}))}},[k,diff,maxDay,modus,bossN]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
  await Promise.all(Array.from({length:JOBS},worker));console.log('');
@@ -88,6 +91,10 @@ if(!['teams','ffa','zwei','solo'].includes(modus)){console.log('Modus: teams | f
   if(T.length){const D=T.filter(v=>v!=null);console.log(`  Talnachbarn erreichen sich (erster Achswächter des Tals fällt): in ${P(D.length,T.length)}, Ø Tag ${avg(D)}, frühestens ${D.length?Math.min(...D):'–'}`)}}
  for(const bes of leer?[1,0]:[1]){const B=res.flatMap(g=>g.boss.filter(x=>g.tal.includes(x.tal)===!!bes).map(x=>({...x,g}))),D=B.filter(x=>x.day!=null);console.log(`Pass-Bosse (${bes?'besetzte':'leere'} Täler): fallen in ${P(D.length,B.length)}, Ø Tag ${avg(D.map(x=>x.day))}, frühestens ${D.length?Math.min(...D.map(x=>x.day)):'–'}; durch das eigene Tal ${P(D.filter(x=>x.by>=0&&x.g.tal[x.by]===x.tal).length,D.length)}`)}
  {const F=res.filter(g=>g.fort.day!=null);console.log(`Festung Reit im Winkl: erobert in ${P(F.length,res.length)}, Ø Tag ${avg(F.map(g=>g.fort.day))}, frühestens ${F.length?Math.min(...F.map(g=>g.fort.day)):'–'};  Eroberer-Team wird Sieger ${P(F.filter(g=>g.team[g.fort.by]===g.win).length,F.length)};  durch Sitz `+Array.from({length:np},(_,i)=>`${i+1}: ${F.filter(g=>g.fort.by===i).length}`).join(', ')+';  durch Tal '+TAL.map((tn,t)=>`${tn} ${F.filter(g=>g.tal[g.fort.by]===t).length}`).join(', ')+`;  Hälfte 0/1 ${F.filter(g=>g.h[g.fort.by]===0).length}/${F.filter(g=>g.h[g.fort.by]===1).length}`)}
+ /* Mitte: wann die erste Mine fällt, wie viele Minen zu Beginn von Tag 21/28/35/50 einem Spieler gehören und wie viele Wachen bis dahin weg sind (nur Partien, die den Tag erreichen) */
+ {const M=res.map(g=>g.mitte),E=M.filter(m=>m.erst!=null),f1=v=>v.toFixed(1);console.log(`Mitte (${M[0].nm} Minen Gold und Kristall, ${M[0].n} Wachen ohne Bosse): erste Mine fällt in ${P(E.length,M.length)}, Ø Tag ${avg(E.map(m=>m.erst))}, frühestens ${E.length?Math.min(...E.map(m=>m.erst)):'–'}`);
+  for(const d of [21,28,35,50]){const L=M.filter(m=>m.besitz[d]!=null);if(!L.length){console.log(`  Tag ${d}: keine Partie so lang`);continue}const weg=L.map(m=>m.w.filter(x=>x.day!=null&&x.day<d)),mw=fn=>f1(weg.reduce((s,a)=>s+a.filter(fn).length,0)/L.length);
+   console.log(`  Tag ${String(d).padEnd(2)}  Minen im Besitz Ø ${f1(L.reduce((s,m)=>s+m.besitz[d],0)/L.length)} von ${L[0].nm} (mindestens eine in ${P(L.filter(m=>m.besitz[d]>0).length,L.length)});  Wachen weg Ø ${mw(()=>true)} von ${L[0].n}: per Kampf ${mw(x=>x.kampf)}, anders (Flucht/Anschluss) ${mw(x=>!x.kampf)}   n=${L.length}`)}}
  /* Kontrolle der Entzerrung */
  const by=key=>{const o={};for(const x of R)(o[x[key]]=o[x[key]]||[]).push(x);return o},FN={kingdom:'Königreich',covenant:'Grabesbund',stronghold:'Horde'};
  console.log('Fraktionen:');for(const [f,L] of Object.entries(by('fac')))console.log(`  ${(FN[f]||f).padEnd(11)} ${zeile(L)}`);

@@ -1290,6 +1290,9 @@ const TB={W:113,H:113,seed:20271,mid:[56,56],rad:15,/* Festung genau in der Mitt
   {k:'sued',tn:['Kufstein','Walchsee'],kurz:['Kufstein','Walchsee'],gn:['Heuberg','Pyramidenspitze','Steinplatte','Fellhorn','Unterberghorn','Wandberg','Brennkopf','Naunspitze'],an:['Gwirchtalm','Stallenalm','Ottenalm','Winkelalm']}]};
 /* Stellschrauben (let: Messungen setzen sie per SET=…): TB_WACHE = [Stufe, Faktor] der Achswächter [Brücke Talende, Brücke Talmitte, Tor]; TB_FESTUNG = Garnison der Festung als Vielfaches des Pass-Bosses zu Beginn; TB_MITTE = Faktoren der Wächter vor [Goldmine, Artefakt, Schatz mit Kristallmine] */
 let TB_FELS=.555/* Schwelle Fels/Bergwald (Zierde): höher = mehr Wald */,TB_LUECKEN=8/* Lücken zwischen den Buchten je Talhälfte */,TB_LUECKE_MIN=5/* nur wo der Weg außen herum mindestens so viele Schritte länger ist */,TB_NISCHE=250/* bewachte Dinge eher in Nischen: Abzug je Feld, das der Wächter neu sperrt (in Hundertsteln eines Schritts) */,TB_SPERRE=0/* so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden */,TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]],TB_FESTUNG=2,TB_MITTE=[3,3,4];
+/* Wachen der Mitte von „Teams hinterm Berg“ (je Viertel gleich, s<0 = erste, s>0 = zweite Nische eines Paars; Nische 0 der Artefakte = Krone): die Stufe-7-Einheiten der drei Völker in Grundform,
+   Horde doppelt (es gibt keine Stufe-7-Einheit ohne Volk) – je Talhälfte steht damit ein Behemoth und eine andere Einheit, die Horde bewacht eine Goldmine und eine Krone */
+const TB_KESSEL7={gold:['seraph','behe'],art:['behe','dragon']};
 /* Zugabe je Talhälfte zum Inventar aus HB_INV (Rückmeldung des Spielers 12/2026: zu wenig zu finden, zu wenig neutrale Einheiten): [Art, Entfernung, Sorte bzw. Artefakt-Nr., Menge, Wächterstufe, Wächterfaktor].
    Ohne Wächterstufe liegt der Fund frei (kleine Haufen nahe der Stadt, für die ersten Tage und Zweithelden), die reicheren weiter weg mit Wächter. Keine Minen (die Hälfte hat schon sechs) */
 const TB_MEHR=[['res',3,'wood',5],['res',4,'ore',5],['res',5,'gold',500],['chest',7],['res',8,'wood',6],['res',10,'crystal',3],['res',12,'gold',600],
@@ -1476,12 +1479,15 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
   TB.reg.forEach(R=>{occ[R.cells[0]]=1;at(R.cells[0],{type:'mon',t:uw[2],n:wn(2),wache:1});const b=R.cells[R.cells.length>>1];occ[b]=1;at(b,{type:'mon',t:R.boss,n:Math.max(1,Math.round(HB_BOSS*dm)),boss:1})})}
  /* Mitte: im ersten Achtel beschrieben (a entlang der Achse, b quer), in alle acht Lagen gesetzt. Nischen: Goldminen (13°), Artefakte (29°; Nordseite Krone der Könige,
     Südseite ein anderes – in jedem Viertel dieselbe Drehrichtung), Diagonale: Venedigermandl → benannte Truhe → Kristallmine */
- const u7=uT(7),u7b=uT(7),{gold:nG,art:nA,diag:nD}=TB.nis;
+ Math.random();Math.random();/* früher je Partie zwei ausgeloste Stufe-7-Einheiten – die zwei Zufallszahlen werden weiter gezogen, damit alles danach (Festung, Helden …) gleich bleibt */
+ /* Wachen vor Goldminen und Artefakten: feste Einheiten verschiedener Völker (TB_KESSEL7, Wunsch des Spielers 12/2026), alle gleich stark wie ein Seraphen-Stapel, Stückzahl je Einheit verschieden;
+    kessel:1 = wächst nicht mit der Woche (die Computer sollen sich die Mitte zutrauen) */
+ const n7=(u,f)=>Math.max(1,Math.round(NM[7]*dm*f*U.seraph.aiv/U[u].aiv)),{gold:nG,art:nA,diag:nD}=TB.nis;
  for(let q=0;q<4;q++){const P=([a,b],s)=>{let dx=-a,dy=s*b;for(let k=0;k<q;k++)[dx,dy]=[-dy,dx];const i=idx(mx+dx,my+dy);occ[i]=1;return i},Rq=TB.reg.find(R=>R.q===q);
-  for(const s of [-1,1]){at(P(nG.n,s),{type:'mine',kind:'gold',owner:-1,name:mineName('gold')+' '+Rq.pn});at(P(nG.w,s),{type:'mon',t:u7,n:mN(7,TB_MITTE[0])});
-   at(P(nA.n,s),{type:'art',a:s<0?'crown':artK[2+q]});at(P(nA.w,s),{type:'mon',t:u7b,n:mN(7,TB_MITTE[1])});
+  for(const s of [-1,1]){at(P(nG.n,s),{type:'mine',kind:'gold',owner:-1,name:mineName('gold')+' '+Rq.pn});{const u=TB_KESSEL7.gold[s<0?0:1];at(P(nG.w,s),{type:'mon',t:u,n:n7(u,TB_MITTE[0]),kessel:1})}
+   at(P(nA.n,s),{type:'art',a:s<0?'crown':artK[2+q]});{const u=TB_KESSEL7.art[s<0?0:1];at(P(nA.w,s),{type:'mon',t:u,n:n7(u,TB_MITTE[1]),kessel:1})}
    at(P([5,2],s),{type:'res',kind:'gold',amt:3000});at(P([9,3],s),{type:'res',kind:'wood',amt:12});at(P([8,6],s),{type:'res',kind:'crystal',amt:10});at(P([12,5],s),{type:'res',kind:'ore',amt:12})}
-  at(P(nD.w,-1),{type:'mon',t:'vened',n:mN(6,TB_MITTE[2])});at(P(nD.n,-1),{type:'chest',name:HB.schatz[q]});at(P(nD.n2,-1),{type:'mine',kind:'crystal',owner:-1,name:mineName('crystal')+' '+HB.mitteAlm[q]});
+  at(P(nD.w,-1),{type:'mon',t:'vened',n:mN(6,TB_MITTE[2]),kessel:1});at(P(nD.n,-1),{type:'chest',name:HB.schatz[q]});at(P(nD.n2,-1),{type:'mine',kind:'crystal',owner:-1,name:mineName('crystal')+' '+HB.mitteAlm[q]});
   at(P([5,5],-1),{type:'camp',alm:1,name:HB.mitteAlm[q]})}}
 /* Besetzte Festung Reit im Winkl: ausgebaut, Garnison aus den Stufen 1–6 ihrer Fraktion, zusammen etwa doppelt so stark wie ein Pass-Boss zu Beginn
    (je Fraktion gleich stark: Anzahl je Stufe aus einem festen Anteil der Zielstärke, Rest über Stufe 1 ausgeglichen) */
@@ -1823,7 +1829,7 @@ function newDay(){
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
  for(const t of G.objs){if(t.type!=='town')continue;t.built=false;
   if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
- if(week){for(const o of G.objs)if(o.type==='mon'&&(!o.boss||Math.floor((G.day-1)/7)%HB_BOSS_WOCHEN===0))o.n=Math.ceil(o.n*1.08);/* Pass-Bosse nur jede zweite Woche */toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
+ if(week){for(const o of G.objs)if(o.type==='mon'&&!o.kessel/* Kreaturen im Kessel von „Teams hinterm Berg“ wachsen nicht */&&(!o.boss||Math.floor((G.day-1)/7)%HB_BOSS_WOCHEN===0))o.n=Math.ceil(o.n*1.08);/* Pass-Bosse nur jede zweite Woche */toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
