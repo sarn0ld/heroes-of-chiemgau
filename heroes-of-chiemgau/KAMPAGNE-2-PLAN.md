@@ -221,6 +221,8 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    Königreich 54 % / 68 % (−14), Grabesbund 60 % / 64 % (−4), Horde 48 % / 58 % (−10) – im Schnitt etwa 9 Punkte schwächer (Streuung bei 50 Partien etwa ±10).
    Nach zäheren Mooshütern (Verteidigung 16/18, Lebenspunkte 62/75; Wunsch des Spielers, „so ist der gedacht“): Königreich 58 % / 58 % (0), Grabesbund 68 % / 46 % (+22),
    Horde 64 % / 58 % (+6) – im Schnitt etwa 9 Punkte stärker; Grabesbund wohl teils Streuung, mit 100er-Läufen bestätigen.
+   Bestätigt mit 100 Partien je Richtung: Königreich 68 % / 60 % (+8), Grabesbund 61 % / 54 % (+7), Horde 57 % / 59 % (−2) – im Schnitt +4, also etwa ausgeglichen
+   (Streuung je Paarung etwa ±7). Die Mooshüter waren der Hebel (vorher im Schnitt −9).
 3. Karte „Berchtesgadener Land“ bauen, je Kapitel ein Bild des Ausschnitts zur Freigabe.
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
