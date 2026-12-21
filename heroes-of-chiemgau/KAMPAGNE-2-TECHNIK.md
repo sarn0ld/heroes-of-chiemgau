@@ -88,7 +88,17 @@ Alle zusätzlich; ohne das Feld passiert nichts.
    Enzian am Rossfeld (Wölfe), Marmor am Bruch Fürstenbrunn (Haberfeldtreiber), Gamsbart hinter Fenja an der Ahornalm (einziger Weg). Sieg: alle drei im Besitz
    (`on:'have'`). Gemessen mit Auto-Kämpfen: Paracelsus gewinnt alle drei Kämpfe nacheinander in 30 von 30 Durchgängen, im Median bleiben 60 % der Truppe
    (mindestens 43 %). Das Menschen-Modell taugt hier nicht (läuft nicht zielgerichtet).
-4. Als Nächstes: Kapitel II „Lina und der Holzfäller“ (Raben schließen sich an, Julis Entwicklung aus I als Gegner, Heer der Gräfin), dann III bis VII.
+4. **Kapitel II „Lina und der Holzfäller“ – gebaut, Balance vorläufig.** Karte „Berchtesgadener Land“, Ausschnitt `[5,17,36,50]` (Bad Reichenhall, Pass Hallthurm,
+   Untersberg, Bischofswiesen, Berchtesgaden). Lina in Berchtesgaden baut nur Stufe 1–3 und Gilde I (`bauMax`), die drei Hüterzauber gibt es noch nicht
+   (`noSpells` der Kampagne). Sechs Rabenschwärme schließen sich nur ihr kostenlos an (`pals`, `nur:0`; Dialog über `on:'join'`). Juli (Computer „normal“, mit
+   seiner Entwicklung aus Kapitel I, sonst Stufe 5) sitzt im Holzfällerlager am Pass (Stadt per `add`), bleibt in seinem Gebiet (`aiZone`) und fällt an Tag 3, 6, 9, 12
+   sichtbar Wald (`fell` mit `fellAt`). Das Heer der Gräfin steht als übermächtiger, stehender Held bei Bad Reichenhall und rückt ab Tag 9 jeden Tag einen
+   Wegpunkt auf der Straße vor (`marsch`); an Tag 15 ist es am Lager, an Tag 16 ist die Mission verloren (`days`, `lateSay` – neuer Satz des Knappen, noch nicht
+   abgesegnet). Sieg: Juli geschlagen (`on:'beat'`, auch als Verteidiger). Bad Reichenhall ist verschlossen, Bischofswiesen neutral und einnehmbar.
+   Messung (`node tests/kampagne2-sim.js 100 2 30`): Sieg 48 %, sonst Frist abgelaufen; Sieg im Median an Tag 10. Das Modell läuft schwach in Julis Gebiet
+   und wird dort geschlagen – ein Mensch, der erst Raben und Truppen sammelt, sollte deutlich besser abschneiden. Die Mission reagiert stark auf Julis Startarmee
+   (26 Speerträger, 13 Schützen, 2 Adler; mit 30/14/4 gewann das Modell nur noch 6 %, mit 20/10/0 schon 96 %). **Im Probespiel festlegen.**
+   Als Nächstes: Kapitel III bis VII.
 5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
    der Knappe (`der-knappe`, Entwurf a; b liegt in `entwuerfe/bergelfen/helden/`), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`),
    die drei Hüterinnen (`img/helden/hueterin-vom-bannwald` usw.).
@@ -100,6 +110,9 @@ Namensliste gilt „alle Minen einer Art“ (`kind`); Zähler im Zieltext sind `
 beim Zuschneiden weg). Missionen mit verschlossenem Wald tragen `zu:1`: `fixReach` schlägt dort nichts frei (auch nicht beim Laden). Gefällter Wald steht in
 `G.camp.vars.fell` und wird in `campUnpack` wieder eingespielt; beim Fällen bekommt `G.terr` eine neue Liste, damit Kartenbild und Werkstatt es merken (`mapKey`).
 `campHum(p)` = der Spieler der Kampagne, auch wenn ihn in Messungen der Computer führt.
+Seit Kapitel II dazu: Ereignisse `on:'beat'` (Held geschlagen) und `on:'join'` (Kreaturen schließen sich an), `marsch`, `bauMax`, `noSpells`/`alleZauber`, `nur`
+(Kreaturen nur für einen Spieler ein Ziel), `zu` an Städten; das stehende Heer und Gegner mit `aiZone` gelten außerhalb ihres Gebiets nicht als Bedrohung (`aiThreats`, `aiDanger`).
+`tests/kampagne2-sim.js`: `MON=<Übermacht>` für Missionen ohne Nachschub; das Modell holt Kreaturen, die sich ihm sicher anschließen.
 
 **Tests:** `node tests/run.js raben` (Menü, Prolog, Kapitel I: Aufbau, Ereignisse, Laden, Sieg, Computer gegen Computer, Dialoge am kleinen iPhone);
 Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem kleinen Playwright-Skript (Start über `campStart('raben',m)`, Dialoge über `#sayGo`).
@@ -112,5 +125,6 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
 - Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
 - Der Knappe: Entwurf a oder b?
+- Kapitel II: Frist 15 Tage und Julis Stärke nach dem Probespiel; der Satz des Knappen bei abgelaufener Frist ist neu („Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.“). Bischofswiesen darf Lina einnehmen – recht so?
 - Freischaltung der Bergelfen online (je Gerät? müssen alle Mitspieler sie haben?).
 - Soll die zweite Kampagne erst nach der ersten wählbar sein? (Vorschlag: nein, frei wählbar.)
