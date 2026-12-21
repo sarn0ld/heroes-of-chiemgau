@@ -546,6 +546,10 @@ Start).
   Innere Brücke fällt jetzt vor der äußeren (Ø Tag 8 und 12, vorher 11 und 8) – nicht untersucht, vermutlich weil im Tal Dinge
   gerückt sind. Nicht gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal, ob Computer Bucht und
   Plattform besuchen.
+- **Nach „Bodenarten“** (96 Partien, 4 Teams × 2, Computer normal, bis Tag 100): Tempo unverändert – Pass-Boss Ø Tag 28,
+  Festung Ø Tag 39 (frühestens 25), erste Mine der Mitte Ø Tag 25, Minen der Mitte Tag 35 / 50: 4,8 / 8,5 von 12, Minen im Tal
+  Tag 14: 5,7. Je Tal 31/27/20/22 %, Stärke je Startort Tag 14: 94–103 %, Talhälften 99 : 101 %, Völker 23/27/25 %
+  (Königreich/Grabesbund/Horde). Tor fällt Ø Tag 12 (vorher 14), innere Brücke Tag 10, äußere Tag 13.
 
 ## Offen
 
