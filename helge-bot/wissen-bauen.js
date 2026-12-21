@@ -88,7 +88,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}${wann(n)}: ${x}`,'neu');
     add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+wann(n)+': '+x).join(' · ')}`,'daten');
     /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
-    for(const k in CAMP){if(k==='tut')continue;const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(x=>String(x).replace(/\{tage\}/g,'wenigen Tagen').replace(/\{wipfelrest\}/g,'die übrigen Wipfel').replace(/\s*\{[^}]*\}/g,'')).join('; '):'';
+    for(const k in CAMP){if(k==='tut'||CAMP[k].hid)continue;/* noch nicht freigegebene Kampagnen kennt Helge nicht */const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(x=>String(x).replace(/\{tage\}/g,'wenigen Tagen').replace(/\{wipfelrest\}/g,'die übrigen Wipfel').replace(/\s*\{[^}]*\}/g,'')).join('; '):'';
       add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}
     /* Grundwissen: der Überblick, den Helge bei jeder Frage mitbekommt (kompakt, ~8000 Zeichen) */
     {const ab=T=>[T.fly?'fliegt':'',T.shots?'Fernkampf':'',T.dbl?'2×':'',T.drain?'Lebensentzug':'',T.undead?'untot':'',T.noRet?'ohne Rückschlag':''].filter(Boolean).join(' ');

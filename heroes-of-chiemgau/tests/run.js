@@ -1293,20 +1293,20 @@ const OVL_JS=`window.__ovl=()=>{const m=document.getElementById('modal');if(!m)r
  return [...new Set(bad)]};
 window.__imgsReady=async()=>{for(const i of document.querySelectorAll('#modal img'))if(!i.complete)await new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})};`;
 const SAFARI_CSS='#modal img:not(.emo){height:auto!important;align-self:flex-start!important;flex:none!important}';/* Safari: Bild nimmt die Höhe aus seinem Seitenverhältnis statt aus dem Rahmen */
-for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – kein Erzähldialog legt Bild und Text übereinander`,async pg=>{
+for(const [KC,KMIN,KSEQ] of [['maibaum',70,20],['raben',10,6]])/* jede Kampagne; Mindestzahlen: Dialoge, Dialogfolgen */for(const safari of [false,true])T(`${KC==='maibaum'?'kampagne':KC}: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – kein Erzähldialog legt Bild und Text übereinander`,async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
- const seqs=await pg.evaluate(()=>{const out=[];const walk=(o,m,path)=>{if(Array.isArray(o)){if(o.length&&o.every(x=>x&&typeof x==='object'&&typeof x.t==='string'&&(x.img||x.s||x.as||x.u||x.brief||x.goal!==undefined||x.cam)))out.push({m,path});else o.forEach((x,i)=>walk(x,m,path+'.'+i))}else if(o&&typeof o==='object')for(const k in o)walk(o[k],m,path+'.'+k)};
-  const C0=CAMP.maibaum;C0.ms.forEach((M,m)=>walk(M,m,'ms.'+m));for(const k in C0)if(k!=='ms')walk(C0[k],0,k);
-  C0.ms.forEach((M,m)=>{const ks=Object.keys(M.goals||{});ks.forEach(k=>out.push({m,goal:[k]}));if(ks.length>1)out.push({m,goal:ks})});/* „Neues Ziel“ je Ziel und alle zusammen */return out});
- ok(seqs.length>=20,'zu wenige Dialogfolgen gefunden: '+seqs.length);
+ const seqs=await pg.evaluate(KC=>{const out=[];const walk=(o,m,path)=>{if(Array.isArray(o)){if(o.length&&o.every(x=>x&&typeof x==='object'&&typeof x.t==='string'&&(x.img||x.s||x.as||x.u||x.brief||x.goal!==undefined||x.cam)))out.push({m,path});else o.forEach((x,i)=>walk(x,m,path+'.'+i))}else if(o&&typeof o==='object')for(const k in o)walk(o[k],m,path+'.'+k)};
+  const C0=CAMP[KC];C0.ms.forEach((M,m)=>{if(!M.todo)walk(M,m,'ms.'+m)});for(const k in C0)if(k!=='ms')walk(C0[k],0,k);
+  C0.ms.forEach((M,m)=>{if(M.todo)return;const ks=Object.keys(M.goals||{});ks.forEach(k=>out.push({m,goal:[k]}));if(ks.length>1)out.push({m,goal:ks})});/* „Neues Ziel“ je Ziel und alle zusammen */return out},KC);
+ ok(seqs.length>=KSEQ,'zu wenige Dialogfolgen gefunden: '+seqs.length);
  const bad=[];let n=0;
  for(const {m,path:p0,goal} of seqs){const path=p0||('ms.'+m+'.goals.'+goal.join('+'));
-  await pg.evaluate(({m,path,goal})=>{UI.sim=false;UI.autoplay=false;campBuild('maibaum',m,{});const M=CAMP.maibaum.ms[m];const arr=goal?[{goal:1,as:goal.length>1?'Neue Ziele':'Neues Ziel',t:goal.map(k=>campGoalFill(M.goals[k])).join('\n\n')}]:path.split('.').reduce((o,k)=>o[k],CAMP.maibaum);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path,goal});
+  await pg.evaluate(({m,path,goal,KC})=>{UI.sim=false;UI.autoplay=false;campBuild(KC,m,{});const M=CAMP[KC].ms[m];const arr=goal?[{goal:1,as:goal.length>1?'Neue Ziele':'Neues Ziel',t:goal.map(k=>campGoalFill(M.goals[k])).join('\n\n')}]:path.split('.').reduce((o,k)=>o[k],CAMP[KC]);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path,goal,KC});
   for(let k=0;k<40;k++){
    const st=await pg.evaluate(async()=>{for(let i=0;i<50&&!document.getElementById('sayGo')&&!window.__sayDone;i++)await sleep(20);if(window.__sayDone)return null;await __imgsReady();await sleep(30);const b=__ovl();const pn=performance.now;performance.now=()=>pn.call(performance)+1e6;try{document.getElementById('sayGo').click()}finally{performance.now=pn}return b});
    if(st===null)break;n++;for(const x of st)bad.push(path+'['+k+']: '+x)}
  }
- ok(n>=70,'zu wenige Dialoge geprüft: '+n);console.log('   geprüfte Dialoge: '+n);eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
+ ok(n>=KMIN,'zu wenige Dialoge geprüft: '+n);console.log('   geprüfte Dialoge: '+n);eq(bad.slice(0,8).join(' | '),'','Überlappungen')});
 for(const safari of [false,true])T(`kampagne: kleines iPhone 375×635${safari?' (Safari nachgeahmt)':''} – Kampagnenseite, Kapitelseiten, Sieg- und Niederlagebild ohne Überlappung`,async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);if(safari)await pg.addStyleTag({content:SAFARI_CSS});
  const bad=await pg.evaluate(async()=>{const bad=[];const chk=async name=>{await sleep(60);await __imgsReady();await sleep(30);for(const x of __ovl())if(x!=='kein Dialog')bad.push(name+': '+x)};
@@ -1372,8 +1372,8 @@ T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt m
  await pg.waitForTimeout(400);const r=await pg.evaluate(()=>({over:G.over,end:document.getElementById('modal').innerText,prog:campProgOf('maibaum')}));
  ok(r.over&&/Kampagne abgeschlossen/.test(r.end),'Endbildschirm: '+r.end.slice(0,160));ok(r.prog.done.includes(4),'Finale nicht erledigt');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
 T('kampagne: Menü auch auf der Hauptadresse; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
- const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);UI.preview=null;startScreen(false);
-  const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);/* Hauptadresse: nur eine Kampagne sichtbar (die zweite ist noch versteckt) – der Knopf führt direkt hinein */
+  const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);UI.preview=null;
   campProgSave({v:1,c:{maibaum:{done:[0],dev:{}}}});campStart('maibaum',1);await sleep(300);closeModal();G.day=4;autoSave();G=null;campPage('maibaum');await sleep(50);const txt=document.getElementById('modal').innerText,dis1=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);
   [...document.querySelectorAll('#modal button')].find(b=>/Weiterspielen/.test(b.innerText)).click();await sleep(400);const res={m:G&&G.camp&&G.camp.m,day:G&&G.day};closeModal();
   const sv={};campStart('maibaum',1);await sleep(300);closeModal();A.saveTo(5);await sleep(300);closeModal();sv.label=saveLabel(saveMeta(5));localStorage.removeItem('kk_save_5');localStorage.removeItem('kk_savem_5');
@@ -1973,6 +1973,60 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<60000)await sleep(20);
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
+/* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
+const CAMP_FP2={1:null};/* Fingerabdruck je gebauter Mission (wie CAMP_FP); null = noch nicht festgeschrieben */
+T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
+  UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
+  campPage('raben');await sleep(60);const bs=[...document.querySelectorAll('#modal button.cmis')];o.kap=bs.map(b=>b.innerText.replace(/\s+/g,' ').trim()+(b.disabled?' [zu]':''));o.back=(document.querySelector('#modal .mhead button,#modal button')||{}).getAttribute&&[...document.querySelectorAll('#modal button')].map(b=>b.getAttribute('onclick')||'').join(';');
+  o.kapI=campKap('raben',1);o.kap0=campKap('raben',0);o.kapM=campKap('maibaum',0);o.todo=CAMP.raben.ms.map(M=>M.todo?1:0).join('');UI.preview=null;return o});
+ eq(r.ids0,'maibaum','Hauptadresse: nur die erste Kampagne');ok(/Die Maibäume des Schicksals/.test(r.menu0),'Hauptadresse: Untertitel wie bisher');ok(!/Raben/.test(r.menu0),'Raben im Hauptmenü der Hauptadresse');
+ eq(r.ids1,'maibaum,raben','Vorschau: beide');ok(/2 Kampagnen/.test(r.menu1),'Untertitel auf der Vorschau: '+r.menu1.slice(0,200));ok(/Die Maibäume des Schicksals/.test(r.liste)&&/Die Raben vom Untersberg/.test(r.liste),'Auswahl: '+r.liste);
+ eq(r.kap.length,8,'acht Teile');ok(/^Prolog – Drei Zutaten/.test(r.kap[0]),'Prolog: '+r.kap[0]);ok(/^I – Holz für die Gräfin/.test(r.kap[1])&&!/\[zu\]/.test(r.kap[1]),'Kapitel I offen: '+r.kap[1]);
+ r.kap.forEach((k,i)=>{if(r.todo[i]==='1')ok(/folgt/.test(k)&&/\[zu\]/.test(k),'ungebautes Kapitel nicht gesperrt: '+k)});ok(/campListe\(\)/.test(r.back),'Zurück führt zur Auswahl');
+ eq(r.kapI,'Kapitel I');eq(r.kap0,'Prolog');eq(r.kapM,'Kapitel I')});
+T('raben: Kapitel I – Bannwald mit sechs Sägewerken der Elfen, Waldlager, drei Wächterinnen und Tieren; alles hinter Wald, bis das erste Sägewerk fällt; Taverne ohne Figuren der Geschichte',async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+  campBuild('raben',1,{});const a=JSON.stringify(G),f=fp();campBuild('raben',1,{});const o={same:a===JSON.stringify(G),f,W:G.W,H:G.H},N=G.W*G.H,M=CAMP.raben.ms[1];
+  const sg=G.objs.filter(x=>x.type==='mine'&&x.kind==='wood'),wl=campTown('Waldlager'),ju=G.heroes.find(h=>h.name==='Juli');
+  o.sg=sg.map(x=>x.name+':'+x.owner).join();o.wl=wl?[wl.owner,wl.f,wl.name,armyCount(wl.gar)>0].join():'';o.h=G.heroes.map(h=>[h.name,h.owner,h.stay?1:0,h.level,heroPerks(h).length>0?1:0].join(':')).join();
+  o.tav=G.names.map(l=>l.map(x=>parseName(x).n));o.cast=CAMP.raben.cast;o.tiere=G.objs.filter(x=>x.type==='mon'&&x.hueter===1).map(x=>x.t).sort().join();o.rt=[G.objs.find(x=>x.type==='town'&&x.owner===0).name,ju.x,ju.y].join();
+  const flut=sperr=>{const seen=new Uint8Array(N),q=[idx(ju.x,ju.y)];seen[q[0]]=1;while(q.length){const u=q.pop(),ux=u%G.W,uy=(u/G.W)|0;if(sperr.has(u))continue;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;q.push(v)}}return seen};
+  const block=new Set([...G.heroes.filter(h=>h.stay).map(h=>idx(h.x,h.y)),...G.objs.filter(x=>x.type==='mon').map(x=>idx(x.x,x.y))]),A0=flut(block),nah=(S,x,sp)=>D8.some(([dx,dy])=>inMap(x.x+dx,x.y+dy)&&S[idx(x.x+dx,x.y+dy)]&&!(sp&&sp.has(idx(x.x+dx,x.y+dy))));
+  o.offen0=sg.filter(x=>nah(A0,x,block)).map(x=>x.name).join();o.lager0=!!A0[idx(wl.x,wl.y)];
+  /* ohne Kampf erreichbar ist nur die Wächterin am Steig; hinter ihr liegt genau ein Sägewerk */
+  const zu=G.heroes.find(h=>h.name==='Zuzanne'),b2=new Set(block);b2.delete(idx(zu.x,zu.y));const A1=flut(b2);o.nachZuzanne=sg.filter(x=>nah(A1,x,b2)).map(x=>x.name).join();o.lager1=!!A1[idx(wl.x,wl.y)];
+  campFellAuf(G,sg[0].x,sg[0].y,3);const A2=flut(new Set());o.lager2=!!A2[idx(wl.x,wl.y)];for(const m of sg)campFellAuf(G,m.x,m.y,3);const A3=flut(new Set());
+  o.unerr=G.objs.filter(x=>!A3[idx(x.x,x.y)]&&!nah(A3,x)).map(x=>x.type+':'+(x.name||x.t||x.kind)+'@'+x.x+','+x.y).join();o.hunerr=G.heroes.filter(h=>!A3[idx(h.x,h.y)]).map(h=>h.name).join();
+  o.zone=[campAiDraussen(1,idx(ju.x,ju.y)),campAiDraussen(1,idx(wl.x,wl.y)),campAiDraussen(0,idx(wl.x,wl.y))].join();const hu=G.heroes.find(h=>h.owner===1&&!h.stay),wolf=G.objs.find(x=>x.type==='mon'&&x.hueter===1);ju.army[0]={t:'seraph',n:50};o.wert=[objValue(hu,wolf,null),objValue(ju,wolf,null)>0].join();
+  campBuild('maibaum',0,{});o.alt=[campAiDraussen(1,0),!!(campM()||{}).zu].join();UI.sim=false;return o});
+ ok(r.same,'zweimal gebaut, verschieden');ok(CAMP_FP2[1]===null||CAMP_FP2[1]===r.f,'Fingerabdruck von Kapitel I geändert: '+r.f);eq(r.W+'×'+r.H,'33×20');
+ eq(r.sg,['am Steig','Froschsee','Zwing','Weißbach','Jochberg','Schmelz'].map(n=>'Sägewerk '+n+':1').join(),'sechs Sägewerke der Elfen');eq(r.wl,'1,elves,Waldlager,true','Waldlager');
+ eq(r.h,'Juli:0:0:1:1,Hüterin vom Bannwald:1:0:3:1,Zuzanne:1:1:3:1,Loni:1:1:5:1,Fenja:1:1:6:1','Helden (Name:Besitzer:Wächter:Stufe:Eigenheiten)');eq(r.rt.split(',')[0],'Ruhpolding');eq(r.tiere,'bear,unicorn,wolf','Tiere des Waldes');
+ ok(r.tav[0][0]==='Juli'&&r.tav[0].length>3&&r.tav[0].slice(1).every(n=>!r.cast.includes(n)),'Julis Taverne mit Figuren der Geschichte: '+r.tav[0]);eq(r.tav[1].join(),'Hüterin vom Bannwald,Sternseherin vom Hohen Göll,Wildhüterin vom Hintersee','Taverne der Elfen');
+ eq(r.offen0,'','am Anfang ist kein Sägewerk ohne Kampf erreichbar');ok(!r.lager0,'Waldlager am Anfang offen');eq(r.nachZuzanne,'Sägewerk am Steig','hinter Zuzanne liegt nur das erste Sägewerk');ok(!r.lager1,'Waldlager nach Zuzanne schon offen');
+ ok(r.lager2,'das Fällen am ersten Sägewerk öffnet den Weg ins Innere nicht');eq(r.unerr,'','nach dem Fällen unerreichbare Dinge');eq(r.hunerr,'','unerreichbare Helden');
+ eq(r.zone,'true,false,false','Gebiet der Elfen (draußen: Ruhpolding ja, Waldlager nein; gilt nur für die Elfen)');eq(r.wert,'0,true','Tiere des Waldes: für die Elfen kein Ziel, für Juli schon');eq(r.alt,'false,false','erste Kampagne unberührt')});
+T('raben: Kapitel I – Sägewerk besetzen fällt den Wald (einmal je Sägewerk), Laden stellt ihn wieder her und schlägt nichts frei, Zähler im Ziel, Brief nach dem vierten, alle sechs zugleich = Sieg mit Fortschritt',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');closeModal();const _cs=campSay;campSay=async()=>{};/* Dialoge prüft der iPhone-Test */campStart('raben',1);for(let i=0;i<60&&!(G.camp.fired.includes('start')&&G.camp.goal.length);i++)await sleep(50);const o={},g=G.camp,sg=G.objs.filter(x=>x.type==='mine'&&x.kind==='wood'),ju=G.heroes.find(h=>h.name==='Juli'),hu=G.heroes.find(h=>h.owner===1&&!h.stay);
+  const wald=m=>{let n=0;for(let y=m.y-3;y<=m.y+3;y++)for(let x=m.x-3;x<=m.x+3;x++)if(inMap(x,y)&&Math.hypot(x-m.x,y-m.y)<=3.3&&G.terr[idx(x,y)]==='forest')n++;return n};
+  o.start=[g.fired.includes('start'),g.goal.join(),campGoalTxt()].join('|');o.wald0=wald(sg[0])>10;
+  const mk0=mapKey(G);await interact(ju,sg[0]);o.neuBild=mapKey(G)!==mk0;o.nach1=[sg[0].owner,wald(sg[0]),g.fired.includes('fell'),g.fired.includes('saege'),(g.vars.fell||[]).length,campGoalTxt()].join('|');
+  const st=stateStr(),t0=G.terr.join('');const g2=parseState(st);o.laden=g2.terr.join('')===t0;{const alt=G;G=g2;const ch=fixReach();o.frei=ch+'|'+(G.terr.join('')===t0);G=alt}
+  await interact(hu,sg[0]);o.elfen=[sg[0].owner,campGoalTxt()].join('|');await interact(ju,sg[0]);o.wieder=[sg[0].owner,(g.vars.fell||[]).length].join('|');
+  await interact(ju,sg[1]);await interact(ju,sg[2]);o.vor4=g.fired.includes('julebaer');await interact(ju,sg[3]);o.nach4=g.fired.includes('julebaer')+'|'+(g.vars.fell||[]).length+'|'+G.over;
+  await interact(ju,sg[4]);o.vorSieg=G.over;await interact(ju,sg[5]);await sleep(100);o.sieg=[G.over,g.why,campProgOf('raben').done.join(),Object.keys(campProgOf('raben').dev).join()].join('|');o.ende=document.getElementById('modal').innerText.replace(/\s+/g,' ').slice(0,200);
+  closeModal();campSay=_cs;localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');return o});
+ eq(r.start,'true|saegen|Besetze alle sechs Sägewerke im Bannwald zugleich (0/6)','Missionsbeginn');ok(r.wald0,'um das erste Sägewerk steht kein Wald');
+ eq(r.nach1,'0|0|true|true|1|Besetze alle sechs Sägewerke im Bannwald zugleich (1/6)','nach dem ersten Sägewerk (Besitzer|Wald im Umkreis|fell|saege|Fällungen|Ziel)');ok(r.neuBild,'Kartenbild merkt das Fällen nicht (mapKey unverändert)');ok(r.laden,'Laden stellt den gefällten Wald nicht wieder her');eq(r.frei,'0|true','beim Laden wurde etwas freigeschlagen');
+ eq(r.elfen,'1|Besetze alle sechs Sägewerke im Bannwald zugleich (0/6)','Elfen holen das Sägewerk zurück');eq(r.wieder,'0|1','erneut besetzt: kein zweites Fällen');ok(!r.vor4,'Julebärs Brief zu früh');eq(r.nach4,'true|4|false','nach dem vierten Sägewerk');
+ ok(!r.vorSieg,'Sieg schon mit fünf');eq(r.sieg,'true|Ziel erreicht: sieg|1|Juli','Sieg, Fortschritt und Julis Entwicklung');ok(/Mission geschafft/.test(r.ende)&&/Kapitel I – Holz für die Gräfin/.test(r.ende),'Endbild: '+r.ende)});
+T('raben: Kapitel I – Computer spielt beide Seiten 25 Tage fehlerfrei; die Elfen verlassen den Bannwald nicht',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',1,{});G.players[0].ai=true;const z=CAMP.raben.ms[1].aiZone[1],ox=CAMP.raben.ms[1].rect[0],oy=CAMP.raben.ms[1].rect[1];let aus=0,d0=0;
+  const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};
+  const t0=Date.now();endTurn();while(!G.over&&G.day<25&&Date.now()-t0<60000){await sleep(10);if(G.day!==d0){d0=G.day;for(const h of G.heroes)if(h.owner===1&&(h.x+ox<z[0]||h.y+oy<z[1]||h.x+ox>z[2]||h.y+oy>z[3]))aus++}}
+  aiTurn=_at;const o={day:G.day,over:G.over,aus,stadt:G.objs.find(x=>x.type==='town'&&x.name==='Ruhpolding').owner};G.over=true;UI.sim=false;UI.autoplay=false;return o});
+ ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);eq(r.aus,0,'Elfen außerhalb des Bannwalds');eq(r.stadt,0,'Ruhpolding verloren')},{timeout:90000});
 T('wbg: Wasserburg-Karte entsteht mit 8 Bars, Minen aller Rohstoffe und Fähre zum Blaufeld',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'wasserburg',players:${P([[1,0],[2,1]])}});const ms=G.objs.filter(o=>o.type==='mine');const f=G.objs.filter(o=>o.type==='ferry');
   return {W:G.W,H:G.H,map:G.map,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kinds:[...new Set(ms.map(m=>m.kind))].sort(),ferry:f.length,paired:f.every(o=>f.some(x=>x.id===o.to)),terr:[...new Set(G.terr)].sort()}})()`);
