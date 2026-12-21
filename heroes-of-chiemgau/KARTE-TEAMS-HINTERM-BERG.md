@@ -618,6 +618,31 @@ Start).
   beendet (vorher 58–66), Ø 79 Tage; je Tal 25/26/29/20 %, Stärke je Startort Tag 14: 94–105 %, Talhälften 103 : 97 %,
   Pass-Boss Ø Tag 29, Festung Ø Tag 40, erste Mine der Mitte Ø Tag 25; Völker 23/26/26 % (Königreich/Grabesbund/Horde).
 
+## Code-Review (12/2026, dritte Runde)
+
+**Geprüft und in Ordnung:** 0 schwarze Felder, wenn man jedes Feld betritt und alle Aussichtsorte besucht; alle acht Lagen gleich;
+die Karte ist dicht; 7 alte Spielstände laden; andere Karten und die KI sonst bitgleich; 22 Partien mit heimatlosen Computern ohne
+Fehler.
+
+**Behobene Befunde** (die Karte selbst ist unverändert):
+- **„Weiterspielen“:** Das Pflaster (auf Zufallskarten auch Innleite, dazu die Schneetanne) kam erst nach dem Laden und verwarf die im
+  Menü vorab gemalten Kacheln samt Übersicht. Jetzt lädt `menuPrewarm` diese Texturen zuerst (`kartenTex`, `UI.preMap`). Gemessen auf
+  einem ausgelasteten Rechner (Zeiten grob): vorher 3× `dropChunks` und 18 Kacheln weg, Karte steht nach 1,5–1,9 s (3 Läufe);
+  jetzt 0×, 0,6–1,2 s (8 Läufe).
+- **Zwei heimatlose Helden im Pass:** Mit entgegengesetzten festen Zielen versperrten sie sich gegenseitig den Weg und blieben stehen.
+  Jetzt übernimmt nach einem Tag der eine das Ziel des anderen (`aiHeimatZug`, `h.heimWart`).
+- **Testlücken:** Pass-Boss mit Probearmeen dicht unter und über 2,1 (rot bei 2,0, 2,05 und 2,2); Pflaster einer Talstadt aus der
+  Kachel-Werkstatt gegen selbst gemalt; Fingerabdruck der Karte bei fester Saat (`TB_FP`, fällt auf, wenn `TB.boden` nicht mehr
+  zählt); Stadt des Verbündeten als einzige leere; Losgehen genau am 7. Tag.
+- **Helge** nannte für neu vergebene Changelog-Nummern das Datum des ersten Auftretens der Nummer; jetzt das Commit-Datum genau dieses
+  Eintrags (Nummer und Text).
+
+**Bekannte Hinweise (nicht geändert):**
+- Die Kartenerzeugung dauert 15–45 % länger als vor Ecken, Bodenarten und Pflaster.
+- Beim Zeichnen entstehen mehr Übergangsstücke (596 → 829); am iPhone X nicht gemessen.
+- Die Regel für Computer ohne Stadt greift nicht, wenn es gar kein Ziel gibt: Schonfrist, ein Verbündeter versperrt den Pass, Blaufeld
+  (Wasserburg, nur per Fähre).
+
 ## Offen
 
 - **Ecken und Diagonalen** (12/2026): Fairness und Tempo sind nachgemessen (Abschnitt „Messung“); die Bucht liegt weit weg

@@ -579,7 +579,7 @@ function outlined(src){const N=ON,P=N+2*OPAD,f=N/256,o=document.createElement('c
  g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16*f;g.shadowOffsetY=8*f;g.drawImage(ol,OPAD,OPAD);cvFree(ol);cvFree(sil)/* Hilfsflächen sofort freigeben (Safari hält sie sonst fest) */;return o}
 const IMG_H=/*IMGHASH*/{}/*IMGHASH-ENDE*/;/* Prüfsumme je Bild (Workflow), damit geänderte Bilder sofort neu geladen werden */
 function imgV(p){const h=IMG_H[String(p).replace(/^img\//,'').replace(/\.webp$/,'')];return h?p+'?h='+h:p}
-let FULLV=0;function loadFull(key,path,cb){const im=new Image();im.onload=()=>{FULL[key]=im;FULLV++;if(cb)cb()};im.src=imgV(path)}
+let FULLV=0;function loadFull(key,path,cb,err){const im=new Image();im.onload=()=>{FULL[key]=im;FULLV++;if(cb)cb()};if(err)im.onerror=err;im.src=imgV(path)}
 function slug(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'')/* é → e (Café) */.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 let _imgT=null;
 const IMGPATH={},IMGFAIL={};
@@ -598,13 +598,18 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();texWarmGo()});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
+/* Zusätzliche Geländetexturen je Karte: „Teams hinterm Berg“ Pflaster um die Städte, Zufallskarten dazu Innleite am Ufer. Geladen beim Spielstart (loadGameImgs) oder schon im Menü,
+   wenn hinter „Weiterspielen“ so eine Karte steckt (menuPrewarm) – kämen sie erst nach dem Laden, verwürfe das alles vorab Gemalte. TEXW: gerade unterwegs */
+const TEXW={};
+function kartenTex(map){return map==='teamberg'?['pflaster']:map==='random'?['pflaster','leite']:[]}
+function kartenTexLaden(map){for(const t of kartenTex(map)){const k='g_'+t;if(FULL[k]||TEXW[k])continue;TEXW[k]=1;loadFull(k,`img/gelaende/${t}.webp`,()=>{delete TEXW[k];if(G)dropChunks();/* im Menü steht noch nichts, das sie braucht */blcClear()},()=>{delete TEXW[k]})}}
+function kartenTexOffen(map){return kartenTex(map).some(t=>TEXW['g_'+t])||!IMGSRC.o_schneetanne&&!IMGFAIL.o_schneetanne}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});(G.players||[]).forEach(P=>{(P.tav||[]).forEach(h=>h&&ns.add(h.name));((P.tavOff||{}).c||[]).forEach(e=>e&&ns.add(e.n))});/* auch Taverne: geflohene Helden und gespeicherte Angebote */if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
  if(bergKarte()||G.map==='random')loadImg('o_schneetanne','img/objekte/schneetanne.webp');/* Winterwald: Mitte von „Hinterm Berg“, auf Zufallskarten am Schnee */
- if(G.map==='teamberg'&&!FULL.g_pflaster)loadFull('g_pflaster','img/gelaende/pflaster.webp',()=>{dropChunks();blcClear()});/* Teams hinterm Berg: Pflaster um die Städte */
- if(G.map==='random')for(const t of ['pflaster','leite'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();blcClear()});/* Zufallskarten: Pflaster um die Städte, Innleite am Ufer */
+ kartenTexLaden(G.map);
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
@@ -1702,7 +1707,7 @@ function wkOn(){if(WK===false)return false;
  wkSync();return !WK.pend}
 function wkOff(){perfEv('werkstattAus');if(WK){try{WK.w.terminate()}catch(e){}}WK=false;UI.pendingChunks=true}
 /* Bilder (Geländetexturen, Bäume, Berge, Häuser) an die Werkstatt schicken; solange welche unterwegs sind, malt das Spiel selbst */
-function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=!!G&&(G.map==='random'||G.map==='teamberg')/* Pflaster (und Innleite) brauchen auch Zufallskarten und „Teams hinterm Berg“ */;if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
+function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=kartenTex(G?G.map:UI.preMap).length>0/* Pflaster (und Innleite) brauchen auch Zufallskarten und „Teams hinterm Berg“; im Menü zählt die Karte hinter „Weiterspielen“ (menuPrewarm) */;if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
  const send=(k,src,full)=>{if(WK.sent.has(k))return;WK.sent.add(k);WK.pend++;
   createImageBitmap(src).then(b=>{if(!WK){b.close();return}WK.tpx=(WK.tpx||0)+b.width*b.height;WK.w.postMessage({t:'img',k,b,full},[b]);WK.pend--;dropChunks();if(ovTex){cvFree(ovTex);ovTex=null}WK.ovrFor=null;UI.preKey=null;/* neue Textur (z. B. Wasserburg): auch Übersicht und Vorbereitung neu */UI.pendingChunks=true},()=>{if(WK)WK.pend--})};
  for(const k in FULL)if(k.startsWith('g_')&&(wb||rd&&/^g_(pflaster|leite)$/.test(k)||!/^g_(wbg-|pflaster|leite)/.test(k)))send(k,FULL[k],1);/* Wasserburg-Texturen nur dort (je Textur 1 MB); Pflaster und Innleite auch auf Zufallskarten (sonst malte die Werkstatt dort einfarbige Kästen ohne Übergang) */
@@ -1717,7 +1722,11 @@ function wkMsg(e){const m=e.data;if(m.ovr){if(!WK||m.gen!==WK.gen||WK.ovrFor!==m
 const MK=new WeakMap();function mapKey(g){let k=MK.get(g.terr);if(k)return k;let a=2166136261,b=5381;const st=g.W+'|'+g.H+'|'+g.map+'|'+g.terr.join(',')+'|'+JSON.stringify(g.labels||[]);for(let i=0;i<st.length;i++){const c=st.charCodeAt(i);a=Math.imul(a^c,16777619);b=(Math.imul(b,33)+c)|0}k=(a>>>0).toString(36)+'.'+(b>>>0).toString(36)+'.'+st.length;MK.set(g.terr,k);return k}
 let ovTex=null;/* texturierte Übersicht der ganzen Karte (ImageBitmap aus der Werkstatt) */
 /* Im Hauptmenü: Karte hinter „Weiterspielen“ schon in der Werkstatt vorbereiten (Kacheln um den eigenen Helden und die texturierte Übersicht) – alles im Hintergrund-Thread, im Menü nur das Entpacken des Spielstands; im Leerlauf */
-function menuPrewarm(key,n){if(G||UI.sim||UI.autoplay)return;if(!wkOn()){/* Werkstatt bekommt noch ihre Bilder (am iPhone beim ersten Öffnen länger): gleich nochmal versuchen, solange das Menü offen ist */const pg=UI.page;if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1)},500);return}key=key||'kk_auto';let g=null,s=null;try{s=lsGet(key);if(UI.preG&&UI.preG.k===key&&UI.preG.s===s&&UI.preKey)return;/* schon vorbereitet: nichts neu entpacken (Kampagne kostete sonst bei jedem Besuch ~0,1 s) */const c=(UI.preC||(UI.preC={}))[key];if(c&&c.s===s)g=c.g;else{g=s?parseState(s)/* Kampagne: baut dabei das Gelände der Mission */:null;if(g&&key==='kk_auto'&&g.camp)g=null}}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;const sg=G;
+function menuPrewarm(key,n,tx){if(G||UI.sim||UI.autoplay)return;if(!wkOn()){/* Werkstatt bekommt noch ihre Bilder (am iPhone beim ersten Öffnen länger): gleich nochmal versuchen, solange das Menü offen ist */const pg=UI.page;if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1,tx)},tx?100:500);return}key=key||'kk_auto';let g=null,s=null;try{s=lsGet(key);if(UI.preG&&UI.preG.k===key&&UI.preG.s===s&&UI.preKey)return;/* schon vorbereitet: nichts neu entpacken (Kampagne kostete sonst bei jedem Besuch ~0,1 s) */const c=(UI.preC||(UI.preC={}))[key];if(c&&c.s===s)g=c.g;else{g=s?parseState(s)/* Kampagne: baut dabei das Gelände der Mission */:null;if(g&&key==='kk_auto'&&g.camp)g=null}}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;
+ /* Zufallskarte, „Teams hinterm Berg“: erst ihre zusätzlichen Texturen laden und an die Werkstatt schicken (tx: schon angestoßen), dann malen – sonst kämen sie nach „Weiterspielen“ und verwürfen alles Vorbereitete */
+ {const m=kartenTex(g.map).length?g.map:null;UI.preMap=m;if(m){UI.preC[key]={s,g};if(!tx){kartenTexLaden(m);loadImg('o_schneetanne','img/objekte/schneetanne.webp')}
+  const pg=UI.page;if(kartenTexOffen(m)&&(n|0)<40||!wkOn()){if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1,1)},100);return}}}
+ const sg=G;
  try{G=g;try{fixReach()}catch(e){}/* wie beim Laden: Gelände muss gleich sein */UI.preG={k:key,s,g};UI.preC[key]={s,g};/* „Weiterspielen“/„Fortsetzen“ übernimmt diesen fertigen Stand (spart das Entpacken beim Laden) */const mk=mapKey(g);if(UI.preKey===mk)return;dropChunks();UI.preKey=mk;
   const me=Math.max(0,g.players.findIndex(p=>!p.ai)),h=g.heroes.find(x=>x.owner===me)||g.objs.find(o=>o.type==='town'&&o.owner===me);if(!h)return;
   const S=chunkScale(),CS=CHK*TS,rx=MW()/2+CS,ry=MH()/2+CS,px=h.x*TS,py=h.y*TS,L=[];/* etwa ein Bildschirm um den Helden (MW ist schon durch den Zoom geteilt) */
@@ -2829,9 +2838,13 @@ function aiHeimatZiel(h){const p=h.owner,at=o=>idx(o.x,o.y),los=()=>1+Math.rando
  const e=min(G.heroes.filter(x=>{if(ally(x.owner,p))return false;const o=objAt(at(x));return !(o&&o.type==='town'&&townGrace(o,p))}),nah);if(e)return {P,i:at(e)};
  const PK=aiHeimatWege(h,true),w=min(alle,o=>PK.dist[at(o)]);return w?{P:PK,i:at(w)}:null}
 /* Ein Stück auf das Ziel zu. null: es gibt keins (dann wie sonst), false: heute geht nichts mehr, true: gezogen oder gekämpft */
-async function aiHeimatZug(h){const z=aiHeimatZiel(h);if(!z)return null;let steps=pathTo(z.P,z.i);
- const k=steps.findIndex(i=>{const x=heroAt(i);return x&&x.owner===h.owner});if(k>=0)steps=steps.slice(0,k);/* eigener Held im Weg: dahinter anhalten (aiTurn lässt ihn danach noch einmal ziehen) */
- const x=h.x,y=h.y,mp=h.mp;if(!steps.length||!await moveHero(h,steps))return false;
+async function aiHeimatZug(h){let z=aiHeimatZiel(h);if(!z)return null;let steps=pathTo(z.P,z.i);
+ const eigen=()=>steps.findIndex(i=>{const x=heroAt(i);return x&&x.owner===h.owner});let k=eigen();
+ /* Zwei eigene Helden stehen sich im schmalen Pass gegenüber und wollen aneinander vorbei (feste Ziele): kommt seit gestern keiner von beiden vom Fleck (heimWart = Tag, seit dem er direkt vor einem eigenen Helden festsitzt),
+    übernimmt dieser das Ziel des anderen und geht voraus. Danach haben beide dasselbe Ziel, also kein Hin und Her. Zusammenlegen (aiMerge) hilft nicht: ein Trupp bleibt immer beim Helden, er stünde weiter im Weg */
+ if(k===0){const b=heroAt(steps[0]);if(h.heimWart<G.day&&b.heimWart<G.day&&b.heimZiel!=null&&b.heimZiel!==h.heimZiel){h.heimZiel=b.heimZiel;delete h.heimWart;z=aiHeimatZiel(h);if(!z)return null;steps=pathTo(z.P,z.i);k=eigen()}else if(h.heimWart==null)h.heimWart=G.day}
+ if(k>=0)steps=steps.slice(0,k);/* eigener Held im Weg: dahinter anhalten (aiTurn lässt ihn danach noch einmal ziehen) */
+ const x=h.x,y=h.y,mp=h.mp;if(!steps.length||!await moveHero(h,steps))return false;if(h.x!==x||h.y!==y)delete h.heimWart;
  return h.x!==x||h.y!==y||h.mp!==mp||!aiHeimatlos(h.owner)}
 async function aiHeroTurn(h){
  const tried=new Set();
@@ -2946,7 +2959,7 @@ async function aiTurn(p){
  aiNoHero(p);for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p))aiTownTurn(t);
  for(const h of G.heroes.filter(h=>h.owner===p&&!h.stay&&!hold)){await aiHeroTurn(h);if(G.over)return}/* Wächter bleiben stehen */
  if(aiHeimatlos(p))for(const h of G.heroes.filter(h=>h.owner===p)){if(aiHeimatlos(p))await aiHeroTurn(h);if(G.over)return}/* zweiter Durchgang: wer hinter einem eigenen Helden warten musste */
- if(G.players[p].ohneStadt&&aiHatStadt(p)){delete G.players[p].ohneStadt;for(const h of G.heroes)if(h.owner===p)delete h.heimZiel}/* wieder eine Stadt: Zähler auf 0 */
+ if(G.players[p].ohneStadt&&aiHatStadt(p)){delete G.players[p].ohneStadt;for(const h of G.heroes)if(h.owner===p){delete h.heimZiel;delete h.heimWart}}/* wieder eine Stadt: Zähler auf 0 */
  aiNoHero(p);
  for(const t of G.objs.filter(o=>o.type==='town'&&o.owner===p)){const h=heroAt(idx(t.x,t.y));if(h&&h.owner===p)aiTakeGar(t,h)}
  checkEnd();
