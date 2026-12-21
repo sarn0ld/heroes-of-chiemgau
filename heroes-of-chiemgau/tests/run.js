@@ -59,7 +59,7 @@ T('quelltext: jeder benutzte Sound hat ein Rezept',()=>{
  const miss=[...used].filter(n=>!rec.has(n));ok(rec.size>=30,'zu wenige Rezepte: '+rec.size);ok(!miss.length,'ohne Rezept: '+miss.join(', '))},{static:true});
 T('quelltext: Liste der Stadtbilder passt zum Ordner img/orte',()=>{
  const m=SRC.match(/const TOWN_IMG=new Set\((\[[^\]]*\])\)/);ok(m,'TOWN_IMG fehlt');const list=JSON.parse(m[1]);
- const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant','stronghold'].includes(f));
+ const files=fs.readdirSync(path.join(ROOT,'img/orte')).filter(f=>f.endsWith('.webp')).map(f=>f.slice(0,-5)).filter(f=>!['kingdom','covenant','stronghold','elves'].includes(f));
  const miss=files.filter(f=>!list.includes(f)),extra=list.filter(f=>!files.includes(f));ok(!miss.length,'Bild ohne Eintrag: '+miss.join(', '));ok(!extra.length,'Eintrag ohne Bild: '+extra.join(', '))},{static:true});
 T('bilder: Geländetexturen höchstens 512 px (mehr wird nie gezeichnet, kostet nur Speicher)',()=>{
  const big=[];for(const f of fs.readdirSync(path.join(ROOT,'img/gelaende')).filter(f=>f.endsWith('.webp'))){const b=fs.readFileSync(path.join(ROOT,'img/gelaende',f));
@@ -2108,6 +2108,44 @@ T('kampf: Aufstellung in der Reihenfolge der Armee (hochkant erster Platz links,
   ok(!rot2,'quer ist das Kampffeld gedreht');ok(steigt(an2,1)&&steigt(ve2,1),`quer (${wer}): Plätze nicht von oben nach unten – ${JSON.stringify(an2)} / ${JSON.stringify(ve2)}`);
   await pg.evaluate(async()=>{C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await __kp;G.mode='map';closeModal()});/* Kampf ohne Animation zu Ende rechnen */
  }});
+T('bergelfen: noch nicht wählbar, nie wilde Kreaturen oder Kartenzauber; Gilde I–III lehrt nur Bergzauber, andere Völker keine Gilde III',async pg=>{
+ const r=await pg.evaluate(async()=>{const fa=FACS.slice();__start({map:'random',w:84,h:84});const mons=G.objs.filter(o=>o.type==='mon').map(o=>o.t),elfM=mons.filter(t=>U[t].el);
+  const spf=G.objs.filter(o=>o.sp||o.spell).map(o=>o.sp||o.spell).filter(k=>SP[k]&&SP[k].el);
+  const t=__myTown(),P=G.players[t.owner];P.res={gold:99999,wood:99,ore:99,crystal:99};const other=townBuilds(t).map(b=>b.id);t.gs=[];doBuild(t,'mage1');doBuild(t,'mage2');const gs0=t.gs.slice();
+  t.f='elves';t.gs=[];t.b={};const ids=townBuilds(t).map(b=>b.id);for(const id of ['mage1','mage2','mage3'])doBuild(t,id);const n1=t.gs.filter(k=>SP[k].l===1).length,n2=t.gs.filter(k=>SP[k].l===2).length,n3=t.gs.filter(k=>SP[k].l===3).length;
+  const h=makeHero(0,'elves',t.x,t.y,false,{n:'Leo',d:FAC.elves.names[0].split('– ')[1]});removeHero(h);
+  return {fa,elfM:elfM.length,mons:mons.length,spf:spf.length,other,gs0,ids,gs:t.gs,n1,n2,n3,hs:h.spells,ht:heroPerks(h).join('|'),bn:bldName('elves','mage3'),abil:abil(U.wetter)+'|'+abil(U.stern)+'|'+abil(U.moos)+'|'+abil(U.eule)}});
+ ok(!r.fa.includes('elves'),'Bergelfen schon wählbar');ok(r.mons>20,'zu wenig Kreaturen: '+r.mons);eq(r.elfM,0,'Bergelfen als wilde Kreaturen');eq(r.spf,0,'Bergzauber auf der Karte');
+ ok(!r.other.includes('mage3'),'Gilde III bei anderen Völkern');ok(r.gs0.every(k=>!/nebel|wurzel|arnika|watschn|rabenruf|schlaf|foehn|lawine|versteinern|gluehen/.test(k)),'Bergzauber in fremder Gilde: '+r.gs0);
+ ok(r.ids.includes('mage3'),'Gilde III fehlt');eq([r.n1,r.n2,r.n3].join(),'3,2,2','Zauber je Stufe: '+r.gs);eq(r.bn,'Sternkammer III');
+ ok(['nebel','wurzel','arnika','watschn'].includes(r.hs[0]),'Startzauber der Magierin: '+r.hs);ok(/Magier/.test(r.ht)&&/Enzian/.test(r.ht),'Eigenheiten: '+r.ht);
+ ok(/springt/.test(r.abil)&&/Lichtsplitter/.test(r.abil)&&/heilt sich/.test(r.abil)&&/Magie/.test(r.abil),'Fähigkeiten: '+r.abil)});
+T('bergelfen: alle zehn Bergzauber wirken (Wurzeln, Watschn, Schlaf, Raben, Lawine, Stein, Nebel, Föhn, Glühen, Arnika), Sonderfähigkeiten im Kampf',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1);h.f='elves';h.pow=3;h.mana=999;h.spells=Object.keys(SP).filter(k=>SP[k].el);
+  const mk=()=>{C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'klinge',n:10,n0:10,hp:16,buffs:{},c:3*CW+1},{side:0,t:'wetter',n:10,n0:10,hp:10,shots:10,buffs:{},c:1*CW},{side:1,t:'spear',n:20,n0:20,hp:10,buffs:{},c:3*CW+2},{side:1,t:'bow',n:10,n0:10,hp:10,shots:12,buffs:{},c:3*CW+6},{side:1,t:'sword',n:5,n0:5,hp:35,buffs:{},c:2*CW+2}],round:1,fast:true,obst:new Set(),log:[],fx:[],mor:[0,0],luck:[0,0],bg:'k_snow',active:null};C.active=C.stacks[0];C.sides.forEach(s=>s.cast=false);return C.stacks};
+  const o={};let S=mk();await castSpell(0,'wurzel',S[2].c);o.wurzel=reach(S[2]).size;
+  S=mk();await castSpell(0,'watschn',S[2].c);const n1=S[0].n;await attack(S[0],S[2],false);o.watschn=S[0].n===n1;
+  S=mk();S[0].t='moos';S[0].hp=48;await castSpell(0,'schlaf',S[2].c);o.schlaf1=!!S[2].buffs.schlaf;await attack(S[0],S[2],false);/* Moos schlägt nur einmal zu (Klingentänzerin zweimal: der Geweckte darf dann zurückschlagen) */o.schlaf2=!S[2].buffs.schlaf&&S[0].n===10;
+  S=mk();await castSpell(0,'rabenruf',S[0].c);const rb=C.stacks.find(s=>s.sum);o.raben=rb?rb.t+':'+rb.n:'-';
+  S=mk();const p2=pool(S[2]),p4=pool(S[4]),p3=pool(S[3]);await castSpell(0,'lawine',S[2].c);o.lawine=[p2-pool(S[2]),p3-pool(S[3]),p4-pool(S[4])];
+  S=mk();await castSpell(0,'versteinern',S[2].c);o.stein=[S[2].buffs.versteinern,calcDmg(S[0],S[2],false,'avg')];S[2].buffs={};o.stein.push(calcDmg(S[0],S[2],false,'avg'));
+  S=mk();const b0=calcDmg(S[3],S[1],true,'avg');await castSpell(0,'nebel',S[3].c);o.nebel=[b0,calcDmg(S[3],S[1],true,'avg'),!!S[2].buffs.nebel];
+  S=mk();const s0=spd(S[0]);await castSpell(0,'foehn',S[0].c);o.foehn=[spd(S[0])-s0,C.mor[1]];
+  S=mk();await castSpell(0,'gluehen',S[0].c);o.gluehen=baseDmg(S[0],'rand')===U.klinge.max*10;
+  S=mk();S[0].n=9;S[0].hp=3;await castSpell(0,'arnika',S[0].c);o.arnika=[S[0].n,S[0].hp];
+  S=mk();const q2=pool(S[2]),q4=pool(S[4]);await attack(S[1],S[2],true);o.chain=[q2-pool(S[2])>0,q4-pool(S[4])>0];
+  S=mk();S[1].t='stern';S[1].shots=12;const r3=pool(S[3]),r4=pool(S[4]);await attack(S[1],S[2],true);o.split=[r3>pool(S[3]),r4>pool(S[4])];
+  S=mk();S[0].t='moos';S[0].hp=5;o.mana=h.mana;C=null;return o});
+ eq(r.wurzel,0,'Wurzelgriff: Trupp kann laufen');ok(r.watschn,'Watschn: Gegner schlug zurück');ok(r.schlaf1&&r.schlaf2,'Bergschlaf');eq(r.raben.split(':')[0],'raben','Rabenruf');ok(+r.raben.split(':')[1]>=13,'zu wenig Raben: '+r.raben);
+ ok(r.lawine[0]===120&&r.lawine[1]>0&&r.lawine[2]===0,'Lawine trifft nur die Reihe (auf Schnee 1,5-fach): '+r.lawine);eq(r.stein[0],2,'Versteinern 2 Runden');ok(r.stein[1]<r.stein[2]*0.6,'Stein nimmt halben Schaden: '+r.stein);
+ ok(r.nebel[1]<r.nebel[0]*0.6&&!r.nebel[2],'Bergnebel: '+r.nebel);eq(r.foehn.join(),'2,-1','Föhn');ok(r.gluehen,'Alpenglühen');eq(r.arnika.join(),'9,16','Arnika heilt, belebt niemanden');
+ ok(r.chain[0]&&r.chain[1],'Blitz springt nicht über: '+r.chain);ok(r.split[0]&&r.split[1],'Lichtsplitter: '+r.split)});
+T('bergelfen: Computer gegen Computer mit Bergelfen läuft fehlerfrei, die KI baut die Gilde und zaubert; gerufene Raben bleiben nicht in der Armee',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;__start({players:[{ai:true,fac:'elves'},{ai:true,fac:'kingdom'},{ai:true,fac:'elves'},{ai:true,fac:'stronghold'}],diff:'hard'});UI.autoplay=true;
+  const casts={};const oc=window.castSpell;window.castSpell=async(si,sp,c)=>{casts[sp]=(casts[sp]||0)+1;return oc(si,sp,c)};
+  const t0=Date.now();endTurn();while(!G.over&&G.day<45&&Date.now()-t0<70000)await sleep(20);window.castSpell=oc;
+  const ts=G.objs.filter(o=>o.type==='town'&&o.f==='elves');return {day:G.day,casts,el:Object.keys(casts).filter(k=>SP[k].el),gilde:ts.some(t=>t.b.mage1),raben:G.heroes.some(h=>h.army.some(s=>s&&s.t==='raben'))}});
+ ok(r.day>=20,'zu wenige Tage: '+r.day);ok(r.gilde,'keine Gilde gebaut');ok(r.el.length>0,'nie Bergzauber gewirkt: '+JSON.stringify(r.casts));ok(!r.raben,'Raben in der Armee geblieben')},{timeout:120000});
 T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
   const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await pr;G.mode='map';/* Kampf ohne Animation zu Ende rechnen (combat() allein verlässt den Kampfmodus nicht – früher 10 s Wartezeit) */return res});
