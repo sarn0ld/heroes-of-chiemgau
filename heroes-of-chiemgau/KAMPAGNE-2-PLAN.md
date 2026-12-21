@@ -218,6 +218,12 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 
 ## 8. Noch offen
 
+- **Dialoglänge (vorgemerkt, nicht beschlossen; Spieler, 21.12.2026: „merk es mal so vor“):** Der Spieler empfand die Dialoge als etwas lang. Gezählt: insgesamt
+  etwa 1700 Wörter gegen 1600 in der ersten Kampagne, je Stelle eher kürzer (Median 28 gegen 34 Wörter) – aber mehr Unterbrechungen: Prolog 7 Stellen, Kapitel I 10
+  (erste Kampagne Kapitel I: 4). Mögliche Kürzung, falls es im Probespiel zu lang wirkt: Kapitel I auf 6 Stellen (a8 nur beim ersten Sägewerk, a3 an den Brief a2
+  anhängen, a4 streichen oder an den Anfang von Kapitel II), Prolog auf 4 (p3 an p2 anhängen, p6 und p7 als kurze Meldung beim Aufheben), b6 ein Baumalter
+  streichen, b7 und f5 straffen; Kapitel VI und VII so lassen. Ergebnis etwa 1400 Wörter. `GEWAEHLT.md` bleibt bis dahin unverändert gültig.
+
 - **Fehlende Bilder:** der Knappe (Erzähler, mehrere Szenen), Erzählbilder für die Kapitel wie in der ersten Kampagne (u. a. drei für p1), die drei Zutaten
   als Quest-Gegenstände (Gamsbart, Enzianwurzel, Marmorsplitter), Lager der Holzknechte, ein Titelbild der Kampagne. Neue Bilder im Stil der vorhandenen (Vorlagen mitgeben).
 - Werte aller Einheiten und Zauber; ob die Hüterzauber vor Kapitel VI in der Gilde fehlen (Vorschlag: ja); ob die Siegerin der Wette einen Vorteil bekommt.
