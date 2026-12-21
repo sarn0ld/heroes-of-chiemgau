@@ -168,7 +168,7 @@ und auf brutal nur einer von drei in die Mitte, und die Täler der Computer blie
 zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`aiHbHire`, `aiHeroCap`).
 
 **Boss-Schwelle 2,1 (12/2026, Wunsch des Spielers):** `AI_BOSS_F` 2,0 → 2,1, für beide Bergkarten. Zuerst war 2,2 gesetzt (die Nachmessung unten gilt für 2,2);
-weil die Schwelle auch für das veröffentlichte „Hinterm Berg“ gilt, wurde daraus nur ein kleiner Schritt auf 2,1 – **2,1 wird noch nachgemessen.** Grund: Gemessen kämpft der Boss
+weil die Schwelle auch für das veröffentlichte „Hinterm Berg“ gilt, wurde daraus nur ein kleiner Schritt auf 2,1 – **mit 2,1 nachgemessen** (12/2026, zweimal `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer): Boss fällt Ø Tag 31–33 (2,0: 30; 2,2: 32–33), verlorene Boss-Angriffe je Partie und Computer 0,02–0,09 (2,0: 0,06–0,14; 2,2: 0,00–0,06), selbst durch den Pass 81–94 %, Festung fällt Ø Tag 27 (2,0: 26). Siege je Tal in den fünf Läufen dieser Runde zusammen (320 Partien, Schwellen 2,0–2,2): West 24, Ost 24, Nord 28, Süd 25 % – einzelne Läufe mit 64 Partien schwanken stark (ein Lauf Nord 47 %). Ein Mensch gegen drei Computer nicht neu gemessen. Grund: Gemessen kämpft der Boss
 etwa 1,4-mal so stark, wie seine Stärkezahl sagt; bei genau doppelter Stärke gewann der Computer im Probekampf 78 % und verlor
 dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nicht mehr.
 **Nachgemessen mit 2,2** (12/2026, derselbe Stand, `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer; 2,0 über `SET='AI_BOSS_F=2.0'`, ein Lauf; 2,2 zwei Läufe):
