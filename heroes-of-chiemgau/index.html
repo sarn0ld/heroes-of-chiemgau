@@ -603,6 +603,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
  if(bergKarte()||G.map==='random')loadImg('o_schneetanne','img/objekte/schneetanne.webp');/* Winterwald: Mitte von „Hinterm Berg“, auf Zufallskarten am Schnee */
+ if(G.map==='teamberg'&&!FULL.g_pflaster)loadFull('g_pflaster','img/gelaende/pflaster.webp',()=>{dropChunks();blcClear()});/* Teams hinterm Berg: Pflaster um die Städte */
  if(G.map==='random')for(const t of ['pflaster','leite'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();blcClear()});/* Zufallskarten: Pflaster um die Städte, Innleite am Ufer */
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
@@ -1443,7 +1444,9 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
    const wahl=(soll,wert,darf)=>{const c=hf.filter(i=>T[i]==='grass'&&darf(i)).map(i=>[wert(i),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);return c.slice(0,Math.max(0,Math.round(soll))).map(e=>e[1])};
    for(const i of wahl(B.swamp*n-sumpf,i=>nu[i]+B.streu*streu(i)+(nah(i,2,seeW)?.22:nah(i,1,flussW)?.12:0),i=>!TB.pfad[i]&&!keep[i]))setze(i,'swamp');
    for(const i of wahl(B.sand*n,i=>ns[i]+B.streu*streu(i)+(nah(i,2,flussW)?.2:0),()=>true))setze(i,'sand');
-   for(const i of wahl(B.dirt*n-erde,i=>ne[i]+B.streu*streu(i)+(nah(i,1,wald)?B.rand:0),()=>true))setze(i,'dirt')}
+   for(const i of wahl(B.dirt*n-erde,i=>ne[i]+B.streu*streu(i)+(nah(i,1,wald)?B.rand:0),()=>true))setze(i,'dirt')
+   /* Pflaster um die Städte (Wunsch des Spielers 12/2026: Steinplatten wie auf den Zufallskarten): die vier Felder an den Kanten immer, die Ecken nur zum Teil (rundlich, fest je Feld) – in der Vorlage bestimmt und in alle acht Lagen übertragen. Wegkosten wie Wiese. Die Festung in der Mitte bleibt im Schnee (die Mitte ist ganz verschneit) */
+   for(const [dx,dy] of D8){const x=st%W+dx,y=yy(st)+dy;if(!inMap(x,y))continue;const i=idx(x,y);if(T[i]==='grass'&&(!dx||!dy||streu(i)<.4))setze(i,'pflaster')}}
   const DF=hbDist(idx(mx,my)),cnt=s=>{let c=0;for(let i=0;i<W*H;i++)if(halb[i]===s&&pas(i))c++;return c};
   TB.own=own;TB.halb=halb;TB.dbg={konflikt,spiegel,steg:TB.steg,luecken,locker,felder:[0,1,2,3,4,5,6,7].map(cnt),weg:towns.slice(0,8).map(t=>Math.round(DF[idx(t.x,t.y)]))}});
  /* Beschriftungen: Gipfel, See, Pass (keine Talnamen, wie bei „Hinterm Berg“) */
@@ -1679,7 +1682,7 @@ function wkOn(){if(WK===false)return false;
  wkSync();return !WK.pend}
 function wkOff(){perfEv('werkstattAus');if(WK){try{WK.w.terminate()}catch(e){}}WK=false;UI.pendingChunks=true}
 /* Bilder (Geländetexturen, Bäume, Berge, Häuser) an die Werkstatt schicken; solange welche unterwegs sind, malt das Spiel selbst */
-function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=!!G&&G.map==='random';if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
+function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=!!G&&(G.map==='random'||G.map==='teamberg')/* Pflaster (und Innleite) brauchen auch Zufallskarten und „Teams hinterm Berg“ */;if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
  const send=(k,src,full)=>{if(WK.sent.has(k))return;WK.sent.add(k);WK.pend++;
   createImageBitmap(src).then(b=>{if(!WK){b.close();return}WK.tpx=(WK.tpx||0)+b.width*b.height;WK.w.postMessage({t:'img',k,b,full},[b]);WK.pend--;dropChunks();if(ovTex){cvFree(ovTex);ovTex=null}WK.ovrFor=null;UI.preKey=null;/* neue Textur (z. B. Wasserburg): auch Übersicht und Vorbereitung neu */UI.pendingChunks=true},()=>{if(WK)WK.pend--})};
  for(const k in FULL)if(k.startsWith('g_')&&(wb||rd&&/^g_(pflaster|leite)$/.test(k)||!/^g_(wbg-|pflaster|leite)/.test(k)))send(k,FULL[k],1);/* Wasserburg-Texturen nur dort (je Textur 1 MB); Pflaster und Innleite auch auf Zufallskarten (sonst malte die Werkstatt dort einfarbige Kästen ohne Übergang) */

@@ -415,6 +415,14 @@ rundere Flecken), `streu` (feste Streuung je Feld, zerrissenere Ränder), `rand`
 Stadtring, `TB.pfad` ohne Sumpf, Steig/Pfad Erde, Bucht Wiese, mindestens 40 Flecken, Median 2–6, größter ≤ 40) – gegen den alten
 Stand rot. Bestehende Tests unverändert grün.
 
+### Pflaster um die Städte (12/2026)
+
+Wunsch des Spielers: Steinplatten um die Städte wie auf den Zufallskarten („das würde hübsch aussehen“). Um jede Talstadt sind die
+vier Felder an den Kanten Pflaster, die Ecken nur zum Teil (rundlich, fest je Feld) – in der Vorlage bestimmt und in alle acht
+Hälften übertragen (im Bodenarten-Block von `terrTeamberg`). Wegkosten wie Wiese. Die Festung in der Mitte bleibt im Schnee. Die
+Textur wird für diese Karte geladen und an die Kachel-Werkstatt geschickt (`wkSync`). Auf Wunsch des Spielers nicht nachgemessen
+und nicht im Code-Review.
+
 ## Messung
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend

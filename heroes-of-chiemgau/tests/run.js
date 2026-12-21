@@ -2307,7 +2307,7 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
  eq(r.obj.join(' '),'','Objekte nicht in allen acht Lagen gleich ('+r.nObj+' Abweichungen)');eq(r.bild,8,'die acht Lagen bilden die erste Talhälfte nicht auf alle acht Hälften ab');
  ok(r.felder.every(n=>n===r.felder[0]&&n>300),'begehbare Felder je Talhälfte: '+r.felder);eq(r.dbg.konflikt,0,'zwei Täler beanspruchen dasselbe Feld');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
  ok(r.dbg.weg.every(w=>w===r.dbg.weg[0]&&w<Infinity),'Weg Stadt → Festung ungleich: '+r.dbg.weg)});
-T('teams hinterm berg: Bodenarten – Sand, Erde und Sumpf in vielen kleinen Flecken (Anteile je Talhälfte im Zielbereich), Feld für Feld gleich in allen acht Hälften, Ring um jede Stadt Wiese, sicherer Weg ohne Sumpf, Steig und Pfad aus Erde, Bucht Wiese',async pg=>{
+T('teams hinterm berg: Bodenarten – Sand, Erde und Sumpf in vielen kleinen Flecken (Anteile je Talhälfte im Zielbereich), Feld für Feld gleich in allen acht Hälften, Ring um jede Talstadt Pflaster (Kanten) oder Wiese, sicherer Weg ohne Sumpf, Steig und Pfad aus Erde, Bucht Wiese',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
   const W=G.W,H=G.H,N=W*H,halb=TB.halb,T=G.terr,pas=i=>TER[T[i]].p,towns=G.objs.filter(o=>o.type==='town'&&!o.festung&&o.name!=='Reit im Winkl');
   const rot=([x,y])=>[W-1-y,x],sp=([x,y])=>[x,H-1-y],gs=[];for(let q=0;q<4;q++)for(const s of [0,1])gs.push(p=>{if(s)p=sp(p);for(let k=0;k<q;k++)p=rot(p);return p});
@@ -2316,18 +2316,18 @@ T('teams hinterm berg: Bodenarten – Sand, Erde und Sumpf in vielen kleinen Fle
   /* Feld für Feld dieselbe Bodenart: jedes begehbare Feld der Vorlage-Hälfte in allen acht Lagen */
   const art=[];for(let i=0;i<N;i++){if(halb[i]!==0||!pas(i))continue;for(const g of gs){const [u,v]=g([i%W,(i/W)|0]),j=idx(u,v);if(T[j]!==T[i]){if(art.length<6)art.push(T[i]+'@'+(i%W)+','+((i/W)|0)+'→'+T[j]+'@'+u+','+v)}}}
   /* Ring um jede Talstadt */
-  const ring=[];for(const t of towns)for(const [dx,dy] of D8){const j=idx(t.x+dx,t.y+dy);if(T[j]!=='grass')ring.push(t.name+':'+T[j])}
+  const ring=[],kante=[],eckeP=[];for(const t of towns){let e=0;for(const [dx,dy] of D8){const j=idx(t.x+dx,t.y+dy);if(T[j]!=='grass'&&T[j]!=='pflaster')ring.push(t.name+':'+T[j]);if((!dx||!dy)&&T[j]!=='pflaster')kante.push(t.name+':'+T[j]);if(dx&&dy&&T[j]==='pflaster')e++}eckeP.push(e)}
   /* sicherer Weg Stadt → Tor (Vorlage) und seine Bilder ohne Sumpf */
   let pfad=0,pfadSumpf=0;for(let i=0;i<N;i++)if(TB.pfad[i]){pfad++;for(const g of gs){const [u,v]=g([i%W,(i/W)|0]);if(T[idx(u,v)]==='swamp')pfadSumpf++}}
   const feste=(L,t)=>L.filter(([x,y])=>gs.some(g=>{const [u,v]=g([x,y]);return T[idx(u,v)]!==t})).length;
   /* Flecken der umgefärbten Felder (je Bodenart, über Kanten zusammenhängend) in der Vorlage-Hälfte */
   const fl=[],seen=new Uint8Array(N);for(let i=0;i<N;i++){if(halb[i]!==0||!TB.boden||!TB.boden[i]||seen[i])continue;let q=[i],n=0;seen[i]=1;while(q.length){const u=q.pop();n++;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const v=idx(u%W+dx,((u/W)|0)+dy);if(!seen[v]&&halb[v]===0&&TB.boden[v]&&T[v]===T[i]){seen[v]=1;q.push(v)}}}fl.push(n)}fl.sort((a,b)=>a-b);
-  return {ant,art,ring,pfad,pfadSumpf,steig:feste(TB.steig,'dirt'),weg:feste([...TB.sichtWeg,TB.platt],'dirt'),bucht:feste(TB.bucht,'grass'),fl,dbg:TB.dbg}})()`);
+  return {ant,art,ring,kante,eckeP,pfad,pfadSumpf,steig:feste(TB.steig,'dirt'),weg:feste([...TB.sichtWeg,TB.platt],'dirt'),bucht:feste(TB.bucht,'grass'),fl,dbg:TB.dbg}})()`);
  const a=r.ant[0];
  ok(a.sand>=9&&a.sand<=14,'Sand '+a.sand+' % (Ziel 9–14)');ok(a.dirt>=11&&a.dirt<=16,'Erde '+a.dirt+' % (Ziel 11–16)');ok(a.swamp>=5&&a.swamp<=9,'Sumpf '+a.swamp+' % (Ziel 5–9)');ok(a.grass>=60&&a.grass<=75,'Wiese '+a.grass+' %');
  eq(r.ant.map(x=>JSON.stringify(x)).join(' '),Array(8).fill(JSON.stringify(a)).join(' '),'Anteile je Hälfte verschieden');
  eq(r.art.join(' '),'','Bodenart nicht Feld für Feld in allen acht Lagen gleich');eq(r.dbg.konflikt,0,'Konflikt beim Übertragen');eq(r.dbg.spiegel,0,'Vorlage nicht spiegelgleich');
- eq(r.ring.join(' '),'','Ring um die Talstädte nicht ganz Wiese');ok(r.pfad>10,'sicherer Weg fehlt');eq(r.pfadSumpf,0,'Sumpf auf dem sicheren Weg Stadt → Tor');
+ eq(r.ring.join(' '),'','Ring um die Talstädte nicht ganz Wiese oder Pflaster');eq(r.kante.join(' '),'','Pflaster fehlt an den vier Kanten der Talstädte (Steinplatten wie auf Zufallskarten)');eq(new Set(r.eckeP).size,1,'Pflaster-Ecken je Talstadt verschieden: '+r.eckeP);ok(r.eckeP[0]<4,'Pflaster nicht rundlich (alle vier Ecken): '+r.eckeP[0]);ok(r.pfad>10,'sicherer Weg fehlt');eq(r.pfadSumpf,0,'Sumpf auf dem sicheren Weg Stadt → Tor');
  eq(r.steig,0,'Steig nicht überall Erde');eq(r.weg,0,'Pfad zur Plattform nicht überall Erde');eq(r.bucht,0,'Bucht nicht überall Wiese');
  /* kleinteilig: viele Flecken, typisch wenige Felder, keine großen Zonen */
  const med=r.fl[r.fl.length>>1],max=r.fl[r.fl.length-1];ok(r.fl.length>=40,'nur '+r.fl.length+' Flecken');ok(med>=2&&med<=6,'typische Fleckgröße '+med);ok(max<=40,'größter Fleck '+max+' Felder ('+r.fl.join()+')')});
