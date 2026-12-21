@@ -5,7 +5,8 @@
 - Leo: etwa Mitte vierzig, dunkle Kleidung, tätowierter Streifen über den Augen, bezauberndes Lächeln, wild und ein wenig zum Fürchten.
   Lehrt den Rabenruf (wohnt im Zauberwald, dort sind nach Kapitel II die neun Raben) und schreibt den Brief in Kapitel II.
 - Laura (Aussehen bleibt): lehrt den Wurzelgriff auf der Insel im Königssee.
-- Reihenfolge der Lehrmeisterinnen in Kapitel VI: Laura, Leo, Tobis Mutter.
+- Reihenfolge der Lehrmeisterinnen in Kapitel VI: Laura, Leo, Tobis Mutter. Lina kommt in Kapitel VI nicht vor: Arnes Brief schickt zu Laura, Laura zu Leo (Rückmeldung 21.12.2026).
+- Schon gewählt (Datenbank der Seite): b2 eigene Fassung, b3 2, b4 2, b5 1, b6 1, b7 1, c1 1, f2 eigene Fassung – diese Stellen nicht mehr ändern.
 Nur die Stellen, die sich gegenüber GEWAEHLT.md ändern. Fassung 1 bleibt so nah wie möglich an der bisherigen Wahl.
 Erzeugt dialoge.json für die Auswahlseite in diesem Ordner."""
 import json, os
@@ -38,16 +39,13 @@ K = [
    "Neun. Sie fliegen nicht mehr um den Berg. Sie kreisen über dem Zauberwald, bei der mit dem schwarzen Streifen über den Augen. Ich frage sie lieber nicht, ob sie sie zurückgibt. Zum Glück ist der Bart erst zweimal herum."]},
  ]},
  {"id": "kap6", "nr": "VI", "titel": "Davids Lehre", "spielt": "David und Julebär, ohne Stadt", "ziel": "Gewinne die drei Lehrmeisterinnen und lerne Wurzelgriff (Laura), Rabenruf (Leo) und Bergschlaf (Tobis Mutter).", "beats": [
-  {"id": "f2", "wann": "gleich danach", "art": "Dialog", "wer": "Julebär und David", "v": [
+  {"id": "f2", "wann": "Missionsbeginn, nach dem Kaiser", "art": "Dialog", "wer": "Julebär und David", "v": [
    "Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben noch.\nDavid: Wo?\nJulebär: Keine Ahnung. Aber ich kenn eine, die weiß es. Gut sogar.\nDavid: Dann los. Ich nehm das Brett.",
    "Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben noch.\nDavid: Wo?\nJulebär: In der Schönen Au wohnt die Lina. Die kennt jeden.\nDavid: Die Lina, von der Juli erzählt hat?\nJulebär: Nimm das Brett und sei still."]},
-  {"id": "f3", "wann": "in der Schönen Au: Lina", "art": "Dialog", "wer": "Lina, Julebär, David", "v": [
-   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nLina: Die Wurzeln kann die Laura. Aber auf ihre Insel lässt sie nicht jeden.",
-   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nDavid: Vierzig Jahre Kräuter?\nLina: Es gibt sehr viele Kräuter. Und sehr viele Länder. Und du bist bestimmt David! Erzähl, wie ist es bei euch am Chiemsee?\nJulebär: Lina. Die Zauberinnen.\nLina: Ach so. Zuerst zu Laura auf die Insel.",
-   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nLina: Die Erste ist Laura, draußen auf der Insel. Die Zweite ist Leo. Vor der fürchtet ihr euch bitte nicht. Sie freut sich, wenn man sich nicht fürchtet."]},
-  {"id": "f4", "wann": "nach Lina", "art": "Brief", "wer": "Arne", "v": [
+  {"id": "f4", "wann": "gleich nach Julebär (Lina kommt in Kapitel VI nicht mehr vor)", "art": "Brief", "wer": "Arne", "v": [
    "David,\n\nStefan sagt, ihr sucht Zauberinnen. Ich kenne eine. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nInsel im Königssee. Laura. Seid höflich.\n\nArne",
-   "David,\n\nStefan sagt, ihr wollt zu Laura auf die Insel. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nSagt ihr, dass der Blechritter euch schickt. Dann lässt sie euch an Land. Und seid höflich.\n\nArne"]},
+   "David,\n\nStefan sagt, Julebär kennt eine, die Bescheid weiß. Ich kenne eine, die näher wohnt. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nInsel im Königssee. Laura. Seid höflich.\n\nArne",
+   "David,\n\nStefan sagt, ihr sucht Zauberinnen. Fangt bei Laura an, auf der Insel im Königssee. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nSagt ihr, dass der Blechritter euch schickt. Dann lässt sie euch an Land. Und seid höflich.\n\nArne"]},
   {"id": "f5", "wann": "auf der Insel: Laura (Wurzelgriff)", "art": "Dialog", "wer": "Laura und David", "v": [
    "Laura: Der Blechritter schickt dich. Geht es ihm gut?\nDavid: Er redet noch von dir.\nLaura: … Dann bring ich dir die Wurzeln bei. Du bittest den Boden, festzuhalten. Er hält, solange du ihn höflich bittest.\nLaura: Die Raben aber sind bei Leo im Zauberwald. Und wenn sie dich anlächelt, lächel zurück.",
    "Laura: Der Blechritter schickt dich. Geht es ihm gut?\nDavid: Er redet noch von dir.\nLaura: … Gut. Komm, setz dich ins Gras. Die Wurzeln hier sind älter als der Kaiser, die hören dir zu.\nLaura: Für die Raben musst du zu Leo. Sie sieht schlimmer aus, als sie ist. Meistens."]},

@@ -98,7 +98,7 @@
   "beats": [
    {
     "id": "f2",
-    "wann": "gleich danach",
+    "wann": "Missionsbeginn, nach dem Kaiser",
     "art": "Dialog",
     "wer": "Julebär und David",
     "v": [
@@ -107,24 +107,14 @@
     ]
    },
    {
-    "id": "f3",
-    "wann": "in der Schönen Au: Lina",
-    "art": "Dialog",
-    "wer": "Lina, Julebär, David",
-    "v": [
-     "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nLina: Die Wurzeln kann die Laura. Aber auf ihre Insel lässt sie nicht jeden.",
-     "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nDavid: Vierzig Jahre Kräuter?\nLina: Es gibt sehr viele Kräuter. Und sehr viele Länder. Und du bist bestimmt David! Erzähl, wie ist es bei euch am Chiemsee?\nJulebär: Lina. Die Zauberinnen.\nLina: Ach so. Zuerst zu Laura auf die Insel.",
-     "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nLina: Die Erste ist Laura, draußen auf der Insel. Die Zweite ist Leo. Vor der fürchtet ihr euch bitte nicht. Sie freut sich, wenn man sich nicht fürchtet."
-    ]
-   },
-   {
     "id": "f4",
-    "wann": "nach Lina",
+    "wann": "gleich nach Julebär (Lina kommt in Kapitel VI nicht mehr vor)",
     "art": "Brief",
     "wer": "Arne",
     "v": [
      "David,\n\nStefan sagt, ihr sucht Zauberinnen. Ich kenne eine. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nInsel im Königssee. Laura. Seid höflich.\n\nArne",
-     "David,\n\nStefan sagt, ihr wollt zu Laura auf die Insel. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nSagt ihr, dass der Blechritter euch schickt. Dann lässt sie euch an Land. Und seid höflich.\n\nArne"
+     "David,\n\nStefan sagt, Julebär kennt eine, die Bescheid weiß. Ich kenne eine, die näher wohnt. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nInsel im Königssee. Laura. Seid höflich.\n\nArne",
+     "David,\n\nStefan sagt, ihr sucht Zauberinnen. Fangt bei Laura an, auf der Insel im Königssee. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.\n\nSagt ihr, dass der Blechritter euch schickt. Dann lässt sie euch an Land. Und seid höflich.\n\nArne"
     ]
    },
    {
