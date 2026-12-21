@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raben-Kampagne: Leo und Lina tauschen</title>
+<meta name="claude:search" content="Alternative Auswahlseite für die Dialoge einer Spielkampagne, falls zwei Heldinnen die Rollen tauschen. Zu jeder Stelle der Geschichte stehen zwei bis drei Textfassungen zur Wahl; man tippt eine an, schreibt bei Bedarf eine eigene Fassung und hinterlässt Anmerkungen. Kapitel stehen als Reiter oben, ein Balken zeigt den Fortschritt, die Auswahl lässt sich als Text kopieren. Drehbuch, Skript, Textauswahl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Aufbau: schmale Lesespalte wie ein Drehbuch, oben fest Titel, Fortschritt und Kapitelreiter; jede Stelle eine Karte mit antippbaren Fassungen. */
+:root{
+  --papier:#f5f3ec; --karte:#fffdf8; --tinte:#1f2a25; --leise:#5d6a63; --linie:#d9d5c7;
+  --wald:#1f4a38; --see:#0f7f86; --see-hell:#dff1f0; --warn:#a4571a;
+  --display:"Bitter",Georgia,serif; --text:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --papier:#141a17; --karte:#1c2420; --tinte:#e9ece6; --leise:#9eaaa3; --linie:#33403a;
+  --wald:#8fd0ac; --see:#5cc7cc; --see-hell:#17373a; --warn:#e0a060; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --papier:#141a17; --karte:#1c2420; --tinte:#e9ece6; --leise:#9eaaa3; --linie:#33403a;
+  --wald:#8fd0ac; --see:#5cc7cc; --see-hell:#17373a; --warn:#e0a060; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papier);color:var(--tinte);font:400 17px/1.5 var(--text);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--papier);border-bottom:1px solid var(--linie)}
+.kopf{max-width:720px;margin:0 auto;padding:12px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.zeile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 20px/1.2 var(--display);margin:0;flex:1 1 200px;text-wrap:balance}
+.stand{font-size:14px;color:var(--leise);font-variant-numeric:tabular-nums}
+.balken{height:6px;border-radius:3px;background:var(--linie);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--see);transition:width .2s}
+nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;padding:8px 12px;border:1px solid var(--linie);border-radius:18px;font-size:15px;color:var(--tinte);text-decoration:none;background:var(--karte);white-space:nowrap}
+nav a[aria-current="true"]{background:var(--wald);border-color:var(--wald);color:var(--papier);font-weight:600}
+nav a .rest{font-size:12px;opacity:.75;margin-left:6px;font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:18px}
+.kap h2{font:700 26px/1.15 var(--display);margin:4px 0 6px;text-wrap:balance}
+.kap .nr{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--see);font-weight:600}
+.kap dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:15px;color:var(--leise)}
+.kap dt{font-weight:600}.kap dd{margin:0}
+.stelle{background:var(--karte);border:1px solid var(--linie);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.stelle.offen{border-left:4px solid var(--warn)}
+.stelle.fertig{border-left:4px solid var(--see)}
+.sk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.sk b{font:700 17px/1.2 var(--display)}
+.chip{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--linie);color:var(--leise)}
+.wann{font-size:14px;color:var(--leise);flex-basis:100%}
+.fassung{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--linie);border-radius:8px;padding:10px 12px 10px 40px;position:relative;cursor:pointer;min-height:44px}
+.fassung::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border-radius:50%;border:2px solid var(--leise)}
+.fassung[aria-checked="true"]{border-color:var(--see);background:var(--see-hell)}
+.fassung[aria-checked="true"]::before{border-color:var(--see);background:radial-gradient(var(--see) 45%,transparent 50%)}
+.fassung:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--see);outline-offset:2px}
+.fassung .nrf{display:block;font-size:12px;color:var(--leise);margin-bottom:2px;letter-spacing:.04em;text-transform:uppercase}
+.fassung p{margin:0 0 8px}.fassung p:last-child{margin-bottom:0}
+.fassung .spr{font-weight:600}
+.werk{display:flex;gap:8px;flex-wrap:wrap}
+.knopf{font:600 15px var(--text);padding:9px 14px;border-radius:8px;border:1px solid var(--linie);background:var(--karte);color:var(--tinte);cursor:pointer;min-height:44px}
+.knopf.haupt{background:var(--wald);border-color:var(--wald);color:var(--papier)}
+textarea{width:100%;font:inherit;color:inherit;background:var(--papier);border:1px solid var(--linie);border-radius:8px;padding:10px;min-height:120px;resize:vertical}
+textarea.klein{min-height:52px}
+label.feld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--leise)}
+.fuss{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--linie);padding-top:14px}
+.hinweis{font-size:14px;color:var(--leise)}
+dialog{border:1px solid var(--linie);border-radius:12px;background:var(--karte);color:var(--tinte);width:min(680px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{font:700 19px var(--display);margin:0 0 8px}
+dialog textarea{min-height:46vh;font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.balken i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kopf">
+    <div class="zeile">
+      <h1>Variante: Leo und Lina tauschen</h1>
+      <button class="knopf haupt" id="kopieren" type="button">Auswahl kopieren</button>
+    </div>
+    <div class="zeile"><span class="stand" id="stand">lädt …</span><span class="stand" id="speicher"></span></div>
+    <p class="hinweis" style="margin:0">Lina spielt Kapitel II und VII, Leo ist die Lehrmeisterin im Zauberwald und schreibt den Brief. Lina bleibt Julebärs alte Freundin. Hier stehen nur die Stellen, die sich ändern; Fassung 1 ist jeweils deine bisherige Wahl mit getauschten Namen.</p>
+    <div class="balken" aria-hidden="true"><i id="fortschritt"></i></div>
+    <nav id="reiter" aria-label="Kapitel"></nav>
+  </div>
+</header>
+<main id="stellen"><p class="hinweis">Die Dialoge werden geladen …</p></main>
+
+<dialog id="ausgabe">
+  <h3>Deine Auswahl als Text</h3>
+  <p class="hinweis">Kopiere den Text und schick ihn an Claude. Stellen ohne Wahl sind als offen markiert.</p>
+  <textarea id="ausgabetext" readonly></textarea>
+  <div class="werk" style="margin-top:10px">
+    <button class="knopf haupt" id="jetztkopieren" type="button">In die Zwischenablage</button>
+    <button class="knopf" id="zu" type="button">Schließen</button>
+    <span class="hinweis" id="kopiert" role="status"></span>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const SCHL = "k2tausch";            // Speicher im Browser
+let KAP = [];                         // Kapitel aus dialoge.json
+let state = { sel: {}, offenNur: false };   // sel[id] = {w: Nummer der Fassung oder "e", t: eigener Text, n: Anmerkung}
+let db = null, schreibt = {}, wartet = {};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function ladeLokal() { try { const s = JSON.parse(localStorage.getItem(SCHL) || "null"); if (s && s.sel) state.sel = s.sel; } catch (e) {} }
+function speichereLokal() { try { localStorage.setItem(SCHL, JSON.stringify({ sel: state.sel })); } catch (e) {} }
+function speichere(id) {
+  speichereLokal();
+  if (!db) return;
+  if (schreibt[id]) { wartet[id] = true; return; }
+  const s = state.sel[id] || {};
+  schreibt[id] = true;
+  db.doc("auswahl/" + id).set({ id, w: s.w === undefined ? null : s.w, t: s.t || "", n: s.n || "", ts: Date.now() })
+    .then(() => zeigeSpeicher("In der Seite gespeichert"), () => zeigeSpeicher("Nur auf diesem Gerät gespeichert"))
+    .finally(() => { schreibt[id] = false; if (wartet[id]) { wartet[id] = false; speichere(id); } });
+}
+function zeigeSpeicher(t) { $("speicher").textContent = t; }
+let tipp = {};
+function speichereBald(id) { clearTimeout(tipp[id]); tipp[id] = setTimeout(() => speichere(id), 700); }
+
+function aktiv() { const h = location.hash.slice(1); return KAP.find(k => k.id === h) || KAP[0]; }
+function entschieden(b) { const s = state.sel[b.id]; return !!s && (s.w === "e" ? !!(s.t && s.t.trim()) : Number.isInteger(s.w)); }
+function textVon(b) { const s = state.sel[b.id]; if (!s) return ""; return s.w === "e" ? (s.t || "") : (Number.isInteger(s.w) ? b.v[s.w] : ""); }
+
+function absaetze(ziel, text, art) {
+  for (const zeile of text.split(/\n+/)) {
+    const p = el("p");
+    const m = art === "Dialog" ? zeile.match(/^([^:]{2,60}):\s(.*)$/) : null;
+    if (m) { p.append(el("span", "spr", m[1] + ": "), document.createTextNode(m[2])); } else p.textContent = zeile;
+    ziel.append(p);
+  }
+}
+
+function zeichneKopf() {
+  const alle = KAP.flatMap(k => k.beats), fertig = alle.filter(entschieden).length;
+  $("stand").textContent = fertig + " von " + alle.length + " Stellen entschieden";
+  $("fortschritt").style.width = (alle.length ? fertig / alle.length * 100 : 0) + "%";
+  const nav = $("reiter"), a = aktiv(); nav.textContent = "";
+  for (const k of KAP) {
+    const offen = k.beats.filter(b => !entschieden(b)).length;
+    const l = el("a", null, k.nr === "Prolog" || k.nr === "Epilog" ? k.nr : "Kapitel " + k.nr); l.href = "#" + k.id;
+    if (k === a) l.setAttribute("aria-current", "true");
+    l.append(el("span", "rest", offen ? offen + " offen" : "fertig"));
+    nav.append(l);
+  }
+  const cur = nav.querySelector('[aria-current="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+function zeichneStelle(b) {
+  const s = state.sel[b.id] || {}, karte = el("section", "stelle " + (entschieden(b) ? "fertig" : "offen")); karte.id = "s-" + b.id;
+  const sk = el("div", "sk"); sk.append(el("b", null, b.wer), el("span", "chip", b.art), el("span", "chip", entschieden(b) ? (s.w === "e" ? "eigene Fassung" : "Fassung " + (s.w + 1)) : "offen"), el("span", "wann", "Wann: " + b.wann));
+  karte.append(sk);
+  const gruppe = el("div"); gruppe.setAttribute("role", "radiogroup"); gruppe.setAttribute("aria-label", "Fassungen für " + b.wer); gruppe.style.cssText = "display:flex;flex-direction:column;gap:8px";
+  b.v.forEach((t, i) => {
+    const f = el("button", "fassung"); f.type = "button"; f.setAttribute("role", "radio"); f.setAttribute("aria-checked", String(s.w === i));
+    f.append(el("span", "nrf", "Fassung " + (i + 1))); absaetze(f, t, b.art);
+    f.addEventListener("click", () => { state.sel[b.id] = Object.assign({}, state.sel[b.id], { w: i }); speichere(b.id); neu(b.id); });
+    gruppe.append(f);
+  });
+  if (s.w === "e" && s.t) {
+    const f = el("button", "fassung"); f.type = "button"; f.setAttribute("role", "radio"); f.setAttribute("aria-checked", "true");
+    f.append(el("span", "nrf", "Eigene Fassung")); absaetze(f, s.t, b.art); gruppe.append(f);
+  }
+  karte.append(gruppe);
+  const werk = el("div", "werk"), bearb = el("button", "knopf", "Eigene Fassung schreiben"); bearb.type = "button"; werk.append(bearb); karte.append(werk);
+  const feld = el("label", "feld", "Eigene Fassung (ausgehend von der gewählten)"); feld.hidden = true;
+  const ta = el("textarea"); ta.id = "t-" + b.id; ta.value = s.w === "e" ? (s.t || "") : (textVon(b) || b.v[0]);
+  const ok = el("button", "knopf haupt", "Eigene Fassung übernehmen"); ok.type = "button";
+  feld.append(ta, ok); karte.append(feld);
+  bearb.addEventListener("click", () => { feld.hidden = !feld.hidden; if (!feld.hidden) ta.focus(); });
+  ok.addEventListener("click", () => { state.sel[b.id] = Object.assign({}, state.sel[b.id], { w: "e", t: ta.value }); speichere(b.id); neu(b.id); });
+  const nf = el("label", "feld", "Anmerkung für Claude"); const na = el("textarea", "klein"); na.id = "n-" + b.id; na.value = s.n || ""; na.placeholder = "zum Beispiel: frecher, kürzer, anderer Schluss";
+  na.addEventListener("input", () => { state.sel[b.id] = Object.assign({}, state.sel[b.id], { n: na.value }); speichereBald(b.id); });
+  nf.append(na); karte.append(nf);
+  return karte;
+}
+
+function zeichne() {
+  if (!KAP.length) return;
+  zeichneKopf();
+  const k = aktiv(), main = $("stellen"); main.textContent = "";
+  const kopf = el("div", "kap"); kopf.append(el("div", "nr", k.nr === "Prolog" || k.nr === "Epilog" ? k.nr : "Kapitel " + k.nr), el("h2", null, k.titel));
+  const dl = el("dl"); dl.append(el("dt", null, "Man spielt"), el("dd", null, k.spielt), el("dt", null, "Ziel"), el("dd", null, k.ziel)); kopf.append(dl); main.append(kopf);
+  const liste = state.offenNur ? k.beats.filter(b => !entschieden(b)) : k.beats;
+  if (!liste.length) main.append(el("p", "hinweis", "In diesem Kapitel ist alles entschieden."));
+  for (const b of liste) main.append(zeichneStelle(b));
+  const fuss = el("div", "fuss"), i = KAP.indexOf(k);
+  const filter = el("button", "knopf", state.offenNur ? "Alle Stellen zeigen" : "Nur offene Stellen zeigen"); filter.type = "button";
+  filter.addEventListener("click", () => { state.offenNur = !state.offenNur; zeichne(); });
+  fuss.append(filter);
+  if (i < KAP.length - 1) { const w = el("a", "knopf haupt", "Weiter: " + (KAP[i + 1].nr === "Epilog" ? "Epilog" : "Kapitel " + KAP[i + 1].nr)); w.href = "#" + KAP[i + 1].id; w.style.textDecoration = "none"; fuss.append(w); }
+  main.append(fuss);
+}
+function neu(id) {   // nur die eine Karte und den Kopf neu zeichnen, damit die Seite nicht springt
+  zeichneKopf();
+  const alt = $("s-" + id), b = KAP.flatMap(k => k.beats).find(x => x.id === id);
+  if (alt && b) { if (state.offenNur && entschieden(b)) alt.remove(); else alt.replaceWith(zeichneStelle(b)); } else zeichne();
+}
+
+function ausgabe() {
+  const z = [];
+  for (const k of KAP) {
+    z.push("=== " + (k.nr === "Prolog" || k.nr === "Epilog" ? k.nr : "Kapitel " + k.nr) + " – " + k.titel + " ===");
+    for (const b of k.beats) {
+      const s = state.sel[b.id] || {};
+      z.push("[" + b.id + "] " + b.wer + " (" + b.wann + "): " + (entschieden(b) ? (s.w === "e" ? "EIGENE FASSUNG" : "Fassung " + (s.w + 1)) : "OFFEN"));
+      if (s.w === "e" && s.t) z.push(s.t);
+      if (s.n && s.n.trim()) z.push("Anmerkung: " + s.n.trim());
+    }
+    z.push("");
+  }
+  return z.join("\n");
+}
+$("kopieren").addEventListener("click", () => { $("ausgabetext").value = ausgabe(); $("kopiert").textContent = ""; $("ausgabe").showModal(); });
+$("zu").addEventListener("click", () => $("ausgabe").close());
+$("jetztkopieren").addEventListener("click", () => {
+  const t = $("ausgabetext");
+  const fertig = () => { $("kopiert").textContent = "Kopiert."; }, vonHand = () => { t.focus(); t.select(); $("kopiert").textContent = "Text ist markiert – bitte von Hand kopieren."; };
+  try { navigator.clipboard.writeText(t.value).then(fertig, vonHand); } catch (e) { vonHand(); }
+});
+addEventListener("hashchange", () => { zeichne(); scrollTo(0, 0); });
+addEventListener("claude:export", e => {
+  try { e.detail.setRows("#stellen", KAP.flatMap(k => k.beats.map(b => ({ Kapitel: k.nr, Stelle: b.id, Wer: b.wer, Wann: b.wann, Wahl: entschieden(b) ? ((state.sel[b.id].w === "e") ? "eigene Fassung" : "Fassung " + (state.sel[b.id].w + 1)) : "offen", Text: textVon(b), Anmerkung: (state.sel[b.id] || {}).n || "" })))); } catch (x) {}
+});
+
+async function start(alt) {
+  ladeLokal();
+  if (alt && alt.sel) state.sel = Object.assign({}, state.sel, alt.sel);
+  try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ sel: state.sel })); } catch (e) {}
+  try { const r = await fetch("dialoge.json"); KAP = await r.json(); }
+  catch (e) { $("stellen").textContent = "Die Dialoge konnten nicht geladen werden. Bitte die Seite neu laden."; return; }
+  zeichne(); zeigeSpeicher("Auf diesem Gerät gespeichert");
+  try {
+    db = await (window.claude && window.claude.use ? window.claude.use("db") : null);
+    if (!db) return;
+    const snap = await db.collection("auswahl").get();
+    for (const d of snap.docs) { const x = d.data(); if (x && x.id) state.sel[x.id] = { w: x.w === null ? undefined : x.w, t: x.t || "", n: x.n || "" }; }
+    speichereLokal(); zeichne(); zeigeSpeicher("In der Seite gespeichert");
+  } catch (e) { zeigeSpeicher("Nur auf diesem Gerät gespeichert"); }
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
+</script>
+</body>
+</html>
