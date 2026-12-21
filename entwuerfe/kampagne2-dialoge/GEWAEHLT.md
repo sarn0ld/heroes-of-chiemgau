@@ -1,6 +1,6 @@
 # Die Raben vom Untersberg – gewählte Dialoge
 
-**Achtung (21.12.2026): Der Spieler hat die Variante „Leo und Lina tauschen“ gewählt.** Die Stellen b2–b7, c1, f2, f4, f5, g5 und die neue f9 gelten in der Fassung aus `tausch/GEWAEHLT-TAUSCH.md`; f3 und f7 entfallen. Kapitel II heißt „Lina und der Holzfäller“.
+**Rollentausch eingearbeitet (21.12.2026):** Leo und Lina haben die Plätze getauscht (Wahl des Spielers auf der Tausch-Seite, Einzelheiten in `tausch/`). Lina spielt II und VII, Leo lehrt den Rabenruf (f9), Laura den Wurzelgriff; f3 und f7 sind gestrichen. Noch offen: g9 (Wiedersehen von Lina und Julebär in Kapitel VII, Vorschläge auf der Tausch-Seite).
 
 Stand: Auswahl des Spielers auf der Auswahlseite (Datenbank „auswahl“), ausgelesen am 21.12.2026. **Alle Stellen sind entschieden.** Für die Umsetzung gelten diese Texte; die Anmerkungen sind erledigt bzw. als Regieanweisung zu lesen (p1: in zwei bis drei Erzählschritte mit Bild teilen; c3: Zwischenstände nur zu bestimmten Momenten, jeder Satz einmal). Anmerkungen des Spielers stehen als Zitat darunter.
 
@@ -122,58 +122,55 @@ Man spielt: Juli, mit Ruhpolding · Ziel: Besetze alle sechs Sägewerke.
 > Am Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Keine Fragen!
 > Juli: Schon wieder „Keine Fragen“. Langsam frag ich mich was.
 
-## II – Leo und der Holzfäller
+## II – Lina und der Holzfäller
 
-Man spielt: Leo, mit einem Elfenort · Ziel: Schlage Juli, bevor das Heer der Gräfin eintrifft.
+Man spielt: Lina, mit einem Elfenort · Ziel: Schlage Juli, bevor das Heer der Gräfin eintrifft.
 
 **[b1] Der Knappe** – Missionsbeginn
 
 > Ich zähle. Ich zähle noch einmal. Dreiundzwanzig. Das ist nicht gut. In tausend Jahren hat nie einer gefehlt.
 
-**[b2] Lina** – gleich danach
+**[b2] Leo** – gleich danach
 
-> Leo, 
+> Lina,
 >
 > die Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.
 >
-> Du kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur schwer von Begriff.
+> Du redest doch so gern mit Fremden. Am Untersberg steht einer mit einer Axt.
+>
+> Red mit ihm. Wenn er noch mehr meiner Raben vertreibt, komme ich ins Tal. Aber nicht zum Reden.
+>
+> Leo
 
-*Anmerkung des Spielers:* schwer von Begriff. Klingt etwas zu hart. Alternativen?
+**[b3] Lina** – Lina antwortet
 
-**[b3] Leo** – Leo antwortet
+> Lina: Ein Fremder mit Axt. Endlich mal wieder Besuch.
 
-> Leo: Schwer von Begriff. Na, das krieg ich hin.
+**[b4] Lina** – an einem Rabenbaum (Raben schließen sich an)
 
-*Anmerkung des Spielers:* Anpassen an die Alternative von schwer von Begriff.
-
-**[b4] Leo** – an einem Rabenbaum (Raben schließen sich an)
-
-> Leo: Kommt doch mit, ihr schönen Raben. Hier wird es ungemütlich.
+> Lina: Kommt mit, ihr Schwarzen. Ich bring euch zu Leo, da seid ihr sicher.
 
 **[b5] Erzähler** – das Heer der Gräfin kommt in Sicht
 
-> Staub über der Straße von Reichenhall. So viele Lanzen hat Leo in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören.
+> Staub über der Straße von Reichenhall. So viele Lanzen hat Lina in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören.
 
-**[b6] Leo und Juli** – Juli ist geschlagen
+**[b6] Lina und Juli** – Juli ist geschlagen
 
 > Juli: Aua! Halt. Wer bist jetzt du?
-> Leo: Ich bin die Leo. Du bist wohl der Juli. Du fällst gerade unseren Wald.
+> Lina: Ich bin die Lina. Du bist wohl der Juli. Du fällst gerade unseren Wald.
 > Juli: Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.
-> Leo: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war vierhundert Jahre alt.
+> Lina: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war vierhundert Jahre alt.
 > Juli: …
-> Leo: Der daneben sechshundert. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.
->
+> Lina: Der daneben sechshundert. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.
 > Juli: Raben. Wegen Raben das ganze Theater?
->
-> Leo: Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.
->
+> Lina: Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.
 > Juli: … Der hat mir geschrieben. Ich hab's nicht fertig gelesen.
 
 **[b7] Der Knappe** – Abschluss
 
 > Juli legte die Axt weg. Doch es war zu spät. Am nächsten Morgen kam das Heer der Gräfin, und Holzfäller gibt es wie Sand am Inn.
 >
-> Am Abend stand am Untersberg kein Wald mehr. Neun Raben saßen bei einer kleinen Elfe und sahen zu.
+> Am Abend stand am Untersberg kein Wald mehr. Neun Raben flogen in den Zauberwald, zu einer Elfe, vor der sich sogar die Gräfin gefürchtet hätte.
 >
 > Neun übrig. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.
 
@@ -183,7 +180,7 @@ Man spielt: Zuzanne und Fenja, dazu Loni · Ziel: Nehmt Bad Reichenhall ein. Daz
 
 **[c1] Der Knappe** – Missionsbeginn
 
-> Neun. Sie fliegen nicht mehr um den Berg, nur noch drüben am See, wo die Elfe sie hingebracht hat. Zum Glück ist der Bart erst zweimal herum.
+> Neun. Sie fliegen nicht mehr um den Berg, nur noch drüben über dem Zauberwald, wo die Elfe sie hingebracht hat. Zum Glück ist der Bart erst zweimal herum.
 
 **[c2] Zuzanne, Fenja, Loni** – gleich danach
 
@@ -308,37 +305,42 @@ Man spielt: David und Julebär, ohne Stadt · Ziel: Gewinne die drei Lehrmeister
 
 > Draußen ist es still. So still war es noch nie. Ich zähle trotzdem jeden Morgen. Man gewöhnt sich die Arbeit nicht so schnell ab. Kein Rabe, keine Säge, nur sein Schild klappert am Birnbaum.
 
-**[f2] Julebär und David** – gleich danach
+**[f2] Julebär und David** – Missionsbeginn, nach dem Kaiser
 
-> Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben noch.
+> Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben in den Bergen.
 > David: Wo?
-> Julebär: Eine kenn ich. Gut sogar. Die anderen zwei müssen wir suchen.
-> David: Dann los. Ich nehm das Brett.
+> Julebär: Keine Ahnung. Lass uns um den Königssee suchen.
 
-**[f3] Lina, Julebär, David** – im Zauberwald: Lina
-
-> Lina: Julebär! Du bist alt geworden.
-> Julebär: Es sind vierzig Jahre, Lina.
-> Lina: Ja eben. Ich war nur kurz Kräuter holen.
-
-**[f4] Arne** – nach Lina
+**[f4] Arne** – Tag 2
 
 > David,
 >
-> Stefan sagt, ihr sucht Zauberinnen. Ich kenne eine. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.
+> Stefan sagt, ihr sucht Zauberinnen. Fangt bei Laura an, auf der Insel im Königssee. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.
 >
-> Insel im Königssee. Laura. Seid höflich.
+> Sagt ihr, dass der Blechritter euch schickt. Dann lässt sie euch an Land. Und seid bitte höflich.
 >
 > Arne
 
-**[f5] Laura und David** – auf der Insel: Laura
+*Anmerkung:* Brief am zweiten Tag (Wunsch des Spielers).
 
-> Laura: Der Blechritter schickt dich. Geht es ihm gut?
+**[f5] Laura und David** – auf der Insel: Laura (Wurzelgriff)
+
+> Laura: Der Blechritter schickt euch. Geht es ihm gut?
 > David: Er redet noch von dir.
-> Laura: … Die Raben sind bei mir. Ich bring dir bei, wie man sie ruft. Wenn du rufst, kommen alle.
-> Laura: Den Schlaf aber hütet die Älteste von uns. Tobis Mutter. Hoch über dem See, wo im Sommer noch Schnee liegt. Und sag nicht „uralt“ zu ihr.
+> Laura: … Gut. Kommt, setzt euch ins Gras. Die Wurzeln hier sind älter als der Kaiser, die hören euch zu.
+> Laura: Für die Raben müsst ihr zu Leo in den Zauberwald. Sie sieht schlimmer aus, als sie ist. Meistens.
 
-*Anmerkung des Spielers:* Neun? Fünfzehn? Ich glaub das ist zu viel info... Warum nicht alle? Wie kommen die beiden zu Tobis Mutter? Gibt es da einen Hinweis?
+*Anmerkung:* Fassung 2, auf „ihr“ umgestellt (beide Helden lernen die Zauber) und Zauberwald ergänzt.
+
+**[f9] Leo, David, Julebär** – im Zauberwald: Leo (Rabenruf)
+
+> Leo: Halt den Arm still.
+> Ein Rabe landet auf {Held}s Arm und hackt ihm in den Ärmel.
+> {Held}: Au!
+> Leo: (lacht schadenfroh) Er mag dich. Wen er nicht mag, dem hackt er in die Nase. Jetzt ruft ihn, alle beide. Leise.
+> Leo: Den Schlaf hütet Tobis Mutter, hoch über dem See, wo im Sommer noch Schnee liegt. Sagt nicht „uralt“ zu ihr.
+
+*Anmerkung:* Fassung 3. Beide Helden lernen den Zauber; der Rabe landet auf dem Helden, der gerade bei Leo ist ({Held} = David oder Julebär).
 
 **[f6] Tobis Mutter, Julebär, David** – hoch am Berg: Tobis Mutter
 
@@ -350,24 +352,13 @@ Man spielt: David und Julebär, ohne Stadt · Ziel: Gewinne die drei Lehrmeister
 
 *Anmerkung des Spielers:* Die Richtung finde ich am besten, aber umsonst verstehe ich nicht.
 
-**[f7] Lina und David** – Davids eigener Zauber
-
-> Lina: Der Wurzelgriff ist kein Angriff. Du bittest den Wald festzuhalten. Ganz ruhig.
-> David: Und wenn's schnell gehen muss?
-> Lina: Dann geht es nicht.
-> David: Dann erfind ich was für schnell. Schau: So. (es klatscht)
-> Lina: Das ist kein Zauber. Das ist eine Ohrfeige.
-> David: Wirkt aber.
-
-*Anmerkung des Spielers:* Wann bringst du das unter?
-
 **[f8] Der Knappe** – Abschluss
 
 > Erst die Wurzeln, dann die Raben, dann der Schlaf. Wenn sie es am Birnbaum nicht durcheinanderbringen, schläft er hoffentlich wieder ein. Und ich kann wieder Raben zählen.
 
 ## VII – Die Schlacht am Birnbaum
 
-Man spielt: Leo, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den Kaiser am Birnbaum ein: Wurzelgriff, Rabenruf, Bergschlaf.
+Man spielt: Lina, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den Kaiser am Birnbaum ein: Wurzelgriff, Rabenruf, Bergschlaf.
 
 **[g1] Der Knappe** – Missionsbeginn
 
@@ -394,14 +385,12 @@ Man spielt: Leo, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den K
 
 > Sisi: wenn ich euch erst besiegt habe, dann wird er mir zuhören!
 
-**[g5] Der Kaiser, Juli, Leo** – vor dem Kaiser
+**[g5] Der Kaiser, Lina, Zuzanne** – vor dem Kaiser
 
 > Der Kaiser: Tausend Jahre habe ich geschlafen, um diese Schlacht zu schlagen.
-> Leo: Du musst leider noch ein bisschen weiterschlafen.
+> Lina: Du musst leider noch ein bisschen weiterschlafen.
 > Der Kaiser: Weiterschlafen? Ich bin gerade erst aufgestanden!
-> Zuzanne: Kenne ich... Es hilft nichts.
-
-*Anmerkung des Spielers:* Find ich noch nicht gut aber hab keine Idee
+> Zuzanne: Kenne ich … Es hilft nichts.
 
 **[g6] Der Knappe** – im Kampf, nach dem Rabenruf
 

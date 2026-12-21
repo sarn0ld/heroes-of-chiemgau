@@ -58,6 +58,13 @@ K = [
    "Im Zauberwald wird es still. Kein Vogel singt. Dann sitzen auf jedem Ast Raben.\nLeo: Die haben euch den ganzen Weg begleitet. Ihr habt es nur nicht gemerkt.\nDavid: … Alle?\nLeo: (lächelt) Alle. Komm, ich zeig dir, wie man sie ruft.\nLeo: Den Schlaf hütet Tobis Mutter, hoch über dem See, wo im Sommer noch Schnee liegt. Sag nicht „uralt“ zu ihr."]},
  ]},
  {"id": "kap7", "nr": "VII", "titel": "Die Schlacht am Birnbaum", "spielt": "Lina, Zuzanne, Fenja, Juli, David, Julebär (verbündet: Loni, Leo, Laura, Tobis Mutter, Arne, Stefan)", "ziel": "Schläfere den Kaiser am Birnbaum ein: Wurzelgriff, Rabenruf, Bergschlaf.", "beats": [
+  {"id": "g9", "wann": "neu: Wiedersehen von Lina und Julebär – gleich nach der Besprechung der Sechs (g2), Kamera erst auf Lina, dann auf Julebär", "art": "Dialog", "wer": "Lina und Julebär", "v": [
+   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.",
+   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Ja eben. Ich war nur kurz Kräuter holen.\nDavid: Vierzig Jahre Kräuter?\nJulebär: David. Schau nach vorn. Da steht ein Kaiser.",
+   "Lina: Julebär! Du bist alt geworden.\nJulebär: Es sind vierzig Jahre, Lina.\nLina: Vierzig? Ich war nur kurz hinter den Bergen. Die Leute dort reden so langsam.",
+   "Juli: Das ist sie, Julebär. Die mit der roten Kapuze.\nJulebär: Ich seh's, Juli.\nLina: Julebär! Du bist alt geworden.\nJulebär: Und du kein bisschen. Das ist ungerecht.\nLina: Ich war nur kurz Kräuter holen.",
+   "Lina: Du hast nie geschrieben.\nJulebär: Du hast nie gesagt, wohin.\nLina: … Stimmt. Nach der Schlacht sag ich's dir.",
+   "Julebär: Lina.\nLina: Julebär! Du brummst ja immer noch, wenn du verlegen bist.\nJulebär: Ich brumm nicht.\nLina: Doch. Seit vierzig Jahren. Ich hab's vermisst."]},
   {"id": "g5", "wann": "vor dem Kaiser", "art": "Dialog", "wer": "Der Kaiser, Lina, Zuzanne", "v": [
    "Der Kaiser: Tausend Jahre habe ich geschlafen, um diese Schlacht zu schlagen.\nLina: Du musst leider noch ein bisschen weiterschlafen.\nDer Kaiser: Weiterschlafen? Ich bin gerade erst aufgestanden!\nZuzanne: Kenne ich … Es hilft nichts.",
    "Der Kaiser: Tausend Jahre habe ich geschlafen, um diese Schlacht zu schlagen.\nLina: Tausend Jahre! Dann habt Ihr ja gar nichts mitbekommen. Es gibt jetzt Kartoffeln, Majestät, und Brezen.\nDer Kaiser: … Brezen?\nLina: Ich erzähl Euch alles. Aber erst müsst Ihr noch ein bisschen weiterschlafen.\nZuzanne: Kenne ich … Es hilft nichts."]},
