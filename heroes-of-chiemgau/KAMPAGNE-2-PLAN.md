@@ -224,6 +224,15 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    Bestätigt mit 100 Partien je Richtung: Königreich 68 % / 60 % (+8), Grabesbund 61 % / 54 % (+7), Horde 57 % / 59 % (−2) – im Schnitt +4, also etwa ausgeglichen
    (Streuung je Paarung etwa ±7). Die Mooshüter waren der Hebel (vorher im Schnitt −9).
 3. Karte „Berchtesgadener Land“ bauen, je Kapitel ein Bild des Ausschnitts zur Freigabe.
+   **Stand 21.12.2026: Karte gebaut** (Schlüssel `bgl`, noch nicht in der Einrichtung wählbar; `__start({map:'bgl'})` in Tests). Raster `BGL` in `index.html`,
+   erzeugt von `entwuerfe/karte-berchtesgadener-land/raster-bauen.py` aus Grobentwurf 4 (`grobentwurf4.json`) – Änderungen dort machen und neu einsetzen.
+   Dazu gekommen: sechs Flusslücken geschlossen (diagonal zwischen zwei Wasserfeldern hindurch), Salzachbrücken in Salzburg und Hallein, Süden dichter bewaldet
+   (um den Zauberwald am dichtesten) mit vier schmalen Waldwegen, Pfade zu allen Lichtungen, Insel im Königssee (drei Felder, Anleger Seelände ↔ Christlieger, Heiligtum).
+   Feste Orte (`BGL.pl`): 8 Städte, 12 Almen, Hochthron (Weitblick), 11 Minen mit Wache (Salz = Kristall: Alte Saline Reichenhall, Salzbergwerke Dürrnberg und Berchtesgaden;
+   Gold: Goldwäscher an der Salzach, Goldloch im Untersberg; Holz: Grödig, Bischofswiesen, Zauberwald; Erz: Marmorbruch Fürstenbrunn, Erzgrube Hallthurm, Eisenhammer Hintersee),
+   Birnbaum am Walserfeld, Wallfahrtskirche Maria Gern. Kreaturen, Schätze, Truhen, Heiligtümer werden wie auf Wasserburg zufällig verteilt (die Kampagne legt sie je Kapitel fest).
+   Freies Spiel (falls später gewünscht): bis 4 Spieler, Teams Salzstädte / Elfenorte / Dörfer, jeder gegen jeden `BGL_FFA`. Bild: `entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg`.
+   Tests: `node tests/run.js bgl`. Offen: Ausschnitte je Kapitel (mit den Kapiteln).
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
 6. Veröffentlichen und Freischaltung erst, wenn der Spieler es will.

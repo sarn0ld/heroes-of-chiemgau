@@ -1953,6 +1953,26 @@ T('hinterm berg: vier gleich große Täler mit gleichem Inventar, nur am Boss vo
  eq(r.boss,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse');eq(r.gar,0,'Festung nicht leer');ok(r.cit,'Festung ohne Mauern');eq(r.mood,null,'Boss verhandelt');
  eq(r.zwei,'0:0,1:0,-1:1,-1:1,-1:0','zu zweit: freie Täler bewacht, Festung leer');ok(r.talVon>=3,'Spieler 1 bekommt nicht zufällig ein Tal: nur '+r.talVon+' verschiedene in 24 Starts');ok(r.jeEins,'zufällige Täler: nicht jeder Spieler genau ein Tal (oder Festung besetzt)')});
 
+T('bgl: Karte „Berchtesgadener Land“ – Orte, Minen, Almen, Insel nur per Fähre, jedes begehbare Feld erreichbar',async pg=>{
+ const r=await pg.evaluate(`(()=>{const out=[];for(let k=0;k<3;k++){__start({map:'bgl'});const ms=G.objs.filter(o=>o.type==='mine'),f=G.objs.filter(o=>o.type==='ferry'),tw=G.objs.filter(o=>o.type==='town');
+  const cap=tw.find(t=>t.owner===0),r=reachFrom(idx(cap.x,cap.y));let unerr=0;for(let i=0;i<G.W*G.H;i++)if(TER[G.terr[i]].p&&!r[i])unerr++;
+  const ins=G.objs.find(o=>o.name==='Insel Christlieger');const objOk=G.objs.filter(o=>o!==ins&&o.name!=='Anleger Christlieger').every(o=>r[idx(o.x,o.y)]||D8.some(([dx,dy])=>inMap(o.x+dx,o.y+dy)&&r[idx(o.x+dx,o.y+dy)]));
+  out.push({W:G.W,H:G.H,map:G.map,towns:tw.map(t=>t.name).sort().join(),start:tw.filter(t=>t.owner>=0).map(t=>t.owner+':'+t.name).sort().join(),mines:ms.length,named:ms.every(m=>m.name),kinds:[...new Set(ms.map(m=>m.kind))].sort().join(),
+   alm:G.objs.filter(o=>o.type==='camp'&&o.alm&&o.name).length,ferry:f.length,paired:f.every(o=>f.some(x=>x.id===o.to)),unerr,insel:!!ins&&!r[idx(ins.x,ins.y)],objOk,
+   el:G.objs.some(o=>o.type==='mon'&&U[o.t].el)||G.objs.some(o=>o.sp&&SP[o.sp].el),mapw:MAPW(),sand:(()=>{const sn=new Uint8Array(G.W*G.H);let tr=0;for(let i=0;i<G.W*G.H;i++){if(G.terr[i]!=='sand'||sn[i])continue;const st=[i];sn[i]=1;let nass=0;while(st.length){const u=st.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){if(!inMap(ux+dx,uy+dy))continue;const v=idx(ux+dx,uy+dy);if(G.terr[v]==='water'||G.terr[v]==='bridge')nass=1;if(G.terr[v]==='sand'&&!sn[v]){sn[v]=1;st.push(v)}}}if(!nass)tr++}return tr})()})}
+  __start({map:'bgl',players:[{ai:false,fac:'kingdom',hero:'Arne'},{ai:true,fac:'covenant'},{ai:true,fac:'stronghold'},{ai:true,fac:'kingdom'}]});const ffa=G.objs.filter(o=>o.type==='town'&&o.owner>=0).map(t=>t.owner+':'+t.name).sort().join();
+  __start({map:'bgl',players:[{ai:false,fac:'kingdom',hero:'Arne',team:0},{ai:true,fac:'covenant',team:0},{ai:true,fac:'stronghold',team:1},{ai:true,fac:'kingdom',team:1}]});const tm=G.objs.filter(o=>o.type==='town'&&o.owner>=0).map(t=>t.owner+':'+t.name).sort().join();
+  return {out,ffa,tm}})()`);
+ for(const o of r.out){eq(o.W+'x'+o.H,'50x77','Größe');eq(o.map,'bgl','Kartenschlüssel');eq(o.towns,'Bad Reichenhall,Berchtesgaden,Bischofswiesen,Hallein,Marktschellenberg,Salzburg,Schöne Au,Zauberwald','Städte');
+  eq(o.start,'0:Bad Reichenhall,1:Berchtesgaden','Startorte 1 gegen 1');eq(o.mines,11,'Minen');ok(o.named,'Minen ohne Namen');eq(o.kinds,'crystal,gold,ore,wood','Minenarten');eq(o.alm,12,'benannte Almen');
+  eq(o.ferry,2,'Anleger');ok(o.paired,'Anleger nicht verbunden');eq(o.unerr,3,'unerreichbare Felder (nur die Insel)');ok(o.insel,'Insel zu Fuß erreichbar');ok(o.objOk,'Ort ohne Zugang');ok(!o.el,'Bergelfen-Kreatur oder -Zauber auf der Karte');eq(o.mapw,'das Berchtesgadener Land','Kartenname');eq(o.sand,0,'Sandflecken ohne Wasser daneben (Kampfhintergrund)')}
+ eq(r.ffa,'0:Bad Reichenhall,1:Hallein,2:Salzburg,3:Schöne Au','Startorte jeder gegen jeden');eq(r.tm,'0:Bad Reichenhall,1:Salzburg,2:Berchtesgaden,3:Schöne Au','Startorte 2 gegen 2');
+});
+T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (vier Spieler, auch Bergelfen)',async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;__start({map:'bgl',players:[{ai:true,fac:'kingdom'},{ai:true,fac:'elves'},{ai:true,fac:'covenant'},{ai:true,fac:'stronghold'}],diff:'hard'});UI.autoplay=true;
+  const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<60000)await sleep(20);
+  return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
+ ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 T('wbg: Wasserburg-Karte entsteht mit 8 Bars, Minen aller Rohstoffe und Fähre zum Blaufeld',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'wasserburg',players:${P([[1,0],[2,1]])}});const ms=G.objs.filter(o=>o.type==='mine');const f=G.objs.filter(o=>o.type==='ferry');
   return {W:G.W,H:G.H,map:G.map,towns:G.objs.filter(o=>o.type==='town').map(t=>t.name),kinds:[...new Set(ms.map(m=>m.kind))].sort(),ferry:f.length,paired:f.every(o=>f.some(x=>x.id===o.to)),terr:[...new Set(G.terr)].sort()}})()`);

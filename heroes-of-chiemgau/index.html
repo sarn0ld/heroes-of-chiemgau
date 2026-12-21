@@ -631,7 +631,7 @@ function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));p
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["aschau-im-chiemgau","aschau-im-chiemgau-grab","aschau-im-chiemgau-ork","marquartstein","marquartstein-grab","marquartstein-ork","reit-im-winkl","reit-im-winkl-grab","reit-im-winkl-ork","roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork","achatz-elf","aschau-im-chiemgau-elf","bad-reichenhall-elf","burghausen-elf","cafe-central-elf","huberwirt-am-kellerberg-elf","kinowerkstatt-elf","kloster-gars-elf","kufstein-elf","marquartstein-elf","prien-am-chiemsee-elf","queens-elf","reit-im-winkl-elf","rosenheim-elf","roter-turm-elf","ruhpolding-elf","salzburg-elf","stechl-keller-elf","traunstein-elf","trostberg-elf","universum-elf","walchsee-elf","wasserburg-am-inn-elf"]);
+const TOWN_IMG=new Set(["aschau-im-chiemgau","aschau-im-chiemgau-grab","aschau-im-chiemgau-ork","marquartstein","marquartstein-grab","marquartstein-ork","reit-im-winkl","reit-im-winkl-grab","reit-im-winkl-ork","roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork","achatz-elf","aschau-im-chiemgau-elf","bad-reichenhall-elf","burghausen-elf","cafe-central-elf","huberwirt-am-kellerberg-elf","kinowerkstatt-elf","kloster-gars-elf","kufstein-elf","marquartstein-elf","prien-am-chiemsee-elf","queens-elf","reit-im-winkl-elf","rosenheim-elf","roter-turm-elf","ruhpolding-elf","salzburg-elf","stechl-keller-elf","traunstein-elf","trostberg-elf","universum-elf","walchsee-elf","wasserburg-am-inn-elf","berchtesgaden","berchtesgaden-grab","berchtesgaden-ork","berchtesgaden-elf","hallein","hallein-grab","hallein-ork","hallein-elf","bischofswiesen","bischofswiesen-grab","bischofswiesen-ork","bischofswiesen-elf","marktschellenberg","marktschellenberg-grab","marktschellenberg-ork","marktschellenberg-elf","schoene-au","schoene-au-grab","schoene-au-ork","schoene-au-elf","zauberwald","zauberwald-grab","zauberwald-ork","zauberwald-elf"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);for(const f in BLD_F)for(const b in BLD_F[f])loadImg('b_'+b+'_'+f,`img/gebaeude/${b}_${f}.webp`);
@@ -647,7 +647,7 @@ function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
  if(bergKarte()||G.map==='random')loadImg('o_schneetanne','img/objekte/schneetanne.webp');/* Winterwald: Mitte von „Hinterm Berg“, auf Zufallskarten am Schnee */
  if(G.map==='teamberg'&&!FULL.g_pflaster)loadFull('g_pflaster','img/gelaende/pflaster.webp',()=>{dropChunks();blcClear()});/* Teams hinterm Berg: Pflaster um die Städte */
- if(G.map==='random')for(const t of ['pflaster','leite'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();blcClear()});/* Zufallskarten: Pflaster um die Städte, Innleite am Ufer */
+ if(G.map==='random'||G.map==='bgl')for(const t of ['pflaster','leite'])if(!FULL['g_'+t])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();blcClear()});/* Zufallskarten: Pflaster um die Städte, Innleite am Ufer */
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
@@ -920,8 +920,8 @@ function terrRandom(n,slots){n=n||2;slots=slots||[];
 }
 
 function genWorld(o){
- const big=o.map==='hh',cg=o.map==='chiemgau'||big,wb=o.map==='wasserburg',hb=o.map==='hinterm',tb=o.map==='teamberg',berg=hb||tb;/* berg: beide Bergkarten (kein Freischlagen, Inventar nur aus der eigenen Funktion) */
- const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:hb?HB.W:tb?TB.W:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:hb?HB.H:tb?TB.H:o.h,nm=getNames();
+ const big=o.map==='hh',cg=o.map==='chiemgau'||big,wb=o.map==='wasserburg',bg=o.map==='bgl'/* Berchtesgadener Land (zweite Kampagne) */,hb=o.map==='hinterm',tb=o.map==='teamberg',berg=hb||tb;/* berg: beide Bergkarten (kein Freischlagen, Inventar nur aus der eigenen Funktion) */
+ const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:bg?BGL.rows[0].length:hb?HB.W:tb?TB.W:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:bg?BGL.rows.length:hb?HB.H:tb?TB.H:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
  const fb=(x,i)=>{const k=tb&&Number.isInteger(x.farbe)&&PCOL[x.farbe]?x.farbe:platzFarbIdx(i,o.map);return [PCOL[k],PCOLN[k]]}/* Farbe und Farbname: „Teams hinterm Berg“ – die der Dialogzeile (farbe), sonst nach Nummer */
@@ -929,14 +929,14 @@ function genWorld(o){
  const allyFor=hero=>{const a=(hero?listOf(hero):nm.ally).slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
  const tOrd=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tOrd.includes(t))tOrd.push(t)});
  const isAT=(x,i)=>big&&(tOrd.length===nP?i%2===1:tOrd.indexOf(x.team!=null?+x.team:i)===1);// spielt auf der österreichischen Seite
- G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':wb?'wasserburg':hb?'hinterm':tb?'teamberg':'random',labels:[],online:o.online||null,
+ G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':wb?'wasserburg':bg?'bgl':hb?'hinterm':tb?'teamberg':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
    const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
    if(x.hero){const a=listOf(x.hero).filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
    if(isAT(x,i))return nm.austria.filter(free);
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
-   if(!cg&&!wb&&!hb){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
+   if(!cg&&!wb&&!hb&&!bg){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
    return nm.enemy.filter(free)}),
   players:slots.map((x,i)=>({name:x.ai?`Computer (${fb(x,i)[1]})`:(x.name||`Spieler ${i+1}`),color:fb(x,i)[0],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
@@ -969,6 +969,7 @@ function genWorld(o){
    :slots.map((x,i)=>{const k=Math.min(tl.indexOf(tm(x,i)),2);used[k]=(used[k]||0)+1;return pools[k][used[k]-1]||pools[2][used[k]]});
   slots.forEach((x,i)=>{const t=towns.find(t=>t.key===keys[i]&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1});
   /* jeder gegen jeden: neutrale Altstadt-Bars sind Festungen, sonst rafft der Altstadt-Start zu schnell zu viele Bars */if(ffa&&nP>2)for(const t of towns)if(t.owner<0&&(WBG_FORT[nP]||[]).includes(t.key))t.fort=1}
+ else if(bg)towns=bglStart(slots,o);
  else if(hb){towns=terrHinterm();/* Täler zufällig an die Spieler (alle vier sind gleich, nur gedreht – vorher bekam Spieler 1 immer das linke Tal); HB_FEST=1: der Reihe nach (Tests, Fairness-Messung mit gezielter Drehung). Unbesetzte Täler behalten eine bewachte neutrale Stadt, die Festung in der Mitte ist leer */
   const tal=[0,1,2,3];if(!window.HB_FEST)shuffle(tal);slots.forEach((x,i)=>{const t=towns[tal[i]];t.owner=i;t.cap=1});for(const t of towns)if(t.owner<0&&!t.empty)t.fort=1}
  else if(tb){towns=terrTeamberg();/* zwei Startorte je Tal: wie in den Rahmen der Einrichtung, sonst Verbündete zusammen (tbSitze); unbesetzte Talstädte bewacht und neutral, die Festung in der Mitte besetzt */
@@ -976,10 +977,10 @@ function genWorld(o){
  else towns=terrRandom(nP,slots);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>FACS[i%3]);if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
- for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb||!cg&&!berg?'pflaster'/* Zufallskarten: Stadt mitten im Pflaster */:berg&&(t.empty||t.festung)?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
+ for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb||!cg&&!berg&&!(bg&&t.art!=='salz')/* Berchtesgadener Land: nur Salzstädte im Pflaster */?'pflaster'/* Zufallskarten: Stadt mitten im Pflaster */:berg&&(t.empty||t.festung)?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
- for(let pass=0;pass<(wb||berg?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
+ for(let pass=0;pass<(wb||berg||bg?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++){if(r[i]||seen[i]||!TER[G.terr[i]].p)continue;const comp=[i],st=[i];seen[i]=1;let hasIsl=isl[i];
    while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
    if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
@@ -987,7 +988,7 @@ function genWorld(o){
  const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff],rUsed=new Set();
  for(const t of towns){const F=FAC[t.f];
   const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||(!cg&&!wb&&!hb?rndTownName(t.f,rUsed):pick(F.towns)),...(o.camp?{key:t.key}:{}),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
-  if((cg||wb||berg)&&t.cap)tw.b.hall2=1;
+  if((cg||wb||berg||bg)&&t.cap)tw.b.hall2=1;
   if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
    tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
@@ -1015,24 +1016,25 @@ function genWorld(o){
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
  if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big,ffa:big&&tOrd.length===nP});
  if(wb)landmarksWB({at,occ,guard});
+ if(bg)landmarksBGL({at,occ,guard});
  if(hb)landmarksHB({at,occ,dm});
  if(tb)landmarksTB({at,occ,dm});
- if(!wb&&!berg)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
+ if(!wb&&!berg&&!bg)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=berg?0:free.length*1.4;/* Bergkarten: alles kommt aus landmarksHB bzw. landmarksTB */
- const mines=wb||berg?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');if(!cg&&!wb&&!berg)for(let k=mines.length;k<Math.round(A/420);k++)mines.push(['gold','crystal','ore','wood'][k%4]);/* Zufallskarten: bewachte Minen wachsen mit der Fläche */
+ const mines=wb||berg||bg?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&!bg&&A>2000)mines.push('gold','crystal','ore','wood');if(!cg&&!wb&&!berg&&!bg)for(let k=mines.length;k<Math.round(A/420);k++)mines.push(['gold','crystal','ore','wood'][k%4]);/* Zufallskarten: bewachte Minen wachsen mit der Fläche */
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
  const artKeys=Object.keys(ART).filter(a=>(!cg||a!=='crown')&&!ART[a].q);/* Glückswipfel nie zufällig */
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
  for(let k=0;k<Math.round(A/45);k++){const i=take();if(i<0)break;const r=Math.random(),kind=r<.35?'gold':r<.6?'wood':r<.85?'ore':'crystal';
   at(i,{type:'res',kind,amt:kind==='gold'?ri(5,10)*100:kind==='crystal'?ri(3,5):ri(5,10)})}
  for(let k=0;k<Math.round(A/100);k++){const i=take();if(i>=0)at(i,{type:'chest'})}
- for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49?1:0})}
+ for(let k=0;k<Math.round(A/(bg?400:150));k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49||bg&&((i/W)|0)>=40?1:0})}
  if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=51);if(i>=0)at(i,{type:'camp',alm:1})}
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
  const spk=SPK();
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
- if(!berg)for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
+ if(!berg)for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg||bg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
  for(let k=0;k<Math.round(A/48);k++){const i=take(j=>dT(j)>4);if(i>=0)mkMon(i,0)}
  // Namen für Minen nach dem nächsten Ort
  if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
@@ -1145,6 +1147,111 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=SPK(),fe=[];
   if(k==='mine')guard(i,ob.kind==='gold'||n.startsWith('Säge')?1:0);
   if(k==='schatz'){const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[G.diff]||1;const gj=[[-1,1],[0,1],[-1,0],[1,1],[-1,-1]].map(([dx,dy])=>idx(x+dx,y+dy)).find(j=>inMap(j%G.W,(j/G.W)|0)&&TER[G.terr[j]].p&&!occ[j]);if(gj!==undefined){occ[gj]=1;at(gj,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))})}
    for(const [dx,dy,sc] of [[-1,-1,1.15],[1,-1,1.3],[1,1,1.1]]){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!TER[G.terr[j]].p&&!occ[j]){occ[j]=1;at(j,{type:'deco',name:sc>1.2?'Kosaklinde (Naturdenkmal)':'Alte Eiche',img:'wbg-baum',sc})}}/* drei große Bäume, nur Zierde (stehen im Wald, unbetretbar) */}}
+ if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
+/* ---------------- Karte „Berchtesgadener Land“ ---------------- */
+/* Für die zweite Kampagne (noch nicht in der Einrichtung wählbar). 50×77, hochkant, nach echten Höhen- und Flächendaten (© OpenStreetMap-Mitwirkende,
+   Höhen SRTM) mit Freiheiten; erzeugt mit entwuerfe/karte-berchtesgadener-land/raster-bauen.py – Raster dort ändern und neu einsetzen, nicht von Hand.
+   Zeichen: . Wiese  , Acker  p Steig/Waldweg (beides Erde)  s Kies  * Schnee  % Moor  R Weg  B Brücke  = Pflaster  ~ Wasser  ^ Gebirge  W Wald.
+   Orte: Städte (salz/elf/dorf), Almen, Hochthron, Minen (mine:<Art>, Salz = Kristall), Anleger zur Insel im Königssee, Wahrzeichen. */
+const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
+ "WWWWWWWWWWWW...WW.WWWWWWW~.WWW.....W.~==....W...WW",
+ "WWWWWWWWWWWW......%WW,.s~,.....,..WW=~~==W,,..WWW.",
+ "WWWWWWWWWWWW......%%W,s~~s....W,..W===~~==,,.W..W.",
+ "WWWWWWWWW...WWW..%%..s~~s.......RRR====B=W,,,...W.",
+ "WWWWWWWWWW..WWW....W.~~s,...,,RRR,.====~~s,,,.....",
+ "WWWWWWW.WWWWWWW....s~~s....RRR,,,,,,====~W..,...W.",
+ "WWWWWWW.WWWWWWW...s~~~~.,,RR.,,,,,,.,~RR~~s.,,...W",
+ "WWWWWWW.........WW~~s.,,RRRWWW.%%.%.,,RRW~s,,WWWWW",
+ "WWWWWWWW........s~~s.W,RR,.WWW%%%%%.,,RRs~s,,WWWWW",
+ "WWWWWWWWW...,,,s~~s,WWRR,,.WWW%%%%%W,,RRR~~s......",
+ "WWW....WWW..,,s~~s..WRR.,..WWW%%%%%W,,RWRs~s.....W",
+ "WW....WWW....s~~sW..RR......,,,%%%WW,,RWRs~~..WW..",
+ "W.WWW.WWWW.Ws~~s...RR.....,,,,,,.%WW.RR,R.s~s.W..W",
+ "^WW^.^..WW.Ws~s,..RR..WW..,WW%..,,,,WRW.,Rs~s....W",
+ "^^W^^^^....s~~..RR......WW.WW%..,,,.WRW,,Rs~s..W..",
+ "^.......W.s~~W.RR.....,.WWWWW%%,.....R,,,Rs~~sWWWW",
+ "WW......W.s~W.RR,....WW........R.....R,,,RRs~s....",
+ ".WWWWW..W.~~sRR................RRRRRRR,,..R.~.....",
+ ".W.W..W...~.RR..............WW...WWWRR....R~~~....",
+ ".W..W...s~~=R.............WWWW.^^.WWWR..WWRB.~....",
+ ".......W.~===.............WWWWp^^^^.WR,.WW~Bs~....",
+ ".......RBB===.W.....WW..^^^^^pp^^^^..R....~Rs~~...",
+ "....RRRB~===R......WWW^^^^^^^p^^^^^.WRR..~~RR.~...",
+ "RRRRRWW~W.=.RRR....WW^^^^^^^^p^^^^....R..~..Rs~s..",
+ "....Ws~~.RRWWWRR...WW^^^^^^^pp^^^^....R.W~..Rs~~.W",
+ "...Wss~~WRWWWWWRR..W.^^^^^^*p*^pppppW.R.~.,,RRs~..",
+ "W.Ws~~~.WR...WWWRRW..W^^pppppppp^.Wp.,R,~..,.R.~s.",
+ "WWW~~s..RR..WWWW.RW.Wpppp^^^p^^^WW..W,R,~W..,R.~s.",
+ "W~~~sWWRRW^......WRp.pW^^^^^p^^^WW....R.~...,R.~~.",
+ "~~.sW.RRW.^^.....pRR...^^^^^p^^^WWW...R.~....R.s~s",
+ "~.....RW...^^..^W.WR...^^^^^pp^WWWWWWWR.~...W==s~s",
+ ".W..WRR.WWW.^^....WRRWW^^^^^^p^WWW..WWR.~..W====~s",
+ "....WR..W...^^....W.R..^^^^^..WW.W..WWR.~...====Bs",
+ "....WR..W...^^..WW..RR,.^^^^..WW....W.R.~....==.~s",
+ "....RR.....^^WW.WW..,R,.W^^^p..WWWW..RR~~.....W.~s",
+ ".W.WR.W...W^WW.....W,RR..^^^p.....WWRR.~........~s",
+ "WWW.R.WW..W^WW......W.R...WW......W.R.~W..W.....~s",
+ "W^..RR.W^..^WW........R.WWW.p.WWWW.RR~~^WWW^WWWW~^",
+ "^^^WWR.W^WW^WW........RR..p.W....W.R.~.WWW^WW^WW~W",
+ "^^^^WR..^^^^WWWWW...WW.R.W.....W..R.~~.WW^W^WWW^W^",
+ "^^^W.RRW^^^WWWWWW....W.RR.WW.....RR~~..W^WWW^WWW^W",
+ "^..^W.R.^^^WWWWWW...WWW.RR......RR~~...^^^^^WWWWW^",
+ "^..pp.R.W^WWWWWWWW..WWWW..RR....R.~.W...WWWWWWWWWW",
+ "^.^WWWRR.WWWpppWWWWWWWWW...RRR.RR~~..W.WWWWpppppWW",
+ "^^^^WW.R.ppppWppWWWWWWW...W..RRRBB.WWWpWW...WW^pWW",
+ "^^^^^^.RR.WWWWWpppppWWW....RRRR.~.WWWW......WW^p..",
+ "^^^^^^^.R.WWWWWWpWW.WW..RRR..R..~.WWWWWWW...W^^...",
+ "^^^^^^W.RR.WWWWWpp..WRRR....RR.~~.WWWWWW..WW^^WWW.",
+ "^^^^^.W..R..WW..WpRRRR..WW.RR..~.WWW^^^^.W.W^WWWW.",
+ "^^^^W.W..R....RRRRR...WWW.RR...~.WWW^^^^WWp^WWWWWW",
+ "^^^W.~~..RRRRRR....WWWWW.RR..W.~.WWWW^^^^..^WWWWWW",
+ "^^Wpp.~~......WWWWWWWWW.RR.WW.~~.WWWWWW^^^.^WWWWWW",
+ "WWWpWp......WpppWWWWWWW.Rp.WW.B.WWWWWW^^^*^^WWWWWW",
+ "WWWpWWppppWWWWWppWWWWWW.R.WW.~~.WWWW^^^^^*^^^WWWWW",
+ "WWWpWWW^pp^^WWWsspWWWWW.R.WW.~.WWWW^^^^^^**^^^^^^^",
+ "WWWpWW^^..^^WWsss.W.WWWWR.WWW.WWWWW^^^^^^****^^^^^",
+ "WW..WW^^..^^W^ss~..WWWW.R.WW....pW.^^^^^^^^^*^^^^^",
+ "..WW^^^*^^^^^sss~..p^W..R.W~~~~~p.p..^^^^^^^^^^^^^",
+ "..WW^^^*^^^^^ss~W^^pp.WWR.~~~~~~.W^..p^^^^W^^^WWWW",
+ "WWW^^^^***^^ss~W^^^^p...R.~~~~~~W.^p^pp^^WWWWWWWWW",
+ "^^^^^^^**^^sss~^^^^^^....~~..~~...^p^^ppp.^WWWWWWW",
+ "^^^^^^***^^ss~W^^^**^^..W~~.~~~.W..p^^^^..^WWWWWWW",
+ "^^^^^^**^^sss.^^^**^^WWp~~~~~~~WW.^pp^^^..^^^^^^WW",
+ "^^^^^^^^^^ss..^^^**^^WW.~~~~~~..W^^^p^^^^^^^^^^^WW",
+ "^^^**^^^^sssW^^^**^^^W.~~~~~~~.WW^^^pp^^^^^^^^^^W^",
+ "^^^***pppssW^^^^**^^WWW.~~~~~~..W^^^^..^^^^^^^^WW^",
+ "^^****^^WWWW^^^^**^WWWW.~~~~~...^^^^...^^^^^^^^^^^",
+ "^^^^^^^^^^WWW^^^p^^WWWW.~~~~~...^^^^p.^^^^^^^^^^^^",
+ "WW^^^^^^^^^..p..ppp.pWW~~~~~~..^^^^p^^^^^^^^^^^^^^",
+ "WWW^^^^^^^^p^^..p^^^pW.~~~~~WWp^^pp^*^^^^^^^^^^^^^",
+ "WWW^^^^^^^^p^^..^^^^..~~~~~~.W.p.p^^**^^^^^^^^^^^^",
+ "W^^^^^^^^^^p^^^^^^^...W~~~~~~p..W.^^^^^^^^^^^^^^^^",
+ "^^^^^^^^^^^**^^^^^^W.W....~~~~~.pW^^^^^^^^^^^^^^^^",
+ "^^^^^^^^^^^**^^^^^^^^...W.~~~~~~pW^^^^^^^^^^^^^^^^",
+ "W^^^^^^^^^^******^^^^^^^.W......p.^^^^^^^^^^^^^^^^",
+ "^^^^^^^^^^^*^^^^^^^^^^^^WWWWWWWWWW^^^^^^^^^^^^^^^^"],
+ pl:[["Salzburg", 37, 3, "salz"], ["Bad Reichenhall", 10, 22, "salz"], ["Hallein", 45, 32, "salz"], ["Berchtesgaden", 30, 45, "elf"], ["Zauberwald", 9, 51, "elf"], ["Schöne Au", 24, 60, "elf"], ["Bischofswiesen", 21, 35, "dorf"], ["Marktschellenberg", 38, 27, "dorf"], ["Gotzenalm", 37, 67, "alm"], ["Königsbachalm", 35, 59, "alm"], ["Priesbergalm", 41, 62, "alm"], ["Kührointalm", 21, 60, "alm"], ["Falzalm", 18, 57, "alm"], ["Trischübel", 14, 70, "alm"], ["Salet", 25, 73, "alm"], ["Rossfeld", 42, 46, "alm"], ["Ahornalm", 42, 51, "alm"], ["Lattenalm", 13, 30, "alm"], ["Blaueisalm", 8, 56, "alm"], ["Reiteralm", 1, 43, "alm"], ["Hochthron", 28, 27, "aussicht"], ["Alte Saline Reichenhall", 13, 20, "mine:crystal"], ["Salzbergwerk Dürrnberg", 43, 35, "mine:crystal"], ["Salzbergwerk Berchtesgaden", 33, 40, "mine:crystal"], ["Goldwäscher an der Salzach", 41, 13, "mine:gold"], ["Goldloch im Untersberg", 28, 25, "mine:gold"], ["Sägewerk Grödig", 31, 12, "mine:wood"], ["Sägewerk Bischofswiesen", 18, 38, "mine:wood"], ["Sägewerk Zauberwald", 12, 50, "mine:wood"], ["Marmorbruch Fürstenbrunn", 31, 16, "mine:ore"], ["Erzgrube Hallthurm", 17, 31, "mine:ore"], ["Eisenhammer Hintersee", 7, 47, "mine:ore"], ["Birnbaum am Walserfeld", 26, 6, "birnbaum"], ["Wallfahrtskirche Maria Gern", 29, 40, "kirche"], ["Anleger Seelände", 25, 60, "faehre"], ["Anleger Christlieger", 27, 62, "faehre"], ["Insel Christlieger", 28, 61, "insel"]]};
+function terrBgl(){const M={'.':'grass',',':'dirt','p':'dirt','s':'sand','*':'snow','%':'swamp','R':'road','B':'bridge','=':'pflaster','~':'water','^':'mount','W':'forest'};
+ BGL.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
+ return BGL.pl.filter(p=>['salz','elf','dorf'].includes(p[3])).map(([n,x,y,k])=>({x,y,name:n,key:n,owner:-1,cap:0,art:k}))}
+/* Startorte: Kampagne nach Mission (town), sonst erstes Team in den Salzstädten, zweites in den Elfenorten, drittes in den Dörfern; jeder gegen jeden weit verteilt */
+const BGL_FFA={2:['Bad Reichenhall','Berchtesgaden'],3:['Bad Reichenhall','Hallein','Schöne Au'],4:['Bad Reichenhall','Hallein','Salzburg','Schöne Au']};
+function bglStart(slots,o){const towns=terrBgl(),nP=slots.length,tm=(x,i)=>x.team!=null?+x.team:i,tl=[];slots.forEach((x,i)=>{if(!tl.includes(tm(x,i)))tl.push(tm(x,i))});
+ const ffa=tl.length===nP,pools=[['Bad Reichenhall','Salzburg','Hallein'],['Berchtesgaden','Schöne Au','Zauberwald'],['Bischofswiesen','Marktschellenberg']],used=new Set();
+ slots.forEach((x,i)=>{let k=o.camp&&x.town?x.town:ffa&&BGL_FFA[nP]?BGL_FFA[nP][i]:(pools[Math.min(tl.indexOf(tm(x,i)),2)].find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k)));used.add(k);
+  const t=towns.find(t=>t.key===k&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1});
+ return towns}
+/* feste Orte: Minen mit Wache, Almhütten, Hochthron (Weitblick), Anleger zur Insel, Heiligtum auf der Insel, Wahrzeichen */
+function landmarksBGL(K){const {at,occ,guard}=K,spk=SPK(),fe=[];
+ for(const [n,x,y,k] of BGL.pl){let ob=null;
+  if(k.startsWith('mine:'))ob={type:'mine',kind:k.slice(5),owner:-1,name:n};
+  else if(k==='alm')ob={type:'camp',alm:1,name:n};
+  else if(k==='aussicht')ob={type:'stone',name:n,view:12};
+  else if(k==='faehre')ob={type:'ferry',name:n};
+  else if(k==='insel')ob={type:'shrine',sp:pick(spk),name:n};
+  else if(k==='birnbaum'||k==='kirche')ob={type:'chapel',name:n};
+  if(!ob)continue;const i=idx(x,y);occ[i]=1;const o=at(i,ob);if(k==='faehre')fe.push(o);
+  if(k.startsWith('mine:'))guard(i,ob.kind==='gold'||ob.kind==='crystal'?1:0)}
  if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
 /* ---------------- Karte „Hinterm Berg“ ---------------- */
 /* Chiemgauer Alpen rund um Reit im Winkl: vier Täler, jedes nur über einen schmalen Pass mit der Mitte verbunden; jeden Pass bewacht ein Boss.
@@ -1726,7 +1833,7 @@ function wkOn(){if(WK===false)return false;
  wkSync();return !WK.pend}
 function wkOff(){perfEv('werkstattAus');if(WK){try{WK.w.terminate()}catch(e){}}WK=false;UI.pendingChunks=true}
 /* Bilder (Geländetexturen, Bäume, Berge, Häuser) an die Werkstatt schicken; solange welche unterwegs sind, malt das Spiel selbst */
-function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=!!G&&(G.map==='random'||G.map==='teamberg')/* Pflaster (und Innleite) brauchen auch Zufallskarten und „Teams hinterm Berg“ */;if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
+function wkSync(){const wb=!!G&&G.map==='wasserburg',rd=!!G&&(G.map==='random'||G.map==='teamberg'||G.map==='bgl')/* Pflaster (und Innleite) brauchen auch Zufallskarten und „Teams hinterm Berg“ */;if(FULLV===WK.fv&&UI.imgv===WK.iv&&wb===WK.wb&&rd===WK.rd)return;WK.fv=FULLV;WK.iv=UI.imgv;WK.wb=wb;WK.rd=rd;
  const send=(k,src,full)=>{if(WK.sent.has(k))return;WK.sent.add(k);WK.pend++;
   createImageBitmap(src).then(b=>{if(!WK){b.close();return}WK.tpx=(WK.tpx||0)+b.width*b.height;WK.w.postMessage({t:'img',k,b,full},[b]);WK.pend--;dropChunks();if(ovTex){cvFree(ovTex);ovTex=null}WK.ovrFor=null;UI.preKey=null;/* neue Textur (z. B. Wasserburg): auch Übersicht und Vorbereitung neu */UI.pendingChunks=true},()=>{if(WK)WK.pend--})};
  for(const k in FULL)if(k.startsWith('g_')&&(wb||rd&&/^g_(pflaster|leite)$/.test(k)||!/^g_(wbg-|pflaster|leite)/.test(k)))send(k,FULL[k],1);/* Wasserburg-Texturen nur dort (je Textur 1 MB); Pflaster und Innleite auch auf Zufallskarten (sonst malte die Werkstatt dort einfarbige Kästen ohne Übergang) */
@@ -1781,7 +1888,7 @@ function deco(c,key,emo,x,y,size,M){const im=IMG[key];if(im){if(M){/* Raster auf
 const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5,snow:6,mount:7};
 /* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
 /* Name des eroberten Landes im Endbildschirm */
-function MAPW(){return G&&G.map==='wasserburg'?'Wasserburg':G&&(G.map==='hinterm'||G.map==='teamberg')?'die Chiemgauer Alpen':'den Chiemgau'}
+function MAPW(){return G&&G.map==='wasserburg'?'Wasserburg':G&&G.map==='bgl'?'das Berchtesgadener Land':G&&(G.map==='hinterm'||G.map==='teamberg')?'die Chiemgauer Alpen':'den Chiemgau'}
 function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.replace('k_','k_wbg_')]?bgB.replace('k_','k_wbg_'):null,wT=wb&&FULL['k_wbg_'+bgT]?'k_wbg_'+bgT:wb&&FULL.k_wbg_grass?'k_wbg_grass':null;
  return wB||(bgB&&FULL[bgB]?bgB:wT||(FULL['k_'+bgT]?'k_'+bgT:'k_standard'))}
 /* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
@@ -2056,7 +2163,7 @@ function showEnd(wi){
  const pic=teamWin?endTeamPic(mates):wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg gehört':G.map==='hinterm'||G.map==='teamberg'?'Die Chiemgauer Alpen gehören':'Der Chiemgau gehört'} ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${MAPW()} erobert.`:'Du hast alle Helden und Städte verloren.');
+ const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg gehört':G.map==='bgl'?'Das Berchtesgadener Land gehört':G.map==='hinterm'||G.map==='teamberg'?'Die Chiemgauer Alpen gehören':'Der Chiemgau gehört'} ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${MAPW()} erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>

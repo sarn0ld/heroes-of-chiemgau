@@ -1,4 +1,4 @@
-# Karte „Berchtesgadener Land“ – Planungsbilder (noch keine Spielkarte)
+# Karte „Berchtesgadener Land“ – Planung und Raster der Spielkarte
 
 Für die zweite Kampagne (`heroes-of-chiemgau/KAMPAGNE-2-PLAN.md`, Abschnitt 4). Der Spieler hat **Grobentwurf 4** als Grundlage freigegeben (20.12.2026).
 
@@ -13,3 +13,6 @@ Für die zweite Kampagne (`heroes-of-chiemgau/KAMPAGNE-2-PLAN.md`, Abschnitt 4).
 Noch zu tun beim Bau (Wunsch des Spielers): Süden dichter bewalden mit schmalen Waldwegen (vor allem Zauberwald), zwei Brücken über die Salzach,
 kein begehbares Feld ohne Zugang (Pfade zu jeder Lichtung). Die Spielkarte wird wie „Wasserburg“ als festes Raster in `index.html` gebaut, mit eigenen
 Funktionen; alte Karten und `CAMP_FP` dürfen sich nicht ändern. Kartendaten: © OpenStreetMap-Mitwirkende; OpenTopoMap (CC-BY-SA).
+
+**Gebaut (21.12.2026):** `raster-bauen.py` macht aus `grobentwurf4.json` (Ausgabe von `entwurf4.py`) das Raster `bgl-raster.json` und `bgl-vorschau.png`;
+Zeilen und Orte stehen als `BGL` in `index.html` (Karte `bgl`). `bgl-spielkarte.jpg` = Bild aus dem Spiel mit Namen. Raster nur hier ändern und neu einsetzen.
