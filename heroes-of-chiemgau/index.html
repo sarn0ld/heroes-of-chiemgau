@@ -733,7 +733,7 @@ function makeHero(owner,f,x,y,big,want){
  const u=F.units,army=emptyArmy();
  if(!big&&want&&want.army)want.army.forEach((x,i)=>army[i]={t:x.t,n:x.n});else if(!big)tavArmy(f).forEach((x,i)=>army[i]=x);else{army[0]={t:u[0],n:ri(18,26)};army[1]={t:u[1],n:ri(7,10)};army[2]={t:u[2],n:ri(3,5)}}
  const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};h.sk=starterSk(h);h.mana=maxMana(h);h.mp=maxMp(h);
- if(cls==='mage')h.spells.push(pick(f==='elves'?['nebel','wurzel','arnika']:['arrow','bless','haste','stone','slow']));
+ if(cls==='mage')h.spells.push(pick(f==='elves'?['nebel','wurzel','arnika'].filter(k=>!(campOhneZ()||[]).includes(k))/* Kampagne 2: Hüterzauber erst später */:['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
 }
 
@@ -2467,7 +2467,7 @@ function monMood(h,m){if(U[m.t].boss||(tutOn()&&m.tag))return {kind:null};/* Ach
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
  if(md.kind==='join'){const can=P.res.gold>=md.cost;
   const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold – du hast ${P.res.gold} Gold${can?'':', das reicht nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[...(can?[`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`]:[]),'⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
-  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
+  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();if(G.camp)await campEv('join',{h,t:m.t});/* Kampagne 2: Dialog beim Anschluss */return 'joined'}
   if(rr===3)return 'cancel';UI.autoNext=rr===2;return 'fight'}
  if(md.kind==='friendfull'){/* Kampagne: Freunde ohne Platz in der Armee kämpfen nicht (Wunsch des Spielers) */
   await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`${m.friend?esc(m.friend[0].toUpperCase()+m.friend.slice(1)):'Die '+U[m.t].n+(m.n>1?'en':'')} würden sich dir anschließen, aber in deiner Armee ist kein Platz mehr.`,['↩ Weiterziehen'],img);return 'cancel'}
@@ -2817,6 +2817,7 @@ async function battle(a,d){
    ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
+ if(G.camp&&ls.kind==='hero'&&!G.over)await campEv('beat',{e:ls.ref,h:ws.hero,wo:ws.owner});/* Kampagne 2: ein bestimmter Held ist geschlagen */
  renderSide();checkEnd();
  return w;
 }
@@ -2832,13 +2833,14 @@ function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
- for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;if(id==='mage3'&&(F.mageMax||2)<3)continue;/* Gilde III nur bei den Bergelfen */list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:F.mageMax===3&&id==='mage1'?{d:'Helden lernen 3 Bergzauber (Bergnebel, Wurzelgriff, Arnika) und tanken hier Mana auf'}:F.mageMax===3&&id==='mage2'?{d:'Helden lernen 2 Bergzauber (aus Rabenruf, Bergschlaf, Föhn)'}:{})})}/* Horde: nur ein Zauber */return list}/* Horde: nur Magiergilde I */
+ for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;if(id==='mage3'&&(F.mageMax||2)<3)continue;/* Gilde III nur bei den Bergelfen */list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:F.mageMax===3&&id==='mage1'?{d:'Helden lernen 3 Bergzauber (Bergnebel, Wurzelgriff, Arnika) und tanken hier Mana auf'}:F.mageMax===3&&id==='mage2'?{d:'Helden lernen 2 Bergzauber (aus Rabenruf, Bergschlaf, Föhn)'}:{})})}/* Horde: nur ein Zauber */return G.camp?list.filter(b=>campBauOk(b.id)):list}/* Horde: nur Magiergilde I */
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
  if(id[0]==='d'){const k=+id.slice(1)-1;t.av[k]+=U[FAC[t.f].units[k]].grow}
  const elf=FAC[t.f].mageMax===3;/* Bergelfen: nur Bergzauber */
- if(id==='mage1')t.gs.push(...shuffle(elf?SPE(1):SPK().filter(s=>SP[s].l===1)).slice(0,FAC[t.f].mageMax===1?1:3));/* Horde: nur ein Zauber */
- if(id==='mage2')t.gs.push(...shuffle(elf?SPE(2):SPK().filter(s=>SP[s].l===2)).slice(0,2));
+ const oz=campOhneZ(),SPEc=l=>oz?SPE(l).filter(k=>!oz.includes(k)):SPE(l);/* Kampagne 2: Hüterzauber noch nicht in der Gilde */
+ if(id==='mage1')t.gs.push(...shuffle(elf?SPEc(1):SPK().filter(s=>SP[s].l===1)).slice(0,FAC[t.f].mageMax===1?1:3));/* Horde: nur ein Zauber */
+ if(id==='mage2')t.gs.push(...shuffle(elf?SPEc(2):SPK().filter(s=>SP[s].l===2)).slice(0,2));
  if(id==='mage3')t.gs.push(...shuffle(SPE(3)).slice(0,2));
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)onEnterTown(h,t,false)}
 function canAfford(p,c){return RES.every(r=>(p.res[r]||0)>=(c[r]||0))}
@@ -2945,7 +2947,7 @@ function monThreat(o){return o.n*U[o.t].aiv*thrF(o.t)}
 /* Umkreis höchstens 10 Felder: sonst gilt ein Held mit viel Logistik auf halber Karte als Gefahr und die KI heuert nie an */
 function aiTownDanger(t){const gs=armyStr(t.gar);return G.heroes.some(e=>!ally(e.owner,t.owner)&&Math.max(Math.abs(e.x-t.x),Math.abs(e.y-t.y))<=Math.min(10,Math.ceil(maxMp(e)/100)+1)&&armyStr(e.army,e)>gs+1500)}
 function objValue(h,o,P){
- if(o.hueter!=null&&ally(o.hueter,h.owner))return 0;/* Kampagne 2: Tiere des Waldes, die zu dieser Partei halten */if(o.zu)return 0;/* verschlossene Stadt */const hs=armyStr(h.army,h);
+ if(o.hueter!=null&&ally(o.hueter,h.owner))return 0;/* Kampagne 2: Tiere des Waldes, die zu dieser Partei halten */if(o.zu)return 0;/* verschlossene Stadt */if(o.nur!=null&&h.owner!==o.nur)return 0;/* nur für diesen Spieler da (Raben für Lina) */const hs=armyStr(h.army,h);
  switch(o.type){
   case 'res':return o.kind==='gold'?o.amt:o.kind==='crystal'?o.amt*350:o.amt*150;
   case 'camp':return 900;case 'deco':return 0;case 'chest':return 1200;case 'castle':return o.done?0:3500;case 'art':return 2500;
@@ -2962,8 +2964,8 @@ function objValue(h,o,P){
    {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);const br=pDiff(h.owner)==='brutal'&&o.owner<0;/* brutal: neutrale Städte früh und mutig nehmen */return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:br?1.0:1.3)?(o.owner<0?(br?20000:12000):25000):0}
  }return 0}
 /* KI: übermächtige feindliche Helden (über 1,2-fach) und ihre grobe Reichweite im nächsten Zug (Bewegungspunkte/100 Felder) – nicht auf leicht */
-function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e)}))}
-function aiDanger(th,i){return th.some(e=>e.m[i])}
+function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&!(G.camp&&campSteht(e))&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e),p:e.owner}))}
+function aiDanger(th,i){return th.some(e=>e.m[i]&&!(G.camp&&e.p!=null&&campAiDraussen(e.p,i)))}/* Kampagne 2: wer sein Gebiet nicht verlässt (aiZone), bedroht draußen niemanden */
 /* Wohin kommt ein Held im nächsten Zug wirklich (echte Geländekosten, volle Bewegung) – und wen kann er von dort angreifen (Nachbarfelder)? Je Tag zwischengespeichert. */
 function aiReachMap(e,f=1){const bs=G.objs.filter(o=>o.type==='mon'&&o.boss),key=e.id+':'+e.x+','+e.y+':'+f+':'+bs.length;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
  const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e)*f;d[s0]=0;hp.push(0,s0);
@@ -4299,6 +4301,14 @@ function campRaster(R,ox,oy){const weg=new Set();R.rows.forEach((row,dy)=>{for(l
 /* Stadt nur für diese Mission (add mit type:'town'): gleicher Aufbau wie in genWorld */
 function campAddTown(s,i){const F=FAC[s.f],t=addObj({type:'town',x:i%G.W,y:(i/G.W)|0,owner:s.owner,f:s.f,name:s.name,key:s.key||s.name,cap:!!s.cap,b:Object.assign({d1:1,d2:1},s.cap?{hall2:1}:{},s.b||{}),av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});(s.gar||[]).forEach(([u,n],k)=>t.gar[k]={t:u,n});return t}
 /* der Spieler der Kampagne – in Messungen (UI.sim) führt ihn der Computer */
+/* marsch:{hero,ab:Tag,weg:[[x,y],…]} (Weltkoordinaten): ein stehender Held rückt ab diesem Tag jeden Tag einen Wegpunkt vor – der Spieler sieht ihn kommen (Heer der Gräfin) */
+function campMarsch(){const M=campM(),m=M&&M.marsch;if(!m||G.day<m.ab)return;const h=G.heroes.find(x=>baseName(x.name)===m.hero);if(!h)return;const w=m.weg[Math.min(m.weg.length-1,G.day-m.ab)],x=w[0]-(M.rect?M.rect[0]:0),y=w[1]-(M.rect?M.rect[1]:0);
+ if(h.x!==x||h.y!==y){const i=heroAt(idx(x,y))||objAt(idx(x,y))?campFree(x,y,2):idx(x,y);if(i>=0){h.x=i%G.W;h.y=(i/G.W)|0}}reveal(UI.me,h.x,h.y,2);layer=null}
+function campSteht(e){const M=campM(),m=M&&M.marsch;return !!m&&baseName(e.name)===m.hero}/* das nachrückende Heer bedroht niemanden außerhalb seines Feldes – sonst verkriecht sich jeder Computer in der Stadt */
+/* bauMax:{d:3,u:3,mage:1}: in dieser Mission gibt es Behausungen, Ausbauten und Gilden nur bis zu dieser Stufe */
+function campBauOk(id){const M=campM(),c=M&&M.bauMax;if(!c)return true;const m=/^(d|u|mage)(\d)$/.exec(id);return !m||c[m[1]]==null||+m[2]<=c[m[1]]}
+/* noSpells (je Kampagne): diese Zauber lehrt keine Gilde und kennt kein Held, bis eine Mission sie freigibt (alleZauber) – die drei Hüterzauber */
+function campOhneZ(){const g=G&&G.camp,C0=g&&CAMP[g.c],M=g&&C0.ms[g.m];return C0&&C0.noSpells&&!(M&&M.alleZauber)?C0.noSpells:null}
 /* aiZone:{Spieler:[x0,y0,x1,y1]} (Weltkoordinaten): dieser Computer sucht sich nur Ziele in seinem Gebiet (die Elfen verlassen den Bannwald nicht) */
 function campAiDraussen(p,i){const M=campM(),z=M&&M.aiZone&&M.aiZone[p];if(!z)return false;const x=i%G.W+(M.rect?M.rect[0]:0),y=((i/G.W)|0)+(M.rect?M.rect[1]:0);return x<z[0]||y<z[1]||x>z[2]||y>z[3]}
 function campHum(p){return p>=0&&(isHuman(p)||(UI.sim&&p===UI.me))}
@@ -4326,6 +4336,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
   if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
  for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
   if((M.use||[]).includes(n)&&dev[n])campDevApply(h,dev[n]);else if(s.lv)campLevelTo(h,s.lv);
+  {const oz=CAMP[c].noSpells&&!M.alleZauber?CAMP[c].noSpells:null;if(oz&&h.spells.some(k=>oz.includes(k))){h.spells=h.spells.filter(k=>!oz.includes(k));if(!h.spells.length)h.spells.push('nebel')}}/* Kampagne 2: Hüterzauber kennt noch niemand */
   for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
  for(const t of G.objs)if(t.type==='town'&&t.owner>=0)reveal(t.owner,t.x,t.y,7)}
 /* Mission aufbauen (setzt G); in: übernommene Entwicklung { Heldenname: campDevOf(...) } */
@@ -4418,6 +4429,8 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))re
   if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
  if(e.on==='mine'){const o=d.o;if(!o||(e.kind&&o.kind!==e.kind)||(e.obj&&o.name!==e.obj)||(e.each&&!d.neu))return false;return !e.count||campCapN(e.kind)>=e.count}/* Kampagne 2: Mine erobert; count = so viele verschiedene dieser Art schon einmal besetzt, each = je Mine nur beim ersten Mal */
  if(e.on==='hold'){const os=G.objs.filter(o=>o.type==='mine'&&(!e.kind||o.kind===e.kind));return os.length>0&&os.every(o=>campHum(o.owner))}/* alle Minen dieser Art gleichzeitig besetzt */
+ if(e.on==='beat')return !!d.e&&baseName(d.e.name)===e.hero&&campHum(d.wo);/* Kampagne 2: der Spieler hat diesen Helden geschlagen (auch als Verteidiger) */
+ if(e.on==='join')return !e.t||d.t===e.t;
  if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);
  if(e.on==='meet')return !!d.e&&baseName(d.e.name)===e.hero;
  if(e.on==='have'){const n=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>e.arts.includes(a))).size;return n>=e.n}
@@ -4429,7 +4442,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
   if(e.give&&d&&d.h)d.h.arts.push(...e.give);/* Artefakte schenken (Glückswipfel) */
   for(const i of e.wake||[])if(G.players[i])delete G.players[i].hold;/* Partei aufwecken */
   for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
-  if(e.fell&&d&&d.o)campFell(d.o.x,d.o.y,e.fell);if(e.toast&&!UI.sim)toast(e.toast);/* Kampagne 2: Wald um das Sägewerk wird Wiese */
+  if(e.fell){const q=e.fellAt?{x:e.fellAt[0]-(M.rect?M.rect[0]:0),y:e.fellAt[1]-(M.rect?M.rect[1]:0)}:d&&d.o;if(q)campFell(q.x,q.y,e.fell)}if(e.toast&&!UI.sim)toast(e.toast);/* Kampagne 2: Wald um das Sägewerk wird Wiese */
   const says=typeof e.say==='string'?(M.says||{})[e.say]:e.say;/* gemeinsame Dialoge mehrerer Ereignisse */
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
@@ -4439,7 +4452,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSaveSpaeter()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
-async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');await campEv('see');const M=campM();
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 /* Endbild: Finale alle Freunde gleich groß (auch gefallene, aus der Taverne); sonst Hauptheld groß, die übrigen eigenen Helden klein darunter (Wunsch des Spielers) */
 function campEndPics(M,hs,best,maxW,win){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>{const px=Math.max(48,Math.min(110,Math.floor((Math.min(520,innerWidth*0.96)-40)/a.length)-4));/* Porträts passen nebeneinander auch aufs kleine iPhone */return `<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${px}px">${heroIcon(h,px)}</div>`).join('')}</div>`};
@@ -4527,7 +4540,7 @@ const TUT_PIC=[['h_juli','img/helden/juli.webp'],['u_spear','img/einheiten/spear
    Plan: KAMPAGNE-2-PLAN.md, Technik: KAMPAGNE-2-TECHNIK.md, Texte: entwuerfe/kampagne2-dialoge/GEWAEHLT.md. hid: nur auf der Vorschau sichtbar, todo: noch nicht gebaut. */
 const ELF_NEBEN=['Hüterin vom Bannwald – die ernste Kriegerin der Bergelfen mit Zirbenschild','Sternseherin vom Hohen Göll – die Zauberin mit dem Bergkristall','Wildhüterin vom Hintersee – die drahtige Jägerin mit dem hellen Bogen'];/* namenlose Heldinnen für Tavernen und Computer der Bergelfen (nur Kampagne 2) */
 CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schläft ein Kaiser. Er wacht auf, wenn kein Rabe mehr um den Berg fliegt.',
- rom:['Prolog','I','II','III','IV','V','VI','VII'],pic:[['h_paracelsus','img/helden/paracelsus.webp'],['h_juli','img/helden/juli.webp'],['h_lina','img/helden/lina.webp'],['h_zuzanne','img/helden/zuzanne.webp'],['h_sisi','img/helden/sisi.webp'],null,['h_david','img/helden/david.webp'],['h_leo','img/helden/leo.webp']],
+ rom:['Prolog','I','II','III','IV','V','VI','VII'],noSpells:['wurzel','rabenruf','schlaf'],/* die drei Hüterzauber lehren erst die Lehrmeisterinnen in Kapitel VI */pic:[['h_paracelsus','img/helden/paracelsus.webp'],['h_juli','img/helden/juli.webp'],['h_lina','img/helden/lina.webp'],['h_zuzanne','img/helden/zuzanne.webp'],['h_sisi','img/helden/sisi.webp'],null,['h_david','img/helden/david.webp'],['h_leo','img/helden/leo.webp']],
  cast:['Juli','Arne','Stefan','David','Julebär','Die Salzgräfin','Sisi','Paracelsus','Leo','Zuzanne','Fenja','Loni','Lina','Laura','Tobis Mutter','Heinz vom Stein','Der Abt von Seeon'],/* Figuren beider Geschichten: in keiner Taverne */
  ms:[
   /* Prolog: Osten der Karte „Berchtesgadener Land“. Paracelsus hat keine Stadt und bekommt keinen Nachschub; die Städte bleiben verschlossen (zu). */
@@ -4572,7 +4585,29 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
     {id:'saege',on:'mine',kind:'wood',say:[{t:'Die Säge kreischt, und rundherum wird es hell. Wo gestern Wald war, steht Juli jetzt in der Sonne.'}]},
     {id:'julebaer',on:'mine',kind:'wood',count:4,say:[{s:'Julebär',brief:1,t:'Juli,\n\nich hör, du hast Arbeit. Das freut mich. Ich hör auch, wo. Das freut mich weniger.\n\nIm Bannwald wohnt jemand. Frag sie, bevor du weitermachst. Sie beißen nicht. Meistens.\n\nDein Julebär'}]},
     {id:'sieg',on:'hold',kind:'wood',done:['saegen'],win:1,say:[{s:'Die Salzgräfin',brief:1,t:'Ordentliche Arbeit. Der Bannwald war aber nur die Probe.\n\nAm Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Keine Fragen!'},{s:'Juli',t:'Schon wieder „Keine Fragen“. Langsam frag ich mich was.'}]}]},
-  {n:'Lina und der Holzfäller',todo:1},{n:'Die Wette',todo:1},{n:'Der Bart des Kaisers',todo:1},{n:'Der Kaiser räumt auf',todo:1},{n:'Davids Lehre',todo:1},{n:'Die Schlacht am Birnbaum',todo:1}]};
+  /* Kapitel II: Westen der Karte „Berchtesgadener Land“. Juli (Computer, mit seiner Entwicklung aus Kapitel I) fällt am Pass Hallthurm den Wald und bleibt dort (aiZone);
+     das Heer der Gräfin steht ab Tag 9 auf der Straße von Bad Reichenhall und rückt jeden Tag näher (marsch) – ist es am Lager, ist die Mission verloren (days). */
+  {n:'Lina und der Holzfäller',map:'bgl',seed:2102,rect:[5,17,36,50],lv:7,dev:['Lina'],use:['Juli'],uniqArts:1,raben:23,days:15,bauMax:{d:3,u:3,mage:1},aiZone:{1:[11,23,24,34]},
+   d:'Am Untersberg fällt ein Holzfäller den Wald der Raben. Lina soll mit ihm reden – bevor das Heer der Gräfin kommt.',
+   goals:{juli:'Schlage Juli, bevor das Heer der Gräfin sein Lager erreicht (in {tage})'},goalAt:{juli:'Holzfällerlager'},
+   pals:{'Lina':{t:['raben'],why:'die Raben vom Untersberg suchen Schutz'}},
+   pl:[{hero:'Lina',fac:'elves',town:'Berchtesgaden'},{hero:'Juli',fac:'kingdom',town:'Salzburg',ai:1,team:2,diff:'normal',res:{gold:2000,wood:5,ore:5,crystal:0}}/* Salzburg liegt außerhalb: Juli bekommt das Holzfällerlager */,{hero:'Die Salzgräfin',fac:'kingdom',town:'Bad Reichenhall',ai:1,team:2,idle:1}],
+   towns:{'Bad Reichenhall':{zu:1},Bischofswiesen:{fac:'kingdom'}},
+   add:[{type:'town',key:'Holzfällerlager',name:'Holzfällerlager',owner:1,f:'kingdom',cap:1,at:[21,29],b:{tavern:1},gar:[['spear',12],['bow',6]]},
+    {type:'mon',t:'raben',nur:0,n:12,at:[25,40]},{type:'mon',t:'raben',nur:0,n:12,at:[20,38]},{type:'mon',t:'raben',nur:0,n:14,at:[26,35]},{type:'mon',t:'raben',nur:0,n:14,at:[15,33]},{type:'mon',t:'raben',nur:0,n:16,at:[16,25]},{type:'mon',t:'raben',nur:0,n:16,at:[22,25]}],
+   h:[{n:'Juli',owner:1,at:'Holzfällerlager',lv:5,army:[['spear',26],['bow',13],['eagle',2]]},{n:'Die Salzgräfin',at:[12,23],stay:1,lv:12,army:[['spear2',300],['bow2',200],['sword2',120],['lancer2',60],['seraph',12]]}],
+   marsch:{hero:'Die Salzgräfin',ab:9,weg:[[12,23],[13,24],[15,26],[16,27],[17,28],[18,29],[20,29]]},
+   lateSay:[{s:'Der Knappe',t:'Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.'}],
+   ev:[{id:'start',on:'start',goal:['juli'],say:[{s:'Der Knappe',t:'Ich zähle. Ich zähle noch einmal. Dreiundzwanzig. Das ist nicht gut. In tausend Jahren hat nie einer gefehlt.'},
+     {s:'Leo',brief:1,cam:'Lina',t:'Lina,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu redest doch so gern mit Fremden. Am Untersberg steht einer mit einer Axt.\n\nRed mit ihm. Wenn er noch mehr meiner Raben vertreibt, komme ich ins Tal. Aber nicht zum Reden.\n\nLeo'},
+     {s:'Lina',t:'Ein Fremder mit Axt. Endlich mal wieder Besuch.'}]},
+    {id:'raben',on:'join',t:'raben',say:[{s:'Lina',t:'Kommt mit, ihr Schwarzen. Ich bring euch zu Leo, da seid ihr sicher.'}]},
+    {id:'axt1',on:'day',day:3,fell:2,fellAt:[21,29]},{id:'axt2',on:'day',day:6,fell:3,fellAt:[20,28]},{id:'axt3',on:'day',day:9,fell:4,fellAt:[19,27]},{id:'axt4',on:'day',day:12,fell:5,fellAt:[18,27]},/* Juli fällt den Wald um sein Lager */
+    {id:'heer',on:'day',day:9,say:[{cam:'Die Salzgräfin',t:'Staub über der Straße von Reichenhall. So viele Lanzen hat Lina in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören.'}]},
+    {id:'sieg',on:'beat',hero:'Juli',done:['juli'],win:1,say:[{s:'Juli',cam:'Lina',t:'Aua! Halt. Wer bist jetzt du?'},{s:'Lina',t:'Ich bin die Lina. Du bist wohl der Juli. Du fällst gerade unseren Wald.'},{s:'Juli',t:'Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.'},
+     {s:'Lina',t:'Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war vierhundert Jahre alt.'},{s:'Juli',t:'…'},{s:'Lina',t:'Der daneben sechshundert. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.'},
+     {s:'Juli',t:'Raben. Wegen Raben das ganze Theater?'},{s:'Lina',t:'Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.'},{s:'Juli',t:'… Der hat mir geschrieben. Ich hab’s nicht fertig gelesen.'},
+     {s:'Der Knappe',t:'Juli legte die Axt weg. Doch es war zu spät. Am nächsten Morgen kam das Heer der Gräfin, und Holzfäller gibt es wie Sand am Inn.\n\nAm Abend stand am Untersberg kein Wald mehr. Neun Raben flogen in den Zauberwald, zu einer Elfe, vor der sich sogar die Gräfin gefürchtet hätte.\n\nNeun übrig. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.'}]}]},{n:'Die Wette',todo:1},{n:'Der Bart des Kaisers',todo:1},{n:'Der Kaiser räumt auf',todo:1},{n:'Davids Lehre',todo:1},{n:'Die Schlacht am Birnbaum',todo:1}]};
 CAMP.tut={n:'Tutorial',tut:1,d:'Julebär zeigt dir in sechs kurzen Abschnitten, worauf es im Chiemgau ankommt. Dauert etwa zehn Minuten.',cast:CAMP.maibaum.cast,
  epi:[{s:'Julebär',brief:1,t:'Servus Juli,\n\ndas Wichtigste kannst du. Ein paar Kniffe für unterwegs:\n\n• Schützen brauchen Abstand: Neben einem Gegner schießen sie nicht.<br>• Magiergilde und Schreine lehren neue Zauber.<br>• Fehlt Holz oder Erz? Der Marktplatz tauscht.<br>• Kapitulieren kostet Gold, rettet aber die Armee.<br>• In der ersten Woche ist deine Stadt meist sicher vor Gegnern.\n\nDer Rest ist Übung.\n\nDein Julebär'},{s:'Juli',t:'Jetzt haben wir uns aber ein Bier verdient, oder?'}],
  ms:[{n:'Julebärs Schule',winPic:'tut-sieg',/* Siegbild im Enddialog und auf der Tutorialseite */seed:4101,rect:TUT_RECT,clear:TUT_CLEAR,diff:'easy',d:'Laufen, kaufen, bauen, kämpfen – und am Ende wartet Heinz vom Stein.',

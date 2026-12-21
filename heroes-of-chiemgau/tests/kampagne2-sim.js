@@ -9,7 +9,7 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
 (async()=>{const b=await chromium.launch(),t0=Date.now(),res=[];let next=0;const code=fs.readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8');
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
-  await pg.evaluate(([c,mon])=>{window.MENSCH_MON=mon;window.MENSCH_REF=0.7;(0,eval)(c)},[code,+process.env.MON||6]);
+  await pg.evaluate(([c,mon])=>{window.MENSCH_MON=mon;window.MENSCH_REF=0.7;(0,eval)(c);const _o2=objValue;objValue=function(h,o,P){if(G.camp&&o.type==='mon'&&h.owner===0&&campPal(h,o)&&h.army.some(a=>!a||a.t===o.t))return 3000;/* Kreaturen, die sich diesem Helden immer anschließen: holen, nicht meiden */return _o2(h,o,P)}},[code,+process.env.MON||6]);
   while(next<N){next++;const r=await pg.evaluate(async([M,SET,DEV,TAGE])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.stringify(CAMP.raben.ms[M]);if(SET)(0,eval)(SET);
     campBuild('raben',M,DEV);const C0=CAMP.raben.ms[M];G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p&&!h.stay).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
