@@ -232,6 +232,11 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    Gold: Goldwäscher an der Salzach, Goldloch im Untersberg; Holz: Grödig, Bischofswiesen, Zauberwald; Erz: Marmorbruch Fürstenbrunn, Erzgrube Hallthurm, Eisenhammer Hintersee),
    Birnbaum am Walserfeld, Wallfahrtskirche Maria Gern. Kreaturen, Schätze, Truhen, Heiligtümer werden wie auf Wasserburg zufällig verteilt (die Kampagne legt sie je Kapitel fest).
    Freies Spiel (falls später gewünscht): bis 4 Spieler, Teams Salzstädte / Elfenorte / Dörfer, jeder gegen jeden `BGL_FFA`. Bild: `entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg`.
+   Nachbesserung nach dem ersten Bild (Wunsch des Spielers): keine zwei Straßen nebeneinander (Weg nach Hallein zweigt bei Fürstenbrunn ab), Wege geglättet
+   (Eckfelder fallen weg, Schrägen statt Treppen), Brücken mindestens zwei Felder lang (ein Feld nur für Anleger), Schneegrat Ahornalm – Hoher Göll – Priesbergalm
+   und Höhenweg übers Hagengebirge zur Gotzenalm.
+   **Vom Spieler freigegeben (21.12.2026).** Muss in einem Kapitel noch etwas platziert werden, darf die Karte dafür leicht angepasst werden (Zusage des Spielers) –
+   immer in `raster-bauen.py` ändern, mit `--einsetzen` übernehmen, `node tests/run.js bgl` laufen lassen.
    Tests: `node tests/run.js bgl`. Offen: Ausschnitte je Kapitel (mit den Kapiteln).
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.

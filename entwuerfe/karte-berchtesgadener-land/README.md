@@ -16,3 +16,5 @@ Funktionen; alte Karten und `CAMP_FP` dürfen sich nicht ändern. Kartendaten: �
 
 **Gebaut (21.12.2026):** `raster-bauen.py` macht aus `grobentwurf4.json` (Ausgabe von `entwurf4.py`) das Raster `bgl-raster.json` und `bgl-vorschau.png`;
 Zeilen und Orte stehen als `BGL` in `index.html` (Karte `bgl`). `bgl-spielkarte.jpg` = Bild aus dem Spiel mit Namen. Raster nur hier ändern und neu einsetzen.
+
+**Freigegeben (21.12.2026).** Für Kapitel der Kampagne darf die Karte leicht angepasst werden, wenn dort etwas platziert werden muss (Zusage des Spielers).
