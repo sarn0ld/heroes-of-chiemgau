@@ -219,6 +219,8 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    Die Werte sind ein erster Wurf und werden nach den Duellen abgestimmt.
    Erste Duelle (21.12.2026, je Richtung 50 Partien, Chiemgau normal; Siege als Bergelfen gegen Computer / Siege des anderen Volks gegen Bergelfen-Computer):
    Königreich 54 % / 68 % (−14), Grabesbund 60 % / 64 % (−4), Horde 48 % / 58 % (−10) – im Schnitt etwa 9 Punkte schwächer (Streuung bei 50 Partien etwa ±10).
+   Nach zäheren Mooshütern (Verteidigung 16/18, Lebenspunkte 62/75; Wunsch des Spielers, „so ist der gedacht“): Königreich 58 % / 58 % (0), Grabesbund 68 % / 46 % (+22),
+   Horde 64 % / 58 % (+6) – im Schnitt etwa 9 Punkte stärker; Grabesbund wohl teils Streuung, mit 100er-Läufen bestätigen.
 3. Karte „Berchtesgadener Land“ bauen, je Kapitel ein Bild des Ausschnitts zur Freigabe.
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
