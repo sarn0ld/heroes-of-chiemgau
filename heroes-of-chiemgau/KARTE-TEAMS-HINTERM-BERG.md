@@ -511,8 +511,8 @@ Start).
 
 ## Offen
 
-- **Ecken und Diagonalen** (12/2026) sind nicht mit Partien nachgemessen (Fairness, Tempo); die Bucht liegt weit weg (4911),
-  ob Computer sie besuchen, ist nicht geprüft.
+- **Ecken und Diagonalen** (12/2026): Fairness und Tempo sind nachgemessen (Abschnitt „Messung“); die Bucht liegt weit weg
+  (4911), ob Computer sie und die Plattform besuchen, ist nicht geprüft.
 - **Wächter fallen in zwei Wellen:** Die Stärke der Computer springt mit dem Rekrutieren an Tag 8; ein Achswächter fällt
   deshalb entweder an Tag 2–5 oder erst danach. Enger an „Ende der ersten Woche“ ginge es nur über die KI.
 - **Fraktion „automatisch“** bleibt, wie sie ist (Entscheidung des Spielers 12/2026): Verbündete spielen die Fraktion des
