@@ -9,3 +9,5 @@ Nur die Stellen, die sich dadurch ändern (14, darunter eine neue: f9 Leo im Zau
 `bauen.py` → `dialoge.json`; `index.html` = Auswahlseite (Artefakt https://claude.ai/artifact/2fG9xE6hUvKUVs6PwrjDc7, Datenbank Sammlung `auswahl`).
 Bildentwürfe: `../../bergelfen/helden/leo_f`, `leo_g`, `lina_n`, `lina_o`.
 Noch nicht entschieden – gültig bleibt `../GEWAEHLT.md`, bis der Spieler die Variante wählt.
+
+**Bilder (Spieler, 21.12.2026):** Leo = `leo_i` (lacht schadenfroh). Lina = `lina_p`, aber mit deutlich mehr Oberweite (Entwürfe `lina_r`, `lina_s` mit geschnürtem Ausschnitt).
