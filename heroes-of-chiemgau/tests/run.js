@@ -2125,7 +2125,7 @@ T('bergelfen: alle zehn Bergzauber wirken (Wurzeln, Watschn, Schlaf, Raben, Lawi
   const mk=()=>{C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'klinge',n:10,n0:10,hp:16,buffs:{},c:3*CW+1},{side:0,t:'wetter',n:10,n0:10,hp:10,shots:10,buffs:{},c:1*CW},{side:1,t:'spear',n:20,n0:20,hp:10,buffs:{},c:3*CW+2},{side:1,t:'bow',n:10,n0:10,hp:10,shots:12,buffs:{},c:3*CW+6},{side:1,t:'sword',n:5,n0:5,hp:35,buffs:{},c:2*CW+2}],round:1,fast:true,obst:new Set(),log:[],fx:[],mor:[0,0],luck:[0,0],bg:'k_snow',active:null};C.active=C.stacks[0];C.sides.forEach(s=>s.cast=false);return C.stacks};
   const o={};let S=mk();await castSpell(0,'wurzel',S[2].c);o.wurzel=reach(S[2]).size;
   S=mk();await castSpell(0,'watschn',S[2].c);const n1=S[0].n;await attack(S[0],S[2],false);o.watschn=S[0].n===n1;
-  S=mk();S[0].t='moos';S[0].hp=48;await castSpell(0,'schlaf',S[2].c);o.schlaf1=!!S[2].buffs.schlaf;await attack(S[0],S[2],false);/* Moos schlägt nur einmal zu (Klingentänzerin zweimal: der Geweckte darf dann zurückschlagen) */o.schlaf2=!S[2].buffs.schlaf&&S[0].n===10;
+  S=mk();S[0].t='moos';S[0].hp=U.moos.hp;await castSpell(0,'schlaf',S[2].c);o.schlaf1=!!S[2].buffs.schlaf;await attack(S[0],S[2],false);/* Moos schlägt nur einmal zu (Klingentänzerin zweimal: der Geweckte darf dann zurückschlagen) */o.schlaf2=!S[2].buffs.schlaf&&S[0].n===10;
   S=mk();await castSpell(0,'rabenruf',S[0].c);const rb=C.stacks.find(s=>s.sum);o.raben=rb?rb.t+':'+rb.n:'-';
   S=mk();const p2=pool(S[2]),p4=pool(S[4]),p3=pool(S[3]);await castSpell(0,'lawine',S[2].c);o.lawine=[p2-pool(S[2]),p3-pool(S[3]),p4-pool(S[4])];
   S=mk();await castSpell(0,'versteinern',S[2].c);o.stein=[S[2].buffs.versteinern,calcDmg(S[0],S[2],false,'avg')];S[2].buffs={};o.stein.push(calcDmg(S[0],S[2],false,'avg'));
