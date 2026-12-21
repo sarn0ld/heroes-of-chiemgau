@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Heldenporträts: Brustbild, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund.
+
+Bilder:
+1. heldin_bergmagierin — Junge Bergmagierin der Bergelfen, übermütig und zornig-entschlossen: spitze Ohren, wildes kastanienbraunes Haar mit eingeflochtenen Arnikablüten und einer Rabenfeder, herausforderndes halbes Lächeln, moosgrüner Lodenumhang mit silberner Distelbrosche, über ihrer offenen Hand tanzt ein silberweißer Blitz.
+2. held_hueter — Junger Hüter der Bergelfen, tapfer, ruhig und ernst: spitze Ohren, dunkles Haar zum Zopf gebunden, klare enzianblaue Augen, grauer Lodenmantel mit Fellkragen, über der Schulter ein Bogen aus Zirbenholz, auf dem Lederhandschuh sitzt ein kleiner Rabe, am Hals ein Bergkristall.
+3. lehrmeisterin_alt — Uralte Lehrmeisterin der Bergelfen: sehr alte, würdevolle Elfe mit langem weißem Haar, tiefen Falten und strengem, wissendem Blick, Stirnreif aus Silber mit einem Bergkristall, weißes Gewand mit Flechten und Moos am Saum, auf der Schulter ein Rabe, in der Hand ein Zweig mit Enzian.
+4. kaiser_im_berg — Der schlafende Kaiser aus dem Untersberg, gerade erwacht (kein Elf, ein Mensch): uralter, mächtiger Kaiser des frühen Mittelalters mit eiserner Bügelkrone, ein sehr langer weißer Bart quillt über die Rüstung, grimmiger, verschlafener Blick, Mantel aus verblichenem Purpur mit Staub und Spinnweben, auf der Schulter Marmorstaub; ernst und bedrohlich, nicht komisch.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

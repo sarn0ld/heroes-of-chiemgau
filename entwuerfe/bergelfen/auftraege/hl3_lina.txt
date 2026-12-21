@@ -1,0 +1,16 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Heldenporträts: Brustbild bis etwa zur Taille, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund, wie die beigefügten Porträts (gleiche Größe im Bild).
+Alle Heldinnen sind erwachsene Frauen der Bergelfen mit spitzen Ohren: schön, selbstbewusst und anziehend, mit starker Ausstrahlung, figurbetonte Gewänder – geschmackvoll, nicht anzüglich. Jede soll auf den ersten Blick unverwechselbar sein (Haare, Farben, Haltung). Die unten genannten Farben der Gewänder gehen der allgemeinen Farbvorgabe des Volkes vor.
+
+Bilder:
+1. lina_a — Lina, Magierin und Lehrmeisterin: rundliches Gesicht, volle wilde blonde Haarmähne, üppige weibliche Figur, wilder, lachender, herausfordernder Blick; edles Gewand aus rotem Filz und Loden mit Stickerei und Pelzbesatz, tiefer Ausschnitt mit Bergkristall-Kette, in der Hand ein altes Zauberbuch, um sie wirbeln rotgoldene Funken.
+2. lina_b — Lina, Magierin und Lehrmeisterin (andere Fassung): rundes Gesicht mit roten Wangen, sehr volle blonde Locken, kurvige Figur, wild und stolz, ein Arm in die Hüfte gestemmt; langes Gewand aus edlem dunkelrotem Filz mit hohem Kragen und silbernen Schließen, Umhang mit Federbesatz, sie hebt einen Finger wie eine strenge Lehrerin, daran tanzt eine Flamme aus Licht.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

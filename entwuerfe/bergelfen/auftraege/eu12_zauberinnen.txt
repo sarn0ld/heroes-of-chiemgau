@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Einheiten der Bergelfen: Ganzkörper, Blick und Bewegung nach rechts, anatomisch korrekt, klare Silhouette, das Motiv füllt etwa 85 % des Bildes. Die beigefügten Bilder sind bisherige Entwürfe desselben Volkes (gleicher Malstil, gleiche Größe im Bild). Farben: Gewänder in Naturweiß und Silber mit deutlichem Tannen- und Moosgrün; Magie und Kristalle WEISS und silbrig leuchtend (kein Türkis). Die Figur muss sich im Umriss klar von der Wetterruferin (erhobener Stab mit Gewitterwolke) und der Zirbenschützin (Bogen) unterscheiden.
+
+Bilder:
+1. sternseherin_a — Sternseherin der Bergelfen (mächtige Zauberin, Fernkampf mit Magie): hochgewachsene Elfe in langem weißem Gewand mit dunkelgrünem Sternenmantel, schwebt eine Handbreit über dem Boden, um sie kreist ein Ring aus kleinen weißen Bergkristallen wie ein Sternbild, mit beiden Händen nach rechts gestreckt schleudert sie einen Schauer aus weißen Lichtsplittern.
+2. sternseherin_b — Sternseherin der Bergelfen (andere Fassung): Elfe mit langem silberweißem Haar, die ein großes offenes Buch aus Rinde vor sich schweben lässt, aus dem ein Strahl aus weißem Sternenlicht nach rechts schießt, grüner Kapuzenmantel über weißem Gewand, Gürtel mit Kristallen.
+3. eulenreiterin_c — Eulenreiterin der Bergelfen (fliegende Zauberin, nur Magie): Elfe reitet auf einem riesigen weißen Schnee-Uhu im Gleitflug nach rechts; keine Waffe – sie hält sich mit einer Hand am Geschirr und schleudert mit der anderen eine Kugel aus weißem Licht, die Eule hält die Fänge eingezogen; weißes Gewand, grüner Umhang.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts aus demselben Spiel. Übernimm von ihnen NUR Malstil, Licht, Detailtiefe und die Größe des Motivs im Bild – nicht das Gesicht, nicht die Kleidung.
+
+Heldenporträt, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll: Lina, Magierin und Lehrmeisterin der Bergelfen, Julebärs alte Freundin. Eine erwachsene Elfe mit spitzen Ohren, wild und herzlich, voll und rundlich, schön und anziehend. Ein ganz neues, eigenständiges Gesicht: rundes Gesicht mit kräftiger, etwas eckiger Nase, blasser Haut mit Sommersprossen, warmen Augen und einem verschmitzten, lieben Lächeln. Sie trägt eine schlichte Robe aus rotem Filz mit einer Kapuze, die über den Kopf geschlagen ist; darunter schauen vorn ein blonder Pony und Strähnen hervor. Am Kragen eine silberne Brosche in Form eines Edelweiß. Kein weiterer Schmuck.
+
+Bilder:
+1. lina_i — wie beschrieben; über ihrer offenen Hand winden sich Ranken und Wurzeln aus weißem Licht (ihr Zauber).
+2. lina_j — wie beschrieben, anderes Gesicht innerhalb der Beschreibung (breiteres Lächeln, etwas älter); im Arm ein altes, in Leder gebundenes Zauberbuch, in der freien Hand ein Licht aus weißen Ranken.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

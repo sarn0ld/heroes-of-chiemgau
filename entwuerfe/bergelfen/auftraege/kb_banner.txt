@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Ein einzelner Gegenstand, gerade von vorn gesehen, transparenter Hintergrund, keine Schrift.
+
+Bilder:
+1. banner_bergelfen — Das Banner der Bergelfen: hochformatiges Banner, das an einer Querstange aus hellem Holz hängt; tannengrünes Tuch mit schmaler silberner Borte, in der Mitte groß ein silbernes Edelweiß (klar und einfach, auch sehr klein erkennbar), unten läuft das Tuch in zwei Zipfeln aus; an den Enden der Stange kleine Bergkristalle.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

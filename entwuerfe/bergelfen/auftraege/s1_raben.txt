@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Sagentiere: ganzes Tier, Blick und Bewegung nach rechts, anatomisch korrekt (richtige Zahl der Beine), kraftvoll und würdevoll, nicht niedlich. Man soll die Magie sofort spüren: silbrig-weißes Leuchten, feine Lichtfunken wie Schneekristalle, kein Comic.
+
+Bilder:
+1. rabenschwarm_a — Rabenschwarm vom Untersberg: sieben bis neun große Kolkraben im dichten Schwarm, Flug nach rechts, glänzendes schwarzes Gefieder mit silbrigem Schimmer, Augen leuchten silberweiß, zwischen den Vögeln feine Nebelschleier.
+2. rabenschwarm_b — Rabenschwarm vom Untersberg: ein sehr großer Leitrabe mit ausgebreiteten Schwingen vorn, dahinter fünf kleinere Raben, Flug nach rechts, an den Flügelspitzen lösen sich Federn in silbernen Nebel auf, kleine Bergkristalle in den Krallen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

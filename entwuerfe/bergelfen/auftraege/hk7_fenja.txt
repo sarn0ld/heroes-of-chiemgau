@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Es geht um das Porträt einer Heldin: eine erwachsene Frau der Bergelfen mit spitzen Ohren, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll. Die zwei beigefügten Bilder sind bisherige Entwürfe derselben Heldin: gleicher Malstil, gleiche Größe im Bild, gleiche Haltung, soweit unten nichts anderes steht.
+
+Bilder:
+1. fenja_c — Fenja, Wildhüterin. Haltung, Bildausschnitt und Gesichtsausdruck aus dem ERSTEN Bild (beide Arme vor dem Körper, breites freundliches Grinsen). Kleidung aus dem ZWEITEN Bild (Lederoberteil mit Fellbesatz, Lodenumhang über einer Schulter). Kein Stab. Die Katzen getauscht: Auf der Schulter sitzt die schwarz-weiße Katze, etwas schlanker. Im Arm liegt die orange-weiße Katze, etwas dicker und rundlicher. Die Tätowierungen bleiben wie gehabt.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

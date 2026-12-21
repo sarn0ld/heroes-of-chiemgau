@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf kleinem Sockel, von schräg oben, transparenter Hintergrund, keine Schrift. Die beigefügten Bilder sind bisherige Entwürfe (in der Reihenfolge der Liste unten). Male jedes noch einmal: gleiche Form, gleicher Blickwinkel, gleiche Größe im Bild – aber in helleren Farben (helles, fast weißes Holz, Silber, Moosgrün, türkises Leuchten der Kristalle) und mit einem gut sichtbaren Banner. Wo ein Banner, eine Fahne oder ein Wappen der Bergelfen vorkommt, sieht es überall gleich aus: tannengrünes Tuch mit einem silbernen Edelweiß in der Mitte.
+
+Ganz am Ende ist zusätzlich ein Bild des Banners der Bergelfen beigefügt (grünes Tuch mit silbernem Edelweiß). Genau so sehen ihre Banner und Wappen aus; es zählt nicht zu den oben genannten Vorlagen.
+
+Bilder:
+1. geb_rathaus_b — das Gebäude aus dem ersten beigefügten Bild, heller und mit Banner.
+2. geb_kapitol_b — das Gebäude aus dem zweiten beigefügten Bild, heller und mit Banner.
+3. geb_zitadelle_b — das Gebäude aus dem dritten beigefügten Bild, heller und mit Banner.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

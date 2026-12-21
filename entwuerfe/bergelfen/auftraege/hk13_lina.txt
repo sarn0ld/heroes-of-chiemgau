@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts aus demselben Spiel. Übernimm von ihnen NUR Malstil, Licht, Detailtiefe und die Größe des Motivs im Bild – nicht das Gesicht, nicht die Kleidung.
+
+Heldenporträt, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll: Lina, Magierin und Lehrmeisterin der Bergelfen. Eine erwachsene Elfe mit spitzen Ohren, wild und herzlich, voll und rundlich mit betonter, voller Oberweite, schön und anziehend. Ein ganz neues, eigenständiges Gesicht: rundes Gesicht, kräftige, etwas eckige Nase, blasse Haut mit Sommersprossen, warme Augen, liebes, verschmitztes Lächeln. Haare: blond, mit geradem Pony, überwiegend glatt mit nur ein paar weichen Locken, und nur bis zur Schulter – sie schauen unter der Kapuze hervor. Kleidung: schlichte, figurbetonte Robe aus rotem Filz, die Kapuze über den Kopf geschlagen; am Kragen eine silberne Brosche in Form eines Edelweiß; kein weiterer Schmuck. Über ihrer offenen Hand winden sich Ranken und Wurzeln aus weißem Licht (ihr Zauber).
+
+Bilder:
+1. lina_l — wie beschrieben.
+2. lina_m — wie beschrieben, anderes Gesicht innerhalb der Beschreibung und etwas andere Haltung (die Hand mit dem Zauber vor der Brust).
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,11 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Stadtbilder als rundliche Insel-Vignette von schräg oben, transparenter Hintergrund, keine Schrift. Die ersten beiden beigefügten Bilder zeigen zwei Orte in der Fassung des Königreichs, das dritte ist ein Beispiel für eine andere Stadt des Königreichs aus dem Spiel. Male jedes der beiden Stadtbilder noch einmal, sonst unverändert (gleiche Häuser, gleiche Lage, gleiche Wahrzeichen) – einzige Änderung: ein kleines, gut sichtbares blau-weißes Erkennungszeichen des Königreichs, wie es die anderen Städte des Spiels haben: eine weiß-blaue Rautenfahne auf dem Kirchturm oder Rathaus und ein Maibaum oder Wimpel in Weiß-Blau. Sparsam – nicht alles voller Flaggen.
+
+Bilder:
+1. berchtesgaden_koenig_b — der Ort aus dem ersten beigefügten Bild mit dem blau-weißen Zeichen.
+2. hallein_koenig_b — der Ort aus dem zweiten beigefügten Bild mit dem blau-weißen Zeichen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

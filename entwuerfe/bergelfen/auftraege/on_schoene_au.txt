@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Stadtbilder: eine Siedlung als rundliche Insel-Vignette von schräg oben, rundum weich auslaufend, transparenter Hintergrund, viele liebevolle Details, keine Menschen im Vordergrund, keine Schrift. Das LETZTE beigefügte Bild zeigt Malstil und Art des Ausschnitts (so sehen die Stadtbilder des Spiels aus). Die übrigen beigefügten Bilder sind Fotos des echten Ortes – nur als Vorlage. Suche zusätzlich im Netz nach Fotos des echten Ortes und seiner Wahrzeichen und nutze sie als Vorlage. Wer den Ort kennt, soll ihn sofort wiedererkennen.
+
+Fassung des Königreichs: gepflegter bayerisch-alpenländischer Ort mit Schindel- und Ziegeldächern, Blumenbalkonen, freundlich und hell.
+
+Bilder:
+1. schoene_au_koenig — Schönau am Königssee (im Spiel „Schöne Au“). Unbedingt erkennbar: die Seelände am Nordufer des Königssees mit den hölzernen Bootshütten; der fjordartige, tiefgrüne See zwischen sehr steilen Felswänden; in der Ferne am Ufer die Wallfahrtskirche St. Bartholomä mit roten Zwiebelkuppeln vor der Watzmann-Ostwand.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

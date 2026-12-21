@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Einheiten der Bergelfen (schlanke, stolze Elfen mit spitzen Ohren im Berggewand; Sagentiere mit spürbarer Magie): Ganzkörper, Blick und Bewegung nach rechts, anatomisch korrekt, klare, unverwechselbare Silhouette, die Figur füllt etwa 85 % der Bildhöhe. Die beigefügten Bilder sind bisherige Entwürfe desselben Volkes: gleicher Malstil, gleiche Größe im Bild.
+
+Farben der Bergelfen (verbindlich): Gewänder in Naturweiß und hellem Silbergrau, dazu deutlich sichtbares Tannen- und Moosgrün – etwa ein Drittel der Kleidung (Umhang, Weste, Kapuze oder Waffenrock) ist grün; Akzente und alle Magie in leuchtendem Bergsee-Türkis; Schmuck aus Silber und Bergkristall. Kein Blau-Weiß-Rautenmuster. Die Figur soll auf einer grünen Wiese hell hervorstechen und sich klar von blau-weißen Rittern, dunkelroten Untoten und braun-orangen Orks unterscheiden. Die Bergelfen sind keine uniformierte Armee: Jede Figur darf individuell gekleidet sein, die meisten tragen weder Banner noch Wappen. Wo ein Banner, eine Fahne oder ein Wappen der Bergelfen vorkommt, sieht es überall gleich aus: tannengrünes Tuch mit einem silbernen Edelweiß in der Mitte.
+
+Bilder:
+1. zirbenschuetzin_c — Zirbenschützin wie im beigefügten Bild (gleiche Figur, gleiche Haltung, gleicher Bogen) – der Kapuzenumhang jetzt tannengrün mit silberner Stickerei, das Gewand darunter bleibt naturweiß, türkise Akzente bleiben.
+2. kraeuterzauberin_c — Kräuterzauberin der Bergelfen (Heilerin), deutlich anders im Umriss als die Wetterruferin: kniet halb oder beugt sich vor und hält mit beiden Händen eine flache Schale aus Bergkristall, aus der türkis-weißes Heillicht und Blütenblätter aufsteigen; weites weißes Gewand, grüne Kräuterschürze, großer Kräuterkorb auf dem Rücken.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel: PNG, quadratisch (mindestens 1024×1024), transparenter Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist das Porträt der Heldin Leo (Zauberin der Bergelfen). Male genau dieses Porträt noch einmal: gleiche Frau, gleiches Gesicht, gleiche blonden Haare, gleiches blaues Gewand mit Enzianstickerei, gleicher Schmuck, gleiche Haltung, gleiches bezauberndes Lächeln, gleicher Malstil, gleiche Größe im Bild.
+
+Einzige Änderung: Leo ist älter – eine reife erwachsene Frau etwa Mitte dreißig statt Anfang zwanzig: etwas markantere Gesichtszüge, ein paar feine Lachfältchen um die Augen, ein ruhigerer, erfahrener Blick. Weiterhin schön und anziehend.
+
+Bild:
+1. leo_d — Leo, älter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD.
