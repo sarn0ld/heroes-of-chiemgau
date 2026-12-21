@@ -75,7 +75,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | 7 | Berggeist | Bergkönig | der Größte, langsam | `berggeist_a` / `berggeist_2` |
 
   **Raben** (`rabenschwarm_c`, Fassung `rabenschwarm_d` als Alternative): freies Sagentier am Untersberg, gehören zu keinem Volk; schließen sich in Kapitel II
-  Leo an und kommen mit dem Rabenruf. Gestrichen: Kräuterzauberin, Gletscherwolf, Silberdistel-Wache (gefiel, aber kein Platz), Almhüter. Fraglich bzw. Reserve:
+  Lina an und kommen mit dem Rabenruf. Gestrichen: Kräuterzauberin, Gletscherwolf, Silberdistel-Wache (gefiel, aber kein Platz), Almhüter. Fraglich bzw. Reserve:
   Hirschreiter, Kronenhirsch/Sternenhirsch, Quelljungfer, Kristallwächterin, Goldhorn, Geisterluchs, Bartgeier, Schnee-Uhu. Magie der bestehenden Einheiten türkis,
   der neueren weiß. Vier Fernkämpferinnen machen das Volk sehr zerbrechlich – so gewollt; Werte und Paarungen sorgfältig messen (`tests/duell.js`).
   Heer des Kaisers: `kaiser_einheit`, `schlafender_ritter` (Entwürfe, nicht ausdrücklich bewertet).
