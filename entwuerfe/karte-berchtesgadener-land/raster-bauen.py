@@ -38,9 +38,44 @@ ALM = [(nm, x, y) if Z[d['g'][y][x]] in '.,ps*%' else (nm,) + naechst(x, y) for 
 for x, y in [(21, 7), (43, 12), (42, 23), (48, 29), (34, 44), (31, 52)]:
     assert g[y][x] in BEG, (x, y, g[y][x]); g[y][x] = '~'
 
-# 2. Salzachbrücken: Salzburg (Altstadt rechts der Salzach) und Hallein (Ostufer)
-for x, y in [(39, 4), (48, 33)]:
-    assert g[y][x] == '~', (x, y, g[y][x]); g[y][x] = 'B'
+# 2. Brücken mindestens zwei Felder lang (Wunsch des Spielers: ein Feld wirkt wie ein Punkt; ein Feld nur für Anleger).
+#    Salzachbrücken: Salzburg (Altstadt rechts der Salzach) und Hallein (Ostufer)
+for x, y in [(39, 4), (40, 4), (47, 33), (48, 33)]:
+    assert g[y][x] in '~=', (x, y, g[y][x]); g[y][x] = 'B'
+g[4][41] = '='                    # Brückenkopf in der Salzburger Altstadt rechts der Salzach
+g[23][7] = '~'                    # Bad Reichenhall: einzelnes Brückenfeld neben der Brücke war Fluss
+g[53][30] = '~'                   # einzelne Brücke über die Ache südlich von Berchtesgaden ohne Weg: weg
+
+# 2b. Straßen: keine zwei nebeneinander. Unter Salzburg zweigt der Weg nach Hallein erst über Fürstenbrunn ab (die zweite Straße
+#     daneben fällt weg); bei Berchtesgaden dünnt 2c den Klumpen aus.
+def land(x, y):
+    nb = [g[y + dy][x + dx] for dx, dy in D8 if inn(x + dx, y + dy) and g[y + dy][x + dx] in '.,s%']
+    return max(set(nb), key=nb.count) if nb else '.'
+for x, y in [(39, 7), (39, 8), (39, 9), (39, 10), (40, 10), (40, 11), (40, 12), (40, 13), (41, 14), (41, 15), (41, 16), (41, 17), (42, 17)]:
+    assert g[y][x] == 'R', (x, y, g[y][x]); g[y][x] = land(x, y)
+for x in range(38, 42):
+    g[18][x] = 'R'
+
+# 2c. Wege glätten: ein Wegfeld in einer Ecke (seine Wegnachbarn hängen auch ohne es zusammen) fällt weg – aus Treppen werden
+#     Schrägen, aus Doppelstraßen eine. Städte, Brücken und Felder gerade vor einer Brücke bleiben.
+ORTE = set((x, y) for _, x, y, _a in STADT)
+def wegfeld(x, y): return inn(x, y) and g[y][x] in 'RB'
+for runde in range(10):
+    weg = 0
+    for y in range(H):
+        for x in range(W):
+            if g[y][x] != 'R' or (x, y) in ORTE: continue
+            if any(inn(x + dx, y + dy) and g[y + dy][x + dx] == 'B' for dx, dy in D4): continue
+            nb = [(x + dx, y + dy) for dx, dy in D8 if wegfeld(x + dx, y + dy)]
+            if len(nb) < 2: continue
+            # zusammenhängend ohne dieses Feld?
+            st = [nb[0]]; gs = {nb[0]}
+            while st:
+                a, b2 = st.pop()
+                for q in nb:
+                    if q not in gs and max(abs(q[0] - a), abs(q[1] - b2)) == 1: gs.add(q); st.append(q)
+            if len(gs) == len(nb): g[y][x] = land(x, y); weg += 1
+    if not weg: break
 
 # 3. Insel im Königssee (Christlieger): drei Felder – Anleger, Landeplatz, Heiligtum
 for x, y in [(27, 61), (28, 61)]:
@@ -91,6 +126,24 @@ for weg in WALDWEGE:
 #     nur aus Wald/Fels, begehbare Felder bleiben
 for x, y in [(16, 57), (16, 58), (15, 59), (14, 60), (14, 61), (13, 62)]:
     assert g[y][x] in 'W^', (x, y, g[y][x]); g[y][x] = '~'
+
+# 4d. Südosten: Schneegrat über den Hohen Göll von der Ahornalm zur Priesbergalm und ein verschneiter Höhenweg übers Hagengebirge
+#     hinüber zur Gotzenalm (Wunsch des Spielers: weniger leeres Gebirge); nur Fels/Wald wird Schnee
+GRATE = [
+    [(42, 52), (41, 54), (43, 56), (44, 58), (42, 60), (41, 61)],
+    [(42, 62), (44, 64), (46, 67), (45, 71), (41, 72), (38, 69)],
+]
+for weg in GRATE:
+    for (x0, y0), (x1, y1) in zip(weg, weg[1:]):
+        x, y = x0, y0
+        while (x, y) != (x1, y1):
+            if g[y][x] in 'W^': g[y][x] = '*'
+            if abs(x1 - x) >= abs(y1 - y): x += 1 if x1 > x else -1
+            else: y += 1 if y1 > y else -1
+        if g[y][x] in 'W^': g[y][x] = '*'
+for cx, cy in [(46, 68), (43, 72)]:          # zwei kleine Schneefelder als Rastplatz
+    for dx, dy in D8:
+        if g[cy + dy][cx + dx] == '^': g[cy + dy][cx + dx] = '*'
 
 # 5. Zusammenhang: Erreichbar von Bad Reichenhall (D8 wie im Spiel). Größere Reste bekommen einen schmalen Pfad (4er-Nachbarschaft,
 #    durch Wald billig, durch Fels teuer), kleine Reste (< 4 Felder, ohne festen Ort) werden zugewachsen.
@@ -182,6 +235,9 @@ pl.append(['Anleger Christlieger', 27, 62, 'faehre'])
 pl.append(['Insel Christlieger', 28, 61, 'insel'])
 
 rows = [''.join(r) for r in g]
+for y in range(H):
+    for x in range(W):
+        if g[y][x] == 'B': assert any(wegfeld(x + dx, y + dy) and g[y + dy][x + dx] == 'B' for dx, dy in D8), ('Brücke aus einem Feld', x, y)
 sand_seen = set()
 for y in range(H):
     for x in range(W):
