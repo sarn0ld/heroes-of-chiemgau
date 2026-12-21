@@ -10,4 +10,4 @@ Nur die Stellen, die sich dadurch ändern (14, darunter eine neue: f9 Leo im Zau
 Bildentwürfe: `../../bergelfen/helden/leo_f`, `leo_g`, `lina_n`, `lina_o`.
 Noch nicht entschieden – gültig bleibt `../GEWAEHLT.md`, bis der Spieler die Variante wählt.
 
-**Bilder (Spieler, 21.12.2026):** Leo = `leo_i` (lacht schadenfroh). Lina = `lina_p`, aber mit deutlich mehr Oberweite → gewählt `lina_v` (lina_t mit Taille aus lina_r).
+**Bilder (Spieler, 21.12.2026):** Leo = `leo_i` (lacht schadenfroh). Lina = `lina_p`, aber mit deutlich mehr Oberweite → gewählt `lina_w` (lina_t mit Taille aus lina_r, Lücken gefüllt).
