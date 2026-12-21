@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Kartenobjekte: ein einzelnes Objekt für die Landkarte, von schräg oben, wie die beigefügten Objekte (gleiche Größe im Bild), transparenter Hintergrund, kein Boden außer einem kleinen Sockel aus Gras oder Fels.
+
+Bilder:
+1. rabenbaum — Rabenbaum: uralte, riesige Bergfichte mit knorrigem Stamm und Flechtenbärten, in der Krone mehrere Rabennester, einige Raben sitzen auf den Ästen, einer fliegt auf.
+2. kahlschlag — Kahlschlag: drei frische Baumstümpfe mit hellen Schnittflächen, daneben ein Stapel entasteter Stämme, eine Axt steckt in einem Stumpf, Sägespäne, ein einzelner Farn.
+3. steinmandl — Steinmandl: sorgfältig aufgeschichteter Steinturm aus flachen grauen Kalksteinen als Wegzeichen im Gebirge, oben ein kleiner Bergkristall, der schwach silbrig leuchtet, am Fuß Edelweiß.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

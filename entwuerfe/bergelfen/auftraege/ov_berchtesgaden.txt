@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Stadtbilder als rundliche Insel-Vignette von schräg oben, transparenter Hintergrund, keine Schrift. Das ERSTE beigefügte Bild zeigt den Ort in der Fassung des Königreichs. Male denselben Ort in drei weiteren Fassungen: gleiche Lage, gleicher Blickwinkel, gleiche Berge, gleiches Wasser, die Wahrzeichen an derselben Stelle und weiterhin erkennbar. Das zweite Bild ist ein Beispiel für eine Stadt des Grabesbunds, das dritte für eine Stadt der Horde, das vierte für eine Stadt der Bergelfen (nur für Stil und Stimmung).
+
+Ganz am Ende ist zusätzlich ein Bild des Banners der Bergelfen beigefügt (grünes Tuch mit silbernem Edelweiß). Genau so sehen ihre Banner und Wappen aus; es zählt nicht zu den oben genannten Vorlagen.
+
+Bilder:
+1. berchtesgaden_grab — Berchtesgaden: Fassung des Grabesbunds (Untote): derselbe Ort, düster und verfallen – eingesunkene Dächer, fahles violettes und giftgrünes Geisterlicht in den Fenstern, kahle schwarze Bäume, Grabsteine und Gruften, Nebel, Raben.
+2. berchtesgaden_ork — Berchtesgaden: Fassung der Horde (Orks und Goblins): derselbe Ort, von der Horde besetzt und überbaut – grobe Palisaden und Wachtürme aus Baumstämmen, Zelte aus Fellen und Leder, Knochen- und Schädelschmuck, Lagerfeuer, zerfetzte rote Banner.
+3. berchtesgaden_elf — Berchtesgaden: Fassung der Bergelfen: derselbe Ort als Elfensiedlung – Baustil der Bergelfen: geschwungene Holzbauten aus Zirbenholz mit Dächern aus Schindeln und Moos, in die Bäume und Felsen hineingebaut, Stege und Brücken, Laternen mit silberweißem Licht, Bergkristalle als Schmuck, Gärten mit Alpenblumen; keine Kirchen, keine Burgmauern aus Stein. Helle, freundliche Farben: helles Holz, Moosgrün, Silber, türkises Leuchten. Wo ein Banner, eine Fahne oder ein Wappen der Bergelfen vorkommt, sieht es überall gleich aus: tannengrünes Tuch mit einem silbernen Edelweiß in der Mitte. Mindestens ein solches Banner ist gut sichtbar.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

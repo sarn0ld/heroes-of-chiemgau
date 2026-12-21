@@ -1,0 +1,16 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist das Porträt der Heldin Zuzanne (eine erwachsene Kriegerin der Bergelfen). Male genau dieses Porträt noch einmal: gleiches Gesicht, freches Grinsen, große Hornbrille, gleiche Rüstung, gleicher Speer, gleicher Schild, gleiche Haltung, gleicher Malstil, gleiche Größe im Bild.
+
+Änderungen an den Haaren:
+- Farbe: brünett, ein warmes mittleres Braun – nicht grau, nicht aschblond, keine weißen Strähnen.
+- Glatt, mit dem geraden Pony wie bisher.
+- Hinten kürzer.
+
+Bilder:
+1. zuzanne_e — hinten zu einem kurzen, glatten Pferdeschwanz gebunden, der nur bis zum Nacken reicht.
+2. zuzanne_f — hinten offen und kurz geschnitten, glatt, etwa kinnlang.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

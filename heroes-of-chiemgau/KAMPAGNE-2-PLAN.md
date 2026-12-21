@@ -1,11 +1,25 @@
 # Kampagne 2 – ausgearbeiteter Plan („Die Raben vom Untersberg“)
 
-Stand 19.12.2026, früh. **Das ist der gültige Plan**; `KAMPAGNE-2.md` ist das Protokoll der Entscheidungen des Spielers in zeitlicher Reihenfolge
-(bei Widerspruch gilt der jüngste Eintrag dort). Der Spieler hat das Konzept abgesegnet („so gefällt mir das Konzept“); die Umsetzung beginnt
-erst auf seinen Wunsch. Was hier als *Vorschlag* steht, ist von Claude ausgearbeitet und noch nicht einzeln freigegeben.
+Stand 21.12.2026. **Das ist der gültige Plan.** Geschichte, Dialoge, Heldinnen, Einheiten, Orte und Gebäude sind vom Spieler festgelegt; **gebaut ist noch nichts**.
+Die Umsetzung beginnt erst auf Wunsch des Spielers. `KAMPAGNE-2.md` ist das Protokoll aller Entscheidungen in zeitlicher Reihenfolge (bei Widerspruch gilt
+dieser Plan bzw. der jüngste Eintrag dort).
 
-**Dialoge: fertig gewählt (21.12.2026) – gültige Texte in `entwuerfe/kampagne2-dialoge/GEWAEHLT.md`.** Dazu gehören: `KAMPAGNE-2-TEXTE.md` (Rahmen und Spannungsbogen), `entwuerfe/kampagne2-dialoge/` (alle Dialoge in mehreren Fassungen samt
-Auswahlseite; die Wahl des Spielers liegt in der Datenbank der Seite, Sammlung `auswahl`), `entwuerfe/bergelfen/` (Bildentwürfe).
+## 0. Übergabe für eine neue Sitzung – wo was liegt
+
+| Was | Wo |
+|---|---|
+| Dieser Plan (gültig) | `heroes-of-chiemgau/KAMPAGNE-2-PLAN.md` |
+| Protokoll der Entscheidungen | `heroes-of-chiemgau/KAMPAGNE-2.md` |
+| **Gewählte Dialoge (gültige Texte, alle 56 Stellen)** | `entwuerfe/kampagne2-dialoge/GEWAEHLT.md` |
+| Rahmen, Spannungsbogen, ältere Textentwürfe | `heroes-of-chiemgau/KAMPAGNE-2-TEXTE.md` (Texte dort sind überholt, es gilt `GEWAEHLT.md`) |
+| Alle Dialogfassungen und Auswahlseite | `entwuerfe/kampagne2-dialoge/` (`dialoge.json`, `index.html`, Anpassungsskripte); Seite: https://claude.ai/artifact/475mcgY4CEgAXLxyfyctTg (nur für den Spieler; Datenbank-Sammlung `auswahl`, je Stelle `w` = Nummer der Fassung ab 0 oder `"e"` mit eigenem Text `t`, Anmerkung `n`) |
+| Bildentwürfe (WebP 512 px, zugeschnitten wie im Spiel) | `entwuerfe/bergelfen/<einheiten|helden|orte|gebaeude|objekte|zauber>/`; Übersichtsblätter `entwuerfe/bergelfen/*.jpg` |
+| Codex-Aufträge und Werkzeuge | `entwuerfe/bergelfen/auftraege/*.txt`, `entwuerfe/bergelfen/werkzeug/` (`los.sh` schickt einen Auftrag, `sammeln.py` sammelt die PNGs ein und wandelt sie) – Anmeldung bei Codex siehe `MESSUNGEN.md` Abschnitt 3; die Originale (PNG) liegen nur im Container und sind nach einem Neustart weg |
+| Karte „Berchtesgadener Land“ (Planung) | `entwuerfe/karte-berchtesgadener-land/` (freigegeben: Grobentwurf 4) |
+
+**Regeln, die beim Bau gelten:** die erste Kampagne („Die Maibäume des Schicksals“), freies Spiel und Online dürfen nichts merken (`CAMP_FP`-Test, eigene
+Funktionen, alte Karten unverändert); neue Kampagnen bekommen die KI-Regeln Umweg und Zielabsprache (`aiSmart`). Bilder vor dem Einbau mit
+`tools/bild-einbau.py` und danach `tools/bilder-klein.py`. Auf dem Sitzungs-Zweig arbeiten, nach `develop` erst Fertiges.
 
 ## 1. Überblick
 
@@ -22,44 +36,49 @@ Auswahlseite; die Wahl des Spielers liegt in der Datenbank der Seite, Sammlung `
 
 ## 2. Wer mitspielt
 
-**Bergelfen (Heldinnen, alle mit Porträt-Entwurf):**
+**Bergelfen-Heldinnen (Porträt = gewählte Datei in `entwuerfe/bergelfen/helden/`):**
 
-| Heldin | Art | Auftritt | Vorschlag für die Eigenheit im Spiel |
-|---|---|---|---|
-| Leo | Zauberin, klein, freundlich, unbeirrbar | spielbar II, VII | Magierin; Enzian: +1 Wissen |
-| Zuzanne | Kriegerin, groß, frech, wettet auf alles | Gegnerin I; spielbar III, VII | Kriegerin; Hornbrille: +2 Wissen (gibt es schon als „Brille“) |
-| Fenja | Wildhüterin mit zwei Wildkatzen | Prolog (Wächterin); Gegnerin I; spielbar III, VII | Jägerin; Wildkatzen: Sagentiere schließen sich eher an |
-| Loni | Bogenschützin, ernst | Gegnerin I; in III die Dritte; Wächterin IV | Jägerin: +1 Angriff, +150 Bewegung (gibt es schon) |
-| Lina | Magierin und Lehrmeisterin, Julebärs alte Freundin | Briefe I, II; Lehrmeisterin VI | nicht spielbar |
-| Laura | Heilerin auf der Insel im Königssee | Arnes Brief; Lehrmeisterin VI | nicht spielbar |
-| Tobis Mutter | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI | nicht spielbar |
+| Heldin | Porträt | Art | Auftritt | Vorschlag Eigenheit |
+|---|---|---|---|---|
+| Leo | `leo_b` | Zauberin, klein, freundlich, unbeirrbar | spielbar II und VII | Magierin; Enzian: +1 Wissen |
+| Zuzanne | `zuzanne_g` | Kriegerin, groß, frech, Hornbrille, dunkelblond-brünett | Wächterin I; spielbar III und VII | Kriegerin; Brille: +2 Wissen (vorhanden) |
+| Fenja | `fenja_f` | Wildhüterin, klein, kräftig, tätowiert, Kater Lue und Kamek | Wächterin Prolog und I; spielbar III und VII | Jägerin; Kater: Sagentiere schließen sich eher an |
+| Loni | `loni_c` | Bogenschützin, ernst, wortkarg | Wächterin I (schießt Juli den Hut weg), III, IV (Nordsteig); Verbündete VII; Schlusswort g8 | Jägerin (vorhanden) |
+| Lina | `lina_l` | Magierin, Lehrmeisterin (Wurzelgriff), Julebärs alte Freundin, rote Kapuzenrobe | Briefe I, II; Lehrmeisterin VI; Verbündete VII | – |
+| Laura | `laura_c` | Heilerin auf der Insel im Königssee (Rabenruf), pflegt die neun Raben | Lehrmeisterin VI; Verbündete VII | – |
+| Tobis Mutter | `tobis_mutter_c` | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI; Verbündete VII (die Alten greifen endlich ein) | – |
 
-Gewählte Porträts (`entwuerfe/bergelfen/helden/`; Alternative für Leo: e, etwa Mitte vierzig – falls Leo und Lina die Rollen tauschen): Leo b, Zuzanne g, Fenja f, Loni c, Lina l, Laura c, Tobis Mutter c.
+Alternative, vorerst nicht verwendet: `leo_e` (Leo etwa Mitte vierzig).
 
-**Freunde:** Juli (spielbar I und VII, Gegner in II), David und Julebär (spielbar VI und VII), Arne und Stefan (Briefe; schicken zum Finale je einen Trupp).
-**Gegenseite:** die Salzgräfin (bis Kapitel III), Sisi mit Paracelsus (ab Kapitel III sichtbar), der Kaiser mit seinem Knappen (ab Kapitel IV wach).
+**Freunde:** Juli (spielbar I und VII, Computergegner in II), David und Julebär (spielbar VI und VII), Arne und Stefan (Briefe; kommen im Finale an Tag 2
+**persönlich** als verbündete Computerpartei mit Rittern und Ogern).
+**Gegenseite:** die Salzgräfin (bis Kapitel III; mit Sisis Satz „Werkzeuge gehen kaputt“ verabschiedet), Sisi mit Paracelsus (Auftraggeberin ab dem Prolog,
+sichtbar ab III), der Kaiser (Karl der Große; Sisi hält ihn für Karl V., einen Habsburger) mit seinem Knappen, dem Erzähler.
+**Erzähler:** der Knappe des Kaisers (braucht noch ein Bild).
 Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, Fenja und David, Leo und Stefan.
 
 ## 3. Das Volk der Bergelfen
 
 - **Wesen:** stolz und zornig, aber auch sanft und weltfremd; keine uniformierte Armee. Der Witz entsteht aus dem Zusammenprall mit Julis Welt.
-- **Farben:** Naturweiß und Silber, dazu deutlich Tannen- und Moosgrün, Magie in Türkis. Banner überall gleich: grün mit silbernem Edelweiß.
+- **Farben:** Naturweiß und Silber, dazu deutlich Tannen- und Moosgrün, Magie türkis (ältere Einheiten) bzw. weiß (neuere). Banner überall gleich: grün mit silbernem Edelweiß (`objekte/banner_bergelfen`). Gebäude natürlich gewachsen (lebende Bäume, Wurzeln, Fels, Moosdächer, weiße Kristalle; `gebaeude/geb_*_c`, `ort_bergelfen_c`). Städte der Bergelfen sind übernommene normale Städte mit mehr Grün und dem Banner (`orte/<stadt>_elf`).
 - **Spielweise:** zerbrechlich im Nahkampf, stark aus der Ferne und mit Magie; als einziges Volk Magiergilde bis Stufe III.
-- **Einheiten (Stand 19.12.2026, Wunsch des Spielers: viel Fernkampf und Magie, bewusst zerbrechlich und schwierig zu spielen):**
+- **Einheiten (festgelegt 20.12.2026; viel Fernkampf und Magie, bewusst zerbrechlich und schwierig zu spielen):**
 
-| Stufe | Einheit | Rolle | Stand |
-|---|---|---|---|
-| 1 | Zirbenschützin | Fernkampf | **vom Spieler festgelegt** |
-| 2 | Wetterruferin | Fernkampf mit Magie | vom Spieler gewünscht („gleich noch Magier“) |
-| 3 | Klingentänzerin | schneller Nahkampf, schlägt zweimal zu | **vom Spieler gewählt** (statt Silberdistel-Wache) |
-| 4 | Mooshüter | zäher Block | gefällt |
-| 5 | Eulenreiterin | fliegt, greift nur mit Magie an (keine Lanze, keine Krallen) | Fassung c in Arbeit |
-| 6 | Sternseherin (Bild c: uralt, graues Haar) | stärkste Zauberin, teuer: Lichtsplitter treffen mehrere Gegner und durchschlagen einen Teil der Verteidigung | **vom Spieler bestätigt** |
-| 7 | Berggeist | der Größte | festgelegt |
+| Stufe | Einheit | aufgerüstet | Rolle | Bilder (`entwuerfe/bergelfen/einheiten/`) |
+|---|---|---|---|---|
+| 1 | Zirbenschützin | Meisterschützin | Fernkampf | `zirbenschuetzin_c` / `zirbenschuetzin_2` |
+| 2 | Wetterruferin | Sturmruferin | Fernkampf mit Magie, Blitz springt über | `wetterruferin_c` / `wetterruferin_2` |
+| 3 | Klingentänzerin | Klingenmeisterin | schneller Nahkampf, schlägt zweimal zu | `klingentaenzerin` / `klingentaenzerin_2` |
+| 4 | Mooshüter | Moosältester | zäher Block, heilt sich etwas | `mooshueter` / `mooshueter_2` |
+| 5 | Eulenreiterin | Eulenkönigin | fliegt, greift nur mit Magie an | `eulenreiterin_c` / `eulenreiterin_2` |
+| 6 | Sternseherin (uralt, graues Haar) | Sternenmeisterin | stärkste Zauberin, teuer: Lichtsplitter auf mehrere Gegner, durchschlagen einen Teil der Verteidigung | `sternseherin_c` / `sternseherin_2c` |
+| 7 | Berggeist | Bergkönig | der Größte, langsam | `berggeist_a` / `berggeist_2` |
 
-  Die **Raben** gehören zu keinem Volk: freies Sagentier am Untersberg (wie der Wolpertinger), schließen sich in Kapitel II Leo an und kommen mit dem Rabenruf.
-  Gestrichen: Kräuterzauberin, Gletscherwolf; fraglich: Quelljungfer, Hirschreiter. Neue Einheiten bekommen weiße statt türkiser Magie, die bestehenden bleiben.
-  Vier Fernkämpferinnen machen das Volk sehr zerbrechlich – so gewollt; Werte und Paarungen müssen besonders sorgfältig gemessen werden (`tests/duell.js`).
+  **Raben** (`rabenschwarm_c`, Fassung `rabenschwarm_d` als Alternative): freies Sagentier am Untersberg, gehören zu keinem Volk; schließen sich in Kapitel II
+  Leo an und kommen mit dem Rabenruf. Gestrichen: Kräuterzauberin, Gletscherwolf, Silberdistel-Wache (gefiel, aber kein Platz), Almhüter. Fraglich bzw. Reserve:
+  Hirschreiter, Kronenhirsch/Sternenhirsch, Quelljungfer, Kristallwächterin, Goldhorn, Geisterluchs, Bartgeier, Schnee-Uhu. Magie der bestehenden Einheiten türkis,
+  der neueren weiß. Vier Fernkämpferinnen machen das Volk sehr zerbrechlich – so gewollt; Werte und Paarungen sorgfältig messen (`tests/duell.js`).
+  Heer des Kaisers: `kaiser_einheit`, `schlafender_ritter` (Entwürfe, nicht ausdrücklich bewertet).
 - **Zauber (nur Kampfzauber; Zauber auf der Karte sind zurückgestellt):**
 
 | Stufe | Zauber | Wirkung |
@@ -75,7 +94,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | III | Versteinern | ein gegnerischer Trupp ist zwei Runden lang Stein |
 | III | Alpenglühen | alle eigenen Truppen treffen eine Runde mit voller Wucht |
 
-  Vorschlag: In der Kampagne lehren die Gilden der Elfen nur die übrigen Zauber. **Wurzelgriff, Rabenruf und Bergschlaf** sind die drei alten Hüterzauber
+  Symbole: `entwuerfe/bergelfen/zauber/` (Watschn: `watschn_c`). Vorschlag: In der Kampagne lehren die Gilden der Elfen nur die übrigen Zauber. **Wurzelgriff, Rabenruf und Bergschlaf** sind die drei alten Hüterzauber
   und kommen erst in Kapitel VI von den Lehrmeisterinnen. Im freien Spiel stehen sie später normal in der Gilde. „Echo“ ist gestrichen.
 
 ## 4. Karten
@@ -84,6 +103,8 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 - **Prolog und Kapitel II bis VII:** neue Karte **„Berchtesgadener Land“**, hochkant, etwa 50 × 77 Felder, nach echten Höhen- und Flächendaten mit Freiheiten
   (Grobentwurf 4, Einzelheiten in `KAMPAGNE-2.md`): Salzstädte Salzburg, Hallein, Bad Reichenhall · Elfenorte Berchtesgaden, Zauberwald, Schöne Au ·
   Bauerndörfer Bischofswiesen, Marktschellenberg · Untersberg mit vier Steigen zum Hochthron · Königssee mit Insel · Walserfeld mit Birnbaum.
+- Stadtbilder der neuen Orte in allen vier Fassungen: `orte/<ort>_koenig_b` (mit blau-weißem Zeichen), `_grab`, `_ork`, `_elf` für berchtesgaden, hallein, bischofswiesen, marktschellenberg, schoene_au, zauberwald; Bergelfen-Fassung aller 23 alten Städte `orte/<stadt>_elf` – alle freigegeben.
+- Planungsbilder und Skripte: `entwuerfe/karte-berchtesgadener-land/`.
 - Für den Bau noch offen: Süden dichter bewalden mit schmalen Wegen, zwei Brücken über die Salzach, kein begehbares Feld ohne Zugang.
 
 | Teil | Ausschnitt der neuen Karte (Vorschlag) |
@@ -145,18 +166,23 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 
 ### Kapitel VI – Davids Lehre (etwa 30 Minuten, darf länger sein als Stefans Kapitel)
 - **Man spielt** David und Julebär ohne Stadt. Truppen nur von Sagentieren, die sich Julebär anschließen, und von den Lehrmeisterinnen.
-- **Sieg:** Wurzelgriff (Lina im Zauberwald), Rabenruf (Laura auf der Insel) und Bergschlaf (Tobis Mutter hoch am Berg) gelernt. **Niederlage:** David oder Julebär fällt.
-- **Spannung:** kein Nachschub; jede Woche besetzen Ritter des Kaisers einen weiteren Pass; zwei Helden, drei weit entfernte Orte; jede Lehrmeisterin ist anders
-  zu gewinnen (Lina: Kampfprobe · Laura: über Arnes Tipp und drei Kräuter von drei Almen · Tobis Mutter: erst wenn die beiden anderen Zauber gelernt sind).
+- **Sieg:** Wurzelgriff (Lina im Zauberwald; ihre Kampfprobe – dabei erfindet David die Watschn, f7), Rabenruf (Laura auf der Insel; Arnes Brief f4 weist den Weg,
+  Laura gibt den Hinweis auf Tobis Mutter, f5) und Bergschlaf (Tobis Mutter hoch am Berg, ohne Prüfung nach Davids verstottertem Kompliment, f6). Reihenfolge der
+  Zauber laut Tobis Mutter und Knappe (f8): erst die Wurzeln, dann die Raben, dann der Schlaf. **Niederlage:** David oder Julebär fällt.
+- **Spannung:** kein Nachschub; jede Woche besetzen Ritter des Kaisers einen weiteren Pass; zwei Helden, drei weit entfernte Orte.
 - **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 7.
 - **Texte:** f1 bis f8.
 
 ### Kapitel VII – Die Schlacht am Birnbaum (etwa 55 Minuten)
-- **Man spielt** sechs Helden (Ausnahme von der Fünfergrenze): Leo, Zuzanne, Fenja, Juli, David, Julebär; dazu die drei Elfenorte. Alle Einheiten, Gilde III, der Berggeist.
-- **Sieg:** nur eines – der Kaiser schläft wieder. Er steht fest am Birnbaum; sein Trupp steht jede Runde wieder auf, bis ein Held im selben Kampf nacheinander
-  **Wurzelgriff, Rabenruf und Bergschlaf** auf ihn wirkt. Sisi muss nicht besiegt werden. **Niederlage:** alle Elfenorte verloren.
-- **Gegner:** der Kaiser (ohne Stadt, Ritter ziehen vom Birnbaum aus über die Karte, „brutal“) und Sisi (Salzburg, Hallein) – drei Seiten gegeneinander.
-- **Texte:** g1 bis g7, Epilog h1. Arne und Stefan schicken an Tag 2 je einen Trupp (g3).
+- **Man spielt** sechs Helden mit ihrer Entwicklung (Ausnahme von der Fünfergrenze): Leo, Zuzanne, Fenja, Juli, David, Julebär; dazu die drei Elfenorte.
+  Alle Einheiten, Gilde III, der Berggeist.
+- **Verbündete Computerparteien** (Wunsch des Spielers: alle Helden kommen vor): die Elfen-Partei mit Loni, Lina, Laura und Tobis Mutter (eigener Ort, bleiben eher
+  bei ihren Städten); Arne und Stefan kommen an Tag 2 persönlich mit Rittern und Ogern (g3). Teams/`ally()` gibt es schon.
+- **Sieg:** nur eines – der Kaiser schläft wieder. Er steht fest am Birnbaum; sein Trupp steht jede Runde wieder auf, bis im selben Kampf nacheinander
+  **Wurzelgriff, Rabenruf und Bergschlaf** auf ihn gewirkt werden (David kann alle drei). Sisi muss nicht besiegt werden. **Niederlage:** alle Elfenorte verloren.
+- **Gegner:** der Kaiser (ohne Stadt, wenige starke Rittertrupps ziehen vom Birnbaum aus über die Karte, „brutal“) und Sisi (Salzburg, Hallein), die **immer wieder angreift**.
+- **Karte:** etwa 16 Helden auf ~2100 begehbaren Feldern (doppelt so dicht wie im Finale der ersten Kampagne) – im Probespiel prüfen, notfalls Karte erweitern.
+- **Texte:** g1 bis g8 (g8 Lonis Schlusswort), Epilog h1. Sisi kommt im Epilog vorerst nicht vor (Spieler: eher nicht, später noch einmal überlegen).
 
 ## 6. Was dafür neu gebaut werden muss
 
@@ -175,13 +201,16 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 | Zauber als Belohnung eines besuchten Ortes mit Bedingung | VI | klein |
 | Trupp, der wieder aufsteht, bis drei Zauber in Reihenfolge gewirkt sind | VII | mittel (Kampfregel nur für diesen Trupp) |
 | Sechs Helden für einen Spieler | VII | klein |
+| Zwei verbündete Computerparteien, eine erst ab Tag 2 | VII | klein (Teams vorhanden) |
+| Feste Startwerte für nie gespielte Helden (Loni, Lina, Laura, Tobis Mutter, Arne, Stefan) | VII | klein |
+| Stufengrenze 7 für alle | alle | vorhanden (`campLvCap`) |
 | Erzähler mit eigenem Bild (der Knappe) und Rabenzahl im Kapitelkopf | alle | klein |
 | Freischaltung der Bergelfen nach dem Finale | danach | klein; offen, wie es online gilt |
 
 ## 7. Vorschlag für die Reihenfolge
 
-1. Bilder auswählen (Einheiten, Farben, Heldinnen, Orte) und Dialoge auf der Auswahlseite festlegen.
-2. Volk der Bergelfen als viertes Volk bauen, zuerst nur für Tests sichtbar; Paarungen messen.
+1. ~~Bilder auswählen und Dialoge festlegen~~ – erledigt (21.12.2026).
+2. Noch fehlende Bilder malen (siehe 8), dann das Volk der Bergelfen als viertes Volk bauen, zuerst nur für Tests sichtbar; Paarungen messen.
 3. Karte „Berchtesgadener Land“ bauen, je Kapitel ein Bild des Ausschnitts zur Freigabe.
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
@@ -189,8 +218,9 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 
 ## 8. Noch offen
 
-- Auswahl der Einheiten und der Farbfassung nach den neuen Bildern; Werte aller Einheiten.
-- Wem die drei Hüterzauber vor Kapitel VI fehlen dürfen (Vorschlag oben) und ob die Siegerin der Wette einen Vorteil bekommt.
-- Freischaltung online: je Gerät, und müssen alle Mitspieler sie haben?
-- Das Ende der Gräfin (ein Satz im Epilog) und ob Sisi im Finale angreift oder nur ihre Städte hält.
+- **Fehlende Bilder:** der Knappe (Erzähler, mehrere Szenen), Erzählbilder für die Kapitel wie in der ersten Kampagne (u. a. drei für p1), die drei Zutaten
+  als Quest-Gegenstände (Gamsbart, Enzianwurzel, Marmorsplitter), Lager der Holzknechte, ein Titelbild der Kampagne. Neue Bilder im Stil der vorhandenen (Vorlagen mitgeben).
+- Werte aller Einheiten und Zauber; ob die Hüterzauber vor Kapitel VI in der Gilde fehlen (Vorschlag: ja); ob die Siegerin der Wette einen Vorteil bekommt.
+- Freischaltung der Bergelfen online: je Gerät, und müssen alle Mitspieler sie haben?
+- Sisi im Epilog (eher nicht).
 - Stufengrenzen und Dauer sind Schätzungen; sie werden wie bei der ersten Kampagne im Probespiel festgelegt.

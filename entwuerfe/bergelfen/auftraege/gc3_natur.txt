@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf kleinem Sockel aus Gras, Fels und Wurzeln, von schräg oben wie im ersten beigefügten Bild (gleiche Größe und Blickrichtung), transparenter Hintergrund, keine Menschen, keine Schrift.
+
+Baustil der Bergelfen (verbindlich): natürlich gewachsen statt gebaut – Gebäude aus lebenden Bäumen, mächtigen Wurzeln, Fels und Moos; Dächer aus Rinde, Holzschindeln, Grassoden und Moos mit schlichten, geraden Firsten. Keine geschwungenen oder pagodenartigen Dächer, keine Zierspitzen, keine Schnitzgiebel. Fenster wie Astlöcher mit warmem Licht. Große weiße Bergkristalle, die silbrig-weiß leuchten (kein Türkis). An jedem Gebäude gut sichtbar das Banner der Bergelfen wie im letzten beigefügten Bild: grünes Tuch mit silbernem Edelweiß.
+
+Bilder:
+1. geb_magiergilde1_c — Magiergilde der Bergelfen, Stufe I: ein Steinkreis aus hüfthohen Felsen unter einem alten Baum, in der Mitte ein einzelner weißer, leuchtender Bergkristall, Kräutergarten ringsum.
+2. geb_magiergilde2_c — Magiergilde der Bergelfen, Stufe II: der Steinkreis ist größer, daneben ein hohler Baumturm mit Wendeltreppe, drei schwebende weiße Bergkristalle, silberne Lichtbahnen zwischen den Steinen.
+3. geb_magiergilde3_c — Magiergilde der Bergelfen, Stufe III (die höchste): aus dem Steinkreis wächst ein hoher Felszahn mit einem uralten Baum darauf, um die Spitze kreisen Wolken, Raben und ein Ring großer weißer Bergkristalle, Schnee auf der Spitze.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

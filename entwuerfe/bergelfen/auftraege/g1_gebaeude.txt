@@ -1,0 +1,16 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf einem kleinen Sockel aus Gras, Fels und Wurzeln, von schräg oben, wie die beigefügten Gebäude (gleiche Größe im Bild, gleiche Blickrichtung), transparenter Hintergrund, keine Menschen, keine Schrift, keine blau-weißen Fahnen.
+
+Baustil der Bergelfen: geschwungene Holzbauten aus Zirbenholz mit Dächern aus Schindeln und Moos, in die Bäume und Felsen hineingebaut, Stege und Brücken, Laternen mit silberweißem Licht, Bergkristalle als Schmuck, Gärten mit Alpenblumen; keine Kirchen, keine Burgmauern aus Stein.
+
+Bilder:
+1. geb_rathaus — Rathaus der Bergelfen: Versammlungshalle aus hellem Zirbenholz mit hohem, geschwungenem Schindeldach, geschnitzten Giebeln mit Hirschköpfen, breite Treppe, Laternen mit silberweißem Licht.
+2. geb_kapitol — Kapitol der Bergelfen (prächtigere Stufe des Rathauses): große Halle, die um einen uralten Baum herumgebaut ist, dessen Krone durch das Dach wächst, Säulen aus lebendem Holz, ein großer Bergkristall über dem Eingang, Banner in Moosgrün und Silber.
+3. geb_zitadelle — Zitadelle der Bergelfen: Wehranlage aus Felsblöcken und dicht verflochtenen lebenden Bäumen und Dornenhecken statt Mauern, Wachtürme aus Holz in den Baumkronen, ein Tor aus Wurzeln, Raben auf den Zinnen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

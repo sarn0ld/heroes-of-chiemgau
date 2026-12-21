@@ -8,7 +8,9 @@ Plan der Kampagne: `heroes-of-chiemgau/KAMPAGNE-2.md`.
 - `gebaeude/`: Gebäude der Bergelfen für den Stadtbildschirm und ein allgemeines Stadtbild (`ort_bergelfen`).
 - `vergleich-voelker.jpg`: Bergelfen neben Königreich, Grabesbund und Horde in Kampfgröße, unten nur die Umrisse. `vergleich-farben.jpg`: erste Farbgebung (Moosgrün, Grau) gegen die helle Fassung (Weiß, Silber, Türkis; Dateien `…_hell`).
 - `heldinnen.py`: Aufträge für die fünf Heldinnen Leo, Zuzanne, Lina, Loni und Laura (je zwei Fassungen `…_a`, `…_b`).
-- `auftraege.py`: die Aufträge an Codex mit der Stilvorgabe und der Beschreibung des Volkes (Farben, Gewand, Magie) – für weitere Bilder im selben Stil wiederverwenden.
+- `werkzeug/`: `los.sh` (ein Auftrag an Codex), `sammeln.py` (PNGs einsammeln und wandeln), Auftragsskripte; `auftraege/` enthält alle Auftragstexte.
+- **Welche Entwürfe gewählt sind, steht in `heroes-of-chiemgau/KAMPAGNE-2-PLAN.md`** (Abschnitte 2 bis 4).
+- `auftraege.py` (jetzt in `werkzeug/`): die Aufträge an Codex mit der Stilvorgabe und der Beschreibung des Volkes (Farben, Gewand, Magie) – für weitere Bilder im selben Stil wiederverwenden.
 
 Wo zwei Fassungen vorliegen (`…_a`, `…_b`), soll der Spieler eine wählen. Die Liste der Einheiten ist noch nicht entschieden; fest steht nur
 der Berggeist als stärkste Einheit. Eingebaut wird erst nach Freigabe (`tools/bild-einbau.py`, danach `tools/bilder-klein.py`).

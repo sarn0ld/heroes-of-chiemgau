@@ -1,0 +1,11 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Zaubersymbol wie das beigefügte Symbol (gleiche Art, gleiche Größe, kräftige Farben, auch sehr klein erkennbar), transparenter Hintergrund, keine Schrift.
+
+Bilder:
+1. watschn_b — Watschn: eine große offene Hand von der Seite gesehen, die kräftig von links nach rechts schlägt. Die Handfläche zeigt nach rechts. Der helle Knall-Stern sitzt RECHTS, direkt vor der Handfläche, dort wo sie auftrifft. Die Bewegungslinien liegen LINKS hinter dem Handrücken.
+2. watschn_c — Watschn (andere Fassung): dieselbe Hand wie im beigefügten Bild, aber der Knall-Stern sitzt auf der Seite der Handfläche in Schlagrichtung, die Bewegungslinien auf der gegenüberliegenden Seite hinter der Hand.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

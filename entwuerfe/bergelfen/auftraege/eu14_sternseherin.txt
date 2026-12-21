@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das ERSTE beigefügte Bild ist die Einheit Sternseherin, das ZWEITE ihre aufgerüstete Fassung (Sternenmeisterin). Male beide noch einmal: gleiche Haltung (schwebend, Blick und Zauber nach rechts), gleicher Kristallring, gleicher Schauer aus Lichtsplittern, gleiche Kleidung, gleicher Malstil, gleiche Größe im Bild, ganzer Körper.
+
+Einzige Änderung: Die Sternseherinnen sind uralt – so wie die Elfe im DRITTEN beigefügten Bild (Tobis Mutter): langes graues bis silberweißes Haar, deutliche Falten um Augen, Mund und Stirn, ein uralter, wissender, strenger Blick, aber stolze aufrechte Haltung und eine alterslose Würde und Schönheit. Es sollen andere Frauen sein als im dritten Bild, nur genauso alt.
+
+Bilder:
+1. sternseherin_c — die Sternseherin aus dem ersten Bild, uralt mit grauem Haar.
+2. sternseherin_2c — die Sternenmeisterin aus dem zweiten Bild, uralt mit grauem Haar.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf kleinem Sockel aus Gras, Fels und Wurzeln, von schräg oben wie im ersten beigefügten Bild (gleiche Größe und Blickrichtung), transparenter Hintergrund, keine Menschen, keine Schrift.
+
+Baustil der Bergelfen (verbindlich): natürlich gewachsen statt gebaut – Gebäude aus lebenden Bäumen, mächtigen Wurzeln, Fels und Moos; Dächer aus Rinde, Holzschindeln, Grassoden und Moos mit schlichten, geraden Firsten. Keine geschwungenen oder pagodenartigen Dächer, keine Zierspitzen, keine Schnitzgiebel. Fenster wie Astlöcher mit warmem Licht. Große weiße Bergkristalle, die silbrig-weiß leuchten (kein Türkis). An jedem Gebäude gut sichtbar das Banner der Bergelfen wie im letzten beigefügten Bild: grünes Tuch mit silbernem Edelweiß.
+
+Bilder:
+1. geb_taverne_c — Taverne der Bergelfen: gemütliche Hütte aus dunklem Holz unter einer großen Zirbe, Grassodendach, Tische aus Baumscheiben davor, Kräuterbündel am Vordach.
+2. geb_marktplatz_c — Marktplatz der Bergelfen: Stände aus Ästen und Leinen mit Moosdächern, Körbe mit Kräutern, Pilzen, Käse, Honig und weißen Bergkristallen, ein Brunnen aus einem hohlen Stamm.
+3. ort_bergelfen_c — Allgemeines Stadtbild der Bergelfen: kleine Siedlung am Berghang mit einer Halle unter Bäumen, einigen Hütten mit Moosdächern, Stegen und einem Wasserfall, als rundliche Insel-Vignette.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Entwürfe von Einheiten der Bergelfen (in der Reihenfolge der Liste unten). Male jede Figur noch einmal: gleiche Figur, gleiche Haltung, gleiche Ausrüstung, gleicher Malstil, gleiche Größe im Bild, Blick nach rechts, anatomisch korrekt – aber mit neuen Farben.
+
+Neue Farbvorgabe (Fassung „hell“): Gewänder überwiegend in Naturweiß und hellem Silbergrau (weißer Walkloden, silberne Stickerei), dunkles Tannengrün nur als Nebenfarbe (Futter, Gürtel, Kapuze), alle Akzente und alle Magie in leuchtendem Bergsee-Türkis (wie das Wasser eines Bergsees), Schmuck aus Silber und Bergkristall. Kein Blau-Weiß-Rautenmuster, kein Braun-Grau-Gesamteindruck: Die Figur soll auf einer grünen Wiese hell hervorstechen und sich klar von blau-weißen Rittern, dunkelroten Untoten und braun-orangen Orks unterscheiden.
+
+Bilder:
+1. hirschreiter_hell — der Hirschreiter aus dem ersten beigefügten Bild (der Hirsch bleibt rotbraun, das Zaumzeug wird weiß-silbern mit Türkis)
+2. silberdistel_hell — die Silberdistel-Wache aus dem zweiten beigefügten Bild
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
