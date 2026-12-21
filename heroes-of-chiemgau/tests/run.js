@@ -1869,13 +1869,16 @@ T('hh: komplette 3-gegen-3-Partie der Computer läuft fehlerfrei',async pg=>{
   const t0=Date.now();endTurn();while(!G.over&&G.day<40&&Date.now()-t0<90000)await sleep(20);return {bad,day:G.day,over:G.over}})()`);
  eq(r.bad.length,0,'Kämpfe unter Verbündeten');ok(r.over||r.day>=40,'Partie hängt bei Tag '+r.day)},{timeout:150000});
 
-T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten), hinter dem Boss ist man vor Feinden auf der anderen Seite sicher',async pg=>{
+T('ki: hinterm berg – Pass-Boss erst ab 2,2-facher Stärke (mit Heldenbonus, 2,1-fach reicht nicht), Truppen werden für ihn gebündelt, zweiter Held ab Tag 2 (Gold dafür zurückgehalten), hinter dem Boss ist man vor Feinden auf der anderen Seite sicher',async pg=>{
  const r=await pg.evaluate(()=>{window.HB_FEST=1;__start({map:'hinterm',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant',diff:'normal'},{ai:true,fac:'stronghold',diff:'normal'},{ai:true,fac:'kingdom',diff:'normal'}]});delete window.HB_FEST;
   const p=1,P=G.players[p],t=G.objs.find(o=>o.type==='town'&&o.owner===p),h=G.heroes.find(x=>x.owner===p),c={};
   const bosses=G.objs.filter(o=>o.type==='mon'&&o.boss),b=bosses.reduce((a,x)=>Math.hypot(x.x-t.x,x.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?x:a),base=b.n*U[b.t].aiv;
   c.start=b.n;const mon=G.objs.find(o=>o.type==='mon'&&!o.boss),m0=mon.n;UI.sim=true;const wachs=[];for(const d of [7,14,21,28]){G.day=d;newDay();wachs.push(b.n)}c.wachs=wachs.join();c.monWachs=mon.n>m0+2;b.n=c.start;/* Bosse wachsen nur jede zweite Woche (Tag 15, 29), andere Kreaturen jede */
   const army=(f,k)=>{const a=emptyArmy(),n=Math.max(1,Math.ceil(f*base/k/U.wraith.aiv));for(let i=0;i<k;i++)a[i]={t:i?'skel2':'wraith',n:i?Math.ceil(n*U.wraith.aiv/U.skel2.aiv):n};return a};
   h.army=army(1.2,1);c.zuSchwach=objValue(h,b,P);h.army=army(3.2,1);c.stark=objValue(h,b,P);
+  /* Schwelle AI_BOSS_F = 2,2 (12/2026, vorher 2,0): Armee so wählen, dass die Stärke mit Heldenbonus 2,05–2,15- bzw. 2,25–2,4-fach ist */
+  {let f21=null,f23=null;for(let f=1;f<4&&!(f21&&f23);f+=0.005){h.army=army(f,1);const q=armyStr(h.army,h)/base;if(!f21&&q>2.05&&q<2.15)f21=[f,q];if(!f23&&q>2.25&&q<2.4)f23=[f,q]}
+   h.army=army(f21[0],1);c.f21=[+f21[1].toFixed(3),objValue(h,b,P)];h.army=army(f23[0],1);c.f23=[+f23[1].toFixed(3),objValue(h,b,P)]}
   G.day=1;c.cap1=aiHeroCap(p);G.day=2;c.cap2=aiHeroCap(p);G.map='chiemgau';c.capCG=aiHeroCap(p);G.map='hinterm';
   /* Gold zurückhalten: 3000 Gold, Held unterwegs – die Stadt baut nicht alles weg, sondern heuert den zweiten an */
   G.day=3;t.b.tavern=1;t.built=false;/* Taverne steht (baut die KI als Zweites); heute darf noch gebaut werden – das Gold fürs Anheuern bleibt trotzdem */h.x=t.x+3;h.y=t.y;P.res.gold=3000;const n0=G.heroes.filter(x=>x.owner===p).length;aiTownTurn(t);c.angeheuert=G.heroes.filter(x=>x.owner===p).length-n0;
@@ -1893,6 +1896,7 @@ T('ki: hinterm berg – Pass-Boss erst ab doppelter Stärke, Truppen werden für
  eq(r.start,6,'Boss auf normal');eq(r.wachs,'6,7,7,8','Boss wächst nur jede zweite Woche');ok(r.monWachs,'andere Kreaturen wachsen nicht mehr jede Woche');
  ok(r.passFrei,'Pass nicht gerade');eq(r.vorn,1,'Feld vor dem Boss');eq(r.hinten,0,'Feld hinter dem Boss gilt als erreichbar');eq(r.ohneBoss,1,'ohne Boss nicht erreichbar');
  eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
+ eq(r.f21[1],0,'Boss mit '+r.f21[0]+'-facher Stärke angegriffen (erst ab 2,2)');ok(r.f23[1]>=15000,'Boss mit '+r.f23[0]+'-facher Stärke kein wichtiges Ziel: '+r.f23[1]);
  eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2');eq(r.capCG,1,'andere Karte unverändert');eq(r.angeheuert,1,'zweiter Held nicht angeheuert');
  ok(r.planM&&r.planB,'nicht gebündelt');eq(r.ohne,null,'gebündelt, obwohl es nicht reicht');eq(r.allein,null,'gebündelt, obwohl der Haupt-Held allein reicht');eq(r.leicht,null,'leicht bündelt')});
 const SPL2=['bolt','heal','inferno'];/* die starken Zauber (Stufe 2) */
@@ -2271,9 +2275,9 @@ T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Starto
   /* die acht Lagen: q Vierteldrehungen um die Festung, davor wahlweise die Spiegelung an der Achse des Westtals (= Achse des Osttals; Nord- und Südtal tauschen) */
   const rot=([x,y])=>[W-1-y,x],sp=([x,y])=>[x,H-1-y],gs=[];for(let q=0;q<4;q++)for(const s of [0,1])gs.push(p=>{if(s)p=sp(p);for(let k=0;k<q;k++)p=rot(p);return p});
   const kl=o=>o<0?'-':o<4?'t':o===4?'m':'p',mitte=o=>own[idx(o.x,o.y)]===4;
-  /* was gleich sein muss: alles außer Namen, Boss-Art, der Art des Artefakts in den Nischen der Mitte und dem Volk der Stufe-7-Wachen der Mitte
-     (je Viertel vier Völker-Stapel – gespiegelt stehen sie getauscht; dass sie in allen vier Vierteln gleich sind und gleich stark, prüft der Test „Wachen der Mitte“) */
-  const key=o=>o.type==='mon'?(o.boss?'boss':mitte(o)&&U[o.t].tier===7?'mitte7':'mon:'+o.t+'x'+o.n)+(o.wache?'w':'')+(o.kessel?'k':''):o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?(mitte(o)?'art':'art:'+o.a):o.type==='shrine'?'shrine:'+o.sp+(o.img||''):o.type==='stone'?'stone'+(o.view||''):o.type==='camp'?'camp'+(o.alm||''):o.type==='castle'?'castle'+(o.hof||''):o.type;
+  /* was gleich sein muss: alles außer Namen, Boss-Art, der Art des Artefakts in den Nischen der Mitte und der Einheit der vier Wachen vor Goldminen und Artefakten der Mitte
+     (je Viertel vier verschiedene Einheiten – gespiegelt stehen sie getauscht; dass sie in allen vier Vierteln gleich sind und gleich stark, prüft der Test „Wachen der Mitte“) */
+  const key=o=>o.type==='mon'?(o.boss?'boss':mitte(o)&&o.kessel&&o.t!=='vened'?'mitte7':'mon:'+o.t+'x'+o.n)+(o.wache?'w':'')+(o.kessel?'k':''):o.type==='res'?'res:'+o.kind+o.amt:o.type==='mine'?'mine:'+o.kind:o.type==='art'?(mitte(o)?'art':'art:'+o.a):o.type==='shrine'?'shrine:'+o.sp+(o.img||''):o.type==='stone'?'stone'+(o.view||''):o.type==='camp'?'camp'+(o.alm||''):o.type==='castle'?'castle'+(o.hof||''):o.type;
   const at=new Map(G.objs.map(o=>[idx(o.x,o.y),o])),feld=[],obj=[],bild=new Set();let zuord=0;
   for(const g of gs){const pO={},pH={};
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const [u,v]=g([x,y]),a=idx(x,y),b=idx(u,v),A=TER[G.terr[a]],B=TER[G.terr[b]];
@@ -2378,7 +2382,7 @@ T('teams hinterm berg: Talhälften nur über bewachte Achsfelder verbunden, Mitt
  ok(r.bruecken.every(b=>b===r.bruecken[0]&&b>=1),'Brücken je Tal: '+r.bruecken);eq(r.offen,'','Brücke ohne Wächter');ok(r.achsW.every(n=>n===r.achsW[0]&&n>=2),'Achswächter (Brücken + Tor) je Tal: '+r.achsW);
  eq(r.bosse,'Bergriese,Kasermandl,Seedrache,Wilde Jagd','Bosse wie bei „Hinterm Berg“');eq(r.bossSchild,0,'Boss ohne Merkmal boss:1');eq(r.mood,null,'Boss verhandelt');eq(r.wache,'','Achswächter (wache) verhalten sich nicht wie normale Kreaturen');
  eq(r.ohneTal,'','begehbares Feld ohne Tal/Mitte/Pass (TB.own −1)');eq(r.lost,'','unerreichbar');eq(r.dup,'','zwei Objekte auf einem Feld');eq(r.fix,'0,0,0,0','fixReach mit 1, 2, 4, 8 Spielern (schlägt Wege frei oder zwei Objekte auf einem Feld)')});
-T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Goldminen und zwei Artefakte (eins die Krone), Diagonalen Venedigermandl → Schatztruhe → Kristallmine, alle Beute in Nischen; Festung besetzt und doppelt so stark wie ein Boss',async pg=>{
+T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Goldminen und zwei Artefakte (eins die Krone), Diagonalen Venedigermandl → Schatztruhe → Kristallmine, alle Beute in Nischen; Festung besetzt und 1,75-mal so stark wie ein Boss',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
   const W=G.W,own=TB.own,[mx,my]=TB.mid,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl'),mons=G.objs.filter(o=>o.type==='mon'),m4=G.objs.filter(o=>own[idx(o.x,o.y)]===4&&o!==fort),pas=(x,y)=>inMap(x,y)&&TER[G.terr[idx(x,y)]].p;
   const out={};out.gruen=G.terr.map((t,i)=>own[i]===4&&TER[t].p&&t!=='snow'?t+'@'+i%W+','+((i/W)|0):0).filter(Boolean).slice(0,6).join(' ');out.schneeAussen=G.terr.filter((t,i)=>t==='snow'&&own[i]<4).length;
@@ -2395,45 +2399,49 @@ T('teams hinterm berg: Mitte ganz verschneit mit Winterwald, je Viertel zwei Gol
   const bs=mons.filter(m=>m.boss).map(m=>m.n*U[m.t].aiv),bm=bs.reduce((a,b)=>a+b,0)/bs.length;
   out.fort={owner:fort.owner,b:['citadel','tavern','d1','d2','d3','d4','d5'].filter(k=>!fort.b[k]).join(),f:fort.f,str:armyStr(fort.gar)/bm};
   out.jeFak=FACS.map(f=>{const tw={...fort,f,b:{...fort.b},gar:emptyArmy()};tbFestung(tw,1);return armyStr(tw.gar)/bm});
+  out.fort1=(()=>{const tw={...fort,b:{...fort.b},gar:emptyArmy()};tbFestung(tw,1);return armyStr(tw.gar)/(HB_BOSS*U[HB.reg[0].boss].aiv)})();
   out.festungNah=fort.b.citadel&&mons.filter(m=>Math.max(Math.abs(m.x-mx),Math.abs(m.y-my))<=1).length;
   return out})()`);
  eq(r.gruen,'','die Mitte ist nicht ganz verschneit');eq(r.schneeAussen,0,'Schnee außerhalb von Mitte und Pass');ok(r.winter>100,'Winterwald um den Kessel fehlt ('+r.winter+' Felder)');eq(r.winterFern,0,'Winterwald weit weg vom Kessel');
  eq(r.gold,8,'Goldminen der Mitte (zwei je Viertel)');eq(r.art,8,'Artefakte der Mitte (zwei je Viertel)');eq(r.krone,4,'Kronen (eine je Viertel)');eq(r.kris,4,'Kristallminen (eine je Diagonale)');eq(r.truhe,4,'benannte Schatztruhen');eq(r.vened,4,'Venedigermandl');ok(r.haufen>=8,'frei liegende Haufen in der Mitte: '+r.haufen);
  eq(r.diag,'','Diagonale Venedigermandl → Truhe → Kristallmine');eq(r.offen,'','Beute der Mitte ohne Wächter erreichbar');
- eq(r.fort.owner,-1,'Festung neutral');eq(r.fort.b,'','Festung nicht ausgebaut (fehlt)');ok(r.fort.str>=1.5&&r.fort.str<=2.5,'Garnison der Festung '+r.fort.str.toFixed(2)+'-fach eines Start-Bosses (soll etwa doppelt)');
+ eq(r.fort.owner,-1,'Festung neutral');eq(r.fort.b,'','Festung nicht ausgebaut (fehlt)');ok(r.fort.str>=1.25&&r.fort.str<=2.25,'Garnison der Festung '+r.fort.str.toFixed(2)+'-fach eines Start-Bosses (soll etwa 1,75-fach)');ok(Math.abs(r.fort1-1.75)<=0.05,'Garnison der Festung (Grundwert) '+r.fort1.toFixed(3)+'-fach von HB_BOSS Bossen (soll 1,75, TB_FESTUNG)');
  const m=r.jeFak.reduce((a,b)=>a+b,0)/r.jeFak.length;ok(r.jeFak.every(x=>Math.abs(x/m-1)<=0.1),'Festung je Fraktion nicht gleich stark: '+r.jeFak.map(x=>x.toFixed(2)));eq(r.festungNah,0,'Kreatur direkt an der Festung')});
-T('teams hinterm berg: Wachen der Mitte – je Viertel vier Stufe-7-Stapel verschiedener Völker (mindestens drei), gleich stark (höchstens eine Einheit Unterschied), in allen vier Vierteln gleich; Völker vor Goldminen und Artefakten gemischt',async pg=>{
+T('teams hinterm berg: Wachen der Mitte – je Viertel fünf verschiedene Einheiten (jede höchstens viermal in der Mitte), die vier Wachen vor Goldminen und Artefakten gleich stark (höchstens eine Einheit Unterschied), Krone nicht beim schwächsten Stapel, in allen vier Vierteln gleich',async pg=>{
  const r=await pg.evaluate(`(()=>{const out=[];for(const diff of ['normal','hard']){window.HB_FEST=1;__start({map:'teamberg',diff,players:${TB8}});delete window.HB_FEST;
   const W=G.W,H=G.H,own=TB.own,[mx,my]=TB.mid,rot=([x,y])=>[W-1-y,x],viertel=o=>{const dx=o.x-mx,dy=o.y-my;return Math.abs(dx)>=Math.abs(dy)?(dx<0?0:2):(dy<0?1:3)};
-  const m7=G.objs.filter(o=>o.type==='mon'&&!o.boss&&own[idx(o.x,o.y)]===4&&U[o.t].tier===7),neben=o=>G.objs.find(q=>(q.type==='mine'||q.type==='art')&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))===1);
-  const jeV=[0,1,2,3].map(v=>m7.filter(o=>viertel(o)===v));
+  const mm=G.objs.filter(o=>o.type==='mon'&&!o.boss&&own[idx(o.x,o.y)]===4),wa=mm.filter(o=>o.kessel&&o.t!=='vened'),neben=o=>G.objs.find(q=>(q.type==='mine'||q.type==='art')&&Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))===1);
+  const jeV=[0,1,2,3].map(v=>wa.filter(o=>viertel(o)===v)),je={};for(const o of mm)je[o.t]=(je[o.t]||0)+1;
   /* Viertel 0 (West) in jedes andere drehen: dieselbe Einheit, dieselbe Zahl auf dem gedrehten Feld */
   const at=new Map(G.objs.map(o=>[idx(o.x,o.y),o]));let dreh=0;for(const o of jeV[0])for(let q=1;q<4;q++){let p=[o.x,o.y];for(let k=0;k<q;k++)p=rot(p);const b=at.get(idx(p[0],p[1]));if(!b||b.t!==o.t||b.n!==o.n||!b.kessel)dreh++}
-  out.push({diff,n:jeV.map(a=>a.length),voelker:jeV.map(a=>new Set(a.map(o=>U[o.t].f||'-')).size),
-   str:jeV[0].map(o=>[o.t,o.n,o.n*U[o.t].aiv,U[o.t].aiv,neben(o)?neben(o).type:'?']),dreh,kessel:m7.every(o=>o.kessel===1),
-   vened:G.objs.filter(o=>o.type==='mon'&&o.t==='vened'&&own[idx(o.x,o.y)]===4).map(o=>o.kessel||0).join(),
-   grund:m7.every(o=>!Object.values(UPG).includes(o.t)),
+  out.push({diff,n:jeV.map(a=>a.length),verschieden:jeV.map(a=>new Set(a.map(o=>o.t).concat('vened')).size),je,
+   str:jeV[0].map(o=>[o.t,o.n,o.n*U[o.t].aiv,U[o.t].aiv,neben(o)?neben(o).type+(neben(o).a==='crown'?':krone':''):'?',U[o.t].tier]),dreh,kessel:mm.every(o=>o.kessel===1),
+   vened:mm.filter(o=>o.t==='vened').length,
+   grund:wa.every(o=>!Object.values(UPG).includes(o.t)&&!U[o.t].up),
    ohne:G.objs.filter(o=>o.type==='mon'&&o.kessel&&own[idx(o.x,o.y)]!==4).length})}return out})()`);
- for(const x of r){const t=x.diff+': ';eq(x.n.join(),'4,4,4,4',t+'Stufe-7-Wachen je Viertel');ok(x.voelker.every(v=>v>=3),t+'Völker je Viertel: '+x.voelker);ok(x.grund,t+'aufgewertete Einheit unter den Wachen der Mitte');
-  eq(x.dreh,0,t+'Wachen der Mitte nicht in allen vier Vierteln gleich');ok(x.kessel,t+'Wache der Mitte ohne Merkmal kessel');eq(x.vened,'1,1,1,1',t+'Venedigermandl der Mitte mit Merkmal kessel');eq(x.ohne,0,t+'Kreatur außerhalb der Mitte mit Merkmal kessel');
+ for(const x of r){const t=x.diff+': ';eq(x.n.join(),'4,4,4,4',t+'Wachen vor Goldminen und Artefakten je Viertel');eq(x.verschieden.join(),'5,5,5,5',t+'verschiedene Einheiten je Viertel (vier Wachen + Venedigermandl)');
+  ok(Object.values(x.je).every(k=>k<=4),t+'eine Einheit steht öfter als viermal in der Mitte: '+JSON.stringify(x.je));eq(x.vened,4,t+'Venedigermandl der Mitte');ok(x.grund,t+'aufgewertete Einheit unter den Wachen der Mitte');
+  eq(x.dreh,0,t+'Wachen der Mitte nicht in allen vier Vierteln gleich');ok(x.kessel,t+'Kreatur der Mitte ohne Merkmal kessel');eq(x.ohne,0,t+'Kreatur außerhalb der Mitte mit Merkmal kessel');
   const s=x.str.map(a=>a[2]),amax=Math.max(...x.str.map(a=>a[3]));ok(Math.max(...s)-Math.min(...s)<=amax,t+'Wachen nicht gleich stark: '+JSON.stringify(x.str));
-  /* jedes Volk, das zweimal steht, bewacht eine Goldmine und ein Artefakt */
-  const f={};for(const a of x.str)(f[a[0]]=f[a[0]]||[]).push(a[4]);ok(Object.values(f).every(l=>l.length<2||new Set(l).size===2),t+'ein Volk steht nur vor einer Art Beute: '+JSON.stringify(f))}});
-T('teams hinterm berg: Kreaturen der Mitte wachsen nicht (Stufe-7-Wachen und Venedigermandl), Kreaturen im Tal, Achswächter und Bosse wie bisher; auf „Hinterm Berg“ wächst die Mitte weiter',async pg=>{
+  eq(x.str.map(a=>a[4]).sort().join(),'art,art:krone,mine,mine',t+'Beute der vier Wachen');
+  const kr=x.str.find(a=>a[4]==='art:krone'),tmin=Math.min(...x.str.map(a=>a[5]));ok(kr&&kr[5]>tmin,t+'Krone beim Stapel der niedrigsten Stufe: '+JSON.stringify(x.str))}});
+T('teams hinterm berg: Kreaturen der Mitte (Wachen und Venedigermandl) wachsen nur jede zweite Woche (Tag 15, 29, nie in ungeraden Wochen), Kreaturen im Tal jede Woche, Achswächter und Bosse wie bisher; auf „Hinterm Berg“ wächst die Mitte jede Woche',async pg=>{
  const r=await pg.evaluate(`(()=>{const out={};
   window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;UI.sim=true;
   const own=TB.own,mons=G.objs.filter(o=>o.type==='mon'),mi=mons.filter(o=>!o.boss&&own[idx(o.x,o.y)]===4),tal=mons.filter(o=>!o.boss&&!o.wache&&own[idx(o.x,o.y)]<4),wa=mons.filter(o=>o.wache),bo=mons.filter(o=>o.boss);
-  const n0=a=>a.map(o=>o.n);const v={mi:n0(mi),tal:n0(tal),wa:n0(wa),bo:n0(bo)};for(const d of [7,14,21,28]){G.day=d;newDay()}
-  out.tb={mi:mi.length,miGleich:mi.every((o,k)=>o.n===v.mi[k]),tal:tal.length,talWachs:tal.every((o,k)=>o.n>v.tal[k]),waWachs:wa.every((o,k)=>o.n>v.wa[k]),boWachs:bo.every((o,k)=>o.n>v.bo[k]),
-   talErw:tal.every((o,k)=>{let n=v.tal[k];for(let w=0;w<4;w++)n=Math.ceil(n*1.08);return o.n===n})};
-  /* Spielstand ohne das Merkmal (alt): wächst wie früher */
-  for(const o of mi)delete o.kessel;const m1=n0(mi);G.day=35;newDay();out.tb.altWachs=mi.every((o,k)=>o.n>m1[k]||o.n===Math.ceil(m1[k]*1.08));
+  const n0=a=>a.map(o=>o.n),w=n=>Math.ceil(n*1.08);const v={tal:n0(tal),wa:n0(wa),bo:n0(bo)};let m=n0(mi);const schritte=[];
+  for(const d of [7,14,21,28]){G.day=d;newDay();const gerade=Math.floor((G.day-1)/7)%2===0;schritte.push(G.day+':'+(mi.every((o,k)=>o.n===(gerade?w(m[k]):m[k]))?'ok':'falsch'));m=n0(mi)}
+  out.tb={mi:mi.length,schritte:schritte.join(' '),tal:tal.length,talWachs:tal.every((o,k)=>o.n>v.tal[k]),waWachs:wa.every((o,k)=>o.n>v.wa[k]),boWachs:bo.every((o,k)=>o.n>v.bo[k]),
+   talErw:tal.every((o,k)=>{let n=v.tal[k];for(let j=0;j<4;j++)n=w(n);return o.n===n})};
+  /* Spielstand ohne das Merkmal (alt): wächst auch in einer ungeraden Woche (Tag 36) */
+  for(const o of mi)delete o.kessel;const m1=n0(mi);G.day=35;newDay();out.tb.altWachs=mi.every((o,k)=>o.n===w(m1[k]));
   window.HB_FEST=1;__start({map:'hinterm',players:${TB8}.slice(0,4)});delete window.HB_FEST;UI.sim=true;
-  const hm=G.objs.filter(o=>o.type==='mon'&&!o.boss&&HB.own[idx(o.x,o.y)]===4),h0=n0(hm);for(const d of [7,14,21,28]){G.day=d;newDay()}
-  out.hb={n:hm.length,wachs:hm.every((o,k)=>o.n>h0[k]),kessel:G.objs.filter(o=>o.kessel).length};UI.sim=false;return out})()`);
- ok(r.tb.mi>=20,'Kreaturen der Mitte: '+r.tb.mi);ok(r.tb.miGleich,'Kreaturen der Mitte sind nach vier Wochen gewachsen');ok(r.tb.tal>100&&r.tb.talWachs&&r.tb.talErw,'Kreaturen im Tal wachsen nicht wie bisher (je Woche 8 %, aufgerundet)');
- ok(r.tb.waWachs,'Achswächter wachsen nicht mehr');ok(r.tb.boWachs,'Bosse wachsen nicht mehr (jede zweite Woche)');ok(r.tb.altWachs,'alter Spielstand ohne Merkmal: Mitte wächst nicht');
- ok(r.hb.n>=4&&r.hb.wachs,'„Hinterm Berg“: Kreaturen der Mitte ('+r.hb.n+') wachsen nicht mehr');eq(r.hb.kessel,0,'„Hinterm Berg“: Merkmal kessel gesetzt')});
+  const hm=G.objs.filter(o=>o.type==='mon'&&!o.boss&&HB.own[idx(o.x,o.y)]===4);let h0=n0(hm),jede=true;for(const d of [7,14,21,28]){G.day=d;newDay();if(!hm.every((o,k)=>o.n===w(h0[k])))jede=false;h0=n0(hm)}
+  out.hb={n:hm.length,jede,kessel:G.objs.filter(o=>o.kessel).length};UI.sim=false;return out})()`);
+ ok(r.tb.mi>=20,'Kreaturen der Mitte: '+r.tb.mi);eq(r.tb.schritte,'8:ok 15:ok 22:ok 29:ok','Wachstum der Mitte je Wochenwechsel (gerade Woche +8 % aufgerundet, ungerade gleich)');
+ ok(r.tb.tal>100&&r.tb.talWachs&&r.tb.talErw,'Kreaturen im Tal wachsen nicht wie bisher (je Woche 8 %, aufgerundet)');
+ ok(r.tb.waWachs,'Achswächter wachsen nicht mehr');ok(r.tb.boWachs,'Bosse wachsen nicht mehr (jede zweite Woche)');ok(r.tb.altWachs,'alter Spielstand ohne Merkmal: Mitte wächst nicht in jeder Woche');
+ ok(r.hb.n>=4&&r.hb.jede,'„Hinterm Berg“: Kreaturen der Mitte ('+r.hb.n+') wachsen nicht jede Woche');eq(r.hb.kessel,0,'„Hinterm Berg“: Merkmal kessel gesetzt')});
 T('teams hinterm berg: ohne tal starten Verbündete im selben Tal – Spiel und Regel tbGruppen stimmen für viele Teamaufteilungen überein, Täler und Hälften ausgelost',async pg=>{
  const r=await pg.evaluate(`(()=>{const fac=['kingdom','covenant','stronghold'],mk=tm=>tm.map((t,i)=>i?{ai:true,fac:fac[i%3],team:t,diff:'normal'}:{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:t});
   const sitze=()=>G.players.map((_,i)=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===i);return t?TB.halb[idx(t.x,t.y)]:-9});

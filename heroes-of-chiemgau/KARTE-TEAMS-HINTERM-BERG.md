@@ -71,11 +71,13 @@ und – nur in der Spiegelung – die Einheit der Stufe-7-Wachen der Mitte (glei
 - **Mitte:** Kessel `tbKessel` (Radius 15, ganz verschneit, dreh- und spiegelsymmetrisch, im ersten Achtel gerechnet).
   Je Viertel in Randnischen: zwei Goldminen, zwei Artefakte (eines die Krone der Könige); auf jeder Diagonale eine
   Doppelnische Venedigermandl → benannte Schatztruhe → Kristallmine. Frei liegend je Viertel 2× 3000 Gold, 2× 10 Kristall,
-  2× 12 Holz, 2× 12 Erz, auf jeder Diagonale eine Alm. Wachen der Mitte: je Viertel vier Stufe-7-Stapel verschiedener
-  Völker (`TB_KESSEL7`, fest, gleich stark) und das Venedigermandl; sie wachsen nicht (Merkmal `kessel`) – siehe
-  „Rückmeldung nach der Partie mit Diplomatie“.
+  2× 12 Holz, 2× 12 Erz, auf jeder Diagonale eine Alm. Wachen der Mitte: je Viertel fünf verschiedene Einheiten – vor
+  Goldminen und Artefakten Einhorn, Seraph, Behemoth, Knochendrache (`TB_KESSEL7`, fest, gleich stark), auf der Diagonale das
+  Venedigermandl; sie wachsen nur jede zweite Woche (Merkmal `kessel`, `TB_KESSEL_WOCHEN`) – siehe „Rückmeldung nach der Partie
+  mit Diplomatie“.
 - **Festung Reit im Winkl:** neutral, Zitadelle, Taverne, Behausungen 1–5, Garnison aus den Einheiten 1–6 ihrer Fraktion
-  (`tbFestung`), `TB_FESTUNG` × Start-Boss × Monsterfaktor der Stufe – auf „normal“ rund 29 400 Stärke, je Fraktion gleich.
+  (`tbFestung`), `TB_FESTUNG` (1,75) × Start-Boss × Monsterfaktor der Stufe – auf „normal“ rund 25 800 Stärke (bis 12/2026 mit 2: 29 400),
+  je Fraktion gleich.
   Die Garnison wächst nicht.
 - **Startorte** (`tbSitze`): mit `tal` je Spieler (aus der Einrichtung; 0–3, höchstens zwei je Tal) genau diese Talgruppen.
   Ohne gültiges `tal` (Tests, `tests/fairness-tb.js`, alte Aufrufe) gilt die Regel `tbGruppen(teams)` (ohne Zufall): Teams in der Reihenfolge ihres ersten Platzes; solange ein Team zwei Unplatzierte hat und ein Tal ganz
@@ -83,8 +85,8 @@ und – nur in der Spiegelung – die Einheit der Stufe-7-Wachen der Mitte (glei
   die erste freie Hälfte. Welches Tal und welche Hälfte, wird ausgelost (`HB_FEST=1`: der Reihe nach). Unbesetzte Startorte
   sind bewachte neutrale Städte.
 - **Stellschrauben** (`let`, Messungen setzen sie über `SET=…`): `TB_WACHE=[[4,1.2],[4,1.5],[5,2.2]]` (Stufe und Faktor für
-  Brücke am Talende, Brücke zur Talmitte, Tor), `TB_FESTUNG=2`, `TB_MITTE=[3,3,4]` (Wächter vor Goldmine, Artefakt,
-  Schatz mit Kristallmine), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald), `TB_LUECKEN=8` (höchstens so viele Lücken
+  Brücke am Talende, Brücke zur Talmitte, Tor), `TB_FESTUNG=1.75`, `TB_MITTE=[3,3,4]` (Wächter vor Goldmine, Artefakt,
+  Schatz mit Kristallmine), `TB_KESSEL_WOCHEN=2` (Kreaturen der Mitte wachsen nur alle so viele Wochen), `TB_FELS=.555` (Anteil Wald zu Fels; höher = mehr Wald), `TB_LUECKEN=8` (höchstens so viele Lücken
   zwischen den Buchten je Hälfte), `TB_LUECKE_MIN=5` (nur wo der Weg außen herum mindestens so viele Schritte länger ist),
   `TB_SPERRE=0` (so viele Felder darf eine Kreatur oder ein bleibendes Objekt vom Weg ohne Kampf abschneiden), `TB_NISCHE=250`
   (bewachte Dinge eher in Nischen: Abzug je neu gesperrtem Feld, in Hundertsteln eines Schritts). Die Zugabe selbst steht in
@@ -216,6 +218,61 @@ Mitte (12 Minen Gold und Kristall, 20 Wachen ohne Bosse): erste Mine fällt in 1
 ```
 
 Offen: die große Messung mit den neuen Wachen (Mitte, Siege je Fraktion, Menschen-Modell mit Diplomatie) steht noch aus.
+
+### Zweite Runde (12/2026): fünf verschiedene Einheiten, langsames Wachstum, leichtere Festung, Boss ab 2,2
+
+**Entscheidungen des Spielers** (wörtlich):
+1. „Es müssen nur möglichst viele verschiedene Einheiten in der Mitte stehen. Also maximal 4 gleiche wegen der Symmetrie. Die
+   Armee ist dann schnell voll und es schließen sich keine neuen Einheiten an.“ – Diplomatie bleibt so stark wie auf allen
+   Karten, an `monMood` ändert sich nichts.
+2. „Lass die Kreaturen der Mitte langsam wachsen. Ganz stoppen würde ich es nicht.“
+3. „Die Garnison machen wir dann einen Ticken leichter bewaffnet.“
+4. „Boss ab 2,2 angreifen wäre ok. Aber die sollen dort ruhig Verluste haben.“
+
+**Was gebaut ist:**
+- **Fünf verschiedene Einheiten je Viertel** (`TB_KESSEL7={gold:['unicorn','seraph'],art:['behe','dragon']}` plus das
+  Venedigermandl auf der Diagonale): jede Einheit steht damit genau viermal in der Mitte (einmal je Viertel, wegen der
+  Drehung geht es nicht seltener). Statt des zweiten Behemoth bewacht jetzt das **Einhorn** eine Goldmine: die stärkste Kreatur
+  ohne Volk, die kein Boss und nicht das Venedigermandl ist (Stärke je Stück 804, sogar mehr als das Venedigermandl mit 750; Tatzelwurm 525, Oger 444, Percht 291 als
+  stärkste Bergkreatur danach). Der Tatzelwurm hätte gut 1,5-mal, die Percht fast dreimal so viele Stück gebraucht – eine
+  größere Zahl schwächerer Einheiten füllt mit Diplomatie zwar keinen Platz mehr, macht den Stapel aber zäher; aufgewertete Formen der Völker zählen als „gleiche Einheit“ und scheiden aus. Die Krone bewacht weiter der
+  Behemoth (Stufe 7), nicht das Einhorn (Stufe 6, der niedrigste der vier Stapel). Je Viertel blickt die Nordseite des
+  Westviertels (s<0) auf Einhorn (Goldmine) + Behemoth (Krone), die Südseite auf Seraph (Goldmine) + Knochendrache (Artefakt),
+  die anderen Viertel gedreht.
+
+  | Nische | Einheit (Volk) | Stück normal / schwer | Stärke normal / schwer |
+  |---|---|---|---|
+  | Goldmine 1 | Einhorn (ohne) | 16 / 22 | 12 864 / 17 688 |
+  | Goldmine 2 | Seraph (Königreich) | 5 / 6 | 13 410 / 16 092 |
+  | Artefakt 1 (Krone) | Behemoth (Horde) | 7 / 10 | 12 530 / 17 900 |
+  | Artefakt 2 | Knochendrache (Grabesbund) | 7 / 9 | 12 901 / 16 587 |
+  | Diagonale (Schatz, Kristallmine) | Venedigermandl (ohne) | 9 / 12 | 6 750 / 9 000 |
+
+  „Brutal“ hat dieselben Zahlen wie „schwer“. Stückzahl wie bisher über `n7` (Zielstärke eines Seraphen-Stapels / `aiv`).
+- **Wachstum nur jede zweite Woche:** Kreaturen mit `kessel` wachsen beim Wochenwechsel nur, wenn
+  `⌊(Tag−1)/7⌋ % TB_KESSEL_WOCHEN = 0` – also an Tag 15, 29, 43 …, nie an Tag 8, 22, 36 (wie die Pass-Bosse mit
+  `HB_BOSS_WOCHEN`). Jedes Mal +8 % aufgerundet, bei 5–10 Stück also +1. Täler, Achswächter wachsen weiter jede Woche, Bosse jede
+  zweite; „Hinterm Berg“ setzt das Merkmal nicht (Mitte wächst dort jede Woche); alte Spielstände ohne Merkmal wachsen jede Woche.
+
+  | Wache | normal Tag 1 / 15 / 29 / 43 | schwer Tag 1 / 15 / 29 / 43 |
+  |---|---|---|
+  | Einhorn | 16 / 18 / 20 / 22 | 22 / 24 / 26 / 29 |
+  | Seraph | 5 / 6 / 7 / 8 | 6 / 7 / 8 / 9 |
+  | Behemoth | 7 / 8 / 9 / 10 | 10 / 11 / 12 / 13 |
+  | Knochendrache | 7 / 8 / 9 / 10 | 9 / 10 / 11 / 12 |
+  | Venedigermandl | 9 / 10 / 11 / 12 | 12 / 13 / 15 / 17 |
+
+- **Festung leichter:** `TB_FESTUNG` 2 → 1,75. Garnison (Stärke ohne Held) normal 29 422 → 25 784, schwer und brutal
+  39 740 → 34 764 (Pass-Boss zu Beginn: normal 22 077, schwer/brutal 26 983).
+- **Boss ab 2,2:** `AI_BOSS_F` 2,0 → 2,2 (gilt für beide Bergkarten, siehe `KARTE-HINTERM-BERG.md`). Sonst an der KI nichts.
+- **Zufallsfolge unverändert:** mit festem Zufall sind Täler, Gelände, Helden und alle Objekte außerhalb der Mitte sowie die
+  Plätze in der Mitte gleich wie vorher (geprüft auf normal, schwer, brutal); `CAMP_FP` und die anderen Karten unberührt.
+- Tests: „Wachen der Mitte …“ (fünf verschiedene Einheiten je Viertel, jede höchstens viermal, vier Wachen gleich stark bis auf
+  eine Einheit, Krone nicht beim Stapel der niedrigsten Stufe, Drehung), „Kreaturen der Mitte wachsen nur jede zweite Woche …“
+  (Tag 8/15/22/29 einzeln geprüft), Festung 1,75-fach, KI-Test „Pass-Boss erst ab 2,2-facher Stärke“ (2,05-fach kein Angriff,
+  2,25-fach Angriff). Gegen den alten Stand sind alle vier rot.
+
+Offen: Messung mit den neuen Werten (Mitte, Festung, Boss-Zeitpunkte und Verluste) steht noch aus.
 
 ## Messung
 

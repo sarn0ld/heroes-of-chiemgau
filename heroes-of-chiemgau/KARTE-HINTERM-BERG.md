@@ -163,9 +163,13 @@ und auf brutal nur einer von drei in die Mitte, und die Täler der Computer blie
 - Wer zuerst in der Mitte steht, sperrt die anderen aus (die KI zieht nicht in Reichweite eines übermächtigen Feindes). Arne war auf normal
   zweimal an Tag 4–5 durch (der Boss hat dort erst 4 Mann). Nicht geändert.
 
-**Geändert (nur diese Karte, nicht leicht):** Pass-Boss erst ab doppelter Stärke (`AI_BOSS_F=2.0`, Rohwert `aiv` ohne Bedrohungsfaktor), dann aber wichtigstes Ziel
+**Geändert (nur diese Karte, nicht leicht):** Pass-Boss erst ab doppelter Stärke (`AI_BOSS_F=2.0`, seit 12/2026 2,2 – siehe unten; Rohwert `aiv` ohne Bedrohungsfaktor), dann aber wichtigstes Ziel
 (`AI_BOSS_V`); `aiPassBoss`: reicht keiner allein, aber alle Helden und Garnisonen zusammen (90 %), bringen die anderen Helden dem stärksten ihre Truppen;
 zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`aiHbHire`, `aiHeroCap`).
+
+**Boss-Schwelle 2,2 (12/2026, Wunsch des Spielers):** `AI_BOSS_F` 2,0 → 2,2, für beide Bergkarten. Grund: Gemessen kämpft der Boss
+etwa 1,4-mal so stark, wie seine Stärkezahl sagt; bei genau doppelter Stärke gewann der Computer im Probekampf 78 % und verlor
+dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nur 2,2, nicht mehr. Nachmessung steht noch aus.
 
 **Messung normal** (`EIN=1 TEAM=1 MENSCH=6,0.7,1.7 node tests/fairness-hb.js 100 normal 50`: ein „Mensch“ mit Königreich gegen drei verbündete Computer, je 100 Partien;
 und `node tests/fairness-hb.js 64 normal 100 dreh`: vier Computer). Je Computer: selbst durch den Pass / verlorene Boss-Angriffe je Partie / Minen Tag 14:
