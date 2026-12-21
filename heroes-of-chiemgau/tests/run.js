@@ -2136,15 +2136,14 @@ T('bergelfen: noch nicht wählbar, nie wilde Kreaturen oder Kartenzauber; Gilde 
   const h=makeHero(0,'elves',t.x,t.y,false,{n:'Leo',d:FAC.elves.names[0].split('– ')[1]});removeHero(h);
   return {fa,elfM:elfM.length,mons:mons.length,spf:spf.length,other,gs0,ids,gs:t.gs,n1,n2,n3,hs:h.spells,ht:heroPerks(h).join('|'),bn:bldName('elves','mage3'),abil:abil(U.wetter)+'|'+abil(U.stern)+'|'+abil(U.moos)+'|'+abil(U.eule)}});
  ok(!r.fa.includes('elves'),'Bergelfen schon wählbar');ok(r.mons>20,'zu wenig Kreaturen: '+r.mons);eq(r.elfM,0,'Bergelfen als wilde Kreaturen');eq(r.spf,0,'Bergzauber auf der Karte');
- ok(!r.other.includes('mage3'),'Gilde III bei anderen Völkern');ok(r.gs0.every(k=>!/nebel|wurzel|arnika|watschn|rabenruf|schlaf|foehn|lawine|versteinern|gluehen/.test(k)),'Bergzauber in fremder Gilde: '+r.gs0);
+ ok(!r.other.includes('mage3'),'Gilde III bei anderen Völkern');ok(r.gs0.every(k=>!/nebel|wurzel|arnika|rabenruf|schlaf|foehn|lawine|versteinern|gluehen/.test(k)),'Bergzauber in fremder Gilde: '+r.gs0);
  ok(r.ids.includes('mage3'),'Gilde III fehlt');eq([r.n1,r.n2,r.n3].join(),'3,2,2','Zauber je Stufe: '+r.gs);eq(r.bn,'Sternkammer III');
- ok(['nebel','wurzel','arnika','watschn'].includes(r.hs[0]),'Startzauber der Magierin: '+r.hs);ok(/Magier/.test(r.ht)&&/Enzian/.test(r.ht),'Eigenheiten: '+r.ht);
+ ok(['nebel','wurzel','arnika'].includes(r.hs[0]),'Startzauber der Magierin: '+r.hs);ok(/Magier/.test(r.ht)&&/Enzian/.test(r.ht),'Eigenheiten: '+r.ht);
  ok(/springt/.test(r.abil)&&/Lichtsplitter/.test(r.abil)&&/heilt sich/.test(r.abil)&&/Magie/.test(r.abil),'Fähigkeiten: '+r.abil)});
-T('bergelfen: alle zehn Bergzauber wirken (Wurzeln, Watschn, Schlaf, Raben, Lawine, Stein, Nebel, Föhn, Glühen, Arnika), Sonderfähigkeiten im Kampf',async pg=>{
+T('bergelfen: alle neun Bergzauber wirken (Wurzeln, Schlaf, Raben, Lawine, Stein, Nebel, Föhn, Glühen, Arnika), Sonderfähigkeiten im Kampf',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h(),e=G.heroes.find(x=>x.owner===1);h.f='elves';h.pow=3;h.mana=999;h.spells=Object.keys(SP).filter(k=>SP[k].el);
   const mk=()=>{C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'klinge',n:10,n0:10,hp:16,buffs:{},c:3*CW+1},{side:0,t:'wetter',n:10,n0:10,hp:10,shots:10,buffs:{},c:1*CW},{side:1,t:'spear',n:20,n0:20,hp:10,buffs:{},c:3*CW+2},{side:1,t:'bow',n:10,n0:10,hp:10,shots:12,buffs:{},c:3*CW+6},{side:1,t:'sword',n:5,n0:5,hp:35,buffs:{},c:2*CW+2}],round:1,fast:true,obst:new Set(),log:[],fx:[],mor:[0,0],luck:[0,0],bg:'k_snow',active:null};C.active=C.stacks[0];C.sides.forEach(s=>s.cast=false);return C.stacks};
   const o={};let S=mk();await castSpell(0,'wurzel',S[2].c);o.wurzel=reach(S[2]).size;
-  S=mk();await castSpell(0,'watschn',S[2].c);const n1=S[0].n;await attack(S[0],S[2],false);o.watschn=S[0].n===n1;
   S=mk();S[0].t='moos';S[0].hp=U.moos.hp;await castSpell(0,'schlaf',S[2].c);o.schlaf1=!!S[2].buffs.schlaf;await attack(S[0],S[2],false);/* Moos schlägt nur einmal zu (Klingentänzerin zweimal: der Geweckte darf dann zurückschlagen) */o.schlaf2=!S[2].buffs.schlaf&&S[0].n===10;
   S=mk();await castSpell(0,'rabenruf',S[0].c);const rb=C.stacks.find(s=>s.sum);o.raben=rb?rb.t+':'+rb.n:'-';
   S=mk();const p2=pool(S[2]),p4=pool(S[4]),p3=pool(S[3]);await castSpell(0,'lawine',S[2].c);o.lawine=[p2-pool(S[2]),p3-pool(S[3]),p4-pool(S[4])];
@@ -2156,7 +2155,7 @@ T('bergelfen: alle zehn Bergzauber wirken (Wurzeln, Watschn, Schlaf, Raben, Lawi
   S=mk();const q2=pool(S[2]),q4=pool(S[4]);await attack(S[1],S[2],true);o.chain=[q2-pool(S[2])>0,q4-pool(S[4])>0];
   S=mk();S[1].t='stern';S[1].shots=12;const r3=pool(S[3]),r4=pool(S[4]);await attack(S[1],S[2],true);o.split=[r3>pool(S[3]),r4>pool(S[4])];
   S=mk();S[0].t='moos';S[0].hp=5;o.mana=h.mana;C=null;return o});
- eq(r.wurzel,0,'Wurzelgriff: Trupp kann laufen');ok(r.watschn,'Watschn: Gegner schlug zurück');ok(r.schlaf1&&r.schlaf2,'Bergschlaf');eq(r.raben.split(':')[0],'raben','Rabenruf');ok(+r.raben.split(':')[1]>=13,'zu wenig Raben: '+r.raben);
+ eq(r.wurzel,0,'Wurzelgriff: Trupp kann laufen');ok(r.schlaf1&&r.schlaf2,'Bergschlaf');eq(r.raben.split(':')[0],'raben','Rabenruf');ok(+r.raben.split(':')[1]>=13,'zu wenig Raben: '+r.raben);
  ok(r.lawine[0]===120&&r.lawine[1]>0&&r.lawine[2]===0,'Lawine trifft nur die Reihe (auf Schnee 1,5-fach): '+r.lawine);eq(r.stein[0],2,'Versteinern 2 Runden');ok(r.stein[1]<r.stein[2]*0.6,'Stein nimmt halben Schaden: '+r.stein);
  ok(r.nebel[1]<r.nebel[0]*0.6&&!r.nebel[2],'Bergnebel: '+r.nebel);eq(r.foehn.join(),'2,-1','Föhn');ok(r.gluehen,'Alpenglühen');eq(r.arnika.join(),'9,16','Arnika heilt, belebt niemanden');
  ok(r.chain[0]&&r.chain[1],'Blitz springt nicht über: '+r.chain);ok(r.split[0]&&r.split[1],'Lichtsplitter: '+r.split)});

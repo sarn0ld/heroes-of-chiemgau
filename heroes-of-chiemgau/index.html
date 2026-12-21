@@ -456,7 +456,6 @@ const SP={
  nebel:{n:'Bergnebel',l:1,cost:6,i:'🌫️',tg:'massE',el:1,d:'Gegnerische Schützen treffen nur halb so hart'},
  wurzel:{n:'Wurzelgriff',l:1,cost:6,i:'🌱',tg:'enemy',el:1,d:'Ein gegnerischer Trupp kann nicht laufen'},
  arnika:{n:'Arnika',l:1,cost:5,i:'🌼',tg:'ally',el:1,d:'Heilt 20×Macht+15 TP, belebt niemanden'},
- watschn:{n:'Watschn',l:1,cost:5,i:'👋',tg:'enemy',el:1,d:'Der Gegner schlägt in dieser Runde nicht zurück'},
  rabenruf:{n:'Rabenruf',l:2,cost:12,i:'🐦',tg:'summon',el:1,d:'Ruft 3×Macht+4 Raben aufs Feld'},
  schlaf:{n:'Bergschlaf',l:2,cost:12,i:'💤',tg:'enemy',el:1,d:'Ein gegnerischer Trupp schläft, bis er getroffen wird'},
  foehn:{n:'Föhn',l:2,cost:12,i:'🌬️',tg:'massA',el:1,d:'Eigene Truppen schneller, Gegner schlechtere Moral'},
@@ -729,7 +728,7 @@ function makeHero(owner,f,x,y,big,want){
  const u=F.units,army=emptyArmy();
  if(!big&&want&&want.army)want.army.forEach((x,i)=>army[i]={t:x.t,n:x.n});else if(!big)tavArmy(f).forEach((x,i)=>army[i]=x);else{army[0]={t:u[0],n:ri(18,26)};army[1]={t:u[1],n:ri(7,10)};army[2]={t:u[2],n:ri(3,5)}}
  const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};h.sk=starterSk(h);h.mana=maxMana(h);h.mp=maxMp(h);
- if(cls==='mage')h.spells.push(pick(f==='elves'?['nebel','wurzel','arnika','watschn']:['arrow','bless','haste','stone','slow']));
+ if(cls==='mage')h.spells.push(pick(f==='elves'?['nebel','wurzel','arnika']:['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
 }
 
@@ -2622,7 +2621,7 @@ async function attack(a,d,ranged){
  if(ranged&&U[a.t].split&&a.n>0){const o=C.stacks.filter(e=>e.side!==a.side&&e.n>0&&e!==d).sort((x,y)=>hDist(x.c,d.c)-hDist(y.c,d.c)).slice(0,2);for(const e of o){const z=Math.max(1,Math.round(calcDmg(a,e,true)*0.5)),k=applyDmg(e,z);fx(e.c,`✨-${z}`,'#fff6b0');clog(`✨ Lichtsplitter treffen ${U[e.t].n}: ${z} Schaden${k?`, ${k} fallen`:''}.`)}}/* Sternseherin */
  if(!ranged){await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*(1-p);a.ay=y0+(y1-y0)*0.35*(1-p)});delete a.ax;delete a.ay}
  await cpause(150);
- if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet&&!slept&&!d.buffs.watschn&&!d.buffs.versteinern){d.ret=true;/* Schlafende, Steine und Geohrfeigte schlagen nicht zurück */
+ if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet&&!slept&&!d.buffs.versteinern){d.ret=true;/* Schlafende und Steine schlagen nicht zurück */
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*p;d.ay=y1+(y0-y1)*0.3*p});hit(d,a,false,true);
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*(1-p);d.ay=y1+(y0-y1)*0.3*(1-p)});delete d.ax;delete d.ay;await cpause(120)}
  if(U[a.t].dbl&&!a.dbl2&&a.n>0&&d.n>0&&(!ranged||a.shots>0)){a.dbl2=true;try{await attack(a,d,ranged)}finally{a.dbl2=false}}
@@ -2648,7 +2647,6 @@ function spellText(sp,h){const S=SP[sp],a=h?spellAmt(sp,h):null,d=h?spellPower(h
   nebel:`Nebel zieht auf: gegnerische Schützen treffen ${n(d,'Zaubermacht + 1')} Runden lang nur halb so hart.`,
   wurzel:`Wurzeln halten einen gegnerischen Trupp fest: er kann ${n(h?Math.min(3,d):null,'bis zu 3')} Runden lang nicht laufen (zuschlagen und schießen geht).`,
   arnika:`Heilt eine eigene Einheit um ${n(a,'20 × Zaubermacht + 15')} Trefferpunkte. Gefallene kommen nicht zurück.`,
-  watschn:`Eine schallende Watschn: der gegnerische Trupp schlägt in dieser Runde nicht zurück.`,
   rabenruf:`Ein Schwarm von ${n(a,'3 × Zaubermacht + 4')} Raben kommt dir zu Hilfe und kämpft bis zum Ende des Kampfs mit.`,
   schlaf:`Ein gegnerischer Trupp schläft ein – bis er getroffen wird, höchstens ${n(d,'Zaubermacht + 1')} Runden. Schlafende schlagen nicht zurück.`,
   foehn:`Warmer Fallwind: eigene Truppen +2 Tempo für ${n(d,'Zaubermacht + 1')} Runden, die Gegner verlieren 1 Moral.`,
@@ -2667,7 +2665,7 @@ function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
 async function castSpell(si,sp,c){
  const sd=C.sides[si],h=sd.hero,S=SP[sp];const tg=spellTargets(si,sp,c);if(!tg.length)return;
  h.mana-=S.cost;sd.cast=true;
- clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse',arnika:'heal',lawine:'impact',wurzel:'curse',schlaf:'curse',versteinern:'curse',watschn:'hit'}[sp]||'buff');
+ clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse',arnika:'heal',lawine:'impact',wurzel:'curse',schlaf:'curse',versteinern:'curse'}[sp]||'buff');
  if(S.tg!=='summon')for(const t of tg)fx(t.c,S.i,'#fff','s_'+sp);
  await cpause(350);
  const amt=spellAmt(sp,h),dur=spellPower(h)+1;
@@ -2688,7 +2686,6 @@ function bergZauber(si,sp,tg,amt,dur){
  for(const t of tg){
   if(sp==='arnika'){const b=pool(t);setPool(t,Math.min(t.n*U[t.t].hp,b+amt));fx(t.c,`+${pool(t)-b}`,'#7f7')}
   else if(sp==='lawine'){const z=Math.round(amt*(String(C.bg||'').includes('snow')?1.5:1)),k=applyDmg(t,z);if(!C.fast&&t.n<=0)sfx('death',0.15);fx(t.c,`-${z}`,'#cfe8ff');clog(`  ${uI(t.t)} ${U[t.t].n}: ${z} Schaden${k?`, ${k} gefallen`:''}.`)}
-  else if(sp==='watschn')t.buffs.watschn=1;
   else if(sp==='gluehen')t.buffs.gluehen=1;
   else if(sp==='versteinern')t.buffs.versteinern=2;
   else if(sp==='wurzel')t.buffs.wurzel=Math.min(3,dur);
@@ -2703,7 +2700,7 @@ function aiBergWert(si,sp,s,en,amt){const S=SP[sp],first=C.stacks.find(x=>x.n>0)
  if(sp==='lawine'){if(!en)return 0;const y=hxy(s.c)[1];return C.stacks.filter(x=>x.n>0&&x.side!==si&&hxy(x.c)[1]===y).reduce((t,x)=>t+cv(x),0)}
  if(sp==='arnika')return en?0:Math.min(amt,s.n*U[s.t].hp-pool(s))/U[s.t].hp*U[s.t].aiv;
  if(!en||U[s.t].boss&&(sp==='schlaf'||sp==='versteinern'))return 0;
- if(sp==='wurzel')return s.buffs.wurzel||U[s.t].shots?0:stackVal(s)*0.1;if(sp==='watschn')return s.buffs.watschn||U[s.t].shots?0:stackVal(s)*0.05;
+ if(sp==='wurzel')return s.buffs.wurzel||U[s.t].shots?0:stackVal(s)*0.1;
  if(sp==='schlaf')return s.buffs.schlaf?0:stackVal(s)*0.2;if(sp==='versteinern')return s.buffs.versteinern?0:stackVal(s)*0.3;return 0}
 async function aiCast(si){
  const sd=C.sides[si],h=sd.hero;if(!h||sd.cast)return;
@@ -2829,7 +2826,7 @@ function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
- for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;if(id==='mage3'&&(F.mageMax||2)<3)continue;/* Gilde III nur bei den Bergelfen */list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:F.mageMax===3&&id==='mage1'?{d:'Helden lernen 3 Bergzauber (aus Bergnebel, Wurzelgriff, Arnika, Watschn) und tanken hier Mana auf'}:F.mageMax===3&&id==='mage2'?{d:'Helden lernen 2 Bergzauber (aus Rabenruf, Bergschlaf, Föhn)'}:{})})}/* Horde: nur ein Zauber */return list}/* Horde: nur Magiergilde I */
+ for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;if(id==='mage3'&&(F.mageMax||2)<3)continue;/* Gilde III nur bei den Bergelfen */list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:F.mageMax===3&&id==='mage1'?{d:'Helden lernen 3 Bergzauber (Bergnebel, Wurzelgriff, Arnika) und tanken hier Mana auf'}:F.mageMax===3&&id==='mage2'?{d:'Helden lernen 2 Bergzauber (aus Rabenruf, Bergschlaf, Föhn)'}:{})})}/* Horde: nur ein Zauber */return list}/* Horde: nur Magiergilde I */
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
  if(id[0]==='d'){const k=+id.slice(1)-1;t.av[k]+=U[FAC[t.f].units[k]].grow}

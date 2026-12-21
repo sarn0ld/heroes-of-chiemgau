@@ -463,3 +463,5 @@ mit der „Schlafenden Hexe“. Nur mit Erweiterung nach Süden: Steinernes Meer
 
 
 **Rollentausch gewählt (Spieler, 21.12.2026):** Entgegen dem Beschluss vom 20.12. tauschen Leo und Lina nun doch die Plätze. Lina ist die herzliche Diplomatin (rund 300, jung, neugierig auf Fremde, vor 40 Jahren in Julebär verliebt) und spielt II und VII; Leo (Mitte vierzig, tätowierter Streifen über den Augen, Porträt `leo_i`) lehrt im Zauberwald den Rabenruf; Laura lehrt den Wurzelgriff; Reihenfolge in VI Laura, Leo, Tobis Mutter, Lina kommt dort nicht vor. Beide Helden lernen die Zauber. Lina: `lina_p` mit deutlich mehr Oberweite, nicht freizügiger als `lina_r`. Dialoge: `entwuerfe/kampagne2-dialoge/tausch/GEWAEHLT-TAUSCH.md`.
+
+**Lina gewählt (Spieler, 21.12.2026):** `lina_v` = `lina_t` mit der Taille aus `lina_r` (von Hand zusammengesetzt). Die Watschn ist gestrichen, auch im Spiel.

@@ -44,11 +44,11 @@ Funktionen, alte Karten unverändert); neue Kampagnen bekommen die KI-Regeln Umw
 | Zuzanne | `zuzanne_g` | Kriegerin, groß, frech, Hornbrille, dunkelblond-brünett | Wächterin I; spielbar III und VII | Kriegerin; Brille: +2 Wissen (vorhanden) |
 | Fenja | `fenja_f` | Wildhüterin, klein, kräftig, tätowiert, Kater Lue und Kamek | Wächterin Prolog und I; spielbar III und VII | Jägerin; Kater: Sagentiere schließen sich eher an |
 | Loni | `loni_c` | Bogenschützin, ernst, wortkarg | Wächterin I (schießt Juli den Hut weg), III, IV (Nordsteig); Verbündete VII; Schlusswort g8 | Jägerin (vorhanden) |
-| Lina | `lina_p` (Fassung mit mehr Oberweite folgt) | herzliche Diplomatin, rund 300 (für Elfen jung), neugierig auf Fremde und fremde Kulturen; vor 40 Jahren in Julebär verliebt; hell rotblond, rote Kapuzenrobe | Brief I; spielbar II und VII | Magierin; Enzian: +1 Wissen |
+| Lina | `lina_v` (lina_t, Taille aus lina_r) | herzliche Diplomatin, rund 300 (für Elfen jung), neugierig auf Fremde und fremde Kulturen; vor 40 Jahren in Julebär verliebt; hell rotblond, rote Kapuzenrobe | spielbar II und VII | Magierin; Enzian: +1 Wissen |
 | Laura | `laura_c` | Heilerin auf der Insel im Königssee (Wurzelgriff) | Lehrmeisterin VI; Verbündete VII | – |
 | Tobis Mutter | `tobis_mutter_c` | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI; Verbündete VII (die Alten greifen endlich ein) | – |
 
-**Rollentausch (Spieler, 21.12.2026):** Leo und Lina tauschen die Plätze – Lina spielt II und VII, Leo lehrt den Rabenruf, Laura den Wurzelgriff; Reihenfolge in VI Laura → Leo → Tobis Mutter, Lina kommt in VI nicht vor. Dialoge: `entwuerfe/kampagne2-dialoge/tausch/GEWAEHLT-TAUSCH.md`. Bei Brief I prüfen, ob er zu Lina als Diplomatin passt.
+**Rollentausch (Spieler, 21.12.2026):** Leo und Lina tauschen die Plätze – Lina spielt II und VII, Leo lehrt den Rabenruf, Laura den Wurzelgriff; Reihenfolge in VI Laura → Leo → Tobis Mutter, Lina kommt in VI nicht vor. Dialoge: `entwuerfe/kampagne2-dialoge/tausch/GEWAEHLT-TAUSCH.md`.
 
 **Freunde:** Juli (spielbar I und VII, Computergegner in II), David und Julebär (spielbar VI und VII), Arne und Stefan (Briefe; kommen im Finale an Tag 2
 **persönlich** als verbündete Computerpartei mit Rittern und Ogern).
@@ -86,7 +86,6 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | I | Bergnebel | gegnerische Schützen treffen nur halb so hart |
 | I | Wurzelgriff | ein gegnerischer Trupp kann nicht laufen |
 | I | Arnika | heilt einen Trupp, belebt niemanden |
-| I | Watschn (von David erfunden) | der Gegner schlägt in dieser Runde nicht zurück |
 | II | Rabenruf | ruft einen Schwarm Raben aufs Feld |
 | II | Bergschlaf | ein gegnerischer Trupp schläft, bis er getroffen wird |
 | II | Föhn | eigene Truppen schneller, Gegner schlechtere Moral |
@@ -94,7 +93,7 @@ Falls es Romantik braucht: Lina und Julebär, Zuzanne und Juli, Laura und Arne, 
 | III | Versteinern | ein gegnerischer Trupp ist zwei Runden lang Stein |
 | III | Alpenglühen | alle eigenen Truppen treffen eine Runde mit voller Wucht |
 
-  Symbole: `entwuerfe/bergelfen/zauber/` (Watschn: `watschn_c`). Vorschlag: In der Kampagne lehren die Gilden der Elfen nur die übrigen Zauber. **Wurzelgriff, Rabenruf und Bergschlaf** sind die drei alten Hüterzauber
+  Symbole: `entwuerfe/bergelfen/zauber/`. Vorschlag: In der Kampagne lehren die Gilden der Elfen nur die übrigen Zauber. **Wurzelgriff, Rabenruf und Bergschlaf** sind die drei alten Hüterzauber
   und kommen erst in Kapitel VI von den Lehrmeisterinnen. Im freien Spiel stehen sie später normal in der Gilde. „Echo“ ist gestrichen.
 
 ## 4. Karten
@@ -170,7 +169,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
   Leo gibt den Hinweis auf Tobis Mutter) und Bergschlaf (Tobis Mutter hoch am Berg, ohne Prüfung nach Davids verstottertem Kompliment, f6). Reihenfolge der
   Zauber laut Tobis Mutter und Knappe (f8): erst die Wurzeln, dann die Raben, dann der Schlaf. **Niederlage:** David oder Julebär fällt.
 - **Spannung:** kein Nachschub; jede Woche besetzen Ritter des Kaisers einen weiteren Pass; zwei Helden, drei weit entfernte Orte.
-- **Übernahme:** Davids Entwicklung mit den drei Zaubern und der Watschn. Stufengrenze 7. Beide Helden lernen die drei Zauber. **Offen:** Die Watschn hat ohne f7 keinen Anlass mehr (Szene vom Spieler gestrichen) – neue Stelle finden oder Zauber weglassen.
+- **Übernahme:** Davids und Julebärs Entwicklung mit den drei Zaubern. Stufengrenze 7. Beide Helden lernen die drei Zauber. Die Watschn ist gestrichen (Spieler, 21.12.2026: passt nicht dazu) – auch aus dem Spiel entfernt.
 - **Texte:** f1, f2, f4, f5, f9, f6, f8 (f3 und f7 entfallen).
 
 ### Kapitel VII – Die Schlacht am Birnbaum (etwa 55 Minuten)
