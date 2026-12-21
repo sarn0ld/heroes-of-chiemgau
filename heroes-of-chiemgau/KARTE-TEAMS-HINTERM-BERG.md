@@ -277,7 +277,7 @@ Offen: die große Messung mit den neuen Wachen (Mitte, Siege je Fraktion, Mensch
   39 740 → 34 764 (Pass-Boss zu Beginn: normal 22 077, schwer/brutal 26 983).
 - **Boss ab 2,2, inzwischen 2,1:** `AI_BOSS_F` 2,0 → 2,2 (gilt für beide Bergkarten, siehe `KARTE-HINTERM-BERG.md`). Danach auf
   Wunsch des Spielers auf 2,1 gesenkt – die Schwelle gilt auch für das veröffentlichte „Hinterm Berg“, deshalb nur ein kleiner
-  Schritt. Die Messungen in diesem Dokument sind mit 2,2 gerechnet; **2,1 wird noch nachgemessen.** Sonst an der KI nichts.
+  Schritt. Die Messungen der „Wachen der Mitte“ sind mit 2,2 gerechnet; mit 2,1 ist nach dem Umbau der Ecken gemessen (Abschnitt „Messung“). Sonst an der KI nichts.
 - **Zufallsfolge unverändert:** mit festem Zufall sind Täler, Gelände, Helden und alle Objekte außerhalb der Mitte sowie die
   Plätze in der Mitte gleich wie vorher (geprüft auf normal, schwer, brutal); `CAMP_FP` und die anderen Karten unberührt.
 - Tests: „Wachen der Mitte …“ (fünf verschiedene Einheiten je Viertel, jede höchstens viermal, vier Wachen gleich stark bis auf
@@ -499,6 +499,15 @@ Start).
 - Die vier Wachen sind nur am Start gleich stark: Wachstum rundet je Stapel auf, auf „normal“ an Tag 43 Seraph 21 456 gegen
   Einhorn 17 688.
 - Sind alle 65 anderen Namen samt Nachfahren vergeben, steht in der Taverne rechts doch ein Freund (praktisch unerreichbar).
+- **Nach „Ecken und Diagonalen“, Boss ab 2,1** (zwei Läufe je 96 Partien, 4 Teams × 2, Computer normal, bis Tag 100; der zweite
+  mit `LOS=1`): Pass-Boss fällt Ø Tag 28 / 28 (mit 2,2: 30, mit 2,0: 26), Festung Ø Tag 39 / 41 (frühestens 27 / 28), erste Mine
+  der Mitte Ø Tag 25 / 25, Minen der Mitte Tag 35: 4,9 / 4,9, Tag 50: 8,1 / 8,3 von 12; Minen im Tal Tag 14: 5,7 (vorher 5,5).
+  Je Tal 24/21/27/28 % und 30/22/27/21 %; Stärke je Startort Tag 14: 94–105 % und 96–106 %; Talhälften bei der Stärke Tag 14
+  97 : 103 % im ersten und 102 : 98 % im zweiten Lauf (wechselnde Richtung = Zufall; Siege je Hälfte sind im Team-Modus immer
+  gleich, weil beide Hälften eines Tals ein Team sind). Völker 25/24/26 % und 27/26/21 % (Königreich/Grabesbund/Horde).
+  Innere Brücke fällt jetzt vor der äußeren (Ø Tag 8 und 12, vorher 11 und 8) – nicht untersucht, vermutlich weil im Tal Dinge
+  gerückt sind. Nicht gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal, ob Computer Bucht und
+  Plattform besuchen.
 
 ## Offen
 
