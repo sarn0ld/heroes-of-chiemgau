@@ -211,6 +211,12 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 
 1. ~~Bilder auswählen und Dialoge festlegen~~ – erledigt (21.12.2026).
 2. Noch fehlende Bilder malen (siehe 8), dann das Volk der Bergelfen als viertes Volk bauen, zuerst nur für Tests sichtbar; Paarungen messen.
+   **Stand 21.12.2026: Volk gebaut** (Schlüssel `elves`, `FAC.elves.hid` = noch nicht wählbar; Einheiten `zirbe … geist` mit Ausbau `…2`, `raben`;
+   Gilde I–III (`mage3` nur bei `mageMax:3`) lehrt nur die Bergzauber (`SP` mit `el:1`, `SPE(l)`), alle anderen Gilden und Kartenfunde nur die alten (`SPK()`);
+   Wirkung in `bergZauber`, KI in `aiBergWert`; Sonderfähigkeiten `chain` (Blitz springt über), `split` (Lichtsplitter), `regen` (Mooshüter), `magic` (Eulenreiterin);
+   Heldinnen in `FAC.elves.names` mit Eigenheiten Kriegerin, Heilerin, Enzian, Kater). Wilde Kreaturen und Kartenzauber werden nie aus den Bergelfen ausgelost (`el`),
+   damit Zufalls- und Kampagnenkarten gleich bleiben. Tests: `node tests/run.js bergelfen`; Paarungen: `FS=kingdom,covenant,stronghold,elves node tests/duell.js 50 "" elves-kingdom,kingdom-elves`.
+   Die Werte sind ein erster Wurf und werden nach den Duellen abgestimmt.
 3. Karte „Berchtesgadener Land“ bauen, je Kapitel ein Bild des Ausschnitts zur Freigabe.
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
