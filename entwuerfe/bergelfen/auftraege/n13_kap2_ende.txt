@@ -1,0 +1,11 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den Untersberg mit dem Knappen (Malstil, Berg und Licht so übernehmen); das zweite zeigt Juli, einen bärtigen Holzfäller im rot-schwarz karierten Hemd mit Hosenträgern und Axt (ohne Hut malen: zerzaustes dunkles Haar); das dritte zeigt Lina, eine junge Bergelfe mit hell rotblondem Haar im roten Kapuzengewand.
+
+Bilder:
+1. raben_heer — früher Morgen am Fuß des Untersbergs, im Holzfällerlager (Zelte, gestapelte Stämme, Baumstümpfe): Im Vordergrund steht Juli mit gesenkter Axt neben der Elfe Lina, beide schauen betroffen nach links. Von dort marschiert in langen Reihen ein übermächtiges Heer auf der Straße heran – Hellebarden, blau-weiße Banner, Reiter mit Lanzen, Staub –, dahinter Trupps von Holzknechten mit Äxten und Sägen. Man spürt: Die beiden können nichts mehr aufhalten.
+2. raben_neun — Abenddämmerung, derselbe Hang des Untersbergs, jetzt völlig kahl geschlagen: nur Baumstümpfe und liegende Stämme, ein letzter Baum fällt gerade. Am rotgrauen Himmel fliegen genau NEUN Raben (gut zählbar) in einer kleinen Gruppe vom Berg weg auf einen fernen dunklen Bergwald zu, über dem ein schwaches bläuliches Leuchten liegt. Wehmütige Stimmung, viel Himmel.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
