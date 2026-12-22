@@ -1889,9 +1889,9 @@ T('ki: hinterm berg – Pass-Boss erst ab 2,1-facher Stärke (mit Heldenbonus, 2
   c.start=b.n;const mon=G.objs.find(o=>o.type==='mon'&&!o.boss),m0=mon.n;UI.sim=true;const wachs=[];for(const d of [7,14,21,28]){G.day=d;newDay();wachs.push(b.n)}c.wachs=wachs.join();c.monWachs=mon.n>m0+2;b.n=c.start;/* Bosse wachsen nur jede zweite Woche (Tag 15, 29), andere Kreaturen jede */
   const army=(f,k)=>{const a=emptyArmy(),n=Math.max(1,Math.ceil(f*base/k/U.wraith.aiv));for(let i=0;i<k;i++)a[i]={t:i?'skel2':'wraith',n:i?Math.ceil(n*U.wraith.aiv/U.skel2.aiv):n};return a};
   h.army=army(1.2,1);c.zuSchwach=objValue(h,b,P);h.army=army(3.2,1);c.stark=objValue(h,b,P);
-  /* Schwelle AI_BOSS_F = 2,1 (12/2026, vorher 2,0, zwischenzeitlich 2,2): Armee so wählen, dass die Stärke mit Heldenbonus 1,97–2,05- bzw. 2,15–2,3-fach ist (der Bonus ist in q schon drin, der ausgeloste zweite Held spielt hier keine Rolle) */
-  {let f21=null,f23=null;for(let f=1;f<4&&!(f21&&f23);f+=0.005){h.army=army(f,1);const q=armyStr(h.army,h)/base;if(!f21&&q>1.97&&q<2.05)f21=[f,q];if(!f23&&q>2.15&&q<2.3)f23=[f,q]}
-   h.army=army(f21[0],1);c.f21=[+f21[1].toFixed(3),objValue(h,b,P)];h.army=army(f23[0],1);c.f23=[+f23[1].toFixed(3),objValue(h,b,P)]}
+  /* Schwelle AI_BOSS_F = 2,1 (12/2026, vorher 2,0, zwischenzeitlich 2,2): Armee aus lauter kleinen Einheiten Stück für Stück vergrößern – die größte knapp unter 2,1 und die kleinste knapp darüber
+     (Stärke mit Heldenbonus, der steckt in q schon drin). Beide liegen so eng an der Schwelle, dass auch 2,05 und 2,2 auffallen */
+  {const mit=n=>{h.army=emptyArmy();h.army[0]={t:'skel',n};return armyStr(h.army,h)/base};let n=1;while(mit(n)<2.1)n++;const q1=mit(n-1);c.f21=[+q1.toFixed(3),objValue(h,b,P)];const q2=mit(n);c.f23=[+q2.toFixed(3),objValue(h,b,P)]}
   G.day=1;c.cap1=aiHeroCap(p);G.day=2;c.cap2=aiHeroCap(p);G.map='chiemgau';c.capCG=aiHeroCap(p);G.map='hinterm';
   /* Gold zurückhalten: 3000 Gold, Held unterwegs – die Stadt baut nicht alles weg, sondern heuert den zweiten an */
   G.day=3;t.b.tavern=1;t.built=false;/* Taverne steht (baut die KI als Zweites); heute darf noch gebaut werden – das Gold fürs Anheuern bleibt trotzdem */h.x=t.x+3;h.y=t.y;P.res.gold=3000;const n0=G.heroes.filter(x=>x.owner===p).length;aiTownTurn(t);c.angeheuert=G.heroes.filter(x=>x.owner===p).length-n0;
@@ -1909,7 +1909,7 @@ T('ki: hinterm berg – Pass-Boss erst ab 2,1-facher Stärke (mit Heldenbonus, 2
  eq(r.start,6,'Boss auf normal');eq(r.wachs,'6,7,7,8','Boss wächst nur jede zweite Woche');ok(r.monWachs,'andere Kreaturen wachsen nicht mehr jede Woche');
  ok(r.passFrei,'Pass nicht gerade');eq(r.vorn,1,'Feld vor dem Boss');eq(r.hinten,0,'Feld hinter dem Boss gilt als erreichbar');eq(r.ohneBoss,1,'ohne Boss nicht erreichbar');
  eq(r.zuSchwach,0,'Boss mit 1,2-facher Stärke (mit Heldenbonus unter 2,1) angegriffen');ok(r.stark>=15000,'Boss mit 3,2-facher Stärke kein wichtiges Ziel: '+r.stark);
- eq(r.f21[1],0,'Boss mit '+r.f21[0]+'-facher Stärke angegriffen (erst ab 2,1)');ok(r.f23[1]>=15000,'Boss mit '+r.f23[0]+'-facher Stärke kein wichtiges Ziel: '+r.f23[1]);
+ ok(r.f21[0]>2.055&&r.f21[0]<2.1&&r.f23[0]>=2.1&&r.f23[0]<2.15,'Test: Probearmeen zu weit weg von der Schwelle: '+r.f21[0]+' / '+r.f23[0]);eq(r.f21[1],0,'Boss mit '+r.f21[0]+'-facher Stärke angegriffen (erst ab 2,1)');ok(r.f23[1]>=15000,'Boss mit '+r.f23[0]+'-facher Stärke kein wichtiges Ziel: '+r.f23[1]);
  eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2');eq(r.capCG,1,'andere Karte unverändert');eq(r.angeheuert,1,'zweiter Held nicht angeheuert');
  ok(r.planM&&r.planB,'nicht gebündelt');eq(r.ohne,null,'gebündelt, obwohl es nicht reicht');eq(r.allein,null,'gebündelt, obwohl der Haupt-Held allein reicht');eq(r.leicht,null,'leicht bündelt')});
 const SPL2=['bolt','heal','inferno'];/* die starken Zauber (Stufe 2) */
@@ -2438,6 +2438,14 @@ T('teams hinterm berg: Einrichtung bietet die Karte an, 8 Plätze, vier Teams zu
  eq(r.fr.t.join(),'human,ai,ai,ai,ai,ai,ai','Freunde: Platz 2 ein Mensch');eq(r.fr.tm.join(),'2,3,4,1,2,3,4','Freunde: Teams')});
 /* „Teams hinterm Berg“: acht Plätze (Spieler 1 Mensch, sieben Computer), feste Spieler-Listen für die Kartentests */
 const TB8=JSON.stringify([{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},...['covenant','stronghold','kingdom','covenant','stronghold','kingdom','covenant'].map(f=>({ai:true,fac:f,diff:'normal'}))]);
+/* Fingerabdruck von „Teams hinterm Berg“ bei fester Saat: Gelände und Art und Lage aller Objekte (Inventar, Wächter, Städte). Neu eintragen nur, wenn die Karte absichtlich geändert wurde
+   (terrTeamberg, landmarksTB, HB_INV, TB_…-Werte, neue Objekte) – vorher ansehen, was sich verschoben hat; schlägt er ohne Kartenänderung an, ist etwas aus Versehen verrutscht (z. B. rechnet landmarksTB nicht mehr mit den Wegkosten vor den Bodenarten, TB.boden) */
+const TB_FP='3dac9d88';
+T('teams hinterm berg: gleiche Saat ergibt dieselbe Karte – Fingerabdruck über Gelände, Art und Lage aller Objekte unverändert',async pg=>{
+ const r=await pg.evaluate(`(()=>{const alt=Math.random,eins=()=>{let sa=4711;Math.random=()=>{sa=sa+0x6D2B79F5|0;let t=Math.imul(sa^sa>>>15,1|sa);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  window.HB_FEST=1;try{__start({map:'teamberg',players:${TB8}})}finally{Math.random=alt;delete window.HB_FEST}const str=G.terr.join('')+'|'+G.objs.map(o=>[o.type,o.t||o.kind||o.a||o.sp||'',o.n||o.amt||'',o.x,o.y].join()).join(';');
+  let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};return [eins(),eins()]})()`);
+ eq(r[0],r[1],'zweimal gebaut, verschieden');eq(r[0],TB_FP,'Fingerabdruck geändert – Karte verschoben')});
 T('teams hinterm berg: 113×113, Festung genau in der Mitte, acht gleiche Startorte – jede Vierteldrehung und die Spiegelung jedes Tals bilden Gelände, Täler, Hälften und Objekte aufeinander ab',async pg=>{
  const r=await pg.evaluate(`(()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;
   const W=G.W,H=G.H,own=TB.own,halb=TB.halb,towns=G.objs.filter(o=>o.type==='town'),fort=towns.find(t=>t.name==='Reit im Winkl');
@@ -2810,6 +2818,80 @@ T('ki: teams hinterm berg – Regeln der Bergkarten: zweiter Held ab Tag 2, Pass
  ok(r.berg,'bergKarte() gilt nicht');eq(r.cap1,1,'Heldengrenze Tag 1');eq(r.cap2,2,'Heldengrenze Tag 2 (zweiter Held)');
  eq(r.torW,4,'Tor-Wächter');eq(r.boss.join(),'ok,ok,ok,ok,ok,ok,ok,ok','Pass-Boss je Talstadt (Sitz 0–7, Tor schon frei)');eq(r.festung,null,'für die Festung in der Mitte wird ein Boss angesteuert');
  eq(r.gar[0],'00000000','Startgarnison auf normal');eq(r.gar[1],'01111111','brutale Startgarnison nur bei den Computern')});
+/* Computer ohne Stadt (AI_HEIMATLOS): Karte nur mit Städten; alle gehören Spieler 1 (Mensch) und sind stark bewacht, der Computer (Platz 2) hat nur noch einen schwachen Helden.
+   o.leer/o.schwach: Index der (nach Weg sortierten) Stadt, die leer bzw. nur mittelstark bewacht ist; o.wache: übermächtiger Held des Menschen steht daneben */
+const HEIM=`window.__heim=(o={})=>{let sa=o.saat||4711;Math.random=()=>{sa=sa+0x6D2B79F5|0;let t=Math.imul(sa^sa>>>15,1|sa);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ __start({diff:o.diff||'hard',players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne',team:1},{ai:true,fac:'covenant',team:2},{ai:true,fac:'stronghold',team:2}]});UI.sim=true;UI.autoplay=true;G.day=40;
+ G.objs=G.objs.filter(x=>x.type==='town');const me=G.heroes.find(h=>h.owner===0),e=G.heroes.find(h=>h.owner===1),v=G.heroes.find(h=>h.owner===2);G.heroes=[me,e,v];
+ me.army=emptyArmy();me.army[0]={t:'dragon',n:300};v.army=emptyArmy();v.army[0]={t:'spear',n:1};v.mp=0;e.army=emptyArmy();e.army[0]={t:'spear',n:20};
+ for(const t of G.objs){t.owner=0;t.gar=emptyArmy();t.gar[0]={t:'dragon',n:50}}
+ const P=findPaths(e),L=G.objs.filter(t=>P.dist[idx(t.x,t.y)]<Infinity&&!heroAt(idx(t.x,t.y))).sort((a,b)=>P.dist[idx(a.x,a.y)]-P.dist[idx(b.x,b.y)]);
+ if(o.leer!=null)L[o.leer].gar=emptyArmy();if(o.schwach!=null)L[o.schwach].gar[0].n=o.n||20;
+ const neben=t=>{let b=-1;for(const [dx,dy] of D8){const i=idx(t.x+dx,t.y+dy);if(inMap(t.x+dx,t.y+dy)&&TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)&&(b<0||P.dist[i]>P.dist[b]))b=i}return b};/* auf der abgewandten Seite */
+ const w=neben(L[o.leer!=null?o.leer:0]);me.x=w%G.W;me.y=(w/G.W)|0;return {me,e,v,L}};
+ window.__tag=async p=>{newDay();G.players.forEach(P=>P.out=false);const m=G.players[0];m.ai=true;/* niemand muss den Kampf steuern */await aiTurn(p);m.ai=false};`;
+T('ki: Computer ohne Stadt – 6 Tage wie bisher, ab dem 7. Tag zur nächsten leeren Stadt, auch wenn ein Übermächtiger daneben steht; danach Zähler wieder 0',async pg=>{
+ await pg.evaluate(HEIM);
+ const r=await pg.evaluate(async()=>{const out={};
+  const lauf=async(grenze,tage)=>{const s=__heim({leer:1,diff:'hard'}),alt=typeof AI_HEIMATLOS==='number'?AI_HEIMATLOS:null;if(alt!=null&&grenze)AI_HEIMATLOS=grenze;const weg=[];let n=0;for(;n<tage;n++){await __tag(1);weg.push(s.e.x+','+s.e.y);if(s.L[1].owner===1)break}if(alt!=null)AI_HEIMATLOS=alt;return {s,weg,n:n+1}};
+  out.ohne=(await lauf(9999,6)).weg.join(' ');const a=await lauf(0,6);out.mit=a.weg.join(' ');out.z6=G.players[1].ohneStadt;out.stadt6=G.objs.some(o=>o.type==='town'&&o.owner===1);
+  /* am 7. Tag läuft er wirklich los: bis dahin wie ohne Regel, dann in einem Zug mindestens einen halben Tagesmarsch näher an die leere Stadt */
+  for(const [k,g] of [['los7',0],['aus7',9999]]){const s=await lauf(g,6);const weit=()=>aiHeimatWege(s.s.e).dist[idx(s.s.L[1].x,s.s.L[1].y)],d0=weit(),al=AI_HEIMATLOS;if(g)AI_HEIMATLOS=g;await __tag(1);AI_HEIMATLOS=al;out[k]=s.s.L[1].owner===1?9999:Math.round(d0-weit());out.z7=G.players[1].ohneStadt||0}
+  const b=await lauf(0,25);out.tage=b.n;out.genommen=b.s.L[1].owner;out.zahl=G.players[1].ohneStadt||0;out.andere=b.s.L.filter((t,i)=>i!==1&&t.owner!==0).length;out.mensch=G.players[0].ohneStadt||0;
+  const d=[];for(const diff of ['easy','normal','brutal']){const s=__heim({leer:1,diff});let n=0;while(n<25&&!G.objs.some(o=>o.type==='town'&&o.owner===1)){await __tag(1);n++}d.push(s.L[1].owner)}out.stufen=d.join();return out});
+ eq(r.mit,r.ohne,'Verhalten in den ersten 6 Tagen verändert');ok(!r.stadt6,'Test: Stadt schon vor dem 7. Tag genommen');ok(r.los7>=700,'läuft am 7. Tag nicht los (näher an die Stadt: '+r.los7+')');ok(r.aus7<700,'Test: auch ohne Regel am 7. Tag losgelaufen ('+r.aus7+')');eq(r.genommen,1,'leere Stadt nicht genommen');ok(r.tage>=7,'schon an Tag '+r.tage);
+ eq(r.z6,6,'Zähler nach 6 Tagen');eq(r.zahl,0,'Zähler nach der Eroberung');eq(r.andere,0,'andere Städte erobert');eq(r.mensch,0,'Zähler beim Menschen');eq(r.stufen,'1,1,1','leere Stadt auf leicht/normal/brutal')},{timeout:60000});
+T('ki: Computer ohne Stadt – keine leere Stadt: greift die am schwächsten verteidigte an (nicht die nächste), auch klar unterlegen, und fällt; Schonfrist gilt weiter',async pg=>{
+ await pg.evaluate(HEIM);
+ const r=await pg.evaluate(async()=>{const s=__heim({schwach:2}),K=[],_b=battle;battle=async(a,d)=>{K.push(d.ref.name);return _b(a,d)};let n=0;while(n<30&&G.heroes.includes(s.e)){await __tag(1);n++}battle=_b;
+  const o={K,ziel:s.L[2].name,lebt:G.heroes.includes(s.e),n,raus:!G.heroes.some(h=>h.owner===1)&&!G.objs.some(t=>t.owner===1)};
+  if(typeof aiHeimatZiel==='function'){const q=__heim({leer:1});G.day=5;const z=aiHeimatZiel(q.e);/* Schonfrist: alle Städte gehören jemandem */o.frist=z?objAt(z.i)&&objAt(z.i).type==='town':false;q.L[2].owner=-1;const z2=aiHeimatZiel(q.e);o.neutral=!!z2&&objAt(z2.i)===q.L[2];
+   /* leere Stadt wird unterwegs besetzt, eine andere leer: am 7. Tag dreht er um, ab dem 14. bleibt er dabei */const um=n=>{const q=__heim({leer:1});G.players[1].ohneStadt=n;aiHeimatZiel(q.e);q.L[1].gar[0]={t:'dragon',n:50};q.L[3].gar=emptyArmy();return q.L.indexOf(objAt(aiHeimatZiel(q.e).i))};o.um=um(7)+','+um(14)}return o});
+ ok(!r.lebt&&r.raus,'Held lebt nach '+r.n+' Tagen noch (versteckt sich)');ok(r.n>=7,'zu früh: Tag '+r.n);eq(r.K.join(),r.ziel,'angegriffene Stadt');ok(!r.frist,'Stadt in der Schonfrist als Ziel');ok(r.neutral,'neutrale Stadt ist während der Schonfrist kein Ziel');eq(r.um,'3,1','Ziel nach Besetzung am 7. / 14. Tag')},{timeout:60000});
+T('ki: Computer ohne Stadt – Städte von Verbündeten sind kein Ziel; Menschen, Kampagne und Tutorial sind nicht betroffen',async pg=>{
+ await pg.evaluate(HEIM);
+ const r=await pg.evaluate(async()=>{const s=__heim({leer:0}),out={};s.L[0].owner=2;s.L[1].gar=emptyArmy();let n=0;while(n<30&&s.L[1].owner!==1){await __tag(1);n++}out.verb=s.L[0].owner;out.feind=s.L[1].owner;
+  /* ohne leere fremde Stadt: die nächste und einzige leere gehört dem Verbündeten – sie darf trotzdem nicht das Ziel sein */
+  {const v=__heim({leer:0});v.L[0].owner=2;G.players[1].ohneStadt=7;const z=aiHeimatZiel(v.e),t=z&&objAt(z.i);out.zielVon=t&&t.type==='town'?t.owner:-9}
+
+  const q=__heim({leer:0});for(const t of G.objs)t.owner=2;G.objs[0].owner=0;for(let i=0;i<8;i++)newDay();q.me.army[0].n=1;const los=typeof aiHeimatlos==='function'?aiHeimatlos:()=>false,tag=typeof aiOhneStadtTag==='function'?aiOhneStadtTag:()=>{};out.bed=los(1);G.players[1].ai=false;out.mensch=los(1);newDay();out.mz=G.players[1].ohneStadt||0;
+  out.camp=[];let geg=0;for(const c in CAMP)for(let m=0;m<CAMP[c].ms.length;m++){try{campBuild(c,m,{})}catch(e){out.camp.push(c+m+': '+e.message);continue}UI.sim=true;const f=G.players.map((P,i)=>i).filter(i=>G.players[i].ai&&!G.objs.some(o=>o.type==='town'&&o.owner===i));geg+=f.length;for(let d=0;d<8;d++)tag();
+   G.players.forEach((P,i)=>{if(P.ohneStadt!=null)out.camp.push(c+m+' zählt');P.ohneStadt=20;if(los(i))out.camp.push(c+m+' aktiv')})}out.geg=geg;return out});
+ eq(r.verb,2,'Stadt des Verbündeten');eq(r.zielVon,0,'Ziel, wenn nur die Stadt des Verbündeten leer ist: Besitzer');eq(r.feind,1,'leere feindliche Stadt nicht genommen');ok(r.bed,'Test: Regel greift nicht');ok(!r.mensch&&r.mz===0,'Mensch betroffen');ok(r.geg>0,'Test: keine Kampagnengegner ohne Stadt');eq(r.camp.join('; '),'','Kampagne/Tutorial')},{timeout:60000});
+T('ki: Computer ohne Stadt – Zähler übersteht Speichern/Laden und den Online-Weg; alter Stand ohne Wert beginnt bei 0',async pg=>{
+ await pg.evaluate(HEIM);
+ const r=await pg.evaluate(async()=>{__heim({leer:1});for(let i=0;i<5;i++)newDay();const o={z:G.players[1].ohneStadt};o.st=parseState(stateStr()).players[1].ohneStadt;o.on=sanitizeState(JSON.parse(stateStr())).players[1].ohneStadt;
+  UI.sim=false;UI.autoplay=false;autoSave();A.menu();G=null;A.resume();await sleep(300);o.laden=G.players[1].ohneStadt;
+  UI.sim=true;UI.autoplay=true;delete G.players[1].ohneStadt;o.alt=typeof aiHeimatlos==='function'&&aiHeimatlos(1);await aiTurn(1);newDay();o.neu=G.players[1].ohneStadt;return o});
+ eq(r.z,5,'Zähler');eq(r.st,5,'stateStr/parseState');eq(r.on,5,'sanitizeState');eq(r.laden,5,'nach Weiterspielen');ok(!r.alt,'alter Stand sofort betroffen');eq(r.neu,1,'alter Stand beginnt nicht bei 0')});
+T('ki: Computer ohne Stadt – teams hinterm berg: kein Weg außen herum → greift die Wächter an; zwei Helden auf dem schmalen Steig versperren sich nicht; nach einer Eroberung wieder normales Verhalten',async pg=>{
+ const r=await pg.evaluate(`(async()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});UI.sim=true;UI.autoplay=true;const p=1,e=G.heroes.find(h=>h.owner===p),out={};G.day=40;const own=TB.own,W=G.W,start=idx(e.x,e.y),tal=own[start];
+  for(const o of G.objs)if(o.type==='town')o.owner=own[idx(o.x,o.y)]===tal?7:0;G.players.forEach((P,i)=>{P.team=i===1||i===7?1:2});/* im eigenen Tal nur Verbündete, feindliche Städte hinter Brücke, Tor und Boss */
+  G.heroes=G.heroes.filter(h=>h===e||h.owner===0);const me=G.heroes.find(h=>h.owner===0);const f=G.objs.find(o=>o.type==='town'&&o.owner===0);me.x=f.x;me.y=f.y;e.army=emptyArmy();e.army[0]={t:'spear',n:5};
+  const K=[],_b=battle;battle=async(a,d)=>{K.push(d.kind);return _b(a,d)};G.players[p].ohneStadt=7;const z=typeof aiHeimatWege==='function'?aiHeimatWege(e):null;out.zu=!z||G.objs.filter(o=>o.type==='town'&&o.owner===0).every(o=>z.dist[idx(o.x,o.y)]===Infinity);
+  let n=0;while(n<20&&G.heroes.includes(e)){G.players[0].ai=true;await aiTurn(p);newDay();n++}G.players[0].ai=false;battle=_b;out.K=K.join();out.lebt=G.heroes.includes(e);
+  /* Steig: der hintere Held ist zuerst dran */
+  __start({map:'teamberg',players:${TB8}});UI.sim=true;UI.autoplay=true;G.day=40;const a=G.heroes.find(h=>h.owner===p),b=JSON.parse(JSON.stringify(a));b.id=99999;b.name='Zweiter';G.objs=G.objs.filter(o=>o.type==='town');for(const o of G.objs){o.owner=0;o.gar=emptyArmy();o.gar[0]={t:'dragon',n:200}}
+  const m2=G.heroes.find(h=>h.owner===0);G.heroes=[m2,a,b];const st=TB.steig.map(([x,y])=>idx(x,y)),PS=findPaths(Object.assign({},a,{x:st[0]%W,y:(st[0]/W)|0})),dt=o=>PS.dist[idx(o.x,o.y)],t=G.objs.reduce((x,y)=>dt(y)<dt(x)?y:x);t.gar=emptyArmy();/* leere Stadt in derselben Talhälfte */
+  const PT=findPaths(Object.assign({},a,{x:t.x,y:t.y})),l=st.slice().sort((x,y)=>PT.dist[y]-PT.dist[x]);
+  a.x=l[0]%W;a.y=(l[0]/W)|0;b.x=l[1]%W;b.y=(l[1]/W)|0;out.eng=findPaths(a).dist[idx(t.x,t.y)]===Infinity;m2.x=G.W-1;m2.y=G.H-1;a.mp=maxMp(a);b.mp=maxMp(b);G.players[p].ohneStadt=7;const v0=idx(a.x,a.y);await aiTurn(p);out.a=idx(a.x,a.y)!==v0;
+  let k=0;while(k<25&&t.owner!==p){newDay();await aiTurn(p);k++}out.stadt=t.owner;out.zahl=G.players[p].ohneStadt||0;out.normal=typeof aiHeimatlos!=='function'||!aiHeimatlos(p);delete window.HB_FEST;return out})()`);
+ ok(r.zu,'Test: feindliche Stadt frei erreichbar');ok(/^mon/.test(r.K),'Wächter nicht angegriffen: '+r.K);ok(!r.lebt,'Held lebt noch');ok(r.eng,'Test: Held versperrt den Steig nicht');ok(r.a,'hinterer Held bleibt stehen');eq(r.stadt,1,'leere Stadt nicht genommen');ok(r.zahl===0&&r.normal,'Zähler nicht zurückgesetzt')},{timeout:90000});
+T('ki: Computer ohne Stadt – zwei eigene Helden mit entgegengesetzten festen Zielen stehen sich im ein Feld breiten Pass gegenüber: nach höchstens drei Tagen gehen beide weiter, ohne zu pendeln',async pg=>{
+ const r=await pg.evaluate(`(async()=>{window.HB_FEST=1;__start({map:'teamberg',players:${TB8}});delete window.HB_FEST;UI.sim=true;UI.autoplay=true;const p=1,W=G.W,out={};G.day=40;G.players.forEach((P,i)=>P.team=i===1?1:2);
+  G.objs=G.objs.filter(o=>o.type==='town');for(const o of G.objs){o.owner=0;o.gar=emptyArmy();o.gar[0]={t:'dragon',n:200}}
+  const me=G.heroes.find(h=>h.owner===0),a=G.heroes.find(h=>h.owner===p),b=JSON.parse(JSON.stringify(a));b.id=99999;b.name='Zweiter';G.heroes=[me,a,b];for(const h of [a,b]){h.army=emptyArmy();h.army[0]={t:'spear',n:5}}
+  /* Pass des Westtals: Felder nach Entfernung von der Festung; a steht zum Tal hin und will zur Festung, b umgekehrt */
+  const f=G.objs.find(o=>o.name==='Reit im Winkl'),pass=TB.own.findIndex((o,i)=>o>4&&TER[G.terr[i]].p),art=TB.own[pass];me.x=G.objs.find(o=>o!==f).x;me.y=G.objs.find(o=>o!==f).y;
+  a.x=f.x;a.y=f.y;const D=aiHeimatWege(a).dist,F=[];for(let i=0;i<W*G.H;i++)if(TB.own[i]===art&&TER[G.terr[i]].p&&D[i]<Infinity)F.push(i);F.sort((x,y)=>D[x]-D[y]);const m=F.length>>1,ib=F[m-1],ia=F[m];
+  a.x=ia%W;a.y=(ia/W)|0;b.x=ib%W;b.y=(ib/W)|0;me.x=0;me.y=0;const A0=aiHeimatWege(a).dist,t=G.objs.filter(o=>o!==f).reduce((x,y)=>A0[idx(y.x,y.y)]<A0[idx(x.x,x.y)]?y:x);
+  out.eng=findPaths(a).dist[idx(f.x,f.y)]===Infinity&&findPaths(b).dist[idx(t.x,t.y)]===Infinity;out.nah=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+  a.heimZiel=f.id;b.heimZiel=t.id;G.players[p].ohneStadt=14;out.felder=F.length;
+  const lebt=h=>G.heroes.includes(h);out.weg=[];out.z=[];let tag=0;out.frei=0;
+  while(tag<25&&(lebt(a)||lebt(b))){newDay();G.players.forEach(P=>P.out=false);G.players[0].ai=true;await aiTurn(p);G.players[0].ai=false;tag++;out.weg.push([a,b].map(h=>lebt(h)?h.x+','+h.y:'-').join(' '));out.z.push([a,b].map(h=>h.heimZiel===f.id?'f':h.heimZiel===t.id?'t':'?').join(''));
+   if(!out.frei&&idx(a.x,a.y)!==ia&&idx(b.x,b.y)!==ib)out.frei=tag}
+  out.tage=tag;out.lebt=lebt(a)||lebt(b);out.wechsel=out.z.filter((x,i)=>i&&x!==out.z[i-1]).length;const gesehen=[0,1].map(k=>out.weg.map(x=>x.split(' ')[k]).filter((x,i,l)=>x!=='-'&&x!==l[i-1]));out.zurueck=gesehen.some(l=>new Set(l).size!==l.length);return out})()`);
+ ok(r.eng&&r.nah===1,'Test: die beiden versperren sich nicht: '+JSON.stringify(r));ok(r.frei>0&&r.frei<=3,'stehen nach drei Tagen noch im Pass: '+JSON.stringify(r));ok(r.wechsel<=1&&!r.zurueck,'pendeln: '+JSON.stringify(r));ok(!r.lebt,'kommen nicht bei der Stadt an: '+JSON.stringify(r))},{timeout:60000});
 T('zufall: Einrichtung – je Größe gleich ein paar Computergegner, „Gigantisch“ als 5 gegen 5 vorbelegt, bis zu 9 Mitspieler und 10 Teams wählbar',async pg=>{
  const r=await pg.evaluate(async()=>{closeModal();A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(100);const pick=async k=>{document.querySelector('input[name=map][value=random]').checked=true;document.querySelector(`input[name=size][value=${k}]`).checked=true;A.ngMapNext();await sleep(150);
    const rows=nSlots().map(j=>$('#pt'+j)).filter(Boolean),ai=rows.filter(e=>e.value==='ai').length,teams=$('#pt0t').options.length;const tm=nSlots().filter(j=>$('#pt'+j).value==='ai').map(j=>+$('#pt'+j+'t').value);A.ngMapShow();await sleep(100);return {zeilen:rows.length,ai,teams,tm}};
@@ -2847,10 +2929,28 @@ T('darstellung: die Werkstatt malt die ganze Karte einmal klein mit Texturen –
 T('darstellung: im Hauptmenü wird die Karte hinter „Weiterspielen“ vorab gemalt und beim Weiterspielen übernommen – ein neues Spiel verwirft sie',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'hh'});closeModal();await sleep(1500);autoSave();G=null;C=null;layer=null;dropChunks();startScreen(false);
   let ok=false;for(let i=0;i<120&&!ok;i++){await sleep(100);ok=!!UI.preKey&&chunks.size>=4&&!!ovTex&&!WK.jobs.size}
-  const vor={pre:!!UI.preKey,n:chunks.size,ov:!!ovTex};const ov0=ovTex;A.resume();await new Promise(q=>requestAnimationFrame(q));const nach={n:chunks.size,ovGleich:ovTex===ov0&&ovTex._mk===mapKey(G)};
+  const vor={pre:!!UI.preKey,n:chunks.size,ov:!!ovTex,pf:!!FULL.g_pflaster||!!FULL.g_leite||'o_schneetanne' in IMGSRC};const ov0=ovTex;A.resume();await new Promise(q=>requestAnimationFrame(q));const nach={n:chunks.size,ovGleich:ovTex===ov0&&ovTex._mk===mapKey(G)};
   /* neues Spiel auf anderer Karte: vorab gemalte Kacheln dürfen nicht stehen bleiben */G=null;layer=null;startScreen(false);await sleep(300);__start({map:'chiemgau'});closeModal();await new Promise(q=>requestAnimationFrame(q));
   return {ok,vor,nach,neuOv:ovSrc()===ovTex}});
- ok(r.ok,'nicht vorab gemalt: '+JSON.stringify(r));ok(r.nach.n>=r.vor.n&&r.nach.n>=4,'vorab gemalte Kacheln beim Weiterspielen verworfen: '+JSON.stringify(r));ok(r.nach.ovGleich,'texturierte Übersicht nicht übernommen: '+JSON.stringify(r));ok(!r.neuOv,'neues Spiel zeigt die Übersicht der alten Karte: '+JSON.stringify(r))},{serial:true});
+ ok(r.ok,'nicht vorab gemalt: '+JSON.stringify(r));ok(!r.vor.pf,'Haberer & Habsburger lädt Texturen, die sie nicht braucht (Pflaster, Innleite, Schneetanne)');ok(r.nach.n>=r.vor.n&&r.nach.n>=4,'vorab gemalte Kacheln beim Weiterspielen verworfen: '+JSON.stringify(r));ok(r.nach.ovGleich,'texturierte Übersicht nicht übernommen: '+JSON.stringify(r));ok(!r.neuOv,'neues Spiel zeigt die Übersicht der alten Karte: '+JSON.stringify(r))},{serial:true});
+/* Kachel mit der eigenen Startstadt: Werkstatt gegen selbst gemalt; gross = Anteil stark abweichender Pixel, pflaster = Pflasterfelder um die Stadt. Scrollt hin und wartet, bis alles fertig ist */
+const STADTKACHEL=`window.__stadtkachel=async()=>{const t=G.objs.find(o=>o.type==='town'&&o.owner===0);centerOn(t.x,t.y);UI.lastSig=null;await sleep(1500);for(let i=0;i<120;i++){await sleep(100);if(!UI.pendingChunks&&layer&&!LJ&&!(WK&&(WK.jobs.size||WK.pend)))break}
+ const cx=Math.floor(t.x/CHK),cy=Math.floor(t.y/CHK);let key=null;for(const [k,c] of chunks){const [x,y]=k.split(',').map(Number);if(x===cx&&y===cy&&c instanceof ImageBitmap){key=k;break}}let pf=0;for(let y=t.y-1;y<=t.y+1;y++)for(let x=t.x-1;x<=t.x+1;x++)if(G.terr[idx(x,y)]==='pflaster')pf++;
+ const o={an:!!WK,key,pflaster:pf,tex:!!FULL.g_pflaster};if(!key)return o;const L=+key.split(',')[2],b=chunks.get(key),n=b.width,mal=f=>{const a=document.createElement('canvas');a.width=a.height=n;const g=a.getContext('2d');f(g);return g.getImageData(0,0,n,n).data};
+ const p1=mal(g=>{g.imageSmoothingQuality='high';g.setTransform(L,0,0,L,-cx*CHK*TS*L,-cy*CHK*TS*L);drawTerrainRegion(g,cx*CHK-1,cy*CHK-1,cx*CHK+CHK,cy*CHK+CHK)}),p2=mal(g=>g.drawImage(b,0,0));
+ let gross=0;for(let i=0;i<p1.length;i+=4)if(Math.abs(p1[i]-p2[i])+Math.abs(p1[i+1]-p2[i+1])+Math.abs(p1[i+2]-p2[i+2])>80)gross++;o.gross=gross/(n*n);return o};`;
+const stadtOk=r=>{ok(r.tex,'Textur g_pflaster nicht geladen: '+JSON.stringify(r));ok(r.an&&r.key,'keine Werkstatt-Kachel an der Stadt: '+JSON.stringify(r));ok(r.pflaster>=3,'kein Pflaster um die Stadt: '+JSON.stringify(r));ok(r.gross<0.002,'Werkstatt-Kachel weicht stark ab (fehlt ihr eine Textur?): '+JSON.stringify(r))};
+for(const [name,start] of [['teams hinterm berg',`__start({map:'teamberg',players:${TB8}})`],['Zufallskarte',`__start({map:'random',w:84,h:84})`]])
+T('darstellung: '+name+' – „Weiterspielen“ übernimmt die im Menü vorab gemalte Karte: die zusätzlichen Texturen (Pflaster …) sind schon da, nichts wird verworfen',async pg=>{
+ await pg.evaluate(`(async()=>{${start};closeModal();await sleep(500);autoSave()})()`);
+ await pg.goto(pg.url());await pg.waitForFunction(()=>typeof IMGSRC==='object'&&Object.keys(IMGSRC).every(k=>IMGSRC[k]!==null||IMGFAIL[k]),null,{timeout:15000});await pg.evaluate(START+STADTKACHEL);
+ const r=await pg.evaluate(async()=>{const steht=()=>!!UI.preKey&&chunks.size>=4&&!!ovTex&&!WK.jobs.size&&!WK.pend;let ruhig=0;for(let i=0;i<200&&ruhig<5;i++){await sleep(100);ruhig=steht()?ruhig+1:0}
+  const o={bereit:ruhig>=5,map:null,n:chunks.size,drop:0},vor=[...chunks],ov0=ovTex,d=dropChunks;window.dropChunks=(...a)=>{o.drop++;return d(...a)};
+  const t0=performance.now();A.resume();o.map=G.map;/* Zeit, bis die Karte steht: alle sichtbaren Kacheln da, und eine Sekunde lang wird nichts mehr verworfen */let s0=0;for(let i=0;i<250;i++){await sleep(20);if(!UI.pendingChunks&&layer&&!LJ&&!WK.jobs.size&&!WK.pend){if(!s0)s0=performance.now()}else s0=0;if(s0&&performance.now()-s0>1000)break}
+  o.ms=s0?Math.round(s0-t0):-1;o.weg=vor.filter(([k,c])=>chunks.get(k)!==c).length;o.ov=!!ov0&&ovTex===ov0;window.dropChunks=d;o.stadt=await __stadtkachel();return o});
+ console.log('   Weiterspielen',name,JSON.stringify(r));ok(r.bereit,'im Menü nicht vorab gemalt: '+JSON.stringify(r));eq(r.drop,0,'dropChunks nach „Weiterspielen“');eq(r.weg,0,'vorab gemalte Kacheln verworfen');ok(r.ov,'texturierte Übersicht verworfen');stadtOk(r.stadt)},{timeout:90000});
+T('darstellung: teams hinterm berg – die Kachel-Werkstatt malt das Pflaster an einer Talstadt genauso wie das Spiel selbst',async pg=>{
+ await pg.evaluate(STADTKACHEL);const r=await pg.evaluate(`(async()=>{__start({map:'teamberg',players:${TB8}});closeModal();G.fog[0].fill(1);UI.fogv++;return await __stadtkachel()})()`);stadtOk(r)},{timeout:60000});
 T('darstellung: auf der Kampagnenseite wird die Karte der laufenden Mission vorab gemalt; „Fortsetzen“ übernimmt Karte und Kacheln',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');campStart('maibaum',0);await sleep(800);for(let i=0;i<4;i++){closeModal();await sleep(150)}autoSave();G=null;C=null;layer=null;dropChunks();UI.preKey=null;UI.preG=null;
   campPage('maibaum');let ok=false;for(let i=0;i<120&&!ok;i++){await sleep(100);ok=!!UI.preKey&&!!UI.preG&&chunks.size>=2&&!WK.jobs.size}

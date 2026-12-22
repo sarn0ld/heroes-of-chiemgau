@@ -17,9 +17,12 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
 (async()=>{
   const b=await chromium.launch(),pg=await b.newPage();
   await pg.goto('file://'+DATEI);
-  /* Wann kam welche Neuerung? Erste Zeile im Git-Verlauf, die den CHANGELOG-Eintrag hinzufügt (braucht die volle Geschichte, sonst ohne Datum) */
-  const DAT={};try{let d=null;const log=require('child_process').execSync(`git log --reverse --format=@@%as -p -U0 -G'\\[[0-9]+,"' -- heroes-of-chiemgau/index.html`,{cwd:path.join(__dirname,'..'),maxBuffer:1<<28}).toString();
-    for(const l of log.split('\n')){if(l.startsWith('@@20')){d=l.slice(2,12);continue}if(l[0]==='+'&&!l.startsWith('+++'))for(const m of l.matchAll(/\[(\d+),"/g))if(!DAT[m[1]])DAT[m[1]]=d}}catch(e){console.warn('ohne Datum:',e.message)}
+  /* Wann kam welche Neuerung? Datum des Commits, der genau diesen Eintrag (Nummer und Text) eingeführt hat – nicht das erste Auftreten der Nummer: gestrichene Nummern werden neu vergeben (Nr. 164).
+     Es ist das Commit-Datum, nicht der Tag der Veröffentlichung: „main“ wird nur vorgespult (fast-forward), im Verlauf steht deshalb nicht, wann ein Commit dorthin kam. Braucht die volle Geschichte, sonst ohne Datum */
+  const DAT={};try{const log=require('child_process').execSync(`git log --reverse --format=@@%cs -p -U0 -G'\\[[0-9]+,"' -- heroes-of-chiemgau/index.html`,{cwd:path.join(__dirname,'..'),maxBuffer:1<<28}).toString();
+    let d=null,weg=new Set(),neu=new Set();const fertig=()=>{for(const k of neu)if(!weg.has(k))DAT[k]=d;weg=new Set();neu=new Set()};   /* steht ein Eintrag in alter und neuer Zeile, war er schon da */
+    for(const l of log.split('\n')){if(l.startsWith('@@20')){fertig();d=l.slice(2,12);continue}if(!/^[+-]/.test(l)||/^(\+\+\+|---) /.test(l))continue;for(const m of l.matchAll(/\[(\d+),("(?:[^"\\]|\\.)*")\]/g))(l[0]==='+'?neu:weg).add(m[1]+'|'+JSON.parse(m[2]))}
+    fertig()}catch(e){console.warn('ohne Datum:',e.message)}
   const W=await pg.evaluate((DAT)=>{
     const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
     const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+((typeof RNAME==='object'&&RNAME[k])||k)).join(', ');
@@ -84,9 +87,9 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     const hp=document.createElement('div');try{const alt=window.modal;window.modal=h=>{hp.innerHTML=h};A.help();window.modal=alt}catch(e){}
     hp.querySelectorAll('p,li').forEach(p=>{const x=txt(p.innerHTML);if(x.length>20)add('Anleitung: '+x.split(':')[0].slice(0,40),x,'anleitung')});
     /* Changelog: was wann neu kam */
-    const wann=n=>{const d=DAT[n];return d?' (am '+(+d.slice(8))+'.'+(+d.slice(5,7))+'.'+d.slice(0,4)+')':''};
-    for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}${wann(n)}: ${x}`,'neu');
-    add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+wann(n)+': '+x).join(' · ')}`,'daten');
+    const wann=(n,x)=>{const d=DAT[n+"|"+x];return d?' (am '+(+d.slice(8))+'.'+(+d.slice(5,7))+'.'+d.slice(0,4)+')':''};
+    for(const [n,x] of CHANGELOG)add('Neu Nr. '+n,`Änderung Nr. ${n}${wann(n,x)}: ${x}`,'neu');
+    add('Neueste Änderungen – zuletzt neu im Spiel, aktuell, Update',`Zuletzt neu im Spiel (neueste zuerst): ${CHANGELOG.slice(-6).reverse().map(([n,x])=>'Nr. '+n+wann(n,x)+': '+x).join(' · ')}`,'daten');
     /* Kampagne: nur Kapitelnamen und Ziele, keine Abläufe */
     for(const k in CAMP){if(k==='tut'||CAMP[k].hid)continue;/* noch nicht freigegebene Kampagnen kennt Helge nicht */const c=CAMP[k];(c.ms||[]).forEach((m,i)=>{const z=typeof m.goals==='object'&&m.goals?Object.values(m.goals).map(x=>String(x).replace(/\{tage\}/g,'wenigen Tagen').replace(/\{wipfelrest\}/g,'die übrigen Wipfel').replace(/\s*\{[^}]*\}/g,'')).join('; '):'';
       add('Kampagne Kapitel '+(i+1),`Kampagne „${txt(c.n)}“, Kapitel ${i+1}: „${txt(m.n)}“${z?'. Ziele: '+z:''}.`,'kampagne')})}

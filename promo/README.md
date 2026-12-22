@@ -26,6 +26,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `wasserburg-kneipentour.jpg` | Karte Wasserburg als Kneipentour-Flyer mit den acht Bars (vier in der Altstadt, vier am Südufer; Vorlage war die echte Spielkarte), unten die Armee der Untoten, bewusst ohne Helden |
 | `chiemgau-gruss.jpg` | Karte Chiemgau als alte Ansichtskarte „Gruß aus dem Chiemgau“: Wasserburg, Traunstein, Prien und Marquartstein rund um den Chiemsee, vier Heere aus Spieleinheiten laufen auf den See zu (bewusst ohne Burghausen und Rosenheim, die geografisch nicht zum Chiemgau zählen) |
 | `hinterm-berg-urlaub.jpg` | Karte Hinterm Berg als Tourismus-Plakat der 50er: „Urlaub in Reit im Winkl“ |
+| `teams-hinterm-berg-gruppenreise.jpg` | Karte Teams hinterm Berg als Geschwister-Plakat dazu: „Gruppenreise nach Reit im Winkl – Vier Täler. Acht Helden. Vier Bosse.“; vorn winken Juli und Arne, daneben Stefan und David im Zweierschlitten, Schild „Doppelzimmer frei! Ausgang nicht.“, die Festung mit Wachen am Tor (Vorlage war `hinterm-berg-urlaub.jpg` samt den vier Heldenporträts; vom Spieler aus zwei Entwürfen gewählt, 12/2026) |
 | `haberer-habsburger-laenderspiel.jpg` | Karte Haberer & Habsburger als Länderspiel Bayern – Österreich |
 | `brutal-wegweiser.jpg` | Schwierigkeit Brutal als Wanderwegweiser: „Für alle, denen schwer zu leicht ist.“ |
 | `rauhnaechte-perchten.jpg` | „Rauhnächte im Chiemgau“: Perchtenlauf und Wilde Jagd, Stil wie „Helden im Schnee“ |

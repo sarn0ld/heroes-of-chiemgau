@@ -460,6 +460,25 @@ Hälften übertragen (im Bodenarten-Block von `terrTeamberg`). Wegkosten wie Wie
 Textur wird für diese Karte geladen und an die Kachel-Werkstatt geschickt (`wkSync`). Auf Wunsch des Spielers nicht nachgemessen
 und nicht im Code-Review.
 
+## Zweite Probepartie des Spielers (12/2026): Verstecken in der Eckbucht, Computer ohne Stadt
+
+Partie auf dem Stand mit Ecken, Bodenarten, Pflaster und Tümpeln: der Spieler (Königreich, Kufstein) mit einem verbündeten
+Computer gegen sechs Computer, alle „schwer“; Sieg an Tag 68, 43 Kämpfe gewonnen, 3 verloren.
+
+- **Aufbau:** an Tag 15 gleichauf mit den Computern (48 000 gegen 24 000–47 000), Tag 24: 106 000 gegen höchstens 90 000;
+  Pass-Boss an Tag 25 (5,2-fach überlegen), Festung an Tag 27 (Garnison 34 763, 9 % Verlust).
+- **Mitte:** Die Computer nahmen sie selbst – erste Wache an Tag 15, 12 der 20 Wachen fielen im Kampf gegen Computer, 6
+  verschwanden ohne Kampf, 2 standen am Ende noch. Keine Einheit der Mitte in den Armeen des Spielers (kein Held mit Diplomatie).
+- **Boss-Schwelle 2,1:** drei Computer griffen ihren Boss mit 2,26- bis 2,40-facher Stärke an, alle gewannen, Verlust 44–66 %.
+- **Problem:** Ab Tag 45 war die Partie entschieden, dauerte aber bis Tag 68. Ein Computer hatte ab Tag 45 keine Stadt mehr;
+  seine zwei Helden saßen ab Tag 42 in der Eckbucht der Nordwest-Ecke (einer mit rund 88 000 Stärke 21 Tage reglos auf der
+  Alm, der andere pendelte auf dem Steig). Die Aussichtsplattform reicht nicht bis in die Bucht (rund 20 Felder entfernt,
+  Sicht 12). Ein weiterer Computer lief mit einem letzten Helden (662 Stärke) bis Tag 54 herum.
+- **Entscheidung des Spielers:** „Der Computer ohne Stadt soll nach 7 Tagen eine Stadt angreifen. Wenn verfügbar eine leere.“
+  Kampagnen und Tutorial ausgenommen („ist richtig“). Gebaut als KI-Regel für alle freien Karten und Stufen (`AI_HEIMATLOS`,
+  `AI_HEIMAT_FEST`, Zähler `P.ohneStadt`; Beschreibung und Messung in `MESSUNGEN.md` → „Sicherer Haltepunkt“). An der Karte
+  selbst wurde dafür nichts geändert.
+
 ## Messung
 
 `node tests/fairness-tb.js <Partien> [Stufe] [Höchsttag] [teams|ffa|zwei|solo]` – `teams` = 4 Teams × 2 abwechselnd ziehend
@@ -556,6 +575,37 @@ ausgelost; Stärke = Truppenstärke in % des Partie-Durchschnitts):**
   Völker im Endstand je 25 % Siege. Nicht neu gemessen: jeder gegen jeden, zu zweit im Tal, Menschen-Modell, schwer/brutal,
   ein Held mit Diplomatie.
 
+- **Veröffentlichter Stand nachgemessen** (12/2026, Stand c5de90c: Ecken, Bodenarten, Pflaster, Tümpel, Boss ab 2,1, Regel für
+  Computer ohne Stadt; je 96 Partien bis Tag 100, `JOBS=2 node tests/fairness-tb.js 96 <stufe> 100 <modus>`):
+
+  | Modus | beendet | Talhälften Siege | Hälften Stärke Tag 14 | je Tal West/Ost/Nord/Süd | Boss fällt (Ø Tag) | Festung fällt | erste Mine der Mitte | Minen der Mitte Tag 50 |
+  |---|---|---|---|---|---|---|---|---|
+  | 8 jeder gegen jeden, normal | 23 | 13 : 12 % | 98 : 102 % | 14/14/11/11 % | 33 (in 89 %) | 70 %, Tag 47 | Tag 30 | 3,5 |
+  | 2 Teams × 2, normal (1. Lauf) | 86 | 50 : 50 % | 104 : 96 % | 34/44/55/67 % | 29 | 88 %, Tag 44 | Tag 28 | 7,1 |
+  | 2 Teams × 2, normal (2. Lauf) | 78 | 50 : 50 % | 98 : 102 % | 42/54/54/53 % | 29 | 93 %, Tag 43 | Tag 28 | 7,4 |
+  | 4 Einzelne, je allein im Tal, normal | 37 | 24 : 26 % | 100 : 100 % | 24/32/24/20 % | 26 | 90 %, Tag 37 | Tag 24 | 5,5 |
+  | 4 Teams × 2, schwer | 73 | 25 : 25 % | 98 : 102 % | 26/18/26/30 % | 27 | 99 %, Tag 46 | Tag 27 | 5,1 |
+  | 4 Teams × 2, brutal | 82 | 25 : 25 % | 99 : 101 % | 23/30/23/24 % | 26 | 100 %, Tag 30 | Tag 31 | 2,9 |
+  | 4 Teams × 2, Menschen-Modell (`MENSCH=6,0.7,3`, schwer) | 62 | 25 : 25 % | 98 : 102 % | 26/29/16/29 % | 43 | 100 %, Tag 35 | Tag 65 (in 86 %) | 0,2 |
+
+  - **Talhälften und Startorte:** in jedem Modus gleich (Siege 50 : 50 bzw. 25 : 25, Stärke 96–104 %).
+  - **Siege je Tal** schwanken von Lauf zu Lauf, das vorn liegende Tal wechselt (Nord 16–31 %, Süd 20–30 % in den Team-Läufen).
+    Zu zweit je Seite sind nur zwei Täler besetzt (je Tal rund 50 Partien, ±7 Punkte): beide Läufe zusammen West 39 %,
+    Ost 49 %, Nord 55 %, Süd 60 % – West liegt in beiden Läufen hinten (34 und 42 %), am Rand des Zufallsbereichs. Die Täler sind
+    Feld für Feld gleich; wenn es kein Zufall ist, liegt es an der Himmelsrichtung, in der die Computer suchen, nicht am Gelände.
+    Nicht weiter verfolgt.
+  - **Jeder gegen jeden:** Nur ein Viertel der Partien endet bis Tag 100; die Festung fällt in 70 % (frühere Stände: 83–93 %).
+    An der Regel für Computer ohne Stadt liegt es nicht (Gegenlauf mit `SET="AI_HEIMATLOS=9999"`: 76 %, Tag 47, 22 beendet –
+    im Zufallsbereich) und auch nicht an der Boss-Schwelle (zusätzlich `AI_BOSS_F=2.0`: 75 %, Tag 47, 21 beendet) –
+    der Unterschied stammt also aus einem früheren Umbau (Wachen der Mitte, mehr Funde) oder ist Zufall; nicht weiter verfolgt. Die vorderen Plätze der Zugreihenfolge gewinnen öfter (Plätze 1–4 zusammen 56–62 % in den drei
+    Läufen; drei Viertel der Partien sind unbeendet, dort entscheidet bei Gleichstand an Städten die kleinere Nummer – wie vorher,
+    siehe „Zugreihenfolge“). Der Grabesbund baut als Computer weiter langsam auf (79 % Stärke an Tag 14).
+  - **Brutal:** Die Computer nehmen die Festung früh (Tag 30, frühestens 12) und lassen die Minen der Mitte länger liegen
+    (2,9 von 12 an Tag 50; normal 7–9).
+  - **Menschen-Modell:** Boss erst um Tag 43 (das Modell verlangt dreifache Übermacht), die Minen der Mitte fasst es kaum an
+    (0,2 von 12 an Tag 50). In der echten Partie des Spielers fiel der Boss an Tag 25 – für das Tempo zählt das echte Spiel.
+  - **Fraktionen:** im Team-Spiel 21–29 % Siege auf jeder Stufe, ohne festes Muster.
+
 ## Code-Review (12/2026, zweite Runde)
 
 **Geprüft und in Ordnung:** 57 Welten anderer Karten (Chiemgau, Haberer & Habsburger, Wasserburg, Hinterm Berg, Zufallskarten,
@@ -595,6 +645,34 @@ Start).
   Festung Ø Tag 39 (frühestens 25), erste Mine der Mitte Ø Tag 25, Minen der Mitte Tag 35 / 50: 4,8 / 8,5 von 12, Minen im Tal
   Tag 14: 5,7. Je Tal 31/27/20/22 %, Stärke je Startort Tag 14: 94–103 %, Talhälften 99 : 101 %, Völker 23/27/25 %
   (Königreich/Grabesbund/Horde). Tor fällt Ø Tag 12 (vorher 14), innere Brücke Tag 10, äußere Tag 13.
+- **Nach der Regel „Computer ohne Stadt greift an“** (96 Partien, 4 Teams × 2, Computer normal, bis Tag 100): 71 Partien
+  beendet (vorher 58–66), Ø 79 Tage; je Tal 25/26/29/20 %, Stärke je Startort Tag 14: 94–105 %, Talhälften 103 : 97 %,
+  Pass-Boss Ø Tag 29, Festung Ø Tag 40, erste Mine der Mitte Ø Tag 25; Völker 23/26/26 % (Königreich/Grabesbund/Horde).
+
+## Code-Review (12/2026, dritte Runde)
+
+**Geprüft und in Ordnung:** 0 schwarze Felder, wenn man jedes Feld betritt und alle Aussichtsorte besucht; alle acht Lagen gleich;
+die Karte ist dicht; 7 alte Spielstände laden; andere Karten und die KI sonst bitgleich; 22 Partien mit heimatlosen Computern ohne
+Fehler.
+
+**Behobene Befunde** (die Karte selbst ist unverändert):
+- **„Weiterspielen“:** Das Pflaster (auf Zufallskarten auch Innleite, dazu die Schneetanne) kam erst nach dem Laden und verwarf die im
+  Menü vorab gemalten Kacheln samt Übersicht. Jetzt lädt `menuPrewarm` diese Texturen zuerst (`kartenTex`, `UI.preMap`). Gemessen auf
+  einem ausgelasteten Rechner (Zeiten grob): vorher 3× `dropChunks` und 18 Kacheln weg, Karte steht nach 1,5–1,9 s (3 Läufe);
+  jetzt 0×, 0,6–1,2 s (8 Läufe).
+- **Zwei heimatlose Helden im Pass:** Mit entgegengesetzten festen Zielen versperrten sie sich gegenseitig den Weg und blieben stehen.
+  Jetzt übernimmt nach einem Tag der eine das Ziel des anderen (`aiHeimatZug`, `h.heimWart`).
+- **Testlücken:** Pass-Boss mit Probearmeen dicht unter und über 2,1 (rot bei 2,0, 2,05 und 2,2); Pflaster einer Talstadt aus der
+  Kachel-Werkstatt gegen selbst gemalt; Fingerabdruck der Karte bei fester Saat (`TB_FP`, fällt auf, wenn `TB.boden` nicht mehr
+  zählt); Stadt des Verbündeten als einzige leere; Losgehen genau am 7. Tag.
+- **Helge** nannte für neu vergebene Changelog-Nummern das Datum des ersten Auftretens der Nummer; jetzt das Commit-Datum genau dieses
+  Eintrags (Nummer und Text).
+
+**Bekannte Hinweise (nicht geändert):**
+- Die Kartenerzeugung dauert 15–45 % länger als vor Ecken, Bodenarten und Pflaster.
+- Beim Zeichnen entstehen mehr Übergangsstücke (596 → 829); am iPhone X nicht gemessen.
+- Die Regel für Computer ohne Stadt greift nicht, wenn es gar kein Ziel gibt: Schonfrist, ein Verbündeter versperrt den Pass, Blaufeld
+  (Wasserburg, nur per Fähre).
 
 ## Offen
 

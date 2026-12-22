@@ -264,7 +264,7 @@ await T('Merkzettel: nur an Wolpi Gerichtetes, ohne Absender; Unverstandenes eig
     await sag(e,'/wetter',G,wer);await sag(e,'/wetter@ChiemgauerBoteBot',G,wer);await sag(e,'Quak bims wurz',undefined,wer);await sag(e,'servus',undefined,wer);await sag(e,'x'.repeat(900),undefined,wer);
     const L=M.m.get('log'),U=M.m.get('unklar');gleich(L.map(x=>x.c+':'+x.a.split(':')[0]).join(' '),'g:stand g:analyse g:unklar g:unklar p:unklar p:plauder p:unklar');
     gleich(U.map(x=>x.q.slice(0,24)).join('|'),'Wolpi, quak bims wurz|/wetter@ChiemgauerBoteBo|Quak bims wurz|xxxxxxxxxxxxxxxxxxxxxxxx');wahr(U[3].q.length===300,'gekürzt');
-    const alles=JSON.stringify([L,U]);wahr(!/4711|geheimer_name|Vorname|beinand|Abend|-5/.test(alles),'kein Absender, kein Chat, nichts Ungerichtetes: '+alles);wahr(L.every(x=>Object.keys(x).join()==='t,c,q,a'),'nur vier Felder');
+    const alles=JSON.stringify([L,U]);wahr(!/4711|geheimer_name|Vorname|beinand|heute Abend|-5/.test(alles)/* „heute Abend“ statt „Abend“: abends heißt die Antwort auf „servus“ plauder:grussAbend – der Test war sonst jeden Abend rot */,'kein Absender, kein Chat, nichts Ungerichtetes: '+alles);wahr(L.every(x=>Object.keys(x).join()==='t,c,q,a'),'nur vier Felder');
     const hol2=async q=>worker.fetch(new Request('https://bot.test/log'+q),e,null);gleich((await hol2('')).status,403);gleich((await hol2('?k=falsch')).status,403);
     gleich((await worker.fetch(new Request('https://bot.test/log?k='),Object.assign({},e,{REPORT_KEY:''}),null)).status,403);
     const r=await hol2('?k='+e.REPORT_KEY),j=await r.json();gleich(r.status,200);gleich(j.log.length,7);gleich(j.unklar.length,4);gleich((await (await hol2('?nur=unklar&k='+e.REPORT_KEY)).json()).log.length,0);
