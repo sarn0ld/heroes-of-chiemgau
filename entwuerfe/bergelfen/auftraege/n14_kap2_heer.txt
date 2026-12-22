@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den Untersberg mit dem Knappen (Malstil, Berg und Licht so übernehmen, der Knappe kommt NICHT ins Bild); das zweite zeigt Juli, einen bärtigen Holzfäller im rot-schwarz karierten Hemd mit Hosenträgern und Axt (ohne Hut malen: zerzaustes dunkles Haar); das dritte zeigt Lina, eine junge Bergelfe mit hell rotblondem Haar im roten Kapuzengewand.
+
+Zwei Fassungen desselben Motivs:
+Früher Morgen am Fuß des Untersbergs, am Rand eines kleinen Holzfällerlagers (ein, zwei Zelte, gestapelte Stämme, Baumstümpfe). Im Vordergrund stehen Juli und die Elfe Lina nebeneinander, von schräg hinten oder von der Seite gesehen, und schauen still ins Tal hinunter. Juli hält seine Holzfälleraxt gesenkt neben sich: eine schlichte Axt mit GERADEM, langem Holzstiel und normalem Axtkopf, sauber und richtig gezeichnet (kein gebogener Stiel, keine Zieraxt). WEIT ENTFERNT im Tal, klein im Mittel- bis Hintergrund, zieht auf einer Straße ein Heer heran: eine einzelne lange Marschkolonne mit ein paar blau-weißen Bannern, Lanzenspitzen und etwas Staub – deutlich als Heer zu erkennen, aber NICHT riesig und nicht bildfüllend, es nimmt höchstens ein Fünftel des Bildes ein. Viel Landschaft und Morgenhimmel. Stimmung: ruhig und bedrückt – die beiden wissen, dass es zu spät ist.
+
+Bilder:
+1. raben_heer_b — wie beschrieben, das Heer kommt von links unten im Tal.
+2. raben_heer_c — wie beschrieben, etwas weiterer Bildausschnitt: die beiden Figuren kleiner (etwa halbe Bildhöhe), das Heer als dünne Linie auf der fernen Straße.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

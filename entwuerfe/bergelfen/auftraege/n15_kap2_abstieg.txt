@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den Knappen bei der Meldung vor dem schlafenden Kaiser in der Felsenhalle des Untersbergs. Den Knappen (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, kleine Laterne), den Kaiser (schlafend, Reifkrone, sehr langer weißer Bart, der um den runden Marmortisch gewickelt ist), die Halle und den Malstil genau übernehmen – beide müssen wiederzuerkennen sein. Das zweite Bild zeigt den Knappen noch einmal einzeln.
+
+Es soll ein NEUES Bild mit ANDERER Bildidee und anderem Blickwinkel werden, nicht dieselbe Szene noch einmal.
+
+Zwei Fassungen:
+1. raben_gelogen — Der Knappe hat seine Meldung schon gemacht und geht gerade wieder: Er ist groß im Vordergrund, von vorn gesehen, auf dem Weg zum Ausgang der Halle, die Laterne in der Hand, und schaut mit verlegenem, schuldbewusstem Schmunzeln zur Seite. Hinter seinem Rücken (für den Betrachter gut sichtbar) hält er eine einzelne schwarze Rabenfeder versteckt. Weit hinter ihm im Halbdunkel sitzt klein der schlafende Kaiser am Marmortisch, den Kopf auf die Hand gestützt, der Bart um den Tisch gewickelt. Warmes Laternenlicht vorn, kühles Dunkel hinten.
+2. raben_treppe — Der Knappe steigt mit der Laterne eine lange, in den Fels gehauene Wendeltreppe in den Berg hinab, von schräg oben gesehen. Oben, hinter ihm, ein Stück rotgrauer Abendhimmel im Felsentor, durch das neun kleine Raben davonfliegen; unten in der Tiefe ein warmer Schein aus der Halle, in der man klein den schlafenden Kaiser am Marmortisch erkennt. Der Knappe blickt über die Schulter zurück zum Himmel.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
