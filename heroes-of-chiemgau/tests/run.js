@@ -1977,7 +1977,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'4eec7f94',1:'65291562',2:'ab90cae4',3:'239b2d59',4:'3d3f3048'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'4eec7f94',1:'65291562',2:'ab90cae4',3:'239b2d59',4:'3d3f3048',5:'bd9e00fe'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
   UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
@@ -2130,6 +2130,32 @@ T('raben: Kapitel IV – Sisi mit Salzburg und Hallein, Paracelsus als zweiter H
  eq(r.ziel0,'Hole Bad Reichenhall zurück');eq(r.weg,'true,false','zum Hochthron führt nur der Nordsteig an Loni vorbei');
  ok(/^false\|.*Erst fehlt die dritte Salzstadt/.test(r.zuFrueh),'Hochthron vor der Stadt: Hinweis, kein Sieg: '+r.zuFrueh);eq(r.hall,'true,thron,hall,true','Bad Reichenhall zurück: neues Ziel');eq(r.ziel1,'Schlage die Wächterin am Nordsteig und erreiche den Hochthron');
  ok(/^false\|.*Wächterin am Nordsteig/.test(r.mitLoni),'solange Loni steht, kein Sieg: '+r.mitLoni);eq(r.loni,2,'Wortwechsel mit Loni');eq(r.sieg,'true|4|Sisi','Sieg am Hochthron, Sisis Entwicklung gespeichert');eq(r.schluss,'Der Knappe,Sisi,Der Kaiser,Sisi,Der Kaiser,Der Knappe','Schlussdialog')});
+T('raben: Kapitel V – der Kaiser ohne Stadt mit dem Heer der Bergritter, baut und wirbt nichts an, niemand schließt sich an; Sisi und die Elfen sind getrennte Gegner; fünf Städte = Sieg, fällt der Kaiser = verloren',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');closeModal();const said=[];const _cs=campSay;campSay=async a=>{for(const x of a||[])if(x.t&&!x.goal)said.push((x.s||x.as||'')+': '+x.t)};campStart('raben',5);for(let i=0;i<60&&!(G.camp.fired.includes('start')&&G.camp.goal.length);i++)await sleep(50);
+  const M=CAMP.raben.ms[5],g=G.camp,o={W:G.W,H:G.H,map:G.map,f:(()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)})()};
+  const ka=G.heroes.find(h=>h.name==='Der Kaiser'),ts=G.objs.filter(x=>x.type==='town'),si=G.heroes.find(h=>h.name==='Sisi');
+  o.pl=G.players.map(P=>[P.name,P.f,P.ai?1:0].join(':')).join();o.feinde=[ally(1,2),ally(0,1),ally(0,2)].join();o.kaiser=[ka.owner,ka.level,ka.army.filter(Boolean)[0].t,ka.cls,heroPerks(ka).length>0].join();
+  o.staedte=ts.length+':'+ts.filter(t=>t.owner===0).length+':'+ts.filter(t=>t.owner===1).length+':'+ts.filter(t=>t.owner===2).length+':'+ts.filter(t=>t.owner<0).length;o.besatzung=ts.every(t=>armyStr(t.gar)>5000&&t.keep===1);
+  o.ziel0=campGoalTxt();o.einheit=[U.bergritter.n,U.bergritter.f,U.bergritter.el,Object.keys(U).pop()].join();o.wild=G.objs.filter(x=>x.type==='mon'&&x.t==='bergritter').length;
+  const mo=G.objs.find(x=>x.type==='mon'&&U[x.t].f==='neutral'),md=monMood(ka,Object.assign({},mo,{n:1}));o.anschluss=md.kind;
+  /* gehört ihm eine Stadt, kann er dort nichts bauen, kaufen oder anheuern */
+  const t0=ts.find(t=>t.name==='Marktschellenberg');t0.owner=0;t0.gar=emptyArmy();t0.av=t0.av.map(()=>9);UI.town=t0.id;G.players[0].res={gold:99999,wood:99,ore:99,crystal:99};const b0=JSON.stringify(t0.b),a0=t0.av.join(),h0=G.heroes.length,bb=townBuilds(t0).find(b=>!t0.b[b.id]&&b.req.every(q=>t0.b[q]));
+  A.build(bb.id);A.recruit(0,3);A.hire(0);o.sperre=[JSON.stringify(t0.b)===b0,t0.av.join()===a0,G.heroes.length===h0,[...document.querySelectorAll('.toast')].some(t=>/wirbt nichts an/.test(t.innerText))].join();UI.town=null;
+  await campEv('towns');o.eine=[G.over,campGoalTxt()].join('|');
+  /* Glocken: erst dicht vor einer fremden Stadt */
+  o.fern=await campEv('nah');const z=ts.find(t=>t.name==='Bischofswiesen');const kx=ka.x,ky=ka.y;ka.x=z.x+2;ka.y=z.y;await campEv('nah');o.glocken=[g.fired.includes('glocken'),said.some(t=>/Warum läuten die/.test(t))].join();ka.x=kx;ka.y=ky;
+  const st=stateStr();
+  /* der Kaiser fällt */
+  const _sim=UI.sim;await campMust(ka);await sleep(100);o.gefallen=[G.over,g.why||G.camp.why,said.some(t=>/So steht es nicht in der Sage/.test(t)),campProgOf('raben').done.join()].join('|');closeModal();
+  G=parseState(st);G.over=false;for(const t of G.objs.filter(x=>x.type==='town'&&x.owner!==0).slice(0,3))t.owner=0;/* mit Marktschellenberg sind es vier */await campEv('towns');o.vier=G.over+':'+G.objs.filter(x=>x.type==='town'&&x.owner===0).length;G.objs.filter(x=>x.type==='town'&&x.owner!==0)[0].owner=0;await campEv('towns');await sleep(100);o.sieg=[G.over,campProgOf('raben').done.join(),said.slice(-1)[0].slice(0,26)].join('|');
+  closeModal();campSay=_cs;localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');return o});
+ eq(r.W+'×'+r.H+' '+r.map,'50×77 bgl');ok(CAMP_FP2[5]===null||CAMP_FP2[5]===r.f,'Fingerabdruck von Kapitel V geändert: '+r.f);
+ eq(r.pl,'Der Kaiser:kingdom:0,Sisi:covenant:1,Zuzanne:elves:1','Parteien');eq(r.feinde,'false,false,false','jeder gegen jeden');eq(r.kaiser,'0,12,bergritter,warrior,true','der Kaiser: Stufe 12, Krieger, Ritter des Berges');
+ eq(r.staedte,'8:0:3:3:2','acht Städte: keine für den Kaiser, drei Sisi, drei Elfen, zwei neutral');ok(r.besatzung,'jede Stadt hat eine feste Besatzung');eq(r.ziel0,'Nimm fünf Städte ein (0/5) – der Kaiser darf nicht fallen');
+ eq(r.einheit,'Ritter des Berges,neutral,1,bergritter','neue Einheit am Ende von U, nie ausgelost');eq(r.wild,0,'keine wilden Bergritter auf der Karte');ok(r.anschluss!=='join','niemand schließt sich an: '+r.anschluss);
+ eq(r.sperre,'true,true,true,true','in einer eroberten Stadt: nichts bauen, nichts kaufen, niemanden anheuern, Hinweis dazu');eq(r.eine,'false|Nimm fünf Städte ein (1/5) – der Kaiser darf nicht fallen');
+ eq(r.fern,false,'fern jeder Stadt läutet nichts');eq(r.glocken,'true,true','dicht vor der ersten Stadt: die Glocken');ok(/^true\|gefallen: Der Kaiser\|true\|$/.test(r.gefallen),'der Kaiser fällt = verloren: '+r.gefallen);
+ eq(r.vier,'false:4','vier Städte reichen nicht');eq(r.sieg,'true|5|Der Knappe: Fünf Städte. D','fünf Städte = Sieg')});
 T('raben: Kapitel I – Computer spielt beide Seiten 25 Tage fehlerfrei; die Elfen verlassen den Bannwald nicht',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',1,{});G.players[0].ai=true;const z=CAMP.raben.ms[1].aiZone[1],ox=CAMP.raben.ms[1].rect[0],oy=CAMP.raben.ms[1].rect[1];let aus=0,d0=0;
   const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};

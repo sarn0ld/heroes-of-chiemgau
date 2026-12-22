@@ -1,0 +1,11 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt die Felsenhalle mit dem schlafenden Kaiser am runden Marmortisch und seinem Knappen (Halle, Tisch, Knappe und Malstil so übernehmen); das zweite zeigt den Kaiser wach und zornig (so sieht er jetzt aus: mächtiger uralter Mann, zerzaustes weißes Haar, sehr langer weißer Bart, schlichte goldene Reifkrone, purpurroter Mantel mit goldener Scheibenfibel, fränkische Tracht um 800, fränkisches Schwert). Zeit um das Jahr 800: keine Wappen, keine Plattenrüstungen.
+
+Bilder:
+1. erz_wach — in der Felsenhalle: Der Kaiser ist aufgestanden und steht groß und breit vor dem Marmortisch, der endlos lange Bart schleift in Schlingen über den Boden und hängt noch um den Tisch. Er streckt fordernd die Hand aus; der kleine hagere Knappe (runde Filzkappe, rote Tunika, blaugrauer Mantel) schleppt ihm keuchend ein großes fränkisches Schwert in der Scheide heran. Im Hintergrund rappeln sich die Krieger auf (Spangenhelme, Rundschilde), Staub rieselt, Fackeln werden entzündet.
+2. erz_birnbaum — draußen auf einer weiten Ebene (dem Walserfeld) vor dem Untersberg, bei fahlem Abendlicht unter schwerem Himmel: Der Kaiser steht in voller Größe neben einem einzelnen dürren, blattlosen Birnbaum und hängt seinen großen runden Schild an einen kahlen Ast. Hinter ihm warten in langen Reihen seine Krieger mit Lanzen und Rundschilden. Kein einziger Rabe am Himmel. Ganz klein am Bildrand der Knappe, der sich die Hand vor die Stirn schlägt.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den Knappen am Untersberg in der Dämmerung aus Kapitel 4 (derselbe Berg, derselbe Standort, derselbe Malstil; der Knappe ist ein hagerer, sehr alter Mann mit runder Filzkappe, roter fränkischer Tunika, blaugrauem Mantel mit Scheibenfibel, Kerbholz und kleiner Laterne – wiedererkennbar, aber in anderer Haltung). Das zweite zeigt den Kaiser, der seinen Schild an den dürren Birnbaum auf dem Walserfeld hängt.
+
+Bilder:
+1. erz_still — Kapitel 6: früher, sehr stiller Morgen am Untersberg, blasses graues Licht, Nebel in den Tälern, der Himmel völlig leer – kein Rabe, kein Rauch, nichts bewegt sich. Der kahle Hang mit den Baumstümpfen liegt unter Raureif. Der Knappe steht im Vordergrund aufrecht und allein, hält aus alter Gewohnheit das Kerbholz und das Schnitzmesser bereit, um Raben zu zählen, und schaut ratlos in den leeren Himmel. Ganz klein und fern unten in der Ebene: der einzelne dürre Birnbaum mit dem runden Schild am Ast und die wartenden Reihen der Krieger daneben.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

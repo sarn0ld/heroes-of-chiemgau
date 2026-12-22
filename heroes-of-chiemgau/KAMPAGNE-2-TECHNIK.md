@@ -60,7 +60,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | II Lina und der Holzfäller | `bgl` Mitte/Westen | `pals` Raben, Zeitlimit mit `lateSay`, Heer per `h` am Ereignis, Julis Entwicklung aus I für den Computer | offen |
 | III Die Wette | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
 | IV Der Bart des Kaisers | `bgl` Norden (`rect:[0,0,49,48]`) | zwei Ziele nacheinander, Wächterin Loni (`stay`, `meet`), `on:'visit'` mit `after`/`missAfter` und `noHero`/`missHero` | **gebaut 22.12.2026** (Abschnitt „Kapitel IV“) |
-| V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'`, `must`, kein Anwerben | offen |
+| V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'` + `{staedte}`, `must`/`mustSay`, `ohneAnwerben`, `on:'nah'`, Einheit `bergritter`, Held „Der Kaiser“ (`KAISER_NAMEN`) | **gebaut 22.12.2026** (Abschnitt „Kapitel V“) |
 | VI Davids Lehre | `bgl` Süden | `learn`, Wochenereignisse mit `add`, `must`, `pals` | offen |
 | VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, `kaiser`, Epilog | offen |
 
@@ -154,6 +154,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Hochthron, `after:'hall'` mit Hinweis `missAfter`, `noHero:'Loni'` mit `missHero`; d5). Neue Bilder: `raben-berg-4` (Dämmerung, kein Rabe), `raben-bart` (drei Tropfen, dritte Windung),
   Porträt `der-kaiser` (`kaiser_a`, verschlafen; `kaiser_b` zornig liegt für Kapitel V bereit). **Messung (100 Partien, Modell; Sieg = Stadt einmal erobert und Loni geschlagen):**
   86 % Siege, Median Tag 31 (19–54), 8 Niederlagen, 6 offen bis Tag 60; Bad Reichenhall im Median an Tag 12. Sehr empfindlich: Elfen-Armeen +16 % → 75 %, +40 % oder KI „schwer“ → 6 %.
+- **Kapitel V „Der Kaiser räumt auf“ (gebaut 22.12.2026):** ganze Karte. Der Kaiser (Stufe 12, Krieger; `KAISER_NAMEN`, steht in keiner Taverne) startet am Hochthron mit einem festen Heer:
+  60 **Ritter des Berges** (neue Einheit `bergritter`, neutral, Stufe 5, `el` = nie ausgelost; Bild `einheiten/bergritter`), dazu Kreuzritter, Champions, Armbrustschützen, Zeloten.
+  Er hat keine Stadt (Startort Marktschellenberg wird wieder neutral), **baut, kauft und heuert nichts** (`ohneAnwerben`, `campSperre` in `A.build`/`recruit`/`hire`), niemand schließt sich an
+  (`noJoin` alle Völker). Fällt er, ist verloren (`must`, `campMust` nach jedem Kampf; `mustSay` – **der Satz des Knappen ist neu und nicht abgesegnet**). Gegner: Sisi (Salzburg, Hallein,
+  Bad Reichenhall) und die Elfen (Berchtesgaden, Zauberwald, Schöne Au) als getrennte Computer, dazu zwei neutrale Städte; jede Stadt hat eine feste Besatzung (`keep:1`).
+  Sieg: fünf Städte gleichzeitig (`on:'towns',n:5`, Zähler `{staedte}` im Ziel). e2 kommt, wenn der Kaiser zum ersten Mal dicht vor einer fremden Stadt steht (`on:'nah'`), e3 wenn Sisi
+  in Sicht kommt. Bilder: `raben-wach` (Anfang), `raben-birnbaum` (Ende). **Messung (100 Partien, Modell mit `MON=2.5`):** 90 % Siege, Median Tag 29 (21–29), 10-mal fällt der Kaiser;
+  sein Heer schrumpft von 81 600 auf im Median 59 800. Sehr steile Kante: Besatzungen ×4/Helden ×2,75 statt ×3,5/×2,5 → 38 %; mit den ersten kleinen Besatzungen verlor er gar nichts.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

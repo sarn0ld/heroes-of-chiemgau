@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist eine Einheit desselben Spiels (ein Kreuzritter) – davon Malstil, Blickrichtung, Größe im Bild und die leichte Aufsicht übernehmen. Das zweite zeigt die Felsenhalle des schlafenden Kaisers; im Hintergrund schlafen seine Krieger (Rundschilde, Spangenhelme) – SO sehen die neuen Einheiten aus.
+
+Neue Einheit „Ritter des Berges“: ein Krieger Kaiser Karls des Großen aus der Untersberg-Sage, der tausend Jahre im Berg geschlafen hat und nun wieder marschiert. Ganzkörper, Blick und Bewegung nach rechts, anatomisch korrekt, klare Silhouette, die Figur füllt etwa 85 % der Bildhöhe. Fränkische Bewaffnung um das Jahr 800: konischer Spangenhelm mit Nasenschutz, knielanges Kettenhemd über einer Tunika, großer runder Holzschild mit eisernem Buckel (bemalt in verblichenem Purpurrot mit einem schlichten goldenen Kreuzmuster aus Linien – KEIN Wappen, kein Adler), Flügellanze oder fränkisches Langschwert, Wadenwickel, Lederschuhe, ein zerschlissener purpurroter Mantel. Man sieht ihm den langen Schlaf an: grauer Steinstaub auf Schultern und Helm, etwas Moos am Schildrand, Spinnweben am Lanzenschaft, ein langer grauer Bart; die Augen glimmen schwach golden unter dem Helm. Keine Plattenrüstung, kein Topfhelm, keine Wappenröcke des Hochmittelalters.
+
+Bilder:
+1. bergritter_a — mit Flügellanze, stoßbereit nach rechts gesenkt, Schild vor dem Körper, schwerer Schritt nach vorn.
+2. bergritter_b — mit erhobenem fränkischem Langschwert, Schild seitlich, der Mantel weht, Staub rieselt von den Schultern.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
