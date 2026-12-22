@@ -1,0 +1,19 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild zeigt den Knappen des schlafenden Kaisers im Untersberg, den Erzähler der Geschichte. Male denselben Mann noch einmal: gleiches hageres, freundliches, müdes Gesicht mit trockenem Humor, gleiches Alter, gleicher Malstil, gleicher Bildausschnitt (Brustbild bis etwa zur Taille), gleiche Größe des Motivs. Er hält wieder das lange Kerbholz voller Zählkerben, auf seiner Schulter sitzt wieder der Rabe.
+
+Ändere die Kleidung: Sein Kaiser ist Karl der Große, also trägt er fränkische Tracht der Karolingerzeit um das Jahr 800 – KEIN Wappenrock, KEIN Adler, überhaupt kein Wappen (Wappen gab es damals noch nicht), keine Bundhaube, kein Kettenhemd.
+- Knielange, gegürtete Tunika aus grobem Wollstoff in verblichenem Krapprot, mit schmalen gewebten Borten in Ocker und Blau an Halsausschnitt, Ärmelsäumen und Saum; darunter am Hals ein helles Leinenhemd.
+- Darüber ein rechteckiger Wollmantel in verblichenem Blaugrau, auf der rechten Schulter mit einer runden bronzenen Scheibenfibel geschlossen, sodass der rechte Arm frei bleibt.
+- Schlichter Ledergürtel mit bronzener Schnalle und Riemenzunge, daran ein kleines Messer in einer Lederscheide und ein Lederbeutel.
+- Auf dem Kopf eine einfache, runde Filzkappe; darunter schütteres weißes, kinnlanges Haar. Weißer Schnurrbart und kurzer Kinnbart, wie ihn die Franken trugen.
+- Alles alt, mehrfach geflickt und staubig – er trägt es seit tausend Jahren.
+- Eine kleine Laterne aus Horn und Bronze mit warmem Licht.
+
+Bilder:
+1. knappe_c — wie beschrieben, er zählt gerade mit erhobenem Zeigefinger, die Laterne hängt am Gürtel.
+2. knappe_d — wie beschrieben, er hält die Laterne in der Hand und schaut mit hochgezogener Augenbraue zum Raben auf seiner Schulter.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
