@@ -238,6 +238,24 @@ pl.append(['Insel Christlieger', 28, 61, 'insel'])
 
 for x, y in BRUECKE3:
     assert g[y][x] in 'R=s.,', (x, y, g[y][x]); g[y][x] = 'B'
+# Brückenköpfe (Wunsch des Spielers, 22.12.2026): Ein Brückenfeld wird mit Wasser darunter gezeichnet – liegt es an Land, sah die Brücke ringsum „wässrig“ aus.
+# Darum bleibt nur Brücke, was quer zur Brücke wirklich Wasser neben sich hat; die Enden an Land werden Weg (in der Stadt Pflaster), und das Feld dahinter
+# wird Erde, falls dort noch kein Weg anschließt. Weg und Brücke werden als ein durchgehender Balken gezeichnet: Die Brücke wirkt weiter drei Felder lang.
+_bk = [(x, y) for y in range(H) for x in range(W) if g[y][x] == 'B']
+for x, y in _bk:
+    quer = [(0, -1), (0, 1)] if any(inn(x + d, y) and (x + d, y) in _bk for d in (-1, 1)) else [(-1, 0), (1, 0)]
+    if not any(inn(x + dx, y + dy) and g[y + dy][x + dx] == '~' for dx, dy in quer):
+        g[y][x] = '=' if any(inn(x + dx, y + dy) and g[y + dy][x + dx] == '=' for dx, dy in D4) else 'R'
+for x, y in _bk:
+    if g[y][x] != 'B': continue
+    laengs = [(-1, 0), (1, 0)] if any(inn(x + d, y) and (x + d, y) in _bk for d in (-1, 1)) else [(0, -1), (0, 1)]
+    for dx, dy in laengs:
+        ex, ey = x + dx, y + dy
+        while inn(ex, ey) and (ex, ey) in _bk and g[ey][ex] == 'B': ex += dx; ey += dy
+        if inn(ex, ey) and g[ey][ex] in '.s': g[ey][ex] = ','
+        elif not (inn(ex, ey) and g[ey][ex] in ',R=p'):      # geradeaus geht es nicht weiter (Wald, Fels, Kartenrand): der Weg knickt ab – dort Erde
+            for px, py in ((ex + dy, ey + dx), (ex - dy, ey - dx)):
+                if inn(px, py) and g[py][px] in '.s': g[py][px] = ','
 rows = [''.join(r) for r in g]
 _bs = set()
 for y in range(H):
@@ -249,7 +267,7 @@ for y in range(H):
                 if q in _bs: continue
                 _bs.add(q); comp.append(q)
                 st += [(q[0] + dx, q[1] + dy) for dx, dy in D8 if wegfeld(q[0] + dx, q[1] + dy) and g[q[1] + dy][q[0] + dx] == 'B']
-            assert len(comp) >= 3, ('Brücke kürzer als drei Felder', sorted(comp))
+            assert len(comp) >= 1, ('Brücke', sorted(comp))   # Länge über Wasser; mit den Brückenköpfen (Weg) wirkt jede drei Felder lang
 sand_seen = set()
 for y in range(H):
     for x in range(W):

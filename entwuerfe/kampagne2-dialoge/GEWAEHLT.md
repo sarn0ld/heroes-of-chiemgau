@@ -45,7 +45,7 @@ Man spielt: Paracelsus, ohne Stadt · Ziel: Finde die drei Zutaten.
 
 > Fenja: Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei unserer Gams?
 > Paracelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.
-> Fenja: Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.
+> Fenja: Die Gams sagt nein. Die Katzen sagen auch nein. Wie könnte ich da ja sagen?
 
 *Anmerkung des Spielers:* Ein statt in. Sollen für die anderen Zutaten nicht auch Dialoge machen? Oder spielt man nur den gamsbart? Oder soll Fenja sagen 'erst pflückt er unsere Blumen, was will er jetzt von unserer gams?'
 
@@ -79,7 +79,7 @@ Man spielt: Juli, mit Ruhpolding · Ziel: Besetze alle sechs Sägewerke.
 
 **[a4] Stefan** – Tag 2
 
-> Juli, Arne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem edlen Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam. Schick mir ein Bild vom Hofmaler. Stefan
+> Juli, Arne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem edlen Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam. Lass den Hofmaler ein Bild malen. Stefan
 
 *Anmerkung des Spielers:* Etwas frecher . Samt Handschuhe und hut mit goasnbart. Dann kann er später weggeschossen werden von Loni.
 

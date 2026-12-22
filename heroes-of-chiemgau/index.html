@@ -1184,22 +1184,22 @@ const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
  "WWWWWWWWWW..WWW....W.~~s,...,,RRR,.====~~s,,,.....",
  "WWWWWWW.WWWWWWW....s~~s.....RR,,,,,,====~W..,...W.",
  "WWWWWWW.WWWWWWW...s~~~~.,,.R.,,,,,,.,~R.~~s.,,...W",
- "WWWWWWW.........WW~~s.,,,RRWWW.%%.%.,,R.W~s,,WWWWW",
- "WWWWWWWW........s~~s.W,,R,.WWW%%%%%.,,R.s~s,,WWWWW",
- "WWWWWWWWW...,,,s~~s,WW,R,,.WWW%%%%%W,,R..~~s......",
- "WWW....WWW..,,s~~s..W.R.,..WWW%%%%%W,,RW.s~s.....W",
- "WW....WWW....s~~sW...R......,,,%%%WW,,RW.s~~..WW..",
- "W.WWW.WWWW.Ws~~s....R.....,,,,,,.%WW.,R,..s~s.W..W",
+ "WWWWWWW.........WW~~s.,,,RRWWW.%%.%.,,RsW~s,,WWWWW",
+ "WWWWWWWW........s~~s.W,,R,.WWW%%%%%.,,Rss~s,,WWWWW",
+ "WWWWWWWWW...,,,s~~s,WW,R,,.WWW%%%%%W,,Rss~~s......",
+ "WWW....WWW..,,s~~s..W.R.,..WWW%%%%%W,,RWss~s.....W",
+ "WW....WWW....s~~sW...R......,,,%%%WW,,RWss~~..WW..",
+ "W.WWW.WWWW.Ws~~s....R.....,,,,,,.%WW.,R,s.s~s.W..W",
  "^WW^.^..WW.Ws~s,..RR..WW..,WW%..,,,,WRW.,ss~s....W",
  "^^W^^^^....s~~...R......WW.WW%..,,,.WRW,,ss~s..W..",
  "^.......W.s~~W..R.....,.WWWWW%%,.....R,,,ss~~sWWWW",
- "WW......W.s~W..R,....WW..............R,,,..s~s....",
- ".WWWWW..W.~~s.R................RRRRR..RRRR..~.....",
+ "WW......W.s~W..R,....WW..............R,,,sss~s....",
+ ".WWWWW..W.~~s.R................RRRRR..RRRRs.~.....",
  ".W.W..W...~..R..............WW...WWWRR....R~~~....",
- ".W..W...s~~=R.............WWWW.^^.WWWR..WWRB.~....",
+ ".W..W...s~~=R.............WWWW.^^.WWWR..WWRR.~....",
  ".......W.~===.............WWWWp^^^^.WR,.WW~Bs~....",
- ".......BBB===.W.....WW..^^^^^pp^^^^..R....~Bs~~...",
- ".....RR~~===.......WWW^^^^^^^p^^^^^.W.R..~~.R.~...",
+ "......,BBB===.W.....WW..^^^^^pp^^^^..R....~Bs~~...",
+ ".....RR~~===.......WWW^^^^^^^p^^^^^.W.R..~~,R.~...",
  "RRRRRWW~W.=.RR.....WW^^^^^^^^p^^^^....R..~..Rs~s..",
  "....Ws~~..RWWWR....WW^^^^^^^pp^^^^....R.W~..Rs~~.W",
  "...Wss~~WRWWWWWR...W.^^^^^^*p*^pppppW.R.~.,,.Rs~..",
@@ -1209,7 +1209,7 @@ const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
  "~~.sW..RW.^^.....p.R...^^^^^p^^^WWW...R.~....R.s~s",
  "~.....RW...^^..^W.WR...^^^^^pp^WWWWWWWR.~...W==s~s",
  ".W..W.R.WWW.^^....W.RWW^^^^^^p^WWW..WWR.~..W====~s",
- "....WR..W...^^....W.R..^^^^^..WW.W..WWR.~...===BBB",
+ "....WR..W...^^....W.R..^^^^^..WW.W..WWR.~...====BR",
  "....WR..W...^^..WW...R,.^^^^..WW....W.R.~....==.~s",
  ".....R.....^^WW.WW..,R,.W^^^p..WWWW...R~~.....W.~s",
  ".W.WR.W...W^WW.....W,,R..^^^p.....WW.R.~........~s",
@@ -1220,7 +1220,7 @@ const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
  "^^^WW.RW^^^WWWWWW....WW.R.WW......R~~..W^WWW^WWW^W",
  "^..^W.R.^^^WWWWWW...WWWW.R.W.....R~~...^^^^^WWWWW^",
  "^..pp.R.W^WWWWWWWW..WWWW..R.....R.~.W...WWWWWWWWWW",
- "^.^WWW.R.WWWpppWWWWWWWWW...RR...R~~..W.WWWWpppppWW",
+ "^.^WWW.R.WWWpppWWWWWWWWW...RR...R~~,.W.WWWWpppppWW",
  "^^^^WW.R.ppppWppWWWWWWW...W..RRRBBBWWWpWW...WW^pWW",
  "^^^^^^W.R.WWWWWpppppWWW....RR.R.~.WWWW......WW^p..",
  "^^^^^^^.R.WWWWWWpWW.WW..RRR..R..~.WWWWWWW...W^^...",
@@ -2048,6 +2048,14 @@ function findPaths(h,meet){
    const nd=d+tcost(h,v)*(dx&&dy?1.414:1);if(nd<dist[v]){dist[v]=nd;prev[v]=u;hp.push(nd,v)}}}
  const P={dist,prev,s};if(fk){const c=_fpC={k:fk,g:G,P};Promise.resolve().then(()=>{if(_fpC===c)_fpC=null})}return P;
 }
+/* Ziel t ist für den Helden nicht erreichbar: Welche sichtbare, angreifbare Kreatur oder welcher feindliche Held versperrt den Weg? Sucht vom Ziel aus über begehbares Gelände
+   (Kreaturen und Helden zählen dabei nicht als Hindernis), folgt dem freien Weg vom Helden aus und nimmt den Wächter an der ersten Stelle, an der es nicht weitergeht. -1 = keiner (wirklich kein Weg). */
+function wegSperre(h,t,P){const W=G.W,N=W*G.H,D=new Float64Array(N).fill(Infinity),fest=new Uint8Array(N),fog=G.fog[ME()];for(const o of G.objs)if(o.type!=='mon')fest[idx(o.x,o.y)]=1;fest[t]=0;
+ const hp=new Heap();D[t]=0;hp.push(0,t);while(hp.size){const [d,u]=hp.pop();if(d>D[u])continue;const ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(fest[v]||!TER[G.terr[v]].p)continue;const c=d+(TER[G.terr[v]].cost||100)*(dx&&dy?1.41:1);if(c<D[v]){D[v]=c;hp.push(c,v)}}}
+ let cur=idx(h.x,h.y);if(D[cur]===Infinity)return -1;let stop=-1;/* dem freien Weg vom Helden zum Ziel folgen, bis zum ersten Feld, das er heute nicht betreten kann */
+ for(let n=0;n<N&&cur!==t;n++){let nx=-1,nd=D[cur];const cx=cur%W,cy=(cur/W)|0;for(const [dx,dy] of D8){if(!inMap(cx+dx,cy+dy))continue;const v=idx(cx+dx,cy+dy);if(D[v]<nd){nd=D[v];nx=v}}if(nx<0)return -1;if(P.dist[nx]===Infinity){stop=nx;break}cur=nx}
+ if(stop<0)return -1;const sx=stop%W,sy=(stop/W)|0;let best=-1,bd=3;const kand=[...G.objs.filter(o=>o.type==='mon').map(o=>idx(o.x,o.y)),...G.heroes.filter(x=>!ally(x.owner,h.owner)).map(x=>idx(x.x,x.y))];
+ for(const c of kand){if(!fog[c]||P.dist[c]===Infinity)continue;const d=Math.max(Math.abs(c%W-sx),Math.abs(((c/W)|0)-sy));if(d<bd){bd=d;best=c}}return best}/* der Wächter, der dieses Feld besetzt oder bewacht */
 function pathTo(P,t){const st=[];for(let v=t;v!==P.s&&v!==-1;v=P.prev[v])st.push(v);return st.reverse()}
 
 /* ---------------- Rundenablauf ---------------- */
@@ -4119,7 +4127,8 @@ function onClick(e){if(G)sfx('tick');
  if(!h)return;
  if(UI.path&&UI.path.dest===i&&UI.path.hid===h.id){A.go();return}
  const P=findPaths(h);
- if(P.dist[i]===Infinity){UI.path=null;if(G.fog[ME()][i])toast('Dorthin führt kein Weg.');return}
+ if(P.dist[i]===Infinity){const sp=G.fog[ME()][i]?wegSperre(h,i,P):-1;if(sp<0){UI.path=null;if(G.fog[ME()][i])toast('Dorthin führt kein Weg.');return}
+  const wer=heroAt(sp)||objAt(sp);toast(`Der Weg dorthin ist versperrt – erst ${wer&&wer.type==='mon'?'an den Kreaturen ('+U[wer.t].n+')':wer?'an '+esc(baseName(wer.name)):'an den Wächtern'} vorbei.`);i=sp}/* Ziel hinter Kreaturen oder einem feindlichen Helden: der Weg führt bis zu dem, der ihn versperrt (Wunsch des Spielers) */
  UI.path={hid:h.id,dest:i,steps:pathTo(P,i)};h.plan=i;status(describeTile(i)+(UI.mobile?' · nochmal tippen = losgehen':''));
 }
 // Touch: Wischen = Karte verschieben, zwei Finger = Zoom, Tippen = Klick
@@ -4383,7 +4392,7 @@ function campSperre(){const M=G.camp&&campM();if(!M||!M.ohneAnwerben)return fals
 /* must:['Name']: fällt dieser Held des Spielers (oder flieht er), ist die Mission verloren */
 async function campMust(h){const M=G.camp&&campM();if(!M||!M.must||G.over||!h||!campHum(h.owner)||!M.must.includes(baseName(h.name)))return;if(UI.sim){(G.camp.vars=G.camp.vars||{}).mustFall=baseName(h.name);return}await campSay(M.mustSay);await campEnd(false,!!M.mustSay,'gefallen: '+baseName(h.name))}
 /* wald:[[x,y],…] (Weltkoordinaten): das ganze begehbare Gebiet um dieses Feld wächst zu – bis an Wasser, Fels und Brücken; was dort lag, fällt weg (ein Ufer, auf das in dieser Mission niemand soll) */
-function campZuwachsen(x,y){if(!inMap(x,y)||!TER[G.terr[idx(x,y)]].p)return;const seen=new Set([idx(x,y)]),q=[idx(x,y)];while(q.length){const u=q.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny),t=G.terr[v];if(seen.has(v)||!TER[t].p||t==='bridge')continue;seen.add(v);q.push(v)}}
+function campZuwachsen(x,y){if(!inMap(x,y)||!TER[G.terr[idx(x,y)]].p)return;const seen=new Set([idx(x,y)]),q=[idx(x,y)];while(q.length){const u=q.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny),t=G.terr[v];if(seen.has(v)||!TER[t].p||t==='bridge'||t==='road')continue;/* Brücken und Wege bleiben (Brückenkopf) */seen.add(v);q.push(v)}}
  for(const i of seen)G.terr[i]='forest';G.objs=G.objs.filter(o=>o.type==='town'||!seen.has(idx(o.x,o.y)))}
 /* Stadt nur für diese Mission (add mit type:'town'): gleicher Aufbau wie in genWorld */
 function campAddTown(s,i){const F=FAC[s.f],t=addObj({type:'town',x:i%G.W,y:(i/G.W)|0,owner:s.owner,f:s.f,name:s.name,key:s.key||s.name,cap:!!s.cap,b:Object.assign({d1:1,d2:1},s.cap?{hall2:1}:{},s.b||{}),av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});(s.gar||[]).forEach(([u,n],k)=>t.gar[k]={t:u,n});return t}
@@ -4661,13 +4670,12 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
    d:'Ein Brief ohne Absender, gesiegelt mit einem Stern: Der Alchemist Paracelsus soll drei Zutaten beschaffen. Er hat nur die Truppe, mit der er aufbricht.',
    goals:{zutaten:'Finde Gamsbart, Enzianwurzel und Untersberger Marmor ({haben:gamsbart,enzian,marmor})'},goalAt:{zutaten:['art:enzian','art:marmor','Fenja']},
    wald:[[49,30],[49,35]],/* das Ostufer der Salzach ist ganz zugewachsen: die Brücke bei Hallein führt in den Wald, dahinter geht es nicht weiter (Wunsch des Spielers) */
-   clear:[{type:'mon',x:5,y:13}],/* der Bär neben dem Gipfelkreuz am Hochthron war eine Falle (Probespiel) */
    zuText:'Paracelsus will kein Aufsehen erregen',zuSay:[{s:'Paracelsus',t:'Zu viele Augen. Wer nicht gesehen werden will, geht nicht durchs Stadttor.'}],
    pl:[{hero:'Paracelsus',fac:'covenant',town:'Salzburg',team:1},{hero:'Fenja',fac:'elves',town:'Schöne Au',ai:1,idle:1,team:2}/* beide Startorte liegen außerhalb des Ausschnitts */,{hero:'Sisi',name:'Unbekannter Auftraggeber',fac:'covenant',town:'Hallein',ai:1,idle:1,team:1}/* Hallein gehört dem Auftraggeber (befreundet, Grabesbund); seine Heldin tritt nicht auf */],
    towns:{Marktschellenberg:{fac:'kingdom',zu:1},Berchtesgaden:{owner:1,fac:'elves',zu:1}},/* Berchtesgaden gehört den Elfen, die aber nichts tun (idle) */
    add:[{type:'art',a:'enzian',at:[41,46],frei:2,guard:{t:'wolf',n:24}},{type:'art',a:'marmor',at:[30,22],frei:2,guard:{t:'haber',n:18}}/* am Fuß des Untersbergs, wo der Nordsteig beginnt */,{type:'art',a:'gamsbart',at:[42,52],frei:2,guard:{t:'gams',n:8}}/* neben dem Gamsbart steht die weiße Gams */,
-    /* Zauber zum Lernen (Probespiel: ohne Angriffszauber war der Prolog zu schwer): zwei leichte im Norden am Weg, einer versteckt ganz rechts im südlichen Gebirge; dazu ein Brunnen im Süden */
-    {type:'shrine',sp:'arrow',at:[42,27],frei:2},{type:'shrine',sp:'bolt',at:[35,19],frei:2},{type:'shrine',sp:'inferno',at:[48,47]},{type:'well',name:'Gamsbrunnen',at:[40,48]}],
+    /* Zauber zum Lernen (Probespiel: ohne Angriffszauber war der Prolog zu schwer): im Norden am Weg der Magische Pfeil, unten links liegt schon der Blitzschlag der Karte, ganz rechts im südlichen Gebirge versteckt das Inferno; dazu ein Brunnen im Süden. Die Kreaturen der Karte bleiben alle stehen (Spieler: sonst zu leicht). */
+    {type:'shrine',sp:'arrow',at:[42,27]},{type:'shrine',sp:'inferno',at:[48,47]},{type:'well',name:'Gamsbrunnen',at:[40,48]}],
    h:[{n:'Sisi',remove:1},{n:'Paracelsus',owner:0,at:[44,34],lv:3,army:[['skel',40],['ghoul',18],['wraith',8]]},{n:'Fenja',owner:1,at:[42,50],stay:1,lv:4,army:[['gams',16],['klinge',14]]}],
    ev:[{id:'start',on:'start',goal:['zutaten'],say:[{img:'raben-kaiser',as:'Der Knappe',t:'Im Untersberg schläft mein Kaiser. Sein Bart wächst um einen Tisch aus Marmor. Zweimal ist er schon herum. Beim dritten Mal wacht er auf, heißt es, aber nur, wenn dann kein Rabe mehr um den Berg fliegt.'},
      {img:'raben-berg',as:'Der Knappe',t:'Alle hundert Jahre steige ich hinauf und zähle die Raben. Vierundzwanzig. Es sind immer vierundzwanzig.'},
@@ -4676,7 +4684,7 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
      {s:'Paracelsus',t:'Ein Gamsbart, eine Wurzel, ein Stein. Das riecht nach Haarwuchs. Ich habe in Basel gelehrt, und jetzt schickt man mich Blumen pflücken.'}]},
     {id:'enzian',on:'take',a:'enzian',say:[{s:'Paracelsus',t:'Gelber Enzian. Die Bauern brennen Schnaps daraus. Ich brenne Wissenschaft daraus. Der Unterschied ist das Etikett.'}]},
     {id:'marmor',on:'take',a:'marmor',say:[{s:'Paracelsus',t:'Untersberger Marmor. Eines Kaisers würdig.'},{s:'Der Knappe',t:'Aus dem Stein ist der Tisch gemacht, um den der Bart wächst.'}]},
-    {id:'fenja',on:'meet',hero:'Fenja',say:[{s:'Fenja',cam:'Fenja',t:'Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei unserer Gams?'},{s:'Paracelsus',t:'Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.'},{s:'Fenja',cam:'Fenja',t:'Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.'}]},
+    {id:'fenja',on:'meet',hero:'Fenja',say:[{s:'Fenja',cam:'Fenja',t:'Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei unserer Gams?'},{s:'Paracelsus',t:'Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.'},{s:'Fenja',cam:'Fenja',t:'Die Gams sagt nein. Die Katzen sagen auch nein. Wie könnte ich da ja sagen?'}]},
     {id:'sieg',on:'have',arts:['gamsbart','enzian','marmor'],n:3,done:['zutaten'],win:1,say:[{s:'Paracelsus',t:'Gamsbart, Enzian, Marmor. Drei Tropfen davon, und einem Stein wächst ein Bart. Nur wem soll er wachsen?'},{s:'Der Knappe',t:'Ich hätte da eine Vermutung gehabt. Mich hat nur keiner gefragt.'}]}]},
   /* Kapitel I: Ecke unten rechts der großen Karte; der Bannwald östlich der Traun ist von Hand gemalt (raster, entwuerfe/kampagne2/kap1-bannwald.py).
      Jedes Sägewerk liegt in einer Sackgasse hinter einer Wächterin oder einem Trupp; wird eines besetzt, fällt der Wald ringsum (fell) – erst das öffnet den Weg ins Innere. */
@@ -4694,7 +4702,7 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
    ev:[{id:'start',on:'start',goal:['saegen'],say:[{img:'raben-berg-1',as:'Der Knappe',t:'Vierundzwanzig Raben, wie immer. Nur der Wind riecht heute nach Holz.'},
      {s:'Die Salzgräfin',brief:1,cam:'Juli',t:'Meister Juli,\n\nman sagt, Ihr fällt einen Baum schneller, als andere ihn ansehen. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.\n\nIm Bannwald hinter Ruhpolding stehen sechs Sägewerke still. Bringt sie zum Laufen. Ich zahle gut. Dafür stellt Ihr keine Fragen.'},
      {s:'Juli',t:'Erst hauen, dann fragen. Wobei – fragen soll ich ja gar nicht. Umso besser.'}]},
-    {id:'stefan',on:'day',day:2,say:[{s:'Stefan',brief:1,t:'Juli,\n\nArne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem edlen Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam.\n\nSchick mir ein Bild vom Hofmaler.\n\nStefan'}]},
+    {id:'stefan',on:'day',day:2,say:[{s:'Stefan',brief:1,t:'Juli,\n\nArne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem edlen Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam.\n\nLass den Hofmaler ein Bild malen.\n\nStefan'}]},
     {id:'zuzanne',on:'meet',hero:'Zuzanne',say:[{s:'Zuzanne',cam:'Zuzanne',t:'Schau an, ein Holzfäller. Mit Karohemd und Seppelhut. Hat dich deine Mama so angezogen?'},{s:'Juli',t:'Das Hemd hat Tradition.'},{s:'Zuzanne',cam:'Zuzanne',t:'Dann pass gut drauf auf, Schatz. Gleich könnt’s dreckig werden!'}]},
     {id:'loni',on:'meet',hero:'Loni',say:[{s:'Juli',t:'Mein Hut!'},{s:'Loni',cam:'Loni',t:'Der nächste sitzt tiefer.'}]},
     {id:'fenja',on:'meet',hero:'Fenja',say:[{s:'Fenja',cam:'Fenja',t:'Du bist der, der so laut ist. Die Tiere kriegen Kopfweh von deiner Säge.'},{s:'Juli',t:'Die Tiere?'}]},
