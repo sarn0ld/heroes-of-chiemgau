@@ -229,6 +229,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Kapitel II – Ziele in drei Schritten (Wunsch des Spielers):** Start „Sprich mit dem Holzfäller am Untersberg“ ohne Frist (`tageAb:'heer'` blendet die Tage aus); kommt Lina auf
   vier Felder an Juli heran (`on:'see'` mit `r`), ruft sie, er hört nicht → „Der Holzfäller hört nicht zu – schlage ihn“; an Tag 9 kommt das Heer in Sicht → „Schlage Juli, bevor das
   Heer … (in 7 Tagen)“. **Die drei Zeilen dazu (`says.TAUB`) sind neu und nicht abgesegnet.**
+- **Brückenenden am Ufer (22.12.2026, nach einem Spielstand des Spielers):** Auf der Karte „Berchtesgadener Land“ bekommt ein Brückenfeld, unter dem das Wasser nicht hindurchfließt
+  (keine zwei Wasser-Nachbarn auf gegenüberliegenden Seiten), Erde statt Wasser als Untergrund, am Stadtpflaster Pflaster (`texKey`; andere Karten: nur der Pflaster-Fall).
+  Zuzanne-Porträt endgültig `zuzanne_m` (Lächeln ohne Zähne, kleinere Ohren; Wahl des Spielers – die Fassung mit schwarzen Lippen `zuzanne_n` nicht).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
