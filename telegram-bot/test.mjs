@@ -130,7 +130,7 @@ function netz2(spiele,o){const n=netz(spiele),innen=globalThis.fetch;o=o||{};glo
     if(u.endsWith('/getStickerSet')){n.tgRufe.push(['getStickerSet',JSON.parse(q.body)]);return o.ohneSet?new Response(JSON.stringify({ok:false})):new Response(JSON.stringify({ok:true,result:{stickers:STICKER.map(x=>({file_id:'id-'+x}))}}))}
     if(u.endsWith('/getChatMember')){const b=JSON.parse(q.body);n.tgRufe.push(['getChatMember',b]);return new Response(JSON.stringify({ok:true,result:{status:b.user_id===1?'administrator':'member'}}))}
     return innen(u,q)};return Object.assign(n,{o})}
-const merker=()=>{const m=new Map();return {m,lies:async k=>m.has(k)?m.get(k):null,schreib:async(k,v)=>{m.set(k,v)},vergiss:async k=>{m.delete(k)}}};
+const merker=()=>{const m=new Map([['woche',{bis:9e15}]]);/* Wochenbote schweigt, außer der Test löscht „woche“ */return {m,lies:async k=>m.has(k)?m.get(k):null,schreib:async(k,v)=>{m.set(k,v)},vergiss:async k=>{m.delete(k)}}};
 const env2=M=>Object.assign({},ENV,{SPIELSEITE:'https://seite.test/',MERK:M||merker()});
 const sag=async(e,text,chat={id:7,type:'private'},from,mehr)=>{await worker.fetch(new Request('https://bot.test/tg',{method:'POST',headers:{'x-telegram-bot-api-secret-token':await hakenGeheimnis(e.TELEGRAM_BOT_TOKEN)},body:JSON.stringify({message:Object.assign({chat,text,from},mehr||{})})}),e,null)};
 const gesendet=n=>n.tgRufe.filter(r=>r[0]==='sendMessage').map(r=>r[1]);
@@ -505,4 +505,39 @@ await T('Kein Bericht aus Versehen: eine Frage, in der nur „Helden“, „Gold
 await T('Worker: Schlüssel stehen in keiner Antwort an den Aufrufer',async()=>{const r=await worker.fetch(new Request('https://bot.test/'),ENV,null),t=await r.text();wahr(t.includes('im Dienst')&&!t.includes('123:abc')&&!t.includes('geheim'),t)});
 await T('Karte und längste Partie aus der Frage (Helges Merkzettel, 12/2026)',()=>{gleich(['Analysier mal mein berg spiel','Nein hinter dem Berg meine ich','Analyse Wasserburg','die Haberer-Karte','Wie war das Spiel?','Analyse Teams hinterm Berg','das Teamberg-Spiel','am Berg zu acht','am Berg zu viert','Berg zu 4'].map(karteAus),['hinterm','hinterm','wasserburg','hh','','teamberg','teamberg','teamberg','hinterm','hinterm']);
   wahr(LAENGSTE.test('das wo ich so lang gespielt hab')&&LAENGSTE.test('mein längstes Spiel')&&!LAENGSTE.test('erzähl alles lang'),'längste');gleich(teilAus('das wo ich so lang gespielt hab'),'');gleich(teilAus('erzähl alles'),'alles')});
+/* ---- Wochenbote ---- */
+const {wocheFaellig,wochenbote,beendetePartien}=await import('./woche.mjs');
+await T('Wochenbote: sonntags ab 18 Uhr deutscher Zeit genau einmal, bis Mitternacht nachgeholt, nie doppelt gezählt; die allererste Ausgabe sofort',()=>{
+  const z=(s)=>Date.parse(s),so=z('2026-12-27T17:00:00Z'),h=36e5,erst=wocheFaellig(null,z('2026-12-22T10:00:00Z'));gleich(erst,{von:z('2026-12-15T10:00:00Z'),bis:z('2026-12-22T10:00:00Z')});
+  const m={bis:erst.bis};for(const t of ['2026-12-22T10:05:00Z','2026-12-26T18:00:00Z','2026-12-27T16:59:00Z'])gleich(wocheFaellig(m,z(t)),null,t);
+  gleich(wocheFaellig(m,so),{von:m.bis,bis:so},'erste Sonntagsausgabe beginnt, wo die heutige aufhört');gleich(wocheFaellig(m,so+5*h),{von:m.bis,bis:so},'nachgeholt');gleich(wocheFaellig(m,so+7*h),null,'zu spät');
+  gleich(wocheFaellig({bis:so},so+5*6e4),null,'nicht doppelt');gleich(wocheFaellig({bis:so},so+168*h),{von:so,bis:so+168*h},'ganze Woche');gleich(wocheFaellig({bis:so-60*24*h},so).von,so-168*h,'nach langer Pause nur eine Woche');
+  /* Sommerzeit: 18 Uhr sind 16 Uhr UTC, die Woche der Umstellung hat eine Stunde weniger */
+  gleich(wocheFaellig({bis:z('2027-03-21T17:00:00Z')},z('2027-03-28T15:59:00Z')),null);gleich(wocheFaellig({bis:z('2027-03-21T17:00:00Z')},z('2027-03-28T16:00:00Z')),{von:z('2027-03-21T17:00:00Z'),bis:z('2027-03-28T16:00:00Z')})});
+const WB=(id,t,o={})=>({id,t,meta:Object.assign({kind:'ende',gid:'g'+id,uid:'u1',win:0,day:20,map:'hh',dev:'android',m:'Pixel 8',app:true,pl:[{ai:false,f:'kingdom',team:1},{ai:true,diff:'normal',f:'covenant',team:2}]},o)});
+await T('Wochenbote: zählt nur beendete Partien im Zeitraum, jede einmal, Sieg nach Team; Höhepunkte stimmen; Einzahl, Maskierung, keine Kennungen',()=>{
+  const W=7*864e5,von=10*W,bis=11*W,t=von+1000,br=[{ai:false,f:'kingdom',team:1},{ai:true,diff:'brutal',f:'covenant',team:2}],L=[
+    WB('a',t,{day:14}),WB('a2',t+1,{gid:'ga',day:14}),WB('b',t,{pl:br,day:15}),WB('c',t,{pl:br,day:16}),WB('d',t,{uid:'u2',m:'',dev:'ios',scr:'375x812@3',map:'hinterm',day:54}),
+    WB('e',t,{camp:'maibaum:1',win:1,day:23}),WB('f',t,{camp:'maibaum:1',win:1,day:35}),
+    WB('team',t,{win:1,day:30,pl:[{ai:false,f:'kingdom',team:1},{ai:true,diff:'normal',f:'covenant',team:1},{ai:true,diff:'normal',f:'stronghold',team:2}]}),
+    WB('men',t,{pl:[{ai:false,f:'kingdom',team:1},{ai:false,f:'covenant',team:2}]}),WB('tut',t,{camp:'tut:0'}),WB('ab',t,{kind:'abort'}),WB('st',t,{kind:'start'}),WB('on',t,{online:'x'}),WB('alt',von-5),WB('neu',bis+5)];
+  const P=beendetePartien(L,von,bis);gleich(P.map(g=>[g.id,g.sieg]),[['ga',true],['gb',true],['gc',true],['gd',true],['ge',false],['gf',false],['gteam',true],['gmen',null]]);
+  const N=new Map(),r=wochenbote(L,N,{von,bis,on:1,stand:{m:50,c:20}}),x=r.text;gleich([r.partien,r.m,r.c],[9,5,2]);
+  for(const w of ['9 Partien zu Ende gespielt: 5 gewonnen, 2 verloren, dazu 1 online.','Sieben mehr als in der Woche davor (ohne Online)','Schnellster Sieg:</b> <b>Pixel 8</b>, Haberer & Habsburger, in 14 Tagen gegen einen Computer','<b>Pixel 8</b> hat „brutal“ zweimal geschlagen','Längster Atem:</b> <b>kleines iPhone</b>, Hinterm Berg, Sieg nach 54 Tagen','Kapitel II „Der Frevel von Chieming“, zweimal verloren, nie geschafft','50 : 20'])wahr(x.replace(/&amp;/g,'&').includes(w),'fehlt: '+w+'\n'+x);
+  wahr(!/undefined|NaN|\bu1\b|null/.test(x),x);
+  const held=(id,o)=>WB(id,t,Object.assign({kind:'held',how:'fall',held:'<b>X',by:'mon'},o)),alle=[...Array(4)].map((_,i)=>wochenbote([WB('a',t,{day:14,sum:{last:[[13,'Graf <i>',2,1,[1000,130,500,0]]]}}),WB('b',t),held('h1'),held('h2'),held('h3',{how:'flee'})].map(r=>({...r,t:r.t+i*W})),N,{von:von+i*W,bis:bis+i*W}).text).join('\n');
+  for(const w of ['Held &lt;b&gt;X, zweimal gefallen','Wilde Kreaturen haben 2 Helden besiegt','Lieblingskarte:</b> Haberer','Beliebtestes Volk:</b> Königreich','mit Graf &lt;i&gt; an Tag 13 einen Kampf, danach sind noch 13 %'])wahr(alle.includes(w),'wechselnd fehlt: '+w+'\n'+alle);
+  const eins=wochenbote([WB('a',t)],N,{von,bis}).text;wahr(eins.includes('1 Partie zu Ende gespielt: 1 gewonnen, 0 verloren.')&&!eins.includes('Schnellster'),eins);
+  const nurOn=wochenbote([],N,{von,bis,on:2}).text;wahr(nurOn.includes('2 Partien zu Ende gespielt, davon 2 online.'),nurOn);
+  wahr(wochenbote([WB('a',bis-5)],N,{von:Date.parse('1970-03-17T10:00:00Z'),bis}).text.includes('Seit Dienstag: 1 Partie'),'kurze Ausgabe');
+  const leer=wochenbote([],N,{von,bis});gleich(leer.partien,0);wahr(leer.text.split('\n').length===2,leer.text)});
+await T('Wochenbote in der Runde: ohne Gruppe nichts, sonst einmal; scheitert Telegram, kommt er in der nächsten Runde; Testgeräte bleiben draußen',async()=>{
+  const M=merker(),e=env2(M),n=netz2(SPIELE),jetzt=Date.parse('2026-12-22T10:00:00Z');M.m.delete('woche');M.m.set('zeit',jetzt);
+  const wb=()=>gesendet(n).filter(x=>x.text.includes('Wochenbote'));
+  try{gleich(await runde(e,jetzt),'keine Gruppe');gleich(gesendet(n).length,0);M.m.set('gruppe',-5);
+    await mitListe([WB('w1',jetzt-1e6),WB('w2',jetzt-1e6,{uid:'265zohaded'})],async()=>{
+      const innen=globalThis.fetch;globalThis.fetch=async(u,q)=>String(u).endsWith('/sendMessage')?new Response(JSON.stringify({ok:false})):innen(u,q);try{await runde(e,jetzt)}finally{globalThis.fetch=innen}
+      wahr(!M.m.get('woche'),'nicht gemerkt, solange nichts ankam');await runde(e,jetzt+1000);let g=wb();gleich(g.length,1);gleich(g[0].chat_id,-5);wahr(g[0].text.includes('1 Partie zu Ende'),g[0].text);
+      const m1=M.m.get('woche').m;await runde(e,jetzt+3e5);gleich(wb().length,1,'nicht doppelt');
+      await runde(e,Date.parse('2026-12-27T17:00:00Z'));gleich(wb().length,2,'am Sonntag wieder');gleich(M.m.get('woche').m,m1,'Zwischenstand zählt nichts doppelt')})}finally{n.ende()}});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);
