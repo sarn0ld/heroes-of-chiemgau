@@ -598,18 +598,19 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();texWarmGo()});
  for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
-/* Zusätzliche Geländetexturen je Karte: „Teams hinterm Berg“ Pflaster um die Städte, Zufallskarten dazu Innleite am Ufer. Geladen beim Spielstart (loadGameImgs) oder schon im Menü,
-   wenn hinter „Weiterspielen“ so eine Karte steckt (menuPrewarm) – kämen sie erst nach dem Laden, verwürfe das alles vorab Gemalte. TEXW: gerade unterwegs */
-const TEXW={};
-function kartenTex(map){return map==='teamberg'?['pflaster']:map==='random'?['pflaster','leite']:[]}
-function kartenTexLaden(map){for(const t of kartenTex(map)){const k='g_'+t;if(FULL[k]||TEXW[k])continue;TEXW[k]=1;loadFull(k,`img/gelaende/${t}.webp`,()=>{delete TEXW[k];if(G)dropChunks();/* im Menü steht noch nichts, das sie braucht */blcClear()},()=>{delete TEXW[k]})}}
-function kartenTexOffen(map){return kartenTex(map).some(t=>TEXW['g_'+t])||!IMGSRC.o_schneetanne&&!IMGFAIL.o_schneetanne}
+/* Was das Gelände einer Karte zusätzlich braucht – tex: Geländetexturen (Pflaster um die Städte, Innleite am Ufer), img: Bilder (Schneetanne: Winterwald in der Mitte der Bergkarten, auf Zufallskarten am Schnee).
+   Geladen beim Spielstart (loadGameImgs) oder schon im Menü, wenn hinter „Weiterspielen“ so eine Karte steckt (menuPrewarm) – kämen sie erst nach dem Laden, verwürfe das (spätestens beim ersten Schieben)
+   alles vorab Gemalte. Neue Karten mit eigenen Texturen oder Geländebildern hier eintragen (Ausnahme Wasserburg: loadGameImgs, wird nicht vorab geladen). TEXW: Texturen gerade unterwegs */
+const KARTEN_EXTRA={hinterm:{tex:[],img:['schneetanne']},teamberg:{tex:['pflaster'],img:['schneetanne']},random:{tex:['pflaster','leite'],img:['schneetanne']}},TEXW={};
+function kartenTex(map){return KARTEN_EXTRA[map]?KARTEN_EXTRA[map].tex:[]}
+function kartenImg(map){return KARTEN_EXTRA[map]?KARTEN_EXTRA[map].img:[]}
+function kartenExtraLaden(map){for(const n of kartenImg(map))loadImg('o_'+n,`img/objekte/${n}.webp`);for(const t of kartenTex(map)){const k='g_'+t;if(FULL[k]||TEXW[k])continue;TEXW[k]=1;loadFull(k,`img/gelaende/${t}.webp`,()=>{delete TEXW[k];if(G)dropChunks();/* im Menü steht noch nichts, das sie braucht */blcClear()},()=>{delete TEXW[k]})}}
+function kartenExtraOffen(map){return kartenTex(map).some(t=>TEXW['g_'+t])||kartenImg(map).some(n=>!IMGSRC['o_'+n]&&!IMGFAIL['o_'+n])}
 function loadGameImgs(){if(!G)return;const ns=new Set();(G.names||[]).forEach(l=>l.forEach(n=>ns.add(parseName(n).n)));G.heroes.forEach(h=>{if(!h.pend)ns.add(h.name)});(G.players||[]).forEach(P=>{(P.tav||[]).forEach(h=>h&&ns.add(h.name));((P.tavOff||{}).c||[]).forEach(e=>e&&ns.add(e.n))});/* auch Taverne: geflohene Helden und gespeicherte Angebote */if(G.heroes.some(h=>h.pend))loadImg('h_unbekannt','img/helden/unbekannt.webp');for(const n0 of ns){const n=baseName(n0);loadImg('h_'+slug(n),`img/helden/${slug(n)}.webp`)}
  // nur Städte mit eigenem Bild laden (Zufallskarten-Namen haben keines – das spart vergebliche Anfragen)
  for(const o of G.objs)if(o.type==='town'){const k=townImgKey(o);if(k!=='t_'+o.f)loadImg(k,`img/orte/${k.slice(2)}.webp`)}
  for(const o of G.objs)if(o.img)loadImg('o_'+o.img,`img/objekte/${o.img}.webp`);
- if(bergKarte()||G.map==='random')loadImg('o_schneetanne','img/objekte/schneetanne.webp');/* Winterwald: Mitte von „Hinterm Berg“, auf Zufallskarten am Schnee */
- kartenTexLaden(G.map);
+ kartenExtraLaden(G.map);
  if(G.map==='wasserburg'){/* nur für diese Karte laden: Häuser, Texturen, Kampfhintergründe */
   for(let n=1;n<=4;n++)loadImg('o_dachhaus'+n,`img/objekte/dachhaus${n}.webp`);
   for(const n of ['fass','marktstand','brunnen','karren','biertisch','kuebel','saeule','holz'])loadImg('o_wbg-h-'+n,`img/objekte/wbg-h-${n}.webp`);
@@ -1723,9 +1724,9 @@ const MK=new WeakMap();function mapKey(g){let k=MK.get(g.terr);if(k)return k;let
 let ovTex=null;/* texturierte Übersicht der ganzen Karte (ImageBitmap aus der Werkstatt) */
 /* Im Hauptmenü: Karte hinter „Weiterspielen“ schon in der Werkstatt vorbereiten (Kacheln um den eigenen Helden und die texturierte Übersicht) – alles im Hintergrund-Thread, im Menü nur das Entpacken des Spielstands; im Leerlauf */
 function menuPrewarm(key,n,tx){if(G||UI.sim||UI.autoplay)return;if(!wkOn()){/* Werkstatt bekommt noch ihre Bilder (am iPhone beim ersten Öffnen länger): gleich nochmal versuchen, solange das Menü offen ist */const pg=UI.page;if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1,tx)},tx?100:500);return}key=key||'kk_auto';let g=null,s=null;try{s=lsGet(key);if(UI.preG&&UI.preG.k===key&&UI.preG.s===s&&UI.preKey)return;/* schon vorbereitet: nichts neu entpacken (Kampagne kostete sonst bei jedem Besuch ~0,1 s) */const c=(UI.preC||(UI.preC={}))[key];if(c&&c.s===s)g=c.g;else{g=s?parseState(s)/* Kampagne: baut dabei das Gelände der Mission */:null;if(g&&key==='kk_auto'&&g.camp)g=null}}catch(e){}if(!g||!g.terr||!g.W||!g.heroes)return;
- /* Zufallskarte, „Teams hinterm Berg“: erst ihre zusätzlichen Texturen laden und an die Werkstatt schicken (tx: schon angestoßen), dann malen – sonst kämen sie nach „Weiterspielen“ und verwürfen alles Vorbereitete */
- {const m=kartenTex(g.map).length?g.map:null;UI.preMap=m;if(m){UI.preC[key]={s,g};if(!tx){kartenTexLaden(m);loadImg('o_schneetanne','img/objekte/schneetanne.webp')}
-  const pg=UI.page;if(kartenTexOffen(m)&&(n|0)<40||!wkOn()){if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1,1)},100);return}}}
+ /* Zufallskarte und Bergkarten: erst ihre zusätzlichen Texturen und Bilder (KARTEN_EXTRA) laden und an die Werkstatt schicken (tx: schon angestoßen), dann malen – sonst kämen sie nach „Weiterspielen“ und verwürfen alles Vorbereitete */
+ {const m=KARTEN_EXTRA[g.map]?g.map:null;UI.preMap=m;if(m){UI.preC[key]={s,g};if(!tx)kartenExtraLaden(m);
+  const pg=UI.page;if(kartenExtraOffen(m)&&(n|0)<40||!wkOn()){if((n|0)<40&&WK!==false)setTimeout(()=>{if(UI.page===pg)menuPrewarm(key,(n|0)+1,1)},100);return}}}
  const sg=G;
  try{G=g;try{fixReach()}catch(e){}/* wie beim Laden: Gelände muss gleich sein */UI.preG={k:key,s,g};UI.preC[key]={s,g};/* „Weiterspielen“/„Fortsetzen“ übernimmt diesen fertigen Stand (spart das Entpacken beim Laden) */const mk=mapKey(g);if(UI.preKey===mk)return;dropChunks();UI.preKey=mk;
   const me=Math.max(0,g.players.findIndex(p=>!p.ai)),h=g.heroes.find(x=>x.owner===me)||g.objs.find(o=>o.type==='town'&&o.owner===me);if(!h)return;
