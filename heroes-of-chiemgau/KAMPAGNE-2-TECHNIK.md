@@ -204,7 +204,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Das Modell hat es damit leichter als vorher (87 %, Tag 26) – der Spieler war im Probespiel ohnehin weit stärker als das Modell; falls es zu leicht ist: Wächterinnen verstärken.
 - **Sechste Runde (22.12.2026):** Elfen-Wächterinnen (`stay`, Volk Bergelfen) greifen nach dem Gespräch **ohne Kampffrage** an, sobald ein Held des Spielers neben ihnen stehen bleibt
   (`campWacheKampf`; Spieler: „wer so nah herankommt, hat Pech gehabt“) – auch beim direkten Antippen entfällt die Frage. Der Kaiser und die Gräfin (kein Elfenvolk) fragen weiter.
-  Kapitel I: Anschlüsse wieder erlaubt, aber **nur Kreaturen des Königreichs** (`noJoin` für die anderen; Spieler: ein paar sind in Ordnung, so viele nicht) – noch nicht neu gemessen.
+  Kapitel I: Anschlüsse wieder erlaubt, aber **nur Kreaturen des Königreichs** (`noJoin` für die anderen; Spieler: ein paar sind in Ordnung, so viele nicht). **Messung danach (100 Partien, Modell):** 91 % Siege, Median Tag 22 (17–43), keine Niederlage, 9 offen bis Tag 45; Loni fällt im Median an Tag 8, Fenja 13, Zuzanne 21; Waldlager erobert in 79 Partien (Median Tag 20).
   Porträt `juli-hut` = erste Fassung (`juli_hut_a`, Wahl des Spielers), Bild `raben-hut` = `raben_hut3` (Loni weiter hinten).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
