@@ -232,6 +232,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Brückenenden am Ufer (22.12.2026, nach einem Spielstand des Spielers):** Auf der Karte „Berchtesgadener Land“ bekommt ein Brückenfeld, unter dem das Wasser nicht hindurchfließt
   (keine zwei Wasser-Nachbarn auf gegenüberliegenden Seiten), Erde statt Wasser als Untergrund, am Stadtpflaster Pflaster (`texKey`; andere Karten: nur der Pflaster-Fall).
   Zuzanne-Porträt endgültig `zuzanne_m` (Lächeln ohne Zähne, kleinere Ohren; Wahl des Spielers – die Fassung mit schwarzen Lippen `zuzanne_n` nicht).
+- **Kapitel II umgebaut (22.12.2026, nach dem ersten Probespiel des Spielers):** Er gewann an Tag 6 von 15 in elf Minuten, bevor das Heer überhaupt in Sicht kam; Julis Lager fiel leer,
+  Juli erschlug zwei Rabenschwärme, die Dörfer standen nur im Weg, die Osthälfte der Karte war ungenutzt. Jetzt: Ausschnitt `rect:[5,10,43,50]` (39×41), **Holzfällerlager am Nordostfuß des
+  Untersbergs** (38/20, `keep:1`), Juli bleibt in `aiZone` [32,14,43,26] (rund sechs Felder ums Lager) und sammelt dort, **Bischofswiesen und Marktschellenberg entfernt** (`clear`),
+  sechs Rabenschwärme entlang beider Wege nach Norden, das Heer marschiert ab Tag 9 die Nordseite des Bergs entlang. Computer kämpfen nicht mehr gegen Kreaturen mit `nur` (Linas Raben).
+  Julis Startheer ×1,75 (46 Speerträger, 23 Bogenschützen, 4 Sturmadler) – steile Kante: ×1,6 = 100 % Siege an Tag 8, ×2 = 21 %. **100 Partien: 70 % Siege, Median Tag 12 (6–15),
+  30 Niederlagen durch das Zeitlimit.** Schluss des Knappen in drei Schritten mit Bildern (`raben-heer`, `raben-neun`, `raben-meldung`), Text unverändert.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
