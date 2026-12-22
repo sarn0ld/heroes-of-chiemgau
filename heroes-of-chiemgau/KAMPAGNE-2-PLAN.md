@@ -239,6 +239,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
    immer in `raster-bauen.py` ändern, mit `--einsetzen` übernehmen, `node tests/run.js bgl` laufen lassen.
    Tests: `node tests/run.js bgl`. Offen: Ausschnitte je Kapitel (mit den Kapiteln).
 4. Kapitel der Reihe nach, wie bei der ersten Kampagne: I auf der alten Karte zuerst (braucht die neue Karte nicht), dann Prolog, II, III …
+   **Stand 22.12.2026 abends: Prolog und alle sieben Kapitel gebaut** (davor:)
    **Stand 22.12.2026: Gerüst, Prolog, Kapitel I und II gebaut** (versteckt, nur auf der Vorschau sichtbar) – Einzelheiten, Messwerte und offene Fragen in `KAMPAGNE-2-TECHNIK.md` Abschnitt 6 und 7.
 5. Jedes Kapitel mit dem Menschen-Modell messen (`tests/kampagne-sim.js` erweitern), dann Probespiel auf der Vorschau.
 6. Veröffentlichen und Freischaltung erst, wenn der Spieler es will.

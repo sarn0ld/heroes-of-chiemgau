@@ -2296,6 +2296,7 @@ async function moveHero(h,steps){
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}else if(!isHuman(h.owner)&&k===steps.length-1){aiMerge(h,eh);did=true}break}
    if(ally(eh.owner,h.owner)){if(isMe(h.owner)&&!UI.sim)toast(`${heroIcon(eh,20)} ${esc(eh.name)} ist dein Verbündeter.`);UI.path=null;delete h.plan;break}
    if(G.players[h.owner].bot&&o&&o.type==='town'&&townGrace(o,h.owner))break;/* Computer: Held in geschützter Stadt nicht angreifen */
+   if(G.camp&&!campHum(h.owner)&&campKaiserHeld(eh))break;/* Kampagne 2, Finale: nur der Spieler kann den Kaiser einschläfern – Computer lassen ihn stehen */
    if(tutOn()&&isHuman(h.owner)&&!UI.sim&&!UI.autoplay&&await tutFight(h,eh)){UI.path=null;delete h.plan;break}/* Tutorial: zu starker Held – nicht angreifen */
    if(isHuman(h.owner)&&!UI.sim&&!UI.autoplay){const inT=o&&o.type==='town',ds=armyStr(eh.army,eh)+(inT?armyStr(o.gar):0);
     if(await askAttack(h,`⚔️ ${eh.name}${inT?' in '+o.name:''}`,`${eh.name} · ${platzFarbName(eh.owner)||''} · Stufe ${eh.level}${inT?' verteidigt die Stadt'+(armyCount(o.gar)?' zusammen mit der Garnison':''):' stellt sich dir entgegen'}.<br><span class=small>Stärke: ${strVs(h,eh)}</span>`,heroIcon(eh,150))==='cancel'){UI.path=null;delete h.plan;break}}
@@ -2580,7 +2581,7 @@ async function combat(a,d){
  if(human){G.mode='combat';closeModal();status('');renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
  outer:for(;;){
-  C.round++;for(const s of C.stacks){s.ret=false;s.waited=false;s.moraled=false}C.sides.forEach(s=>s.cast=false);
+  C.round++;if(G.camp)campKaiserRunde(human);/* Kampagne 2, Finale: die Truppen des Kaisers stehen wieder auf */for(const s of C.stacks){s.ret=false;s.waited=false;s.moraled=false}C.sides.forEach(s=>s.cast=false);
   C.queue=C.stacks.filter(s=>s.n>0).sort((x,y)=>spd(y)-spd(x)||x.side-y.side);C.waitQ=[];
   if(human)clog(`— Runde ${C.round} —`);
   if(human&&C.round===1)[0,1].forEach(i=>{const f=FAC[sideFac(i)];if(f&&f.warcry)clog(`📯 Kriegsgeschrei! Die ${f.n} greift in der ersten Runde mit +2 Angriff an.`)});
@@ -2599,13 +2600,14 @@ async function combat(a,d){
    winner=cWinner();if(winner>=0)break outer;
   }
   for(const s of C.stacks)for(const k in s.buffs){if(--s.buffs[k]<=0)delete s.buffs[k]}
+  if(C.round>=60&&C.kaiser!=null){winner=C.kaiser;for(const s of C.stacks)if(s.side!==winner)s.n=0;break}/* gegen den Kaiser hilft Ausdauer nicht */
   if(C.round>=60){const sv=[0,1].map(i=>C.stacks.filter(s=>s.side===i).reduce((t,s)=>t+s.n*U[s.t].aiv,0));winner=sv[0]>sv[1]?0:1;for(const s of C.stacks)if(s.side!==winner)s.n=0;break}
  }
  C.active=null;C.reach=null;
  if(human)await cpause(500);
  return winner;
 }
-function cWinner(){const al=[0,1].map(i=>C.stacks.some(s=>s.side===i&&s.n>0&&!s.sum));/* gerufene Raben allein halten keinen Kampf */if(!al[1])return 0;if(!al[0])return 1;return -1}
+function cWinner(){if(C.kschlaf)return 1-C.kaiser;/* der Kaiser schläft: der Kampf ist entschieden */const al=[0,1].map(i=>(C.kaiser===i)||C.stacks.some(s=>s.side===i&&s.n>0&&!s.sum));/* solange der Kaiser nicht schläft, gilt seine Seite nie als geschlagen *//* gerufene Raben allein halten keinen Kampf */if(!al[1])return 0;if(!al[0])return 1;return -1}
 function armyMorale(army,h){const st=army.filter(x=>x&&x.n>0);if(!st.length)return {v:0,why:[]};const why=[];let v=0;
  const live=st.filter(x=>!U[x.t].undead),fs=new Set(live.map(x=>U[x.t].f));
  if(live.length){if(fs.size===1&&st.length===live.length){v+=1;why.push('+1 nur ein Volk')}else if(fs.size>=3){v-=fs.size-2;why.push(`−${fs.size-2} gemischtes Heer`)}
@@ -2696,7 +2698,7 @@ function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
 async function castSpell(si,sp,c){
  const sd=C.sides[si],h=sd.hero,S=SP[sp];const tg=spellTargets(si,sp,c);if(!tg.length)return;
  h.mana-=S.cost;sd.cast=true;
- clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse',arnika:'heal',lawine:'impact',wurzel:'curse',schlaf:'curse',versteinern:'curse'}[sp]||'buff');
+ clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(C.kaiser!=null&&si!==C.kaiser)await campKaiserZauber(sp);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse',arnika:'heal',lawine:'impact',wurzel:'curse',schlaf:'curse',versteinern:'curse'}[sp]||'buff');
  if(S.tg!=='summon')for(const t of tg)fx(t.c,S.i,'#fff','s_'+sp);
  await cpause(350);
  const amt=spellAmt(sp,h),dur=spellPower(h)+1;
@@ -4366,6 +4368,16 @@ const CAMP_RASTER={W:'forest','.':'grass',',':'dirt',R:'road','^':'mount','~':'w
 /* raster:{at:[x,y],rows:[…]} (Weltkoordinaten): Gelände der Mission von Hand malen, Leerzeichen = unverändert; was die Kartenerzeugung dort hingelegt hat, fällt weg */
 function campRaster(R,ox,oy){const weg=new Set();R.rows.forEach((row,dy)=>{for(let dx=0;dx<row.length;dx++){const t=CAMP_RASTER[row[dx]],x=R.at[0]+dx-ox,y=R.at[1]+dy-oy;if(!t||!inMap(x,y))continue;G.terr[idx(x,y)]=t;weg.add(idx(x,y))}});/* im gemalten Bereich setzt nur die Mission Dinge */
  G.objs=G.objs.filter(o=>o.type==='town'||!weg.has(idx(o.x,o.y)))}
+/* Finale: kaiser:{hero,seq:[drei Zauber]} – im Kampf des Spielers gegen diesen Helden stehen dessen gefallene Trupps zu jedem Rundenbeginn wieder auf, bis die Zauber in dieser
+   Reihenfolge im selben Kampf gewirkt sind; dann schläft er ein und der Kampf ist gewonnen. C.kaiser = Seite des Kaisers, C.kseq = wie viele Zauber der Folge schon sitzen. */
+function campKaiserHeld(h){const M=G.camp&&campM();return !!(M&&M.kaiser&&h&&baseName(h.name)===M.kaiser.hero)}
+function campKaiserRunde(human){if(C.round===1){C.kaiser=null;C.kseq=0;C.kschlaf=false;for(const i of [0,1]){const a=C.sides[i].hero,b=C.sides[1-i].hero;if(campKaiserHeld(a)&&b&&campHum(b.owner))C.kaiser=i}return}
+ if(C.kaiser==null||C.kschlaf)return;let n=0;const occ=new Set([...C.obst,...C.stacks.filter(s=>s.n>0).map(s=>s.c)]);
+ for(const s of C.stacks){if(s.side!==C.kaiser||s.n>0||s.sum)continue;if(occ.has(s.c)){let best=-1,bd=1e9;for(let c=0;c<CW*CH;c++){if(occ.has(c))continue;const d=Math.abs(c%CW-s.c%CW)+Math.abs(((c/CW)|0)-((s.c/CW)|0));if(d<bd){bd=d;best=c}}if(best<0)continue;s.c=best}s.n=s.n0;s.hp=U[s.t].hp;s.buffs={};occ.add(s.c);n++;if(human&&!C.fast)fx(s.c,'🛡️','#ffd96a')}
+ if(n)clog(`🛡️ ${n===1?'Ein gefallener Trupp':n+' gefallene Trupps'} des Kaisers ${n===1?'steht':'stehen'} wieder auf.`)}
+async function campKaiserZauber(sp){const q=campM().kaiser.seq,i=C.kseq;if(sp===q[i])C.kseq++;else if(q.includes(sp))C.kseq=sp===q[0]?1:0;/* falsche Reihenfolge: von vorn */else return;
+ if(C.kseq>i)clog(`✨ ${SP[sp].n} sitzt (${C.kseq} von ${q.length}).`);else if(C.kseq<=i&&q.includes(sp))clog(`✨ Falsche Reihenfolge – erst ${q.map(k=>SP[k].n).join(', dann ')}.`);
+ if(C.kseq>=q.length){C.kschlaf=true;clog('💤 Der Kaiser schläft ein.')}if(!G.over&&!UI.sim)await campEv('kzauber',{sp,n:C.kseq})}
 /* ohneAnwerben (Kapitel V): der Spieler baut nichts, kauft keine Truppen und heuert niemanden an – was fällt, ist weg */
 function campSperre(){const M=G.camp&&campM();if(!M||!M.ohneAnwerben)return false;toast(M.ohneAnwerben===1?'Hier wird nichts angeworben und nichts gebaut.':M.ohneAnwerben);return true}
 /* must:['Name']: fällt dieser Held des Spielers (oder flieht er), ist die Mission verloren */
@@ -4418,10 +4430,11 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
  if(M.friendFac)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&U[m.t]&&U[m.t].f===M.friendFac)m.friend='versprengte Krieger deiner Horde';/* friendFac: Kreaturen dieser Fraktion schließen sich an */
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
-  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
+  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts);if(s.sp)h.spPlus=s.sp}/* sp: Zauber, die der Held sicher kennt (nach Entwicklung und noSpells gesetzt) */
  for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
   if((M.use||[]).includes(n)&&dev[n])campDevApply(h,dev[n]);else if(s.lv)campLevelTo(h,s.lv);
   {const oz=CAMP[c].noSpells&&!M.alleZauber?CAMP[c].noSpells:null;if(oz&&h.spells.some(k=>oz.includes(k))){h.spells=h.spells.filter(k=>!oz.includes(k));if(!h.spells.length)h.spells.push('nebel')}}/* Kampagne 2: Hüterzauber kennt noch niemand */
+  if(h.spPlus){for(const k of h.spPlus)if(!h.spells.includes(k))h.spells.push(k);delete h.spPlus}
   for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
  for(const t of G.objs)if(t.type==='town'&&t.owner>=0)reveal(t.owner,t.x,t.y,7)}
 /* Mission aufbauen (setzt G); in: übernommene Entwicklung { Heldenname: campDevOf(...) } */
@@ -4512,7 +4525,7 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after)){i
  if(e.alive!=null){const P=G.players[e.alive];if(!P||P.out)return false}/* nur, solange diese Partei noch im Spiel ist (sonst entfällt es ganz) */
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
  if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
- if(e.on==='day')return e.day==null||G.day>=e.day;
+ if(e.on==='day'){if(e.keineStadt&&G.objs.some(o=>o.type==='town'&&campHum(o.owner)))return false;/* erst wenn dem Spieler keine Stadt mehr gehört */return e.day==null||G.day>=e.day}
  if(e.on==='see'){const t=G.heroes.find(x=>baseName(x.name)===e.hero);return !!t&&!!(G.fog[ME()]||[])[idx(t.x,t.y)]}/* Held zum ersten Mal sichtbar */
  if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero){if(e.missWho&&!UI.sim)toast(oIc(o)+e.missWho);return false}
   if(e.noHero&&G.heroes.some(x=>baseName(x.name)===e.noHero)){if(e.missHero&&!UI.sim)toast(oIc(o)+e.missHero);return false}/* erst den Wächter besiegen */
@@ -4521,6 +4534,7 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after)){i
  if(e.on==='mine'){const o=d.o;if(!o||(e.kind&&o.kind!==e.kind)||(e.obj&&o.name!==e.obj)||(e.each&&!d.neu))return false;return !e.count||campCapN(e.kind)>=e.count}/* Kampagne 2: Mine erobert; count = so viele verschiedene dieser Art schon einmal besetzt, each = je Mine nur beim ersten Mal */
  if(e.on==='hold'){const os=G.objs.filter(o=>o.type==='mine'&&(!e.kind||o.kind===e.kind));return os.length>0&&os.every(o=>campHum(o.owner))}/* alle Minen dieser Art gleichzeitig besetzt */
  if(e.on==='wette'){const W=campWette();if(!W||!!e.alle!==W.alle)return false;if(e.gleich!=null)return W.hi===W.lo&&W.lo>=e.gleich;if(e.vorn)return W.vorn===e.vorn&&W.hi-W.lo>=(e.um||1);return true}/* Kapitel III: Zwischenstand der Wette (vorn+um = Vorsprung, gleich = Gleichstand ab so vielen, alle = erst wenn keine mehr übrig ist) */
+ if(e.on==='kzauber')return d.n>=(e.n||1)&&(!e.sp||d.sp===e.sp);/* Finale: so viele Zauber der Folge sitzen */
  if(e.on==='towns')return G.objs.filter(o=>o.type==='town'&&campHum(o.owner)).length>=e.n;/* Kapitel V: so viele Städte gehören dem Spieler */
  if(e.on==='nah'){const r=e.r||3;return G.heroes.some(h=>isHuman(h.owner)&&G.objs.some(o=>o.type==='town'&&!ally(o.owner,h.owner)&&Math.max(Math.abs(o.x-h.x),Math.abs(o.y-h.y))<=r))}/* ein eigener Held steht dicht vor einer fremden Stadt */
  if(e.on==='beat')return !!d.e&&baseName(d.e.name)===e.hero&&campHum(d.wo);/* Kampagne 2: der Spieler hat diesen Helden geschlagen (auch als Verteidiger) */
@@ -4781,7 +4795,30 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
     {id:'mutter',on:'visit',obj:'Tobis Mutter',learn:['schlaf'],gib:[['stern',4],['eule',4]],done:['mutter'],say:[{s:'David',t:'Entschuldigung, sind Sie die Uralte?'},{s:'Tobis Mutter',t:'Sehe ich uralt aus?'},{s:'David',t:'Nein! Gar nicht! Im Gegenteil, also –'},{s:'Julebär',t:'David. Hör auf zu reden.'},{s:'Tobis Mutter',t:'Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Für ihn mache ich eine Ausnahme: Er bekommt den Bergschlaf ohne Prüfung.'}]},
     /* jede Woche besetzen Ritter des Kaisers einen weiteren Zugang: den Steig zum Schneefeld (einzige Engstelle), den Platz vor Leo, den Anleger – wer trödelt, muss sich durchkämpfen */
     {id:'pass1',on:'day',day:8,before:'mutter',mon:[{t:'bergritter',n:14,at:[42,50]}],toast:'🛡️ Ritter des Kaisers besetzen den Steig zum Schneefeld.'},{id:'pass2',on:'day',day:15,before:'leo',mon:[{t:'bergritter',n:28,at:[12,52]}],toast:'🛡️ Ritter des Kaisers besetzen den Weg in den Zauberwald.'},{id:'pass3',on:'day',day:22,before:'laura',mon:[{t:'bergritter',n:46,at:[24,61]}],toast:'🛡️ Ritter des Kaisers besetzen den Anleger am Königssee.'},
-    {id:'sieg',on:'visit',wenn:['laura','leo','mutter'],done:['suche'],win:1,say:[{img:'raben-still',as:'Der Knappe',t:'Erst die Wurzeln, dann die Raben, dann der Schlaf. Wenn sie es am Birnbaum nicht durcheinanderbringen, schläft er hoffentlich wieder ein. Und ich kann wieder Raben zählen.'}]}]},{n:'Die Schlacht am Birnbaum',todo:1}]};
+    {id:'sieg',on:'visit',wenn:['laura','leo','mutter'],done:['suche'],win:1,say:[{img:'raben-still',as:'Der Knappe',t:'Erst die Wurzeln, dann die Raben, dann der Schlaf. Wenn sie es am Birnbaum nicht durcheinanderbringen, schläft er hoffentlich wieder ein. Und ich kann wieder Raben zählen.'}]}]},{n:'Die Schlacht am Birnbaum',map:'bgl',seed:2107,lv:7,dev:[],use:['Lina','Zuzanne','Fenja','Juli','David','Julebär','Sisi'],tav:['Patrick','Tobi'],uniqArts:1,raben:0,alleZauber:1,
+   kaiser:{hero:'Der Kaiser',seq:['wurzel','rabenruf','schlaf']},/* nur diese drei Zauber, in dieser Reihenfolge im selben Kampf, schläfern ihn ein */
+   d:'Der Kaiser wartet am Birnbaum auf die letzte Schlacht. Schlagen lässt er sich nicht – nur einschläfern: erst die Wurzeln, dann die Raben, dann der Schlaf.',
+   goals:{kaiser:'Schläfere den Kaiser am Birnbaum ein – im selben Kampf erst Wurzelgriff, dann Rabenruf, dann Bergschlaf'},goalAt:{kaiser:'Der Kaiser'},
+   pl:[{hero:'Lina',fac:'elves',town:'Berchtesgaden',team:1},{hero:'Loni',fac:'elves',town:'Bischofswiesen',ai:1,diff:'normal',team:1}/* die Alten greifen endlich ein */,{hero:'Arne',fac:'kingdom',town:'Marktschellenberg',ai:1,diff:'normal',team:1,hold:1}/* Arne und Stefan rücken an Tag 2 aus */,
+    {hero:'Der Kaiser',fac:'kingdom',town:'Bad Reichenhall',ai:1,diff:'brutal',team:2}/* ohne Stadt: Bad Reichenhall wird unten wieder neutral */,{hero:'Sisi',fac:'covenant',town:'Salzburg',ai:1,diff:'hard',team:3}],
+   towns:{Zauberwald:{owner:0},'Schöne Au':{owner:0},Bischofswiesen:{fac:'elves'},Hallein:{owner:4},'Bad Reichenhall':{owner:-1,fac:'kingdom',keep:1,garAdd:[['spear2',60],['bow2',40],['sword',20]]}},
+   h:[{n:'Lina',owner:0,at:'Berchtesgaden',lv:7,army:[['zirbe',60],['wetter',30],['klinge',18],['moos',10],['eule',4]]},{n:'Zuzanne',owner:0,at:[29,46],lv:7,army:[['zirbe',50],['klinge',20],['moos',10]]},{n:'Fenja',owner:0,at:'Zauberwald',lv:7,army:[['zirbe',50],['wetter',24],['klinge',16],['moos',8]]},
+    {n:'Juli',owner:0,fac:'kingdom',at:[31,46],lv:7,army:[['spear2',40],['bow2',26],['sword',12]]},{n:'David',owner:0,fac:'kingdom',at:'Schöne Au',lv:7,sp:['wurzel','rabenruf','schlaf'],army:[['wetter',24],['moos',10],['stern',4],['eule',4]]},{n:'Julebär',owner:0,fac:'kingdom',at:[23,59],lv:7,sp:['wurzel','rabenruf','schlaf'],army:[['bear',24],['monk',10],['raben',24]]},
+    {n:'Loni',owner:1,at:'Bischofswiesen',lv:7,army:[['zirbe2',40],['wetter',20],['klinge',12]]},{n:'Leo',owner:1,at:[20,36],lv:7,army:[['raben',40],['wetter2',16],['klinge',10]]},{n:'Laura',owner:1,at:[22,36],lv:7,army:[['moos',14],['wetter',16]]},{n:'Tobis Mutter',owner:1,at:[21,37],lv:8,army:[['stern',6],['eule',6],['moos',8]]},
+    {n:'Arne',owner:2,at:'Marktschellenberg',lv:7,army:[['spear2',50],['sword2',20],['lancer',8]]},{n:'Stefan',owner:2,fac:'stronghold',at:[37,26],lv:7,army:[['ogrk',14],['orca',30],['gob',60]]},
+    {n:'Der Kaiser',owner:3,at:[26,7],stay:1,lv:12,army:[['bergritter',80],['sword2',40],['lancer2',16],['bow2',50],['monk2',14]]},{n:'Herzog Tassilo',owner:3,at:[24,10],lv:7,army:[['bergritter',26],['sword2',12],['bow2',16]]},{n:'Graf vom Inn',owner:3,at:[29,10],lv:7,army:[['bergritter',26],['lancer2',6],['bow2',16]]},
+    {n:'Sisi',owner:4,at:'Salzburg',lv:7,army:[['skel',120],['ghoul',50],['wraith',24],['vamp',12]]},{n:'Paracelsus',owner:4,at:'Hallein',lv:6,army:[['skel',70],['ghoul',30],['wraith',14]]}],
+   ev:[{id:'start',on:'start',goal:['kaiser'],say:[{img:'raben-birnbaum',as:'Der Knappe',t:'Kein Rabe. Er steht am Birnbaum und wartet auf die letzte Schlacht. Ich glaube, heute kommt sie.'},
+     {s:'David',cam:'David',t:'Er steht am Birnbaum und wartet. Zwischen uns und ihm stehen seine Ritter. Und daneben sitzt die Kaiserin in Salzburg und wartet, wer übrig bleibt.'},{s:'Loni',cam:'Loni',t:'Dann bleiben wir übrig.'},{s:'Juli',cam:'Juli',t:'So einfach?'},{s:'Loni',cam:'Loni',t:'So einfach.'},
+     {s:'Juli',cam:'Lina',t:'Das ist sie, Julebär. Die mit der roten Kapuze.'},{s:'Julebär',cam:'Julebär',t:'Ich seh’s, Juli.'},{s:'Lina',cam:'Lina',t:'Julebär! Du bist alt geworden.'},{s:'Julebär',cam:'Julebär',t:'Und du kein bisschen. Das ist ungerecht.'},{s:'Lina',cam:'Lina',t:'Ich war nur kurz Kräuter holen.'}]},
+    {id:'freunde',on:'day',day:2,wake:[2],say:[{cam:'Arne',t:'Von Norden her blitzt es auf der Straße. Ritter in Blau und Weiß, und dahinter, viel zu laut, eine Horde Oger.'},{s:'Arne',t:'Wir haben den Brief bekommen.'},{s:'Stefan',t:'Wo ist der Kaiser? Ich hab extra den großen Prügel mitgenommen.'}]},
+    {id:'sisi',on:'see',hero:'Sisi',say:[{s:'Sisi',cam:'Sisi',t:'Wenn ich euch erst besiegt habe, dann wird er mir zuhören!'}]},
+    {id:'vorKaiser',on:'meet',hero:'Der Kaiser',say:[{s:'Der Kaiser',t:'Tausend Jahre habe ich geschlafen, um diese Schlacht zu schlagen.'},{s:'Lina',t:'Du musst leider noch ein bisschen weiterschlafen.'},{s:'Der Kaiser',t:'Weiterschlafen? Ich bin gerade erst aufgestanden!'},{s:'Zuzanne',t:'Kenne ich … Es hilft nichts.'}]},
+    {id:'raben',on:'kzauber',n:2,say:[{s:'Der Knappe',t:'Erst die Wurzeln. Dann der Himmel schwarz vor Flügeln. Er sieht hinauf. Zum ersten Mal sieht er die Raben selbst.'}]},
+    {id:'verloren',on:'day',keineStadt:1,lose:1,say:[{s:'Der Knappe',t:'Die Elfenorte sind gefallen. Jetzt ist niemand mehr da, der ihn einschläfern könnte.'}]},
+    {id:'sieg',on:'beat',hero:'Der Kaiser',done:['kaiser'],win:1,say:[{s:'Der Kaiser',t:'Knappe. Wie viele Raben?'},{s:'Der Knappe',t:'Vierundzwanzig, Majestät.'},{s:'Der Kaiser',t:'Dann war es doch nicht die letzte Schlacht.'},{s:'Der Knappe',t:'Nein, Majestät. Legt Euch hin.'},
+     {s:'Zuzanne',t:'Loni, sag doch auch mal was!'},{s:'Loni',t:'Gut gemacht.'},{s:'Zuzanne',t:'… Sie hat was gesagt!'},
+     {img:'raben-berg',as:'Der Knappe',t:'Vierundzwanzig Raben fliegen um den Untersberg. Am Hang wächst schon wieder das erste Grün.\n\nIch steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts. Das ist die ganze Arbeit.\n\nGute Nacht.'}]}]}]};
 CAMP.tut={n:'Tutorial',tut:1,d:'Julebär zeigt dir in sechs kurzen Abschnitten, worauf es im Chiemgau ankommt. Dauert etwa zehn Minuten.',cast:CAMP.maibaum.cast,
  epi:[{s:'Julebär',brief:1,t:'Servus Juli,\n\ndas Wichtigste kannst du. Ein paar Kniffe für unterwegs:\n\n• Schützen brauchen Abstand: Neben einem Gegner schießen sie nicht.<br>• Magiergilde und Schreine lehren neue Zauber.<br>• Fehlt Holz oder Erz? Der Marktplatz tauscht.<br>• Kapitulieren kostet Gold, rettet aber die Armee.<br>• In der ersten Woche ist deine Stadt meist sicher vor Gegnern.\n\nDer Rest ist Übung.\n\nDein Julebär'},{s:'Juli',t:'Jetzt haben wir uns aber ein Bier verdient, oder?'}],
  ms:[{n:'Julebärs Schule',winPic:'tut-sieg',/* Siegbild im Enddialog und auf der Tutorialseite */seed:4101,rect:TUT_RECT,clear:TUT_CLEAR,diff:'easy',d:'Laufen, kaufen, bauen, kämpfen – und am Ende wartet Heinz vom Stein.',

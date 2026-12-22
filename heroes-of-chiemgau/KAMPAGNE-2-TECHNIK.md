@@ -62,7 +62,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | IV Der Bart des Kaisers | `bgl` Norden (`rect:[0,0,49,48]`) | zwei Ziele nacheinander, Wächterin Loni (`stay`, `meet`), `on:'visit'` mit `after`/`missAfter` und `noHero`/`missHero` | **gebaut 22.12.2026** (Abschnitt „Kapitel IV“) |
 | V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'` + `{staedte}`, `must`/`mustSay`, `ohneAnwerben`, `on:'nah'`, Einheit `bergritter`, Held „Der Kaiser“ (`KAISER_NAMEN`) | **gebaut 22.12.2026** (Abschnitt „Kapitel V“) |
 | VI Davids Lehre | `bgl` Süden (`rect:[0,40,49,76]`) | Orte `type:'lehre'`, `learn`, `gib`, `mon` am Ereignis, `wenn`, `{Held}`, `must`, `pals` | **gebaut 22.12.2026** (Abschnitt „Kapitel VI“) |
-| VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, `kaiser`, Epilog | offen |
+| VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, Kampfregel `kaiser`, `on:'kzauber'`, `keineStadt`, `sp` am Helden, Epilog im Schlussdialog | **gebaut 22.12.2026** (Abschnitt „Kapitel VII“) |
 
 ## 5. Tests und Messung
 
@@ -100,7 +100,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
    Messung (`node tests/kampagne2-sim.js 100 2 30`): Sieg 48 %, sonst Frist abgelaufen; Sieg im Median an Tag 10. Das Modell läuft schwach in Julis Gebiet
    und wird dort geschlagen – ein Mensch, der erst Raben und Truppen sammelt, sollte deutlich besser abschneiden. Die Mission reagiert stark auf Julis Startarmee
    (26 Speerträger, 13 Schützen, 2 Adler; mit 30/14/4 gewann das Modell nur noch 6 %, mit 20/10/0 schon 96 %). **Im Probespiel festlegen.**
-   Als Nächstes: Kapitel IV bis VII.
+   Alle Kapitel stehen (22.12.2026); als Nächstes Probespiel des Spielers, danach Feinschliff, Freischaltung der Bergelfen, Titelbild.
 5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
    der Knappe in karolingischer Tracht (`der-knappe` = Entwurf c, d liegt in `entwuerfe/bergelfen/helden/`; a und b mit Reichsadler verworfen – zu Karls Zeit gab es keine Wappen), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`).
 6. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
@@ -171,6 +171,18 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Stärke so gewählt, dass Julebär mit dem bis dahin Erreichbaren etwa die Hälfte der automatischen Kämpfe gewinnt (Start gegen 16: 6/12; +12 Bären und Lauras Truppen gegen 30: 10/12;
   +30 Bären und zwei Geschenke gegen 50: 7/12). **Keine Messung mit dem Modell** (es kennt die Ziele nicht) – das Kapitel hat keinen aktiven Gegner; das Probespiel entscheidet.
   Neu und nicht abgesegnet: `mustSay` des Knappen, die drei Hinweise beim Besetzen (Toast), der Text an den verschlossenen Städten. Offen aus den Anmerkungen: f6 „ohne Prüfung“.
+- **Kapitel VII „Die Schlacht am Birnbaum“ (gebaut 22.12.2026):** ganze Karte, fünf Parteien: Spieler (Lina, Zuzanne, Fenja, Juli, David, Julebär mit ihren Entwicklungen; Berchtesgaden,
+  Zauberwald, Schöne Au), verbündete Elfen (Loni, Leo, Laura, Tobis Mutter; Bischofswiesen als Elfenort), verbündet Arne und Stefan (Marktschellenberg, `hold` bis Tag 2, g3),
+  der Kaiser (ohne Stadt, „brutal“; er selbst `stay` am Birnbaum mit 125 000 Stärke, dazu Herzog Tassilo und Graf vom Inn als umherziehende Rittertrupps) und Sisi mit Paracelsus
+  (Salzburg, Hallein, „schwer“). Kaiser und Sisi sind auch untereinander Feinde. **Kampfregel `kaiser:{hero,seq}`:** nur im Kampf des Spielers gegen den Kaiser (`campKaiserRunde`,
+  `C.kaiser`): seine gefallenen Trupps stehen zu jedem Rundenbeginn wieder auf, seine Seite gilt nie als geschlagen (`cWinner`); wirkt der Spieler im selben Kampf Wurzelgriff, dann
+  Rabenruf, dann Bergschlaf (`campKaiserZauber`, falsche Reihenfolge fängt von vorn an, Meldung im Kampfprotokoll), schläft er ein und der Kampf ist gewonnen → `on:'beat'` → g7, g8,
+  Epilog h1, Sieg. Nach 60 Runden gewinnt der Kaiser. Computer greifen ihn nie an (`campKaiserHeld` im Schrittcode). g6 kommt im Kampf, sobald der zweite Zauber sitzt (`on:'kzauber',n:2`).
+  David und Julebär kennen die drei Zauber sicher (`sp` an der Heldenvorgabe, `alleZauber:1`); Davids Mana auf Stufe 7 reicht genau (30 = 6+12+12) – vorher nicht verzaubern.
+  Niederlage: kein eigener Ort mehr (`on:'day',keineStadt:1`; **Satz des Knappen neu, nicht abgesegnet**). **Gemessen:** David mit Drehbuch gegen den Kaiser – kleines Heer (10 600)
+  0/10, mittleres (23 000) 7/10 mit 39 % Rest, großes (44 500) 10/10 mit 61 % Rest. 12 Partien mit dem Modell (das die Zauberfolge nicht kennt) bis Tag 40: keine Niederlage,
+  in 5 ging zwischendurch ein Ort verloren, die eigene Stärke wächst von 100 000 auf 145 000. Offen: Freischaltung der Bergelfen nach dem Sieg, Siegerbild der Kampagne, Titelbild,
+  ob die Karte für 17 Helden zu eng ist (Probespiel), Vorteil für die Siegerin der Wette.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
