@@ -1977,7 +1977,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'d800e98e',1:'65291562',2:'ab90cae4'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'4eec7f94',1:'65291562',2:'ab90cae4'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
   UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
