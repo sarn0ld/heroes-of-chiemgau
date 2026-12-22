@@ -107,6 +107,8 @@ Offene Fragen:
 
 Idee des Spielers: eine vierte Fraktion aus den Bergen, die die neuen Zauber mitbringt – ganz oder zum Teil.
 
+**Stand 18.12.2026 (Spieler): Die Bergmagier kommen als „Bergelfen“ über die zweite Kampagne ins Spiel** – zuerst nur dort, nach geschaffter Kampagne auch im Einzelspiel und online. Plan, Entscheidungen und offene Fragen: `heroes-of-chiemgau/KAMPAGNE-2.md`. Dort gilt abweichend von den Notizen unten: alles eigenständige neue Einheiten (halb Elfen, halb Sagentiere, mehrere Fernkämpfer); **nicht** Wolpertinger, Percht, Venedigermandl und Tatzelwurm, auch kein Drache – der Tatzelwurm als Drache des Volkes war falsch notiert.
+
 Entschieden:
 
 - **Jeder Held kann die neuen Zauber lernen, aber nur die Magiergilde einer Bergmagier-Stadt bringt sie bei.** Wer sie haben will, muss also eine solche Stadt besitzen oder erobern. Die Gilden der drei alten Fraktionen bleiben unverändert – damit bleibt auch die Kampagne unberührt.
@@ -125,7 +127,7 @@ Was daran hängt:
 - Die KI muss jeden neuen Zauber einsetzen können.
 - Werden neutrale Kreaturen zu Fraktionstruppen, dürfen sich ihre Werte nicht ändern – sie stehen auch auf den Kampagnenkarten.
 
-Idee des Spielers (12/2026): **die Bergmagier als Elfen.** Passt zu den Notizen oben (stärkste Magie, schwächere Truppen, Gilde III). Alpenländisches Vorbild: die **Saligen** („Salige Fräulein“), gute, weise Bergfeen aus Tiroler und bayerischen Sagen – Alpen-Elfen. Sie kämen zu den Sagengestalten dazu (etwa als Heilerinnen oder Zauberinnen); der **Tatzelwurm** als oberste Stufe wäre der Drache des Volkes – Elfen und Drachen in einem Volk, als eigene Chiemgauer Fassung (nicht die Völker der Vorbilder nachbauen). Name dann z. B. „Die Saligen“ oder „Bergvolk“.
+Idee des Spielers (12/2026): **die Bergmagier als Elfen.** Passt zu den Notizen oben (stärkste Magie, schwächere Truppen, Gilde III). Alpenländisches Vorbild: die **Saligen** („Salige Fräulein“), gute, weise Bergfeen aus Tiroler und bayerischen Sagen – Alpen-Elfen. Sie kämen zu den Sagengestalten dazu (etwa als Heilerinnen oder Zauberinnen); als eigene Chiemgauer Fassung (nicht die Völker der Vorbilder nachbauen). Der Tatzelwurm als Drache des Volkes stand hier falsch – der Spieler will ihn nicht bei den Bergelfen (18.12.2026). Name dann z. B. „Die Saligen“ oder „Bergvolk“.
 
 Offene Fragen:
 
@@ -151,6 +153,8 @@ Zauber zur Auswahl – jeder soll etwas können, was es noch nicht gibt (heute: 
 | **Föhn** | alle eigenen Truppen +1 Tempo, alle Gegner −1 Moral (Föhnkopfweh) | III |
 
 Für die Karte (gäbe es zum ersten Mal):
+
+**Spieler, 18.12.2026:** Zauber, die nur auf der Karte wirken (Heimweg, Gipfelblick, dazu als neue Idee **Fliegen**), erst mit einer späteren Kampagne einführen – nicht mit den Bergelfen.
 
 - **Heimweg:** Held steht sofort in der nächsten eigenen Stadt, der Tag ist für ihn vorbei.
 - **Gipfelblick:** deckt einen großen Umkreis auf.
@@ -259,8 +263,8 @@ Was daran hängt (wie bei den Bergmagiern):
 
 Offene Fragen:
 
-- Wie passen sie in den Chiemgau? Möglichkeiten: Elfen als die Bergmagier („Die Saligen“, siehe Vorhaben 2) mit dem Tatzelwurm als Drachen ganz oben; oder Elfen als Waldvolk der Moore und Auwälder (Kendlmühlfilzn, Innauen).
-- Drachen als eigenes Volk oder als stärkste Stufe eines Volkes (Tatzelwurm bei den Saligen, Seedrache beim Wasservolk)?
+- Wie passen sie in den Chiemgau? Möglichkeiten: Elfen als die Bergmagier (entschieden 18.12.2026: „Bergelfen“, ohne Tatzelwurm und ohne Drachen, siehe Vorhaben 2); oder Elfen als Waldvolk der Moore und Auwälder (Kendlmühlfilzn, Innauen).
+- Drachen als eigenes Volk oder als stärkste Stufe eines Volkes (Seedrache beim Wasservolk; bei den Bergelfen kein Drache)?
 - Weiteres Volk: das Wasservolk (eigener Abschnitt unten).
 
 ### Wasservolk (eigene Fraktion)

@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Gebäude für den Stadtbildschirm: ein einzelnes Gebäude auf kleinem Sockel aus Gras, Fels und Wurzeln, von schräg oben wie im ersten beigefügten Bild (gleiche Größe und Blickrichtung), transparenter Hintergrund, keine Menschen, keine Schrift.
+
+Baustil der Bergelfen (verbindlich): natürlich gewachsen statt gebaut – Gebäude aus lebenden Bäumen, mächtigen Wurzeln, Fels und Moos; Dächer aus Rinde, Holzschindeln, Grassoden und Moos mit schlichten, geraden Firsten. Keine geschwungenen oder pagodenartigen Dächer, keine Zierspitzen, keine Schnitzgiebel. Fenster wie Astlöcher mit warmem Licht. Große weiße Bergkristalle, die silbrig-weiß leuchten (kein Türkis). An jedem Gebäude gut sichtbar das Banner der Bergelfen wie im letzten beigefügten Bild: grünes Tuch mit silbernem Edelweiß.
+
+Bilder:
+1. geb_rathaus_c — Rathaus der Bergelfen: eine breite Versammlungshalle zwischen zwei alten Bäumen, das Dach aus Rinde und Moos, eine breite Treppe aus Wurzeln.
+2. geb_kapitol_c — Kapitol der Bergelfen (prächtigere Stufe des Rathauses): eine große Halle um einen uralten Baum herum, dessen Krone durch das Dach wächst, über dem Eingang ein großer weißer Bergkristall.
+3. geb_zitadelle_c — Zitadelle der Bergelfen: Wehranlage aus Felsblöcken und dicht verflochtenen lebenden Bäumen und Dornenhecken statt Mauern, Ausgucke in den Baumkronen, ein Tor aus Wurzeln.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,16 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Heldenporträts: Brustbild bis etwa zur Taille, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund, wie die beigefügten Porträts (gleiche Größe im Bild).
+Alle Heldinnen sind erwachsene Frauen der Bergelfen mit spitzen Ohren: schön, selbstbewusst und anziehend, mit starker Ausstrahlung, figurbetonte Gewänder – geschmackvoll, nicht anzüglich. Jede soll auf den ersten Blick unverwechselbar sein (Haare, Farben, Haltung). Die unten genannten Farben der Gewänder gehen der allgemeinen Farbvorgabe des Volkes vor.
+
+Bilder:
+1. laura_a — Laura, Heilerin und Magierin: weißblondes langes Haar, strahlend blaue Augen, alles an ihr strahlt weiß und hell; weißes fließendes Gewand, goldener Schmuck (goldener Stirnreif, goldene Ohrringe, goldene Kette), sanftes, gütiges Lächeln, aus ihren Händen strömt warmes weißes Heillicht.
+2. laura_b — Laura, Heilerin und Magierin (andere Fassung): weißblondes Haar hochgesteckt mit einzelnen losen Strähnen, leuchtend blaue Augen, ruhiger, klarer Blick; weißes Gewand mit goldener Borte und goldenem Gürtel, goldene Armreife, ein weißer Lichtschein wie ein Heiligenschein hinter ihr, in der Hand ein Zweig mit weißen Blüten, von dem Licht tropft.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

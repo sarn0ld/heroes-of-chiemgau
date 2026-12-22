@@ -1,0 +1,254 @@
+
+=== Prolog Drei Zutaten | spielt: Paracelsus, ohne Stadt | Ziel: Finde die drei Zutaten.
+[p1] Der Knappe (Kampagnenbeginn) EIGEN  ANM: Bart beim dritten Mal: Satz ergänzt (vom Spieler bestätigt).
+Das kann man dann schön aufteilen. In 2 oder 3 Teile mit je einem Bild.
+   Im Untersberg schläft mein Kaiser. Sein Bart wächst um einen Tisch aus Marmor. Zweimal ist er schon herum. Beim dritten Mal wacht er auf, heißt es, aber nur, wenn dann kein Rabe mehr um den Berg fliegt.
+   
+   Alle hundert Jahre steige ich hinauf und zähle die Raben. Vierundzwanzig. Es sind immer vierundzwanzig.
+   
+   Dann steige ich wieder hinunter und sage: „Majestät, sie fliegen noch.“ Und er sagt nichts, weil er schläft. Das ist die ganze Arbeit.
+[p2] Brief mit Sternsiegel (gleich danach) F2
+   Paracelsus,
+   
+   Ihr rühmt Euch, jede Tinktur der Welt brauen zu können. Beweist es.
+   
+   Gamsbart von einer weißen Gams. Wurzel vom Gelben Enzian. Marmor vom Untersberg. Bringt alles drei nach Hallein und schweigt darüber.
+   
+   Gesiegelt mit einem Stern, ohne Namen.
+[p3] Paracelsus (Paracelsus antwortet) EIGEN
+   Paracelsus: Ein Gamsbart, eine Wurzel, ein Stein. Das riecht nach Haarwuchs. Ich habe in Basel gelehrt, und jetzt schickt man mich Blumen pflücken
+[p6] Paracelsus (beim Gelben Enzian (vor der Gams)) F1
+   Paracelsus: Gelber Enzian. Die Bauern brennen Schnaps daraus. Ich brenne Wissenschaft daraus. Der Unterschied ist das Etikett.
+[p7] Paracelsus, dann der Knappe (am Marmorbruch (Fürstenbrunn)) EIGEN
+   Paracelsus: Untersberger Marmor. Eines Kaisers würdig.
+   Der Knappe:  Aus dem Stein ist der Tisch gemacht, um den der Bart wächst
+[p4] Fenja und Paracelsus (bei der weißen Gams) EIGEN  ANM: Ein statt in. Sollen für die anderen Zutaten nicht auch Dialoge machen? Oder spielt man nur den gamsbart? Oder soll Fenja sagen 'erst pflückt er unsere Blumen, was will er jetzt von unserer gams?'
+   Fenja: Schau, Lue, in Gerippe mit Hut. Was will denn der Herr bei unserer Gams?
+   Paracelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.
+   Fenja: Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.
+[p5] Paracelsus, dann der Knappe (alle drei Zutaten gefunden) EIGEN
+   Paracelsus: Gamsbart, Enzian, Marmor. Drei Tropfen davon, und einem Stein wächst ein Bart. Nur wem soll er wachsen?
+   
+   Der Knappe: Ich hätte da eine Vermutung gehabt. Mich hat nur keiner gefragt.
+
+=== I Holz für die Gräfin | spielt: Juli, mit Ruhpolding | Ziel: Besetze alle sechs Sägewerke.
+[a1] Der Knappe (Missionsbeginn) EIGEN
+   Vierundzwanzig Raben, wie immer. Nur der Wind riecht heute nach Holz.
+[a2] Die Salzgräfin (gleich danach) EIGEN
+   Meister Juli,
+   
+   man sagt, Ihr fällt einen Baum schneller, als andere ihn ansehen. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.
+   
+   Im Bannwald hinter Ruhpolding stehen sechs Sägewerke still. Bringt sie zum Laufen. Ich zahle gut. Dafür stellt Ihr keine Fragen.
+[a3] Juli (Juli antwortet) F5  ANM: Irgendwas mit erst schlagen, dann fragen.
+   Juli: Erst hauen, dann fragen. Wobei – fragen soll ich ja gar nicht. Umso besser.
+[a4] Stefan (Tag 2) F1  ANM: Etwas frecher . Samt Handschuhe und hut mit goasnbart. Dann kann er später weggeschossen werden von Loni.
+   Juli, du arbeitest jetzt für eine Gräfin? Trägst du dann auch Handschuhe?
+[a5] Zuzanne und Juli (am ersten Sägewerk) EIGEN
+   Zuzanne: Schau an, ein Holzfäller. Mit Karohemd und Seppelhut. Hat dich deine Mama so angezogen?
+   Juli: Das Hemd hat Tradition.
+   Zuzanne: Dann pass gut drauf auf, Schatz. Gleich könnt's dreckig werden!
+[a6] Loni und Juli (am dritten Sägewerk) F1
+   Juli: Mein Hut!
+   Loni: Der nächste sitzt tiefer.
+[a7] Fenja und Juli (am fünften Sägewerk) EIGEN  ANM: Die Kater heißen Lue und Kamek
+   Fenja: Du bist der, der so laut ist. Die Tiere kriegen Kopfweh von deiner Säge.
+   Juli: Die Tiere?
+[a8] Erzähler (nach jedem besetzten Sägewerk) EIGEN
+   Die Säge kreischt, und rundherum wird es hell. Wo gestern Wald war, steht Juli jetzt in der Sonne. 
+[a9] Julebär (nach dem vierten Sägewerk) F2
+   Juli,
+   
+   ich hör, du hast Arbeit. Das freut mich. Ich hör auch, wo. Das freut mich weniger.
+   
+   Im Bannwald wohnt jemand. Frag sie, bevor du weitermachst. Sie beißen nicht. Meistens.
+   
+   Dein Julebär
+[a10] Die Salzgräfin, dann Juli (Ziel erfüllt) EIGEN
+   Die Salzgräfin (Brief): Ordentliche Arbeit. Der Bannwald war aber nur die Probe.
+   
+   Am Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Keine Fragen!
+   Juli: Schon wieder „Keine Fragen“. Langsam frag ich mich was.
+
+=== II Leo und der Holzfäller | spielt: Leo, mit einem Elfenort | Ziel: Schlage Juli, bevor das Heer der Gräfin eintrifft.
+[b1] Der Knappe (Missionsbeginn) F1
+   Ich zähle. Ich zähle noch einmal. Dreiundzwanzig. Das ist nicht gut. In tausend Jahren hat nie einer gefehlt.
+[b2] Lina (gleich danach) EIGEN  ANM: schwer von Begriff. Klingt etwas zu hart. Alternativen?
+   Leo, 
+   
+   die Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.
+   
+   Du kannst den Wald nicht halten. Aber red mit dem Holzfäller. Mein alter Freund Julebär sagt, er sei kein schlechter Kerl, nur schwer von Begriff.
+[b3] Leo (Leo antwortet) F1  ANM: Anpassen an die Alternative von schwer von Begriff.
+   Leo: Schwer von Begriff. Na, das krieg ich hin.
+[b4] Leo (an einem Rabenbaum (Raben schließen sich an)) EIGEN
+   Leo: Kommt doch mit, ihr schönen Raben. Hier wird es ungemütlich.
+[b5] Erzähler (das Heer der Gräfin kommt in Sicht) F2
+   Staub über der Straße von Reichenhall. So viele Lanzen hat Leo in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören.
+[b6] Leo und Juli (Juli ist geschlagen) EIGEN
+   Juli: Aua! Halt. Wer bist jetzt du?
+   Leo: Ich bin die Leo. Du bist wohl der Juli. Du fällst gerade unseren Wald.
+   Juli: Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.
+   Leo: Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war vierhundert Jahre alt.
+   Juli: …
+   Leo: Der daneben sechshundert. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.
+   
+   Juli: Raben. Wegen Raben das ganze Theater?
+   
+   Leo: Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.
+   
+   Juli: … Der hat mir geschrieben. Ich hab's nicht fertig gelesen.
+[b7] Der Knappe (Abschluss) EIGEN
+   Juli legte die Axt weg. Doch es war zu spät. Am nächsten Morgen kam das Heer der Gräfin, und Holzfäller gibt es wie Sand am Inn.
+   
+   Am Abend stand am Untersberg kein Wald mehr. Neun Raben saßen bei einer kleinen Elfe und sahen zu.
+   
+   Neun übrig. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.
+
+=== III Die Wette | spielt: Zuzanne und Fenja, dazu Loni | Ziel: Nehmt Bad Reichenhall ein. Dazu die Wette: Wer besetzt mehr Sägewerke?
+[c1] Der Knappe (Missionsbeginn) F1
+   Neun. Neun ist nicht vierundzwanzig. Aber neun ist auch nicht null, und der Bart ist erst zweimal um den Tisch.
+[c2] Zuzanne, Fenja, Loni (gleich danach) EIGEN  ANM: Kartenspiel passt nicht so gut zu Elfen...  Fenja spielt zwar gern trivial persuit aber das passt auch nicht...
+   Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?
+   Fenja: Gestern. Gegen dich. Beim Kartenspielen.
+   Zuzanne: Das zählt nicht, du hast den Lue in meine Karten schauen lassen.
+   Fenja: Der Kater spielt halt gut.
+   Zuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!
+   
+   Loni: ich zähl mit!
+[c3] Zuzanne, Fenja, Loni (Zwischenstände) F1  ANM: Fenja und  zuzanne umdrehen. Loni kürzer.
+Soll das dann jedes Mal n
+   Zuzanne: Drei zu eins! Fenjalein, ich wink dir von vorn!
+   Fenja: Ich hab Brotzeit gemacht. Mit leerem Magen besetzt man nichts.
+   Loni: Vier zu vier. Ihr redet zu viel.
+[c4] Die Salzgräfin, Bekanntmachung (ab dem fünften Sägewerk) EIGEN
+   An die Bewohner des Waldes:
+   
+   Meine Geduld ist zu Ende und mein Heer unterwegs. Gebt die Sägewerke zurück, dann sehe ich vielleicht davon ab, euch einzusalzen.
+   
+   Gez. Die Salzgräfin zu Bad Reichenhall 
+[c5] Loni, Zuzanne, Fenja (letztes Sägewerk, vor Bad Reichenhall) EIGEN
+   Loni: Sieben zu sieben.
+   Zuzanne: Dann zählt die Stadt. Wer zuerst in Reichenhall am Tor ist!
+   
+[c6] Erzähler, dann der Knappe (Bad Reichenhall erobert) EIGEN  ANM: In Salzburg gehen nachts die Lichter an? 
+eine, die schon lange tot sein müsste?
+
+Das finde ich beides unpassend. Was könnte der knappe sonst sagen?
+   Reichenhall gehörte den Elfen. Die Gräfin war fort. In ihrer Schreibstube lagen Briefe, alle gesiegelt mit einem Stern.
+   
+   „Der Wald muss fallen. Die Raben müssen fort. Wie, ist mir gleich.“ Kein Name darunter, nur ein Stern.
+   
+   Der Knappe: Ich kenne die Handschrift und den Stern auch. Die Kaiserin.
+
+=== IV Der Bart des Kaisers | spielt: Sisi, mit Salzburg und Hallein | Ziel: Hole Bad Reichenhall zurück und erreiche den Hochthron.
+[d1] Der Knappe (Missionsbeginn) OFFEN  ANM: Warum nicht weniger Raben? 
+Die Frau in weiß versteht man nicht. Warum fliegen die nachts? Versteht man auch nicht.
+[d2] Sisi und Paracelsus (gleich danach) EIGEN
+   Sisi: Die Gräfin war ein Werkzeug, und Werkzeuge gehen kaputt. Den Rest erledige ich selbst.
+   Paracelsus: Darf ich fragen, wessen Haar –
+   Sisi: Der Bart eines Kaisers. Meines Kaisers. Er wird aufstehen, und dieses Land wird wieder wissen, wem es gehört.
+   Paracelsus: Ich hatte auf einen Kahlkopf mit Geld gehofft. Nun gut.
+[d3] Sisi (Bad Reichenhall zurückerobert) F1
+   Sisi: Drei Salzstädte, wie es sich gehört. Die Elfen dürfen ihre Bäume behalten. Vorerst.
+[d4] Loni und Sisi (Wächterin am Nordsteig) EIGEN
+   Loni: Hier geht es nicht weiter.
+   Sisi: Kind, ich war Kaiserin. Für mich geht es immer weiter.
+   
+[d5] Erzähler, Sisi, der Kaiser, der Knappe (am Hochthron) F1  ANM: Karl war aber nicht sisis Mann oder? Wie hieß der? Das sollten wir nochmals prüfen.
+   Erzähler: Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.
+   Sisi: Erhebt Euch, Karl! Euer Haus ruft Euch. Habsburg ruft Euch!
+   Der Kaiser: … Wer?
+   Sisi: Habsburg. Eure Familie. Euer Blut.
+   Der Kaiser: Kenn ich nicht. Wer hat Euch in meinen Berg gelassen?
+   Der Knappe: Ich nicht. Das möchte ich festgehalten haben.
+
+=== V Der Kaiser räumt auf | spielt: der Kaiser, ohne Stadt | Ziel: Nimm fünf Städte ein. Der Kaiser wirbt nichts an.
+[e1] Der Knappe und der Kaiser (Missionsbeginn) EIGEN
+   Der Knappe: Er ist wach. Ich habe es ja gesagt. Mir hört nur keiner zu.
+   Der Kaiser: Knappe. Wo ist der Feind?
+   Der Knappe: Das ist über die Jahre ein wenig unübersichtlich geworden, Majestät.
+   Der Kaiser: Dann gegen alle. Holt mein Schwert!
+[e2] Der Kaiser und der Knappe (vor der ersten Stadt) F2
+   Der Kaiser: Warum läuten die?
+   Der Knappe: Sie haben Euch kommen sehen, Majestät.
+   Der Kaiser: Gut. Dann muss ich nicht klopfen.
+[e3] Sisi und der Kaiser (Sisi in Sicht) F2  ANM: Brüder? Was ist hier der Hintergrund?
+   Sisi: Wir sind beide Kaiser. Wir könnten teilen.
+   Der Kaiser: Ich habe mit meinen Brüdern geteilt. Es hat mir nicht gefallen.
+[e4] Der Knappe (fünf Städte eingenommen) F1  ANM: 3 Wochen wird nicht immer stimmen oder?
+   Fünf Städte in drei Wochen. Er stellte sich auf das Walserfeld, hängte den Schild an den dürren Birnbaum und wartete auf die letzte Schlacht.
+   
+   So steht es in der Sage. Ich hatte gehofft, die Sage irrt sich.
+
+=== VI Davids Lehre | spielt: David und Julebär, ohne Stadt | Ziel: Gewinne die drei Lehrmeisterinnen und lerne Wurzelgriff, Rabenruf und Bergschlaf.
+[f1] Der Knappe (Missionsbeginn) F1
+   Draußen ist es still. So still war es noch nie. Kein Rabe, keine Säge, nur sein Schild klappert am Birnbaum.
+[f2] Julebär und David (gleich danach) F1
+   Julebär: Draufhauen hilft bei dem nicht. Der steht wieder auf. Den haben vor tausend Jahren drei Zauber eingeschläfert, und die drei, die sie können, leben noch.
+   David: Wo?
+   Julebär: Eine kenn ich. Gut sogar. Die anderen zwei müssen wir suchen.
+   David: Dann los. Ich nehm das Brett.
+[f3] Lina, Julebär, David (im Zauberwald: Lina) F1
+   Lina: Julebär! Du bist alt geworden.
+   Julebär: Es sind vierzig Jahre, Lina.
+   Lina: Ja eben. Ich war nur kurz Kräuter holen.
+[f4] Arne (nach Lina) EIGEN
+   David,
+   
+   Stefan sagt, ihr sucht Zauberinnen. Ich kenne eine. Sie hat mir einmal das Leben gerettet. Ich habe danach drei Wochen von ihr gesprochen, behauptet Stefan.
+   
+   Insel im Königssee. Laura. Seid höflich.
+   
+   Arne
+[f5] Laura und David (auf der Insel: Laura) F1  ANM: Neun? Fünfzehn? Ich glaub das ist zu viel info... Warum nicht alle? Wie kommen die beiden zu Tobis Mutter? Gibt es da einen Hinweis?
+   Laura: Der Blechritter schickt dich. Geht es ihm gut?
+   David: Er redet noch von dir.
+   Laura: … Die Raben sind bei mir. Neun. Ich bring dir bei, wie man sie ruft. Die anderen fünfzehn müssen sie selber holen.
+[f6] Tobis Mutter, Julebär, David (hoch am Berg: Tobis Mutter) F3  ANM: Die Richtung finde ich am besten, aber umsonst verstehe ich nicht.
+   David: Entschuldigung, sind Sie die Uralte?
+   Tobis Mutter: Sehe ich uralt aus?
+   David: Nein! Gar nicht! Im Gegenteil, also –
+   Julebär: David. Hör auf zu reden.
+   Tobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Dafür kriegt er die erste Lektion umsonst.
+[f7] Lina und David (Davids eigener Zauber) F1  ANM: Wann bringst du das unter?
+   Lina: Der Bergschlaf ist kein Angriff. Du bittest den Berg, die Augen zuzumachen. Ganz ruhig.
+   David: Und wenn's schnell gehen muss?
+   Lina: Dann geht es nicht.
+   David: Dann erfind ich was für schnell. Schau: So. (es klatscht)
+   Lina: Das ist kein Zauber. Das ist eine Ohrfeige.
+   David: Wirkt aber.
+[f8] Der Knappe (Abschluss) EIGEN
+   Erst die Wurzeln, dann die Raben, dann der Schlaf. Wenn sie es am Birnbaum nicht durcheinanderbringen, schläft er hoffentlich wieder ein. Und ich kann wieder Raben zählen.
+
+=== VII Die Schlacht am Birnbaum | spielt: Leo, Zuzanne, Fenja, Juli, David, Julebär | Ziel: Schläfere den Kaiser am Birnbaum ein: Wurzelgriff, Rabenruf, Bergschlaf.
+[g1] Der Knappe (Missionsbeginn) F1
+   Kein Rabe. Er steht am Birnbaum und wartet auf die letzte Schlacht. Ich glaube, heute kommt sie.
+[g2] Die Sechs (gleich danach (Kamera auf jeden Sprecher)) OFFEN  ANM: Mach andere Vorschläge
+[g3] Stefan und Arne (Tag 2) OFFEN  ANM: Lassen wir Arne und Stefan lieber persönlich kommen
+[g4] Sisi (Sisi in Sicht) F2
+   Sisi: Er steht vor meiner Stadt und sieht mich nicht einmal an. Macht mit ihm, was ihr wollt. Aber macht es schnell.
+[g5] Der Kaiser, Juli, Leo (vor dem Kaiser) F1  ANM: Find ich noch nicht gut aber hab keine Idee
+   Der Kaiser: Ein Holzfäller. Elfen. Ein Zauberer auf einem Brett. Das ist die letzte Schlacht?
+   Juli: Mehr haben wir nicht.
+   Der Kaiser: Zu meiner Zeit hätte man sich mehr Mühe gegeben.
+   Leo: Zu deiner Zeit hat man dich schlafen gelegt. Wir machen's genauso.
+[g6] Der Knappe (im Kampf, nach dem Rabenruf) EIGEN
+   Erst die Wurzeln. Dann der Himmel schwarz vor Flügeln. Er sieht hinauf. Zum ersten Mal sieht er die Raben selbst.
+[g7] Der Kaiser und der Knappe (der Kaiser schläft ein) F1
+   Der Kaiser: Knappe. Wie viele Raben?
+   Der Knappe: Vierundzwanzig, Majestät.
+   Der Kaiser: Dann war es doch nicht die letzte Schlacht.
+   Der Knappe: Nein, Majestät. Legt Euch hin.
+
+=== Epilog Gute Nacht | spielt: – | Ziel: –
+[h1] Der Knappe (nach dem Sieg) F1  ANM: Das ist die richtige Richtung aber zu lang und Juli hat jetzt ja doch keine Bäume gesetzt
+   Vierundzwanzig. Ich habe dreimal nachgezählt.
+   
+   Der Bart ist ab. Er lag eine Weile im Gang herum, dann hat ihn jemand der Wildhüterin gebracht. Lue und Kamek schlafen jetzt darauf.
+   
+   Am Untersberg setzt ein Holzfäller Bäume. In Reih und Glied, damit man später mit dem Fuhrwerk durchkommt. Eine kleine Elfe steht daneben und schüttelt den Kopf.
+   
+   Ich steige hinunter und sage: „Majestät, sie fliegen wieder.“ Er sagt nichts, weil er schläft. Das ist die ganze Arbeit.
+   
+   Gute Nacht.

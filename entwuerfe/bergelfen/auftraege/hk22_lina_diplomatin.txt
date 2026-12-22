@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das erste beigefügte Bild ist das bisherige Porträt der Heldin Lina (Bergelfe), das zweite ein anderes Heldenporträt desselben Spiels. Übernimm vom zweiten NUR Malstil, Licht, Detailtiefe und die Größe des Motivs im Bild.
+
+Heldenporträt, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll: Lina, die herzliche Diplomatin der Bergelfen. Eine junge erwachsene Elfe – rund dreihundert Jahre alt, für Elfen noch jung, aber eindeutig eine erwachsene Frau, kein Kind und kein Teenager – mit spitzen Ohren. Sie ist offen, neugierig und warmherzig, geht auf Fremde zu und interessiert sich für fremde Kulturen.
+Aussehen wie im ersten Bild: rundes Gesicht, blasse Haut mit Sommersprossen, blonde Haare mit geradem Pony, schulterlang, schaut unter einer Kapuze hervor; rote Filzrobe mit Kapuze, silberne Edelweiß-Brosche am Kragen. Ein strahlendes, einladendes Lächeln, lebhafte Augen.
+Neu: Statt eines Zaubers hält sie eine Hand offen und einladend nach vorn (wie zur Begrüßung), in der anderen Hand ein kleines, abgegriffenes Notizbuch mit eingelegten Andenken; an der Robe hängen ein paar kleine Mitbringsel aus fremden Ländern (eine bunte Perlenschnur, ein kleines geschnitztes Holzbärchen als Anhänger, ein bestickter Schal über einer Schulter). Keine Magie.
+
+Bilder:
+1. lina_n — wie beschrieben.
+2. lina_o — wie beschrieben, etwas andere Haltung (leicht vorgebeugt, als würde sie gerade jemanden Fremden freundlich ansprechen).
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist ein Heldenporträt desselben Spiels. Übernimm davon NUR Malstil, Licht, Detailtiefe, Bildausschnitt und die Größe des Motivs im Bild – die Person dort ist eine andere.
+
+Heldenporträt, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt: der Knappe des schlafenden Kaisers im Untersberg – der Erzähler der Geschichte. Ein hagerer, sehr alter Mann, der seit tausend Jahren Dienst tut und trotzdem noch „Knappe“ ist: schmales, freundliches, müdes Gesicht mit trockenem Humor in den Augen, schütteres weißes Haar unter einer verblichenen mittelalterlichen Bundhaube, kurzer weißer Kinnbart. Er trägt einen abgewetzten, mehrfach geflickten Wappenrock in verblasstem Rot und Gold mit einem schwarzen Adler auf der Brust über einem alten Kettenhemd, darüber einen staubigen grauen Wollumhang. In einer Hand ein langes Kerbholz voller eingeschnittener Zählkerben, in der anderen eine kleine Laterne mit warmem Licht. Auf seiner Schulter sitzt ein Rabe.
+
+Bilder:
+1. knappe_a — wie beschrieben, er zählt gerade mit erhobenem Zeigefinger (die Laterne hängt am Gürtel).
+2. knappe_b — wie beschrieben, er schaut mit hochgezogener Augenbraue zum Raben auf seiner Schulter.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

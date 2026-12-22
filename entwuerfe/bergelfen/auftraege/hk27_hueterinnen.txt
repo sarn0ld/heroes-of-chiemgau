@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts desselben Spiels (Bergelfen). Übernimm davon NUR Malstil, Licht, Detailtiefe, Bildausschnitt und die Größe des Motivs im Bild – die Personen dort sind andere. Male drei NEUE, voneinander klar unterscheidbare Bergelfen als Heldenporträt (Brustbild bis etwa zur Taille, Blick leicht nach rechts, spitze Elfenohren, erwachsene Frauen, anatomisch korrekt, geschmackvoll). Es sind namenlose Hüterinnen aus dem Volk, schlichter gekleidet als die Heldinnen der Vorlagen, in Naturfarben der Alpen.
+
+Bilder:
+1. hueterin_bannwald — Hüterin vom Bannwald: kräftige Kriegerin mit dunkelbraunem, streng geflochtenem Zopf, wettergegerbtes ernstes Gesicht, Lederharnisch über moosgrünem Wams, Umhang mit Kragen aus Tannenzweigen, Schild aus Zirbenholz auf dem Rücken, eine Hand am Griff eines kurzen Schwertes.
+2. sternseherin_goell — Sternseherin vom Hohen Göll: schlanke Zauberin mit silberweißem, hochgestecktem Haar (trotzdem jung wirkend), ruhiger, wissender Blick, nachtgraue Robe mit silbernen Sternstickereien, Stirnreif mit Bergkristall, in einer Hand ein kleiner leuchtender Bergkristall.
+3. wildhueterin_hintersee — Wildhüterin vom Hintersee: drahtige Jägerin mit kurzem kupferrotem Haar und Sommersprossen, verschmitztes halbes Lächeln, graugrüner Jagdrock mit Gamslederbesatz, Köcher über der Schulter, Bogen aus hellem Holz in der Hand, Hut mit Birkhahnfeder.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,16 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Zaubersymbole: ein klares, einfaches Sinnbild je Zauber, wie die beigefügten Symbole (gleiche Art, gleiche Größe im Bild, kräftige Farben, auch sehr klein noch erkennbar), transparenter Hintergrund, keine Schrift, kein Rahmen.
+
+Bilder:
+1. foehn — Föhn: warmer Sturmwind als goldorange Windwirbel, die über einen Berggrat fegen und Blätter mitreißen.
+2. lawine — Lawine: eine gewaltige weiße Schneewand stürzt einen steilen Berghang hinab, vorn wirbelnde Schneebrocken.
+3. versteinern — Versteinern: eine ausgestreckte Hand, die von den Fingerspitzen her zu grauem Fels wird.
+4. alpengluehen — Alpenglühen: ein Felsgipfel, der in rotgoldenem Abendlicht aufglüht, mit Strahlenkranz.
+5. watschn — Watschn: eine große flache Hand im Schwung mit Bewegungslinien und einem hellen Stern am Aufprall.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

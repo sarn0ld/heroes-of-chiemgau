@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Stadtbilder als rundliche Insel-Vignette von schräg oben, transparenter Hintergrund, keine Schrift. Die ersten beigefügten Bilder zeigen Orte aus dem Spiel (in der Reihenfolge der Liste unten), das letzte ist das Banner der Bergelfen. Male jeden Ort noch einmal als Fassung der Bergelfen. Es ist **derselbe Ort, den die Bergelfen übernommen haben**: gleiche Häuser, gleiche Dächer, gleiche Lage, gleicher Blickwinkel, das Wahrzeichen unverändert an derselben Stelle. Anders ist nur: deutlich mehr Bäume, Grün, Efeu und Blumen zwischen und an den Häusern, einige Laternen mit weißen Bergkristallen, und gut sichtbar das grüne Banner mit dem silbernen Edelweiß anstelle anderer Fahnen. Sonst kaum verändert.
+
+Bilder:
+1. cafe_central_elf — der Ort aus dem ersten beigefügten Bild, von den Bergelfen übernommen.
+2. queens_elf — der Ort aus dem zweiten beigefügten Bild, von den Bergelfen übernommen.
+3. roter_turm_elf — der Ort aus dem dritten beigefügten Bild, von den Bergelfen übernommen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

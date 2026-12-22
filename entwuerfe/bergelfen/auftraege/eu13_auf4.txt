@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Aufgerüstete Fassungen von Einheiten der Bergelfen. Die beigefügten Bilder zeigen die Grundformen (in der Reihenfolge der Liste unten; für die Sternseherin zwei Fassungen). Jede aufgerüstete Fassung ist erkennbar dieselbe Figur in derselben Haltung und Blickrichtung (nach rechts), gleicher Malstil, gleiche Größe im Bild – aber prächtiger, mächtiger und stärker leuchtend. Magie und Kristalle weiß und silbrig (kein Türkis). Anatomisch korrekt, klare Silhouette.
+
+Bilder:
+1. klingentaenzerin_2 — Klingenmeisterin (erstes Bild): dieselbe Elfe im Sprung, jetzt mit zwei längeren Klingen aus hellem Silber mit eingelassenen weißen Kristallen, eine Spur aus weißem Licht hinter jeder Klinge, prächtigeres Gewand mit Silberstickerei, ein Stirnreif.
+2. eulenreiterin_2 — Eulenkönigin (zweites Bild): dieselbe Reiterin, die Eule größer und mit silbern schimmernden Federspitzen und einem kleinen Federkranz am Kopf, die Reiterin trägt einen Stirnreif mit Kristall, die Lichtkugel in ihrer Hand größer und heller, ein Schweif aus Lichtfunken hinter der Eule.
+3. sternseherin_2a — Sternenmeisterin (aufgerüstete Fassung des dritten Bildes): dieselbe schwebende Zauberin, der Ring aus Kristallen um sie herum größer und doppelt, ein Sternbild aus Licht über ihrem Kopf, der Schauer aus Lichtsplittern breiter.
+4. sternseherin_2b — Sternenmeisterin (aufgerüstete Fassung des vierten Bildes): dieselbe Zauberin mit dem schwebenden Buch, das Buch größer mit Beschlägen aus Silber und Kristall, der Lichtstrahl breiter, um sie kreisen kleine Sterne.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

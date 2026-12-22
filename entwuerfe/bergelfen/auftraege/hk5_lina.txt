@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Es geht um das Porträt einer Heldin: eine erwachsene Frau der Bergelfen mit spitzen Ohren, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll. Das beigefügte Bild ist der bisherige Entwurf: gleicher Malstil, gleiche Größe im Bild, gleiche Haltung, soweit unten nichts anderes steht.
+
+Bilder:
+1. lina_d — Lina, Magierin und Lehrmeisterin, wie im beigefügten Bild (schlichte rote Filzrobe ohne Schmuck, Buch im Arm, volle Figur). Änderungen: die blonden Haare kürzer – glatt, knapp über der Schulter abgeschnitten, mit geradem Pony über der Stirn; der Blick lieber und wärmer, freundliches Lächeln; das Gesicht bleibt rund und voll, das Kinn aber weich und rund statt spitz; die Haut deutlich blasser, mit vielen Sommersprossen auf Nase und Wangen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -14,7 +14,7 @@ const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
     const m={};for(const k in MAPN)m[k]=txt(MAPN[k]);
     const a={};for(const k in ART)a[k]=ART[k].n;
     const sk={};for(const k in SK)sk[k]=SK[k].n;
-    const c={};for(const k in CAMP)c[k]={n:CAMP[k].n,ms:CAMP[k].ms.map(x=>({n:x.n,
+    const c={};for(const k in CAMP)if(!CAMP[k].hid)/* noch nicht freigegebene Kampagnen kennt Wolpi nicht */c[k]={n:CAMP[k].n,ms:CAMP[k].ms.map(x=>({n:x.n,
       goals:typeof x.goals==='object'&&x.goals?Object.fromEntries(Object.entries(x.goals).map(([k,v])=>[k,String(v)])):{},
       parts:(x.parts||[]).map(p=>({n:p.n,steps:(p.steps||[]).map(s=>[s.id,s.t||s.n||''])}))}))};
     return {u,f,fu,m,a,sk,c};

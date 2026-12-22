@@ -1,0 +1,19 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder zeigen die Heldin Leo (Zauberin der Bergelfen, etwa Mitte vierzig). Das erste Bild zeigt Gesicht, Haare, freie Schultern und Kleiderschnitt, das zweite den tätowierten Streifen über den Augen. Male eine neue Fassung derselben Frau als Brustbild bis etwa zur Taille, gleicher Malstil, gleiche Größe des Motivs im Bild.
+
+Leo lebt vom Kontrast: ein hübsches Gesicht mit einem wundervollen, bezaubernden Lächeln – und zugleich die düstere Rabenzauberin, der man das Finstere gar nicht zugetraut hätte.
+
+- Gesicht und Haare wie im ersten Bild: lange, üppige, goldblonde Locken, offen, reifere Züge mit Lachfalten. NICHTS in den Haaren: keine Federn, keine Perlen, kein Schmuck.
+- Über den Augen der tätowierte Streifen genau wie im zweiten Bild: waagerecht von Schläfe zu Schläfe, Schwarz bis tiefes Nachtblau, mit feinen, verwitterten Rändern, die Augen schauen hell daraus hervor.
+- Kleidung: schulterfreies Samtkleid wie im ersten Bild (Schultern und Dekolleté frei, geschmackvoll), aber viel dunkler – Schwarzblau bis Nachtschwarz, nur wenige matte Enzian-Stickereien; Ohrringe und Halskette dürfen bleiben. Kein Umhang, kein Federkragen, damit die Schultern frei bleiben.
+- Ihr Zauber ist der Rabenruf: zwischen ihren Händen wirbelt dunkler, rauchiger Zauber aus schwarzen Federn, aus dem sich die Umrisse fliegender Raben lösen, mit schwachem blauviolettem Schimmer.
+- Spitze Elfenohren, anatomisch korrekt, schön und anziehend.
+
+Bilder:
+1. leo_h — bezauberndes, warmes Lächeln, Blick leicht nach rechts, der Rabenzauber steigt aus ihren Händen.
+2. leo_i — sie lacht schadenfroh und herzlich zugleich (Kopf leicht zurückgeworfen, Mund offen, als hätte sich gerade jemand ungeschickt in den Matsch gesetzt), eine Hand mit dem Federzauber erhoben.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

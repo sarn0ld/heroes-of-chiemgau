@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Heer des Kaisers aus dem Untersberg: Ritter des frühen Mittelalters, die tausend Jahre im Berg geschlafen haben: altertümliche Rüstungen (Schuppenpanzer, Kettenhemd, Spangenhelm), verblichenes Purpur und angelaufenes Eisen, Staub, Spinnweben und Marmorstaub, lange Bärte, Augen mit kaltem bläulich-weißem Glimmen. Ernst, grimmig, bedrohlich – keine Skelette, keine Untoten, lebendige Menschen aus einer anderen Zeit.
+
+Einheiten: Ganzkörper von Kopf bis Fuß, Blick und Bewegung nach rechts, anatomisch korrekt (zwei Arme, zwei Beine, fünf Finger je Hand), dynamische, gut lesbare Haltung, die Figur füllt etwa 85 % der Bildhöhe.
+
+Bilder:
+1. kaiser_einheit — Der Kaiser selbst auf dem Schlachtfeld: riesiger, breitschultriger alter Kaiser mit eiserner Bügelkrone, ein sehr langer weißer Bart ist mehrfach um den Leib gewickelt wie ein Gürtel, Schuppenpanzer unter verblichenem Purpurmantel, in der Hand ein gewaltiges altes Schwert, in der anderen ein Reichsapfel aus Marmor; schreitet schwer nach rechts.
+2. schlafender_ritter — Ritter aus dem Berg (Fußtruppe des Kaisers): schwer gerüsteter Krieger mit Spangenhelm, langem grauem Bart, großem Rundschild mit verblasstem Adler, Flügellanze, von den Schultern rieselt Staub, an Helm und Schild hängen Spinnweben; marschiert steif nach rechts.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

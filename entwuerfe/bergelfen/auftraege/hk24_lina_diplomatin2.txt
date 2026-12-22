@@ -1,0 +1,22 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist ein anderes Heldenporträt desselben Spiels. Übernimm davon NUR Malstil, Licht, Detailtiefe und die Größe des Motivs im Bild – die Person dort ist eine andere.
+
+Heldenporträt, Brustbild bis etwa zur Taille, Blick leicht nach rechts, anatomisch korrekt, geschmackvoll: Lina, die herzliche Diplomatin der Bergelfen. Eine junge erwachsene Elfe – rund dreihundert Jahre alt, für Elfen noch jung, aber eindeutig eine erwachsene Frau, kein Kind und kein Teenager – mit spitzen Elfenohren. Offen, neugierig, warmherzig; sie geht auf Fremde zu und interessiert sich für fremde Kulturen.
+
+Aussehen:
+- Sehr blasse, helle Haut (noch blasser als Porzellan, ein Hauch Rosa auf den Wangen), ein paar zarte Sommersprossen, rundliches, freundliches Gesicht.
+- Hell rotblondes (zartes Erdbeerblond), leicht gewelltes, schulterlanges Haar mit weichem Pony; die Augenbrauen in genau derselben hell rotblonden Farbe.
+- Liebe, klare blaue Augen.
+- Froher Ausdruck: sie lächelt und beißt sich dabei ganz leicht auf die Unterlippe, als freue sie sich verschmitzt auf eine Begegnung.
+- Rote Filzrobe mit Kapuze (die Kapuze liegt locker auf dem Kopf zurückgeschoben, das Haar fällt sichtbar heraus), silberne Edelweiß-Brosche am Kragen.
+- Mitbringsel aus fremden Ländern: über einer Schulter ein bestickter grüner Schal mit Edelweißmuster und Fransen, eine bunte Perlenschnur mit einem kleinen geschnitzten Holzbärchen als Anhänger um den Hals, in einem Arm ein abgegriffenes ledernes Notizbuch mit eingelegten Briefen und getrockneten Blumen.
+- Die andere Hand offen und einladend nach vorn gestreckt, wie zur Begrüßung. Keine Magie.
+
+Bilder:
+1. lina_p — wie beschrieben.
+2. lina_q — wie beschrieben, leicht vorgebeugt, als spräche sie gerade einen Fremden freundlich an.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

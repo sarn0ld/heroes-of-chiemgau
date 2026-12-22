@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Artefakt-Symbole desselben Spiels. Übernimm davon Malstil, Licht, Detailtiefe und die Größe des Motivs im Bild (ein einzelner Gegenstand, groß und klar erkennbar, auch in sehr kleiner Darstellung). Male drei neue Gegenstände – die drei Zutaten einer alchemistischen Tinktur:
+
+Bilder:
+1. zutat_gamsbart — ein Gamsbart: ein dichtes, hoch aufgefächertes Büschel langer weißer Gamshaare mit dunklen Spitzen, unten in einer kleinen silbernen Hülse mit Edelweiß-Prägung gefasst (wie ein Hutschmuck).
+2. zutat_enzian — die Wurzel des Gelben Enzians: eine dicke, knorrige, gelbbraune Wurzel mit ein paar Wurzelfäden, oben noch ein Stängel mit zwei, drei leuchtend gelben Enzianblüten und einem grünen Blatt, mit einer Schnur zusammengebunden.
+3. zutat_marmor — ein Splitter Untersberger Marmor: ein handgroßes, kantig gebrochenes Stück rötlich-cremefarbener Marmor mit feinen roten und weißen Adern, eine Seite glatt poliert und leicht glänzend.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

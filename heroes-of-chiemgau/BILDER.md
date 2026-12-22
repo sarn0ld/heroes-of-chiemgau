@@ -233,6 +233,15 @@ Gleicher Stil wie die übrigen Heldenporträts, aber untot (fahle Haut, leuchten
 Grabesbund (`_covenant`): Gruftrat (hall2), Knochenkapitol (hall3), Schattenzitadelle (citadel), Totenschenke (tavern), Nekromantengilde I/II (mage1/mage2), Knochenmarkt (market) – schwarzer Stein, violette Lichter, Knochen.
 Horde (`_stronghold`): Häuptlingshütte, Kriegshäuptlingshalle, Palisadenburg, Grogstube, Schamanenzelt, Tauschplatz – Holz, Fell, Hörnerschädel-Banner. Namen in `BLD_F` (index.html).
 
+## Bergelfen und Kampagne 2 „Die Raben vom Untersberg“ (12/2026, mit Codex)
+
+Entwürfe, Aufträge und Werkzeuge liegen unter `entwuerfe/bergelfen/` (`auftraege/*.txt`, `werkzeug/los.sh` schickt einen Auftrag, `werkzeug/sammeln.py` sammelt die PNGs ein;
+je Gruppe ein Ordner mit WebP 512 px). Ins Spiel übernommen: Einheiten, Gebäude und Zaubersymbole der Bergelfen, Stadtbilder der neuen Orte in vier Fassungen
+(`img/orte/<ort>`, `-grab`, `-ork`, `-elf`), Elfen-Fassung aller alten Städte (`-elf`), Heldinnen (`img/helden/leo`, `lina`, `laura`, `loni`, `zuzanne`, `fenja`, `tobis-mutter`),
+dazu für die Kampagne: der Knappe als Erzähler (`img/helden/der-knappe`), drei namenlose Hüterinnen für Tavernen (`hueterin-vom-bannwald`, `sternseherin-vom-hohen-goell`,
+`wildhueterin-vom-hintersee`) und die drei Zutaten des Prologs (`img/artefakte/gamsbart`, `enzian`, `marmor`). Porträts sind mittig eingepasst (wie `sammeln.py` sie ablegt),
+Artefakte wie die vorhandenen (512 px, ein Gegenstand).
+
 ## Verkleinerte Fassungen
 
 Das Spiel lädt Symbole und Kartenbilder aus `img/klein/` (höchstens 256 px, schneller beim Start). Nach jedem neuen oder geänderten Bild:

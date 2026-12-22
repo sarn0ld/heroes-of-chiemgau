@@ -1,0 +1,18 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Porträts der Heldin Leo (Zauberin der Bergelfen), einmal jung, einmal etwa Mitte vierzig. Male eine neue Fassung derselben Frau als Brustbild bis etwa zur Taille: gleiche Haare (gleiche Farbe, gleiche Frisur), gleiches Gesicht in reiferen Zügen wie im zweiten Bild (etwa Mitte vierzig, Lachfalten), gleicher Malstil, gleiche Größe des Motivs im Bild.
+
+Änderungen:
+- Über ihrem Gesicht liegt ein breiter, waagerechter tätowierter Streifen in Schwarz bzw. tiefem Nachtblau, der quer von Schläfe zu Schläfe läuft und beide Augen samt Augenpartie vollständig bedeckt (wie eine aufgemalte Maske aus Tinte, mit feinen, verwitterten Rändern). Die Augen schauen hell und wach aus dem dunklen Streifen heraus.
+- Sie hat immer noch ein bezauberndes, warmes Lächeln – aber insgesamt wirkt sie wilder und ein wenig furchteinflößend: ein paar zerzauste Strähnen, Rabenfedern und kleine Knochenperlen im Haar.
+- Kleidung: deutlich dunkler als vorher – tiefes Nachtblau bis Schwarzblau, darüber ein Umhang mit einem Kragen aus schwarzen Rabenfedern; nur wenige, matte Enzian-Stickereien.
+- Ihr Zauber ist der Rabenruf: Zwischen ihren erhobenen Händen wirbelt dunkler, rauchiger Zauber aus schwarzen Federn, aus dem sich die Umrisse fliegender Raben lösen, mit einem schwachen blauvioletten Schimmer.
+- Spitze Elfenohren, anatomisch korrekt, geschmackvoll, schön und anziehend.
+
+Bilder:
+1. leo_f — wie beschrieben, Blick leicht nach rechts.
+2. leo_g — wie beschrieben, der Tätowierstreifen etwas breiter und rauer, ein Rabe sitzt ihr auf der Schulter, die Hände mit dem Federzauber vor der Brust.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

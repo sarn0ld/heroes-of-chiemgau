@@ -1,7 +1,8 @@
 // Fraktionsduelle: ganze Partien (Chiemgau, normal), eine Fraktion mit Spieler-Logik gegen eine Computer-Fraktion.
+// Bergelfen dazu: FS=kingdom,covenant,stronghold,elves node tests/duell.js 50 "" elves-kingdom,kingdom-elves
 // Aufruf: node tests/duell.js <Partien je Paarung> [index.html] [paarungen z.B. kingdom-stronghold,...]   (150 je Paarung ≈ 3–4 min)
 const {chromium}=require('playwright');const N=+process.argv[2]||10;const FILE=require('path').resolve(process.argv[3]||require('path').join(__dirname,'../index.html'));
-const FS=['kingdom','covenant','stronghold'];let pairs=[];if(process.argv[4])pairs=process.argv[4].split(',').map(x=>x.split('-'));else for(const a of FS)for(const b of FS)if(a!==b)pairs.push([a,b]);
+const FS=process.env.FS?process.env.FS.split(','):['kingdom','covenant','stronghold'];/* FS=kingdom,covenant,stronghold,elves: mit den Bergelfen */let pairs=[];if(process.argv[4])pairs=process.argv[4].split(',').map(x=>x.split('-'));else for(const a of FS)for(const b of FS)if(a!==b)pairs.push([a,b]);
 const jobs=[];for(let k=0;k<N;k++)for(const p of pairs)jobs.push(p);
 (async()=>{const b=await chromium.launch();const t0=Date.now();const res=[];let next=0;
  async function worker(){const pg=await b.newPage();const e=[];pg.on('pageerror',x=>e.push(x.message));
@@ -16,5 +17,5 @@ const jobs=[];for(let k=0;k<N;k++)for(const p of pairs)jobs.push(p);
   if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
  await Promise.all([0,1,2,3].map(worker));
  const q={};for(const [a,c] of pairs){const x=res.filter(r=>r.f===a&&r.fo===c);const w=x.filter(r=>r.s===1).length,o=x.filter(r=>r.s===0.5).length;q[a+'-'+c]=w/x.length;console.log('PAAR',a,'(Mensch) gegen',c,'(KI):',w+'/'+x.length,(100*w/x.length).toFixed(1)+'%','offen',o)}
- for(const f of FS){const ot=FS.filter(x=>x!==f);if(ot.some(o=>q[f+'-'+o]==null||q[o+'-'+f]==null))continue;const s=ot.map(o=>q[f+'-'+o]-q[o+'-'+f]);console.log('STAERKE',f,ot.map((o,i)=>o+' '+(100*s[i]).toFixed(1)).join(' / '),'Ø',(50*(s[0]+s[1])).toFixed(1))}
+ for(const f of FS){const ot=FS.filter(x=>x!==f);if(ot.some(o=>q[f+'-'+o]==null||q[o+'-'+f]==null))continue;const s=ot.map(o=>q[f+'-'+o]-q[o+'-'+f]);console.log('STAERKE',f,ot.map((o,i)=>o+' '+(100*s[i]).toFixed(1)).join(' / '),'Ø',(100*s.reduce((x,y)=>x+y,0)/s.length).toFixed(1))}
  console.log('JSON',JSON.stringify(res.map(r=>[r.f[0],r.fo[0],r.s])));console.log('GESAMT',Math.round((Date.now()-t0)/1000),'s');await b.close()})();

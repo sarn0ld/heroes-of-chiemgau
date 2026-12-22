@@ -383,8 +383,26 @@ const U={
  gams:{n:'Weiße Gams',f:'neutral',tier:2,hb:1,sz:0.9,i:'🐐',att:6,def:6,min:2,max:4,hp:14,spd:8,grow:8,cost:{gold:120}},
  percht:{n:'Percht',f:'neutral',tier:4,hb:1,sz:1.1,i:'👹',att:12,def:8,min:6,max:10,hp:38,spd:6,grow:4,cost:{gold:340}},
  vened:{n:'Venedigermandl',f:'neutral',tier:6,hb:1,sz:0.95,i:'🧙',att:15,def:15,min:16,max:22,hp:85,spd:6,grow:2,cost:{gold:950}},
+ /* Bergelfen (viertes Volk, 12/2026): zerbrechlich im Nahkampf, stark aus der Ferne und mit Magie. Immer am Ende von U anhängen (Online-Ereignisse zählen Einheiten nach ihrer Stelle).
+    el:1 (in der Schleife unten gesetzt) – nie als wilde Kreaturen ausgelost, damit Zufallskarten und Kampagnenkarten gleich bleiben */
+ zirbe:{n:'Zirbenschützin',f:'elves',tier:1,sz:0.9,i:'🏹',att:5,def:2,min:1,max:3,hp:7,spd:5,shots:12,grow:12,cost:{gold:70}},
+ wetter:{n:'Wetterruferin',f:'elves',tier:2,i:'🌩️',att:6,def:3,min:2,max:4,hp:10,spd:5,shots:10,chain:1,grow:8,cost:{gold:130}},
+ klinge:{n:'Klingentänzerin',f:'elves',tier:3,i:'🗡️',att:9,def:4,min:2,max:4,hp:16,spd:8,dbl:1,grow:6,cost:{gold:230}},
+ moos:{n:'Mooshüter',f:'elves',tier:4,sz:1.2,i:'🌿',att:7,def:16,min:4,max:7,hp:62,spd:3,regen:1,grow:4,cost:{gold:330}},
+ eule:{n:'Eulenreiterin',f:'elves',tier:5,sz:1.15,i:'🦉',att:11,def:8,min:8,max:12,hp:32,spd:8,fly:1,shots:10,magic:1,noMP:1,grow:3,cost:{gold:480}},
+ stern:{n:'Sternseherin',f:'elves',tier:6,i:'✨',att:14,def:9,min:14,max:20,hp:60,spd:5,shots:12,split:1,pierce:0.3,grow:2,cost:{gold:1100}},
+ geist:{n:'Berggeist',f:'elves',tier:7,sz:1.6,i:'⛰️',att:16,def:22,min:30,max:45,hp:280,spd:4,grow:1,cost:{gold:1800,crystal:1}},
+ zirbe2:{n:'Meisterschützin',f:'elves',tier:1,sz:0.9,i:'🏹',att:6,def:3,min:2,max:3,hp:8,spd:6,shots:24,grow:12,cost:{gold:90},up:'zirbe'},
+ wetter2:{n:'Sturmruferin',f:'elves',tier:2,i:'🌩️',att:7,def:4,min:3,max:4,hp:12,spd:6,shots:16,chain:1,grow:8,cost:{gold:180},up:'wetter'},
+ klinge2:{n:'Klingenmeisterin',f:'elves',tier:3,i:'🗡️',att:10,def:5,min:3,max:4,hp:20,spd:10,dbl:1,grow:6,cost:{gold:290},up:'klinge'},
+ moos2:{n:'Moosältester',f:'elves',tier:4,sz:1.25,i:'🌿',att:8,def:18,min:5,max:8,hp:75,spd:4,regen:1,grow:4,cost:{gold:430},up:'moos'},
+ eule2:{n:'Eulenkönigin',f:'elves',tier:5,sz:1.15,i:'🦉',att:12,def:10,min:9,max:14,hp:38,spd:10,fly:1,shots:16,magic:1,noMP:1,grow:3,cost:{gold:620},up:'eule'},
+ stern2:{n:'Sternenmeisterin',f:'elves',tier:6,i:'✨',att:16,def:11,min:16,max:24,hp:70,spd:6,shots:24,split:1,pierce:0.3,grow:2,cost:{gold:1400},up:'stern'},
+ geist2:{n:'Bergkönig',f:'elves',tier:7,sz:1.65,i:'⛰️',att:19,def:26,min:40,max:55,hp:380,spd:5,grow:1,cost:{gold:3200,crystal:2},up:'geist'},
+ /* Raben vom Untersberg: freies Sagentier, kommt mit dem Rabenruf und in der zweiten Kampagne */
+ raben:{n:'Rabenschwarm',f:'neutral',tier:2,el:1,sz:0.9,i:'🐦‍⬛',att:6,def:3,min:2,max:3,hp:9,spd:9,fly:1,grow:8,cost:{gold:100}},
 };
-for(const k in U){const t=U[k];t.id=k;t.aiv=Math.round(Math.sqrt(t.hp*(t.min+t.max)/2*(1+(t.att+t.def)*0.05))*(t.shots?1.4:1)*(t.fly?1.2:1)*(1+t.spd*0.03)*10)}
+for(const k in U){const t=U[k];t.id=k;if(t.f==='elves')t.el=1;t.aiv=Math.round(Math.sqrt(t.hp*(t.min+t.max)/2*(1+(t.att+t.def)*0.05))*(t.shots?1.4:1)*(t.fly?1.2:1)*(1+t.spd*0.03)*10)}
 const FAC={
  kingdom:{n:'Königreich',town:'🏰',col:'#3a7bd5',units:['spear','bow','eagle','sword','monk','lancer','seraph'],
   cls:{warrior:{n:'Ritter',i:'🤺'},mage:{n:'Klerikerin',i:'🧝'}},
@@ -396,15 +414,21 @@ const FAC={
  stronghold:{n:'Horde',town:'🏕️',col:'#c0702a',units:['gob','wolfr','orca','ogrk','thund','cyc','behe'],warcry:1,mageMax:1,
   cls:{warrior:{n:'Barbar',i:'🪓'},mage:{n:'Schamane',i:'🪶'}},
   names:['Grishak','Murza','Thrak','Ugla','Brogg','Shaka','Gorm','Yarza','Krull','Nagra'],towns:['Knochenwall','Felsenhort','Schädelkamm']},
+ /* Bergelfen: viel Fernkampf und Magie, als einziges Volk Magiergilde III mit eigenen Bergzaubern. hid: noch nicht wählbar (nur Tests, Kampagne) */
+ elves:{n:'Bergelfen',town:'🌲',col:'#2fa57a',units:['zirbe','wetter','klinge','moos','eule','stern','geist'],mageMax:3,hid:1,
+  cls:{warrior:{n:'Hüterin',i:'🧝'},mage:{n:'Bergmagierin',i:'🧙'}},
+  names:['Leo – die Rabenzauberin in nachtblauem Samt mit Enzian, mit tätowiertem Streifen über den Augen','Zuzanne – die große, freche Kriegerin mit Hornbrille','Fenja – die kleine, kräftige Wildhüterin und Jägerin mit ihren Katern Lue und Kamek',
+   'Loni – die ernste, wortkarge Bogenschützin und Jägerin in grüner Robe','Lina – die herzliche Magierin im roten Kapuzengewand, neugierig auf alles Fremde','Laura – die Heilerin von der Insel im See, in Weiß mit goldenem Schmuck','Tobis Mutter – die uralte Zauberin, die den Bergschlaf hütet'],
+  towns:['Edelweißgrund','Zirbenhain','Silberquell']}
 };
-const FACS=Object.keys(FAC);
+const FACS=Object.keys(FAC).filter(f=>!FAC[f].hid);/* wählbare Völker; die Bergelfen (hid) noch nicht */
 const UPG={};for(const k in U)if(U[k].up)UPG[U[k].up]=k;
 const UPC=[{gold:1000,wood:5},{gold:1500,wood:5,ore:5},{gold:2500,ore:5,crystal:2},{gold:3500,wood:5,ore:10},{gold:5000,ore:5,crystal:5},{gold:7500,wood:10,ore:10,crystal:5},{gold:15000,ore:10,crystal:12}];
 function unitInfo(t){if(UI.town){const pn=$('#modal .panel');UI.tsc=[pn?pn.scrollTop:0,$('#modal').scrollTop]}const T=U[t],T0=T.up?U[T.up]:null,T2=UPG[t]?U[UPG[t]]:null,row=(l,v,v0)=>`<tr><td>${l}</td><td><b>${v}</b>${v0!=null&&v0!==false&&v0!==v?` <span class="small">(vorher ${v0})</span>`:''}</td></tr>`;
  ask(T.n,`<div class="small">${T.f==='neutral'?'Neutrale Kreatur':FAC[T.f].n} · Stufe ${T.tier}${T.up?' · aufgerüstete Fassung':''}</div>
   <table class="st" style="margin:8px auto;text-align:left">${row('⚔️ Angriff',T.att,T0&&T0.att)}${row('🛡️ Verteidigung',T.def,T0&&T0.def)}${row('🗡️ Schaden',T.min+'–'+T.max,T0&&T0.min+'–'+T0.max)}${row('❤️ Lebenspunkte',T.hp,T0&&T0.hp)}${row('🏃 Tempo',bspd(T),T0&&bspd(T0))}${T.shots?row('🏹 Schüsse',T.shots,T0&&T0.shots):''}${row('🌱 Zuwachs pro Woche',T.grow)}${row('💰 Kosten',costStr(T.cost))}</table>
   ${abil(T)?`<div><b>Besonderheiten:</b> ${abil(T)}</div>`:''}${T2?`<div class="small" style="margin-top:8px">⬆ Aufrüstbar zu <b>${T2.n}</b>${abil(T2)&&abil(T2)!==abil(T)?' ('+abil(T2)+')':''}</div>`:''}`,['Schließen'],iconHtml('u_'+t,T.i,170)).then(()=>{if(UI.town){const sc=UI.tsc||[0,0];UI.townShown=null;renderTown();const p2=$('#modal .panel');if(p2)p2.scrollTop=sc[0];$('#modal').scrollTop=sc[1]}})}
-function abil(T){const a=[];if(T.fly)a.push('fliegt');if(T.shots)a.push('Fernkampf');if(T.dbl)a.push(T.shots?'schießt zweimal':'schlägt zweimal zu');if(T.noRet)a.push('Gegner schlägt nicht zurück');if(T.noMP)a.push('kein Nahkampf-Abzug');if(T.drain)a.push('Lebensentzug');if(T.rage)a.push('Kampfrausch für Verbündete (+3 Angriff)');if(T.zap)a.push('Blitzschlag (20 %)');if(T.splash)a.push('Felswurf trifft auch Nachbarn');if(T.pierce)a.push(`ignoriert ${Math.round(T.pierce*100)} % Verteidigung`);if(T.undead)a.push('untot');return a.join(', ')}
+function abil(T){const a=[];if(T.fly)a.push('fliegt');if(T.shots)a.push('Fernkampf');if(T.dbl)a.push(T.shots?'schießt zweimal':'schlägt zweimal zu');if(T.noRet)a.push('Gegner schlägt nicht zurück');if(T.noMP)a.push('kein Nahkampf-Abzug');if(T.drain)a.push('Lebensentzug');if(T.rage)a.push('Kampfrausch für Verbündete (+3 Angriff)');if(T.zap)a.push('Blitzschlag (20 %)');if(T.splash)a.push('Felswurf trifft auch Nachbarn');if(T.chain)a.push('Blitz springt auf einen Nachbarn über');if(T.split)a.push('Lichtsplitter treffen zwei weitere Gegner');if(T.regen)a.push('heilt sich jede Runde');if(T.magic)a.push('Magie: kein Abzug auf weite Entfernung');if(T.pierce)a.push(`ignoriert ${Math.round(T.pierce*100)} % Verteidigung`);if(T.undead)a.push('untot');return a.join(', ')}
 function recUnit(t,k){const u=FAC[t.f].units[k];return t.b['u'+(k+1)]&&UPG[u]?UPG[u]:u}
 function upInfo(t,s){if(!s)return null;const T=U[s.t];if(T.up||!UPG[s.t])return null;const k=FAC[t.f].units.indexOf(s.t);if(k<0||!t.b['u'+(k+1)])return null;const T2=U[UPG[s.t]];return {to:UPG[s.t],cost:{gold:(T2.cost.gold-T.cost.gold)*s.n,crystal:((T2.cost.crystal||0)-(T.cost.crystal||0))*s.n}}}
 function upgradeStack(t,arr,i,P){const u=upInfo(t,arr[i]);if(!u||!canAfford(P,u.cost))return false;pay(P,u.cost);arr[i]={t:u.to,n:arr[i].n};return true}
@@ -417,6 +441,7 @@ const BLD={
  market:{n:'Marktplatz',cost:{gold:500,wood:5},req:[],d:'Gold gegen Holz, Erz und Salz tauschen'},
  mage1:{n:'Magiergilde I',cost:{gold:2000,wood:5,ore:5},req:[],d:'Helden lernen 3 Zauber und tanken hier Mana auf'},
  mage2:{n:'Magiergilde II',cost:{gold:1500,wood:5,ore:5,crystal:4},req:['mage1'],d:'Helden lernen 2 starke Zauber (aus Blitz, Inferno, Wiederbelebung)'},
+ mage3:{n:'Magiergilde III',cost:{gold:3000,wood:5,ore:5,crystal:8},req:['mage2'],d:'Helden lernen 2 der drei größten Bergzauber (Lawine, Versteinern, Alpenglühen)'},/* nur Völker mit mageMax 3 (Bergelfen) */
 };
 const SP={
  arrow:{n:'Magischer Pfeil',l:1,cost:5,i:'✴️',tg:'enemy',d:'Schaden: 10×Macht+10'},
@@ -427,7 +452,20 @@ const SP={
  bolt:{n:'Blitzschlag',l:2,cost:10,i:'⚡',tg:'enemy',d:'Schaden: 25×Macht+10'},
  heal:{n:'Wiederbelebung',l:2,cost:12,i:'💖',tg:'ally',d:'Heilt 40×Macht+20 TP, belebt Gefallene'},
  inferno:{n:'Inferno',l:2,cost:16,i:'🔥',tg:'area',d:'15×Macht+15 Schaden auf Feld + Nachbarn'},
+ /* Bergzauber (el:1): lehrt nur die Gilde der Bergelfen; nie auf Karten ausgelost (SPK). Zielarten: massA/massE alle eigenen/gegnerischen Trupps, summon ruft Raben, row eine ganze Reihe */
+ nebel:{n:'Bergnebel',l:1,cost:6,i:'🌫️',tg:'massE',el:1,d:'Gegnerische Schützen treffen nur halb so hart'},
+ wurzel:{n:'Wurzelgriff',l:1,cost:6,i:'🌱',tg:'enemy',el:1,d:'Ein gegnerischer Trupp kann nicht laufen'},
+ arnika:{n:'Arnika',l:1,cost:5,i:'🌼',tg:'ally',el:1,d:'Heilt 20×Macht+15 TP, belebt niemanden'},
+ rabenruf:{n:'Rabenruf',l:2,cost:12,i:'🐦',tg:'summon',el:1,d:'Ruft 3×Macht+4 Raben aufs Feld'},
+ schlaf:{n:'Bergschlaf',l:2,cost:12,i:'💤',tg:'enemy',el:1,d:'Ein gegnerischer Trupp schläft, bis er getroffen wird'},
+ foehn:{n:'Föhn',l:2,cost:12,i:'🌬️',tg:'massA',el:1,d:'Eigene Truppen schneller, Gegner schlechtere Moral'},
+ lawine:{n:'Lawine',l:3,cost:20,i:'🏔️',tg:'row',el:1,d:'20×Macht+20 Schaden auf alle Gegner einer Reihe, auf Schnee stärker'},
+ versteinern:{n:'Versteinern',l:3,cost:18,i:'🪨',tg:'enemy',el:1,d:'Ein gegnerischer Trupp ist zwei Runden lang Stein'},
+ gluehen:{n:'Alpenglühen',l:3,cost:20,i:'🌄',tg:'massA',el:1,d:'Alle eigenen Truppen treffen eine Runde mit voller Wucht'},
 };
+/* Zauber der alten Völker (Kartenfunde, Gilden); Bergzauber nur in der Gilde der Bergelfen */
+function SPK(){return Object.keys(SP).filter(k=>!SP[k].el)}
+function SPE(l){return Object.keys(SP).filter(k=>SP[k].el&&SP[k].l===l)}
 const ART={
  blade:{n:'Klinge des Mutes',i:'🗡️',att:2},
  aegis:{n:'Schild der Wacht',i:'🔰',def:2},
@@ -442,6 +480,10 @@ const ART={
  wipfel_a:{luck:1,n:'Ameranger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Ameranger Maibaums, mit Edelweiß und Rautenwappen.'},
  wipfel_e:{luck:1,n:'Eggstätter Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Eggstätter Maibaums, mit springendem Hirsch.'},
  wipfel_c:{luck:1,n:'Chieminger Glückswipfel',i:'🎋',q:1,d:'Geschnitzter Wipfel des Chieminger Maibaums, mit Breze, Hopfen und Maßkrug.'},
+ /* Kampagne 2, Prolog: die drei Zutaten (Quest-Artefakte) */
+ gamsbart:{n:'Gamsbart der weißen Gams',i:'🪶',q:1,d:'Ein Büschel langer weißer Haare. Die Gams hat sie nicht freiwillig hergegeben.'},
+ enzian:{n:'Wurzel vom Gelben Enzian',i:'🌼',q:1,d:'Knorrig und bitter. Die Bauern brennen Schnaps daraus.'},
+ marmor:{n:'Untersberger Marmor',i:'🪨',q:1,d:'Ein Splitter aus dem Bruch bei Fürstenbrunn. Eines Kaisers würdig.'},
 };
 const STATN={att:'Angriff',def:'Verteidigung',pow:'Zaubermacht',know:'Wissen'};
 const STATI={att:'⚔️',def:'🛡️',pow:'✨',know:'📖'};
@@ -465,7 +507,7 @@ const SK={
 };
 const SKLV=['','Grundlagen','Fortgeschritten','Experte'],SKMAX=5;
 function skl(h,k){return h&&h.sk?(h.sk[k]||0):0}
-function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung'};
+function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung','Kriegerin':'angriff','Heilerin':'feldscher'};
  let k=m[h.title]||(h.cls==='warrior'?'angriff':'zauberei');if(SK[k].later)k=k==='fuehrung'?'ruestung':'angriff';return {[k]:1}}
 function skIcon(k,px){return iconHtml('sk_'+k,SK[k].i,px||18)}
 const morIc=px=>iconHtml('s_moral','🎺',px||18),luckIc=px=>iconHtml('s_glueck','🍀',px||18);
@@ -478,7 +520,7 @@ function statEffect(h,k){const v=hstat(h,k);
  if(k==='att')return `Angriff ${v+1} statt ${v}: alle Truppen treffen härter (ca. +5 % Schaden je Punkt Überlegenheit)`;
  if(k==='def')return `Verteidigung ${v+1} statt ${v}: alle Truppen nehmen weniger Schaden (ca. 3 bis 5 % weniger)`;
  if(k==='know'){const m0=maxMana(h);h.know=(h.know||0)+1;const m1=maxMana(h);h.know--;return `Mana ${m1} statt ${m0}: mehr Zauber pro Kampf`}
- if(k==='pow'){const sp=['bolt','inferno','arrow','heal'].find(x=>h.spells.includes(x)),p0=spellPower(h),a0=sp?spellAmt(sp,h):0;h.pow=(h.pow||0)+1;const a1=sp?spellAmt(sp,h):0,p1=spellPower(h);h.pow--;
+ if(k==='pow'){const sp=['bolt','inferno','lawine','arrow','heal','arnika'].find(x=>h.spells.includes(x)),p0=spellPower(h),a0=sp?spellAmt(sp,h):0;h.pow=(h.pow||0)+1;const a1=sp?spellAmt(sp,h):0,p1=spellPower(h);h.pow--;
   return sp?`${SP[sp].n}: ${a1} statt ${a0} ${sp==='heal'?'Heilung':'Schaden'}, Segen-Zauber wirken ${p1+1} statt ${p0+1} Runden`:`stärkere Zauber: Schaden und Heilung wachsen mit jedem Punkt`}
  return ''}
 function maxMana(h){return Math.round(hstat(h,'know')*10*[1,1.25,1.5,2][skl(h,'intelligenz')])}
@@ -527,6 +569,8 @@ const TRAITS=[
  {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
  {k:/echsenwesen/i,t:'Echsenwesen',cls:'warrior',st:{att:2},d:'+2 Angriff'},/* Helge: wie Barbar, eigener Titel */
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
+ {k:/kriegerin/i,t:'Kriegerin',cls:'warrior',st:{att:1},d:'+1 Angriff'},/* Bergelfen */
+ {k:/heilerin/i,t:'Heilerin',cls:'mage',st:{know:1},d:'+1 Wissen, beginnt mit Feldscher'},
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
  {k:/druide/i,t:'Druide',cls:'mage',st:{def:1,know:1},inc:{wood:1},d:'+1 Verteidigung, +1 Wissen, +1 Holz pro Tag'},
  {k:/magier|zauber|hexe/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
@@ -550,9 +594,19 @@ const TRAITS=[
  {k:/eisenhelm/i,x:1,st:{def:1},d:'Eisenhelm: +1 Verteidigung'},
  {k:/vom inn/i,x:1,mp:150,d:'Flussritter vom Inn: +150 Bewegung'},
  {k:/kutte/i,x:1,st:{pow:1},d:'Schwarze Kutte: +1 Zaubermacht'},
+ {k:/enzian/i,x:1,st:{know:1},d:'Enzian: +1 Wissen'},
+ {k:/katern/i,x:1,d:'🐈 Kater Lue und Kamek: Sagentiere schließen sich eher an'},
+ /* Bergelfen: Eigenheiten so, dass jede Heldin wie die fünf Freunde auf drei Punkte kommt (1 Punkt = +1 auf einen Wert oder +150 Bewegung; Vorschlag 12/2026, Wunsch des Spielers: gleich stark) */
+ {k:/t[äa]towiert/i,x:1,st:{pow:1},d:'Tätowierter Streifen: +1 Zaubermacht'},
+ {k:/wortkarg/i,x:1,st:{def:1},d:'Wortkarg: +1 Verteidigung'},
+ {k:/kapuze/i,x:1,st:{def:1},d:'Rotes Kapuzengewand: +1 Verteidigung'},
+ {k:/neugierig/i,x:1,mp:150,d:'Neugierig: +150 Bewegung'},
+ {k:/goldenem schmuck/i,x:1,st:{pow:1},d:'Goldener Schmuck: +1 Zaubermacht'},
+ {k:/in wei[ßs]/i,x:1,st:{def:1},d:'Weißes Gewand: +1 Verteidigung'},
+ {k:/uralt/i,x:1,st:{know:2},d:'Uralt: +2 Wissen'},
 ];
 /* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
-function townImgKey(t){const s=slug(t.name),g=s+(t.f==='covenant'?'-grab':t.f==='stronghold'?'-ork':'');return g!==s&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}/* Grabesbund und Horde: eigene Fassung je Stadt */
+function townImgKey(t){const s=slug(t.name),g=s+(t.f==='covenant'?'-grab':t.f==='stronghold'?'-ork':t.f==='elves'?'-elf':'');return g!==s&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}/* Grabesbund und Horde: eigene Fassung je Stadt */
 function townIcon(t,px){const k=townImgKey(t);return iconHtml(IMGSRC[k]?k:'t_'+t.f,FAC[t.f].town,px)}
 function perksOf(desc){const main=TRAITS.find(t=>!t.x&&t.k.test(desc||'')),ex=TRAITS.filter(t=>t.x&&t.k.test(desc||''));
  return {title:main?main.t:'',cls:main?main.cls:null,list:[main?`${main.t}: ${main.d}`:null,...ex.map(t=>t.d)].filter(Boolean)}}
@@ -588,7 +642,7 @@ function loadImg(key,path){if(key in IMGSRC)return;const kl=imgV(kleinP(path));p
   clearTimeout(_imgT);_imgT=setTimeout(()=>{if(G&&G.mode==='map'&&!UI.town&&$('#modal').style.display!=='flex')renderSide()},100)};
  im.src=kl}
 const OBJ_IMG=['kapelle','maibaum','fels','tanne','laubbaum','berg','gold','wood','ore','salz','lagerfeuer','almhuette','truhe','artefakt','brauerei','saegewerk','erzmine','saline','brunnen','kloster','gipfelkreuz','faehre','schloss','held'];
-const TOWN_IMG=new Set(["aschau-im-chiemgau","aschau-im-chiemgau-grab","aschau-im-chiemgau-ork","marquartstein","marquartstein-grab","marquartstein-ork","reit-im-winkl","reit-im-winkl-grab","reit-im-winkl-ork","roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork"]);
+const TOWN_IMG=new Set(["aschau-im-chiemgau","aschau-im-chiemgau-grab","aschau-im-chiemgau-ork","marquartstein","marquartstein-grab","marquartstein-ork","reit-im-winkl","reit-im-winkl-grab","reit-im-winkl-ork","roter-turm","roter-turm-grab","cafe-central","cafe-central-grab","stechl-keller","stechl-keller-grab","kinowerkstatt","kinowerkstatt-grab","queens","queens-grab","achatz","achatz-grab","huberwirt-am-kellerberg","huberwirt-am-kellerberg-grab","universum","universum-grab","bad-reichenhall","bad-reichenhall-grab","burghausen","burghausen-grab","kloster-gars","kloster-gars-grab","kufstein","kufstein-grab","prien-am-chiemsee","prien-am-chiemsee-grab","rosenheim","rosenheim-grab","ruhpolding","ruhpolding-grab","salzburg","salzburg-grab","traunstein","traunstein-grab","trostberg","trostberg-grab","walchsee","walchsee-grab","wasserburg-am-inn","wasserburg-am-inn-grab","achatz-ork","bad-reichenhall-ork","burghausen-ork","cafe-central-ork","huberwirt-am-kellerberg-ork","kinowerkstatt-ork","kloster-gars-ork","kufstein-ork","prien-am-chiemsee-ork","queens-ork","rosenheim-ork","roter-turm-ork","ruhpolding-ork","salzburg-ork","stechl-keller-ork","traunstein-ork","trostberg-ork","universum-ork","walchsee-ork","wasserburg-am-inn-ork","achatz-elf","aschau-im-chiemgau-elf","bad-reichenhall-elf","burghausen-elf","cafe-central-elf","huberwirt-am-kellerberg-elf","kinowerkstatt-elf","kloster-gars-elf","kufstein-elf","marquartstein-elf","prien-am-chiemsee-elf","queens-elf","reit-im-winkl-elf","rosenheim-elf","roter-turm-elf","ruhpolding-elf","salzburg-elf","stechl-keller-elf","traunstein-elf","trostberg-elf","universum-elf","walchsee-elf","wasserburg-am-inn-elf","berchtesgaden","berchtesgaden-grab","berchtesgaden-ork","berchtesgaden-elf","hallein","hallein-grab","hallein-ork","hallein-elf","bischofswiesen","bischofswiesen-grab","bischofswiesen-ork","bischofswiesen-elf","marktschellenberg","marktschellenberg-grab","marktschellenberg-ork","marktschellenberg-elf","schoene-au","schoene-au-grab","schoene-au-ork","schoene-au-elf","zauberwald","zauberwald-grab","zauberwald-ork","zauberwald-elf"]);
 try{localStorage.removeItem('kk_save')}catch(e){}// alter manueller Speicherplatz (entfällt)
 function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`);for(const k of OBJ_IMG)loadImg('o_'+k,`img/objekte/${k}.webp`);for(const f in FAC)loadImg('t_'+f,`img/orte/${f}.webp`);
  for(const b in BLD)loadImg('b_'+b,`img/gebaeude/${b}.webp`);for(const f in BLD_F)for(const b in BLD_F[f])loadImg('b_'+b+'_'+f,`img/gebaeude/${b}_${f}.webp`);
@@ -601,7 +655,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
 /* Was das Gelände einer Karte zusätzlich braucht – tex: Geländetexturen (Pflaster um die Städte, Innleite am Ufer), img: Bilder (Schneetanne: Winterwald in der Mitte der Bergkarten, auf Zufallskarten am Schnee).
    Geladen beim Spielstart (loadGameImgs) oder schon im Menü, wenn hinter „Weiterspielen“ so eine Karte steckt (menuPrewarm) – kämen sie erst nach dem Laden, verwürfe das (spätestens beim ersten Schieben)
    alles vorab Gemalte. Neue Karten mit eigenen Texturen oder Geländebildern hier eintragen (Ausnahme Wasserburg: loadGameImgs, wird nicht vorab geladen). TEXW: Texturen gerade unterwegs */
-const KARTEN_EXTRA={hinterm:{tex:[],img:['schneetanne']},teamberg:{tex:['pflaster'],img:['schneetanne']},random:{tex:['pflaster','leite'],img:['schneetanne']}},TEXW={};
+const KARTEN_EXTRA={hinterm:{tex:[],img:['schneetanne']},teamberg:{tex:['pflaster'],img:['schneetanne']},random:{tex:['pflaster','leite'],img:['schneetanne']},bgl:{tex:['pflaster','leite'],img:[]}/* Karte „Berchtesgadener Land“: kein Winterwald */},TEXW={};
 function kartenTex(map){return KARTEN_EXTRA[map]?KARTEN_EXTRA[map].tex:[]}
 function kartenImg(map){return KARTEN_EXTRA[map]?KARTEN_EXTRA[map].img:[]}
 function kartenExtraLaden(map){for(const n of kartenImg(map))loadImg('o_'+n,`img/objekte/${n}.webp`);for(const t of kartenTex(map)){const k='g_'+t;if(FULL[k]||TEXW[k])continue;TEXW[k]=1;loadFull(k,`img/gelaende/${t}.webp`,()=>{delete TEXW[k];if(G)dropChunks();/* im Menü steht noch nichts, das sie braucht */blcClear()},()=>{delete TEXW[k]})}}
@@ -657,10 +711,11 @@ function allyTownPop(t){const vh=heroAt(idx(t.x,t.y));let go='';
 function artIcon(a,px){return iconHtml(IMGSRC['a_'+a]?'a_'+a:'o_artefakt',ART[a].i,px||20)}
 function hSrc(h){const k=heroKey(h);return IMGSRC[k]||(!IMGFAIL[k]&&IMGPATH[k])||''}// Porträt auch während des Ladens zeigen
 function heroIcon(h,px){return iconHtml(heroKey(h),FAC[h.f].cls[h.cls].i,px)}
-const BICON={hall2:'🏛️',hall3:'🏛️',citadel:'🏯',tavern:'🍺',market:'⚖️',mage1:'🔮',mage2:'🔮'};
+const BICON={hall2:'🏛️',hall3:'🏛️',citadel:'🏯',tavern:'🍺',market:'⚖️',mage1:'🔮',mage2:'🔮',mage3:'🔮'};
 /* Gebäude je Fraktion: eigener Name und eigenes Bild (img/gebaeude/<id>_<fraktion>.webp) */
 const BLD_F={covenant:{hall2:'Gruftrat',hall3:'Knochenkapitol',citadel:'Schattenzitadelle',tavern:'Totenschenke',mage1:'Nekromantengilde I',mage2:'Nekromantengilde II',market:'Knochenmarkt'},
- stronghold:{hall2:'Häuptlingshütte',hall3:'Kriegshäuptlingshalle',citadel:'Palisadenburg',tavern:'Grogstube',mage1:'Schamanenzelt',market:'Tauschplatz'}};
+ stronghold:{hall2:'Häuptlingshütte',hall3:'Kriegshäuptlingshalle',citadel:'Palisadenburg',tavern:'Grogstube',mage1:'Schamanenzelt',market:'Tauschplatz'},
+ elves:{hall2:'Wurzelrat',hall3:'Kristallhalle',citadel:'Felsenhain',tavern:'Zirbenstube',mage1:'Sternkammer I',mage2:'Sternkammer II',mage3:'Sternkammer III',market:'Tauschstein'}};
 function bldName(f,id){return (BLD_F[f]&&BLD_F[f][id])||BLD[id].n}
 function bldImg(f,id){return BLD_F[f]&&BLD_F[f][id]?'b_'+id+'_'+f:'b_'+id}
 function oIc(o){return iconHtml(objKey(o),'',24)+' '}
@@ -691,7 +746,7 @@ function makeHero(owner,f,x,y,big,want){
  const u=F.units,army=emptyArmy();
  if(!big&&want&&want.army)want.army.forEach((x,i)=>army[i]={t:x.t,n:x.n});else if(!big)tavArmy(f).forEach((x,i)=>army[i]=x);else{army[0]={t:u[0],n:ri(18,26)};army[1]={t:u[1],n:ri(7,10)};army[2]={t:u[2],n:ri(3,5)}}
  const h={id:G.nid++,name,desc,title:main?main.t:'',traits,inc,mpb,owner,f,cls,x,y,...st,level:1,xp:0,mana:st.know*10,mp:1500+mpb,army,arts:[],spells:[],vis:{}};h.sk=starterSk(h);h.mana=maxMana(h);h.mp=maxMp(h);
- if(cls==='mage')h.spells.push(pick(['arrow','bless','haste','stone','slow']));
+ if(cls==='mage')h.spells.push(pick(f==='elves'?['nebel','wurzel','arnika'].filter(k=>!(campOhneZ()||[]).includes(k))/* Kampagne 2: Hüterzauber erst später */:['arrow','bless','haste','stone','slow']));
  G.heroes.push(h);return h;
 }
 
@@ -882,23 +937,23 @@ function terrRandom(n,slots){n=n||2;slots=slots||[];
 }
 
 function genWorld(o){
- const big=o.map==='hh',cg=o.map==='chiemgau'||big,wb=o.map==='wasserburg',hb=o.map==='hinterm',tb=o.map==='teamberg',berg=hb||tb;/* berg: beide Bergkarten (kein Freischlagen, Inventar nur aus der eigenen Funktion) */
- const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:hb?HB.W:tb?TB.W:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:hb?HB.H:tb?TB.H:o.h,nm=getNames();
+ const big=o.map==='hh',cg=o.map==='chiemgau'||big,wb=o.map==='wasserburg',bg=o.map==='bgl'/* Berchtesgadener Land (zweite Kampagne) */,hb=o.map==='hinterm',tb=o.map==='teamberg',berg=hb||tb;/* berg: beide Bergkarten (kein Freischlagen, Inventar nur aus der eigenen Funktion) */
+ const W=big?HH.W:cg?CG.W:wb?WBG.rows[0].length:bg?BGL.rows[0].length:hb?HB.W:tb?TB.W:o.w,H=big?HH.H:cg?CG.H:wb?WBG.rows.length:bg?BGL.rows.length:hb?HB.H:tb?TB.H:o.h,nm=getNames();
  const slots=o.players||[{ai:false,fac:o.fac,hero:o.hero},{ai:true,fac:o.fac==='kingdom'?'covenant':'kingdom'}];
  const nP=slots.length,anyHuman=slots.some(x=>!x.ai);
  const fb=(x,i)=>{const k=tb&&Number.isInteger(x.farbe)&&PCOL[x.farbe]?x.farbe:platzFarbIdx(i,o.map);return [PCOL[k],PCOLN[k]]}/* Farbe und Farbname: „Teams hinterm Berg“ – die der Dialogzeile (farbe), sonst nach Nummer */
- const listOf=hero=>[nm.ally,nm.austria||[],nm.enemy].find(l=>l.some(x=>parseName(x).n===hero))||nm.ally;
+ const listOf=hero=>[nm.ally,nm.austria||[],nm.enemy,FAC.elves.names,ELF_NEBEN].find(l=>l.some(x=>parseName(x).n===hero))||nm.ally;/* Bergelfen und ihre Hüterinnen: nur Kampagne 2 */
  const allyFor=hero=>{const a=(hero?listOf(hero):nm.ally).slice();const k=hero!=null?a.findIndex(l=>parseName(l).n===hero):-1;if(k>0)a.unshift(a.splice(k,1)[0]);return a};
  const tOrd=[];slots.forEach((x,i)=>{const t=x.team!=null?+x.team:i;if(!tOrd.includes(t))tOrd.push(t)});
  const isAT=(x,i)=>big&&(tOrd.length===nP?i%2===1:tOrd.indexOf(x.team!=null?+x.team:i)===1);// spielt auf der österreichischen Seite
- G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':wb?'wasserburg':hb?'hinterm':tb?'teamberg':'random',labels:[],online:o.online||null,
+ G={W,H,day:1,cur:0,terr:new Array(W*H),objs:[],heroes:[],nid:1,diff:o.diff,over:false,mode:'map',usedNames:[],map:big?'hh':cg?'chiemgau':wb?'wasserburg':bg?'bgl':hb?'hinterm':tb?'teamberg':'random',labels:[],online:o.online||null,
   // Computer-Verbündete von Menschen bekommen Helden der eigenen Seite (ohne die schon vergebenen)
   names:slots.map((x,i)=>{const tm=y=>y.team!=null?+y.team:slots.indexOf(y);if(!x.ai)return allyFor(x.hero);
    const taken=slots.filter((y,j)=>j!==i&&y.hero).map(y=>y.hero),free=l=>!taken.includes(parseName(l).n);
    if(x.hero){const a=listOf(x.hero).filter(free),k=a.findIndex(l=>parseName(l).n===x.hero);if(k>0)a.unshift(a.splice(k,1)[0]);return a}
    if(isAT(x,i))return nm.austria.filter(free);
    if(slots.some(y=>!y.ai&&tm(y)===tm(x))){const a=nm.ally.filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&tm(y)===tm(x)).length;return a.slice(k).concat(a.slice(0,k))}
-   if(!cg&&!wb&&!hb){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
+   if(!cg&&!wb&&!hb&&!bg){/* Zufallskarten mit vielen Gegnern: jeder Computer bekommt einen anderen Bösewicht (sonst hießen alle „Heinz vom Stein“), danach die Österreicher */const a=[...nm.enemy,...(nm.austria||[])].filter(free);const k=slots.filter((y,j)=>j<i&&y.ai&&!y.hero&&!slots.some(z=>!z.ai&&tm(z)===tm(y))).length;return a.slice(k%Math.max(1,a.length)).concat(a.slice(0,k%Math.max(1,a.length)))}
    return nm.enemy.filter(free)}),
   players:slots.map((x,i)=>({name:x.ai?`Computer (${fb(x,i)[1]})`:(x.name||`Spieler ${i+1}`),color:fb(x,i)[0],f:x.fac||pick(FACS),res:{},ai:!!x.ai,bot:!!x.ai&&anyHuman,out:false,team:x.team!=null?+x.team:i,diff:x.ai?(x.diff||o.diff||'normal'):undefined,...(x.pick?{pick:x.pick}:{})})),
   fog:slots.map(()=>new Array(W*H).fill(0))};
@@ -931,6 +986,7 @@ function genWorld(o){
    :slots.map((x,i)=>{const k=Math.min(tl.indexOf(tm(x,i)),2);used[k]=(used[k]||0)+1;return pools[k][used[k]-1]||pools[2][used[k]]});
   slots.forEach((x,i)=>{const t=towns.find(t=>t.key===keys[i]&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1});
   /* jeder gegen jeden: neutrale Altstadt-Bars sind Festungen, sonst rafft der Altstadt-Start zu schnell zu viele Bars */if(ffa&&nP>2)for(const t of towns)if(t.owner<0&&(WBG_FORT[nP]||[]).includes(t.key))t.fort=1}
+ else if(bg)towns=bglStart(slots,o);
  else if(hb){towns=terrHinterm();/* Täler zufällig an die Spieler (alle vier sind gleich, nur gedreht – vorher bekam Spieler 1 immer das linke Tal); HB_FEST=1: der Reihe nach (Tests, Fairness-Messung mit gezielter Drehung). Unbesetzte Täler behalten eine bewachte neutrale Stadt, die Festung in der Mitte ist leer */
   const tal=[0,1,2,3];if(!window.HB_FEST)shuffle(tal);slots.forEach((x,i)=>{const t=towns[tal[i]];t.owner=i;t.cap=1});for(const t of towns)if(t.owner<0&&!t.empty)t.fort=1}
  else if(tb){towns=terrTeamberg();/* zwei Startorte je Tal: wie in den Rahmen der Einrichtung, sonst Verbündete zusammen (tbSitze); unbesetzte Talstädte bewacht und neutral, die Festung in der Mitte besetzt */
@@ -938,10 +994,10 @@ function genWorld(o){
  else towns=terrRandom(nP,slots);
  /* neutrale Städte genau hälftig Königreich/Grabesbund (bei ungerader Zahl entscheidet das Los), zufällig verteilt */
  const nf=towns.filter(t=>t.owner<0),fl=nf.map((_,i)=>FACS[i%3]);if(nf.length%2&&Math.random()<.5)fl[fl.length-1]='covenant';for(let i=fl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fl[i],fl[j]]=[fl[j],fl[i]]}
- for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb||!cg&&!berg?'pflaster'/* Zufallskarten: Stadt mitten im Pflaster */:berg&&(t.empty||t.festung)?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
+ for(const t of towns){t.f=t.owner>=0?G.players[t.owner].f:fl[nf.indexOf(t)];G.terr[idx(t.x,t.y)]=wb||!cg&&!berg&&!(bg&&t.art!=='salz')/* Berchtesgadener Land: nur Salzstädte im Pflaster */?'pflaster'/* Zufallskarten: Stadt mitten im Pflaster */:berg&&(t.empty||t.festung)?'snow'/* Festung Reit im Winkl steht im Schnee */:'grass'}
  const capOf=k=>towns.find(t=>t.owner===k),p0=capOf(0),i0=idx(p0.x,p0.y);
  // Abgeschnittene Regionen anbinden (Inseln ausgenommen)
- for(let pass=0;pass<(wb||berg?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
+ for(let pass=0;pass<(wb||berg||bg?0:2);pass++){let r=reachFrom(i0);/* Wasserburg: Wege sind von Hand geprüft, keine Schneisen durch die Häuser */const seen=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++){if(r[i]||seen[i]||!TER[G.terr[i]].p)continue;const comp=[i],st=[i];seen[i]=1;let hasIsl=isl[i];
    while(st.length){const u=st.pop(),ux=u%W,uy=(u/W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(seen[v]||!TER[G.terr[v]].p)continue;seen[v]=1;if(isl[v])hasIsl=1;comp.push(v);st.push(v)}}
    if(comp.length>=6&&!hasIsl){carve(comp[0],i0,isl);r=reachFrom(i0)}}}
@@ -949,7 +1005,7 @@ function genWorld(o){
  const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[o.diff],rUsed=new Set();
  for(const t of towns){const F=FAC[t.f];
   const tw=addObj({type:'town',x:t.x,y:t.y,owner:t.owner,f:t.f,name:t.name||(!cg&&!wb&&!hb?rndTownName(t.f,rUsed):pick(F.towns)),...(o.camp?{key:t.key}:{}),cap:!!t.cap,b:{d1:1,d2:1},av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});
-  if((cg||wb||berg)&&t.cap)tw.b.hall2=1;
+  if((cg||wb||berg||bg)&&t.cap)tw.b.hall2=1;
   if(big&&t.cap&&(t.name==='Salzburg'||t.bonus&&['Traunstein','Rosenheim'].includes(t.key)))tw.b.citadel=1;// Festung Hohensalzburg: Mauern gegen den frühen Ansturm über das Salzachtal
   if(t.owner<0){tw.b.d3=1;tw.b.tavern=1;tw.av[2]=U[F.units[2]].grow;
    tw.gar[0]={t:F.units[0],n:Math.round(ri(15,25)*dm)};tw.gar[1]={t:F.units[1],n:Math.round(ri(8,14)*dm)};tw.gar[2]={t:F.units[2],n:Math.max(1,Math.round(ri(4,7)*dm))};
@@ -972,29 +1028,30 @@ function genWorld(o){
  /* große Karte: Zugänge nach Salzburg nicht mit Stufe-7-Wächtern zuriegeln – höchstens Stufe 4 (z. B. Kreuzritter), dafür zahlreicher */
  const nearSbg=i=>big&&Math.hypot(i%W-79,((i/W)|0)-70)<=10;
  const mkMon=(i,bonus)=>{const y=(i/W)|0;let tier=clamp(1+Math.floor(dT(i)/(cg?7:6))+(bonus||0)+(cg&&y>=51&&!westValley(i)?1:0),1,7);const sb=nearSbg(i)&&tier>4;if(sb)tier=4;
-  let cands=Object.values(U).filter(u=>u.tier===tier&&!u.boss&&!u.hb);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
+  let cands=Object.values(U).filter(u=>u.tier===tier&&!u.boss&&!u.hb&&!u.el);const neu=cands.filter(u=>u.f==='neutral');if(neu.length&&Math.random()<.55)cands=neu;
   const u=pick(cands),r=NR[tier];return at(i,{type:'mon',t:u.id,n:Math.max(1,Math.round(ri(r[0],r[1])*dm*(sb?1.8:1)))})};
  const guard=(i,bonus)=>{const x=i%W,y=(i/W)|0;for(const [dx,dy] of shuffle(D8.slice())){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny))continue;const j=idx(nx,ny);if(!reach[j]||occ[j]||dT(j)<=3)continue;occ[j]=1;mkMon(j,bonus);return}};
  if(cg)landmarksCG({at,occ,reach,guard,docks:extra,dm,big,ffa:big&&tOrd.length===nP});
  if(wb)landmarksWB({at,occ,guard});
+ if(bg)landmarksBGL({at,occ,guard});
  if(hb)landmarksHB({at,occ,dm});
  if(tb)landmarksTB({at,occ,dm});
- if(!wb&&!berg)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
+ if(!wb&&!berg&&!bg)for(const t of caps){for(const kind of ['wood','ore']){const i=take(j=>{const d=Math.hypot(t.x-j%W,t.y-((j/W)|0));return d>=3.5&&d<=8},true);if(i>=0)at(i,{type:'mine',kind,owner:-1})}}
  const A=berg?0:free.length*1.4;/* Bergkarten: alles kommt aus landmarksHB bzw. landmarksTB */
- const mines=wb||berg?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&A>2000)mines.push('gold','crystal','ore','wood');if(!cg&&!wb&&!berg)for(let k=mines.length;k<Math.round(A/420);k++)mines.push(['gold','crystal','ore','wood'][k%4]);/* Zufallskarten: bewachte Minen wachsen mit der Fläche */
+ const mines=wb||berg||bg?[]:cg?['gold','crystal','wood','ore']:['gold','gold','crystal','crystal','wood','ore'];if(!cg&&!bg&&A>2000)mines.push('gold','crystal','ore','wood');if(!cg&&!wb&&!berg&&!bg)for(let k=mines.length;k<Math.round(A/420);k++)mines.push(['gold','crystal','ore','wood'][k%4]);/* Zufallskarten: bewachte Minen wachsen mit der Fläche */
  for(const kind of mines){const i=take(j=>dT(j)>8,true);if(i>=0){at(i,{type:'mine',kind,owner:-1});guard(i,kind==='gold'||kind==='crystal'?1:0)}}
  const artKeys=Object.keys(ART).filter(a=>(!cg||a!=='crown')&&!ART[a].q);/* Glückswipfel nie zufällig */
  for(let k=0;k<Math.round(A/200);k++){const i=take(j=>dT(j)>7);if(i>=0){at(i,{type:'art',a:pick(artKeys)});guard(i,1)}}
  for(let k=0;k<Math.round(A/45);k++){const i=take();if(i<0)break;const r=Math.random(),kind=r<.35?'gold':r<.6?'wood':r<.85?'ore':'crystal';
   at(i,{type:'res',kind,amt:kind==='gold'?ri(5,10)*100:kind==='crystal'?ri(3,5):ri(5,10)})}
  for(let k=0;k<Math.round(A/100);k++){const i=take();if(i>=0)at(i,{type:'chest'})}
- for(let k=0;k<Math.round(A/150);k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49?1:0})}
+ for(let k=0;k<Math.round(A/(bg?400:150));k++){const i=take();if(i>=0)at(i,{type:'camp',alm:cg&&((i/W)|0)>=49||bg&&((i/W)|0)>=40?1:0})}
  if(cg)for(let k=0;k<4;k++){const i=take(j=>((j/W)|0)>=51);if(i>=0)at(i,{type:'camp',alm:1})}
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
- const spk=Object.keys(SP);
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
- if(!berg)for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
- if(!cg&&!wb&&!berg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/400));k++){const i=take(null,true);if(i>=0)at(i,{type:'well'})}
+ const spk=SPK();
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/450));k++){const i=take(j=>dT(j)>4,true);if(i>=0)at(i,{type:k%2?'maypole':'chapel',name:k%2?'Maibaum':'Wallfahrtskapelle'})}
+ if(!berg)for(let k=0;k<Math.max(cg?1:2,Math.round(A/(cg||bg?700:350)));k++){const i=take(j=>dT(j)>5,true);if(i>=0)at(i,{type:'shrine',sp:pick(spk)})}
+ if(!cg&&!wb&&!berg&&!bg)for(let k=0;k<Math.max(2,Math.round(A/500));k++){const i=take(j=>dT(j)>6,true);if(i>=0){at(i,{type:'stone'});if(Math.random()<.6)guard(i,0)}}
  for(let k=0;k<Math.round(A/48);k++){const i=take(j=>dT(j)>4);if(i>=0)mkMon(i,0)}
  // Namen für Minen nach dem nächsten Ort
  if(cg)for(const m of G.objs){if(m.type!=='mine'||m.name)continue;let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-m.x,l.y-m.y);if(d<bd){bd=d;bn=l.t}}m.name=`${mineName(m.kind)} ${bn}`}
@@ -1018,7 +1075,7 @@ function genWorld(o){
 function ferryLanding(){for(const o of G.objs.filter(o=>o.type==='ferry')){const nb=D8.map(([dx,dy])=>[o.x+dx,o.y+dy]).filter(([x,y])=>inMap(x,y)).map(([x,y])=>idx(x,y));
  if(nb.some(j=>TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)))continue;const j=nb.find(j=>G.terr[j]!=='water'&&!TER[G.terr[j]].p&&!objAt(j));if(j!=null)G.terr[j]='grass'}}
 function landmarksCG(K){
- const {at,occ,reach,guard,docks,dm}=K,W=G.W,spk=Object.keys(SP);
+ const {at,occ,reach,guard,docks,dm}=K,W=G.W,spk=SPK();
  const nearFree=(tx,ty,rr=7,anyReach)=>{let best=-1,bd=1e9;for(let y=Math.floor(ty)-rr;y<=ty+rr;y++)for(let x=Math.floor(tx)-rr;x<=tx+rr;x++){if(!inMap(x,y))continue;const i=idx(x,y);
    if(occ[i]||(!reach[i]&&!anyReach)||!TER[G.terr[i]].p||G.terr[i]==='road'||G.terr[i]==='bridge')continue;
    if(D8.some(([dx,dy])=>inMap(x+dx,y+dy)&&occ[idx(x+dx,y+dy)]))continue;
@@ -1090,7 +1147,7 @@ function terrWasserburg(isl){const M={'~':'water','B':'bridge','R':'road','=':'p
  const fb=WBG.pl.find(p=>p[0]==='Fähre Blaufeld');if(fb){const st=[idx(fb[1],fb[2])];isl[st[0]]=1;while(st.length){const u=st.pop(),ux=u%G.W,uy=(u/G.W)|0;for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!isl[v]&&TER[G.terr[v]].p&&G.terr[v]!=='bridge'){isl[v]=1;st.push(v)}}}}
  return WBG.pl.filter(p=>['bar','1','2','3','4'].includes(p[3])).map(([n,x,y])=>({x,y,name:n,key:n,owner:-1,cap:0}))}
 /* feste Orte: Minen, Fähre zum Blaufeld, Wahrzeichen. Gebäude in der Altstadt rücken in die Häuserzeile, damit die Gasse frei bleibt */
-function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
+function landmarksWB(K){const {at,occ,guard}=K,spk=SPK(),fe=[];
  const WZ={'Burg':{type:'shrine',sp:pick(spk),img:'wbg-burg'},'Rathaus':{type:'stone',img:'wbg-rathaus'},'St. Jakob':{type:'chapel',img:'wbg-st-jakob'},'Hungerturm':{type:'maypole',img:'wbg-hungerturm'}};
  for(const [n,x0,y0,k] of WBG.pl){let ob=null,x=x0,y=y0;
   if(k==='mine'){const kind=n.startsWith('Bäck')?'crystal':/^(Schmiede|Stahlbau)/.test(n)?'ore':/^(Holz|Säge)/.test(n)?'wood':'gold';
@@ -1107,6 +1164,111 @@ function landmarksWB(K){const {at,occ,guard}=K,spk=Object.keys(SP),fe=[];
   if(k==='mine')guard(i,ob.kind==='gold'||n.startsWith('Säge')?1:0);
   if(k==='schatz'){const dm={easy:0.65,normal:1,hard:1.35,brutal:1.35}[G.diff]||1;const gj=[[-1,1],[0,1],[-1,0],[1,1],[-1,-1]].map(([dx,dy])=>idx(x+dx,y+dy)).find(j=>inMap(j%G.W,(j/G.W)|0)&&TER[G.terr[j]].p&&!occ[j]);if(gj!==undefined){occ[gj]=1;at(gj,{type:'mon',t:'unicorn',n:Math.max(2,Math.round(ri(4,6)*dm))})}
    for(const [dx,dy,sc] of [[-1,-1,1.15],[1,-1,1.3],[1,1,1.1]]){const j=idx(x+dx,y+dy);if(inMap(x+dx,y+dy)&&!TER[G.terr[j]].p&&!occ[j]){occ[j]=1;at(j,{type:'deco',name:sc>1.2?'Kosaklinde (Naturdenkmal)':'Alte Eiche',img:'wbg-baum',sc})}}/* drei große Bäume, nur Zierde (stehen im Wald, unbetretbar) */}}
+ if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
+/* ---------------- Karte „Berchtesgadener Land“ ---------------- */
+/* Für die zweite Kampagne (noch nicht in der Einrichtung wählbar). 50×77, hochkant, nach echten Höhen- und Flächendaten (© OpenStreetMap-Mitwirkende,
+   Höhen SRTM) mit Freiheiten; erzeugt mit entwuerfe/karte-berchtesgadener-land/raster-bauen.py – Raster dort ändern und neu einsetzen, nicht von Hand.
+   Zeichen: . Wiese  , Acker  p Steig/Waldweg (beides Erde)  s Kies  * Schnee  % Moor  R Weg  B Brücke  = Pflaster  ~ Wasser  ^ Gebirge  W Wald.
+   Orte: Städte (salz/elf/dorf), Almen, Hochthron, Minen (mine:<Art>, Salz = Kristall), Anleger zur Insel im Königssee, Wahrzeichen. */
+const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
+ "WWWWWWWWWWWW...WW.WWWWWWW~.WWW.....W.~==....W...WW",
+ "WWWWWWWWWWWW......%WW,.s~,.....,..WW=~~==W,,..WWW.",
+ "WWWWWWWWWWWW......%%W,s~~s....W,..W===~~==,,.W..W.",
+ "WWWWWWWWW...WWW..%%..s~~s........RR====BB=,,,...W.",
+ "WWWWWWWWWW..WWW....W.~~s,...,,RRR,.====~~s,,,.....",
+ "WWWWWWW.WWWWWWW....s~~s.....RR,,,,,,====~W..,...W.",
+ "WWWWWWW.WWWWWWW...s~~~~.,,.R.,,,,,,.,~R.~~s.,,...W",
+ "WWWWWWW.........WW~~s.,,,RRWWW.%%.%.,,RsW~s,,WWWWW",
+ "WWWWWWWW........s~~s.W,,R,.WWW%%%%%.,,Rss~s,,WWWWW",
+ "WWWWWWWWW...,,,s~~s,WW,R,,.WWW%%%%%W,,Rss~~s......",
+ "WWW....WWW..,,s~~s..W,R.,..WWW%%%%%W,,RWss~s.....W",
+ "WW....WWW....s~~sW...R......,,,%%%WW,,RWss~~..WW..",
+ "W.WWW.WWWW.Ws~~s....R.....,,,,,,.%WW.,R,,.s~s.W..W",
+ "^WW^.^..WW.Ws~s,..RR..WW..,WW%..,,,,WRW.,ss~s....W",
+ "^^W^^^^....s~~...R......WW.WW%..,,,.WRW,,ss~s..W..",
+ "^.......W.s~~W..R.....,.WWWWW%%,.....R,,,ss~~sWWWW",
+ "WW......W.s~W..R,....WW..............R,,,,ss~s....",
+ ".WWWWW..W.~~s.R................RRRRR..RRRRs.~.....",
+ ".W.W..W...~..R..............WW...WWWRR....R~~~....",
+ ".W..W...s~~=R.............WWWW.^^.WWWR..WWRB.~....",
+ ".......W.~===.............WWWWp^^^^.WR,.WW~Bs~....",
+ ".......RBB===.W.....WW..^^^^^pp^^^^..R....~Rs~~...",
+ ".....RR~~===.......WWW^^^^^^^p^^^^^.W.R..~~.R.~...",
+ "RRRRRWW~W.=.RR.....WW^^^^^^^^p^^^^....R..~..Rs~s..",
+ "....Ws~~..RWWWR....WW^^^^^^^pp^^^^....R.W~..Rs~~.W",
+ "...Wss~~WRWWWWWR...W.^^^^^^*p*^pppppW.R.~.,,,Rs~..",
+ "W.Ws~~~.WR...WWWR.W..W^^pppppppp^.Wp.,R,~..,.R.~s.",
+ "WWW~~s...R..WWWW.RW.Wpppp^^^p^^^WW..W,R,~W..,R.~s.",
+ "W~~~sWW.RW^......WRp.pW^^^^^p^^^WW....R.~...,R.~~.",
+ "~~.sW..RW.^^.....p.R...^^^^^p^^^WWW...R.~....R.s~s",
+ "~.....RW...^^..^W.WR...^^^^^pp^WWWWWWWR.~...W==s~s",
+ ".W..W.R.WWW.^^....W.RWW^^^^^^p^WWW..WWR.~..W====~s",
+ "....WR..W...^^....W.R..^^^^^..WW.W..WWR.~...===BBs",
+ "....WR..W...^^..WW...R,.^^^^..WW....W.R.~....==.~s",
+ ".....R.....^^WW.WW..,R,.W^^^p..WWWW...R~~.....W.~s",
+ ".W.WR.W...W^WW.....W,,R..^^^p.....WW.R.~........~s",
+ "WWW.R.WW..W^WW......W.R...WW......W.R.~W..W.....~s",
+ "W^...R.W^..^WW........R.WWW.p.WWWWW.R~~^WWW^WWWW~^",
+ "^^^WWR.W^WW^WW.........R..p.W....W.R.~.WWW^WW^WW~W",
+ "^^^^WR..^^^^WWWWW...WW.R.W.....W..R.~~.WW^W^WWW^W^",
+ "^^^WW.RW^^^WWWWWW....WW.R.WW......R~~..W^WWW^WWW^W",
+ "^..^W.R.^^^WWWWWW...WWWW.R.W.....R~~...^^^^^WWWWW^",
+ "^..pp.R.W^WWWWWWWW..WWWW..R.....R.~.W...WWWWWWWWWW",
+ "^.^WWW.R.WWWpppWWWWWWWWW...RR...R~~..W.WWWWpppppWW",
+ "^^^^WW.R.ppppWppWWWWWWW...W..RRRBB.WWWpWW...WW^pWW",
+ "^^^^^^W.R.WWWWWpppppWWW....RR.R.~.WWWW......WW^p..",
+ "^^^^^^^.R.WWWWWWpWW.WW..RRR..R..~.WWWWWWW...W^^...",
+ "^^^^^^WW.R.WWWWWppW.W.RR.....R.~~.WWWWWW..WW^^WWW.",
+ "^^^^^.W..R..WWW.Wp.RRR..WW..R..~.WWW^^^^.W.W^WWWW.",
+ "^^^^W.W..R.....RRRR...WWWW.R...~.WWW^^^^WWp^WWWWWW",
+ "^^^W.~~..RRRRRR....WWWWWW.R..W.~.WWWW^^^^..^WWWWWW",
+ "^^Wpp.~~......WWWWWWWWWW.R.WW.~~.WWWWWW^^^.^WWWWWW",
+ "WWWpWp......WpppWWWWWWW.Rp.WW.~.WWWWWW^^^**^WWWWWW",
+ "WWWpWWppppWWWWWppWWWWWW.R.WW.~~.WWWW^^^^^**^^WWWWW",
+ "WWWpWWW^pp^^WWWsspWWWWW.R.WW.~.WWWW^^^^^^***^^^^^^",
+ "WWWpWW^^..^^WWsss.W.WWWWR.WWW.WWWWW^^^^^^****^^^^^",
+ "WW..WW^^..^^W^ss~..WWWW.R.WW....WW.^^^^^^^^**^^^^^",
+ "..WW^^^*^^^^^sss~..p^W..R.W~~~~~W.p..^^^^^^**^^^^^",
+ "..WW^^^*^^^^^ss~W^^pp.WWR.~~~~~~.W^..p^^^^**^..WWW",
+ "WWW^^^^***^^ss~W^^^^p...R.~~~~~~W.^p^pp^^**WW.WWWW",
+ "^^^^^^^**^^sss~^^^^^^....~~..~~...^p^^ppp.^WWWWWWW",
+ "^^^^^^***^^ss~W^^^**^^..W~~.~~~.W..p^^^^..**WWWWWW",
+ "^^^^^^**^^sss.^^^**^^WWp~~~~~~~WW.^pp^^^..^**^^^WW",
+ "^^^^^^^^^^ss..^^^**^^WW.~~~~~~..W^^^p^^^^^^^*^^^WW",
+ "^^^**^^^^sssW^^^**^^^W.~~~~~~~.WW^^^pp^^^^^^**^^W^",
+ "^^^***pppssW^^^^**^^WWW.~~~~~~..W^^^^..^^^^^^**WW^",
+ "^^****^^WWWW^^^^**^WWWW.~~~~~...^^^^...^^^^^^***^^",
+ "^^^^^^^^^^WWW^^^p^^WWWW.~~~~~...^^^^p.^^^^^^^***^^",
+ "WW^^^^^^^^^..p..ppp.pWW~~~~~~..^^^^p^^*^^^^^^***^^",
+ "WWW^^^^^^^^p^^..p^^^pW.~~~~~WWp^^pp^*^**^^^^^**^^^",
+ "WWW^^^^^^^^p^^..^^^^..~~~~~~.W.p.p^^**^*******^^^^",
+ "W^^^^^^^^^^p^^^^^^^...W~~~~~~p..W.^^^^^^***^*^^^^^",
+ "^^^^^^^^^^^**^^^^^^W.W....~~~~~.pW^^^^^^^****^^^^^",
+ "^^^^^^^^^^^**^^^^^^^^...W.~~~~~~pW^^^^^^^^^^^^^^^^",
+ "W^^^^^^^^^^******^^^^^^^.W......p.^^^^^^^^^^^^^^^^",
+ "^^^^^^^^^^^*^^^^^^^^^^^^WWWWWWWWWW^^^^^^^^^^^^^^^^"],
+ pl:[["Salzburg", 37, 3, "salz"], ["Bad Reichenhall", 10, 22, "salz"], ["Hallein", 45, 32, "salz"], ["Berchtesgaden", 30, 45, "elf"], ["Zauberwald", 9, 51, "elf"], ["Schöne Au", 24, 60, "elf"], ["Bischofswiesen", 21, 35, "dorf"], ["Marktschellenberg", 38, 27, "dorf"], ["Gotzenalm", 37, 67, "alm"], ["Königsbachalm", 35, 59, "alm"], ["Priesbergalm", 41, 62, "alm"], ["Kührointalm", 21, 60, "alm"], ["Falzalm", 18, 57, "alm"], ["Trischübel", 14, 70, "alm"], ["Salet", 25, 73, "alm"], ["Rossfeld", 42, 46, "alm"], ["Ahornalm", 42, 51, "alm"], ["Lattenalm", 13, 30, "alm"], ["Blaueisalm", 8, 56, "alm"], ["Reiteralm", 1, 43, "alm"], ["Hochthron", 28, 27, "aussicht"], ["Alte Saline Reichenhall", 13, 20, "mine:crystal"], ["Salzbergwerk Dürrnberg", 43, 35, "mine:crystal"], ["Salzbergwerk Berchtesgaden", 33, 41, "mine:crystal"], ["Goldwäscher an der Salzach", 41, 13, "mine:gold"], ["Goldloch im Untersberg", 28, 25, "mine:gold"], ["Sägewerk Grödig", 31, 12, "mine:wood"], ["Sägewerk Bischofswiesen", 18, 38, "mine:wood"], ["Sägewerk Zauberwald", 12, 50, "mine:wood"], ["Marmorbruch Fürstenbrunn", 31, 16, "mine:ore"], ["Erzgrube Hallthurm", 17, 31, "mine:ore"], ["Eisenhammer Hintersee", 7, 46, "mine:ore"], ["Birnbaum am Walserfeld", 26, 6, "birnbaum"], ["Wallfahrtskirche Maria Gern", 29, 40, "kirche"], ["Anleger Seelände", 25, 60, "faehre"], ["Anleger Christlieger", 27, 62, "faehre"], ["Insel Christlieger", 28, 61, "insel"]]};
+function terrBgl(){const M={'.':'grass',',':'dirt','p':'dirt','s':'sand','*':'snow','%':'swamp','R':'road','B':'bridge','=':'pflaster','~':'water','^':'mount','W':'forest'};
+ BGL.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
+ return BGL.pl.filter(p=>['salz','elf','dorf'].includes(p[3])).map(([n,x,y,k])=>({x,y,name:n,key:n,owner:-1,cap:0,art:k}))}
+/* Startorte: Kampagne nach Mission (town), sonst erstes Team in den Salzstädten, zweites in den Elfenorten, drittes in den Dörfern; jeder gegen jeden weit verteilt */
+const BGL_FFA={2:['Bad Reichenhall','Berchtesgaden'],3:['Bad Reichenhall','Hallein','Schöne Au'],4:['Bad Reichenhall','Hallein','Salzburg','Schöne Au']};
+function bglStart(slots,o){const towns=terrBgl(),nP=slots.length,tm=(x,i)=>x.team!=null?+x.team:i,tl=[];slots.forEach((x,i)=>{if(!tl.includes(tm(x,i)))tl.push(tm(x,i))});
+ const ffa=tl.length===nP,pools=[['Bad Reichenhall','Salzburg','Hallein'],['Berchtesgaden','Schöne Au','Zauberwald'],['Bischofswiesen','Marktschellenberg']],used=new Set();
+ slots.forEach((x,i)=>{let k=o.camp&&x.town?x.town:ffa&&BGL_FFA[nP]?BGL_FFA[nP][i]:(pools[Math.min(tl.indexOf(tm(x,i)),2)].find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k)));used.add(k);
+  const t=towns.find(t=>t.key===k&&t.owner<0)||towns.find(t=>t.owner<0);t.owner=i;t.cap=1});
+ return towns}
+/* feste Orte: Minen mit Wache, Almhütten, Hochthron (Weitblick), Anleger zur Insel, Heiligtum auf der Insel, Wahrzeichen */
+function landmarksBGL(K){const {at,occ,guard}=K,spk=SPK(),fe=[];
+ for(const [n,x,y,k] of BGL.pl){let ob=null;
+  if(k.startsWith('mine:'))ob={type:'mine',kind:k.slice(5),owner:-1,name:n};
+  else if(k==='alm')ob={type:'camp',alm:1,name:n};
+  else if(k==='aussicht')ob={type:'stone',name:n,view:12};
+  else if(k==='faehre')ob={type:'ferry',name:n};
+  else if(k==='insel')ob={type:'shrine',sp:pick(spk),name:n};
+  else if(k==='birnbaum'||k==='kirche')ob={type:'chapel',name:n};
+  if(!ob)continue;const i=idx(x,y);occ[i]=1;const o=at(i,ob);if(k==='faehre')fe.push(o);
+  if(k.startsWith('mine:'))guard(i,ob.kind==='gold'||ob.kind==='crystal'?1:0)}
  if(fe.length===2){fe[0].to=fe[1].id;fe[1].to=fe[0].id}}
 /* ---------------- Karte „Hinterm Berg“ ---------------- */
 /* Chiemgauer Alpen rund um Reit im Winkl: vier Täler, jedes nur über einen schmalen Pass mit der Mitte verbunden; jeden Pass bewacht ein Boss.
@@ -1236,8 +1398,8 @@ const HB_INV=[['res',3,'gold',600],['res',4,'wood',8],['mine',5,'wood'],['res',5
   ['chest',18,0,3,1.2],['res',19,'crystal',5],['mon',19,4],['res',20,'ore',8],['mon',21,3,0,1.3],['mine',22,'gold',5],['res',22,'gold',1000],['art',23,1,6],['mon',23,5],['chest',24,0,4,1.3],['res',25,'crystal',6],['mon',26,4,0,1.2],['res',27,'gold',1200],['chest',28,0,5]];
 /* Inventar: für das Vorlagental nach Wegentfernung zur Startstadt verteilt und in alle vier Täler an dieselbe (gedrehte) Stelle gesetzt; die Mitte drehsymmetrisch um die Festung */
 function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mid,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p,rI=(i,q)=>{const [x,y]=hbRot(i%W,(i/W)|0,q);return idx(x,y)};
- const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
- const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP));
+ const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss&&!u.el),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
+ const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(SPK());
  const INV=HB_INV;
  const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null);/* je Partie ausgelost, in allen Tälern gleich */
  const frei8=i=>{const x=i%W,y=(i/W)|0;return D8.every(([dx,dy])=>!inMap(x+dx,y+dy)||!occ[idx(x+dx,y+dy)])},pnb=i=>{const x=i%W,y=(i/W)|0;let c=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy)))c++;return c};
@@ -1255,7 +1417,7 @@ function landmarksHB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=HB.own,[mx,my]=HB.mi
  HB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y,true);if(i>=0)put(i,R=>({type:'stone',name:'Gipfelkreuz '+R.gn[k]}))});
  HB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0)put(i,R=>({type:'camp',alm:1,name:R.an[k]}))});
  {const u6=uT(6),u4=uT(4);let i=nah(HB.kanzel[0],HB.kanzel[1])/* ganz am Waldrand: versperrt keinen Durchgang */;if(i>=0)put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));
-  {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(HB.linden[0],HB.linden[1])/* am Talrand: kein Durchgang, den sie versperren könnten (der Test prüft, dass alles erreichbar bleibt) */;if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp}));wacht(i,u5,mN(5,1.2))}}
+  {const stark=SPK().filter(k=>SP[k].l>=2),sp=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(HB.linden[0],HB.linden[1])/* am Talrand: kein Durchgang, den sie versperren könnten (der Test prüft, dass alles erreichbar bleibt) */;if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp}));wacht(i,u5,mN(5,1.2))}}
   i=nah(HB.hof[0],HB.hof[1],true);if(i>=0){put(i,(R,j)=>({type:'castle',hof:1,name:'Einödhof '+ort(R,j),img:'hb-einoedhof'}));wacht(i,u6,mN(6,2))}
   i=nah(HB.mine[0],HB.mine[1],true);if(i>=0){put(i,(R,j)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+ort(R,j)}));wacht(i,u4,mN(4,1.2))}}
  INV.forEach((e,k)=>{const [a,d,v,g,f]=e,block=a!=='res'&&a!=='chest'&&a!=='art'&&a!=='mon',i=platz(d,block);if(i<0)return;
@@ -1485,8 +1647,8 @@ function terrTeamberg(){const W=TB.W,H=TB.H,T=G.terr,L=G.labels,[mx,my]=TB.mid,A
    (4 Drehungen × Spiegelung); je Talhälfte so viel wie ein ganzes Tal von „Hinterm Berg“ plus die Zugabe TB_MEHR. Achswächter (Brücken, Tor) und Boss je Tal einmal; die Mitte in allen vier Drehungen gleich (gespiegelt stehen andere Einheiten als Wachen, gleich stark) */
 function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,[mx,my]=TB.mid,A=my,towns=G.objs.filter(o=>o.type==='town'),pas=i=>TER[G.terr[i]].p,
  rI=(i,q)=>{const [x,y]=tbRot(i%W,(i/W)|0,q);return idx(x,y)},sp=i=>{const [x,y]=tbSp(i%W,(i/W)|0);return idx(x,y)},yy=i=>(i/W)|0;
- const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
- const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(Object.keys(SP)),INV=HB_INV;
+ const NM={1:17,2:12,3:8,4:5.5,5:3.5,6:2.2,7:1.6},uT=t=>{const c=Object.values(U).filter(u=>u.tier===t&&!u.boss&&!u.el),s=c.filter(u=>u.hb);return pick(s.length&&Math.random()<.5?s:c).id}/* Sagengestalten dieser Karte bevorzugt */,mN=(t,f)=>Math.max(1,Math.round(NM[t]*dm*(f||1)));
+ const artK=shuffle(Object.keys(ART).filter(a=>a!=='crown'&&!ART[a].q)),spK=shuffle(SPK()),INV=HB_INV;
  const wahl=INV.map(e=>e[0]==='mon'?uT(e[2]):e[0]!=='res'&&e[3]?uT(e[3]):null),wahl2=TB_MEHR.map(e=>e[4]?uT(e[4]):null);/* je Partie ausgelost, in allen Tälern und Hälften gleich */
  const frei8=i=>{const x=i%W,y=yy(i);return D8.every(([dx,dy])=>!inMap(x+dx,y+dy)||!occ[idx(x+dx,y+dy)])},pnb=i=>{const x=i%W,y=yy(i);let c=0;for(const [dx,dy] of D8)if(inMap(x+dx,y+dy)&&pas(idx(x+dx,y+dy)))c++;return c};
  const t=towns.find(o=>o.name===TB.reg[0].tn[0]),D=hbDist(idx(t.x,t.y),v=>own[v]===0&&halb[v]===0,v=>TB.boden&&TB.boden[v]||TER[G.terr[v]].cost)/* Entfernungen wie vor den Bodenarten (umgefärbte Felder zählen mit ihren alten Kosten): Inventar und Wächter bleiben auf ihren Plätzen */,tor=idx(TB.tor,A);let far=0;for(let i=0;i<W*H;i++)if(halb[i]===0&&own[i]===0&&!TB.neu[i]&&D[i]<Infinity&&D[i]>far)far=D[i];/* ohne Bucht, Steig, Pfad und Aufgelockertes: das Inventar verteilt sich wie vorher */
@@ -1524,7 +1686,7 @@ function landmarksTB(K){const {at,occ,dm}=K,W=G.W,H=G.H,own=TB.own,halb=TB.halb,
  TB.gipfel.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0){put(i,(R,j,h)=>({type:'stone',name:'Gipfelkreuz '+R.gn[h*4+k]}));dauerhaft(i)}});
  TB.alm.forEach(([x,y],k)=>{const i=nah(x,y);if(i>=0){put(i,(R,j,h)=>({type:'camp',alm:1,name:R.an[h*2+k]}));dauerhaft(i)}});
  {const u6=uT(6),u4=uT(4);let i=nah(TB.kanzel[0],TB.kanzel[1])/* nahe am Tor: deckt Pass und Boss auf */;if(i>=0){put(i,R=>({type:'stone',name:'Aussichtskanzel '+R.pn,img:'wbg-schoene-aussicht',view:18}));dauerhaft(i)}
-  {const stark=Object.keys(SP).filter(k=>SP[k].l>=2),sp2=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(TB.linden[0],TB.linden[1],1);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp:sp2}));dauerhaft(i);wacht(i,u5,mN(5,1.2))}}
+  {const stark=SPK().filter(k=>SP[k].l>=2),sp2=pick(stark.filter(k=>k!==spK[0]).length?stark.filter(k=>k!==spK[0]):stark),u5=uT(5);i=nah(TB.linden[0],TB.linden[1],1);if(i>=0){put(i,()=>({type:'shrine',name:'Die drei Linden',img:'hb-drei-linden',sp:sp2}));dauerhaft(i);wacht(i,u5,mN(5,1.2))}}
   i=nah(TB.hof[0],TB.hof[1],1);if(i>=0){put(i,(R,j,h)=>({type:'castle',hof:1,name:'Einödhof '+R.kurz[h],img:'hb-einoedhof'}));dauerhaft(i);wacht(i,u6,mN(6,2))}
   i=nah(TB.mine[0],TB.mine[1],1);if(i>=0){put(i,(R,j,h)=>({type:'mine',kind:'ore',owner:-1,name:mineName('ore')+' '+R.kurz[h]}));dauerhaft(i);wacht(i,u4,mN(4,1.2))}}
  /* Inventar eines Tals von „Hinterm Berg“ (HB_INV) und die Zugabe dieser Karte (TB_MEHR) nach Entfernung gemischt; erst alle Dinge, dann die frei stehenden Kreaturen aus HB_INV als Wächter an Dinge */
@@ -1577,7 +1739,7 @@ function fixReach(){
  const om=new Map();for(const o of G.objs)if(o.type!=='deco')/* Zierbäume bleiben im Wald */om.set(idx(o.x,o.y),o);
  for(const [i,o] of om)if(!TER[G.terr[i]].p){G.terr[i]=landFor(i);changed++}
  const starts=[];for(const o of G.objs)if(o.type==='town')starts.push(idx(o.x,o.y));for(const h of G.heroes)starts.push(idx(h.x,h.y));
- if(!starts.length)return changed;
+ if(!starts.length)return changed;if(G.camp&&(campM()||{}).zu)return changed;/* Kampagne 2: Wald versperrt Wege mit Absicht (wird im Spiel gefällt) – nichts freischlagen */
  const flood=()=>{const seen=new Uint8Array(N),q=[];const push=i=>{if(!seen[i]){seen[i]=1;q.push(i)}};push(starts[0]);
   while(q.length){const u=q.pop();const ou=om.get(u);
    if(ou&&u!==starts[0]&&!PASS_OBJ[ou.type]){if(ou.type==='ferry'){const t=G.objs.find(x=>x.id===ou.to);if(t)push(idx(t.x,t.y))}else continue}
@@ -1767,7 +1929,7 @@ function deco(c,key,emo,x,y,size,M){const im=IMG[key];if(im){if(M){/* Raster auf
 const TPR={water:0,sand:1,dirt:2,swamp:3,leite:3.5,grass:4,pflaster:4.5,forest:5,snow:6,mount:7};
 /* Kampfhintergrund: Belagerung, sonst nach Gelände; Wasserburg hat eigene Bilder statt der Alpenwiese */
 /* Name des eroberten Landes im Endbildschirm */
-function MAPW(){return G&&G.map==='wasserburg'?'Wasserburg':G&&(G.map==='hinterm'||G.map==='teamberg')?'die Chiemgauer Alpen':'den Chiemgau'}
+function MAPW(){return G&&G.map==='wasserburg'?'Wasserburg':G&&G.map==='bgl'?'das Berchtesgadener Land':G&&(G.map==='hinterm'||G.map==='teamberg')?'die Chiemgauer Alpen':'den Chiemgau'}
 function battleBg(bgT,bgB){const wb=G.map==='wasserburg',wB=bgB&&wb&&FULL[bgB.replace('k_','k_wbg_')]?bgB.replace('k_','k_wbg_'):null,wT=wb&&FULL['k_wbg_'+bgT]?'k_wbg_'+bgT:wb&&FULL.k_wbg_grass?'k_wbg_grass':null;
  return wB||(bgB&&FULL[bgB]?bgB:wT||(FULL['k_'+bgT]?'k_'+bgT:'k_standard'))}
 /* Hindernisse im Kampf auf der Wasserburg-Karte je nach Gelände */
@@ -2043,7 +2205,7 @@ function showEnd(wi){
  const pic=teamWin?endTeamPic(mates):wl&&wl.id!=null?heroIcon(wl,220):wl?iconHtml('h_'+slug(baseName(wl.name)),'🧑',220):'';
  const best=G.heroes.filter(h=>h.owner===me).concat((P.tav||[])).sort((a,b)=>b.level-a.level)[0];
  sfx(win?'win':'lose');const head=win?(teamWin?(humans>1&&!G.online?`🏆 Team ${tNames} gewinnt!`:'🏆 Sieg fürs Team!'):humans>1&&!G.online?`🏆 ${esc(w.name)} gewinnt!`:'🏆 Sieg!'):'💀 Niederlage';
- const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg gehört':G.map==='hinterm'||G.map==='teamberg'?'Die Chiemgauer Alpen gehören':'Der Chiemgau gehört'} ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${MAPW()} erobert.`:'Du hast alle Helden und Städte verloren.');
+ const txt=teamWin?(win?`${tNames} haben ${MAPW()} gemeinsam erobert!`:`${tNames} haben ${MAPW()} erobert.`):win?(G.online?`Du hast ${MAPW()} erobert – alle anderen sind geschlagen!`:humans>1?`${cName(wi)} hat ${MAPW()} erobert!`:`Alle feindlichen Helden und Städte sind gefallen. ${G.map==='wasserburg'?'Wasserburg gehört':G.map==='bgl'?'Das Berchtesgadener Land gehört':G.map==='hinterm'||G.map==='teamberg'?'Die Chiemgauer Alpen gehören':'Der Chiemgau gehört'} ${cName(wi)}!`):(wi!=null?`${cName(wi)} hat ${MAPW()} erobert.`:'Du hast alle Helden und Städte verloren.');
  const joke=win?END_JOKE.win:END_JOKE.lose;
  const box=(v,l)=>`<div class="estat"><b>${v}</b><span>${l}</span></div>`;
  modal(`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)"><div class="dlg-img">${pic}</div><h2 style="margin:4px 0">${head}</h2><p style="margin:4px 0 10px">${txt}</p>
@@ -2243,7 +2405,7 @@ async function interact(h,o){
    if(c===0)P.res.gold+=g;else await gainXp(h,xp);return 'enter'}
   case 'art':{removeObj(o);if(hum)sfx('art');const a=ART[o.a];h.arts.push(o.a);if(o.a==='boots')h.mp+=400;
    if(hum)await ask(a.n,artDesc(o.a),['Super'],artIcon(o.a,150));if(G.camp&&hum)await campEv('take',{h,a:o.a});return 'enter'}
-  case 'mine':if(!ally(o.owner,h.owner)){histTake(h,o);o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
+  case 'mine':if(!ally(o.owner,h.owner)){histTake(h,o);o.owner=h.owner;if(hum)sfx('mine');reveal(h.owner,o.x,o.y,3);if(hum)toast(`${oIc(o)}${o.name||mineName(o.kind)} erobert! (+${mineInc(o.kind)}/Tag)`);if(G.camp)await campMine(h,o)}else if(hum)toast(o.owner===h.owner?'Diese Mine gehört dir bereits.':'Diese Mine gehört deinem Verbündeten.');return 'stay';
   case 'chapel':if(h.bm){if(hum)toast(oIc(o)+'Dein Heer ist schon frohen Mutes.')}else{h.bm=1;if(hum)sfx('chapel');if(hum)toast(`${oIc(o)}${o.name}: ${morIc(22)} Moral +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'maypole':if(o.off){if(hum)toast(oIc(o)+o.name+': '+(o.offTxt||'Der Ständer ist leer – hier ist kein Glück zu holen.'));return 'stay'}if(h.bl){if(hum)toast(oIc(o)+'Das Glück ist schon mit dir.')}else{h.bl=1;if(hum)sfx('maypole');if(hum)toast(`${oIc(o)}${o.name}: ${luckIc(22)} Glück +1 bis zum nächsten Kampf!`,5000)}return 'stay';
   case 'well':if(h.vis['w'+G.day]){if(hum)toast(oIc(o)+'Du hast heute bereits getrunken.')}else{h.vis['w'+G.day]=1;if(hum)sfx('magic');h.mana=Math.max(h.mana,maxMana(h));if(hum)toast(`${oIc(o)}${o.name||'Brunnen'}: Mana vollständig aufgefüllt!`)}return 'stay';
@@ -2259,6 +2421,7 @@ async function interact(h,o){
   case 'town':
    if(o.owner===h.owner)return 'enter';
    if(ally(o.owner,h.owner)){if(hum)toast(`${townIcon(o,20)} ${o.name} gehört deinem Verbündeten.`);return 'stay'}
+   if(o.zu){if(hum)toast(`${townIcon(o,20)} Die Tore von ${o.name} bleiben verschlossen.`);return 'stay'}/* Kampagne 2: Städte, die in dieser Mission niemand betritt */
    if(hum&&!UI.sim&&!UI.autoplay&&armyCount(o.gar)>0){if(await askAttack(h,`🏰 ${o.name}`,`Die Garnison verteidigt die Stadt${o.owner>=0?' von '+G.players[o.owner].name:''}.<br><span class=small>Stärke: ${strVs(h,o)}</span>`,townIcon(o,150))==='cancel'){UI.path=null;delete h.plan;return 'stay'}}
    return (await townAssault(h,o,idx(o.x,o.y)))?'enter':'stay';
  }
@@ -2315,14 +2478,14 @@ async function askAttack(h,title,txt,img){const r=await ask(title,txt,['⚔️ A
 function campPal(h,m){const M=campM(),p=M&&M.pals&&M.pals[baseName(h.name)];return p&&p.t.includes(m.t)?p.why:null}/* Kampagne: bestimmte Kreaturen schließen sich einem bestimmten Helden immer an (Julebär und die Bären) */
 function monMood(h,m){if(U[m.t].boss||(tutOn()&&m.tag))return {kind:null};/* Achswächter von „Teams hinterm Berg“ (wache) verhalten sich wie normale Kreaturen: fliehen oder schließen sich an (Entscheidung des Spielers, 12/2026) *//* Tutorial: Übungsgegner fliehen nicht und schließen sich nicht an – sonst gäbe es den Kampf der Aufgabe nicht *//* Pass-Bosse verhandeln nicht */const fr=isHuman(h.owner)&&(m.friend||campPal(h,m));if(fr)return h.army.some(s=>!s||s.t===m.t)?{kind:'join',why:[fr],cost:0}:{kind:'friendfull'};/* Kampagne: diese Kreaturen schließen sich sicher und ohne Sold an */const ms=m.n*U[m.t].aiv,r=armyStr(h.army,h)/Math.max(1,ms);if(m.jr==null)m.jr=Math.random();
  const same=h.army.some(s=>s&&(s.t===m.t||U[s.t].up===m.t||UPG[s.t]===m.t)),dip=skl(h,'diplomatie'),room=h.army.some(s=>!s||s.t===m.t);
- let ch=0;const why=[];if(r>=2){ch+=0.04;why.push('beeindruckt von deiner Stärke')}if(r>=4)ch+=0.04;if(same){ch+=0.25;why.push(`du führst schon ${U[m.t].n} an`)}if(dip){ch+=0.2*dip;why.push('Diplomatie')}
+ let ch=0;const why=[];if(r>=2){ch+=0.04;why.push('beeindruckt von deiner Stärke')}if(r>=4)ch+=0.04;if(same){ch+=0.25;why.push(`du führst schon ${U[m.t].n} an`)}if(dip){ch+=0.2*dip;why.push('Diplomatie')}if(U[m.t].f==='neutral'&&/katern/i.test(h.desc||'')){ch+=0.2;why.push('Kater Lue und Kamek')}/* Fenja (Bergelfen) */
  if(r<1.2||(!dip&&U[m.t].tier>4))ch=0;/* ohne Diplomatie schließen sich nur Einheiten bis Stufe 4 an */ch=Math.min(0.9,ch);const cmj=campM();if(cmj&&cmj.noJoin&&cmj.noJoin.includes(U[m.t].f))ch=0;/* Kampagne: diese Fraktionen schließen sich nie an */
  if(room&&ch>0&&m.jr<ch){const free=dip>=2||(same&&r>=4);return {kind:'join',why,cost:free?0:Math.round(m.n*U[m.t].cost.gold*(1-0.25*dip)/10)*10}}
  if(r>=7)return {kind:'flee'};return {kind:null}}
 async function askFight(h,m){const md=monMood(h,m),P=G.players[h.owner],img=iconHtml('u_'+m.t,U[m.t].i,170);
  if(md.kind==='join'){const can=P.res.gold>=md.cost;
   const r=await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`Die Kreaturen wollen sich dir anschließen${md.why.length?' – '+md.why.join(', '):''}!<br><span class=small>${m.n} ${U[m.t].n} · ${md.cost?`Sie verlangen ${md.cost} Gold Sold – du hast ${P.res.gold} Gold${can?'':', das reicht nicht'}`:'Sie kommen ohne Bezahlung mit'}.</span>`,[...(can?[`🤝 Aufnehmen${md.cost?` (${md.cost} Gold)`:''}`]:[]),'⚔️ Angreifen','🤖 Auto-Kampf','↩ Weiterziehen'],img);
-  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();return 'joined'}
+  const rr=can?r:r+1;if(rr===0){(P.st||(P.st={won:0,lost:0,towns:0,joined:0})).joined++;sfx('join');pay(P,{gold:md.cost});addUnits(h.army,m.t,m.n);removeObj(m);toast(`🤝 ${m.n} ${U[m.t].n} schließen sich ${h.name} an!`);renderSide();if(G.camp)await campEv('join',{h,t:m.t});/* Kampagne 2: Dialog beim Anschluss */return 'joined'}
   if(rr===3)return 'cancel';UI.autoNext=rr===2;return 'fight'}
  if(md.kind==='friendfull'){/* Kampagne: Freunde ohne Platz in der Armee kämpfen nicht (Wunsch des Spielers) */
   await ask(`🤝 ${monWord(m.n)} ${U[m.t].n}`,`${m.friend?esc(m.friend[0].toUpperCase()+m.friend.slice(1)):'Die '+U[m.t].n+(m.n>1?'en':'')} würden sich dir anschließen, aber in deiner Armee ist kein Platz mehr.`,['↩ Weiterziehen'],img);return 'cancel'}
@@ -2360,24 +2523,25 @@ function obstPaths(st){const used=new Set(st);let k=0;for(;k<2;k++){const prev=n
   if(end<0)break;for(let u=end;u>=0;u=prev.get(u))used.add(u)}return k}
 function stackAt(c){return C.stacks.find(s=>s.n>0&&s.c===c)}
 function bspd(T){return Math.max(2,Math.round(T.spd*0.55))}
-function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;return v}
+function spd(s){let v=bspd(U[s.t]);if(s.buffs.slow)v=Math.ceil(v/2);if(s.buffs.haste)v+=2;if(s.buffs.foehn)v+=2;return v}
 function sideFac(i){const sd=C.sides[i];return sd.hero?sd.hero.f:sd.town?sd.town.f:null}
 function sAtt(s){const h=C.sides[s.side].hero;return U[s.t].att+(h?hstat(h,'att'):0)+(s.buffs.rage?3:0)+(C.round===1&&FAC[sideFac(s.side)]&&FAC[sideFac(s.side)].warcry?2:0)/* Kriegsgeschrei der Horde */}
 function sDef(s){const sd=C.sides[s.side],h=sd.hero;let d=U[s.t].def+(h?hstat(h,'def'):0)+(s.buffs.stone?4:0)+(sd.town&&sd.town.b.citadel?3:0);if(s.defending)d=Math.ceil(d*1.25);return d}
 function pool(s){return s.n<=0?0:(s.n-1)*U[s.t].hp+s.hp}
 function setPool(s,p){const hp=U[s.t].hp;if(p<=0){s.n=0;s.hp=0;return}s.n=Math.ceil(p/hp);s.hp=p-(s.n-1)*hp}
-function applyDmg(s,d){const n0=s.n;setPool(s,pool(s)-d);return n0-s.n}
-function baseDmg(a,mode){const T=U[a.t],n=a.n;if(a.buffs.bless||mode==='max')return T.max*n;if(mode==='min')return T.min*n;if(mode==='avg')return (T.min+T.max)/2*n;
+function applyDmg(s,d){const n0=s.n;if(s.buffs&&s.buffs.schlaf)delete s.buffs.schlaf;/* Bergschlaf: wer getroffen wird, wacht auf */setPool(s,pool(s)-d);return n0-s.n}
+function baseDmg(a,mode){const T=U[a.t],n=a.n;if(a.buffs.bless||a.buffs.gluehen||mode==='max')return T.max*n;if(mode==='min')return T.min*n;if(mode==='avg')return (T.min+T.max)/2*n;
  let s=0;const k=Math.min(n,10);for(let i=0;i<k;i++)s+=ri(T.min,T.max);return Math.round(s*n/k)}
 function calcDmg(a,d,ranged,mode){let dmg=baseDmg(a,mode||'rand');const A=sAtt(a),D=Math.round(sDef(d)*(1-(U[a.t].pierce||0)));
  let m=A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);const ha=C.sides[a.side].hero,hd=C.sides[d.side].hero;
  m*=ranged?1+[0,.1,.25,.5][skl(ha,'schiessen')]:1+0.1*skl(ha,'angriff');m*=1-0.05*skl(hd,'ruestung');
  C.lucky=false;if(!mode&&C.luck&&C.luck[a.side]>0&&Math.random()<C.luck[a.side]/16){m*=2;C.lucky=true}
- if(U[a.t].shots&&!ranged&&!U[a.t].noMP)m*=0.5;if(ranged&&hDist(a.c,d.c)>5)m*=0.5;
+ if(U[a.t].shots&&!ranged&&!U[a.t].noMP)m*=0.5;if(ranged&&hDist(a.c,d.c)>5&&!U[a.t].magic)m*=0.5;/* magic: Eulenreiterin ohne Reichweitenabzug */
+ if(ranged&&a.buffs.nebel)m*=0.5;if(d.buffs.versteinern)m*=0.5;/* Bergnebel; Stein hält viel aus */
  return Math.max(1,Math.round(dmg*m))}
 function canShoot(s){return U[s.t].shots&&s.shots>0&&!hNb(s.c).some(c=>{const e=stackAt(c);return e&&e.side!==s.side})}
 function reach(s){
- const res=new Map(),sp=spd(s),occ=new Set(C.obst);for(const o of C.stacks)if(o.n>0&&o!==s)occ.add(o.c);
+ const res=new Map(),sp=spd(s),occ=new Set(C.obst);if(s.buffs.wurzel)return res;/* Wurzelgriff: bleibt stehen */for(const o of C.stacks)if(o.n>0&&o!==s)occ.add(o.c);
  if(U[s.t].fly){for(let i=0;i<CW*CH;i++){if(occ.has(i)||i===s.c)continue;const d=hDist(s.c,i);if(d<=sp)res.set(i,{d,p:s.c})}return res}
  const q=[s.c],dist=new Map([[s.c,0]]);
  while(q.length){const u=q.shift(),du=dist.get(u);if(du>=sp)continue;for(const v of hNb(u)){if(occ.has(v)||dist.has(v))continue;dist.set(v,du+1);res.set(v,{d:du+1,p:u});q.push(v)}}
@@ -2417,6 +2581,8 @@ async function combat(a,d){
    const s=C.queue.length?C.queue.shift():C.waitQ.shift();if(s.n<=0)continue;
    C.active=s;s.defending=false;if(human)renderCombatSide();
    if(U[s.t].rage&&!s.raged){s.raged=true;const al=C.stacks.filter(x=>x.side===s.side&&x.n>0&&!x.buffs.rage).sort((x,y)=>y.n*U[y.t].aiv-x.n*U[x.t].aiv)[0];if(al){al.buffs.rage=99;clog(`💢 ${U[s.t].n} versetzt ${U[al.t].n} in Kampfrausch (+3 Angriff).`);if(human)fx(al.c,'💢','#f66')}}/* Ogerschamane, einmal pro Kampf */
+   if(s.buffs.schlaf||s.buffs.versteinern){clog(`${s.buffs.schlaf?'💤':'🪨'} ${uI(s.t)} ${U[s.t].n} ${s.buffs.schlaf?'schläft':'ist zu Stein erstarrt'}.`);if(human)await cpause(350);continue}
+   if(U[s.t].regen&&s.hp<U[s.t].hp){const g=U[s.t].hp-s.hp;s.hp=U[s.t].hp;clog(`🌿 ${uI(s.t)} ${U[s.t].n} heilt sich (+${g}).`);if(human)fx(s.c,`+${g}`,'#7f7')}/* Mooshüter */
    const mo=U[s.t].undead?0:C.mor[s.side];
    if(mo<0&&!s.waited&&Math.random()<-mo/16){clog(`😨 ${uI(s.t)} ${U[s.t].n} zögert vor Angst und setzt aus (schlechte Moral).`);if(human){sfx('fear');fx(s.c,'😨','#9cf','ui_angst');await cpause(500)}continue}
    const r=await stackTurn(s);
@@ -2432,7 +2598,7 @@ async function combat(a,d){
  if(human)await cpause(500);
  return winner;
 }
-function cWinner(){const al=[0,1].map(i=>C.stacks.some(s=>s.side===i&&s.n>0));if(!al[1])return 0;if(!al[0])return 1;return -1}
+function cWinner(){const al=[0,1].map(i=>C.stacks.some(s=>s.side===i&&s.n>0&&!s.sum));/* gerufene Raben allein halten keinen Kampf */if(!al[1])return 0;if(!al[0])return 1;return -1}
 function armyMorale(army,h){const st=army.filter(x=>x&&x.n>0);if(!st.length)return {v:0,why:[]};const why=[];let v=0;
  const live=st.filter(x=>!U[x.t].undead),fs=new Set(live.map(x=>U[x.t].f));
  if(live.length){if(fs.size===1&&st.length===live.length){v+=1;why.push('+1 nur ein Volk')}else if(fs.size>=3){v-=fs.size-2;why.push(`−${fs.size-2} gemischtes Heer`)}
@@ -2469,15 +2635,17 @@ async function moveStack(s,to){
 }
 async function attack(a,d,ranged){
  const [x0,y0]=hc(a.c),[x1,y1]=hc(d.c);
- if(ranged){a.shots--;if(!C.fast)sfx('shoot');C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':U[a.t].f==='stronghold'?'#c96':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
+ if(ranged){a.shots--;if(!C.fast)sfx('shoot');C.proj={x:x0,y:y0,col:U[a.t].f==='covenant'?'#b6f':U[a.t].f==='stronghold'?'#c96':U[a.t].f==='elves'?'#7ff0e0':'#ffd96a'};await tween(260,p=>{C.proj.x=x0+(x1-x0)*p;C.proj.y=y0+(y1-y0)*p});C.proj=null}
  else{await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*p;a.ay=y0+(y1-y0)*0.35*p})}
- hit(a,d,ranged);
+ const slept=!!(d.buffs.schlaf||d.buffs.versteinern);hit(a,d,ranged);
  /* Sturmvogel: Blitzschlag; Zyklop: Felswurf trifft auch die Nachbarn (halber Schaden) */
  if(U[a.t].zap&&d.n>0&&a.n>0&&Math.random()<0.2){const z=Math.max(1,a.n*8),k=applyDmg(d,z);fx(d.c,`⚡-${z}`,'#9cf');if(!C.fast)sfx('impact');clog(`⚡ Blitzschlag! ${U[a.t].n} trifft ${U[d.t].n} für ${z} Schaden${k?`, ${k} fallen`:''}.`)}
  if(U[a.t].splash&&ranged){for(const c of hNb(d.c)){const e=stackAt(c);if(e&&e.side!==a.side&&e.n>0){const z=Math.max(1,Math.round(calcDmg(a,e,true)*0.5)),k=applyDmg(e,z);fx(e.c,`-${z}`,'#ff9a5a');clog(`🪨 Felsbrocken trifft auch ${U[e.t].n}: ${z} Schaden${k?`, ${k} fallen`:''}.`)}}}
+ if(ranged&&U[a.t].chain&&a.n>0){const nx=hNb(d.c).map(stackAt).filter(e=>e&&e.side!==a.side&&e.n>0&&e!==d).sort((x,y)=>stackVal(y)-stackVal(x))[0];if(nx){const z=Math.max(1,Math.round(calcDmg(a,nx,true)*0.5)),k=applyDmg(nx,z);fx(nx.c,`⚡-${z}`,'#9ef');clog(`⚡ Der Blitz springt über auf ${U[nx.t].n}: ${z} Schaden${k?`, ${k} fallen`:''}.`)}}/* Wetterruferin */
+ if(ranged&&U[a.t].split&&a.n>0){const o=C.stacks.filter(e=>e.side!==a.side&&e.n>0&&e!==d).sort((x,y)=>hDist(x.c,d.c)-hDist(y.c,d.c)).slice(0,2);for(const e of o){const z=Math.max(1,Math.round(calcDmg(a,e,true)*0.5)),k=applyDmg(e,z);fx(e.c,`✨-${z}`,'#fff6b0');clog(`✨ Lichtsplitter treffen ${U[e.t].n}: ${z} Schaden${k?`, ${k} fallen`:''}.`)}}/* Sternseherin */
  if(!ranged){await tween(120,p=>{a.ax=x0+(x1-x0)*0.35*(1-p);a.ay=y0+(y1-y0)*0.35*(1-p)});delete a.ax;delete a.ay}
  await cpause(150);
- if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet){d.ret=true;
+ if(!ranged&&d.n>0&&a.n>0&&!d.ret&&!U[a.t].noRet&&!slept&&!d.buffs.versteinern){d.ret=true;/* Schlafende und Steine schlagen nicht zurück */
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*p;d.ay=y1+(y0-y1)*0.3*p});hit(d,a,false,true);
   await tween(110,p=>{d.ax=x1+(x0-x1)*0.3*(1-p);d.ay=y1+(y0-y1)*0.3*(1-p)});delete d.ax;delete d.ay;await cpause(120)}
  if(U[a.t].dbl&&!a.dbl2&&a.n>0&&d.n>0&&(!ranged||a.shots>0)){a.dbl2=true;try{await attack(a,d,ranged)}finally{a.dbl2=false}}
@@ -2499,19 +2667,33 @@ function spellText(sp,h){const S=SP[sp],a=h?spellAmt(sp,h):null,d=h?spellPower(h
   haste:`Eigene Einheit wird schneller: +2 Tempo für ${n(d,'Zaubermacht + 1')} Runden.`,
   slow:`Feindliche Einheit bewegt sich nur noch halb so weit, ${n(d,'Zaubermacht + 1')} Runden lang.`,
   bless:`Eigene Einheit trifft immer mit Maximalschaden, ${n(d,'Zaubermacht + 1')} Runden lang.`,
-  stone:`Eigene Einheit bekommt +4 Verteidigung für ${n(d,'Zaubermacht + 1')} Runden.`}[sp];
+  stone:`Eigene Einheit bekommt +4 Verteidigung für ${n(d,'Zaubermacht + 1')} Runden.`,
+  nebel:`Nebel zieht auf: gegnerische Schützen treffen ${n(d,'Zaubermacht + 1')} Runden lang nur halb so hart.`,
+  wurzel:`Wurzeln halten einen gegnerischen Trupp fest: er kann ${n(h?Math.min(3,d):null,'bis zu 3')} Runden lang nicht laufen (zuschlagen und schießen geht).`,
+  arnika:`Heilt eine eigene Einheit um ${n(a,'20 × Zaubermacht + 15')} Trefferpunkte. Gefallene kommen nicht zurück.`,
+  rabenruf:`Ein Schwarm von ${n(a,'3 × Zaubermacht + 4')} Raben kommt dir zu Hilfe und kämpft bis zum Ende des Kampfs mit.`,
+  schlaf:`Ein gegnerischer Trupp schläft ein – bis er getroffen wird, höchstens ${n(d,'Zaubermacht + 1')} Runden. Schlafende schlagen nicht zurück.`,
+  foehn:`Warmer Fallwind: eigene Truppen +2 Tempo für ${n(d,'Zaubermacht + 1')} Runden, die Gegner verlieren 1 Moral.`,
+  lawine:`Eine Lawine rollt über eine ganze Reihe: ${n(a,'20 × Zaubermacht + 20')} Schaden für jeden Gegner darin, auf Schnee die Hälfte mehr.`,
+  versteinern:`Ein gegnerischer Trupp erstarrt zwei Runden lang zu Stein: er handelt nicht, schlägt nicht zurück und nimmt nur halben Schaden.`,
+  gluehen:`Die Gipfel glühen: alle eigenen Truppen treffen in dieser Runde mit voller Wucht (immer Höchstschaden).`}[sp];
  return `${T}<div class="small" style="margin-top:3px">${spellIcon(sp,14)} Stufe ${S.l} · ${S.cost} Mana · im Kampf, einmal pro Runde</div>`}
-function spellAmt(sp,h){const p=spellPower(h);return Math.round(({arrow:10*p+10,bolt:25*p+10,inferno:15*p+15,heal:40*p+20}[sp]||0)*(1+0.1*skl(h,'zauberei')))}
+function spellAmt(sp,h){const p=spellPower(h);return Math.round(({arrow:10*p+10,bolt:25*p+10,inferno:15*p+15,heal:40*p+20,arnika:20*p+15,lawine:20*p+20,rabenruf:3*p+4}[sp]||0)*(1+0.1*skl(h,'zauberei')))}
 function spellTargets(sideIdx,sp,c){const S=SP[sp],st=stackAt(c);
  if(S.tg==='area')return [c,...hNb(c)].map(stackAt).filter(Boolean);
+ if(S.tg==='massA'||S.tg==='massE')return C.stacks.filter(s=>s.n>0&&(s.side===sideIdx)===(S.tg==='massA')&&(sp!=='nebel'||U[s.t].shots));
+ if(S.tg==='summon')return C.active&&C.active.side===sideIdx?[C.active]:C.stacks.filter(s=>s.n>0&&s.side===sideIdx).slice(0,1);
+ if(S.tg==='row'){const y=hxy(c)[1];return C.stacks.filter(s=>s.n>0&&s.side!==sideIdx&&hxy(s.c)[1]===y)}
+ if(st&&U[st.t].boss&&(sp==='schlaf'||sp==='versteinern'))return [];/* Bosse schlafen nicht ein und erstarren nicht */
  if(!st)return [];if(S.tg==='enemy'&&st.side===sideIdx)return [];if(S.tg==='ally'&&st.side!==sideIdx)return [];return [st]}
 async function castSpell(si,sp,c){
  const sd=C.sides[si],h=sd.hero,S=SP[sp];const tg=spellTargets(si,sp,c);if(!tg.length)return;
  h.mana-=S.cost;sd.cast=true;
- clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse'}[sp]||'buff');
- for(const t of tg)fx(t.c,S.i,'#fff','s_'+sp);
+ clog(`${spellIcon(sp,18)} ${h.name} wirkt ${S.n}.`);if(!C.fast)sfx({arrow:'magic',bolt:'bolt',inferno:'fire',heal:'heal',slow:'curse',arnika:'heal',lawine:'impact',wurzel:'curse',schlaf:'curse',versteinern:'curse'}[sp]||'buff');
+ if(S.tg!=='summon')for(const t of tg)fx(t.c,S.i,'#fff','s_'+sp);
  await cpause(350);
  const amt=spellAmt(sp,h),dur=spellPower(h)+1;
+ if(S.el&&bergZauber(si,sp,tg,amt,dur)){await cpause(300);return}
  for(const t of tg){
   if(['arrow','bolt','inferno'].includes(sp)){const k=applyDmg(t,amt);if(!C.fast&&t.n<=0)sfx('death',0.15);fx(t.c,`-${amt}`,'#ff6a5a');clog(`  ${uI(t.t)} ${U[t.t].n}: ${amt} Schaden${k?`, ${k} gefallen`:''}.`)}
   else if(sp==='heal'){const b=pool(t);setPool(t,Math.min(t.n0*U[t.t].hp,b+amt));fx(t.c,`+${pool(t)-b}`,'#7f7')}
@@ -2519,7 +2701,31 @@ async function castSpell(si,sp,c){
  }
  await cpause(300);
 }
+/* Wirkung der Bergzauber (Bergelfen); true = erledigt */
+function bergZauber(si,sp,tg,amt,dur){
+ if(sp==='rabenruf'){let r=C.stacks.find(s=>s.sum&&s.side===si&&s.n>0);if(r){r.n+=amt;r.n0+=amt}else{const occ=new Set([...C.obst,...C.stacks.filter(s=>s.n>0).map(s=>s.c)]),x0=si?CW-1:0;
+   let c=-1;for(let dx=0;dx<CW&&c<0;dx++){const x=si?x0-dx:x0+dx;for(const y of [3,2,4,1,5,0,6]){const k=y*CW+x;if(!occ.has(k)){c=k;break}}}
+   if(c<0)return true;r={side:si,slot:-1,sum:1,t:'raben',n:amt,n0:amt,hp:U.raben.hp,c,shots:0,ret:false,buffs:{},defending:false,waited:false};C.stacks.push(r)}
+  fx(r.c,'🐦','#fff','u_raben');clog(`  🐦‍⬛ ${amt} Raben kommen herbeigeflogen.`);return true}
+ for(const t of tg){
+  if(sp==='arnika'){const b=pool(t);setPool(t,Math.min(t.n*U[t.t].hp,b+amt));fx(t.c,`+${pool(t)-b}`,'#7f7')}
+  else if(sp==='lawine'){const z=Math.round(amt*(String(C.bg||'').includes('snow')?1.5:1)),k=applyDmg(t,z);if(!C.fast&&t.n<=0)sfx('death',0.15);fx(t.c,`-${z}`,'#cfe8ff');clog(`  ${uI(t.t)} ${U[t.t].n}: ${z} Schaden${k?`, ${k} gefallen`:''}.`)}
+  else if(sp==='gluehen')t.buffs.gluehen=1;
+  else if(sp==='versteinern')t.buffs.versteinern=2;
+  else if(sp==='wurzel')t.buffs.wurzel=Math.min(3,dur);
+  else t.buffs[sp]=dur}/* nebel, schlaf, foehn */
+ if(sp==='foehn'){C.mor[1-si]=Math.max(-3,(C.mor[1-si]||0)-1);clog(`  🌬️ Die Gegner verlieren 1 Moral.`)}
+ return true}
 function stackVal(s){return pool(s)/U[s.t].hp*U[s.t].aiv}
+/* KI: Wert eines Bergzaubers auf Trupp s (Massenzauber und Rabenruf nur einmal, beim ersten lebenden Trupp) */
+function aiBergWert(si,sp,s,en,amt){const S=SP[sp],first=C.stacks.find(x=>x.n>0)===s,cv=x=>Math.min(amt,pool(x))/U[x.t].hp*U[x.t].aiv;
+ if(S.tg==='massA'||S.tg==='massE'||S.tg==='summon'){if(!first)return 0;const tg=spellTargets(si,sp,s.c).filter(x=>!x.buffs[sp]);
+  if(sp==='rabenruf')return amt*U.raben.aiv*0.8;if(sp==='nebel')return tg.filter(x=>x.shots>0).reduce((t,x)=>t+stackVal(x),0)*0.15;if(sp==='foehn')return tg.reduce((t,x)=>t+stackVal(x),0)*0.05;if(sp==='gluehen')return tg.reduce((t,x)=>t+stackVal(x),0)*0.12;return 0}
+ if(sp==='lawine'){if(!en)return 0;const y=hxy(s.c)[1];return C.stacks.filter(x=>x.n>0&&x.side!==si&&hxy(x.c)[1]===y).reduce((t,x)=>t+cv(x),0)}
+ if(sp==='arnika')return en?0:Math.min(amt,s.n*U[s.t].hp-pool(s))/U[s.t].hp*U[s.t].aiv;
+ if(!en||U[s.t].boss&&(sp==='schlaf'||sp==='versteinern'))return 0;
+ if(sp==='wurzel')return s.buffs.wurzel||U[s.t].shots?0:stackVal(s)*0.1;
+ if(sp==='schlaf')return s.buffs.schlaf?0:stackVal(s)*0.2;if(sp==='versteinern')return s.buffs.versteinern?0:stackVal(s)*0.3;return 0}
 async function aiCast(si){
  const sd=C.sides[si],h=sd.hero;if(!h||sd.cast)return;
  let best=null,bs=0;
@@ -2530,6 +2736,7 @@ async function aiCast(si){
    else if(sp==='heal'&&!en)v=Math.min(amt,s.n0*U[s.t].hp-pool(s))/U[s.t].hp*U[s.t].aiv;
    else if(['bless','haste','stone'].includes(sp)&&!en&&!s.buffs[sp])v=stackVal(s)*0.12;
    else if(sp==='slow'&&en&&!s.buffs.slow)v=stackVal(s)*0.12;
+   else if(SP[sp].el)v=aiBergWert(si,sp,s,en,amt);
    v/=S.cost**0.3;if(v>bs){bs=v;best={sp,c:s.c}}}}
  if(best&&bs>40)await castSpell(si,best.sp,best.c);
 }
@@ -2594,7 +2801,7 @@ async function battle(a,d){
  const human=C.human;
  const lossTxt=[];
  sides.forEach((sd,i)=>{const arr=emptyArmy(),lost={};
-  for(const s of C.stacks.filter(s=>s.side===i)){if(s.n>0){if(arr[s.slot]&&arr[s.slot].t===s.t)arr[s.slot].n+=s.n;else if(!arr[s.slot])arr[s.slot]={t:s.t,n:s.n};else addUnits(arr,s.t,s.n)}
+  for(const s of C.stacks.filter(s=>s.side===i&&!s.sum)){if(s.n>0){/* gerufene Raben fliegen nach dem Kampf davon */if(arr[s.slot]&&arr[s.slot].t===s.t)arr[s.slot].n+=s.n;else if(!arr[s.slot])arr[s.slot]={t:s.t,n:s.n};else addUnits(arr,s.t,s.n)}
    const l=s.n0-s.n;if(l>0)lost[s.t]=(lost[s.t]||0)+l}
   lossTxt[i]=Object.keys(lost).map(t=>`<span class="lchip" title="${U[t].n}">${uI(t,34)}<b>${lost[t]}</b></span>`).join('')||'<span class="small">keine</span>';
   if(sd.kind==='hero')sd.ref.army=arr;else if(sd.kind==='town')sd.ref.gar=arr;else sd.ref.n=arr.reduce((t,x)=>t+(x?x.n:0),0);
@@ -2603,7 +2810,7 @@ async function battle(a,d){
  for(const sd of sides)if(sd.hero){delete sd.hero.bm;delete sd.hero.bl}
  {const st=o=>{if(o==null||o<0||!G.players[o])return null;const P=G.players[o];return P.st||(P.st={won:0,lost:0,towns:0,joined:0})};const a1=st(sides[w].owner),b1=st(sides[1-w].owner);if(a1)a1.won++;if(b1)b1.lost++}
  const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;
- const xp=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
+ const xp=C.stacks.filter(s=>s.side===L&&!s.sum).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
  let raised=0,healed=0;
  if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*(0.3+0.1*skl(ws.hero,'feldscher')));if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
@@ -2628,12 +2835,13 @@ async function battle(a,d){
    ${escTxt}${ws.hero?`<p>${ws.hero.name} erhält <b>${xp}</b> Erfahrung.</p>`:''}${healed?`<p>🩹 Lazarett: ${healed} Verwundete kehren zur Armee zurück.</p>`:''}${raised?`<p>💀 Nekromantie: ${raised} Skelette erheben sich!</p>`:''}`,['Weiter'],(ws.hero?heroIcon(ws.hero,150):ws.kind==='town'?townIcon(ws.ref,150):iconHtml('u_'+(ws.army.find(Boolean)||{t:'wolf'}).t,'🐾',150)));
  }
  if(ws.hero&&G.heroes.includes(ws.hero))await gainXp(ws.hero,xp);
+ if(G.camp&&ls.kind==='hero'&&!G.over)await campEv('beat',{e:ls.ref,h:ws.hero,wo:ws.owner});/* Kampagne 2: ein bestimmter Held ist geschlagen */
  renderSide();checkEnd();
  return w;
 }
 
 /* ---------------- KI ---------------- */
-const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','u7','market'];
+const PRIO=['d3','tavern','hall2','d4','citadel','mage1','d5','hall3','u1','u2','d6','u3','u4','d7','u5','mage2','u6','mage3','u7','market'];
 const PRIO_M=['d3','tavern','hall2','d4','market',...PRIO.filter(x=>!['d3','tavern','hall2','d4','market'].includes(x))];/* normal/schwer: Markt früh, damit die KI tauschen kann */
 const MKT={wood:[250,60],ore:[250,60],crystal:[500,120]};/* Kaufen, Verkaufen (Gold je Stück) */
 /* KI am Markt: fehlende Rohstoffe fürs nächste Gebäude kaufen, Überschuss verkaufen, wenn Gold fehlt */
@@ -2643,12 +2851,15 @@ function aiMarket(P,p,cost){if(pDiff(p)==='easy'||!G.objs.some(o=>o.type==='town
 function townBuilds(t){const F=FAC[t.f],list=[];
  F.units.forEach((u,k)=>{if(k===0)return;const req=['d'+k];if(k===4)req.push('mage1');if(k===6)req.push('citadel');list.push({id:'d'+(k+1),n:`Behausung: ${U[u].n}`,d:`Ermöglicht ${U[u].n} – ${U[u].grow} neue pro Woche`,cost:DWC[k],req})});
  F.units.forEach((u,k)=>{const u2=UPG[u];if(!u2)return;list.push({id:'u'+(k+1),n:`⬆ Ausbau: ${U[u2].n}`,d:`Statt ${U[u].n} werden ${U[u2].n} angeworben – stärker${abil(U[u2])&&abil(U[u2])!==abil(U[u])?' ('+abil(U[u2])+')':''}. Vorhandene Truppen hier aufrüstbar.`,cost:UPC[k],req:['d'+(k+1)]})});
- for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:{})})}/* Horde: nur ein Zauber */return list}/* Horde: nur Magiergilde I */
+ for(const id in BLD){if(id==='mage2'&&F.mageMax===1)continue;if(id==='mage3'&&(F.mageMax||2)<3)continue;/* Gilde III nur bei den Bergelfen */list.push({id,...BLD[id],n:bldName(t.f,id),...(id==='mage1'&&F.mageMax===1?{d:'Helden lernen 1 Zauber und tanken hier Mana auf'}:F.mageMax===3&&id==='mage1'?{d:'Helden lernen 3 Bergzauber (Bergnebel, Wurzelgriff, Arnika) und tanken hier Mana auf'}:F.mageMax===3&&id==='mage2'?{d:'Helden lernen 2 Bergzauber (aus Rabenruf, Bergschlaf, Föhn)'}:{})})}/* Horde: nur ein Zauber */return G.camp?list.filter(b=>campBauOk(b.id)):list}/* Horde: nur Magiergilde I */
 function bname(t,id){const b=townBuilds(t).find(x=>x.id===id);return b?b.n:id}
 function doBuild(t,id){const b=townBuilds(t).find(x=>x.id===id),P=G.players[t.owner];pay(P,b.cost);t.b[id]=1;t.built=true;
  if(id[0]==='d'){const k=+id.slice(1)-1;t.av[k]+=U[FAC[t.f].units[k]].grow}
- if(id==='mage1')t.gs.push(...shuffle(Object.keys(SP).filter(s=>SP[s].l===1)).slice(0,FAC[t.f].mageMax===1?1:3));/* Horde: nur ein Zauber */
- if(id==='mage2')t.gs.push(...shuffle(Object.keys(SP).filter(s=>SP[s].l===2)).slice(0,2));
+ const elf=FAC[t.f].mageMax===3;/* Bergelfen: nur Bergzauber */
+ const oz=campOhneZ(),SPEc=l=>oz?SPE(l).filter(k=>!oz.includes(k)):SPE(l);/* Kampagne 2: Hüterzauber noch nicht in der Gilde */
+ if(id==='mage1')t.gs.push(...shuffle(elf?SPEc(1):SPK().filter(s=>SP[s].l===1)).slice(0,FAC[t.f].mageMax===1?1:3));/* Horde: nur ein Zauber */
+ if(id==='mage2')t.gs.push(...shuffle(elf?SPEc(2):SPK().filter(s=>SP[s].l===2)).slice(0,2));
+ if(id==='mage3')t.gs.push(...shuffle(SPE(3)).slice(0,2));
  const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner)onEnterTown(h,t,false)}
 function canAfford(p,c){return RES.every(r=>(p.res[r]||0)>=(c[r]||0))}
 function pay(p,c){RES.forEach(r=>p.res[r]-=(c[r]||0))}
@@ -2754,7 +2965,7 @@ function monThreat(o){return o.n*U[o.t].aiv*thrF(o.t)}
 /* Umkreis höchstens 10 Felder: sonst gilt ein Held mit viel Logistik auf halber Karte als Gefahr und die KI heuert nie an */
 function aiTownDanger(t){const gs=armyStr(t.gar);return G.heroes.some(e=>!ally(e.owner,t.owner)&&Math.max(Math.abs(e.x-t.x),Math.abs(e.y-t.y))<=Math.min(10,Math.ceil(maxMp(e)/100)+1)&&armyStr(e.army,e)>gs+1500)}
 function objValue(h,o,P){
- const hs=armyStr(h.army,h);
+ if(o.hueter!=null&&ally(o.hueter,h.owner))return 0;/* Kampagne 2: Tiere des Waldes, die zu dieser Partei halten */if(o.zu)return 0;/* verschlossene Stadt */if(o.nur!=null&&h.owner!==o.nur)return 0;/* nur für diesen Spieler da (Raben für Lina) */const hs=armyStr(h.army,h);
  switch(o.type){
   case 'res':return o.kind==='gold'?o.amt:o.kind==='crystal'?o.amt*350:o.amt*150;
   case 'camp':return 900;case 'deco':return 0;case 'chest':return 1200;case 'castle':return o.done?0:3500;case 'art':return 2500;
@@ -2771,8 +2982,8 @@ function objValue(h,o,P){
    {if(townGrace(o,h.owner))return 0;const vh=heroAt(idx(o.x,o.y)),ds=armyStr(o.gar)*1.15+(vh?armyStr(vh.army,vh):0);const br=pDiff(h.owner)==='brutal'&&o.owner<0;/* brutal: neutrale Städte früh und mutig nehmen */return hs>ds*(o.owner>=0&&G.players[h.owner].bot?AIF(h.owner).agg:br?1.0:1.3)?(o.owner<0?(br?20000:12000):25000):0}
  }return 0}
 /* KI: übermächtige feindliche Helden (über 1,2-fach) und ihre grobe Reichweite im nächsten Zug (Bewegungspunkte/100 Felder) – nicht auf leicht */
-function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e)}))}
-function aiDanger(th,i){return th.some(e=>e.m[i])}
+function aiThreats(h){if(pDiff(h.owner)==='easy')return [];const hs=armyStr(h.army,h);return G.heroes.filter(e=>!ally(e.owner,h.owner)&&!(G.camp&&campSteht(e))&&armyStr(e.army,e)>hs*1.2).map(e=>({x:e.x,y:e.y,m:aiReachMap(e),p:e.owner}))}
+function aiDanger(th,i){return th.some(e=>e.m[i]&&!(G.camp&&e.p!=null&&campAiDraussen(e.p,i)))}/* Kampagne 2: wer sein Gebiet nicht verlässt (aiZone), bedroht draußen niemanden */
 /* Wohin kommt ein Held im nächsten Zug wirklich (echte Geländekosten, volle Bewegung) – und wen kann er von dort angreifen (Nachbarfelder)? Je Tag zwischengespeichert. */
 function aiReachMap(e,f=1){const bs=G.objs.filter(o=>o.type==='mon'&&o.boss),key=e.id+':'+e.x+','+e.y+':'+f+':'+bs.length;if(UI.aiRCd!==G.day||!UI.aiRC){UI.aiRC={};UI.aiRCd=G.day}if(UI.aiRC[key])return UI.aiRC[key];
  const W=G.W,N=W*G.H,d=new Float64Array(N).fill(Infinity),hp=new Heap(),s0=idx(e.x,e.y),mp=maxMp(e)*f;d[s0]=0;hp.push(0,s0);
@@ -2857,7 +3068,7 @@ async function aiHeroTurn(h){
   if(th.length&&aiDanger(th,here)&&ownTownAt(here,h.owner)){if(!tried.has('raub')){tried.add('raub');await aiRaid(h)}return}
   if(th.length&&aiDanger(th,here)&&!tried.has('tausch')){tried.add('tausch');if(await aiShelterSwap(h,th))continue}
   let best=null,bs=0;const smart=aiSmart(h);
-  const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;
+  const consider=(i,v,key,PP)=>{PP=PP||P;if(v<=0||tried.has(key)||PP.dist[i]===Infinity)return;if(G.camp&&campAiDraussen(h.owner,i))return;/* Kampagne 2: Computer, die ihr Gebiet nicht verlassen */
    if(th.length&&aiDanger(th,i)&&!ownTownAt(i,h.owner))return;/* nicht in die Reichweite eines übermächtigen Feindes */
    if(z[i]>=0){const m=objById(z[i]);const oi=objAt(i);if(m&&!(oi&&oi===m)&&monThreat(m)*1.6>hs)return}/* Wächter auf dem Weg: echte Gefahr (Angriff, Verteidigung, Tempo), sonst wie bisher */
    if(smart&&aiClaimed(h,key))v*=AI_CLAIM_F;/* schwer/brutal: Stadt oder Held, auf die schon ein anderer eigener Held zuläuft, nur noch wenig wert */
@@ -3295,7 +3506,7 @@ function drawCombatRest(g){
   if(plan&&plan.type==='melee'&&plan.from===i)f='rgba(255,217,106,.5)';
   if(i===C.hover)f=f?'rgba(255,255,255,.3)':'rgba(255,255,255,.1)';
   if(C.obst.has(i))f='rgba(20,12,4,.45)';
-  if(C.targeting&&C.hover>=0&&SP[C.targeting].tg==='area'&&(i===C.hover||hNb(C.hover).includes(i)))f='rgba(255,120,40,.35)';
+  if(C.targeting&&C.hover>=0&&SP[C.targeting].tg==='area'&&(i===C.hover||hNb(C.hover).includes(i)))f='rgba(255,120,40,.35)';if(C.targeting&&C.hover>=0&&SP[C.targeting].tg==='row'&&hxy(i)[1]===hxy(C.hover)[1])f='rgba(200,230,255,.3)';/* Lawine: ganze Reihe */
   if(f){ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=FULL[C.bg]?'rgba(255,245,200,.33)':'rgba(0,0,0,.28)';ctx.lineWidth=FULL[C.bg]?1.3:1;ctx.stroke()/* Raster liegt im Zwischenspeicher; nur markierte Felder neu umranden */}}
  /* Hindernisse und Einheiten von hinten (oben) nach vorn zeichnen, damit Überlappungen stimmen */
  const obs=[...C.obst].map(o=>[hc(o)[1],o]).sort((a,b)=>a[0]-b[0]);let oi=0;
@@ -3338,7 +3549,7 @@ function renderSide(){if(UI.sim)return;pathSync();if(G&&$('#modal').style.displa
  if(!G)return;if(G.mode==='combat'&&C&&C.human)return renderCombatSide();renderMobile();
  if(UI.mobile&&!$('#side').classList.contains('open'))return;/* am Handy zugeklappt: nichts aufbauen – A.side(true) baut es beim Öffnen (gigantische Karte am Galaxy: 30–43 ms nach jeder Bewegung, 12/2026) */
  const p=G.players[ME()];
- setHTML($('#sTop'),`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?(tutOn()?`📘 Tutorial ${(G.camp.vars.part|0)+1}/${campM().parts.length}: ${tutP().n}`:`🎋 Kapitel ${CAMP_ROM[G.camp.m]}: ${campM().n}`):`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${sideRes(p)}`);
+ setHTML($('#sTop'),`<h3>👑 Heroes of Chiemgau</h3><div class="small sgame">${G.camp?(tutOn()?`📘 Tutorial ${(G.camp.vars.part|0)+1}/${campM().parts.length}: ${tutP().n}`:`🎋 ${campKap(G.camp.c,G.camp.m)}: ${campM().n}`):`${G.online?'🌐 ':''}${MAPN[G.map]||'Karte'} · ${whoVsWho(onlineMeta().pl,ME())}`}</div>${G.camp&&campGoalTxt()?`<div class="small" style="color:#ffd96a;margin:2px 0">🎯 ${campGoalTxt()}</div>`:''}<div class="small">${dateStr()}${G.players.filter(x=>!x.ai).length>1?` · <b style="color:${G.players[ME()].color}">${G.players[ME()].name}</b>`:''}</div>${sideRes(p)}`);
  $('#sMap').style.display='';$('#sMap').classList.toggle('closed',!tsecOpen('sk'));setHTML($('#sMapH'),`<span class="tarr">${tsecOpen('sk')?'▾':'▸'}</span> Karte <span class="tsum">Doppeltipp springt hin</span>`);
  const hs=myHeroes(),h=heroById(UI.sel),col=p.color;let html=G.online&&!myTurn()?`<button class="btn big" onclick="showWaiting()">⏳ ${G.players[G.cur].name} ist dran</button>`:'';
  const mini=(arr,n)=>{const a=(arr||[]).filter(Boolean);return a.slice(0,n).map(x=>`<span>${uI(x.t,22)}${x.n}</span>`).join('')+(a.length>n?`<span class="small">+${a.length-n}</span>`:'')};
@@ -3373,7 +3584,7 @@ function renderCombatSide(){if(UI.sim)return;
  let html=`<div class="row" style="justify-content:space-between;align-items:center"><div style="text-align:center">${sdPic(C.sides[0])}</div><b style="font-size:18px">⚔️ Runde ${C.round}</b><div style="text-align:center">${sdPic(C.sides[1])}</div></div><div class="row small" style="justify-content:space-between"><span>${morIc(16)} Moral ${moraleTxt(C.mor[0])} · ${luckIc(16)} Glück ${moraleTxt(C.luck[0])}</span><span>${morIc(16)} Moral ${moraleTxt(C.mor[1])} · ${luckIc(16)} Glück ${moraleTxt(C.luck[1])}</span></div>
   <div class="queue">${q.slice(0,14).map((x,i)=>`<span class="s${x.side} ${i===0?'cur':''}" style="border-color:${cSideCol(x.side)};background:${cSideCol(x.side)}40" title="${U[x.t].n} (${x.n})">${iconHtml('u_'+x.t,U[x.t].i,30)}</span>`).join('')}</div>`;
  if(info){const T=U[info.t];html+=`<div class="hcard cunit" style="margin-top:6px"><div class="pic">${iconHtml('u_'+info.t,T.i,92)}</div><div style="flex:1;min-width:0"><b>${T.n}</b> × ${info.n}
-  <div class="chips" style="margin-top:4px"><span class="chip" title="Angriff">${statIcon('att',16)} ${sAtt(info)}</span><span class="chip" title="Verteidigung">${statIcon('def',16)} ${sDef(info)}</span><span class="chip" title="Schaden">🗡️ ${T.min}–${T.max}</span><span class="chip" title="Trefferpunkte">❤️ ${info.hp}/${T.hp}</span><span class="chip" title="Tempo">🏃 ${spd(info)}</span>${T.shots?`<span class="chip" title="Schüsse">🏹 ${info.shots}</span>`:''}${T.fly?'<span class="chip" title="Flieger">🪽</span>':''}${T.drain?'<span class="chip" title="Lebensentzug">🩸</span>':''}${Object.keys(info.buffs).map(k=>`<span class="chip" title="${SP[k].n}">${spellIcon(k,16)}${info.buffs[k]}</span>`).join('')}</div></div></div>`}
+  <div class="chips" style="margin-top:4px"><span class="chip" title="Angriff">${statIcon('att',16)} ${sAtt(info)}</span><span class="chip" title="Verteidigung">${statIcon('def',16)} ${sDef(info)}</span><span class="chip" title="Schaden">🗡️ ${T.min}–${T.max}</span><span class="chip" title="Trefferpunkte">❤️ ${info.hp}/${T.hp}</span><span class="chip" title="Tempo">🏃 ${spd(info)}</span>${T.shots?`<span class="chip" title="Schüsse">🏹 ${info.shots}</span>`:''}${T.fly?'<span class="chip" title="Flieger">🪽</span>':''}${T.drain?'<span class="chip" title="Lebensentzug">🩸</span>':''}${Object.keys(info.buffs).filter(k=>SP[k]).map(k=>`<span class="chip" title="${SP[k].n}">${spellIcon(k,16)}${info.buffs[k]}</span>`).join('')}</div></div></div>`}
  const canCast=human&&sd.hero&&!sd.cast&&sd.hero.spells.some(x=>SP[x].cost<=sd.hero.mana);
  html+=`<div class="cbtns"><button class="btn" onclick="A.cAct('wait')" ${human&&!s.waited?'':'disabled'} title="W">⏳ Warten</button><button class="btn" onclick="A.cAct('defend')" ${human?'':'disabled'} title="D">🛡 Verteidigen</button>
   <button class="btn" onclick="A.cSpell()" ${canCast?'':'disabled'} title="S">📘 Zauber</button><button class="btn" onclick="A.cAct('auto')" title="A">${C.auto?'✋ Selbst':'🤖 Auto'}</button><button class="btn" onclick="A.cRetreat()" ${human&&sd.hero?'':'disabled'}>🏳️ Rückzug</button></div>
@@ -3630,7 +3841,7 @@ const A={
   modal(`<div class="panel" style="min-width:min(420px,94vw);max-width:96vw;box-sizing:border-box"><h2>📘 Zauber wirken</h2><div class="small">Mana ${h.mana} · Zaubermacht ${spellPower(h)}</div><div class="spellb" style="margin-top:8px">
    ${h.spells.map(x=>`<button class="btn cunit" style="text-align:left" ${SP[x].cost<=h.mana?'':'disabled'} onclick="A.pickSpell('${x}')"><div>${spellIcon(x,44)}</div><div style="min-width:0"><b>${SP[x].n}</b><div class="small">${spellText(x,h)}</div></div></button>`).join('')}</div>
    <div class="choice"><button class="btn" onclick="closeModal()">Abbrechen</button></div></div>`)},
- pickSpell(sp){closeModal();C.targeting=sp;renderCombatSide()},
+ pickSpell(sp){closeModal();const tg=SP[sp].tg;if((tg==='massA'||tg==='massE'||tg==='summon')&&C&&C.resolve&&C.active){if(spellTargets(C.active.side,sp,C.active.c).length)C.resolve({type:'spell',spell:sp,target:C.active.c});else toast('Kein Ziel für diesen Zauber');return}/* Bergzauber ohne Ziel */C.targeting=sp;renderCombatSide()},
  speed(v){UI.speed=v;renderCombatSide()},
  load(key){key=key||'kk_auto';// Autosave oder einer der 5 Spielstände (kk_save_<n>)
   let s=null;try{s=lsGet(key)}catch(e){}if(!s){toast('Kein Spielstand gefunden');return}
@@ -3730,11 +3941,11 @@ const A={
   <p><b>Fraktionen:</b> Das <b>Königreich</b> 🏰 setzt auf starke Verteidiger, Bogenschützen und mächtige Seraphen. Der <b>Grabesbund</b> 🏯 erweckt nach Siegen Skelette (Nekromantie) und hat Lebensentzug-Vampire.</p>
   <div class="choice"><button class="btn big" onclick="A.helpBack()">Zurück</button></div></div>`)},
  ngMenu(){ngMenu()},settings(){settingsPage()},
- campMenu(){campPage('maibaum')},campMission(c,i){campMissionPage(c,i)},
+ campMenu(){const ids=campIds();if(ids.length>1)campListe();else campPage(ids[0]||'maibaum')},campMission(c,i){campMissionPage(c,i)},
  tutMenu(){tutPage()},
  async tutGo(){const cs=tutSaved();if(cs&&!(G&&G.camp&&G.over)&&await ask('📘 Tutorial neu beginnen?',`Der laufende Stand (Abschnitt ${cs.part+1}) wird ersetzt.`,['Neu beginnen','Abbrechen'])!==0)return tutPage();A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;try{localStorage.removeItem('kk_cp_tut')}catch(e){}UI.tutBusy=false;/* ein noch offener Dialog des alten Stands darf den neuen nicht blockieren */campStart('tut',0)},
- async campGo(c,i){const cs=campSavedInfo(c);if(cs&&!(G&&G.camp&&G.over)&&await ask('⚔️ Mission starten?',`Der laufende Stand von Kapitel ${CAMP_ROM[cs.m]} (Tag ${cs.day}) wird ersetzt.`,['Starten','Abbrechen'])!==0)return campPage(c);A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;campStart(c,i)},
- campResume(c){A.side(false);layer=null;A.load('kk_cs_'+c)},
+ async campGo(c,i){const cs=campSavedInfo(c);if(cs&&!(G&&G.camp&&G.over)&&await ask('⚔️ Mission starten?',`Der laufende Stand von ${campKap(c,cs.m)} (Tag ${cs.day}) wird ersetzt.`,['Starten','Abbrechen'])!==0)return campPage(c);A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;campStart(c,i)},
+ campResume(c){if(campGesperrt(c))return;A.side(false);layer=null;A.load('kk_cs_'+c)},
  async campReset(c){if(await ask('🗑 Kampagne neu beginnen?','Alle geschafften Kapitel und die gespeicherte Entwicklung der Helden gehen verloren.',['Neu beginnen','Abbrechen'])!==0)return campPage(c);campAbortReport(c);/* laufende Mission noch melden */const p=campProg();delete p.c[c];campProgSave(p);try{localStorage.removeItem('kk_cs_'+c)}catch(e){}campPage(c)},
  async campRestart(){if(!G||!G.camp||UI.busy)return;if(await ask(tutOn()?'↩ Abschnitt neu starten?':'↩ Mission neu starten?',tutOn()?'Es geht zurück an den Anfang dieses Abschnitts.':'Die Mission beginnt von vorn. Geschaffte Kapitel und die Entwicklung aus früheren Kapiteln bleiben erhalten.',['Neu starten','Abbrechen'])!==0)return;if(tutOn())return tutCpLoad();/* Tutorial: nur der Abschnitt */A.side(false);layer=null;campStart(G.camp.c,G.camp.m)},
 };
@@ -3752,7 +3963,7 @@ function saveMeta(n){try{return JSON.parse(localStorage.getItem('kk_savem_'+n)||
 function anySave(){for(let n=1;n<=SAVE_N;n++)if(saveMeta(n))return true;return false}
 function saveOk(){return !!(G&&!G.online&&!G.over&&G.mode==='map'&&!UI.busy&&!UI.rb&&myTurn())}
 function saveLabel(m){if(!m)return '<span class="msub">– frei –</span>';const d=new Date(m.t),td=new Date().toDateString()===d.toDateString();
- const cp=Array.isArray(m.camp)&&CAMP[m.camp[0]]&&CAMP[m.camp[0]].ms[m.camp[1]]?(m.camp[0]==='tut'?'📘 Tutorial':`🎋 ${CAMP[m.camp[0]].n}, Kapitel ${CAMP_ROM[m.camp[1]]}`):null;/* Kampagne statt Kartenname */
+ const cp=Array.isArray(m.camp)&&CAMP[m.camp[0]]&&CAMP[m.camp[0]].ms[m.camp[1]]?(m.camp[0]==='tut'?'📘 Tutorial':`🎋 ${CAMP[m.camp[0]].n}, ${campKap(m.camp[0],m.camp[1])}`):null;/* Kampagne statt Kartenname */
  return `${cp||MAPN[m.map]||esc(m.map||'')} · Tag ${m.day|0}<span class="msub">${esc(m.hero||'')} · ${td?'heute':d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>`}
 function saveSlotsHtml(mode){let h='';for(let n=1;n<=SAVE_N;n++){const m=saveMeta(n);
  h+=`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn saveslot" style="flex:1;min-width:0" ${mode==='load'&&!m?'disabled':''} onclick="A.${mode==='save'?'saveTo':'loadFrom'}(${n})">${n}. ${saveLabel(m)}</button>${m?`<button class="btn savedel" style="flex:0 0 52px;min-width:0" title="Löschen" onclick="A.saveDel(${n},'${mode}')">✖</button>`:''}</div>`}return h}
@@ -3773,7 +3984,7 @@ function startScreen(inGame){
  <div class="mlist">${inGame&&G&&!G.over?B('closeModal()','↩ Zurück zum Spiel'):''}${res}
  ${row.length===2?`<div class="bgrid c2" style="margin:0">${row.join('')}</div>`:row.join('')}
  ${(()=>{const cs=tutSaved();return B('A.tutMenu()',`📘 Tutorial<span class="msub">${cs?`läuft: Abschnitt ${cs.part+1} von ${CAMP.tut.ms[0].parts.length}`:tutFin()?'geschafft':'Julebär zeigt dir, wie es geht'}</span>`)})()/* Tutorial über der Kampagne (Wunsch des Spielers) */}
- ${(()=>{const cs=campSavedInfo('maibaum');return B('A.campMenu()',`🎋 Kampagne<span class="msub">${cs?`läuft: Kapitel ${CAMP_ROM[cs.m]} · Tag ${cs.day}`:CAMP.maibaum.n}</span>`)})()}
+ ${(()=>{const ids=campIds(),c=ids.find(k=>campSavedInfo(k))||'maibaum',cs=campSavedInfo(c);return B('A.campMenu()',`🎋 Kampagne<span class="msub">${cs?`läuft: ${campKap(c,cs.m)} · Tag ${cs.day}`:ids.length>1?ids.length+' Kampagnen':CAMP.maibaum.n}</span>`)})()}
  ${B('A.ngMenu()','⚔️ Neues Spiel<span class="msub">Allein, mit Freunden oder per Link</span>')}
  ${UI.installPrompt||(IOS&&!STANDALONE)?B('A.install()','📲 Als App installieren'):''/* iPhone: Safari kennt keine Installationsanfrage – Knopf zeigt die Anleitung */}
  <div class="bgrid c2" style="margin:0">${B('A.help()','📜 Anleitung')}${B('A.settings()','⚙️ Einstellungen')}</div></div></div>`);
@@ -4129,7 +4340,7 @@ function campTownFac(t,f){t.f=f;t.gar=t.gar.map(x=>x?{t:FAC[f].units[U[x.t].tier
 function campFortify(t){const F=FAC[t.f],u=F.units;Object.assign(t.b,{d3:1,d4:1,tavern:1,citadel:1});t.av[2]=t.av[2]||U[u[2]].grow;t.av[3]=U[u[3]].grow;
  if(!armyCount(t.gar)){t.gar[0]={t:u[0],n:ri(15,25)};t.gar[1]={t:u[1],n:ri(8,14)};t.gar[2]={t:u[2],n:ri(4,7)}}
  t.gar[3]={t:u[3],n:ri(5,8)};t.gar[4]={t:u[4],n:ri(3,5)};t.gar[0].n*=2;t.gar[1].n*=2}
-function campEntry(n){return [...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].map(parseName).find(e=>e.n===n)||{n,d:''}}
+function campEntry(n){return [...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria,...FAC.elves.names,...ELF_NEBEN].map(parseName).find(e=>e.n===n)||{n,d:''}}
 /* Entwicklung eines Helden: Stufe, Erfahrung, Grundwerte, Fähigkeiten, Zauber (keine Armee, kein Gold, keine Artefakte) */
 function campDevOf(h){return {lv:h.level,xp:h.xp,att:h.att,def:h.def,pow:h.pow,know:h.know,sk:Object.assign({},h.sk||{}),sp:h.spells.slice()}}
 function campDevApply(h,d){h.level=d.lv;h.xp=d.xp;for(const k of ['att','def','pow','know'])h[k]=d[k];h.sk=Object.assign({},d.sk);h.spells=d.sp.slice();h.mana=maxMana(h);h.mp=maxMp(h)}
@@ -4141,15 +4352,40 @@ function campLevelTo(h,lv){const w=h.cls==='warrior'?{att:35,def:35,pow:15,know:
 function campClearRoutes(M){if(!M.clearRoutes)return;const A0=campTown(M.clearRoutes[0][0]),h=(A0&&G.heroes.find(x=>x.owner===A0.owner))||G.heroes[0];if(!h)return;/* mit einem Helden des Stadtbesitzers suchen – fremde Städte versperren sonst den Weg */const x0=h.x,y0=h.y,all=G.objs,kill=new Set();G.objs=all.filter(o=>o.type!=='mon');
  try{for(const [a,b] of M.clearRoutes){const A=campTown(a),B=campTown(b);if(!A||!B)continue;h.x=A.x;h.y=A.y;const P=findPaths(h,true);for(const v of pathTo(P,idx(B.x,B.y))){const x=v%G.W,y=Math.floor(v/G.W);for(const m of all)if(m.type==='mon'&&Math.abs(m.x-x)<=1&&Math.abs(m.y-y)<=1)kill.add(m)}}}
  finally{G.objs=all.filter(o=>!kill.has(o));h.x=x0;h.y=y0}}
+/* --- Kampagne 2 („Die Raben vom Untersberg“): zusätzliche Bausteine; ohne die neuen Felder der Missionsdaten passiert nichts --- */
+const CAMP_RASTER={W:'forest','.':'grass',',':'dirt',R:'road','^':'mount','~':'water',B:'bridge',s:'sand','%':'swamp','*':'snow','=':'pflaster'};
+/* raster:{at:[x,y],rows:[…]} (Weltkoordinaten): Gelände der Mission von Hand malen, Leerzeichen = unverändert; was die Kartenerzeugung dort hingelegt hat, fällt weg */
+function campRaster(R,ox,oy){const weg=new Set();R.rows.forEach((row,dy)=>{for(let dx=0;dx<row.length;dx++){const t=CAMP_RASTER[row[dx]],x=R.at[0]+dx-ox,y=R.at[1]+dy-oy;if(!t||!inMap(x,y))continue;G.terr[idx(x,y)]=t;weg.add(idx(x,y))}});/* im gemalten Bereich setzt nur die Mission Dinge */
+ G.objs=G.objs.filter(o=>o.type==='town'||!weg.has(idx(o.x,o.y)))}
+/* Stadt nur für diese Mission (add mit type:'town'): gleicher Aufbau wie in genWorld */
+function campAddTown(s,i){const F=FAC[s.f],t=addObj({type:'town',x:i%G.W,y:(i/G.W)|0,owner:s.owner,f:s.f,name:s.name,key:s.key||s.name,cap:!!s.cap,b:Object.assign({d1:1,d2:1},s.cap?{hall2:1}:{},s.b||{}),av:[U[F.units[0]].grow,U[F.units[1]].grow,0,0,0,0,0],gar:emptyArmy(),built:false,gs:[]});(s.gar||[]).forEach(([u,n],k)=>t.gar[k]={t:u,n});return t}
+/* der Spieler der Kampagne – in Messungen (UI.sim) führt ihn der Computer */
+/* marsch:{hero,ab:Tag,weg:[[x,y],…]} (Weltkoordinaten): ein stehender Held rückt ab diesem Tag jeden Tag einen Wegpunkt vor – der Spieler sieht ihn kommen (Heer der Gräfin) */
+function campMarsch(){const M=campM(),m=M&&M.marsch;if(!m||G.day<m.ab)return;const h=G.heroes.find(x=>baseName(x.name)===m.hero);if(!h)return;const w=m.weg[Math.min(m.weg.length-1,G.day-m.ab)],x=w[0]-(M.rect?M.rect[0]:0),y=w[1]-(M.rect?M.rect[1]:0);
+ if(h.x!==x||h.y!==y){const i=heroAt(idx(x,y))||objAt(idx(x,y))?campFree(x,y,2):idx(x,y);if(i>=0){h.x=i%G.W;h.y=(i/G.W)|0}}reveal(UI.me,h.x,h.y,2);layer=null}
+function campSteht(e){const M=campM(),m=M&&M.marsch;return !!m&&baseName(e.name)===m.hero}/* das nachrückende Heer bedroht niemanden außerhalb seines Feldes – sonst verkriecht sich jeder Computer in der Stadt */
+/* bauMax:{d:3,u:3,mage:1}: in dieser Mission gibt es Behausungen, Ausbauten und Gilden nur bis zu dieser Stufe */
+function campBauOk(id){const M=campM(),c=M&&M.bauMax;if(!c)return true;const m=/^(d|u|mage)(\d)$/.exec(id);return !m||c[m[1]]==null||+m[2]<=c[m[1]]}
+/* noSpells (je Kampagne): diese Zauber lehrt keine Gilde und kennt kein Held, bis eine Mission sie freigibt (alleZauber) – die drei Hüterzauber */
+function campOhneZ(){const g=G&&G.camp,C0=g&&CAMP[g.c],M=g&&C0.ms[g.m];return C0&&C0.noSpells&&!(M&&M.alleZauber)?C0.noSpells:null}
+/* aiZone:{Spieler:[x0,y0,x1,y1]} (Weltkoordinaten): dieser Computer sucht sich nur Ziele in seinem Gebiet (die Elfen verlassen den Bannwald nicht) */
+function campAiDraussen(p,i){const M=campM(),z=M&&M.aiZone&&M.aiZone[p];if(!z)return false;const x=i%G.W+(M.rect?M.rect[0]:0),y=((i/G.W)|0)+(M.rect?M.rect[1]:0);return x<z[0]||y<z[1]||x>z[2]||y>z[3]}
+function campHum(p){return p>=0&&(isHuman(p)||(UI.sim&&p===UI.me))}
+function campCapN(kind){return ((G.camp.vars||{}).cap||[]).map(id=>G.objs.find(x=>x.id===id)).filter(x=>x&&(!kind||x.kind===kind)).length}
+async function campMine(h,o){const g=G.camp;if(!g||G.over)return;if(!campHum(h.owner)){if(!UI.sim)renderSide();return}const v=g.vars=g.vars||{},cap=v.cap=v.cap||[],neu=!cap.includes(o.id);if(neu)cap.push(o.id);await campEv('mine',{h,o,neu});if(!G.over)await campEv('hold')}
+/* Wald im Umkreis wird Wiese; g = Spielstand (beim Laden), sonst das laufende Spiel */
+function campFellAuf(g,x,y,r){let n=0;for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(xx<0||yy<0||xx>=g.W||yy>=g.H||Math.hypot(xx-x,yy-y)>r+0.3)continue;const i=yy*g.W+xx;if(g.terr[i]==='forest'){g.terr[i]='grass';n++}}return n}
+function campFell(x,y,r){const v=G.camp.vars=G.camp.vars||{};(v.fell=v.fell||[]).push([x,y,r]);G.terr=G.terr.slice();/* neue Liste: Kartenbild, Werkstatt und Übersicht erkennen geändertes Gelände daran (mapKey) */const n=campFellAuf(G,x,y,r);if(n){G.objs=G.objs.filter(o=>o.type!=='deco'||TER[G.terr[idx(o.x,o.y)]].p===0);if(!UI.sim)renderTerrain()}return n}
 function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,pos=(o,i)=>{o.x=i%G.W;o.y=(i/G.W)|0};
- G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...[...DEF_NAMES.enemy,...DEF_NAMES.austria].filter(l=>!CAMP[c].cast.includes(parseName(l).n))];/* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.hold)P.hold=1;if(q.res)Object.assign(P.res,q.res)});
+ G.players.forEach((P,i)=>{const q=M.pl[i]||{},hl=[...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria,...FAC.elves.names,...ELF_NEBEN].find(l=>parseName(l).n===q.hero);if(q.hero)P.name=q.hero;/* Gegner heißen nach ihrem Helden, nicht „Computer (Rot)“ */G.names[i]=[...(hl?[hl]:[]),...(P.f==='elves'?ELF_NEBEN:[...DEF_NAMES.enemy,...DEF_NAMES.austria]).filter(l=>l!==hl&&!CAMP[c].cast.includes(parseName(l).n))];/* Bergelfen (Kampagne 2): ihre namenlosen Hüterinnen *//* Tavernen: Helden mit Porträt, aber keine Figuren der Geschichte; der eigene Held vorn (Name im Endbild) */if(q.idle)P.idle=1;if(q.hold)P.hold=1;if(q.res)Object.assign(P.res,q.res)});
+ for(const R of [].concat(M.raster||[]))campRaster(R,ox,oy);
  for(const [x0,y0,x1,y1,f] of M.monX||[])for(const o of G.objs)if(o.type==='mon'&&o.x+ox>=x0&&o.x+ox<=x1&&o.y+oy>=y0&&o.y+oy<=y1)o.n=Math.round(o.n*f);for(const q of M.monSet||[]){const o=G.objs.find(o=>o.type==='mon'&&o.x+ox===q.at[0]&&o.y+oy===q.at[1]);if(!o)continue;if(q.n)o.n=q.n;if(q.to){o.x=q.to[0]-ox;o.y=q.to[1]-oy}}/* monSet: einzelne Monster (Weltkoordinaten) umstellen oder Anzahl setzen *//* monX: Monster in einem Bereich (Weltkoordinaten) mal Faktor */
- for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b);if(s.keep)t.keep=s.keep;if(s.garX!=null)t.gar=t.gar.map(g=>g&&s.garX?{t:g.t,n:Math.round(g.n*s.garX)}:null);if(s.garAdd)for(const [u,n] of s.garAdd){const j=t.gar.findIndex(g=>g&&g.t===u),k=j>=0?j:t.gar.findIndex(g=>!g);if(k<0)continue;t.gar[k]={t:u,n:(t.gar[k]?t.gar[k].n:0)+n}}/* garAdd: zusätzliche Truppen in die Garnison */if(s.av)t.av=s.av.slice();/* av: käufliche Truppen vorgeben (Tutorial) */if(s.noHire){t.av=t.av.map(()=>0);t.noHire=s.noHire}}/* b: vorgegebene Gebäude, keep: Anteil der Garnison, der immer bleibt, garX: Garnison mal Faktor (0 = leer), noHire: bis zu diesem Tag weder Truppen noch Helden anheuern */
+ for(const k in M.towns||{}){const t=campTown(k),s=M.towns[k];if(!t)continue;if(s.owner!=null)t.owner=s.owner;const f=s.fac||(t.owner>=0?G.players[t.owner].f:t.f);if(f!==t.f)campTownFac(t,f);if(s.fort)campFortify(t);if(s.b)Object.assign(t.b,s.b);if(s.keep)t.keep=s.keep;if(s.zu)t.zu=1;if(s.garX!=null)t.gar=t.gar.map(g=>g&&s.garX?{t:g.t,n:Math.round(g.n*s.garX)}:null);if(s.garAdd)for(const [u,n] of s.garAdd){const j=t.gar.findIndex(g=>g&&g.t===u),k=j>=0?j:t.gar.findIndex(g=>!g);if(k<0)continue;t.gar[k]={t:u,n:(t.gar[k]?t.gar[k].n:0)+n}}/* garAdd: zusätzliche Truppen in die Garnison */if(s.av)t.av=s.av.slice();/* av: käufliche Truppen vorgeben (Tutorial) */if(s.noHire){t.av=t.av.map(()=>0);t.noHire=s.noHire}}/* b: vorgegebene Gebäude, keep: Anteil der Garnison, der immer bleibt, garX: Garnison mal Faktor (0 = leer), noHire: bis zu diesem Tag weder Truppen noch Helden anheuern */
  for(const r of M.roads||[])for(let k=0;k+1<r.length;k++){let [x,y]=[r[k][0]-ox,r[k][1]-oy];const [x2,y2]=[r[k+1][0]-ox,r[k+1][1]-oy];for(;;){if(inMap(x,y)){const i=idx(x,y);G.terr[i]=G.terr[i]==='water'?'bridge':'road'}if(x===x2&&y===y2)break;x+=Math.sign(x2-x);y+=Math.sign(y2-y)}}/* roads: zusätzliche Wege nur in dieser Mission (Streckenzüge, Wasser wird Brücke) */
  for(const s of M.clear||[])G.objs=G.objs.filter(o=>!Object.keys(s).every(k=>o[k]===s[k]));
  for(const s of M.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o)Object.assign(o,s)}
  if(M.uniqArts){const seen=new Set();for(const o of G.objs){if(o.type!=='art')continue;if(seen.has(o.a)){o.type='chest';delete o.a}else seen.add(o.a)}}/* doppelte Artefakte werden Schatztruhen (Wächter bleiben) */
- for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy);if(i<0)continue;const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
+ for(const s of M.add||[]){const i=campFree(s.at[0]-ox,s.at[1]-oy,s.type==='town'?1:8);if(i<0)continue;if(s.type==='town'){campAddTown(s,i);continue}const ob=Object.assign({},s);delete ob.at;delete ob.guard;pos(ob,i);const o=addObj(ob);
   if(o.type==='mine'&&!o.name){let bn='',bd=1e9;for(const l of G.labels){if(l.k!=='village')continue;const d=Math.hypot(l.x-o.x,l.y-o.y);if(d<bd){bd=d;bn=l.t}}o.name=`${mineName(o.kind)} ${bn}`.trim()}
   if(s.guard){const j=campFree(o.x,o.y,2);if(j>=0){const m={type:'mon',t:s.guard.t,n:s.guard.n};pos(m,j);addObj(m)}}
   if(s.undead)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&m.t!=='skel'&&m.t!==(s.guard||{}).t&&Math.max(Math.abs(m.x-o.x),Math.abs(m.y-o.y))<=s.undead){m.n=Math.max(1,Math.round(m.n*U[m.t].aiv/U.skel.aiv));m.t='skel'}}/* undead: Kreaturen rund ums Versteck werden Skelette gleicher Stärke */
@@ -4159,12 +4395,13 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
   if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.arts)h.arts.push(...s.arts)}
  for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
   if((M.use||[]).includes(n)&&dev[n])campDevApply(h,dev[n]);else if(s.lv)campLevelTo(h,s.lv);
+  {const oz=CAMP[c].noSpells&&!M.alleZauber?CAMP[c].noSpells:null;if(oz&&h.spells.some(k=>oz.includes(k))){h.spells=h.spells.filter(k=>!oz.includes(k));if(!h.spells.length)h.spells.push('nebel')}}/* Kampagne 2: Hüterzauber kennt noch niemand */
   for(const k in s.sk||{})h.sk[k]=Math.max(h.sk[k]||0,s.sk[k]);h.mana=maxMana(h);h.mp=maxMp(h);reveal(h.owner,h.x,h.y,6)}
  for(const t of G.objs)if(t.type==='town'&&t.owner>=0)reveal(t.owner,t.x,t.y,7)}
 /* Mission aufbauen (setzt G); in: übernommene Entwicklung { Heldenname: campDevOf(...) } */
 function campBuild(c,m,inDev){const M=CAMP[c].ms[m],D=M.diff||CAMP[c].diff||'normal';inDev=inDev||{};/* Schwierigkeit: je Mission, sonst die der Kampagne */
- campSeeded(M.seed,()=>{genWorld({map:'hh',diff:D,camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||D):undefined,town:q.town}))});
-  if(M.rect)campCrop(...M.rect);campSetup(M,inDev,c);fixReach();campClearRoutes(M)});
+ campSeeded(M.seed,()=>{genWorld({map:M.map||'hh',diff:D,camp:1,players:M.pl.map((q,i)=>({ai:!!q.ai,fac:q.fac,hero:q.hero,name:q.ai?undefined:q.hero,team:q.team!=null?q.team:i+1,diff:q.ai?(q.diff||D):undefined,town:q.town}))});
+  if(M.rect)campCrop(...M.rect);campSetup(M,inDev,c);if(M.zu)G.camp={c,m};/* fixReach fragt die Mission */fixReach();campClearRoutes(M)});
  G.camp={c,m,in:inDev,fired:[],done:[],goal:[],vars:{}};UI.me=Math.max(0,G.players.findIndex(x=>!x.ai))}
 /* Fortschritt: {v:1,c:{<kampagne>:{done:[Missionen],dev:{Held:Entwicklung}}}} */
 function campProg(){let p=null;try{p=JSON.parse(localStorage.getItem('kk_camp')||'null')}catch(e){}return p&&p.c?p:{v:1,c:{}}}
@@ -4173,7 +4410,7 @@ function campProgOf(c){return campProg().c[c]||{done:[],dev:{}}}
 function campProgSave(p){const s=JSON.stringify(p);for(const k of [null,'kk_repq','kk_last']){try{if(k)localStorage.removeItem(k);localStorage.setItem('kk_camp',s);return true}catch(e){}}return false}
 /* übernommene Entwicklung für Mission m: was die Mission nutzt (use), aus dem Fortschritt */
 function campDevFor(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev,o={};for(const n of M.use||[])if(d[n])o[n]=d[n];return o}
-function campStart(c,m){closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */campAbortReport(c);
+function campStart(c,m){if(campGesperrt(c))return;/* Schalter KAMPAGNE2 */closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */campAbortReport(c);
  campBuild(c,m,campDevFor(c,m));G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');
  backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn()}
 /* unbeendete Mission wird durch einen Neustart ersetzt (Mission neu starten, anderes Kapitel): letzten Stand als 'abort' melden (Wunsch des Spielers, 12/2026) */
@@ -4197,7 +4434,7 @@ function campRle(a){const out=[];let i=0;while(i<a.length){const v=a[i];let j=i;
 function campUnrle(s,n){const a=new Array(n).fill(0);let i=0;for(const p of s?s.split(','):[]){const [v,c]=p.split(':'),k=parseInt(c,36),val=+v;for(const e=i+k;i<e;i++)a[i]=val}return a}
 function campPack(g){const o=Object.assign({},g,{terr:null,labels:null,fog:g.fog.map(campRle),cz:1});return JSON.stringify(o).replace(/[^\x00-\xff]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'))}
 function campUnpack(g){const old=G;let base;try{campBuild(g.camp.c,g.camp.m,g.camp.in);base={terr:G.terr,labels:G.labels,W:G.W,H:G.H}}finally{G=old}
- if(base.W!==g.W||base.H!==g.H)throw new Error('Kampagnenkarte passt nicht zum Spielstand');g.terr=base.terr;g.labels=base.labels;g.fog=g.fog.map(f=>campUnrle(f,g.W*g.H));delete g.cz;return g}
+ if(base.W!==g.W||base.H!==g.H)throw new Error('Kampagnenkarte passt nicht zum Spielstand');g.terr=base.terr;g.labels=base.labels;for(const [x,y,r] of ((g.camp.vars||{}).fell||[]))campFellAuf(g,x,y,r);/* Kampagne 2: gefällter Wald */g.fog=g.fog.map(f=>campUnrle(f,g.W*g.H));delete g.cz;return g}
 /* Spielstand als Text: Kampagne kompakt, sonst wie immer */
 function stateStr(){return G.camp?campPack(G):JSON.stringify(G)}
 function parseState(s){const g=JSON.parse(s);return g&&g.cz?campUnpack(g):g}
@@ -4208,6 +4445,18 @@ function parseState(s){const g=JSON.parse(s);return g&&g.cz?campUnpack(g):g}
    Ereignis: {id,on:'start'|'day'|'visit'|'town'|'take', day, obj (Objektname), town (Schlüssel), hero, res:{…} (Bestand beim Besuch), pay:{…}, arts:[…], after:id,
    miss:Hinweis, wenn der Ort stimmt, aber Bestand/Artefakte fehlen ({wood} usw. = Bestand), say:[…], set:[{name,…}], goal:[ids], done:[ids], win, lose, stop} */
 const CAMP_ROM=['I','II','III','IV','V'];
+/* mehrere Kampagnen: eigene Kapitelnamen (rom, z. B. 'Prolog'), hid = nur auf der Vorschau sichtbar, todo = Kapitel noch nicht gebaut */
+function campRom(c,i){return (CAMP[c].rom||CAMP_ROM)[i]}
+function campKap(c,i){const r=campRom(c,i);return /^[IVX]+$/.test(r)?'Kapitel '+r:r}
+/* Schalter für die zweite Kampagne (alles mit hid): 'aus' = nirgends, 'vorschau' = nur auf der Vorschau und lokal, 'an' = überall.
+   Erst auf 'an' stellen, wenn der Spieler sie veröffentlichen will – der Test „raben: Schalter …“ hält 'vorschau' fest, damit es nicht versehentlich passiert. */
+const KAMPAGNE2='vorschau';
+function campGesperrt(c){return !!(CAMP[c]&&CAMP[c].hid)&&!(KAMPAGNE2==='an'||(KAMPAGNE2==='vorschau'&&isPreview()))}
+function campSichtbar(c){return c!=='tut'&&!!CAMP[c]&&!campGesperrt(c)}
+function campIds(){return Object.keys(CAMP).filter(campSichtbar)}
+function campOffen(c,i,pr){const ms=CAMP[c].ms;if(ms[i].todo)return false;if(pr.done.includes(i))return true;let j=i-1;while(j>=0&&ms[j].todo)j--;return j<0||pr.done.includes(j)}
+function campListe(){UI.page='camp';const B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
+ modal(`<div class="panel mpanel">${mHead('🎋 Kampagne','startScreen(false)')}<div class="mlist">${campIds().map(c=>{const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),fin=pr.done.length>=C0.ms.length&&!C0.ms.some(M=>M.todo);return B(`campPage('${c}')`,`${esc(C0.n)}<span class="msub">${cs?`läuft: ${campKap(c,cs.m)} · Tag ${cs.day}`:fin?'🏆 abgeschlossen':pr.done.length?`${pr.done.length} von ${C0.ms.length} geschafft`:esc(C0.d)}</span>`)}).join('')}</div></div>`)}
 /* Bild je Mission auf der Kampagnenseite (Schlüssel, Pfad) */
 const CAMP_PIC=[['h_juli','img/helden/juli.webp'],['h_arne','img/helden/arne.webp'],['h_stefan','img/helden/stefan.webp'],['h_der-abt-von-seeon','img/helden/der-abt-von-seeon.webp'],['ui_freunde','img/ui/freunde.webp']];/* Hauptfigur des Kapitels, im Finale alle fünf */
 function campCam(st){const g=st.cam||(st.s&&G.heroes.some(h=>baseName(h.name)===st.s&&isMe(h.owner))?st.s:null);if(!g||!G)return;
@@ -4224,6 +4473,8 @@ function campRevealGoal(M,k){const at=(M.goalAt||{})[k];if(!at)return;for(const 
 /* Platzhalter im Zieltext: {wipfel} = erbeutete Wipfel (n/3), {tage} = verbleibende Tage */
 function campGoalFill(t,n){const M=campM();if(n==null){const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel'));n=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a))).size}
  const left=M&&M.days?Math.max(0,M.days-G.day+1):0;const rest=[['wipfel_a','Amerang'],['wipfel_e','Eggstätt']].filter(([a])=>!G.heroes.some(h=>isHuman(h.owner)&&h.arts.includes(a))).map(x=>x[1]);/* nur noch die fehlenden Wipfel nennen (Wunsch des Spielers) */
+ t=t.replace(/\{haben:([\w,]+)\}/g,(_,l)=>{const as=l.split(',');return new Set(G.heroes.filter(h=>campHum(h.owner)).flatMap(h=>h.arts).filter(a=>as.includes(a))).size+'/'+as.length});/* Kampagne 2: gefundene Quest-Gegenstände */
+ t=t.replace(/\{minen:(\w+)\}/g,(_,k)=>{const os=G.objs.filter(o=>o.type==='mine'&&o.kind===k);return os.filter(o=>campHum(o.owner)).length+'/'+os.length});/* Kampagne 2: besetzte Minen einer Art */
  return t.replace('{wipfelrest}',rest.length===1?'den Wipfel von '+rest[0]:'die Wipfel von Amerang und Eggstätt').replace('{wipfel}',n+'/3').replace('{tage}',left+(left===1?' Tag':' Tagen'))}
 function campGoalTxt(){const M=campM(),g=G.camp;if(!M||!g)return '';const qa=Object.keys(ART).filter(a=>ART[a].q&&a.startsWith('wipfel')),mine=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>qa.includes(a)));
  const gs=(g.goal||[]).map(k=>(M.goals||{})[k]).filter(Boolean).map(t=>campGoalFill(t,mine.size));
@@ -4239,17 +4490,22 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after))re
   if(e.noHero&&G.heroes.some(x=>baseName(x.name)===e.noHero)){if(e.missHero&&!UI.sim)toast(oIc(o)+e.missHero);return false}/* erst den Wächter besiegen */
   const P=G.players[h.owner],lack=Object.keys(e.res||{}).some(k=>P.res[k]<e.res[k])||(e.arts||[]).some(a=>!h.arts.includes(a));
   if(lack){if(e.miss&&!UI.sim)toast(oIc(o)+e.miss.replace(/\{(\w+)\}/g,(_,k)=>P.res[k]));return false}return true}
+ if(e.on==='mine'){const o=d.o;if(!o||(e.kind&&o.kind!==e.kind)||(e.obj&&o.name!==e.obj)||(e.each&&!d.neu))return false;return !e.count||campCapN(e.kind)>=e.count}/* Kampagne 2: Mine erobert; count = so viele verschiedene dieser Art schon einmal besetzt, each = je Mine nur beim ersten Mal */
+ if(e.on==='hold'){const os=G.objs.filter(o=>o.type==='mine'&&(!e.kind||o.kind===e.kind));return os.length>0&&os.every(o=>campHum(o.owner))}/* alle Minen dieser Art gleichzeitig besetzt */
+ if(e.on==='beat')return !!d.e&&baseName(d.e.name)===e.hero&&campHum(d.wo);/* Kampagne 2: der Spieler hat diesen Helden geschlagen (auch als Verteidiger) */
+ if(e.on==='join')return !e.t||d.t===e.t;
  if(e.on==='take')return d.a===e.a&&isHuman(d.h.owner);
  if(e.on==='meet')return !!d.e&&baseName(d.e.name)===e.hero;
  if(e.on==='have'){const n=new Set(G.heroes.filter(h=>isHuman(h.owner)).flatMap(h=>h.arts).filter(a=>e.arts.includes(a))).size;return n>=e.n}
  return true}
 /* Auslöser prüfen und ausführen; 'stop', wenn ein Ereignis das normale Verhalten ersetzt (Sieg, stop) */
 async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return false;let r=false;
- for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||g.fired.includes(id)||!campMatch(e,d||{}))continue;g.fired.push(id);(g.vars=g.vars||{})['d_'+id]=G.day;r=r||true;
+ for(const [i,e] of (M.ev||[]).entries()){const id=e.id||'e'+i;if(e.on!==on||(!e.rep&&g.fired.includes(id))||!campMatch(e,d||{}))continue;if(!g.fired.includes(id))g.fired.push(id);/* rep: darf mehrmals kommen */(g.vars=g.vars||{})['d_'+id]=G.day;r=r||true;
   if(e.pay&&d&&d.h){const P=G.players[d.h.owner];for(const k in e.pay)P.res[k]-=e.pay[k]}
   if(e.give&&d&&d.h)d.h.arts.push(...e.give);/* Artefakte schenken (Glückswipfel) */
   for(const i of e.wake||[])if(G.players[i])delete G.players[i].hold;/* Partei aufwecken */
   for(const s of e.set||[]){const o=G.objs.find(x=>x.name===s.name);if(o){Object.assign(o,s);for(const k in s)if(s[k]==null)delete o[k];layer=null}}/* vor dem Dialog: man sieht den neuen Zustand, während erzählt wird */
+  if(e.fell){const q=e.fellAt?{x:e.fellAt[0]-(M.rect?M.rect[0]:0),y:e.fellAt[1]-(M.rect?M.rect[1]:0)}:d&&d.o;if(q)campFell(q.x,q.y,e.fell)}if(e.toast&&!UI.sim)toast(e.toast);/* Kampagne 2: Wald um das Sägewerk wird Wiese */
   const says=typeof e.say==='string'?(M.says||{})[e.say]:e.say;/* gemeinsame Dialoge mehrerer Ereignisse */
   await campSay([...(e.pro?CAMP[g.c].pro:[]),...(says||[])]);
   if(e.done)g.goal=(g.goal||[]).filter(k=>!e.done.includes(k)),(g.done=g.done||[]).push(...e.done);
@@ -4259,7 +4515,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSaveSpaeter()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
-async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;await campEv('start');await campEv('day');await campEv('see');const M=campM();
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 /* Endbild: Finale alle Freunde gleich groß (auch gefallene, aus der Taverne); sonst Hauptheld groß, die übrigen eigenen Helden klein darunter (Wunsch des Spielers) */
 function campEndPics(M,hs,best,maxW,win){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>{const px=Math.max(48,Math.min(110,Math.floor((Math.min(520,innerWidth*0.96)-40)/a.length)-4));/* Porträts passen nebeneinander auch aufs kleine iPhone */return `<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${px}px">${heroIcon(h,px)}</div>`).join('')}</div>`};
@@ -4276,8 +4532,8 @@ function campEndScreen(win){if(tutOn())return tutEndScreen(win);/* Tutorial: eig
  try{lsSet('kk_last',JSON.stringify(G))}catch(e){}/* kk_auto gehört dem Einzelspiel und bleibt */sfx(win?'win':'lose');
  const B=(on,html)=>`<button class="btn big" onclick="${on}">${html}</button>`,hs=G.heroes.filter(h=>h.owner===ME()),best=hs.sort((a,b)=>b.level-a.level)[0];
  const html=mw=>`<div class="panel endp ${win?'won':'lost'}" style="text-align:center;width:min(520px,96vw)">${campEndPics(M,hs,best,mw,win)}
-  <h2 style="margin:4px 0">${win?(last?'🏆 Kampagne abgeschlossen!':'🏆 Mission geschafft!'):'💀 Mission verloren'}</h2>${win&&last?`<div class="campname" style="margin:2px 0;font-size:1.15em;font-weight:bold;color:#ffd76a">„${esc(C0.n)}“</div>`:''/* Name der Kampagne im Siegbild (Wunsch des Spielers) */}<p style="margin:4px 0 10px">Kapitel ${CAMP_ROM[g.m]} – ${M.n}</p>${win?campDevCards(g.c,g.m):''}
-  <div class="choice even endbtns" style="margin-top:12px">${win&&!last?B(`A.campGo('${g.c}',${g.m+1})`,'<span>▶</span><span>Nächste Mission</span>'):''}${!win?B(`A.campGo('${g.c}',${g.m})`,'<span>↩</span><span>Nochmal</span>'):''}${rbOk()?B('A.rbStart()','<span>🎬</span><span>Rückblick</span>'):''}${B(`G=null;campPage('${g.c}')`,'<span>🎋</span><span>Kampagne</span>')}</div></div>`;modal(html());
+  <h2 style="margin:4px 0">${win?(last?'🏆 Kampagne abgeschlossen!':'🏆 Mission geschafft!'):'💀 Mission verloren'}</h2>${win&&last?`<div class="campname" style="margin:2px 0;font-size:1.15em;font-weight:bold;color:#ffd76a">„${esc(C0.n)}“</div>`:''/* Name der Kampagne im Siegbild (Wunsch des Spielers) */}<p style="margin:4px 0 10px">${campKap(g.c,g.m)} – ${M.n}</p>${win?campDevCards(g.c,g.m):''}
+  <div class="choice even endbtns" style="margin-top:12px">${win&&!last&&!C0.ms[g.m+1].todo?B(`A.campGo('${g.c}',${g.m+1})`,'<span>▶</span><span>Nächste Mission</span>'):''}${!win?B(`A.campGo('${g.c}',${g.m})`,'<span>↩</span><span>Nochmal</span>'):''}${rbOk()?B('A.rbStart()','<span>🎬</span><span>Rückblick</span>'):''}${B(`G=null;campPage('${g.c}')`,'<span>🎋</span><span>Kampagne</span>')}</div></div>`;modal(html());
  /* passt nicht alles auf den Bildschirm (Heldeninfo, Knöpfe): Siegbild so weit verkleinern, dass nichts nur per Scrollen erreichbar ist */
  const p=$('#modal .panel'),pic=p&&p.querySelector('.endpic');if(pic){const over=p.scrollHeight-p.clientHeight;if(over>0){const ph=pic.offsetHeight,k=Math.max(0.5,(ph-over-4)/ph);modal(html(Math.floor(pic.offsetWidth*k)))}}}
 /* Siegbildschirm: was jeder Held ins nächste Kapitel mitnimmt (Stufe, Werte, Fähigkeiten, Zauber) */
@@ -4289,15 +4545,15 @@ function campDevCards(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev||{},out=[];
   out.push(`<div class="hcard" style="text-align:left;margin:6px 0;display:flex;gap:10px;align-items:flex-start">${h?heroIcon(h,56):''}<div style="flex:1;min-width:0"><b>${esc(n)}</b> · Stufe ${v.lv}<div class="small" style="margin-top:3px">${st}</div>${sk?`<div class="small" style="margin-top:3px">${sk}</div>`:''}${sp?`<div class="small" style="margin-top:3px">${sp}</div>`:''}<div class="small" style="margin-top:3px;opacity:.85">Gespeichert · Armee und Artefakte bleiben zurück</div></div></div>`)}
  return out.length?`<div style="margin:4px 0 6px"><div class="small" style="margin-bottom:2px">Das nimmt ${out.length>1?'deine Helden':'dein Held'} mit:</div>${out.join('')}</div>`:''}
 function campSavedInfo(c){try{const s=lsGet('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
-function campPage(c){UI.page='camp';if(!G&&campSavedInfo(c))setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(UI.page==='camp')menuPrewarm('kk_cs_'+c)}),400);/* Karte der laufenden Mission vorab malen */const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
- const fin=pr.done.length>=C0.ms.length,wp=fin&&(C0.ms[C0.ms.length-1]||{}).winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Kampagne geschafft: Siegerbild und Hinweis oben (Wunsch des Spielers) */
- modal(`<div class="panel mpanel">${mHead('🎋 Kampagne','startScreen(false)')}${wp?`<div class="finpic campfin" style="position:relative;width:100%;aspect-ratio:3/2;margin:6px 0 0;overflow:hidden;border-radius:8px"><img class="nb" src="${IMGPATH['k_'+wp]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover"></div>`:''}<div class="hcard" style="margin:6px 0 10px;text-align:center">${fin?'<div class="campdone" style="font-weight:bold;color:#ffd76a;margin-bottom:2px">🏆 Kampagne abgeschlossen!</div>':''}<b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
-  ${cs?B(`A.campResume('${c}')`,`▶ Weiterspielen<span class="msub">Kapitel ${CAMP_ROM[cs.m]} · Tag ${cs.day}</span>`):''}
-  ${C0.ms.map((M,i)=>{const done=pr.done.includes(i),open=i===0||done||pr.done.includes(i-1),pk=CAMP_PIC[i];if(pk)loadImg(pk[0],pk[1]);return `<button class="btn big mbtn cmis" ${open?'':'disabled'} onclick="A.campMission('${c}',${i})"><span class="cmpic">${pk?iconHtml(pk[0],'🎋',56):''}</span><span class="cmtxt">${CAMP_ROM[i]} – ${M.n}<span class="msub">${done?'geschafft':open?'bereit':'erst das vorige Kapitel schaffen'}</span></span><span class="cmst">${done?'✅':open?'':'🔒'}</span></button>`}).join('')}
+function campPage(c){if(campGesperrt(c))return startScreen(false);UI.page='camp';if(!G&&campSavedInfo(c))setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(UI.page==='camp')menuPrewarm('kk_cs_'+c)}),400);/* Karte der laufenden Mission vorab malen */const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
+ const fin=pr.done.length>=C0.ms.length&&!C0.ms.some(M=>M.todo),wp=fin&&(C0.ms[C0.ms.length-1]||{}).winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Kampagne geschafft: Siegerbild und Hinweis oben (Wunsch des Spielers) */
+ modal(`<div class="panel mpanel">${mHead('🎋 Kampagne',campIds().length>1?'campListe()':'startScreen(false)')}${wp?`<div class="finpic campfin" style="position:relative;width:100%;aspect-ratio:3/2;margin:6px 0 0;overflow:hidden;border-radius:8px"><img class="nb" src="${IMGPATH['k_'+wp]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover"></div>`:''}<div class="hcard" style="margin:6px 0 10px;text-align:center">${fin?'<div class="campdone" style="font-weight:bold;color:#ffd76a;margin-bottom:2px">🏆 Kampagne abgeschlossen!</div>':''}<b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
+  ${cs?B(`A.campResume('${c}')`,`▶ Weiterspielen<span class="msub">${campKap(c,cs.m)} · Tag ${cs.day}</span>`):''}
+  ${C0.ms.map((M,i)=>{const done=pr.done.includes(i),open=campOffen(c,i,pr),pk=(C0.pic||CAMP_PIC)[i];if(pk)loadImg(pk[0],pk[1]);return `<button class="btn big mbtn cmis" ${open?'':'disabled'} onclick="A.campMission('${c}',${i})"><span class="cmpic">${pk?iconHtml(pk[0],'🎋',56):''}</span><span class="cmtxt">${campRom(c,i)} – ${M.n}<span class="msub">${M.todo?'folgt':done?'geschafft':open?'bereit':'erst das vorige Kapitel schaffen'}</span></span><span class="cmst">${done?'✅':open?'':'🔒'}</span></button>`}).join('')}
   ${pr.done.length||cs?B(`A.campReset('${c}')`,'🗑 Kampagne neu beginnen'):''}</div></div>`)}
-function campMissionPage(c,i){const M=CAMP[c].ms[i],B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
- modal(`<div class="panel mpanel">${mHead(`Kapitel ${CAMP_ROM[i]}`,`campPage('${c}')`)}<div class="hcard" style="margin:6px 0 10px"><b>${M.n}</b><div style="margin-top:6px">${M.d||''}</div>
-  <div class="small" style="margin-top:8px">${M.lv?`⭐ Höchststufe in dieser Mission: ${M.lv}`:''}${M.days?`<br>⏳ Zeitlimit: ${M.days} Tage`:''}</div></div><div class="mlist">${B(`A.campGo('${c}',${i})`,'⚔️ Mission starten')}</div></div>`)}
+function campMissionPage(c,i){if(campGesperrt(c))return startScreen(false);const M=CAMP[c].ms[i],B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
+ modal(`<div class="panel mpanel">${mHead(campKap(c,i),`campPage('${c}')`)}<div class="hcard" style="margin:6px 0 10px"><b>${M.n}</b><div style="margin-top:6px">${M.d||''}</div>
+  <div class="small" style="margin-top:8px">${M.lv?`⭐ Höchststufe in dieser Mission: ${M.lv}`:''}${M.days?`<br>⏳ Zeitlimit: ${M.days} Tage`:''}${M.raben!=null?`<br>Raben am Untersberg: ${M.raben}`:''/* Kampagne 2: der Knappe zählt */}</div></div><div class="mlist">${B(`A.campGo('${c}',${i})`,'⚔️ Mission starten')}</div></div>`)}
 
 /* ---------------- Tutorial ----------------
    Eigene Mini-Kampagne CAMP.tut: EIN Kapitel mit sechs Abschnitten (parts), die ohne Unterbrechung ineinander übergehen – Stadt, Armee und
@@ -4343,6 +4599,78 @@ function tutHol(txt,kauf){const weg=()=>!tutJinT(),and=()=>{const j=tutJ();retur
 const TUT_RECT=[7,12,27,28],TUT_CLEAR=['mon','art','chest','res','camp','mine','shrine','stone','well','chapel'].map(type=>({type})),TUT_START=[['spear',8]],/* Julis Leute zu Beginn */TUT_UEB=['bear',5],/* Übungsgegner der Kampfschule: langsam genug, dass die Schützen in Runde 1 frei schießen können (Wolpertinger waren zu schnell) */TUT_JU=['Ich wollte ja bloß schauen.','Na gut. Aber nur, weil du es bist.','Mit der Axt allein wäre es knapp geworden. Zugegeben.','Hab ich mir fast gedacht.'];/* Julis Antworten, wenn Julebär ihn zurückhält */
 const TUT_PIC=[['h_juli','img/helden/juli.webp'],['u_spear','img/einheiten/spear.webp'],['tut_saege','img/objekte/saegewerk.webp'],['tut_stadt','img/orte/kingdom.webp'],['u_bear','img/einheiten/bear.webp'],['h_heinz-vom-stein','img/helden/heinz-vom-stein.webp']],
  TUT_HOLZ=[21,21],TUT_TRUHE=[18,23],TUT_SAEGE=[13,19],TUT_ERZ=[20,20],TUT_BAER=[11,22],TUT_WOLF=[17,24],TUT_HEINZ=[21,22];/* Weltkoordinaten */
+/* ---------------- Kampagne 2: Die Raben vom Untersberg ----------------
+   Plan: KAMPAGNE-2-PLAN.md, Technik: KAMPAGNE-2-TECHNIK.md, Texte: entwuerfe/kampagne2-dialoge/GEWAEHLT.md. hid: nur auf der Vorschau sichtbar, todo: noch nicht gebaut. */
+const ELF_NEBEN=['Hüterin vom Bannwald – die ernste Kriegerin der Bergelfen mit Zirbenschild','Sternseherin vom Hohen Göll – die Zauberin mit dem Bergkristall','Wildhüterin vom Hintersee – die drahtige Jägerin mit dem hellen Bogen'];/* namenlose Heldinnen für Tavernen und Computer der Bergelfen (nur Kampagne 2) */
+CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schläft ein Kaiser. Er wacht auf, wenn kein Rabe mehr um den Berg fliegt.',
+ rom:['Prolog','I','II','III','IV','V','VI','VII'],noSpells:['wurzel','rabenruf','schlaf'],/* die drei Hüterzauber lehren erst die Lehrmeisterinnen in Kapitel VI */pic:[['h_paracelsus','img/helden/paracelsus.webp'],['h_juli','img/helden/juli.webp'],['h_lina','img/helden/lina.webp'],['h_zuzanne','img/helden/zuzanne.webp'],['h_sisi','img/helden/sisi.webp'],null,['h_david','img/helden/david.webp'],['h_leo','img/helden/leo.webp']],
+ cast:['Juli','Arne','Stefan','David','Julebär','Die Salzgräfin','Sisi','Paracelsus','Leo','Zuzanne','Fenja','Loni','Lina','Laura','Tobis Mutter','Heinz vom Stein','Der Abt von Seeon'],/* Figuren beider Geschichten: in keiner Taverne */
+ ms:[
+  /* Prolog: Osten der Karte „Berchtesgadener Land“. Paracelsus hat keine Stadt und bekommt keinen Nachschub; die Städte bleiben verschlossen (zu). */
+  {n:'Drei Zutaten',map:'bgl',seed:2100,rect:[24,10,49,54],lv:7,dev:['Paracelsus'],uniqArts:1,raben:24,noJoin:['neutral','kingdom','covenant','stronghold','elves'],
+   d:'Ein Brief ohne Absender, gesiegelt mit einem Stern: Der Alchemist Paracelsus soll drei Zutaten beschaffen. Er hat nur die Truppe, mit der er aufbricht.',
+   goals:{zutaten:'Finde Gamsbart, Enzianwurzel und Untersberger Marmor ({haben:gamsbart,enzian,marmor})'},goalAt:{zutaten:['art:enzian','art:marmor','Fenja']},
+   pl:[{hero:'Paracelsus',fac:'covenant',town:'Salzburg'},{hero:'Fenja',fac:'elves',town:'Schöne Au',ai:1,idle:1}/* beide Startorte liegen außerhalb des Ausschnitts: niemand hat eine Stadt; die Elfen sind nur Fenja an der Gams */],
+   towns:{Hallein:{fac:'kingdom',zu:1},Marktschellenberg:{fac:'kingdom',zu:1},Berchtesgaden:{fac:'elves',zu:1}},
+   add:[{type:'art',a:'enzian',at:[41,46],guard:{t:'wolf',n:24}},{type:'art',a:'marmor',at:[32,17],guard:{t:'haber',n:18}},{type:'art',a:'gamsbart',at:[42,52]}],
+   h:[{n:'Paracelsus',owner:0,at:[44,34],lv:3,army:[['skel',40],['ghoul',18],['wraith',8]]},{n:'Fenja',owner:1,at:[42,50],stay:1,lv:4,army:[['gams',16],['klinge',14]]}],
+   ev:[{id:'start',on:'start',goal:['zutaten'],say:[{s:'Der Knappe',t:'Im Untersberg schläft mein Kaiser. Sein Bart wächst um einen Tisch aus Marmor. Zweimal ist er schon herum. Beim dritten Mal wacht er auf, heißt es, aber nur, wenn dann kein Rabe mehr um den Berg fliegt.'},
+     {s:'Der Knappe',t:'Alle hundert Jahre steige ich hinauf und zähle die Raben. Vierundzwanzig. Es sind immer vierundzwanzig.'},
+     {s:'Der Knappe',t:'Dann steige ich wieder hinunter und sage: „Majestät, sie fliegen noch.“ Und er sagt nichts, weil er schläft. Das ist die ganze Arbeit.'},
+     {as:'Brief mit Sternsiegel',brief:1,cam:'Paracelsus',t:'Paracelsus,\n\nIhr rühmt Euch, jede Tinktur der Welt brauen zu können. Beweist es.\n\nGamsbart von einer weißen Gams. Wurzel vom Gelben Enzian. Marmor vom Untersberg. Bringt alles drei nach Hallein und schweigt darüber.\n\nGesiegelt mit einem Stern, ohne Namen.'},
+     {s:'Paracelsus',t:'Ein Gamsbart, eine Wurzel, ein Stein. Das riecht nach Haarwuchs. Ich habe in Basel gelehrt, und jetzt schickt man mich Blumen pflücken.'}]},
+    {id:'enzian',on:'take',a:'enzian',say:[{s:'Paracelsus',t:'Gelber Enzian. Die Bauern brennen Schnaps daraus. Ich brenne Wissenschaft daraus. Der Unterschied ist das Etikett.'}]},
+    {id:'marmor',on:'take',a:'marmor',say:[{s:'Paracelsus',t:'Untersberger Marmor. Eines Kaisers würdig.'},{s:'Der Knappe',t:'Aus dem Stein ist der Tisch gemacht, um den der Bart wächst.'}]},
+    {id:'fenja',on:'meet',hero:'Fenja',say:[{s:'Fenja',cam:'Fenja',t:'Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei unserer Gams?'},{s:'Paracelsus',t:'Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.'},{s:'Fenja',cam:'Fenja',t:'Die Gams sagt nein. Die Katzen sagen auch nein. Ich bin die Freundliche von uns vieren.'}]},
+    {id:'sieg',on:'have',arts:['gamsbart','enzian','marmor'],n:3,done:['zutaten'],win:1,say:[{s:'Paracelsus',t:'Gamsbart, Enzian, Marmor. Drei Tropfen davon, und einem Stein wächst ein Bart. Nur wem soll er wachsen?'},{s:'Der Knappe',t:'Ich hätte da eine Vermutung gehabt. Mich hat nur keiner gefragt.'}]}]},
+  /* Kapitel I: Ecke unten rechts der großen Karte; der Bannwald östlich der Traun ist von Hand gemalt (raster, entwuerfe/kampagne2/kap1-bannwald.py).
+     Jedes Sägewerk liegt in einer Sackgasse hinter einer Wächterin oder einem Trupp; wird eines besetzt, fällt der Wald ringsum (fell) – erst das öffnet den Weg ins Innere. */
+  {n:'Holz für die Gräfin',seed:2101,rect:[40,44,72,63],lv:7,dev:['Juli'],zu:1,uniqArts:1,raben:24,aiZone:{1:[51,49,72,63]},/* die Elfen verteidigen den Bannwald und verlassen ihn nicht */
+   d:'Die Salzgräfin braucht Holz für ihre Sudpfannen. Im Bannwald hinter Ruhpolding stehen sechs Sägewerke still – Juli soll sie zum Laufen bringen.',
+   goals:{saegen:'Besetze alle sechs Sägewerke im Bannwald zugleich ({minen:wood})'},goalAt:{saegen:'Sägewerk am Steig'},
+   raster:[{at:[40,58],rows:['^^^^^^^^^','^^^^^^^^^','^^^^^^^^^ W','^^^^^^^^^','^^^^^^^^^','^^^^^^^^^']},/* Tasche hinter den Bergen: zu, dort käme nie jemand hin */{at:[51,49],rows:[' WWWWW,WWWWWWWWWWWWWWW',' WWWWW,WWWWWWWWWWWWWWW','WWWWWW.WWWWW.WWWWWWWWW','WWWWWW.WWWWW.WWWW.WWWW','WWWWWWWWWWWW,WWW.WWWWW','WWWWWWWWWWW,W,,,WWWWWW','WWWWWWWWW,...WWWWWWWWW','WWWWWWWWWW...,,,,WWWWW','WWWWWWWWWW...WWWW.WWWW','WWWWWWWW,,W,WWWWWW.WWW','WWWWWWW.WWWW,WWWWWWWWW','WWWWWW.WWWWWW.WWWWWWWW','WWWWWWWWWWWWW.WWWWWWWW','WWWWWWWWWWWWWWWWWWWWWW','WWWWWWWWWWWWWWWWWWWWWW']}],
+   pl:[{hero:'Juli',fac:'kingdom',town:'Ruhpolding'},{hero:'Hüterin vom Bannwald',fac:'elves',town:'Salzburg',ai:1,diff:'normal',res:{gold:1500,wood:5,ore:5,crystal:0}}/* Stärke der Elfen gemessen mit tests/kampagne2-sim.js (12/2026): Menschen-Modell gewinnt immer, im Median an Tag 26 *//* Salzburg liegt außerhalb des Ausschnitts: die Elfen bekommen stattdessen das Waldlager (add) */],
+   clear:[{type:'mine',kind:'wood'}],/* Sägewerke gibt es nur die sechs im Bannwald */
+   add:[{type:'town',key:'Waldlager',name:'Waldlager',owner:1,f:'elves',cap:1,at:[62,56],b:{tavern:1},gar:[['zirbe',20],['wetter',10]]},
+    {type:'mine',kind:'wood',owner:1,name:'Sägewerk am Steig',at:[57,52]},{type:'mine',kind:'wood',owner:1,name:'Sägewerk Froschsee',at:[63,51]},{type:'mine',kind:'wood',owner:1,name:'Sägewerk Zwing',at:[68,52]},
+    {type:'mine',kind:'wood',owner:1,name:'Sägewerk Weißbach',at:[69,58]},{type:'mine',kind:'wood',owner:1,name:'Sägewerk Jochberg',at:[64,61]},{type:'mine',kind:'wood',owner:1,name:'Sägewerk Schmelz',at:[57,60]},
+    {type:'mon',t:'wolf',n:14,hueter:1,at:[63,52]},{type:'mon',t:'bear',n:7,hueter:1,at:[68,57]},{type:'mon',t:'unicorn',n:3,hueter:1,at:[58,59]}],/* hueter: die Tiere des Bannwalds halten zu den Elfen */
+   h:[{n:'Hüterin vom Bannwald',owner:1,at:'Waldlager',lv:3,army:[['zirbe',12],['wetter',6],['klinge',4]]},
+    {n:'Zuzanne',owner:1,at:[57,51],stay:1,lv:3,army:[['zirbe',16],['klinge',8]]},{n:'Loni',owner:1,at:[67,53],stay:1,lv:5,army:[['zirbe',22],['wetter',10],['moos',3]]},{n:'Fenja',owner:1,at:[64,60],stay:1,lv:6,army:[['klinge',20],['moos',7],['eule',3]]}],
+   ev:[{id:'start',on:'start',goal:['saegen'],say:[{s:'Der Knappe',t:'Vierundzwanzig Raben, wie immer. Nur der Wind riecht heute nach Holz.'},
+     {s:'Die Salzgräfin',brief:1,cam:'Juli',t:'Meister Juli,\n\nman sagt, Ihr fällt einen Baum schneller, als andere ihn ansehen. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.\n\nIm Bannwald hinter Ruhpolding stehen sechs Sägewerke still. Bringt sie zum Laufen. Ich zahle gut. Dafür stellt Ihr keine Fragen.'},
+     {s:'Juli',t:'Erst hauen, dann fragen. Wobei – fragen soll ich ja gar nicht. Umso besser.'}]},
+    {id:'stefan',on:'day',day:2,say:[{s:'Stefan',brief:1,t:'Juli,\n\nArne sagt, du hackst jetzt für eine Gräfin. Mit Samthandschuhen und einem edlen Hut mit Gamsbart. Ich hab gelacht, bis mir der Met aus der Nase kam.\n\nSchick mir ein Bild vom Hofmaler.\n\nStefan'}]},
+    {id:'zuzanne',on:'meet',hero:'Zuzanne',say:[{s:'Zuzanne',cam:'Zuzanne',t:'Schau an, ein Holzfäller. Mit Karohemd und Seppelhut. Hat dich deine Mama so angezogen?'},{s:'Juli',t:'Das Hemd hat Tradition.'},{s:'Zuzanne',cam:'Zuzanne',t:'Dann pass gut drauf auf, Schatz. Gleich könnt’s dreckig werden!'}]},
+    {id:'loni',on:'meet',hero:'Loni',say:[{s:'Juli',t:'Mein Hut!'},{s:'Loni',cam:'Loni',t:'Der nächste sitzt tiefer.'}]},
+    {id:'fenja',on:'meet',hero:'Fenja',say:[{s:'Fenja',cam:'Fenja',t:'Du bist der, der so laut ist. Die Tiere kriegen Kopfweh von deiner Säge.'},{s:'Juli',t:'Die Tiere?'}]},
+    {id:'fell',on:'mine',kind:'wood',each:1,rep:1,fell:3},/* jedes Sägewerk beim ersten Besetzen: der Wald ringsum wird Wiese */
+    {id:'saege',on:'mine',kind:'wood',say:[{t:'Die Säge kreischt, und rundherum wird es hell. Wo gestern Wald war, steht Juli jetzt in der Sonne.'}]},
+    {id:'julebaer',on:'mine',kind:'wood',count:4,say:[{s:'Julebär',brief:1,t:'Juli,\n\nich hör, du hast Arbeit. Das freut mich. Ich hör auch, wo. Das freut mich weniger.\n\nIm Bannwald wohnt jemand. Frag sie, bevor du weitermachst. Sie beißen nicht. Meistens.\n\nDein Julebär'}]},
+    {id:'sieg',on:'hold',kind:'wood',done:['saegen'],win:1,say:[{s:'Die Salzgräfin',brief:1,t:'Ordentliche Arbeit. Der Bannwald war aber nur die Probe.\n\nAm Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Keine Fragen!'},{s:'Juli',t:'Schon wieder „Keine Fragen“. Langsam frag ich mich was.'}]}]},
+  /* Kapitel II: Westen der Karte „Berchtesgadener Land“. Juli (Computer, mit seiner Entwicklung aus Kapitel I) fällt am Pass Hallthurm den Wald und bleibt dort (aiZone);
+     das Heer der Gräfin steht ab Tag 9 auf der Straße von Bad Reichenhall und rückt jeden Tag näher (marsch) – ist es am Lager, ist die Mission verloren (days). */
+  {n:'Lina und der Holzfäller',map:'bgl',seed:2102,rect:[5,17,36,50],lv:7,dev:['Lina'],use:['Juli'],uniqArts:1,raben:23,days:15,bauMax:{d:3,u:3,mage:1},aiZone:{1:[11,23,24,34]},
+   d:'Am Untersberg fällt ein Holzfäller den Wald der Raben. Lina soll mit ihm reden – bevor das Heer der Gräfin kommt.',
+   goals:{juli:'Schlage Juli, bevor das Heer der Gräfin sein Lager erreicht (in {tage})'},goalAt:{juli:'Holzfällerlager'},
+   pals:{'Lina':{t:['raben'],why:'die Raben vom Untersberg suchen Schutz'}},
+   pl:[{hero:'Lina',fac:'elves',town:'Berchtesgaden'},{hero:'Juli',fac:'kingdom',town:'Salzburg',ai:1,team:2,diff:'normal',res:{gold:2000,wood:5,ore:5,crystal:0}}/* Salzburg liegt außerhalb: Juli bekommt das Holzfällerlager */,{hero:'Die Salzgräfin',fac:'kingdom',town:'Bad Reichenhall',ai:1,team:2,idle:1}],
+   towns:{'Bad Reichenhall':{zu:1},Bischofswiesen:{fac:'kingdom'}},
+   add:[{type:'town',key:'Holzfällerlager',name:'Holzfällerlager',owner:1,f:'kingdom',cap:1,at:[21,29],b:{tavern:1},gar:[['spear',12],['bow',6]]},
+    {type:'mon',t:'raben',nur:0,n:12,at:[25,40]},{type:'mon',t:'raben',nur:0,n:12,at:[20,38]},{type:'mon',t:'raben',nur:0,n:14,at:[26,35]},{type:'mon',t:'raben',nur:0,n:14,at:[15,33]},{type:'mon',t:'raben',nur:0,n:16,at:[16,25]},{type:'mon',t:'raben',nur:0,n:16,at:[22,25]}],
+   h:[{n:'Juli',owner:1,at:'Holzfällerlager',lv:5,army:[['spear',26],['bow',13],['eagle',2]]},{n:'Die Salzgräfin',at:[12,23],stay:1,lv:12,army:[['spear2',300],['bow2',200],['sword2',120],['lancer2',60],['seraph',12]]}],
+   marsch:{hero:'Die Salzgräfin',ab:9,weg:[[12,23],[13,24],[15,26],[16,27],[17,28],[18,29],[20,29]]},
+   lateSay:[{s:'Der Knappe',t:'Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.'}],
+   ev:[{id:'start',on:'start',goal:['juli'],say:[{s:'Der Knappe',t:'Ich zähle. Ich zähle noch einmal. Dreiundzwanzig. Das ist nicht gut. In tausend Jahren hat nie einer gefehlt.'},
+     {s:'Leo',brief:1,cam:'Lina',t:'Lina,\n\ndie Alten streiten noch, ob wir uns einmischen dürfen. Bis die fertig sind, steht am Untersberg kein Baum mehr.\n\nDu redest doch so gern mit Fremden. Am Untersberg steht einer mit einer Axt.\n\nRed mit ihm. Wenn er noch mehr meiner Raben vertreibt, komme ich ins Tal. Aber nicht zum Reden.\n\nLeo'},
+     {s:'Lina',t:'Ein Fremder mit Axt. Endlich mal wieder Besuch.'}]},
+    {id:'raben',on:'join',t:'raben',say:[{s:'Lina',t:'Kommt mit, ihr Schwarzen. Ich bring euch zu Leo, da seid ihr sicher.'}]},
+    {id:'axt1',on:'day',day:3,fell:2,fellAt:[21,29]},{id:'axt2',on:'day',day:6,fell:3,fellAt:[20,28]},{id:'axt3',on:'day',day:9,fell:4,fellAt:[19,27]},{id:'axt4',on:'day',day:12,fell:5,fellAt:[18,27]},/* Juli fällt den Wald um sein Lager */
+    {id:'heer',on:'day',day:9,say:[{cam:'Die Salzgräfin',t:'Staub über der Straße von Reichenhall. So viele Lanzen hat Lina in dreihundert Jahren nicht gesehen. Wenn die hier sind, ist es vorbei. Bis dahin muss der Holzfäller zuhören.'}]},
+    {id:'sieg',on:'beat',hero:'Juli',done:['juli'],win:1,say:[{s:'Juli',cam:'Lina',t:'Aua! Halt. Wer bist jetzt du?'},{s:'Lina',t:'Ich bin die Lina. Du bist wohl der Juli. Du fällst gerade unseren Wald.'},{s:'Juli',t:'Ich fäll, was man mir anschafft. Das ist ein ehrliches Handwerk.'},
+     {s:'Lina',t:'Das glaub ich dir. Du machst es sogar sehr gut. Schau, der da war vierhundert Jahre alt.'},{s:'Juli',t:'…'},{s:'Lina',t:'Der daneben sechshundert. In dem Wald nisten die Raben vom Untersberg. Alle vierundzwanzig.'},
+     {s:'Juli',t:'Raben. Wegen Raben das ganze Theater?'},{s:'Lina',t:'Frag deinen Julebär, was passiert, wenn sie nicht mehr fliegen.'},{s:'Juli',t:'… Der hat mir geschrieben. Ich hab’s nicht fertig gelesen.'},
+     {s:'Der Knappe',t:'Juli legte die Axt weg. Doch es war zu spät. Am nächsten Morgen kam das Heer der Gräfin, und Holzfäller gibt es wie Sand am Inn.\n\nAm Abend stand am Untersberg kein Wald mehr. Neun Raben flogen in den Zauberwald, zu einer Elfe, vor der sich sogar die Gräfin gefürchtet hätte.\n\nNeun übrig. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.'}]}]},{n:'Die Wette',todo:1},{n:'Der Bart des Kaisers',todo:1},{n:'Der Kaiser räumt auf',todo:1},{n:'Davids Lehre',todo:1},{n:'Die Schlacht am Birnbaum',todo:1}]};
 CAMP.tut={n:'Tutorial',tut:1,d:'Julebär zeigt dir in sechs kurzen Abschnitten, worauf es im Chiemgau ankommt. Dauert etwa zehn Minuten.',cast:CAMP.maibaum.cast,
  epi:[{s:'Julebär',brief:1,t:'Servus Juli,\n\ndas Wichtigste kannst du. Ein paar Kniffe für unterwegs:\n\n• Schützen brauchen Abstand: Neben einem Gegner schießen sie nicht.<br>• Magiergilde und Schreine lehren neue Zauber.<br>• Fehlt Holz oder Erz? Der Marktplatz tauscht.<br>• Kapitulieren kostet Gold, rettet aber die Armee.<br>• In der ersten Woche ist deine Stadt meist sicher vor Gegnern.\n\nDer Rest ist Übung.\n\nDein Julebär'},{s:'Juli',t:'Jetzt haben wir uns aber ein Bier verdient, oder?'}],
  ms:[{n:'Julebärs Schule',winPic:'tut-sieg',/* Siegbild im Enddialog und auf der Tutorialseite */seed:4101,rect:TUT_RECT,clear:TUT_CLEAR,diff:'easy',d:'Laufen, kaufen, bauen, kämpfen – und am Ende wartet Heinz vom Stein.',

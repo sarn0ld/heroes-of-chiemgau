@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Einheiten: Ganzkörper von Kopf bis Fuß, Blick und Bewegung nach rechts, anatomisch korrekt (zwei Arme, zwei Beine, fünf Finger je Hand), dynamische, gut lesbare Haltung, die Figur füllt etwa 85 % der Bildhöhe.
+
+Bilder:
+1. wetterruferin_a — Wetterruferin der Bergelfen (mächtige Zauberin, Fernkampf mit Blitzen): hochgewachsene Elfe mit wehendem Haar hebt einen knorrigen Stab aus Zirbenholz mit einem großen Bergkristall, um den Kristall kleine Gewitterwolken und verästelte silberweiße Blitze, langer Lodenmantel in Steingrau mit Enzianblau gefüttert, Federkragen aus Rabenfedern.
+2. wetterruferin_b — Wetterruferin der Bergelfen (mächtige Zauberin, Fernkampf mit Blitzen): ältere, strenge Elfe mit silbernem Stirnreif schwebt eine Handbreit über dem Boden, beide Hände erhoben, zwischen den Händen ein Wirbel aus Schneekristallen, Föhnwind und Blitzen, weiter Umhang aus Flechten und grauem Loden, der im Sturm flattert.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

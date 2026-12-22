@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Das Volk der Bergelfen (gilt für alle Bergelfen-Bilder): schlanke, stolze Elfen mit spitzen Ohren aus den bayerischen Alpen, im Berggewand: Loden und Leinen in Moosgrün, Steingrau und Naturweiß, Hirschhornknöpfe, gestickte Edelweiß- und Enzianblüten, Schmuck aus Silber und Bergkristall (kein Gold), dazu Federn, Flechten, Moos und Rinde. Einzelne Akzente in Enzianblau. Ernst und würdevoll, zornig entschlossen, nicht niedlich, nicht verspielt. Keine blau-weißen Rauten, keine Wappen, keine Lederhosen-Folklore. Magie zeigt sich als silbrig-weißes Leuchten wie Mondlicht auf Schnee.
+
+Heldenporträts: Brustbild, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund.
+
+Bilder:
+1. heldin_bergmagierin_b — Junge Bergmagierin der Bergelfen (andere Fassung), übermütig, frech und furchtlos: spitze Ohren, kurzes zerzaustes weißblondes Haar mit einer Strähne in Enzianblau, Sommersprossen, breites herausforderndes Grinsen, hochgeschlossene Lodenjacke in Steingrau mit Edelweißstickerei, eine Rabenfeder hinter dem Ohr, zwischen ihren Fingern knistert silberweißes Licht.
+2. held_hueter_b — Junger Hüter der Bergelfen (andere Fassung), tapfer, ruhig, verlässlich: spitze Ohren, breite Schultern, kurzer dunkelblonder Bart, wettergegerbtes Gesicht, moosgrüner Lodenumhang mit Kapuze, Brustschutz aus Rinde und Silber, in der Hand ein Speer mit Kristallspitze, an der Schulter lehnt der Kopf einer weißen Gams.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,14 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder stammen aus demselben Spiel. Übernimm von ihnen NUR Malstil, Detailtiefe, Lichtstimmung und die Größe des Motivs im Bild – nicht Kleidung, Farben oder Figur.
+
+Stadtbilder: eine kleine Siedlung als rundliche Insel-Vignette von schräg oben gesehen, wie die beigefügten Stadtbilder (gleiche Größe, gleiche Art von Ausschnitt, rundum weich auslaufend, transparenter Hintergrund). Viele liebevolle Details, keine Menschen im Vordergrund, keine Schrift.
+
+Bilder:
+1. hallein — Hallein: alte Salzstadt an einem breiten Fluss (Salzach), dicht gedrängte hohe Bürgerhäuser mit bunten Fassaden, Salzstadel und Sudhaus mit rauchenden Schloten, Salzfässer am Kai, Kirchturm, eine Brücke, dahinter ein bewaldeter Berg mit Stolleneingang.
+2. bischofswiesen — Bischofswiesen: kleines Bauerndorf in einem weiten Wiesental der Alpen, ein paar breite Bauernhöfe mit flachen Schindeldächern und Blumenbalkonen, Heustadel, Viehweide mit Zaun, kleine Kapelle mit Zwiebelturm, Obstbäume.
+3. marktschellenberg — Marktschellenberg: kleines Marktdorf in einem engen Bergtal an einem rauschenden Fluss, Häuser dicht am Ufer, ein Marktplatz mit Brunnen, eine überdachte Holzbrücke, Mühle mit Wasserrad, steile Waldhänge dahinter.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
