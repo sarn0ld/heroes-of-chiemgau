@@ -255,3 +255,4 @@ python3 tools/bilder-klein.py
 - Kampagne 2, Kapitel IV: Erzählbilder `kampagne/raben-berg-4`, `kampagne/raben-bart` (Auftrag `n6`), Porträt `helden/der-kaiser` (Auftrag `hk36`, Fassung a).
 - Kampagne 2, Kapitel V: Einheit `einheiten/bergritter` (Ritter des Berges, Auftrag `eu15`, Fassung a mit Flügellanze), Erzählbilder `kampagne/raben-wach`, `kampagne/raben-birnbaum` (Auftrag `n7`).
 - Kampagne 2, Kapitel VI: Erzählbild `kampagne/raben-still` (Auftrag `n8`); Lehrmeisterinnen als Kartenobjekte `objekte/lehre-laura|leo|mutter` (Kopien der Porträts).
+- Kampagne 2, Kapitel I: `helden/juli-hut` (Juli mit Trachtenhut und Gamsbart, Auftrag `hk37`, Fassung a) – nur als Porträt in Kapitel I, bis Loni den Hut herunterschießt.

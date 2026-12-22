@@ -1979,7 +1979,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'d89fe35b',1:'65291562',2:'fa28bcf2',3:'e3bbd613',4:'d2f35fab',5:'217fa473',6:'bb580141',7:'69e777a'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'d89fe35b',1:'881a1f32',2:'fa28bcf2',3:'e3bbd613',4:'d2f35fab',5:'217fa473',6:'bb580141',7:'69e777a'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
   UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
@@ -2038,6 +2038,11 @@ T('eingabe: liegt ein Ziel hinter Wächtern, führt der angezeigte Weg bis zu de
   let fels=-1;for(let i=0;i<G.W*G.H&&fels<0;i++)if(G.terr[i]==='mount'&&!objAt(i))fels=i;o.fels=wegSperre(h,fels,P);
   campSay=_cs;return o});
  eq(r.direkt,true,'der Gamsbart ist vom Start aus nicht direkt erreichbar');eq(r.sperre,'true,true,true','es gibt einen erreichbaren Wächter auf dem Weg');eq(r.fels,-1,'mitten im Fels: kein Weg')});
+T('raben: Kapitel I – Juli trägt den Hut der Gräfin im Porträt, bis Loni ihn herunterschießt; in anderen Kapiteln und im freien Spiel bleibt sein Bild wie immer',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');closeModal();const _cs=campSay;campSay=async()=>{};campStart('raben',1);for(let i=0;i<60&&!G.camp.fired.includes('start');i++)await sleep(50);const ju=G.heroes.find(h=>h.name==='Juli'),lo=G.heroes.find(h=>h.name==='Loni'),o={};
+  o.vor=[heroKey(ju),campPic({s:'Juli'},60).includes('juli-hut'),heroKey(lo)].join();await campEv('meet',{h:ju,e:lo});o.nach=[heroKey(ju),campPic({s:'Juli'},60).includes('juli-hut')].join();
+  campStart('raben',2);for(let i=0;i<60&&!G.camp.fired.includes('start');i++)await sleep(50);o.zwei=heroKey(G.heroes.find(h=>h.name==='Juli'));campSay=_cs;G.camp=null;o.frei=heroKey({name:'Juli'});localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');return o});
+ eq(r.vor,'h_juli-hut,true,h_loni','vor Loni: mit Hut, auch im Dialog');eq(r.nach,'h_juli,false','nach Lonis Schuss: ohne Hut');eq(r.zwei,'h_juli','Kapitel II');eq(r.frei,'h_juli','ohne Kampagne')});
 T('raben: Kapitel I – Bannwald mit sechs Sägewerken der Elfen, Waldlager, drei Wächterinnen und Tieren; alles hinter Wald, bis das erste Sägewerk fällt; geschlagene Wächterinnen kehren zurück; Taverne ohne Figuren der Geschichte',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;const fp=()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
   campBuild('raben',1,{});const a=JSON.stringify(G),f=fp();campBuild('raben',1,{});const o={same:a===JSON.stringify(G),f,W:G.W,H:G.H},N=G.W*G.H,M=CAMP.raben.ms[1];

@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist das Heldenporträt von Juli (Holzfäller mit Bart und kariertem Hemd). Dieses Bild soll so GENAU wie möglich erhalten bleiben: dieselbe Person, dasselbe Gesicht, derselbe Bart, dieselbe Kleidung, Haltung, Blickrichtung, derselbe Malstil, dasselbe Licht, derselbe Bildausschnitt und dieselbe Größe im Bild, freigestellt vor leerem (transparentem) Hintergrund.
+
+Einzige Änderung: Juli trägt einen edlen bayerischen Trachtenhut („Seppelhut“): dunkelgrüner Filzhut mit schmaler Krempe, geflochtener Kordel und einem großen, buschigen GAMSBART (aufrechter Haarbusch aus dunklem Gamshaar mit hellen Spitzen) an der Seite. Der Hut sitzt etwas zu fein auf dem Holzfällerkopf – er ist sichtlich stolz darauf. Der Hut muss vollständig im Bild sein (falls nötig die Figur minimal kleiner setzen, nichts abschneiden).
+
+Bilder:
+1. juli_hut_a — wie beschrieben.
+2. juli_hut_b — wie beschrieben, der Gamsbart noch etwas größer und der Hut leicht schief.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

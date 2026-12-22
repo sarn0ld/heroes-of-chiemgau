@@ -189,6 +189,13 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Norden (Magischer Pfeil bei 42/27, Blitzschlag bei 35/19), ein dritter versteckt im Südosten (Inferno, 48/47), ein Brunnen im Süden (Gamsbrunnen, 40/48), die Brücke bei Hallein
   führt drei Felder weit bis in den Wald am Ostufer. Truppen unverändert (der Vorschlag „mehr Ghule“ bleibt in Reserve).
 - **Vorschau:** In einer versteckten Kampagne ist auf der Vorschau jedes gebaute Kapitel direkt offen (`campOffen`; Wunsch des Spielers); auf der Hauptadresse und in der ersten Kampagne gilt die Reihenfolge.
+- **Vierte Runde Rückmeldung (22.12.2026):** Prolog: alle Kreaturen der Karte stehen wieder (auch der Bär am Gipfelkreuz; Spieler: sonst zu leicht), im Norden nur noch der Magische
+  Pfeil (Blitzschlag gibt es unten links von der Karte, Inferno unten rechts, Brunnen im Süden). p4: Fenja sagt jetzt „Wie könnte ich da ja sagen?“; a2 (Stefans Brief): „Lass den
+  Hofmaler ein Bild malen.“ – beides in `GEWAEHLT.md` nachgezogen. **Weg bis zum Wächter** (`wegSperre`, überall im Spiel): tippt man ein Ziel an, das nur hinter Kreaturen oder einem
+  feindlichen Helden liegt, führt der Weg zum ersten, der ihn versperrt, mit Hinweis; „Dorthin führt kein Weg“ bleibt für wirklich Unerreichbares. **Brückenköpfe** (`raster-bauen.py`):
+  Brücke ist nur noch, was quer Wasser neben sich hat; Enden an Land sind Weg/Pflaster, dahinter Erde, wo nichts anschloss (alle Fingerabdrücke der Karte neu). **Kapitel I:** bei
+  Siegsdorf fällt ein Wegfeld weg (kein Viereck mehr; nur per `raster` in der Mission), **Juli trägt im Porträt den Hut der Gräfin, bis Loni ihn herunterschießt** (`bild:{Juli:{pic,bis}}`,
+  `campBild`, Bild `helden/juli-hut`).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
