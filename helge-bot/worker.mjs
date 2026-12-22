@@ -5,7 +5,7 @@
 // (dieselbe Antwort, die Wolpi im Einzelchat gäbe, aber nicht gesendet) – so kann er alles, was Wolpi kann, und erzählt es nur kürzer.
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather, eigener Bot), REPORT_KEY (Leseschlüssel der Spielberichte).
 import {index,suche} from './suche.mjs';
-import {ANWEISUNG,HELGE_NEU,satz,anrede} from './persona.mjs';
+import {ANWEISUNG,HELGE_NEU,satz,anrede,ANREDEN,WEISSNICHT,andresEmoji} from './persona.mjs';
 import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
@@ -43,7 +43,7 @@ export const frageAus=t=>String(t||'').replace(/^\/\w+(@\w+)?\s*/,'').replace(/^
 /* Was Wolpi zu der Frage sagen würde: seine Antwort im Einzelchat, abgefangen statt gesendet. Nur Antworten mit Inhalt aus dem Archiv zählen
    (Bericht, Stand, wer wann gespielt hat, Neues, Bestmarken, Statistik …) – Geplauder, Witze, „nicht verstanden“ und seine Sätze über sich selbst nicht. */
 const ohneHtml=s=>String(s||'').replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,(m,u,t)=>t.replace(/<[^>]+>/g,'').trim()===u?u:t+' ('+u+')').replace(/<br\s*\/?>/g,'\n')   /* Links behalten: „Text (Adresse)“ */.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-export const WOLPI_JA=/^(analyse|archiv|bester|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas|bug|wunsch)(:|$)/;   /* bug/wunsch: Wolpis Code legt Fehler und Wünsche auf den Zettel (w:zettel, über /log) */   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
+export const WOLPI_JA=/^(analyse|archiv|bester|woche|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas|bug|wunsch)(:|$)/;   /* bug/wunsch: Wolpis Code legt Fehler und Wünsche auf den Zettel (w:zettel, über /log) */   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
 export async function frageWolpi(env,M,chat,frage,links){const out=[],lk=[];   /* links: hier landen Wolpis Knöpfe mit Adresse („Ganzer Bericht“) */
@@ -56,7 +56,7 @@ export async function frageWolpi(env,M,chat,frage,links){const out=[],lk=[];   /
 
 /* Antwort des Modells aufräumen: kein Markdown, nicht zu lang */
 export function glatt(s){s=String(s||'').replace(/\s*\(Anrede[^)]*\)/gi,'').replace(/\[Hinweis[^\]]*\]/g,'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*?|__|^#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
-  s=s.replace(/\s*\((?:Kollege|Alter|mein Lieber|Digger|Diggie|Meister|Chef|Freundchen)\)/gi,'');{const t=[];const ABK=/(\d\.|\b(?:Nr|z|B|u|d|ca|bzw|usw|vgl|St|Std|max|min|evtl)\.|(?:^|\s)\p{L}\.)$/u;   /* „Nr. 5“, „am 11.12.“, „z. B.“ sind kein Satzende */
+  s=s.replace(new RegExp('\\s*\\((?:'+ANREDEN.join('|')+'|Knecht Rödrecht)\\)','gi'),'');{const t=[];const ABK=/(\d\.|\b(?:Nr|z|B|u|d|ca|bzw|usw|vgl|St|Std|max|min|evtl)\.|(?:^|\s)\p{L}\.)$/u;   /* „Nr. 5“, „am 11.12.“, „z. B.“ sind kein Satzende */
   for(const x of s.split(/(?<=[.!?…])\s+/))if(t.length&&(!/\p{L}/u.test(x)||ABK.test(t[t.length-1])))t[t.length-1]+=' '+x;else t.push(x);if(t.length>3)s=t.slice(0,3).join(' ')}   /* höchstens drei Sätze, Anrede in Klammern weg */
   if(s.length>500){const c=s.slice(0,500),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));s=p>80?c.slice(0,p+1):c+'…'}return s}
 const textVon=r=>!r?'':typeof r==='string'?r:r.response!=null?(typeof r.response==='string'?r.response:JSON.stringify(r.response)):r.choices&&r.choices[0]?(r.choices[0].message&&r.choices[0].message.content)||r.choices[0].text||'':r.result?textVon(r.result):'';
@@ -78,7 +78,7 @@ export async function denke(env,frage,verlauf,opt={}){
   const ich='DEINE NEUERUNGEN (nur auf Nachfrage, neueste zuerst): '+HELGE_NEU.map(([d,x])=>'am '+dat(d)+' '+x).join(' · ')+'\n\nHEUTE ist der '+heute.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Europe/Berlin'})+'.';
   const messages=[{role:'system',content:ANWEISUNG+'\n\n'+ich+'\n\n'+kontext}];
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
-  const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*16)),zu=an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]';
+  const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*ANREDEN.length*2)),wn=WEISSNICHT[(opt.nr!=null?opt.nr:Math.floor(Math.random()*WEISSNICHT.length))%WEISSNICHT.length],zu=(an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]')+'\n[Nur falls du die Antwort nicht weißt, sag es diesmal etwa so: „'+wn+'“]'+(opt.knecht?'\n[„Knecht Rödrecht“ ist ein Spitzname aus der Gruppe'+(opt.knecht==='selbst'?' für dein Gegenüber – die Person heißt bei dir so':'')+'. Eine Figur im Spiel ist er nicht; erfinde nichts dazu und kündige ihn nicht an.]':'');
   const vorher=opt.chat?'\n\n[Zuletzt im Gruppenchat, nur zum Verständnis, nicht zitieren:]\n'+String(opt.chat).slice(-1500):'';
   const mt=opt.mit?'\n\n[Mitgelesen: Diese Nachricht kam direkt nach deiner letzten Antwort, ohne deinen Namen. Meistens reagiert sie auf dich – dann antworte ganz normal (Beispiel: du sagst „flauschig bin ich nicht“, jemand schreibt „Eine flauschige Echse?!“ → du antwortest). Nur wenn sie offensichtlich nichts mit dir zu tun hat, weil die anderen untereinander über Alltag reden oder jemand anderen meinen (Beispiel: „Bringst du Milch mit?“), antworte genau mit einem Gedankenstrich: —]':'';
   const bz=opt.bezug?'\n\n[Die Frage antwortet auf diese Nachricht'+(opt.bezugVon?' von '+opt.bezugVon:'')+' – darauf bezieht sie sich (ein Witz von Wolpi: kurz und trocken erklären, worin die Pointe liegt):]\n„'+String(opt.bezug).slice(0,600)+'“':'';
@@ -119,6 +119,13 @@ async function ichName(env,M){if(env.BOT_NAME)return env.BOT_NAME;let n=M&&await
    Helge ist in der Gruppe Admin und bekommt jede Nachricht. Er merkt sich die letzten (CHAT_N, höchstens CHAT_ZEIT alt; ohne Namen, Personen nur nummeriert),
    damit er versteht, worauf sich eine Frage bezieht. Nach jeder eigenen Antwort hört er MIT_N Nachrichten bzw. MIT_ZEIT lang mit: das Modell entscheidet,
    ob die Nachricht ihn meint (dann antwortet es) oder nicht (dann nur „—“, Helge bleibt still). Nicht mitgelesen: an Wolpi, Antworten an andere, Befehle. */
+export const MIT_FOLGE=2;   /* so oft hintereinander antwortet er ungerufen, dann erst wieder, wenn man ihn anspricht (Wunsch des Spielers, 12/2026) */
+/* Reaktionen, auf die niemand eine Antwort erwartet: „ok“, „nice“, 😂 – dafür wird das Modell gar nicht erst gefragt. „Schnauze“ beendet das Mithören. */
+export const NUR_REAKTION=t=>!/[\p{L}\p{N}?]/u.test(t)||/^[^\p{L}\p{N}]*(?:o?k(?:ay|i|e)?|oke|nice|cool|ah+|a?ha+|oh+|hm+|m+h+m*|(?:ha){2,}h?|(?:hi){2,}|lol|rofl|krass|wow|gut|na gut|passt|top|geil|stark|endlich|alter|danke|jo|joa|aha ok|ah ok|ok cool)[^\p{L}\p{N}?]*$/iu.test(t);
+export const SEI_STILL=/schnau(?:z|tz)e?(?![a-zäöüß])|(?:halt|haltet)[^.!?]{0,15}(?:klappe|mund|maul|rand|fresse)|sei (?:mal |jetzt |bitte |endlich )?(?:still|leise|ruhig)|^\s*(?:ruhe|klappe|psst*)[\s!.]*$/i;
+/* Kleiner Gag (Wunsch des Spielers, 12/2026): Eine Person heißt bei Helge „Knecht Rödrecht“. Wer das ist, steht nur als Nummer in seinem Gedächtnis (nie im Repo).
+   Merken: auf eine Nachricht der Person antworten mit „Helge, das ist Knecht Rödrecht“ – oder sie sagt selbst „Helge, ich bin Knecht Rödrecht“ (gilt nur, solange noch niemand so heißt). */
+const RDR='knecht\\s+r(?:ö|oe)drecht',KNECHT=new RegExp(RDR,'i'),KNECHT_ICH=new RegExp('(?:^|[^\\p{L}])(?:ich bin|bin ich|ich heiße)(?:\\s+(?:doch|ja|der|wirklich|echt|jetzt|auch))*\\s+'+RDR,'iu'),KNECHT_DAS=new RegExp('(?:das|er|dies|der)(?: hier)? (?:ist|heißt)(?:\\s+(?:doch|ja|der|jetzt|ab jetzt|unser))*\\s+'+RDR+'(?!\\s*\\?)','iu');
 export const MIT_N=3,MIT_ZEIT=5*60e3,CHAT_N=8,CHAT_ZEIT=15*60e3;
 const person=id=>'p'+(Math.abs(Number(id)||0)%99991);
 export function nachhoeren(msg,ich){const t=String(msg.text||'').trim(),rm=msg.reply_to_message;
@@ -133,9 +140,11 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   const M=merk(env),ich=await ichName(env,M),grp=!!(msg.chat&&msg.chat.type!=='private'&&msg.text&&!(msg.from&&msg.from.is_bot));
   const davor=grp&&M?((await M.lies('chat:'+msg.chat.id))||[]).filter(x=>jetzt-x.t<CHAT_ZEIT):[];
   if(grp&&M)await mitschreiben(M,msg.chat.id,{t:jetzt,v:person(msg.from&&msg.from.id),q:String(msg.text).trim().slice(0,300)},jetzt);
-  let mit=false;
+  let mit=false,folge=0;   /* folge: wie oft er schon ungerufen hintereinander geantwortet hat */
   if(!gemeint(msg,ich)){if(!grp||!M)return null;const w=await M.lies('nach:'+msg.chat.id);
-    if(!w||jetzt-w.t>MIT_ZEIT||w.n>=MIT_N||!nachhoeren(msg,ich))return null;await M.schreib('nach:'+msg.chat.id,{t:w.t,n:w.n+1});mit=true}
+    if(!w||jetzt-w.t>MIT_ZEIT||w.n>=MIT_N||(w.f||0)>=MIT_FOLGE||!nachhoeren(msg,ich))return null;const t=String(msg.text).trim();
+    if(SEI_STILL.test(t)){await M.vergiss('nach:'+msg.chat.id);return null}if(NUR_REAKTION(t))return null;
+    await M.schreib('nach:'+msg.chat.id,{t:w.t,n:w.n+1,f:w.f||0});mit=true;folge=(w.f||0)+1}
   const chat=msg.chat.id,privat=msg.chat.type==='private',raw=String(msg.text||'').trim();
   const sende=(text,kn)=>tg(env,'sendMessage',Object.assign({chat_id:chat,text,link_preview_options:{is_disabled:true}},kn&&kn.length?{reply_markup:{inline_keyboard:[kn.slice(0,1)]}}:{},privat?{}:{reply_parameters:{message_id:msg.message_id,allow_sending_without_reply:true}}));
   if(!mit&&/^\/(start|hilfe|help)\b/i.test(raw)){await sende(satz('start'));return 'start'}
@@ -143,6 +152,9 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
   /* Antwort auf eine fremde Nachricht (Wolpis Witz, Bericht …): die gibt es als Bezug mit – andere Bots sieht Helge sonst nie, Telegram zeigt sie ihm nicht */
   const rm=msg.reply_to_message,bezug=rm&&!(rm.from&&rm.from.is_bot&&rm.from.username===ich)?String(rm.text||rm.caption||'').trim():'',bezugVon=bezug&&rm.from?(rm.from.is_bot?(/wolpi|bote/i.test((rm.from.first_name||'')+(rm.from.username||''))?'Wolpi':'einem Bot'):'jemandem im Chat'):'';
   if(!mit&&!bezug&&/(erkl[äa]r|versteh|kapier|check)[^.!?]{0,30}witz|witz[^.!?]{0,25}(erkl[äa]r|versteh|kapier|check)/i.test(frage)){await sende(satz('witzFehlt'));return 'witzFehlt'}
+  const wer=msg.from&&msg.from.id!=null?person(msg.from.id):'';let knecht=M&&await M.lies('knecht');
+  if(M&&!mit&&rm&&rm.from&&!rm.from.is_bot&&KNECHT_DAS.test(frage)){await M.schreib('knecht',person(rm.from.id));await sende(satz('knecht'));return 'knecht'}
+  if(M&&!knecht&&wer&&!rm&&KNECHT_ICH.test(frage)&&!/\?\s*$/.test(frage)){await M.schreib('knecht',wer);await sende(satz('knecht'));return 'knecht'}
   const ok_=!mit&&M&&/^bitte+\s*(sch(ö|oe)n|sehr)?\s*[!.🙏 ]*$/i.test(frage)&&await M.lies('offen:'+chat),bitte=!!(ok_&&jetzt-ok_.t<36e5);if(ok_&&!bitte)await M.schreib('offen:'+chat,null);if(bitte)frage=ok_.q;   /* „Bitte“ nach der Pause: die liegengebliebene Frage */
   const ok=await darf(M,chat,jetzt,bitte);if(ok!=='ok'){if(mit)return null;   /* mitgelesen: bei Grenze einfach still */if(ok==='zuviel'&&M)await M.schreib('offen:'+chat,{q:frage,t:jetzt});await sende(satz(ok,null,GRENZE_TAG,weiterUm(ok,jetzt)));return ok}
   if(bitte)await M.schreib('offen:'+chat,null);
@@ -152,11 +164,12 @@ export async function antworte(env,msg,jetzt){jetzt=jetzt||Date.now();
     if(!mit&&!wo&&verlauf.length&&((frage.split(/\s+/).length<=5&&/\?/.test(frage)&&/^(und|aber|auch|was ist mit|wie ist es mit|wie sieht'?s)\b/i.test(frage))||(frage.split(/\s+/).length<=9&&/^(nein|ne|nee|nö|doch|eher)\b|ich meine|meine ich|was ich mein|\b(das|die|der|den) wo\b|gemeint|weißt du (jetzt|nun)|\bden (letzten|vom|von|meine)|\bwar (der|das|die)\b/i.test(frage))))wo=await frageWolpi(env,M,chat,(verlauf.slice(-3).map(v=>v.q).join(' ')+' – '+frage).slice(-300),links);
     /* Kurze Nachfrage zu einer Auswertung von Wolpi („Wie schwer war da gestellt?“, „Gegen wen?“): mit dem Gespräch davor noch einmal an Wolpi – sonst erfindet das Modell die Antwort */
     if(!mit&&!wo&&verlauf.length&&verlauf[verlauf.length-1].w&&frage.split(/\s+/).length<=9&&/schwer|schwierig|stufe|leicht|brutal|fraktion|gegen wen|gegner|computer|welche karte|wie lange|wie viele tage|welche[mrn]? tag|gewonnen|verloren|niederlage|siege|brezen|held/i.test(frage))wo=await frageWolpi(env,M,chat,(verlauf.slice(-3).map(v=>v.q).join(' ')+' – '+frage).slice(-300),links);   /* mit den letzten Fragen zusammen: „Weißt du jetzt, was ich meine?“ nach „mein Berg-Spiel … 50 Tage?“ */   /* kurze Rückfrage („Und Kampagnen?“): Wolpi mit der Frage davor zusammen fragen – nur bei Anschlussfragen („Und …?“), nicht bei „Krass“ oder einer neuen Frage wie „Was kostet ein Vampir?“ */
-    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const r=await denke(env,frage.slice(0,500),verlauf,{wolpi:wo,anrede:anrede(nr),bezug,bezugVon,chat:chatText(davor.slice(-6)),mit});a=r.text;q=r.quellen;aw=[wo?'wolpi':'',r.von||''].filter(Boolean).join(' ')}
+    const nr=(M&&await M.lies('anrede:'+chat))||0;if(M)await M.schreib('anrede:'+chat,nr+1);const selbst=!!knecht&&knecht===wer,kn=selbst?(await M.lies('knechtNr'))||0:0;if(selbst)await M.schreib('knechtNr',kn+1);   /* ihn jedes zweite Mal so ansprechen, sonst ohne Anrede */
+    const r=await denke(env,frage.slice(0,500),verlauf,{nr,knecht:selbst?'selbst':KNECHT.test(frage)&&knecht?'ja':'',wolpi:wo,anrede:selbst?(kn%2?'':'Knecht Rödrecht'):anrede(nr),bezug,bezugVon,chat:chatText(davor.slice(-6)),mit});a=andresEmoji(r.text,verlauf.length?verlauf[verlauf.length-1].a:'');q=r.quellen;aw=[wo?'wolpi':'',r.von||''].filter(Boolean).join(' ')}
   catch(e){let n=GRENZE_TAG;try{const z=M&&await M.lies('zaehler');if(z&&z.n)n=z.n}catch(x){}a=satz(aufgebraucht(e)?'muede':'kaputt',null,n,weiterUm('muede',jetzt));   /* Kontingent früher leer: die echte Zahl nennen */aw='fehler:'+String(e&&e.message||e).slice(0,120)}
   if(mit&&(aw.startsWith('fehler')||/^[\s—–\-.…]*$/.test(a)||/^\s*—/.test(a))){await notiere(M,{t:jetzt,c:'g',q:frage.slice(0,300),a:'',x:'mit still'});return 'still'}   /* mitgelesen, aber nicht gemeint */
   await sende(a,/wolpi/.test(aw)?links:null);   /* Spielbericht: Knopf zum ganzen Bericht, wie bei Wolpi */
-  if(grp&&M&&!aw.startsWith('fehler')){await mitschreiben(M,chat,{t:jetzt,v:'Helge',q:a.slice(0,300)},jetzt);await M.schreib('nach:'+chat,{t:jetzt,n:0})}   /* danach ein paar Nachrichten mithören */
+  if(grp&&M&&!aw.startsWith('fehler')){await mitschreiben(M,chat,{t:jetzt,v:'Helge',q:a.slice(0,300)},jetzt);await M.schreib('nach:'+chat,{t:jetzt,n:0,f:folge})}   /* danach ein paar Nachrichten mithören */
   if(M){if(!aw.startsWith('fehler'))await M.schreib(fk,verlauf.concat([Object.assign({t:jetzt,q:frage.slice(0,300),a:a.slice(0,400)},/wolpi/.test(aw)?{w:1}:{})]).slice(-VERLAUF_N));await notiere(M,{t:jetzt,c:privat?'p':'g',q:frage.slice(0,300),a:a.slice(0,400),w:q.slice(0,6),x:(mit?'mit ':'')+aw})}
   return 'antwort'}
 

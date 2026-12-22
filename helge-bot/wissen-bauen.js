@@ -14,6 +14,8 @@ const CODE_WORT={'Daten':'Werte Tabellen','Helden':'Held Erfahrung Stufe Eigensc
 /* Zeilen mit diesen Wörtern fliegen raus, auch in erlaubten Abschnitten */
 const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|repMeta|devInfo|uid\b|kk_|tutOn|tut[A-Z]|camp[A-Z]|CAMP|G\.camp/;
 
+/* Codezeilen über ein noch verstecktes Volk */
+const NEUES_VOLK=/elves|[Ee]lfe|\bel:1|\.el\b|berg(?:Zauber|ritter|elf|geist)|aiBerg|SPE\b|mage3|raben|Raben|zirbe|gamsbart|enzian|Untersberg/;
 (async()=>{
   const b=await chromium.launch(),pg=await b.newPage();
   await pg.goto('file://'+DATEI);
@@ -23,6 +25,11 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
     let d=null,weg=new Set(),neu=new Set();const fertig=()=>{for(const k of neu)if(!weg.has(k))DAT[k]=d;weg=new Set();neu=new Set()};   /* steht ein Eintrag in alter und neuer Zeile, war er schon da */
     for(const l of log.split('\n')){if(l.startsWith('@@20')){fertig();d=l.slice(2,12);continue}if(!/^[+-]/.test(l)||/^(\+\+\+|---) /.test(l))continue;for(const m of l.matchAll(/\[(\d+),("(?:[^"\\]|\\.)*")\]/g))(l[0]==='+'?neu:weg).add(m[1]+'|'+JSON.parse(m[2]))}
     fertig()}catch(e){console.warn('ohne Datum:',e.message)}
+  /* Noch nicht freigegebene Völker (FAC.….hid, 12/2026: Bergelfen aus Kampagne 2) kennt Helge nicht: Einheiten, Bergzauber, Gilde III und Aufgaben-Fundstücke vorher aus der (weggeworfenen) Seite nehmen.
+     Fällt „hid“ im Spiel weg, kommen sie von selbst ins Wissen. */
+  const VERSTECKT=await pg.evaluate(()=>{const H=Object.keys(FAC).filter(f=>FAC[f].hid);if(!H.length)return false;
+    for(const f of H){delete FAC[f];if(typeof BLD_F!=='undefined')delete BLD_F[f]}for(const T of [U,SP])for(const k in T)if(T[k].el)delete T[k];
+    if(!Object.values(FAC).some(F=>F.mageMax===3))delete BLD.mage3;for(const k of ['gamsbart','enzian','marmor'])delete ART[k];return true});
   const W=await pg.evaluate((DAT)=>{
     const txt=s=>{const e=document.createElement('div');e.innerHTML=String(s);return e.textContent.replace(/\s+/g,' ').trim()};
     const kost=c=>Object.entries(c||{}).map(([k,v])=>v+' '+((typeof RNAME==='object'&&RNAME[k])||k)).join(', ');
@@ -51,7 +58,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
       add('Gebäude '+B.n+(alias.length?' – '+alias.map(a=>a.split(': ')[1]).join(', '):''),`Gebäude ${B.n}${alias.length?' (heißt '+alias.join('; ')+')':''}: ${B.d||''}${k==='mage2'&&Object.values(FAC).some(F=>F.mageMax===1)?' (nicht bei der Horde)':''}${k==='mage1'&&Object.values(FAC).some(F=>F.mageMax===1)?' (bei der Horde nur 1 Zauber)':''}. Kosten: ${kost(B.cost)}${B.req&&B.req.length?'. Braucht vorher: '+B.req.map(r=>BLD[r]?BLD[r].n:r).join(', '):''}.`)}
     if(typeof DWC!=='undefined')add('Behausungen',`Behausungen gibt es je Einheitenstufe 1 bis 7. Stufe 1 und 2 stehen in jeder Stadt von Anfang an. Bauen kosten: ${DWC.map((c,k)=>k<2?'':'Stufe '+(k+1)+': '+kost(c)).filter(Boolean).join('; ')}. Jede Behausung braucht die der Stufe davor, Stufe 5 zusätzlich die Zaubergilde I, Stufe 7 die Zitadelle. Pro Tag kann in einer Stadt ein Gebäude gebaut werden. Der Ausbau einer Behausung erlaubt die aufgewertete Einheit.`);
     /* Behausungen je Fraktion mit Einheitennamen (im Spiel heißen sie „Behausung: <Einheit>“) */
-    for(const f in FAC){const F=FAC[f],L=townBuilds({f,b:{}}),nm=id=>{if(/^d\d$/.test(id))return 'Behausung '+U[F.units[+id[1]-1]].n;const x=L.find(y=>y.id===id);return x?x.n.replace(/^Behausung: /,'Behausung '):id};
+    for(const f in FAC){const F=FAC[f],altG=G;if(!G)G={camp:null,players:[]};/* ohne laufendes Spiel gefragt: townBuilds schaut nach der Kampagne */let L;try{L=townBuilds({f,b:{}})}finally{G=altG}const nm=id=>{if(/^d\d$/.test(id))return 'Behausung '+U[F.units[+id[1]-1]].n;const x=L.find(y=>y.id===id);return x?x.n.replace(/^Behausung: /,'Behausung '):id};
       add('Behausungen '+F.n,`Behausungen der Fraktion ${F.n} (im Spiel heißen sie „Behausung:“ und dann der Name der Einheit): ${F.units.map((u,i)=>{const d=i<2?null:L.find(x=>x.id==='d'+(i+1)),up=L.find(x=>x.id==='u'+(i+1));
         return 'Stufe '+(i+1)+' '+U[u].n+' – '+(d?'bauen kostet '+kost(d.cost)+(d.req&&d.req.length?', braucht '+d.req.map(nm).join(' und '):''):'steht von Anfang an')+(up?', Ausbau für '+U[UPG[u]].n+' kostet zusätzlich '+kost(up.cost):'')}).join('; ')}. Jede Woche wachsen neue Einheiten nach.`)}
     /* Brezen: Wolpis Note im Spielbericht (stammt aus telegram-bot/analyse.mjs, nicht aus dem Spiel) */
@@ -106,7 +113,8 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
       'MINEN pro Tag: '+MINEN.join(', ')+'. MARKT (Gold je Stück, kaufen/verkaufen): '+Object.entries(MKT).map(([k,[x,y]])=>RNAME[k]+' '+x+'/'+y).join(', ')+'.',
       'ZAUBER: '+Object.values(SP).map(S=>S.n+' (Stufe '+S.l+', '+S.cost+' Mana)').join(', ')+'.',
       'FÄHIGKEITEN: '+Object.values(SK).map(S=>S.n).join(', ')+'. ARTEFAKTE: '+Object.values(ART).filter(a=>!a.q).map(a=>a.n).join(', ')+'.',
-      'KARTEN: '+Object.keys(MAPN).map(k=>txt(MAPN[k])).join(', ')+'. HELDEN zum Auswählen: '+(DEF_NAMES.ally||[]).map(h=>h.split(' – ')[0]).join(', ')+'; Gegner u. a. '+(DEF_NAMES.enemy||[]).map(h=>h.split(' – ')[0]).join(', ')+'.'
+      'KARTEN: '+Object.keys(MAPN).map(k=>txt(MAPN[k])).join(', ')+'. '+
+       'HELDEN zum Auswählen: '+(DEF_NAMES.ally||[]).join('; ')+'. GEGNER: '+(DEF_NAMES.enemy||[]).join('; ')+'. UNTOTE ÖSTERREICHER (Karte „Haberer & Habsburger“): '+(DEF_NAMES.austria||[]).join('; ')+'.'
      ].join('\n\n'),'grund')}
     return out},DAT);
   await b.close();
@@ -115,7 +123,7 @@ const GEHEIM=/[Hh]elge|HELGE|REPORT|token|workers\.dev|localStorage|autoReport|r
   const weg=()=>{if(!stueck.length)return;const x=stueck.join('\n'),fn=[...x.matchAll(/function (\w+)|^\s*(\w+)\(\)?[^)]*\)\s*\{/gm)].map(m=>m[1]||m[2]).filter(f=>f&&!/^(if|for|while|switch|return|else|catch|function)$/.test(f)).slice(0,4);
     code.push({t:'Code '+ab+(fn.length?': '+fn.join(', '):'')+' ('+(CODE_WORT[ab]||'')+')',x,a:'code'});stueck=[];n=0};
   for(const z of zeilen){const m=z.match(/^\/\* -{5,} (.+?) -{5,}/);if(m){weg();ab=m[1].trim();continue}
-    if(!CODE_JA.includes(ab)||GEHEIM.test(z)||!z.trim())continue;
+    if(!CODE_JA.includes(ab)||GEHEIM.test(z)||(VERSTECKT&&NEUES_VOLK.test(z))||!z.trim())continue;
     for(let i=0;i<z.length;i+=1500){const t=z.slice(i,i+1500);if(n+t.length>1500)weg();stueck.push(t);n+=t.length}}
   weg();
   const alle=W.concat(code);

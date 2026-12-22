@@ -18,6 +18,7 @@ await T('wissen: Grundwissen da, kompakt, mit allen Einheiten',()=>{const g=W.fi
 await T('denke: Grundwissen bei jeder Frage dabei',async()=>{let got;await denke({AI:{run:async(m,b)=>{got=b;return {response:'x'}}}},'Hallo',[]);muss(got.messages[0].content.includes('GRUNDWISSEN')&&got.messages[0].content.includes('Bergriese'),'fehlt')});
 await T('denke: heutiges Datum, eigene Neuerungen und Datum der Spiel-Neuerungen',async()=>{let got;await denke({AI:{run:async(m,b)=>{got=b;return {response:'x'}}}},'Was ist neu?',[],{jetzt:Date.UTC(2026,11,12,10)});const c=got.messages[0].content;muss(/HEUTE ist der Samstag, 12\.12\.2026/.test(c),'Datum fehlt');muss(c.includes('DEINE NEUERUNGEN'),'eigene Neuerungen fehlen');muss(/Nr\. 1\d\d \(am \d+\.12\.2026\)/.test(c),'Datum der Neuerung fehlt')/* irgendeine der neuesten – eine feste Nummer rutschte mit neuen Einträgen aus der Liste */});
 await T('denke: „Wie stark ist der?“ nach mehreren Namen meint die zuerst genannte Einheit',async()=>{let got;await denke({AI:{run:async(m,b)=>{got=b;return {response:'x'}}}},'Wie stark ist der?',[{q:'Was ist die stärkste Einheit?',a:'Kaufbar: Erzengel, Urbehemoth und Geisterdrache. Bosse: Bergriese.'}]);muss(got.messages[got.messages.length-1].content.includes('gemeint ist wohl: Erzengel'),'nicht aufgelöst')});
+await T('wissen: nichts über die noch versteckten Bergelfen (beim Freigeben der Kampagne 2 diesen Test streichen)',()=>{const g=W.filter(e=>/bergelf|zirbensch|rabenschwarm|sternkammer|bergkönig|untersberger marmor/i.test(e.t+e.x));muss(!g.length,g.map(e=>e.t).join(', '))});
 await T('wissen: Stücke nicht zu groß',()=>{const g=W.filter(e=>e.a!=='grund'&&e.x.length>1600);muss(!g.length,'zu groß: '+g.map(e=>e.t).join(', '))});
 /* Suche: die Probefragen finden ihr Wissen */
 for(const f of FRAGEN){await T('suche: '+f.q,()=>{const r=suche(I,f.q),x=r.map(e=>e.t+' '+e.x).join('\n');
@@ -67,7 +68,7 @@ await T('anrede: reihum, jede zweite ohne, alle kommen dran',async()=>{const {an
 await T('fehler: Kontingent aufgebraucht erkannt',()=>muss(aufgebraucht(new Error('AiError: 4006: you have used up your daily free allocation of 10,000 neurons')),'nicht erkannt'));
 
 /* Ganzer Ablauf mit nachgebildetem Gedächtnis und Telegram */
-const gedaechtnis=()=>{const S=new Map();return {lies:async k=>S.has(k)?JSON.parse(JSON.stringify(S.get(k))):null,schreib:async(k,v)=>{S.set(k,JSON.parse(JSON.stringify(v)))},S}};
+const gedaechtnis=()=>{const S=new Map();return {lies:async k=>S.has(k)?JSON.parse(JSON.stringify(S.get(k))):null,schreib:async(k,v)=>{S.set(k,JSON.parse(JSON.stringify(v)))},vergiss:async k=>{S.delete(k)},S}};
 const tgNach=()=>{const L=[];return {L,f:async(u,o)=>{const b=JSON.parse(o.body);L.push([u.split('/').pop(),b]);return {json:async()=>({ok:true,result:{username:'HelgeBot'}})}}}};
 await T('ablauf: Frage → Antwort, Merkzettel ohne Absender',async()=>{const M=gedaechtnis(),t=tgNach(),env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'Sechzig Gold.'})}};
   const a=await antworte(env,m('Helge, was kostet ein Speerträger?',null,{from:{is_bot:false,id:42,first_name:'Hans'}}),Date.UTC(2026,11,12,12));
@@ -95,10 +96,26 @@ await T('mitlesen: Chat davor im Auftrag; nach einer Antwort drei Nachrichten mi
   antw='—';muss(await antworte(env,G('Was gibts heute zum Essen?',2),j+2e3)==='still','nicht gemeint → still');muss(gesendet()===1,'trotzdem gesendet');muss(got[1].includes('Mitgelesen'),'Hinweis fehlt');
   muss(await antworte(env,G('Wolpi, Analyse',2),j+3e3)===null,'an Wolpi mitgelesen');muss(await antworte(env,G('stimmt',2,{reply_to_message:{from:{is_bot:false,id:3},text:'x'}}),j+3e3)===null,'Antwort an andere mitgelesen');
   antw='Klar, Kollege.';muss(await antworte(env,G('Krass, echt jetzt?',1),j+4e3)==='antwort','Reaktion auf Helge');muss(gesendet()===2,'nicht gesendet');
-  antw='—';muss(await antworte(env,G('Haha',2),j+5e3)==='still','Fenster neu nach eigener Antwort');await antworte(env,G('na gut',2),j+6e3);await antworte(env,G('ok',2),j+7e3);
+  antw='—';muss(await antworte(env,G('Ich geh dann mal',2),j+5e3)==='still','Fenster neu nach eigener Antwort');await antworte(env,G('Holst du Brot?',2),j+6e3);await antworte(env,G('Ja mach ich',2),j+7e3);
   const n=got.length;muss(await antworte(env,G('noch was',2),j+8e3)===null&&got.length===n,'nach drei Nachrichten Schluss');
   muss(await antworte(env,G('später',2),j+4e3+MIT_ZEIT+1e3)===null,'nach fünf Minuten Schluss');
   muss(!JSON.stringify(M.S.get('chat:-9')).match(/"v":"?1"?[,}]/),'Kennung roh gespeichert');muss((M.S.get('log')||[]).some(e=>e.x==='mit still'),'still nicht im Merkzettel')});
+await T('mitlesen: ungerufen höchstens zweimal hintereinander, dann erst wieder auf Zuruf; „nice“, „ok“, 😂 ohne Modell; „Schnauze“ beendet es',async()=>{
+  const M=gedaechtnis(),t=tgNach();let j=Date.UTC(2026,11,22,9),n=0;const env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',BOT_NAME:'HelgeBot',AI:{run:async()=>{n++;return {response:'Jo.'}}}},G=(text,id)=>antworte(env,{text,chat:{id:-9,type:'supergroup'},from:{is_bot:false,id:id||1},message_id:1},j+=1e3);
+  muss(await G('Helge, wer bist du?')==='antwort');for(const q of ['Nice','ok','hmmm','😂','Haha','Endlich!'])muss(await G(q)===null,q);muss(n===1,'Modell für Reaktionen gefragt');
+  muss(await G('Was redest du da?')==='antwort');muss(await G('Echt jetzt?')==='antwort');muss(await G('Und warum?')===null&&n===3,'dritte Antwort ungerufen');
+  muss(await G('Helge, und warum?')==='antwort'&&await G('Echt?')==='antwort','auf Zuruf wieder');muss(await G('Stefan hat einen Schnauzbart')==='antwort'&&await G('Schnauz holding!!')===null&&await G('Was war das?')===null&&n===6,'nach „Schnauze“ still');muss(await G('!???')===null)});
+await T('Knecht Rödrecht: nur auf Ansage gemerkt (Nummer statt Kennung), jedes zweite Mal so angesprochen, andere nicht',async()=>{
+  const M=gedaechtnis(),t=tgNach();let j=Date.UTC(2026,11,22,9),got='';const env={MERK:M,TG:t.f,TELEGRAM_BOT_TOKEN:'x',BOT_NAME:'HelgeBot',AI:{run:async(mo,b)=>{got=b.messages.at(-1).content;return {response:'Jo.'}}}},G=(text,id,x)=>antworte(env,Object.assign({text,chat:{id:-9,type:'supergroup'},from:{is_bot:false,id},message_id:1},x||{}),j+=36e5);
+  await G('Helge, kommt Knecht Rödrecht?',5);muss(!M.S.get('knecht')&&!got.includes('Spitzname'),'ohne Ansage gemerkt');await G('Helge, bin ich Knecht Rödrecht?',5);muss(!M.S.get('knecht'),'Frage gemerkt');
+  muss(await G('Helge, das ist Knecht Rödrecht',5,{reply_to_message:{from:{is_bot:false,id:4711},text:'Servus'}})==='knecht','Ansage');muss(M.S.get('knecht')&&!JSON.stringify([...M.S]).includes('"4711"')&&M.S.get('knecht')!==4711,'Kennung');
+  await G('Helge, was ist Moral?',4711);muss(got.includes('mit „Knecht Rödrecht“ an'),'1: '+got);await G('Helge, was ist Glück?',4711);muss(got.includes('ohne Anrede'),'2');await G('Helge, was ist Glück?',4711);muss(got.includes('mit „Knecht Rödrecht“ an'),'3');
+  await G('Helge, was ist Glück?',5);muss(!got.includes('Rödrecht'),'andere Person');await G('Helge, ich bin Knecht Rödrecht',5);await G('Helge, was ist Glück?',5);muss(!got.includes('mit „Knecht'),'Name gekapert');
+  const M2=gedaechtnis();env.MERK=M2;muss(await G('Helge, ich bin doch Knecht Rödrecht',7)==='knecht'&&!!M2.S.get('knecht'),'selbst gesagt')});
+await T('abwechslung: gleiches Emoji nicht zweimal, Brezen-Noten bleiben, „weiß ich nicht“ reihum; alle Helden im Grundwissen',async()=>{
+  const {andresEmoji,WEISSNICHT}=await import('./persona.mjs');muss(andresEmoji('Passt schon. 🦎','Ganz ruhig. 🦎')==='Passt schon.');muss(andresEmoji('Passt. 🤷‍♂️ Ja.','Nö. 🤷‍♂️')==='Passt. Ja.');muss(andresEmoji('Passt. 🎻','Nö. 🦎')==='Passt. 🎻');muss(andresEmoji('Es gab 4,5 🥨 von 5.','Jo. 🥨')==='Es gab 4,5 🥨 von 5.');muss(andresEmoji('🦎','🦎')==='🦎');
+  const e=[];for(const nr of [0,1]){let c;await denke(env0(async(mo,b)=>{c=b.messages.at(-1).content;return {response:'x'}}),'Was ist Moral?',[],{nr});e.push(c)}muss(e[0].includes(WEISSNICHT[0])&&e[1].includes(WEISSNICHT[1]),'Vorschlag fehlt');
+  const g=W.find(e=>e.a==='grund').x;for(const w of ['Wolferl Mozart – der Werwolf','Sisi','Paracelsus','Heinz vom Stein – '])muss(g.includes(w),w+' fehlt');muss(ANWEISUNG.includes('Rückgrat'),'Rückgrat')});
 await T('ablauf: nicht gemeint → still',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>({response:'x'})}};
   muss(await antworte(env,m('Was kostet ein Speerträger?'))===null,'antwortet');muss(!t.L.some(x=>x[0]==='sendMessage'),'hat gesendet')});
 await T('ablauf: Kontingent leer → fester Satz, kein Absturz',async()=>{const t=tgNach(),env={MERK:gedaechtnis(),TG:t.f,TELEGRAM_BOT_TOKEN:'x',AI:{run:async()=>{throw new Error('4006: daily free allocation')}}};
