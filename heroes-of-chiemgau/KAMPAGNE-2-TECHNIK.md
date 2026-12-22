@@ -220,6 +220,15 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Kacheln um das Sägewerk sofort neu (alle Zoomstufen, die es gibt), die übrigen bleiben; die Werkstatt bekommt das neue Gelände beim nächsten Auftrag (Test „nach dem Fällen“).
   Nach Julebärs Brief (a9) sagt Juli: „Fragen? Die sehen nicht aus, als würden sie reden wollen.“ (**neu, auf Wunsch des Spielers**, damit man nicht zum Waldlager läuft, um zu reden).
   Titelbild Maibäume = erstes Bild der Kampagne (`prolog-maibaeume`), Titelbild Raben abgenommen.
+- **Neunte Runde (22.12.2026), Kapitel I – Waldlager hält:** Stadt und Sägewerk Weißbach getauscht: das Waldlager liegt am Pfad (69/58), das Sägewerk in der Ecke dahinter (70/61,
+  der Bär bewacht es). **Große feste Besatzung** (90 Zirbenschützinnen, 45 Wetterruferinnen, 36 Klingentänzerinnen, 18 Mooshüter, 9 Eulenreiterinnen; `keep:1`: Heldinnen nehmen
+  nichts mit), **nicht** befestigt (mit `fort` wuchsen die Elfen zu stark: 50 % Siege). **Jede Wächterin kehrt höchstens einmal zurück** (`wiederkehr:1` zählt jetzt je Heldin,
+  `vars.wk`). Messung: das Modell lässt die Stadt wie ein Mensch stehen (in `kampagne2-sim.js`: Städte mit `keep:1` sind fürs Modell verschlossen, kein Nachstürmen; `STADT=1` schaltet
+  das ab – vorher rannte es hinein und verlor Juli). **100 Partien bis Tag 60:** 90 % Siege, Median Tag 33 (20–59), keine Niederlage, Waldlager fällt nie.
+  Briefe heißen oben „Brief von …“ (`as`). Zuzanne-Porträt neu (`zuzanne_k`: blasser, größere Augen, ohne Schönheitsflecken, freundlicheres Lächeln; `zuzanne_l` lächelt breiter).
+- **Kapitel II – Ziele in drei Schritten (Wunsch des Spielers):** Start „Sprich mit dem Holzfäller am Untersberg“ ohne Frist (`tageAb:'heer'` blendet die Tage aus); kommt Lina auf
+  vier Felder an Juli heran (`on:'see'` mit `r`), ruft sie, er hört nicht → „Der Holzfäller hört nicht zu – schlage ihn“; an Tag 9 kommt das Heer in Sicht → „Schlage Juli, bevor das
+  Heer … (in 7 Tagen)“. **Die drei Zeilen dazu (`says.TAUB`) sind neu und nicht abgesegnet.**
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
