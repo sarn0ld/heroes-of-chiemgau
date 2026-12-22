@@ -206,6 +206,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`campWacheKampf`; Spieler: „wer so nah herankommt, hat Pech gehabt“) – auch beim direkten Antippen entfällt die Frage. Der Kaiser und die Gräfin (kein Elfenvolk) fragen weiter.
   Kapitel I: Anschlüsse wieder erlaubt, aber **nur Kreaturen des Königreichs** (`noJoin` für die anderen; Spieler: ein paar sind in Ordnung, so viele nicht). **Messung danach (100 Partien, Modell):** 91 % Siege, Median Tag 22 (17–43), keine Niederlage, 9 offen bis Tag 45; Loni fällt im Median an Tag 8, Fenja 13, Zuzanne 21; Waldlager erobert in 79 Partien (Median Tag 20).
   Porträt `juli-hut` = erste Fassung (`juli_hut_a`, Wahl des Spielers), Bild `raben-hut` = `raben_hut3` (Loni weiter hinten).
+- **Kapitel I, Wächterinnen stärker (22.12.2026, Wunsch des Spielers):** Heere der drei Wächterinnen und ihre Rückkehr-Heere (`respawn`) ×1,2. Kleine Läufe davor: +15 % 88 % Siege
+  (Tag 21), +20 % 81 % (Tag 27), +30 % 63 %, +50 % 46 % – ab +30 % kippt es. **Bestätigt mit 100 Partien:** 77 % Siege, Median Tag 28 (18–44), keine Niederlage, 23 offen bis Tag 45;
+  Loni fällt im Median an Tag 8, Fenja 20, Zuzanne 28; Waldlager erobert in 81 Partien (Median Tag 25).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
