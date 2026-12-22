@@ -171,6 +171,14 @@ zweiter Held ab Tag 2, die Stadt mit Taverne hält dafür 2500 Gold zurück (`ai
 weil die Schwelle auch für das veröffentlichte „Hinterm Berg“ gilt, wurde daraus nur ein kleiner Schritt auf 2,1 – **mit 2,1 nachgemessen** (12/2026, zweimal `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer): Boss fällt Ø Tag 31–33 (2,0: 30; 2,2: 32–33), verlorene Boss-Angriffe je Partie und Computer 0,02–0,09 (2,0: 0,06–0,14; 2,2: 0,00–0,06), selbst durch den Pass 81–94 %, Festung fällt Ø Tag 27 (2,0: 26). Siege je Tal in den fünf Läufen dieser Runde zusammen (320 Partien, Schwellen 2,0–2,2): West 24, Ost 24, Nord 28, Süd 25 % – einzelne Läufe mit 64 Partien schwanken stark (ein Lauf Nord 47 %). Ein Mensch gegen drei Computer nicht neu gemessen. Grund: Gemessen kämpft der Boss
 etwa 1,4-mal so stark, wie seine Stärkezahl sagt; bei genau doppelter Stärke gewann der Computer im Probekampf 78 % und verlor
 dabei 73 % seiner Armee. „Die sollen dort ruhig Verluste haben“ – deshalb nicht mehr.
+**Veröffentlichter Stand nachgemessen (12/2026, Boss ab 2,1 und Regel „Computer ohne Stadt“, `node tests/fairness-hb.js 64 <stufe> 100 dreh`, vier Computer):**
+normal (64 Partien): Täler 23/25/27/25 %, Sitzplätze 23/28/27/22 %, Boss Ø Tag 30–32, Festung Ø Tag 27, verlorene Boss-Angriffe 0,02–0,05.
+Schwer (6 Läufe, 384 Partien): Boss Ø Tag 31–33, Festung Ø Tag 27, Täler je Lauf 19–31 % ohne festes Muster; **Sitzplätze 20 / 26 / 26 / 28 %** –
+Platz 1 liegt als Computer etwas hinten (einzelne Läufe 11–30 %). An der Regel für Computer ohne Stadt liegt es nicht: Gegenläufe mit
+`SET="AI_HEIMATLOS=9999"` (4 Läufe, 256 Partien) 23 / 27 / 25 / 26 %, der Unterschied zu „mit Regel“ liegt im Zufallsbereich. Beide zusammen
+(640 Partien) Platz 1 bei 21 % – knapp außerhalb des Zufallsbereichs, Ursache nicht gesucht (auf „normal“ nicht zu sehen; im echten Spiel sitzt
+auf Platz 1 der Mensch, betroffen wäre nur ein Computer auf Platz 1).
+
 **Nachgemessen mit 2,2** (12/2026, derselbe Stand, `node tests/fairness-hb.js 64 normal 100 dreh`, vier Computer; 2,0 über `SET='AI_BOSS_F=2.0'`, ein Lauf; 2,2 zwei Läufe):
 Boss fällt Ø Tag 30 → 32–33, verlorene Boss-Angriffe je Partie und Computer 0,06–0,14 → 0,00–0,06, selbst durch den Pass 89–94 % → 83–98 %,
 Festung fällt Ø Tag 26 → 27–28. Täler 22/25/28/25 % (2,0) bzw. 36/19/20/25 % und 27/28/17/28 % (2,2) – je 64 Partien, Schwankung.
