@@ -61,7 +61,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | III Die Wette | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
 | IV Der Bart des Kaisers | `bgl` Norden (`rect:[0,0,49,48]`) | zwei Ziele nacheinander, Wächterin Loni (`stay`, `meet`), `on:'visit'` mit `after`/`missAfter` und `noHero`/`missHero` | **gebaut 22.12.2026** (Abschnitt „Kapitel IV“) |
 | V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'` + `{staedte}`, `must`/`mustSay`, `ohneAnwerben`, `on:'nah'`, Einheit `bergritter`, Held „Der Kaiser“ (`KAISER_NAMEN`) | **gebaut 22.12.2026** (Abschnitt „Kapitel V“) |
-| VI Davids Lehre | `bgl` Süden | `learn`, Wochenereignisse mit `add`, `must`, `pals` | offen |
+| VI Davids Lehre | `bgl` Süden (`rect:[0,40,49,76]`) | Orte `type:'lehre'`, `learn`, `gib`, `mon` am Ereignis, `wenn`, `{Held}`, `must`, `pals` | **gebaut 22.12.2026** (Abschnitt „Kapitel VI“) |
 | VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, `kaiser`, Epilog | offen |
 
 ## 5. Tests und Messung
@@ -162,6 +162,15 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Sieg: fünf Städte gleichzeitig (`on:'towns',n:5`, Zähler `{staedte}` im Ziel). e2 kommt, wenn der Kaiser zum ersten Mal dicht vor einer fremden Stadt steht (`on:'nah'`), e3 wenn Sisi
   in Sicht kommt. Bilder: `raben-wach` (Anfang), `raben-birnbaum` (Ende). **Messung (100 Partien, Modell mit `MON=2.5`):** 90 % Siege, Median Tag 29 (21–29), 10-mal fällt der Kaiser;
   sein Heer schrumpft von 81 600 auf im Median 59 800. Sehr steile Kante: Besatzungen ×4/Helden ×2,75 statt ×3,5/×2,5 → 38 %; mit den ersten kleinen Besatzungen verlor er gar nichts.
+- **Kapitel VI „Davids Lehre“ (gebaut 22.12.2026):** Süden der Karte (`rect:[0,40,49,76]`). David und Julebär ohne Stadt (`must` beide, `ohneAnwerben`, `noJoin` alle Völker);
+  nur Bären, Wolpertinger und Gämsen schließen sich an, und nur Julebär (`pals`). Gegenpartei ist der Kaiser, untätig, mit Berchtesgaden (verschlossen) – er selbst steht nicht auf der Karte.
+  **Lehrmeisterinnen sind Orte** (`type:'lehre'` mit Porträt als Bild `objekte/lehre-…`, kein Held: keine KI, keine geteilte Sicht): Laura auf der Insel (nur per Fähre), Leo beim Zauberwald,
+  Tobis Mutter auf dem Schneefeld im Osten (Zugang nur über den Steig bei 42/50). Besuch (`on:'visit',obj`) → `learn` (alle eigenen Helden lernen den Zauber), `gib` (Truppen an den
+  Besucher), nächstes Ziel; die Reihenfolge ist frei, die Hinweise führen Laura → Leo → Tobis Mutter. `{Held}` im Text = wer gerade dort steht (f9). Sieg: `wenn:['laura','leo','mutter']` (alle diese Ereignisse waren).
+  **Zugänge:** an Tag 8/15/22 setzt `mon` Ritter des Berges auf den Steig (14), vor Leo (28), an den Anleger (46) – jeweils nur, solange die Lehrmeisterin dahinter noch nicht besucht ist;
+  Stärke so gewählt, dass Julebär mit dem bis dahin Erreichbaren etwa die Hälfte der automatischen Kämpfe gewinnt (Start gegen 16: 6/12; +12 Bären und Lauras Truppen gegen 30: 10/12;
+  +30 Bären und zwei Geschenke gegen 50: 7/12). **Keine Messung mit dem Modell** (es kennt die Ziele nicht) – das Kapitel hat keinen aktiven Gegner; das Probespiel entscheidet.
+  Neu und nicht abgesegnet: `mustSay` des Knappen, die drei Hinweise beim Besetzen (Toast), der Text an den verschlossenen Städten. Offen aus den Anmerkungen: f6 „ohne Prüfung“.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
