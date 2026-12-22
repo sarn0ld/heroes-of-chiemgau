@@ -256,4 +256,4 @@ python3 tools/bilder-klein.py
 - Kampagne 2, Kapitel V: Einheit `einheiten/bergritter` (Ritter des Berges, Auftrag `eu15`, Fassung a mit Flügellanze), Erzählbilder `kampagne/raben-wach`, `kampagne/raben-birnbaum` (Auftrag `n7`).
 - Kampagne 2, Kapitel VI: Erzählbild `kampagne/raben-still` (Auftrag `n8`); Lehrmeisterinnen als Kartenobjekte `objekte/lehre-laura|leo|mutter` (Kopien der Porträts).
 - Kampagne 2, Kapitel I: `helden/juli-hut` (Juli mit Trachtenhut und Gamsbart, Auftrag `hk37`, Fassung a) – nur als Porträt in Kapitel I, bis Loni den Hut herunterschießt.
-- Titelbilder der Kampagnen (Auswahl im Menü): `kampagne/titel-maibaum`, `kampagne/titel-raben` (Auftrag `n12`); `kampagne/raben-hut` (dritte Fassung, Loni weiter hinten).
+- Titelbilder der Kampagnen (Auswahl im Menü): `kampagne/titel-maibaum` = Kopie von `prolog-maibaeume` (das erste Bild der Kampagne; Wunsch des Spielers – das eigens gemalte passte nicht), `kampagne/titel-raben` (Auftrag `n12`, vom Spieler abgenommen); `kampagne/raben-hut` (dritte Fassung, Loni weiter hinten).
