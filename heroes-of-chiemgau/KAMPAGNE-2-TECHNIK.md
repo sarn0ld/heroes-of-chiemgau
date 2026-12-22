@@ -102,7 +102,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
    (26 Speerträger, 13 Schützen, 2 Adler; mit 30/14/4 gewann das Modell nur noch 6 %, mit 20/10/0 schon 96 %). **Im Probespiel festlegen.**
    Als Nächstes: Kapitel III bis VII.
 5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
-   der Knappe (`der-knappe`, Entwurf a; b liegt in `entwuerfe/bergelfen/helden/`), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`),
+   der Knappe in karolingischer Tracht (`der-knappe` = Entwurf c, d liegt in `entwuerfe/bergelfen/helden/`; a und b mit Reichsadler verworfen – zu Karls Zeit gab es keine Wappen), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`),
    die drei Hüterinnen (`img/helden/hueterin-vom-bannwald` usw.).
 6. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
 
@@ -130,7 +130,7 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
 - Die drei namenlosen Hüterinnen (Bannwald, Hoher Göll, Hintersee) für Tavernen und Computer der Elfen: Namen und Bilder recht so? In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
 - Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
-- Der Knappe: Entwurf a oder b?
+- Der Knappe: karolingisch neu gemalt (Spieler, 22.12.2026); eingebaut ist Entwurf c, d ist die Alternative.
 - Kapitel II: Frist 15 Tage und Julis Stärke nach dem Probespiel; der Satz des Knappen bei abgelaufener Frist ist neu („Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.“). Bischofswiesen darf Lina einnehmen – recht so?
 - Freischaltung der Bergelfen online (je Gerät? müssen alle Mitspieler sie haben?).
 - Soll die zweite Kampagne erst nach der ersten wählbar sein? (Vorschlag: nein, frei wählbar.)
