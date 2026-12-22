@@ -114,6 +114,8 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Kreaturen (`monNur:'neutral'`: Untote und Truppen des Königreichs werden gleich stark in Wölfe, Haberer, Bären … umgerechnet). Der aufgedeckte Fleck am oberen Rand war der Rest der Sicht
   um den weggeschnittenen Startort Salzburg – `campBuild` leert jetzt den Nebel von Parteien, deren Startort beim Zuschneiden wegfällt. Tippt man eine verschlossene Stadt an, steht in der
   Infozeile „die Tore bleiben verschlossen“ statt „neutral – Stärke …“.
+- **Erzählbilder für den Knappen** (Wunsch des Spielers): der Anfang des Prologs in drei Bildern (`raben-kaiser`, `raben-berg`, `raben-meldung`), der erste Satz von Kapitel I und II mit `raben-berg`;
+  Schritte mit Bild stehen immer vor Schwarz. Für die späteren Kapitel fehlen noch Fassungen mit neun und ohne Raben.
 - **Der Knappe spricht vor dem Untersberg** (`erz` der Kampagne): seine Schritte bekommen die Kamera auf den Hochthron (Umkreis 4 wird aufgedeckt); liegt der Berg nicht im Ausschnitt
   (Kapitel I), steht der Dialog vor Schwarz (`#modal.saydunkel`) statt vor der Startstadt. Porträt: karolingische Tracht (Entwurf c).
 - **Fehler behoben: Sieg blieb aus, wenn die letzte Zutat der Gamsbart war.** `campEv('have')` lief nur als Folge eines anderen Ereignisses; der Gamsbart hat keines. Jetzt prüft das Aufheben

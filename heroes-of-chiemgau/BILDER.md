@@ -238,7 +238,7 @@ Horde (`_stronghold`): Häuptlingshütte, Kriegshäuptlingshalle, Palisadenburg,
 Entwürfe, Aufträge und Werkzeuge liegen unter `entwuerfe/bergelfen/` (`auftraege/*.txt`, `werkzeug/los.sh` schickt einen Auftrag, `werkzeug/sammeln.py` sammelt die PNGs ein;
 je Gruppe ein Ordner mit WebP 512 px). Ins Spiel übernommen: Einheiten, Gebäude und Zaubersymbole der Bergelfen, Stadtbilder der neuen Orte in vier Fassungen
 (`img/orte/<ort>`, `-grab`, `-ork`, `-elf`), Elfen-Fassung aller alten Städte (`-elf`), Heldinnen (`img/helden/leo`, `lina`, `laura`, `loni`, `zuzanne`, `fenja`, `tobis-mutter`),
-dazu für die Kampagne: der Knappe als Erzähler in karolingischer Tracht (`img/helden/der-knappe`; zu Karls Zeit gab es keine Wappen) und die drei Zutaten des Prologs (`img/artefakte/gamsbart`, `enzian`, `marmor`). Porträts sind mittig eingepasst (wie `sammeln.py` sie ablegt),
+dazu für die Kampagne: der Knappe als Erzähler in karolingischer Tracht (`img/helden/der-knappe`; zu Karls Zeit gab es keine Wappen), Erzählbilder `img/kampagne/raben-kaiser` (der schlafende Kaiser, der Bart liegt als Spirale auf dem Marmortisch), `raben-berg` (Untersberg mit kreisenden Raben, der Knappe zählt) und `raben-meldung` (der Knappe meldet dem Schlafenden) – Auftrag `entwuerfe/bergelfen/auftraege/n1_erzaehlbilder.txt`, Vorlagen `kampagne/prolog-sage` und der Knappe und die drei Zutaten des Prologs (`img/artefakte/gamsbart`, `enzian`, `marmor`). Porträts sind mittig eingepasst (wie `sammeln.py` sie ablegt),
 Artefakte wie die vorhandenen (512 px, ein Gegenstand).
 
 ## Verkleinerte Fassungen
