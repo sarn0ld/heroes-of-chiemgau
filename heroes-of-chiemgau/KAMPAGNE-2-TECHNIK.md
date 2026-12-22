@@ -183,6 +183,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   0/10, mittleres (23 000) 7/10 mit 39 % Rest, großes (44 500) 10/10 mit 61 % Rest. 12 Partien mit dem Modell (das die Zauberfolge nicht kennt) bis Tag 40: keine Niederlage,
   in 5 ging zwischendurch ein Ort verloren, die eigene Stärke wächst von 100 000 auf 145 000. Offen: Freischaltung der Bergelfen nach dem Sieg, Siegerbild der Kampagne, Titelbild,
   ob die Karte für 17 Helden zu eng ist (Probespiel), Vorteil für die Siegerin der Wette.
+- **Dritte Runde Rückmeldung zum Prolog (22.12.2026, nach zwei verlorenen Probespielen):** Beide Partien gingen gegen Fenja verloren (Tag 9 und 12, Paracelsus mit 2000–2800 gegen
+  3965) – davor ein teurer Kampf gegen 11 Bären neben dem Gipfelkreuz am Hochthron (Stärke 4250 → 930) und ohne Angriffszauber (er kennt nur „Eile“). Geändert: der Bär ist weg
+  (`clear`), das **Gipfelkreuz am Hochthron gibt auf der ganzen Karte Weitblick und je Held einmal 1000 Erfahrung** (`xp` am Objekt, `landmarksBGL`), zwei Schreine ohne Wächter im
+  Norden (Magischer Pfeil bei 42/27, Blitzschlag bei 35/19), ein dritter versteckt im Südosten (Inferno, 48/47), ein Brunnen im Süden (Gamsbrunnen, 40/48), die Brücke bei Hallein
+  führt drei Felder weit bis in den Wald am Ostufer. Truppen unverändert (der Vorschlag „mehr Ghule“ bleibt in Reserve).
+- **Vorschau:** In einer versteckten Kampagne ist auf der Vorschau jedes gebaute Kapitel direkt offen (`campOffen`; Wunsch des Spielers); auf der Hauptadresse und in der ersten Kampagne gilt die Reihenfolge.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
