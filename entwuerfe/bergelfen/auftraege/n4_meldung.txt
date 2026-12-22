@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den schlafenden Kaiser am Marmortisch in der Felsenhalle – genau diese Halle, diesen Kaiser, diesen Tisch und vor allem diesen Bart übernehmen: EIN ungeteilter weißer Bartstrang fällt vom Kinn über die Tischkante und ist zweimal außen um den runden Tisch gewickelt, das Ende liegt am Boden; die Tischplatte ist frei. Das zweite Bild zeigt den Knappen (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe auf der Schulter) – er muss wiederzuerkennen sein.
+
+Bilder:
+1. erz_meldung2 — dieselbe Szene wie im ersten Bild, etwas weiter gefasst: Rechts vor dem Tisch steht der Knappe mit der Laterne in der Hand und erstattet dem Schlafenden Meldung, leicht verbeugt, eine Hand mit erhobenem Zeigefinger; der Rabe sitzt auf seiner Schulter. Der Kaiser schläft ungerührt weiter, den Kopf auf die Hand gestützt. Warmes Laternenlicht auf Knappe und Tisch, sonst Halbdunkel, schlafende Krieger im Hintergrund.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
