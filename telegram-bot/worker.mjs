@@ -10,6 +10,7 @@ import {changelogAus,neuesText} from './neues.mjs';
 import {SET,STICKER,stickerZu,stickerEnde} from './sticker.mjs';
 import {spruch,beutelSetzen,beutelHolen,beutelGeaendert} from './sprueche.mjs';
 import {zeitAus,uhr,berlin} from './zeitraum.mjs';
+import {wocheFaellig,wochenbote,beendetePartien} from './woche.mjs';
 import {neuesVonWolpi,WOLPI_NEU} from './wolpi-neues.mjs';
 import {seiteBericht,seiteListe} from './seite.mjs';
 import WOLPI from './wolpi-bild.mjs';
@@ -21,7 +22,7 @@ const SPIELSEITE='https://heroes-of-chiemgau.pages.dev/';
 const BASIS='https://heroes-of-chiemgau-bot.heroes-of-chiemgau.workers.dev';   /* eigene Adresse, für den Knopf „Ganzer Bericht“ */
 const HILFE_REST='\n\n'+
   '/analyse – Kurzbericht zur letzten beendeten Partie (Online, Kampagne oder Tutorial); die Einzelheiten gibt es über die Knöpfe darunter (in Gruppen als kleines Fenster nur für dich)\n'+
-  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Online-Partien und geschaffte Kampagnen und Neues im Spiel; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFehler oder Wünsche fürs Spiel? Sag es mir („Wolpi, ich habe einen Bug gefunden: …“), ich schreibe es für den Baumeister auf. Für Witze, Orakel und Geplauder bin ich auch zu haben.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
+  '/analyse online · kampagne · tutorial · solo – letzte Partie dieser Art\n/analyse kämpfe · helden · verlauf · alles – gleich mit diesem Abschnitt\n/stand – was gerade läuft: Online-Partien (wer ist am Zug?), Kampagne und Tutorial\n/stand online · kampagne · tutorial · solo – nur diese Art\n/gespielt gestern · heute · diese woche · gestern nach 20 uhr – wer in der Zeit gespielt hat, je Gerät\n/neues – was zuletzt neu ins Spiel kam\n/chiemgaubote an – (in der Gruppe, nur Admins) dort melde ich von selbst beendete Online-Partien und geschaffte Kampagnen, Neues im Spiel und sonntags um 18 Uhr den Wochenboten; /chiemgaubote aus stellt es ab\n/hilfe – dieser Zettel\n\nIn der Gruppe höre ich auch auf meinen Namen: „Wolpi, Analyse“, „Wolpi, wie war das letzte Spiel?“, „Wolpi, Kämpfe der Kampagne“, „Wolpi, gibt es gerade Solo-Partien?“, „Wolpi, hat gestern nach 20 Uhr jemand gespielt?“, „Wolpi, letztes Spiel auf dem Pixel 8“, „Wolpi, wie spielt das Pixel 8?“, „Wolpi, wie lief Kapitel 4?“ – und danach „und die davor?“.\nFehler oder Wünsche fürs Spiel? Sag es mir („Wolpi, ich habe einen Bug gefunden: …“), ich schreibe es für den Baumeister auf. Für Witze, Orakel und Geplauder bin ich auch zu haben.\nFragen kannst du mich auch: Wer hat gewonnen? · Was ist neu? · Wo kann ich spielen? · Wo sind alle Berichte? · Statistik · Hast du einen Tipp? · Wer bist du? · Wo gibt es deine Sticker?\n\nAlle Berichte zum Blättern: '+BASIS+'/b';
 
 /* Das Kennwort, das Telegram bei jedem Aufruf mitschickt, entsteht aus dem Bot-Schlüssel – so braucht es kein drittes Geheimnis */
 export async function hakenGeheimnis(token){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wolpi-haken:'+token));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -260,7 +261,15 @@ const holChangelog=async env=>{try{const r=await fetch(env.SPIELSEITE||SPIELSEIT
 /* ---- Runde des Boten (alle 5 Minuten, wrangler.toml → crons): meldet in die Heimatgruppe, was neu ist ----
    1. beendete Partien (Online; Kampagne nur, wenn sie ganz geschafft ist – letztes Kapitel gewonnen; kein Tutorial, keine Einzelspiele, nur richtig beendete, keine Abbrüche, keine Testgeräte), höchstens 3 je Runde
    2. neue Changelog-Einträge der veröffentlichten Seite
-   Beim ersten Mal wird nur der Stand gemerkt und nichts nachgemeldet. */
+   3. der Wochenbote, sonntags um 18 Uhr (woche.mjs)
+   Beim ersten Mal wird bei 1 und 2 nur der Stand gemerkt und nichts nachgemeldet. */
+/* Wochenbote schicken, wenn er dran ist. Unter „woche“ steht {bis, m, c, text}: bis wohin erzählt ist und der Zwischenstand Menschen gegen Computer (zählt weiter, auch wenn alte Berichte aus der Liste fallen).
+   Gemerkt wird erst nach gelungenem Senden – sonst versucht es die nächste Runde noch einmal. */
+async function wocheSenden(env,M,L,gruppe,jetzt){const alt=await M.lies('woche'),w=wocheFaellig(alt,jetzt);if(!w)return 0;
+  const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY),on=(await Promise.all(L.filter(r=>(r.meta||{}).kind==='online'&&w.bis-r.t<90*864e5).sort((a,b)=>b.t-a.t).slice(0,12).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k);return beendet(g,stand(g))&&g.updated>w.von&&g.updated<=w.bis}))).filter(Boolean).length;
+  const seit=beendetePartien(L,alt&&alt.bis||0,w.bis),st={m:(alt&&alt.m||0)+seit.filter(g=>g.sieg===true).length,c:(alt&&alt.c||0)+seit.filter(g=>g.sieg===false).length};
+  const b=wochenbote(L,await geraeteNamen(env,L),{...w,on,stand:st});await klebe(env,gruppe,'extrablatt','fest',b.text);const r=await sender(env,gruppe)(b.text,false,[[{text:'🗞️ Alle Berichte',url:(env.BASIS||BASIS)+'/b'}]]);
+  if(!r||!r.ok)return 0;await M.schreib('woche',{bis:w.bis,...st,text:b.text,t:jetzt});return 1}
 /* Ganze Kampagne geschafft: letztes Kapitel vom Menschen gewonnen (nur das meldet Wolpi von selbst, Wunsch des Spielers 12/2026) */
 export const kampagneGeschafft=m=>{const x=String(m.camp||'').split(':'),k=D.c[x[0]];return !!(k&&x[0]!=='tut'&&+x[1]===k.ms.length-1&&(m.pl||[])[m.win]&&!m.pl[m.win].ai)};
 export async function runde(env,jetzt){
@@ -277,6 +286,7 @@ export async function runde(env,jetzt){
         if(b){const t='📯 <b>Eilmeldung:</b> Soeben ist eine Partie zu Ende gegangen.\n\n'+b.kurz;await klebe(env,gruppe,stickerEnde(b),'fest',t);await sende(t,false,tasten(b,false,env.BASIS));n++}
         gemeldet.push(e.id);zeit=Math.max(zeit,e.t)}
       if(neu.length){await M.schreib('gemeldet',gemeldet.slice(-200));await M.schreib('zeit',zeit)}}
+    n+=await wocheSenden(env,M,L,gruppe,jetzt);
   }catch(e){}
   try{const c=await holChangelog(env);if(c.length){const top=c[c.length-1][0],alt=await M.lies('chg');
       if(!alt)await M.schreib('chg',top);else if(top>alt){const t=neuesText(c.filter(x=>x[0]>alt));await klebe(env,gruppe,'extrablatt','fest',t);await sende(t);await M.schreib('chg',top);await M.schreib('chgNeu',{t:jetzt||Date.now(),text:String((c.find(x=>x[0]===top)||[])[1]||'')});n++}}}catch(e){}
@@ -484,7 +494,7 @@ export default {
       return new Response('ok')}
     /* Zur Kontrolle: die letzten Neuigkeiten als reiner Text (zeigt auch, ob Wolpi die Spielseite erreicht) */
     if(req.method==='GET'&&u.pathname==='/log'){const k=u.searchParams.get('k')||'';if(!env.REPORT_KEY||k!==env.REPORT_KEY)return new Response('nein',{status:403});
-      const M=merk(env),nur=u.searchParams.get('nur')==='unklar';return Response.json({unklar:M&&await M.lies('unklar')||[],zettel:M&&await M.lies('zettel')||[],log:nur||!M?[]:await M.lies('log')||[]},{headers:{'cache-control':'no-store'}})}
+      const M=merk(env),nur=u.searchParams.get('nur')==='unklar';return Response.json({unklar:M&&await M.lies('unklar')||[],zettel:M&&await M.lies('zettel')||[],woche:M&&await M.lies('woche')||null,log:nur||!M?[]:await M.lies('log')||[]},{headers:{'cache-control':'no-store'}})}
     if(req.method==='GET'&&u.pathname==='/neues'){const c=await holChangelog(env);return new Response(c.length?neuesText(c.slice(-5),'Zuletzt neu im Spiel').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):'Die Zeitung ist heute nicht gekommen.',{status:c.length?200:502,headers:{'content-type':'text/plain; charset=utf-8'}})}
     if(req.method==='GET'&&u.pathname==='/wolpi.webp')return new Response(Uint8Array.from(atob(WOLPI),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp','cache-control':'public, max-age=604800'}});
     if(req.method==='GET'&&(u.pathname==='/b'||u.pathname.startsWith('/b/'))){
