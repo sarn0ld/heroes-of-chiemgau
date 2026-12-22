@@ -218,6 +218,17 @@ und kämpft 30 % besser (`MENSCH=3,0.7,1.3`). Messung `ARNE=1 EIN=1 TEAM=1 MENSC
 
 Auf normal (Boss 4 wöchentlich → 6 alle zwei Wochen): Arne durch an Tag 12 → 13, Computer durch den Pass 55–59 % → 37–51 %, Arne gewinnt 71 % → 89 %.
 
+### „Weiterspielen“ behält die vorab gemalte Karte (22.12.2026)
+
+Die Schneetanne wurde erst nach „Weiterspielen“ geladen. Beim Laden selbst fiel das nicht auf; sobald beim ersten Schieben eine neue Kachel nötig war,
+ging das Bild an die Werkstatt und verwarf alle im Menü gemalten Kacheln samt Übersicht. Jetzt lädt das Menü sie vorher (`KARTEN_EXTRA`).
+Gemessen (je 3 Läufe, nachgeahmtes iPhone 13, ungedrosselt, Westtal; ein Stück zur Kartenmitte geschoben):
+
+| | verworfen | vorbereitete Kacheln weg | Karte steht nach „Weiterspielen“ | Karte steht nach dem ersten Schieben |
+|---|---|---|---|---|
+| vorher | 1× | 15 von 15 | 452–475 ms | 1364–1410 ms |
+| jetzt | 0× | 0 von 15 | 461–478 ms | 1026–1038 ms |
+
 ## Offen
 
 - **Horde als Computer auf „normal“** baut hier langsamer auf (siehe Messung) – Ursache und andere Karten prüfen, bevor etwas ausgeglichen wird.
