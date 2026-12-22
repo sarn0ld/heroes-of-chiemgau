@@ -132,7 +132,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Taverne, dritte Fassung (22.12.2026, Wunsch des Spielers):** rechts stehen bei den Elfen zwei Sagengestalten der Gegend – **König Watzmann** und **Lazarus Gitschner**
   (`SAGEN_BGL`, `CAMP.raben.tavRechts`; nur in dieser Kampagne, noch nicht im freien Spiel). Dazu zwei neue Elfenhelden ohne Rolle in der Geschichte: **Patrick** (Krieger mit
   Kristallgleve) und **Tobi** (Magier mit runder Brille, Sohn der Uralten) – in `FAC.elves.names`, in Kapitel II links in der Taverne (`tav`), in späteren Elfen-Kapiteln ebenso eintragen.
-  Alle vier mit 3 Punkten wie die Heldinnen (Test). Porträts: `patrick_a`, `tobi_a`, `watzmann_a`, `gitschner_a` eingebaut, die b-Fassungen liegen in `entwuerfe/bergelfen/helden/`.
+  Alle vier mit 3 Punkten wie die Heldinnen (Test). Porträts: `patrick_g` (ernst, schwarze glatte Haare, Vollbart, Doppelgleve) und `tobi_g` (Buch, kleine schwarze Brille, gezwirbelter Schnurrbart) vom Spieler gewählt, `watzmann_a`, `gitschner_a` eingebaut; alle anderen Fassungen liegen in `entwuerfe/bergelfen/helden/`.
 - **Erzählbilder, zweite Runde:** Kaiser neu (ein Bartstrang, zweimal um den Tisch: `erz_kaiser2`), Meldung passend dazu (`erz_meldung2`), je Kapitel ein eigenes Rabenbild
   (`raben-berg` Prolog, `raben-berg-1` Kapitel I mit Rauch, `raben-berg-2` Kapitel II düsterer mit Kahlschlag); der Knappe steht jedes Mal anders. So weitermachen: je Kapitel ein Bild,
   weniger Raben, dunklerer Himmel (Aufträge `n2`–`n4` als Vorlage).
