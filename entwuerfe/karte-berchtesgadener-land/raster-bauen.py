@@ -245,7 +245,8 @@ _bk = [(x, y) for y in range(H) for x in range(W) if g[y][x] == 'B']
 for x, y in _bk:
     quer = [(0, -1), (0, 1)] if any(inn(x + d, y) and (x + d, y) in _bk for d in (-1, 1)) else [(-1, 0), (1, 0)]
     if not any(inn(x + dx, y + dy) and g[y + dy][x + dx] == '~' for dx, dy in quer):
-        g[y][x] = '=' if any(inn(x + dx, y + dy) and g[y + dy][x + dx] == '=' for dx, dy in D4) else 'R'
+        if any(inn(x + dx, y + dy) and g[y + dy][x + dx] == '=' for dx, dy in D4): continue   # am Stadtpflaster bleibt das Feld Brücke: auf Pflaster wird kein Wegbalken gezeichnet, die Brücke wäre dort zu kurz (Spieler, 22.12.2026)
+        g[y][x] = 'R'
 for x, y in _bk:
     if g[y][x] != 'B': continue
     laengs = [(-1, 0), (1, 0)] if any(inn(x + d, y) and (x + d, y) in _bk for d in (-1, 1)) else [(0, -1), (0, 1)]

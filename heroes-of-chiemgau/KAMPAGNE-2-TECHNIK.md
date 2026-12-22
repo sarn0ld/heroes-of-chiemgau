@@ -209,6 +209,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Kapitel I, Wächterinnen stärker (22.12.2026, Wunsch des Spielers):** Heere der drei Wächterinnen und ihre Rückkehr-Heere (`respawn`) ×1,2. Kleine Läufe davor: +15 % 88 % Siege
   (Tag 21), +20 % 81 % (Tag 27), +30 % 63 %, +50 % 46 % – ab +30 % kippt es. **Bestätigt mit 100 Partien:** 77 % Siege, Median Tag 28 (18–44), keine Niederlage, 23 offen bis Tag 45;
   Loni fällt im Median an Tag 8, Fenja 20, Zuzanne 28; Waldlager erobert in 81 Partien (Median Tag 25).
+- **Prolog abgenommen (22.12.2026):** Der Spieler hat ihn zweimal durchgespielt – „Schwierigkeit ist gut so“. Danach: die Brücke bei Hallein reicht links wieder bis ans Pflaster
+  (am Stadtpflaster bleibt ein Brückenfeld an Land Brücke, `raster-bauen.py`), und über dem ersten Erzählbild steht groß „Prolog“ (`kopf` am Dialogschritt, `.saykopf`).
+  Der Spieler überlegt, ob doch noch ein Kapitel dazwischen kommt – erst spielt er alles durch.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
