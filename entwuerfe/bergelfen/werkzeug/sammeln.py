@@ -4,7 +4,7 @@
 import glob, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 H = os.environ.get('CODEX_H', '/tmp/claude-0/s/433661026353/scratchpad/codex'); REPO = '/home/user/heroes-of-chiemgau'; ZIEL = os.path.join(REPO, 'entwuerfe', 'bergelfen')
-GRUPPE = {'a': 'artefakte', 'e': 'einheiten', 's': 'einheiten', 'h': 'helden', 'o': 'orte', 'k': 'objekte', 'z': 'zauber', 'g': 'gebaeude'}
+GRUPPE = {'n': 'erzaehlbilder', 'a': 'artefakte', 'e': 'einheiten', 's': 'einheiten', 'h': 'helden', 'o': 'orte', 'k': 'objekte', 'z': 'zauber', 'g': 'gebaeude'}
 TITEL = {'einheiten': 'Bergelfen – Einheiten (Entwürfe)', 'helden': 'Bergelfen – Helden und Figuren (Entwürfe)', 'orte': 'Neue Orte (Entwürfe)',
          'objekte': 'Kartenobjekte (Entwürfe)', 'gebaeude': 'Bergelfen – Gebäude (Entwürfe)', 'zauber': 'Zaubersymbole (Entwürfe)'}
 funde = {}

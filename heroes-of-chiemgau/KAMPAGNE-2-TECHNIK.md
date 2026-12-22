@@ -23,7 +23,7 @@ Dieses Dokument sagt, **wie** gebaut wird und was schon steht. Gegenstück zur e
 | `campBuild` | Karte je Mission: `genWorld({map:M.map\|\|'hh',…})`. `bgl` baut `bglStart` schon nach `town` der Spieler auf. Zuschnitt `rect` und fester Saatwert wie bisher. `campUnpack` baut über `campBuild` und bekommt die Karte damit von selbst. |
 | Hauptmenü | Knopf „Kampagne“ öffnet bei mehr als einer sichtbaren Kampagne eine Auswahl (`campListe`), sonst wie bisher direkt die Maibäume. Untertitel zeigt die laufende Kampagne. |
 | Kapitelnamen | `CAMP_ROM[i]` → `campKap(c,i)`: je Kampagne eigene Liste (`rom:['Prolog','I',…,'VII']`), Text „Prolog“ statt „Kapitel Prolog“. Bilder der Kapitelliste je Kampagne (`pic`), sonst `CAMP_PIC`. |
-| Taverne | In der neuen Kampagne bietet die Taverne nur Helden der eigenen Art an, keine Figuren der Geschichte (`cast`); für Bergelfen-Spieler eine eigene Namensliste je Mission (`tav`), sonst fremde Helden mit Elfenheer. |
+| Taverne | Für Bergelfen (`tavNur` der Kampagne): links nur die Heldinnen, die man zu diesem Zeitpunkt schon kennt (`tav` der Mission), rechts niemand, kein Ersatzname – der Platz bleibt leer (`campNurBekannte`). Computer-Elfen heuern nur zurück, wer in ihrer Taverne wartet. Andere Völker wie in der ersten Kampagne (Bösewichte ohne Rolle, nie Figuren der Geschichte). Spieler, 22.12.2026: keine namenlosen Hüterinnen. |
 | Heldinnen | `FAC.elves.names`: Beschreibung von Leo (Rabenzauberin) und Lina (Diplomatin) neu – daraus entstehen Titel und Eigenheiten (`perksOf`). Porträts `leo_i` → `img/helden/leo.webp`, `lina_w` → `img/helden/lina.webp`. |
 | Berichte | `meta.camp='raben:<m>'` entsteht von selbst. Wolpi: `KAP_C='maibaum'` in `telegram-bot/worker.mjs` verallgemeinern und `daten-bauen.js` laufen lassen – erst zur Veröffentlichung. |
 
@@ -76,7 +76,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 
 1. **Gerüst – gebaut (21.12.2026).** `CAMP.raben` (versteckt: `hid`, nur Vorschau/lokal), Auswahl zweier Kampagnen (`campListe`, `campIds`, `campSichtbar`),
    Kapitelnamen je Kampagne (`campRom`, `campKap`), ungebaute Kapitel `todo` („folgt“), Karte je Mission (`M.map`), Taverne der Elfen mit den namenlosen
-   Hüterinnen (`ELF_NEBEN`), Wolpi und Helge überspringen versteckte Kampagnen.
+   bekannten Heldinnen (`tav`, `tavNur`), Wolpi und Helge überspringen versteckte Kampagnen.
 2. **Kapitel I „Holz für die Gräfin“ – gebaut und gemessen.** Ausschnitt `[40,44,72,63]` der großen Karte; der Bannwald ist von Hand gemalt
    (`raster`, erzeugt von `entwuerfe/kampagne2/kap1-bannwald.py`): Waldlager der Elfen in der Mitte, Elfenpfade zu sechs Sägewerken, jedes in einer Sackgasse hinter
    einer Wächterin (Zuzanne, Loni, Fenja; `stay`, Dialog über `meet`) oder Tieren (`hueter`). Vom Tal führt nur ein Steig zu Zuzanne; besetzt Juli ein Sägewerk,
@@ -102,9 +102,25 @@ Alle zusätzlich; ohne das Feld passiert nichts.
    (26 Speerträger, 13 Schützen, 2 Adler; mit 30/14/4 gewann das Modell nur noch 6 %, mit 20/10/0 schon 96 %). **Im Probespiel festlegen.**
    Als Nächstes: Kapitel III bis VII.
 5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
-   der Knappe in karolingischer Tracht (`der-knappe` = Entwurf c, d liegt in `entwuerfe/bergelfen/helden/`; a und b mit Reichsadler verworfen – zu Karls Zeit gab es keine Wappen), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`),
-   die drei Hüterinnen (`img/helden/hueterin-vom-bannwald` usw.).
+   der Knappe in karolingischer Tracht (`der-knappe` = Entwurf c, d liegt in `entwuerfe/bergelfen/helden/`; a und b mit Reichsadler verworfen – zu Karls Zeit gab es keine Wappen), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`).
 6. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
+
+**Nach dem ersten Probespiel des Spielers (22.12.2026):**
+- **Taverne ohne Hüterinnen** (siehe Abschnitt 2). Kapitel I: Die Elfen haben anfangs keine umherziehende Heldin (sie sind ohnehin hinter dem Wald eingeschlossen). Eine geschlagene
+  Wächterin flieht ins Waldlager, verliert „bleibt stehen“ (`wiederkehr`), die Elfen heuern sie für 2500 Gold wieder an (Truppe aus `respawn`, wächst mit den Tagen) – sie holt die
+  Sägewerke zurück. Fällt das Waldlager, kommt keine mehr wieder. Kapitel II: in Linas Taverne Zuzanne, Loni und Fenja (`tav`); Zuzanne und Fenja nehmen ihre Stufe nach Kapitel III mit (`dev`).
+  Kapitel III bekommt `tav:['Lina']`, Kapitel VII keine (alle stehen auf der Karte).
+- **Prolog:** Ausschnitt verkleinert auf `[24,13,48,53]` (25×41; die Spalte östlich der Salzach ist weg, die Brücke bei Hallein per `raster` entfernt). Auf der Karte stehen nur wilde
+  Kreaturen (`monNur:'neutral'`: Untote und Truppen des Königreichs werden gleich stark in Wölfe, Haberer, Bären … umgerechnet). Der aufgedeckte Fleck am oberen Rand war der Rest der Sicht
+  um den weggeschnittenen Startort Salzburg – `campBuild` leert jetzt den Nebel von Parteien, deren Startort beim Zuschneiden wegfällt. Tippt man eine verschlossene Stadt an, steht in der
+  Infozeile „die Tore bleiben verschlossen“ statt „neutral – Stärke …“.
+- **Der Knappe spricht vor dem Untersberg** (`erz` der Kampagne): seine Schritte bekommen die Kamera auf den Hochthron (Umkreis 4 wird aufgedeckt); liegt der Berg nicht im Ausschnitt
+  (Kapitel I), steht der Dialog vor Schwarz (`#modal.saydunkel`) statt vor der Startstadt. Porträt: karolingische Tracht (Entwurf c).
+- **Fehler behoben: Sieg blieb aus, wenn die letzte Zutat der Gamsbart war.** `campEv('have')` lief nur als Folge eines anderen Ereignisses; der Gamsbart hat keines. Jetzt prüft das Aufheben
+  jedes Gegenstands selbst (`interact`, `case 'art'`). Der Test hebt die letzte Zutat wirklich auf. Neben dem Gamsbart steht jetzt die weiße Gams (8 Gämsen, `monSet` mit `t`) statt eines zufälligen Bären.
+- **Kapitel I neu gemessen** (Wächterinnen kehren zurück statt Hüterin; `node tests/kampagne2-sim.js 100 1 45`): Sieg 87 %, keine Niederlage, 13 % bis Tag 45 offen; Sieg im Median an Tag 26
+  (frühestens 14); Loni fällt um Tag 9, Zuzanne 14, Fenja 17; Waldlager um Tag 13. Praktisch wie vorher (90 %, Tag 25).
+- **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
 Namensliste gilt „alle Minen einer Art“ (`kind`); Zähler im Zieltext sind `{minen:<art>}` und `{haben:a,b,c}`; Städte einer Mission entstehen über
@@ -127,7 +143,8 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
   Zuzanne Kriegerin +1 Angriff (vorher +1/+1), Brille +2 Wissen · Fenja Jägerin +1 Angriff, +150 Bewegung, Kater · Loni Jägerin +1 Angriff, +150 Bewegung, wortkarg +1 Verteidigung ·
   Lina Magierin +1 Zaubermacht, Kapuzengewand +1 Verteidigung, neugierig +150 Bewegung · Laura Heilerin +1 Wissen, goldener Schmuck +1 Zaubermacht, weißes Gewand +1 Verteidigung ·
   Tobis Mutter Magierin +1 Zaubermacht, uralt +2 Wissen. Die Werte hängen wie überall an Wörtern der Beschreibung (`TRAITS`).
-- Die drei namenlosen Hüterinnen (Bannwald, Hoher Göll, Hintersee) für Tavernen und Computer der Elfen: Namen und Bilder recht so? In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
+- ~~Hüterinnen~~ gestrichen (22.12.2026). In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
+- Prolog: Hallein als befreundete Stadt zeigen? Brücke bei Hallein auch auf der ganzen Karte entfernen (drüben ist nur eine Spalte bis zum Kartenrand)?
 - Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
 - Der Knappe: karolingisch neu gemalt (Spieler, 22.12.2026); eingebaut ist Entwurf c, d ist die Alternative.
