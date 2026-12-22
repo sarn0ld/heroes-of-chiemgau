@@ -38,10 +38,12 @@ ALM = [(nm, x, y) if Z[d['g'][y][x]] in '.,ps*%' else (nm,) + naechst(x, y) for 
 for x, y in [(21, 7), (43, 12), (42, 23), (48, 29), (34, 44), (31, 52)]:
     assert g[y][x] in BEG, (x, y, g[y][x]); g[y][x] = '~'
 
-# 2. Brücken mindestens zwei Felder lang (Wunsch des Spielers: ein Feld wirkt wie ein Punkt; ein Feld nur für Anleger).
+# 2. Brücken drei Felder lang (Wunsch des Spielers, 22.12.2026: zwei Felder über einem ein Feld breiten Fluss sahen schief aus –
+#    eine Hälfte lag an Land; mit drei Feldern reicht die Brücke von Ufer zu Ufer. Ein Feld nur für Anleger).
 #    Salzachbrücken: Salzburg (Altstadt rechts der Salzach) und Hallein (Ostufer)
 for x, y in [(39, 4), (40, 4), (47, 33), (48, 33)]:
     assert g[y][x] in '~=', (x, y, g[y][x]); g[y][x] = 'B'
+BRUECKE3 = [(38, 4), (43, 22), (7, 22), (49, 33), (34, 45)]   # je Brücke das dritte Feld (wird ganz am Ende gesetzt, damit das Wegeglätten nichts verschiebt)
 g[4][41] = '='                    # Brückenkopf in der Salzburger Altstadt rechts der Salzach
 g[23][7] = '~'                    # Bad Reichenhall: einzelnes Brückenfeld neben der Brücke war Fluss
 g[53][30] = '~'                   # einzelne Brücke über die Ache südlich von Berchtesgaden ohne Weg: weg
@@ -234,10 +236,20 @@ pl.append(['Anleger Seelände', 25, 60, 'faehre']); assert g[60][25] == '.' and 
 pl.append(['Anleger Christlieger', 27, 62, 'faehre'])
 pl.append(['Insel Christlieger', 28, 61, 'insel'])
 
+for x, y in BRUECKE3:
+    assert g[y][x] in 'R=s.,', (x, y, g[y][x]); g[y][x] = 'B'
 rows = [''.join(r) for r in g]
+_bs = set()
 for y in range(H):
     for x in range(W):
-        if g[y][x] == 'B': assert any(wegfeld(x + dx, y + dy) and g[y + dy][x + dx] == 'B' for dx, dy in D8), ('Brücke aus einem Feld', x, y)
+        if g[y][x] == 'B' and (x, y) not in _bs:
+            st, comp = [(x, y)], []
+            while st:
+                q = st.pop()
+                if q in _bs: continue
+                _bs.add(q); comp.append(q)
+                st += [(q[0] + dx, q[1] + dy) for dx, dy in D8 if wegfeld(q[0] + dx, q[1] + dy) and g[q[1] + dy][q[0] + dx] == 'B']
+            assert len(comp) >= 3, ('Brücke kürzer als drei Felder', sorted(comp))
 sand_seen = set()
 for y in range(H):
     for x in range(W):

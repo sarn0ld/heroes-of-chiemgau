@@ -122,6 +122,13 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   jedes Gegenstands selbst (`interact`, `case 'art'`). Der Test hebt die letzte Zutat wirklich auf. Neben dem Gamsbart steht jetzt die weiße Gams (8 Gämsen, `monSet` mit `t`) statt eines zufälligen Bären.
 - **Kapitel I neu gemessen** (Wächterinnen kehren zurück statt Hüterin; `node tests/kampagne2-sim.js 100 1 45`): Sieg 87 %, keine Niederlage, 13 % bis Tag 45 offen; Sieg im Median an Tag 26
   (frühestens 14); Loni fällt um Tag 9, Zuzanne 14, Fenja 17; Waldlager um Tag 13. Praktisch wie vorher (90 %, Tag 25).
+- **Zweite Runde Rückmeldung zum Prolog (22.12.2026):** Hallein gehört dem unbekannten Auftraggeber – eine befreundete, untätige Partei des Grabesbunds ohne Helden (`pl[2]` mit `name`,
+  ihre Heldin wird per `remove` entfernt); Berchtesgaden gehört den Elfen (Fenjas Partei, `idle`), bleibt aber verschlossen. An neutralen und fremden Städten sagt Paracelsus beim ersten
+  Mal, warum er nicht hineingeht (`zuSay`, danach `zuText` als Hinweis und in der Infozeile) – **der Satz ist neu und noch nicht abgesegnet.** Das Ostufer der Salzach ist im Prolog ganz
+  zugewachsen (`wald`, `campZuwachsen`), auch das Brückenende: hinter der Brücke bei Hallein steht Wald. Der Marmor liegt am Fuß des Untersbergs, wo der Nordsteig beginnt (30/22),
+  neben dem Gamsbart steht die weiße Gams (`frei` räumt zufällige Kreaturen weg). Auto-Kämpfe der Reihe nach (Haberer, Wölfe, Fenja, Gams): 29 von 30 gewonnen, im Median bleiben 69 % der Truppe.
+- **Brücken der Karte „Berchtesgadener Land“ sind drei Felder lang** (`raster-bauen.py`, `BRUECKE3`; Spieler: nicht entfernen, lieber von Ufer zu Ufer). Dabei hat das Skript fünf Felder
+  Acker/Sand/Wiese anders verteilt als im alten Raster (ohne Wirkung aufs Spiel). Fingerabdrücke von Prolog und Kapitel II neu.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

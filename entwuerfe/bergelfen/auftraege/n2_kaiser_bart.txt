@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste ist das bisherige Bild der Szene (Stil, Halle, Kaiser, Licht so übernehmen), das zweite zeigt den Knappen (kommt in diesen Bildern NICHT vor, nur zur Stilangleichung).
+
+Die Sage: Im Untersberg schläft Kaiser Karl der Große an einem Tisch aus Marmor. Sein Bart wächst UM DEN TISCH HERUM – zweimal ist er schon ganz herum. Zeit um das Jahr 800: fränkische Tracht, keine Wappen.
+
+Wichtig – das war im bisherigen Bild falsch: Der Bart lag als Spirale oben auf der Tischplatte und teilte sich in zwei Stränge. Richtig ist: EIN einziger, ungeteilter, sehr langer weißer Bartstrang fällt vom Kinn des Kaisers über die Tischkante hinunter und läuft dann außen um den Tisch herum – um den Sockel bzw. die Tischkante, wie ein dickes weißes Seil, das zweimal vollständig um den runden Tisch gewickelt ist (zwei Windungen übereinander, deutlich zu zählen), das Bartende liegt lose am Boden. Die Tischplatte selbst bleibt frei (nur Kerzenstümpfe, Staub, ein umgekippter Becher), sodass man den rötlich-cremefarbenen Marmor gut sieht.
+
+Bilder:
+1. erz_kaiser2 — der schlafende Kaiser sitzt hinter dem runden Marmortisch, Kopf auf die Hand gestützt, Augen geschlossen, schlichte goldene Reifkrone, purpurroter Mantel; der Tisch ist ganz zu sehen (leicht von schräg oben), damit man die zwei Bartwindungen um den Tisch erkennt; im Halbdunkel schlafende Krieger mit Rundschilden und Spangenhelmen, ein schmaler Lichtstrahl durch einen Felsspalt.
+2. erz_kaiser3 — dieselbe Szene etwas weiter weg und von der Seite: Man sieht den Kaiser im Profil am Tisch schlafen und den Bart, der vom Kinn zum Boden fällt und zweimal um den Tischsockel läuft.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
