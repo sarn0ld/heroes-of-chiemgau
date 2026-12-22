@@ -129,6 +129,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   neben dem Gamsbart steht die weiße Gams (`frei` räumt zufällige Kreaturen weg). Auto-Kämpfe der Reihe nach (Haberer, Wölfe, Fenja, Gams): 29 von 30 gewonnen, im Median bleiben 69 % der Truppe.
 - **Brücken der Karte „Berchtesgadener Land“ sind drei Felder lang** (`raster-bauen.py`, `BRUECKE3`; Spieler: nicht entfernen, lieber von Ufer zu Ufer). Dabei hat das Skript fünf Felder
   Acker/Sand/Wiese anders verteilt als im alten Raster (ohne Wirkung aufs Spiel). Fingerabdrücke von Prolog und Kapitel II neu.
+- **Taverne, dritte Fassung (22.12.2026, Wunsch des Spielers):** rechts stehen bei den Elfen zwei Sagengestalten der Gegend – **König Watzmann** und **Lazarus Gitschner**
+  (`SAGEN_BGL`, `CAMP.raben.tavRechts`; nur in dieser Kampagne, noch nicht im freien Spiel). Dazu zwei neue Elfenhelden ohne Rolle in der Geschichte: **Patrick** (Krieger mit
+  Kristallgleve) und **Tobi** (Magier mit runder Brille, Sohn der Uralten) – in `FAC.elves.names`, in Kapitel II links in der Taverne (`tav`), in späteren Elfen-Kapiteln ebenso eintragen.
+  Alle vier mit 3 Punkten wie die Heldinnen (Test). Porträts: `patrick_a`, `tobi_a`, `watzmann_a`, `gitschner_a` eingebaut, die b-Fassungen liegen in `entwuerfe/bergelfen/helden/`.
+- **Erzählbilder, zweite Runde:** Kaiser neu (ein Bartstrang, zweimal um den Tisch: `erz_kaiser2`), Meldung passend dazu (`erz_meldung2`), je Kapitel ein eigenes Rabenbild
+  (`raben-berg` Prolog, `raben-berg-1` Kapitel I mit Rauch, `raben-berg-2` Kapitel II düsterer mit Kahlschlag); der Knappe steht jedes Mal anders. So weitermachen: je Kapitel ein Bild,
+  weniger Raben, dunklerer Himmel (Aufträge `n2`–`n4` als Vorlage).
+- **Fehler behoben:** gerufene Raben konnten nach einem Sieg als „Verwundete“ in die Armee kommen (Feldscher-Regel zählte beschworene Stapel mit).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts desselben Spiels. Übernimm davon NUR Malstil, Licht, Detailtiefe, Bildausschnitt und die Größe des Motivs im Bild – die Personen dort sind andere. Male zwei neue Sagengestalten aus dem Berchtesgadener Land als Heldenporträt (Brustbild bis etwa zur Taille, Blick leicht nach rechts, Menschen ohne spitze Ohren, anatomisch korrekt).
+
+Bilder:
+1. watzmann_a — König Watzmann aus der Sage: ein grausamer, jagdversessener König, der zur Strafe zu Stein wurde. Hagerer, harter Mann mit kaltem Blick, grauem Bart und schwerer eiserner Zackenkrone; pelzbesetzter Jagdmantel in dunklem Rot über einem Lederwams, Jagdhorn am Gurt, eine Saufeder (Jagdspieß) in der Hand. Seine linke Schulter und ein Teil des Gesichts sind schon zu grauem Fels geworden, mit feinen Rissen und etwas Schnee darauf – der Fluch hat begonnen. Neben ihm drängt der Kopf eines zähnefletschenden Jagdhundes ins Bild.
+2. watzmann_b — derselbe König, noch weiter versteinert: Krone, Bart und eine Gesichtshälfte aus Fels, die Augen glühen kalt; er hebt gebieterisch die steinerne Hand.
+3. gitschner_a — Lazarus Gitschner aus der Sage (um 1529): ein Schreiber aus Reichenhall, der in den Untersberg ging und dort den schlafenden Kaiser sah. Schmaler, neugieriger Mann mittleren Alters mit staunend aufgerissenen Augen und einer frühen Nietbrille (zwei runde Gläser in einem Bügel auf der Nase), dunkles Barett, schlichte braune Schaube (weiter Mantel der Renaissance) mit Pelzkragen, Tintenfass und Federkiel am Gürtel. Unter dem Arm ein dickes Buch, in der Hand eine kleine Laterne; an seinem Mantel hängen noch Höhlenstaub und ein paar Spinnweben.
+4. gitschner_b — derselbe Gitschner, schreibt mit der Feder hastig in sein Buch und schielt dabei ängstlich über die Schulter.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

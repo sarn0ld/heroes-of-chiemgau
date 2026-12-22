@@ -419,7 +419,8 @@ const FAC={
  elves:{n:'Bergelfen',town:'🌲',col:'#2fa57a',units:['zirbe','wetter','klinge','moos','eule','stern','geist'],mageMax:3,hid:1,
   cls:{warrior:{n:'Hüterin',i:'🧝'},mage:{n:'Bergmagierin',i:'🧙'}},
   names:['Leo – die Rabenzauberin in nachtblauem Samt mit Enzian, mit tätowiertem Streifen über den Augen','Zuzanne – die große, freche Kriegerin mit Hornbrille','Fenja – die kleine, kräftige Wildhüterin und Jägerin mit ihren Katern Lue und Kamek',
-   'Loni – die ernste, wortkarge Bogenschützin und Jägerin in grüner Robe','Lina – die herzliche Magierin im roten Kapuzengewand, neugierig auf alles Fremde','Laura – die Heilerin von der Insel im See, in Weiß mit goldenem Schmuck','Tobis Mutter – die uralte Zauberin, die den Bergschlaf hütet'],
+   'Loni – die ernste, wortkarge Bogenschützin und Jägerin in grüner Robe','Lina – die herzliche Magierin im roten Kapuzengewand, neugierig auf alles Fremde','Laura – die Heilerin von der Insel im See, in Weiß mit goldenem Schmuck','Tobis Mutter – die uralte Zauberin, die den Bergschlaf hütet',
+   'Patrick – der frohe Krieger der Bergelfen mit Fünftagebart und Kristallgleve','Tobi – der Zauberer mit runder Brille und Schnauzer, seit jeher im Schatten seiner Mutter'],/* Patrick und Tobi: ohne Rolle in der Kampagne, stehen dort immer in der Taverne (Wunsch des Spielers) */
   towns:['Edelweißgrund','Zirbenhain','Silberquell']}
 };
 const FACS=Object.keys(FAC).filter(f=>!FAC[f].hid);/* wählbare Völker; die Bergelfen (hid) noch nicht */
@@ -508,7 +509,7 @@ const SK={
 };
 const SKLV=['','Grundlagen','Fortgeschritten','Experte'],SKMAX=5;
 function skl(h,k){return h&&h.sk?(h.sk[k]||0):0}
-function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung','Kriegerin':'angriff','Heilerin':'feldscher'};
+function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung','Kriegerin':'angriff','Krieger':'angriff','Heilerin':'feldscher'};
  let k=m[h.title]||(h.cls==='warrior'?'angriff':'zauberei');if(SK[k].later)k=k==='fuehrung'?'ruestung':'angriff';return {[k]:1}}
 function skIcon(k,px){return iconHtml('sk_'+k,SK[k].i,px||18)}
 const morIc=px=>iconHtml('s_moral','🎺',px||18),luckIc=px=>iconHtml('s_glueck','🍀',px||18);
@@ -571,6 +572,7 @@ const TRAITS=[
  {k:/echsenwesen/i,t:'Echsenwesen',cls:'warrior',st:{att:2},d:'+2 Angriff'},/* Helge: wie Barbar, eigener Titel */
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
  {k:/kriegerin/i,t:'Kriegerin',cls:'warrior',st:{att:1},d:'+1 Angriff'},/* Bergelfen */
+ {k:/krieger\b/i,t:'Krieger',cls:'warrior',st:{att:1},d:'+1 Angriff'},/* Bergelfen: Patrick */
  {k:/heilerin/i,t:'Heilerin',cls:'mage',st:{know:1},d:'+1 Wissen, beginnt mit Feldscher'},
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
  {k:/druide/i,t:'Druide',cls:'mage',st:{def:1,know:1},inc:{wood:1},d:'+1 Verteidigung, +1 Wissen, +1 Holz pro Tag'},
@@ -605,6 +607,7 @@ const TRAITS=[
  {k:/goldenem schmuck/i,x:1,st:{pow:1},d:'Goldener Schmuck: +1 Zaubermacht'},
  {k:/in wei[ßs]/i,x:1,st:{def:1},d:'Weißes Gewand: +1 Verteidigung'},
  {k:/uralt/i,x:1,st:{know:2},d:'Uralt: +2 Wissen'},
+ {k:/kristallgleve/i,x:1,st:{def:1},d:'Kristallgleve: +1 Verteidigung'},
 ];
 /* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
 function townImgKey(t){const s=slug(t.name),g=s+(t.f==='covenant'?'-grab':t.f==='stronghold'?'-ork':t.f==='elves'?'-elf':'');return g!==s&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}/* Grabesbund und Horde: eigene Fassung je Stadt */
@@ -2813,7 +2816,7 @@ async function battle(a,d){
  const L=1-w,ws=sides[w],ls=sides[L],esc=C.escape&&C.escape.side===L?C.escape:null;
  const xp=C.stacks.filter(s=>s.side===L&&!s.sum).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*U[s.t].hp,0);
  let raised=0,healed=0;
- if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*(0.3+0.1*skl(ws.hero,'feldscher')));if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
+ if(ws.hero&&G.heroes.includes(ws.hero))for(const st of C.stacks.filter(s=>s.side===w&&!s.sum/* gerufene Raben kehren nicht als Verwundete in die Armee zurück */)){const l=Math.floor(Math.max(0,st.n0-Math.max(0,st.n))*(0.3+0.1*skl(ws.hero,'feldscher')));if(l>0&&addUnits(ws.hero.army,st.t,l))healed+=l}
  if(ws.hero&&ws.hero.f==='covenant'){const killed=C.stacks.filter(s=>s.side===L).reduce((t,s)=>t+Math.max(0,s.n0-s.n)*(U[s.t].hp/6),0);raised=Math.floor(killed*0.12);if(raised>0&&!addUnits(ws.hero.army,'skel',raised))raised=0}
  /* besiegt: der siegreiche Held erbeutet die Hälfte der Artefakte (aufgerundet, zufällig), der Rest bleibt beim Verlierer */
  if(G.camp&&ls.kind==='hero'&&ws.hero&&ls.ref.name)(G.camp.vars=G.camp.vars||{})['sieg_'+baseName(ls.ref.name)]=baseName(ws.hero.name);/* Kampagne: wer hat wen zuletzt besiegt */
@@ -2880,7 +2883,7 @@ const HELGE='Helge – drahtiges Echsenwesen, Barbar mit Halbglatze, Bart, Brill
 function tavNachfahre(pool,used,c){for(const suf of ['II','III','IV','V']){const a=pool.filter(b=>{const n=b.n+' '+suf;return !used.has(n)&&!c.some(y=>y&&y.n===n)});if(a.length){const b=pick(a);return {n:b.n+' '+suf,d:b.d}}}return null}
 function tavOffer(t,P){const p=G.players.indexOf(P),wk=Math.floor((G.day-1)/7),used=new Set(G.heroes.map(h=>h.name).concat(G.usedNames));const nm=getNames();
  const own=((G.names&&G.names[p]&&G.names[p].length)?G.names[p]:FAC[P.f||t.f].names).map(parseName),ownN=new Set(own.map(e=>e.n));
- const nurB=campNurBekannte(p),others=nurB?[]:[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n)&&!campCastHas(e.n));/* Kampagne 2, Bergelfen: rechts niemand */
+ const nurB=campNurBekannte(p),others=nurB?(CAMP[G.camp.c].tavRechts||[]).map(parseName):[nm.ally,nm.enemy,nm.austria||[]].flat().map(parseName).filter(e=>!ownN.has(e.n)&&!campCastHas(e.n));/* Kampagne 2, Bergelfen: rechts nur die Sagengestalten der Gegend */
  const take=(pool,not)=>{const a=pool.filter(e=>!used.has(e.n)&&e.n!==not);return a.length?Object.assign({},pick(a)):null};
  /* Angebot gilt eine Woche für alle Städte; nur die mitgebrachte Truppe richtet sich nach der Fraktion der Stadt (je Fraktion einmal ausgewürfelt) */
  if(!P.tavOff||P.tavOff.w!==wk)P.tavOff={w:wk,c:[]};const c=P.tavOff.c;
@@ -4341,7 +4344,7 @@ function campTownFac(t,f){t.f=f;t.gar=t.gar.map(x=>x?{t:FAC[f].units[U[x.t].tier
 function campFortify(t){const F=FAC[t.f],u=F.units;Object.assign(t.b,{d3:1,d4:1,tavern:1,citadel:1});t.av[2]=t.av[2]||U[u[2]].grow;t.av[3]=U[u[3]].grow;
  if(!armyCount(t.gar)){t.gar[0]={t:u[0],n:ri(15,25)};t.gar[1]={t:u[1],n:ri(8,14)};t.gar[2]={t:u[2],n:ri(4,7)}}
  t.gar[3]={t:u[3],n:ri(5,8)};t.gar[4]={t:u[4],n:ri(3,5)};t.gar[0].n*=2;t.gar[1].n*=2}
-function campEntry(n){return [...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria,...FAC.elves.names].map(parseName).find(e=>e.n===n)||{n,d:''}}
+function campEntry(n){return [...DEF_NAMES.ally,...DEF_NAMES.enemy,...DEF_NAMES.austria,...FAC.elves.names,...SAGEN_BGL].map(parseName).find(e=>e.n===n)||{n,d:''}}
 /* Entwicklung eines Helden: Stufe, Erfahrung, Grundwerte, Fähigkeiten, Zauber (keine Armee, kein Gold, keine Artefakte) */
 function campDevOf(h){return {lv:h.level,xp:h.xp,att:h.att,def:h.def,pow:h.pow,know:h.know,sk:Object.assign({},h.sk||{}),sp:h.spells.slice()}}
 function campDevApply(h,d){h.level=d.lv;h.xp=d.xp;for(const k of ['att','def','pow','know'])h[k]=d[k];h.sk=Object.assign({},d.sk);h.spells=d.sp.slice();h.mana=maxMana(h);h.mp=maxMp(h)}
@@ -4611,8 +4614,10 @@ const TUT_PIC=[['h_juli','img/helden/juli.webp'],['u_spear','img/einheiten/spear
  TUT_HOLZ=[21,21],TUT_TRUHE=[18,23],TUT_SAEGE=[13,19],TUT_ERZ=[20,20],TUT_BAER=[11,22],TUT_WOLF=[17,24],TUT_HEINZ=[21,22];/* Weltkoordinaten */
 /* ---------------- Kampagne 2: Die Raben vom Untersberg ----------------
    Plan: KAMPAGNE-2-PLAN.md, Technik: KAMPAGNE-2-TECHNIK.md, Texte: entwuerfe/kampagne2-dialoge/GEWAEHLT.md. hid: nur auf der Vorschau sichtbar, todo: noch nicht gebaut. */
+/* Sagengestalten des Berchtesgadener Lands: stehen in der Kampagne rechts in der Taverne der Elfen (wie Heinz vom Stein oder Tassilo im Chiemgau); noch nicht im freien Spiel */
+const SAGEN_BGL=['König Watzmann – der grausame Jäger vom Watzmann, mit Krone und Hundemeute, halb schon zu Stein geworden','Lazarus Gitschner – der Reichenhaller Schreiber mit Nietbrille, der im Untersberg das Zaubern sah'];
 CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schläft ein Kaiser. Er wacht auf, wenn kein Rabe mehr um den Berg fliegt.',
- rom:['Prolog','I','II','III','IV','V','VI','VII'],tavNur:1,erz:{s:'Der Knappe',cam:'Hochthron',r:4},/* der Erzähler spricht vor dem Untersberg; liegt der nicht auf der Karte, vor Schwarz */noSpells:['wurzel','rabenruf','schlaf'],/* die drei Hüterzauber lehren erst die Lehrmeisterinnen in Kapitel VI */pic:[['h_paracelsus','img/helden/paracelsus.webp'],['h_juli','img/helden/juli.webp'],['h_lina','img/helden/lina.webp'],['h_zuzanne','img/helden/zuzanne.webp'],['h_sisi','img/helden/sisi.webp'],null,['h_david','img/helden/david.webp'],['h_leo','img/helden/leo.webp']],
+ rom:['Prolog','I','II','III','IV','V','VI','VII'],tavNur:1,tavRechts:SAGEN_BGL,erz:{s:'Der Knappe',cam:'Hochthron',r:4},/* der Erzähler spricht vor dem Untersberg; liegt der nicht auf der Karte, vor Schwarz */noSpells:['wurzel','rabenruf','schlaf'],/* die drei Hüterzauber lehren erst die Lehrmeisterinnen in Kapitel VI */pic:[['h_paracelsus','img/helden/paracelsus.webp'],['h_juli','img/helden/juli.webp'],['h_lina','img/helden/lina.webp'],['h_zuzanne','img/helden/zuzanne.webp'],['h_sisi','img/helden/sisi.webp'],null,['h_david','img/helden/david.webp'],['h_leo','img/helden/leo.webp']],
  cast:['Juli','Arne','Stefan','David','Julebär','Die Salzgräfin','Sisi','Paracelsus','Leo','Zuzanne','Fenja','Loni','Lina','Laura','Tobis Mutter','Heinz vom Stein','Der Abt von Seeon'],/* Figuren beider Geschichten: in keiner Taverne */
  ms:[
   /* Prolog: Osten der Karte „Berchtesgadener Land“. Paracelsus hat keine Stadt und bekommt keinen Nachschub; die Städte bleiben verschlossen (zu). */
@@ -4660,7 +4665,7 @@ CAMP.raben={n:'Die Raben vom Untersberg',hid:1,diff:'hard',d:'Im Untersberg schl
     {id:'sieg',on:'hold',kind:'wood',done:['saegen'],win:1,say:[{s:'Die Salzgräfin',brief:1,t:'Ordentliche Arbeit. Der Bannwald war aber nur die Probe.\n\nAm Untersberg steht ein Wald, der ist älter und dichter. Den will ich als Nächstes. Keine Fragen!'},{s:'Juli',t:'Schon wieder „Keine Fragen“. Langsam frag ich mich was.'}]}]},
   /* Kapitel II: Westen der Karte „Berchtesgadener Land“. Juli (Computer, mit seiner Entwicklung aus Kapitel I) fällt am Pass Hallthurm den Wald und bleibt dort (aiZone);
      das Heer der Gräfin steht ab Tag 9 auf der Straße von Bad Reichenhall und rückt jeden Tag näher (marsch) – ist es am Lager, ist die Mission verloren (days). */
-  {n:'Lina und der Holzfäller',map:'bgl',seed:2102,rect:[5,17,36,50],lv:7,dev:['Lina','Zuzanne','Fenja'],use:['Juli'],tav:['Zuzanne','Loni','Fenja'],/* in der Taverne: die drei aus Kapitel I; wer angeheuert wird, nimmt seine Stufe ins nächste Kapitel mit */uniqArts:1,raben:23,days:15,bauMax:{d:3,u:3,mage:1},aiZone:{1:[11,23,24,34]},
+  {n:'Lina und der Holzfäller',map:'bgl',seed:2102,rect:[5,17,36,50],lv:7,dev:['Lina','Zuzanne','Fenja'],use:['Juli'],tav:['Zuzanne','Loni','Fenja','Patrick','Tobi'],/* in der Taverne links: die drei aus Kapitel I, dazu Patrick und Tobi; Zuzanne und Fenja nehmen ihre Stufe ins nächste Kapitel mit */uniqArts:1,raben:23,days:15,bauMax:{d:3,u:3,mage:1},aiZone:{1:[11,23,24,34]},
    d:'Am Untersberg fällt ein Holzfäller den Wald der Raben. Lina soll mit ihm reden – bevor das Heer der Gräfin kommt.',
    goals:{juli:'Schlage Juli, bevor das Heer der Gräfin sein Lager erreicht (in {tage})'},goalAt:{juli:'Holzfällerlager'},
    pals:{'Lina':{t:['raben'],why:'die Raben vom Untersberg suchen Schutz'}},
