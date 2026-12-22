@@ -59,7 +59,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | Prolog Drei Zutaten | `bgl` Süden | drei `q`-Artefakte, `must` | offen |
 | II Lina und der Holzfäller | `bgl` Mitte/Westen | `pals` Raben, Zeitlimit mit `lateSay`, Heer per `h` am Ereignis, Julis Entwicklung aus I für den Computer | offen |
 | III Die Wette | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
-| IV Der Bart des Kaisers | `bgl` Norden/Osten | zwei Ziele nacheinander (vorhanden), Wächterin Loni (`stay`, `meet`) | offen |
+| IV Der Bart des Kaisers | `bgl` Norden (`rect:[0,0,49,48]`) | zwei Ziele nacheinander, Wächterin Loni (`stay`, `meet`), `on:'visit'` mit `after`/`missAfter` und `noHero`/`missHero` | **gebaut 22.12.2026** (Abschnitt „Kapitel IV“) |
 | V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'`, `must`, kein Anwerben | offen |
 | VI Davids Lehre | `bgl` Süden | `learn`, Wochenereignisse mit `add`, `must`, `pals` | offen |
 | VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, `kaiser`, Epilog | offen |
@@ -147,6 +147,13 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   **Messung (100 Partien, Modell):** 77 % Siege, Median Tag 26 (16–60), 21 Niederlagen, Heer geweckt im Median an Tag 11; das Modell holt fast alles mit Fenja (Wette 2 zu 11 – Eigenheit
   des Modells, die Wege sind gleich). Stellschrauben: Armee des Grafen (`h[4]`, mit 36/24/14/8 statt 60/40/20/10/6 gewann das Modell 16 von 16 an Tag 22; stärker als die Gräfin: 19 %),
   Stufe der Gräfin-KI (`diff:'normal'`; mit `hard` 0 von 16). Offen: Vorteil für die Siegerin der Wette im Finale (Plan: Vorschlag), Bild der Kapitelseite.
+- **Kapitel IV „Der Bart des Kaisers“ (gebaut 22.12.2026):** Sisi (Salzburg) und Paracelsus (Hallein, mit seiner Entwicklung aus dem Prolog) gegen die Elfen: Zuzanne (Berchtesgaden),
+  Fenja (in Bad Reichenhall), Lina (bei Bischofswiesen) mit ihren Entwicklungen aus II/III (`use`), in deren Taverne Patrick und Tobi. Bad Reichenhall bleibt eine Salzstadt des Königreichs
+  (`fac:'kingdom'`), nur die Garnison sind Elfen. **Hochthron:** West-, Ost- und Südsteig sind per `raster` verschüttet – hinauf geht es nur über den Nordsteig, auf dem Loni steht
+  (29/23, `stay`; ein Test prüft, dass es ohne sie einen Weg gibt und mit ihr keinen). Ablauf: `hall` (`on:'town'`, d3, neues Ziel) → `loni` (`on:'meet'`, d4) → `sieg` (`on:'visit'`
+  Hochthron, `after:'hall'` mit Hinweis `missAfter`, `noHero:'Loni'` mit `missHero`; d5). Neue Bilder: `raben-berg-4` (Dämmerung, kein Rabe), `raben-bart` (drei Tropfen, dritte Windung),
+  Porträt `der-kaiser` (`kaiser_a`, verschlafen; `kaiser_b` zornig liegt für Kapitel V bereit). **Messung (100 Partien, Modell; Sieg = Stadt einmal erobert und Loni geschlagen):**
+  86 % Siege, Median Tag 31 (19–54), 8 Niederlagen, 6 offen bis Tag 60; Bad Reichenhall im Median an Tag 12. Sehr empfindlich: Elfen-Armeen +16 % → 75 %, +40 % oder KI „schwer“ → 6 %.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

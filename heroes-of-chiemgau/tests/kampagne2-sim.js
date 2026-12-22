@@ -13,7 +13,7 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
   while(next<N){next++;const r=await pg.evaluate(async([M,SET,DEV,TAGE])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.stringify(CAMP.raben.ms[M]);if(SET)(0,eval)(SET);
     campBuild('raben',M,DEV);const C0=CAMP.raben.ms[M];G.players[0].ai=true;
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p&&!h.stay).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
-    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),stay=G.heroes.filter(h=>h.stay).map(h=>baseName(h.name)),kind=((C0.ev||[]).find(e=>e.on==='hold')||{}).kind||'wood',hab=(C0.ev||[]).find(e=>e.on==='have'&&e.win),stadt=(C0.ev||[]).find(e=>e.on==='town'&&e.win);
+    const home=G.objs.find(o=>o.type==='town'&&o.owner===0),stay=G.heroes.filter(h=>h.stay).map(h=>baseName(h.name)),kind=((C0.ev||[]).find(e=>e.on==='hold')||{}).kind||'wood',hab=(C0.ev||[]).find(e=>e.on==='have'&&e.win),stadt=(C0.ev||[]).find(e=>e.on==='town'&&e.win),besuch=(C0.ev||[]).find(e=>e.on==='visit'&&e.win),vorher=besuch&&besuch.after&&(C0.ev||[]).find(e=>e.id===besuch.after&&e.on==='town');
     const out={end:null,minen:{},fall:{},lostTown:null,foeTown:null,s:{},lv:null,h0:{},wette:null,wach:null};
     const _ce=campEnd;campEnd=async function(win,said,why){if(!out.end)out.end={win:!!win,why:why||(win?'sieg':'niederlage'),day:G.day};return _ce.apply(this,arguments)};
     /* Ereignisse laufen im Spiel nur am Zug eines Menschen: vor dem Zug von Spieler 0 campTurn ausführen (wie tests/kampagne-sim.js) */
@@ -24,6 +24,7 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
      if(out.lostTown==null&&home&&home.owner!==0)out.lostTown=d;const ft=G.objs.filter(o=>o.type==='town'&&o.key==='Waldlager')[0];if(out.foeTown==null&&ft&&ft.owner===0)out.foeTown=d;
      if(hab&&!out.end&&new Set(G.heroes.filter(h=>h.owner===0).flatMap(h=>h.arts).filter(a=>hab.arts.includes(a))).size>=hab.n){out.end={win:true,why:'Ziel erreicht: '+(hab.id||'have'),day:d};G.over=true}/* Ziel „Gegenstände besitzen“: das Spiel prüft es nur für Menschen */
      if(stadt&&!out.end){const zt=campTown(stadt.town);if(zt&&zt.owner===0){out.end={win:true,why:'Ziel erreicht: '+stadt.id,day:d};G.over=true}}/* Ziel „Stadt einnehmen“: das Spiel prüft es nur für Menschen */
+     if(besuch&&!out.end){const vt=vorher?campTown(vorher.town):null;if(vt&&vt.owner===0&&out.vorher==null)out.vorher=d;if((!vt||out.vorher!=null)&&(!besuch.noHero||!G.heroes.some(h=>baseName(h.name)===besuch.noHero))){out.end={win:true,why:'Ziel erreichbar: '+besuch.id,day:d};G.over=true}}/* Ziel „Ort besuchen“: gilt als erreicht, sobald die Vorbedingung (Stadt einmal erobert) erfüllt und die Wächterin geschlagen ist */
      if(C0.wette){const W=campWette();out.wette=[W.a,W.b,W.tot];if(out.wach==null&&G.players[1]&&!G.players[1].hold&&C0.pl[1].hold)out.wach=d}
      if(!out.end&&!G.heroes.some(h=>h.owner===0)&&!G.objs.some(o=>o.type==='town'&&o.owner===0)){out.end={win:false,why:'alle Helden und Städte verloren',day:d};G.over=true}
      if([3,5,7,10,14,21,28].includes(d))out.s[d]=[str(0),str(1)];const j=G.heroes.find(h=>h.owner===0);if(j){out.lv=j.level;out.arm=Math.round(armyStr(j.army,j))}out.h0[d]=G.heroes.filter(h=>h.owner===0).length}
@@ -42,5 +43,6 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
  console.log('Stärke Spieler gegen Gegner (Median):',DAYS.map(d=>`T${d}: ${med(ok.map(r=>r.s[d]&&r.s[d][0]))}/${med(ok.map(r=>r.s[d]&&r.s[d][1]))}`).join('  '));
  console.log('Stadt verloren:',ok.filter(r=>r.lostTown!=null).length,'· Waldlager erobert:',ok.filter(r=>r.foeTown!=null).length,'(Median Tag',med(ok.map(r=>r.foeTown))+')','· Stufe des Helden am Ende (Median):',med(ok.map(r=>r.lv)));
  console.log('Stärke des ersten Helden am Ende (Median):',med(ok.map(r=>r.arm)));
+ if(ok.some(r=>r.vorher!=null))console.log('Vorbedingung (Stadt erobert) am Tag (Median):',med(ok.map(r=>r.vorher)),'('+ok.filter(r=>r.vorher!=null).length+'/'+ok.length+')');
  if(ok.some(r=>r.wette)){const ws=ok.filter(r=>r.wette);console.log('Wette (Median a/b von '+ws[0].wette[2]+'):',med(ws.map(r=>r.wette[0]))+'/'+med(ws.map(r=>r.wette[1])),'· a vorn',ws.filter(r=>r.wette[0]>r.wette[1]).length,'· b vorn',ws.filter(r=>r.wette[1]>r.wette[0]).length,'· gleich',ws.filter(r=>r.wette[0]===r.wette[1]).length,'· Gegner geweckt (Median Tag):',med(ws.map(r=>r.wach)),'('+ws.filter(r=>r.wach!=null).length+'/'+ws.length+')')}
  console.log('Dauer',Math.round((Date.now()-t0)/1000),'s');await b.close()})();

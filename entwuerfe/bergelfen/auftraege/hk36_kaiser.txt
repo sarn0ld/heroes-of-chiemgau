@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste zeigt den schlafenden Kaiser am Marmortisch mit seinem Knappen – daraus den Kaiser übernehmen (Gesicht, schlichte goldene Reifkrone, purpurroter Mantel, langer weißer Bart). Das zweite ist ein Heldenporträt desselben Spiels: davon Malstil, Licht, Bildausschnitt und Größe des Motivs im Bild übernehmen (Brustbild bis etwa zur Taille, freigestellt vor leerem Hintergrund).
+
+Male Kaiser Karl den Großen aus der Untersberg-Sage als Heldenporträt, soeben nach tausend Jahren aufgewacht: ein mächtiger, uralter Mann mit breiten Schultern, zerzaustem weißem Haar und einem sehr langen weißen Bart, der unten aus dem Bild läuft; fränkische Tracht um das Jahr 800 (Tunika mit Borten, purpurroter Mantel mit goldener Scheibenfibel), schlichte goldene Reifkrone, leicht schief. Keine Wappen, kein Doppeladler, keine Plattenrüstung.
+
+Bilder:
+1. kaiser_a — verschlafen und grantig: ein Auge halb zu, buschige Brauen zusammengezogen, er kratzt sich mit einer Hand am Bart.
+2. kaiser_b — hellwach und zornig: aufgerichtet, strenger Blick, eine Hand auf dem Knauf eines fränkischen Schwerts, Staub rieselt von Schultern und Krone.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
