@@ -1,0 +1,10 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt Juli, einen bärtigen Holzfäller im rot-schwarz karierten Hemd mit Hosenträgern, Axt und einem dunkelgrünen Trachtenhut mit großem Gamsbart – genau so sieht er aus (Gesicht, Bart, Hemd, Hut übernehmen). Das zweite zeigt Loni, eine ernste Bogenschützin der Bergelfen (spitze Ohren, dunkles geflochtenes Haar, Langbogen) – sie kommt nur klein im Hintergrund vor.
+
+Bilder:
+1. raben_hut — Nahsicht im dichten Bergwald: Ein Pfeil hat Juli gerade den Trachtenhut vom Kopf geschossen. Der grüne Hut mit dem Gamsbart fliegt in der Luft neben seinem Kopf, der Pfeil steckt quer mitten durch den Hut (Spitze auf der einen, Befiederung auf der anderen Seite gut sichtbar), ein paar Gamsbarthaare stieben davon. Juli im Vordergrund (Brustbild), barhäuptig mit zerzaustem dunklem Haar, reißt erschrocken die Augen auf und greift mit einer Hand ins Leere nach dem Hut; die Axt rutscht ihm fast von der Schulter. Weit hinten zwischen den Stämmen, klein und halb im Schatten, steht die Elfe Loni mit noch erhobenem Bogen, ganz ruhig. Bewegung, aber gut lesbar; der Hut mit dem Pfeil ist der Blickfang.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

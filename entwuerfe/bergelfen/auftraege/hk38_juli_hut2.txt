@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das beigefügte Bild ist das Heldenporträt von Juli (Holzfäller mit Bart, rot-schwarz kariertem Hemd, Hosenträgern, die Axt über der Schulter). Es soll UNVERÄNDERT bleiben: dieselbe Person, dasselbe Gesicht, derselbe Bart, dieselbe Kleidung und Haltung, derselbe Bildausschnitt und dieselbe Größe im Bild, freigestellt vor transparentem Hintergrund. Besonders wichtig: die AXT bleibt GENAU wie im Original – gleiche Größe, gleiche Form des Axtkopfes, gleiche Lage auf der Schulter, gleicher Stiel. Nichts an der Axt verändern oder verkleinern.
+
+Einzige Änderung: Juli trägt einen bayerischen Trachtenhut („Seppelhut“): dunkelgrüner Filzhut mit schmaler Krempe, geflochtener Kordel und einem buschigen Gamsbart an der Seite. PERSPEKTIVE beachten: Der Kopf ist im Original leicht nach rechts gedreht und etwas von unten/vorn gesehen – der Hut muss genau dieser Kopfhaltung folgen (gleiche Drehung, gleiche Neigung, die Krempe liegt richtig um den Kopf und verdeckt den Haaransatz, der Hut sitzt AUF dem Kopf und schwebt nicht davor oder darüber). Die Haare schauen seitlich unter der Krempe hervor. Der Hut ist vollständig im Bild.
+
+Bilder:
+1. juli_hut_c — wie beschrieben.
+2. juli_hut_d — wie beschrieben, der Hut etwas tiefer in die Stirn gezogen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
