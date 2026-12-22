@@ -216,6 +216,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`texKey`, auch in der Werkstatt; nur dieser Fall, andere Karten unverändert). „Die Säge kreischt“ kommt bei jedem Sägewerk (`each`, `rep`). „Mein Hut!“ zeigt das Bild groß
   über dem Text (`as` statt `s`). Kapitel I: drei einzelne Wegfelder am oberen Rand entfernt (Reste abgeschnittener Wege); ein Test prüft für alle acht Teile, dass kein Wegfeld
   ohne Anschluss bleibt. **Titelbilder** für beide Kampagnen in der Auswahl (`img/kampagne/titel-<kampagne>.webp`, Auftrag `n12`).
+- **Achte Runde (22.12.2026):** **Fällen ohne Flackern:** `campFell` verwarf über `renderTerrain` alle Kacheln – kurz standen nur Farbflächen. Jetzt malt `campFellBild` nur die
+  Kacheln um das Sägewerk sofort neu (alle Zoomstufen, die es gibt), die übrigen bleiben; die Werkstatt bekommt das neue Gelände beim nächsten Auftrag (Test „nach dem Fällen“).
+  Nach Julebärs Brief (a9) sagt Juli: „Fragen? Die sehen nicht aus, als würden sie reden wollen.“ (**neu, auf Wunsch des Spielers**, damit man nicht zum Waldlager läuft, um zu reden).
+  Titelbild Maibäume = erstes Bild der Kampagne (`prolog-maibaeume`), Titelbild Raben abgenommen.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
