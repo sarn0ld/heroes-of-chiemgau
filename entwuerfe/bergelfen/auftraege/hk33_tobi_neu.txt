@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist die bisherige Fassung von Tobi – sie ist schon fast richtig. Person, langes glattes braunes Haar, Schnauzbart mit kleinem Dreieck unter der Unterlippe, weiches sanftes Gesicht, spitze Elfenohren, braun-grüne Lederrüstung, moosgrüner Umhang, Malstil, Licht, Bildausschnitt und Größe im Bild genau so übernehmen. Das zweite ist ein anderes Heldenporträt desselben Spiels (nur zur Stilangleichung).
+
+Geändert werden soll an Tobi (wichtig, alle Punkte beachten):
+- Nase: klein bis normal groß, unauffällig, gerade (NICHT groß, nicht lang, kein Höcker).
+- Brille: eine KLEINE runde Brille mit dünnem SCHWARZEM Gestell (kleine runde Gläser, schwarzer Rand – nicht golden, nicht groß).
+- Er hält ein BUCH in der Hand: ein aufgeschlagenes oder geschlossenes Zauberbuch mit Ledereinband und Zirbenzweig-Prägung. Kein großer Stab mehr.
+
+Bilder:
+1. tobi_c — Tobi hält das aufgeschlagene Zauberbuch in einer Hand vor der Brust und blickt freundlich-verlegen über den Brillenrand auf; über der anderen, offenen Hand schwebt ein kleiner Wirbel aus grünem Licht und Zirbennadeln.
+2. tobi_d — Tobi hält das geschlossene Buch mit beiden Händen an die Brust gedrückt und lächelt scheu.
+3. tobi_e — Tobi liest im aufgeschlagenen Buch, das er in einer Hand hält, und rückt mit der anderen die kleine schwarze Brille zurecht; von den Buchseiten steigt ein zartes grünes Leuchten auf.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

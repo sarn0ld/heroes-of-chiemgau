@@ -1,0 +1,18 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist die bisherige Fassung von Patrick – Malstil, Licht, Bildausschnitt, Größe im Bild, Lederrüstung mit Edelweiß-Prägung, spitze Elfenohren und das frohe Lachen so übernehmen. Das zweite ist ein anderes Heldenporträt desselben Spiels (nur zur Stilangleichung).
+
+Geändert werden soll an Patrick (wichtig, alle Punkte beachten):
+- Haare: SCHWARZ und GLATT (nicht wellig, nicht lockig), etwa bis zu den Ohren, mit sauberem Seitenscheitel.
+- Bart: ein richtiger, dichter schwarzer VOLLBART, überall etwa einen Zentimeter lang, gepflegt (kein Stoppelbart, kein Dreitagebart, kein langer Rauschebart).
+- Statur: NICHT stämmig, nicht feist, nicht bullig – ein eher schlanker, drahtiger Mann mit normalen Schultern und schmalem Gesicht (aber auch nicht hager oder dürr), leicht sehnig-muskulöse Unterarme.
+- Waffe: eine Doppelgleve der Bergelfen – ein Schaft aus hellem Zirbenholz mit silbernen Beschlägen, der an BEIDEN Enden eine geschwungene Klinge aus klarem, geschliffenem Bergkristall trägt (oben und unten je eine Klinge, beide deutlich im Bild zu sehen).
+
+Bilder:
+1. patrick_c — Patrick lacht froh, hält die Doppelgleve schräg vor dem Körper in beiden Händen, sodass beide Kristallklingen im Bild sind.
+2. patrick_d — Patrick grinst, die Doppelgleve quer über beide Schultern gelegt, die Arme locker darübergehängt; beide Klingen ragen links und rechts ins Bild.
+3. patrick_e — Patrick, gut gelaunt mit leicht erhobenem Kinn, die Doppelgleve senkrecht neben sich aufgestellt (untere Klinge am Bildrand unten noch erkennbar, obere über dem Kopf), eine Hand in der Hüfte.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
