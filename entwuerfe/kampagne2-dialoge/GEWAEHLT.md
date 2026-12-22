@@ -1,6 +1,6 @@
 # Die Raben vom Untersberg – gewählte Dialoge
 
-**Rollentausch eingearbeitet (21.12.2026):** Leo und Lina haben die Plätze getauscht (Wahl des Spielers auf der Tausch-Seite, Einzelheiten in `tausch/`). Lina spielt II und VII, Leo lehrt den Rabenruf (f9), Laura den Wurzelgriff; f3 und f7 sind gestrichen. Noch offen: g9 (Wiedersehen von Lina und Julebär in Kapitel VII, Vorschläge auf der Tausch-Seite).
+**Rollentausch eingearbeitet (21.12.2026):** Leo und Lina haben die Plätze getauscht (Wahl des Spielers auf der Tausch-Seite, Einzelheiten in `tausch/`). Lina spielt II und VII, Leo lehrt den Rabenruf (f9), Laura den Wurzelgriff; f3 und f7 sind gestrichen. Das Wiedersehen von Lina und Julebär steht als g9 in Kapitel VII (gewählt am 22.12.2026). **Alle Stellen sind entschieden.**
 
 Stand: Auswahl des Spielers auf der Auswahlseite (Datenbank „auswahl“), ausgelesen am 21.12.2026. **Alle Stellen sind entschieden.** Für die Umsetzung gelten diese Texte; die Anmerkungen sind erledigt bzw. als Regieanweisung zu lesen (p1: in zwei bis drei Erzählschritte mit Bild teilen; c3: Zwischenstände nur zu bestimmten Momenten, jeder Satz einmal). Anmerkungen des Spielers stehen als Zitat darunter.
 
@@ -372,6 +372,14 @@ Man spielt: Lina, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den 
 > Loni: So einfach.
 
 *Anmerkung des Spielers:* Statt Leo lieber Loni. Statt Julebär lieber David. (eingearbeitet)
+
+**[g9] Juli, Julebär, Lina** – gleich nach der Besprechung der Sechs (Wiedersehen; Kamera erst auf Lina, dann auf Julebär)
+
+> Juli: Das ist sie, Julebär. Die mit der roten Kapuze.
+> Julebär: Ich seh's, Juli.
+> Lina: Julebär! Du bist alt geworden.
+> Julebär: Und du kein bisschen. Das ist ungerecht.
+> Lina: Ich war nur kurz Kräuter holen.
 
 **[g3] Stefan und Arne** – Tag 2
 

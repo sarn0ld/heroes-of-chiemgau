@@ -45,7 +45,7 @@ Funktionen, alte Karten unverändert); neue Kampagnen bekommen die KI-Regeln Umw
 | Zuzanne | `zuzanne_g` | Kriegerin, groß, frech, Hornbrille, dunkelblond-brünett | Wächterin I; spielbar III und VII | Kriegerin; Brille: +2 Wissen (vorhanden) |
 | Fenja | `fenja_f` | Wildhüterin, klein, kräftig, tätowiert, Kater Lue und Kamek | Wächterin Prolog und I; spielbar III und VII | Jägerin; Kater: Sagentiere schließen sich eher an |
 | Loni | `loni_c` | Bogenschützin, ernst, wortkarg | Wächterin I (schießt Juli den Hut weg), III, IV (Nordsteig); Verbündete VII; Schlusswort g8 | Jägerin (vorhanden) |
-| Lina | `lina_w` (lina_t, Taille aus lina_r, Lücken neben der Taille gefüllt) | herzliche Diplomatin, rund 300 (für Elfen jung), neugierig auf Fremde und fremde Kulturen; vor 40 Jahren in Julebär verliebt; hell rotblond, rote Kapuzenrobe | spielbar II und VII | Magierin; Enzian: +1 Wissen |
+| Lina | `lina_w` (lina_t, Taille aus lina_r, Lücken neben der Taille gefüllt) | herzliche Diplomatin, rund 300 (für Elfen jung), neugierig auf Fremde und fremde Kulturen; vor 40 Jahren in Julebär verliebt; hell rotblond, rote Kapuzenrobe | spielbar II und VII | Magierin (+1 Zaubermacht), Kapuzengewand +1 Verteidigung, neugierig +150 Bewegung |
 | Laura | `laura_c` | Heilerin auf der Insel im Königssee (Wurzelgriff) | Lehrmeisterin VI; Verbündete VII | – |
 | Tobis Mutter | `tobis_mutter_c` | die Uralte, hütet den Bergschlaf | Lehrmeisterin VI; Verbündete VII (die Alten greifen endlich ein) | – |
 

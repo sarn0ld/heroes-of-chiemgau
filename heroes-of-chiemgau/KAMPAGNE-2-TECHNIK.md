@@ -10,7 +10,9 @@ Dieses Dokument sagt, **wie** gebaut wird und was schon steht. Gegenstück zur e
 - **Gleiche Maschine wie bisher:** `CAMP.raben` in derselben Form wie `CAMP.maibaum` (`ms[]` mit `pl`, `ev`, `goals`, `h`, `towns`, `add`, `set` …), aufgebaut von
   `campBuild` → `campSetup`, Ereignisse über `campEv`/`campMatch`, Dialoge über `campSay`, Fortschritt in `kk_camp` (`c.raben`), Stand in `kk_cs_raben`.
 - **KI:** Umweg und Zielabsprache (`aiSmart`) gelten automatisch (nur `maibaum` und `tut` stehen in `AI_UMWEG_OHNE`).
-- **Sichtbarkeit:** `CAMP.raben.hid` – die Kampagne erscheint im Menü nur auf der Vorschau und lokal (`campSichtbar(c)`), bis der Spieler sie freigibt.
+- **Sichtbarkeit – Schalter `KAMPAGNE2`** (in `index.html` bei `campSichtbar`): `'aus'` = nirgends, `'vorschau'` = nur auf der Vorschau und lokal, `'an'` = überall. Er gilt für alles mit `hid` (`CAMP.raben`).
+  Auf der Hauptadresse lässt sich die Kampagne dann weder öffnen noch starten noch fortsetzen (`campGesperrt` in `campStart`, `campPage`, `campMissionPage`, `A.campResume`). Der Test „raben: Schalter …“ hält `'vorschau'` fest –
+  wer veröffentlichen will, muss Schalter und Test bewusst ändern (Wunsch des Spielers, 22.12.2026: nicht versehentlich veröffentlichen).
   Unfertige Kapitel tragen `todo:1` (im Menü „folgt“, nicht startbar).
 - Arbeit auf dem Sitzungs-Zweig; nach `develop` erst spielbare, gemessene Kapitel.
 
@@ -119,8 +121,12 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
 
 ## 7. Offene Fragen an den Spieler
 
-- g9: Wiedersehen von Lina und Julebär in Kapitel VII (Vorschläge auf der Tausch-Seite).
-- Eigenheit von Lina als spielbarer Heldin: vorläufig gebaut als „Diplomatin“ (+1 Wissen, beginnt mit Diplomatie); Leo „Magierin“ mit Enzian.
+- ~~g9~~ gewählt (22.12.2026): Juli erkennt Lina, „Ich war nur kurz Kräuter holen“ – steht in `GEWAEHLT.md`.
+- Lina ist einfache Magierin (Spieler, 22.12.2026: Diplomatie wäre zu stark). **Heldinnen und Freunde gleich stark** (Vorgabe des Spielers): Maßstab sind die fünf Freunde mit je drei Punkten
+  (1 Punkt = +1 auf einen Wert oder +150 Bewegung, +1 Rohstoff am Tag = ½). Vorschlag, gebaut und per Test geprüft: Leo Magierin +1 Zaubermacht, Enzian +1 Wissen, tätowierter Streifen +1 Zaubermacht ·
+  Zuzanne Kriegerin +1 Angriff (vorher +1/+1), Brille +2 Wissen · Fenja Jägerin +1 Angriff, +150 Bewegung, Kater · Loni Jägerin +1 Angriff, +150 Bewegung, wortkarg +1 Verteidigung ·
+  Lina Magierin +1 Zaubermacht, Kapuzengewand +1 Verteidigung, neugierig +150 Bewegung · Laura Heilerin +1 Wissen, goldener Schmuck +1 Zaubermacht, weißes Gewand +1 Verteidigung ·
+  Tobis Mutter Magierin +1 Zaubermacht, uralt +2 Wissen. Die Werte hängen wie überall an Wörtern der Beschreibung (`TRAITS`).
 - Die drei namenlosen Hüterinnen (Bannwald, Hoher Göll, Hintersee) für Tavernen und Computer der Elfen: Namen und Bilder recht so? In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
 - Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.

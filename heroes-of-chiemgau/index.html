@@ -418,7 +418,7 @@ const FAC={
  elves:{n:'Bergelfen',town:'🌲',col:'#2fa57a',units:['zirbe','wetter','klinge','moos','eule','stern','geist'],mageMax:3,hid:1,
   cls:{warrior:{n:'Hüterin',i:'🧝'},mage:{n:'Bergmagierin',i:'🧙'}},
   names:['Leo – die Rabenzauberin in nachtblauem Samt mit Enzian, mit tätowiertem Streifen über den Augen','Zuzanne – die große, freche Kriegerin mit Hornbrille','Fenja – die kleine, kräftige Wildhüterin und Jägerin mit ihren Katern Lue und Kamek',
-   'Loni – die ernste, wortkarge Bogenschützin und Jägerin in grüner Robe','Lina – die herzliche Diplomatin im roten Kapuzengewand, neugierig auf alles Fremde','Laura – die Heilerin von der Insel im See, in Weiß mit goldenem Schmuck','Tobis Mutter – die uralte Zauberin, die den Bergschlaf hütet'],
+   'Loni – die ernste, wortkarge Bogenschützin und Jägerin in grüner Robe','Lina – die herzliche Magierin im roten Kapuzengewand, neugierig auf alles Fremde','Laura – die Heilerin von der Insel im See, in Weiß mit goldenem Schmuck','Tobis Mutter – die uralte Zauberin, die den Bergschlaf hütet'],
   towns:['Edelweißgrund','Zirbenhain','Silberquell']}
 };
 const FACS=Object.keys(FAC).filter(f=>!FAC[f].hid);/* wählbare Völker; die Bergelfen (hid) noch nicht */
@@ -507,7 +507,7 @@ const SK={
 };
 const SKLV=['','Grundlagen','Fortgeschritten','Experte'],SKMAX=5;
 function skl(h,k){return h&&h.sk?(h.sk[k]||0):0}
-function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung','Kriegerin':'angriff','Heilerin':'feldscher','Diplomatin':'diplomatie'};
+function starterSk(h){const m={'Holzfäller':'pfadfinder','Paladin':'fuehrung','Barbar':'angriff','Nekromant':'intelligenz','Druide':'feldscher','Magier':'zauberei','Jäger':'schiessen','Raubritter':'landbesitz','König':'diplomatie','Ritter':'ruestung','Kriegerin':'angriff','Heilerin':'feldscher'};
  let k=m[h.title]||(h.cls==='warrior'?'angriff':'zauberei');if(SK[k].later)k=k==='fuehrung'?'ruestung':'angriff';return {[k]:1}}
 function skIcon(k,px){return iconHtml('sk_'+k,SK[k].i,px||18)}
 const morIc=px=>iconHtml('s_moral','🎺',px||18),luckIc=px=>iconHtml('s_glueck','🍀',px||18);
@@ -569,9 +569,8 @@ const TRAITS=[
  {k:/paladin/i,t:'Paladin',cls:'warrior',st:{def:1},d:'+1 Verteidigung'},
  {k:/echsenwesen/i,t:'Echsenwesen',cls:'warrior',st:{att:2},d:'+2 Angriff'},/* Helge: wie Barbar, eigener Titel */
  {k:/barbar/i,t:'Barbar',cls:'warrior',st:{att:2},d:'+2 Angriff'},
- {k:/kriegerin/i,t:'Kriegerin',cls:'warrior',st:{att:1,def:1},d:'+1 Angriff, +1 Verteidigung'},/* Bergelfen */
+ {k:/kriegerin/i,t:'Kriegerin',cls:'warrior',st:{att:1},d:'+1 Angriff'},/* Bergelfen */
  {k:/heilerin/i,t:'Heilerin',cls:'mage',st:{know:1},d:'+1 Wissen, beginnt mit Feldscher'},
- {k:/diplomatin/i,t:'Diplomatin',cls:'mage',st:{know:1},d:'+1 Wissen, beginnt mit Diplomatie'},/* Bergelfen: Lina */
  {k:/totenbeschw|nekromant/i,t:'Nekromant',cls:'mage',st:{know:1},d:'+1 Wissen'},
  {k:/druide/i,t:'Druide',cls:'mage',st:{def:1,know:1},inc:{wood:1},d:'+1 Verteidigung, +1 Wissen, +1 Holz pro Tag'},
  {k:/magier|zauber|hexe/i,t:'Magier',cls:'mage',st:{pow:1},d:'+1 Zaubermacht'},
@@ -597,6 +596,14 @@ const TRAITS=[
  {k:/kutte/i,x:1,st:{pow:1},d:'Schwarze Kutte: +1 Zaubermacht'},
  {k:/enzian/i,x:1,st:{know:1},d:'Enzian: +1 Wissen'},
  {k:/katern/i,x:1,d:'🐈 Kater Lue und Kamek: Sagentiere schließen sich eher an'},
+ /* Bergelfen: Eigenheiten so, dass jede Heldin wie die fünf Freunde auf drei Punkte kommt (1 Punkt = +1 auf einen Wert oder +150 Bewegung; Vorschlag 12/2026, Wunsch des Spielers: gleich stark) */
+ {k:/t[äa]towiert/i,x:1,st:{pow:1},d:'Tätowierter Streifen: +1 Zaubermacht'},
+ {k:/wortkarg/i,x:1,st:{def:1},d:'Wortkarg: +1 Verteidigung'},
+ {k:/kapuze/i,x:1,st:{def:1},d:'Rotes Kapuzengewand: +1 Verteidigung'},
+ {k:/neugierig/i,x:1,mp:150,d:'Neugierig: +150 Bewegung'},
+ {k:/goldenem schmuck/i,x:1,st:{pow:1},d:'Goldener Schmuck: +1 Zaubermacht'},
+ {k:/in wei[ßs]/i,x:1,st:{def:1},d:'Weißes Gewand: +1 Verteidigung'},
+ {k:/uralt/i,x:1,st:{know:2},d:'Uralt: +2 Wissen'},
 ];
 /* Stadtbild passend zur Fraktion: Grabesbund-Städte zeigen ihre düstere Fassung (<stadt>-grab), sonst die normale; ohne eigenes Bild das allgemeine */
 function townImgKey(t){const s=slug(t.name),g=s+(t.f==='covenant'?'-grab':t.f==='stronghold'?'-ork':t.f==='elves'?'-elf':'');return g!==s&&TOWN_IMG.has(g)?'t_'+g:TOWN_IMG.has(s)?'t_'+s:'t_'+t.f}/* Grabesbund und Horde: eigene Fassung je Stadt */
@@ -3886,7 +3893,7 @@ const A={
  tutMenu(){tutPage()},
  async tutGo(){const cs=tutSaved();if(cs&&!(G&&G.camp&&G.over)&&await ask('📘 Tutorial neu beginnen?',`Der laufende Stand (Abschnitt ${cs.part+1}) wird ersetzt.`,['Neu beginnen','Abbrechen'])!==0)return tutPage();A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;try{localStorage.removeItem('kk_cp_tut')}catch(e){}UI.tutBusy=false;/* ein noch offener Dialog des alten Stands darf den neuen nicht blockieren */campStart('tut',0)},
  async campGo(c,i){const cs=campSavedInfo(c);if(cs&&!(G&&G.camp&&G.over)&&await ask('⚔️ Mission starten?',`Der laufende Stand von ${campKap(c,cs.m)} (Tag ${cs.day}) wird ersetzt.`,['Starten','Abbrechen'])!==0)return campPage(c);A.side(false);document.querySelectorAll('#peekbar,#rbbar').forEach(e=>e.remove());UI.rb=null;layer=null;campStart(c,i)},
- campResume(c){A.side(false);layer=null;A.load('kk_cs_'+c)},
+ campResume(c){if(campGesperrt(c))return;A.side(false);layer=null;A.load('kk_cs_'+c)},
  async campReset(c){if(await ask('🗑 Kampagne neu beginnen?','Alle geschafften Kapitel und die gespeicherte Entwicklung der Helden gehen verloren.',['Neu beginnen','Abbrechen'])!==0)return campPage(c);campAbortReport(c);/* laufende Mission noch melden */const p=campProg();delete p.c[c];campProgSave(p);try{localStorage.removeItem('kk_cs_'+c)}catch(e){}campPage(c)},
  async campRestart(){if(!G||!G.camp||UI.busy)return;if(await ask(tutOn()?'↩ Abschnitt neu starten?':'↩ Mission neu starten?',tutOn()?'Es geht zurück an den Anfang dieses Abschnitts.':'Die Mission beginnt von vorn. Geschaffte Kapitel und die Entwicklung aus früheren Kapiteln bleiben erhalten.',['Neu starten','Abbrechen'])!==0)return;if(tutOn())return tutCpLoad();/* Tutorial: nur der Abschnitt */A.side(false);layer=null;campStart(G.camp.c,G.camp.m)},
 };
@@ -4351,7 +4358,7 @@ function campProgOf(c){return campProg().c[c]||{done:[],dev:{}}}
 function campProgSave(p){const s=JSON.stringify(p);for(const k of [null,'kk_repq','kk_last']){try{if(k)localStorage.removeItem(k);localStorage.setItem('kk_camp',s);return true}catch(e){}}return false}
 /* übernommene Entwicklung für Mission m: was die Mission nutzt (use), aus dem Fortschritt */
 function campDevFor(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev,o={};for(const n of M.use||[])if(d[n])o[n]=d[n];return o}
-function campStart(c,m){closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */campAbortReport(c);
+function campStart(c,m){if(campGesperrt(c))return;/* Schalter KAMPAGNE2 */closeModal();/* das Einzelspiel (kk_auto) bleibt bestehen: kein Abbruchbericht */campAbortReport(c);
  campBuild(c,m,campDevFor(c,m));G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);autoReport(null,'start');
  backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn()}
 /* unbeendete Mission wird durch einen Neustart ersetzt (Mission neu starten, anderes Kapitel): letzten Stand als 'abort' melden (Wunsch des Spielers, 12/2026) */
@@ -4389,7 +4396,11 @@ const CAMP_ROM=['I','II','III','IV','V'];
 /* mehrere Kampagnen: eigene Kapitelnamen (rom, z. B. 'Prolog'), hid = nur auf der Vorschau sichtbar, todo = Kapitel noch nicht gebaut */
 function campRom(c,i){return (CAMP[c].rom||CAMP_ROM)[i]}
 function campKap(c,i){const r=campRom(c,i);return /^[IVX]+$/.test(r)?'Kapitel '+r:r}
-function campSichtbar(c){return c!=='tut'&&!!CAMP[c]&&(!CAMP[c].hid||isPreview())}
+/* Schalter für die zweite Kampagne (alles mit hid): 'aus' = nirgends, 'vorschau' = nur auf der Vorschau und lokal, 'an' = überall.
+   Erst auf 'an' stellen, wenn der Spieler sie veröffentlichen will – der Test „raben: Schalter …“ hält 'vorschau' fest, damit es nicht versehentlich passiert. */
+const KAMPAGNE2='vorschau';
+function campGesperrt(c){return !!(CAMP[c]&&CAMP[c].hid)&&!(KAMPAGNE2==='an'||(KAMPAGNE2==='vorschau'&&isPreview()))}
+function campSichtbar(c){return c!=='tut'&&!!CAMP[c]&&!campGesperrt(c)}
 function campIds(){return Object.keys(CAMP).filter(campSichtbar)}
 function campOffen(c,i,pr){const ms=CAMP[c].ms;if(ms[i].todo)return false;if(pr.done.includes(i))return true;let j=i-1;while(j>=0&&ms[j].todo)j--;return j<0||pr.done.includes(j)}
 function campListe(){UI.page='camp';const B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
@@ -4482,13 +4493,13 @@ function campDevCards(c,m){const M=CAMP[c].ms[m],d=campProgOf(c).dev||{},out=[];
   out.push(`<div class="hcard" style="text-align:left;margin:6px 0;display:flex;gap:10px;align-items:flex-start">${h?heroIcon(h,56):''}<div style="flex:1;min-width:0"><b>${esc(n)}</b> · Stufe ${v.lv}<div class="small" style="margin-top:3px">${st}</div>${sk?`<div class="small" style="margin-top:3px">${sk}</div>`:''}${sp?`<div class="small" style="margin-top:3px">${sp}</div>`:''}<div class="small" style="margin-top:3px;opacity:.85">Gespeichert · Armee und Artefakte bleiben zurück</div></div></div>`)}
  return out.length?`<div style="margin:4px 0 6px"><div class="small" style="margin-bottom:2px">Das nimmt ${out.length>1?'deine Helden':'dein Held'} mit:</div>${out.join('')}</div>`:''}
 function campSavedInfo(c){try{const s=lsGet('kk_cs_'+c);if(!s)return null;const g=JSON.parse(s);return g&&g.camp&&!g.over?{m:g.camp.m,day:g.day}:null}catch(e){return null}}
-function campPage(c){UI.page='camp';if(!G&&campSavedInfo(c))setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(UI.page==='camp')menuPrewarm('kk_cs_'+c)}),400);/* Karte der laufenden Mission vorab malen */const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
+function campPage(c){if(campGesperrt(c))return startScreen(false);UI.page='camp';if(!G&&campSavedInfo(c))setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{if(UI.page==='camp')menuPrewarm('kk_cs_'+c)}),400);/* Karte der laufenden Mission vorab malen */const C0=CAMP[c],pr=campProgOf(c),cs=campSavedInfo(c),B=(on,html,dis)=>`<button class="btn big mbtn" ${dis?'disabled':''} onclick="${on}">${html}</button>`;
  const fin=pr.done.length>=C0.ms.length&&!C0.ms.some(M=>M.todo),wp=fin&&(C0.ms[C0.ms.length-1]||{}).winPic;if(wp)loadImg('k_'+wp,`img/kampagne/${wp}.webp`);/* Kampagne geschafft: Siegerbild und Hinweis oben (Wunsch des Spielers) */
  modal(`<div class="panel mpanel">${mHead('🎋 Kampagne',campIds().length>1?'campListe()':'startScreen(false)')}${wp?`<div class="finpic campfin" style="position:relative;width:100%;aspect-ratio:3/2;margin:6px 0 0;overflow:hidden;border-radius:8px"><img class="nb" src="${IMGPATH['k_'+wp]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover"></div>`:''}<div class="hcard" style="margin:6px 0 10px;text-align:center">${fin?'<div class="campdone" style="font-weight:bold;color:#ffd76a;margin-bottom:2px">🏆 Kampagne abgeschlossen!</div>':''}<b>${C0.n}</b><div class="small" style="margin-top:4px">${C0.d}</div></div><div class="mlist">
   ${cs?B(`A.campResume('${c}')`,`▶ Weiterspielen<span class="msub">${campKap(c,cs.m)} · Tag ${cs.day}</span>`):''}
   ${C0.ms.map((M,i)=>{const done=pr.done.includes(i),open=campOffen(c,i,pr),pk=(C0.pic||CAMP_PIC)[i];if(pk)loadImg(pk[0],pk[1]);return `<button class="btn big mbtn cmis" ${open?'':'disabled'} onclick="A.campMission('${c}',${i})"><span class="cmpic">${pk?iconHtml(pk[0],'🎋',56):''}</span><span class="cmtxt">${campRom(c,i)} – ${M.n}<span class="msub">${M.todo?'folgt':done?'geschafft':open?'bereit':'erst das vorige Kapitel schaffen'}</span></span><span class="cmst">${done?'✅':open?'':'🔒'}</span></button>`}).join('')}
   ${pr.done.length||cs?B(`A.campReset('${c}')`,'🗑 Kampagne neu beginnen'):''}</div></div>`)}
-function campMissionPage(c,i){const M=CAMP[c].ms[i],B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
+function campMissionPage(c,i){if(campGesperrt(c))return startScreen(false);const M=CAMP[c].ms[i],B=(on,html)=>`<button class="btn big mbtn" onclick="${on}">${html}</button>`;
  modal(`<div class="panel mpanel">${mHead(campKap(c,i),`campPage('${c}')`)}<div class="hcard" style="margin:6px 0 10px"><b>${M.n}</b><div style="margin-top:6px">${M.d||''}</div>
   <div class="small" style="margin-top:8px">${M.lv?`⭐ Höchststufe in dieser Mission: ${M.lv}`:''}${M.days?`<br>⏳ Zeitlimit: ${M.days} Tage`:''}${M.raben!=null?`<br>Raben am Untersberg: ${M.raben}`:''/* Kampagne 2: der Knappe zählt */}</div></div><div class="mlist">${B(`A.campGo('${c}',${i})`,'⚔️ Mission starten')}</div></div>`)}
 
