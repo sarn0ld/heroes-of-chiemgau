@@ -1,0 +1,11 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Das beigefügte Bild zeigt den Malstil (und den Untersberg mit den Raben und dem alten Knappen). Male zwei TITELBILDER für zwei Kampagnen eines Fantasy-Strategiespiels im bayerischen Chiemgau. Quadratisch, ein klares Hauptmotiv in der Bildmitte, das auch stark verkleinert (als kleines Knopfbild, 80 Pixel) noch erkennbar ist: wenige große Formen, kräftige Kontraste, keine Schrift.
+
+Bilder:
+1. titel_maibaum — „Die Maibäume des Schicksals“: Ein hoher, prächtig geschmückter bayerischer Maibaum (weiß-blau gestreifter Stamm, Kranz mit bunten Bändern, Zunftschilder) steht groß in der Bildmitte auf einem Dorfplatz; dahinter der Chiemsee und die Chiemgauer Alpen im warmen Abendlicht. Am Fuß des Baums klein drei Helden von hinten: ein Holzfäller mit Axt, ein Ritter in blau-weißer Rüstung, ein kräftiger Barbar.
+2. titel_raben — „Die Raben vom Untersberg“: Der mächtige Untersberg als dunkle Felswand in der Abenddämmerung, darüber kreist ein großer Schwarm schwarzer Raben vor glühendem Himmel; groß im Vordergrund ein einzelner Rabe mit ausgebreiteten Schwingen. Unten im Berg schimmert durch einen Felsspalt golden eine Halle, in der man klein die Umrisse eines schlafenden Kaisers mit langem Bart an einem Tisch ahnt.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

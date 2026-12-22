@@ -212,6 +212,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Prolog abgenommen (22.12.2026):** Der Spieler hat ihn zweimal durchgespielt – „Schwierigkeit ist gut so“. Danach: die Brücke bei Hallein reicht links wieder bis ans Pflaster
   (am Stadtpflaster bleibt ein Brückenfeld an Land Brücke, `raster-bauen.py`), und über dem ersten Erzählbild steht groß „Prolog“ (`kopf` am Dialogschritt, `.saykopf`).
   Der Spieler überlegt, ob doch noch ein Kapitel dazwischen kommt – erst spielt er alles durch.
+- **Siebte Runde (22.12.2026):** **Brückenkopf auf Pflaster:** ein Brückenfeld ohne Wasser daneben, aber mit Pflaster, wird mit Pflaster statt Wasser darunter gezeichnet
+  (`texKey`, auch in der Werkstatt; nur dieser Fall, andere Karten unverändert). „Die Säge kreischt“ kommt bei jedem Sägewerk (`each`, `rep`). „Mein Hut!“ zeigt das Bild groß
+  über dem Text (`as` statt `s`). Kapitel I: drei einzelne Wegfelder am oberen Rand entfernt (Reste abgeschnittener Wege); ein Test prüft für alle acht Teile, dass kein Wegfeld
+  ohne Anschluss bleibt. **Titelbilder** für beide Kampagnen in der Auswahl (`img/kampagne/titel-<kampagne>.webp`, Auftrag `n12`).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
