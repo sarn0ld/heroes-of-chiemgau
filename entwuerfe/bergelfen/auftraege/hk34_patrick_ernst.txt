@@ -1,0 +1,20 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist die bisherige Fassung von Patrick – davon NUR Malstil, Licht, Bildausschnitt, Größe im Bild, die Lederrüstung mit Edelweiß-Prägung, die spitzen Elfenohren und die Doppelgleve (Zirbenholzschaft, an BEIDEN Enden eine geschwungene Klinge aus Bergkristall) übernehmen. Das Gesicht soll NEU sein. Das zweite ist ein anderes Heldenporträt desselben Spiels (nur zur Stilangleichung).
+
+Patrick, Krieger der Bergelfen, Nahkämpfer – so soll er aussehen (alle Punkte beachten):
+- Ausdruck: ERNST, ruhig und entschlossen, geschlossener Mund, fester Blick. KEIN Lächeln, kein Grinsen, keine Zähne.
+- Haare: schwarz, glatt, etwa bis zu den Ohren, sauberer Seitenscheitel.
+- Bart: dichter schwarzer Vollbart, überall etwa einen Zentimeter lang, gepflegt.
+- Statur: deutlich muskulös und kräftig – breite Schultern, kräftige Oberarme und Unterarme, kräftiger Hals – aber athletisch und schlank in der Taille, nicht dick, nicht feist.
+- Gesicht: ein gewöhnlicher, bodenständiger Mann um die vierzig, kein Schönling, kein Filmheld. Jede Fassung mit einer etwas anderen Gesichtsform.
+
+Bilder:
+1. patrick_f — eher rundes, volles Gesicht mit breiter Stirn und kräftigen dunklen Augenbrauen; Doppelgleve senkrecht neben sich aufgestellt, beide Klingen im Bild.
+2. patrick_g — eher kantiges Gesicht mit breitem Kiefer und kurzer, gerader Nase; Doppelgleve schräg vor dem Körper in beiden Händen.
+3. patrick_h — eher längliches Gesicht mit hoher Stirn und tiefliegenden, ruhigen Augen; Arme vor der Brust verschränkt, die Doppelgleve lehnt an seiner Schulter.
+4. patrick_i — weiches, ovales Gesicht mit vollen Wangen (der Bart macht es markant), leicht gesenktes Kinn, Blick von unten herauf; Doppelgleve über einer Schulter getragen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

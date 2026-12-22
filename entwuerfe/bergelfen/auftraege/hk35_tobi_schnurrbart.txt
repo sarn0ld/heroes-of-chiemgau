@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das erste beigefügte Bild ist Tobi, ein zauberkundiger Bergelf – dieses Bild ist fast fertig und soll so GENAU wie möglich erhalten bleiben: dieselbe Person, dieselbe Haltung (liest im aufgeschlagenen Zauberbuch, rückt die kleine schwarze runde Brille zurecht, grünes Leuchten über dem Buch), dasselbe Gesicht, Haar, Kleidung, Licht, derselbe Bildausschnitt. Das zweite Bild ist nur zur Stilangleichung.
+
+Einzige Änderung: der Bart über der Oberlippe wird ein richtiger SCHNURRBART, dessen beide Spitzen ein klein wenig nach oben gezwirbelt sind (dezent, kein riesiger Zwirbelbart). Das kleine Dreieck unter der Unterlippe bleibt.
+
+Bilder:
+1. tobi_f — wie beschrieben, Spitzen des Schnurrbarts leicht nach oben gezwirbelt.
+2. tobi_g — wie beschrieben, Spitzen etwas deutlicher nach oben gezwirbelt.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
