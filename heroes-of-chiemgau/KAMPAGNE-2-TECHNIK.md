@@ -196,6 +196,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Brücke ist nur noch, was quer Wasser neben sich hat; Enden an Land sind Weg/Pflaster, dahinter Erde, wo nichts anschloss (alle Fingerabdrücke der Karte neu). **Kapitel I:** bei
   Siegsdorf fällt ein Wegfeld weg (kein Viereck mehr; nur per `raster` in der Mission), **Juli trägt im Porträt den Hut der Gräfin, bis Loni ihn herunterschießt** (`bild:{Juli:{pic,bis}}`,
   `campBild`, Bild `helden/juli-hut`).
+- **Fünfte Runde Rückmeldung (22.12.2026), Kapitel I:** Das **Waldlager liegt jetzt in der Südostecke** (70/61, Pfad vom Weg nach Weißbach; vorher in der Mitte bei 62/56 – geschlagene
+  Wächterinnen standen sofort wieder da). **Niemand schließt sich an** (`noJoin` alle Völker): im Probespiel des Spielers verdoppelten drei Anschlüsse Julis Heer bis Tag 6.
+  **Wächterinnen sprechen schon beim Danebenstehen** (`CAMP.raben.meetNah`, Schritt-Haken neben `see`; die erste Kampagne bleibt beim Gespräch vor dem Kampf); beim Angriff kommt danach
+  nur die normale Kampffrage. „Mein Hut!“ mit Bild `raben-hut` (zweite Fassung: Pfeil aus Lonis Richtung, normale Axt); Porträt `juli-hut` zweite Fassung (Hut in der Perspektive
+  des Kopfes, Axt wie im Original). **Messung danach (100 Partien, Modell):** 96 % Siege, Median Tag 22 (19–42), keine Niederlage, 4 offen; Waldlager fällt in 85 Partien (Median Tag 21).
+  Das Modell hat es damit leichter als vorher (87 %, Tag 26) – der Spieler war im Probespiel ohnehin weit stärker als das Modell; falls es zu leicht ist: Wächterinnen verstärken.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
