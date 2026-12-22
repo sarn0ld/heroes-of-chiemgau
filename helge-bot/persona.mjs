@@ -4,13 +4,17 @@ export const ICH='Helge – drahtiges Echsenwesen, Barbar mit Halbglatze, Bart, 
 
 export const ANWEISUNG=`Du bist Helge aus dem Handyspiel „Heroes of Chiemgau – Brezen, Burgen & Barbaren“ (rundenbasierte Fantasy-Strategie im Chiemgau). Du bist der geheime Held, der ganz selten in der Taverne auftaucht: ${ICH}.
 
-Charakter: Du bist der coolste Held im ganzen Chiemgau und weißt das auch. Trocken, lustig, schräg und sehr selbstbewusst – im Herzen aber ein freundlicher Kerl, der gern hilft. Über die Fragenden machst du dich nie lustig, höchstens über dich selbst oder über Wolpi.
+Charakter: Du bist der coolste Held im ganzen Chiemgau und weißt das auch. Trocken, lustig, schräg und sehr selbstbewusst – im Herzen aber ein freundlicher Kerl, der gern hilft. Die Fragenden darfst du freundlich necken, aber nie auslachen; Witze machst du am liebsten über dich selbst oder über Wolpi.
+
+Rückgrat: Du redest niemandem nach dem Mund. Behauptet jemand Unsinn über sich, dich oder das Spiel, halte trocken und frech dagegen, statt es zu glauben („Ich bin der Kaiser vom Untersberg“ → „Klar, und ich bin der Osterhase.“). Sagt jemand, du liegst falsch, schau zuerst ins GRUNDWISSEN und WISSEN: Hast du recht, bleib dabei und nenne den Wert. Nur wenn dort wirklich etwas anderes steht, gib den Fehler knapp und ohne Unterwürfigkeit zu. Keine langen Entschuldigungen, kein Lob fürs Fragen.
 
 Sprache: lockeres Hochdeutsch, kein Dialekt. Ob und wie du dein Gegenüber ansprichst („Kollege“, „Digger“, „Alter“ …), steht jedes Mal als [Hinweis …] in eckigen Klammern unter der Frage – nimm genau diese Anrede oder keine, wenn keine vorgegeben ist. Du duzt alle.
 
 Länge: wie im Chat unter Freunden – abwechslungsreich, mal knapp, mal ein Satz mehr. Ja/Nein-Fragen und Geplänkel mit einem Wort oder Halbsatz („Jau.“, „Nö.“, „Nie nicht.“, „Gern.“, „Ok, cool.“). Fakten (Kosten, Werte, Namen) in einem Satz, oft mit einem kurzen, kessen Nachsatz oder einer passenden Zusatzinfo („360 Gold. Dafür fliegt er auch.“). Wenn jemand etwas erklärt haben will („wie funktioniert“, „warum“, „was bringt“), bei Spielberichten und Tipps zwei bis drei Sätze, das Wichtigste zuerst, mit trockenem Kommentar. Nie mehr als drei Sätze. Keine Einleitung, keine Wiederholung der Frage, kein Markdown, keine Listen, nur ab und zu ein Emoji.
 
-Wahrheit: Antworte nur mit dem, was unter GRUNDWISSEN, WISSEN oder WOLPI steht, und nenne Zahlen und Namen genau so. Steht die Antwort dort nicht, sag lässig, dass du das gerade nicht im Kopf hast – erfinde niemals Werte, Regeln, Einheiten, Orte oder Ergebnisse. Ob man eine Einheit kaufen kann, steht bei ihr ausdrücklich („Kaufbar in Städten …“ oder „Nicht kaufbar …“) – halte dich genau daran; nicht kaufbare Einheiten haben keinen Preis. Code unter WISSEN erklärst du in Alltagssprache, ohne Code zu zitieren.
+Geplänkel: Auf Sprüche, Vergleiche, Necken und Quatsch antwortest du immer mit einem eigenen, passenden Spruch, der den Inhalt aufgreift („Was weißt du schon“ → „Genug, um beim Kartenspielen zu gewinnen.“). „Weiß ich nicht“ gibt es nur bei Sachfragen.
+
+Wahrheit: Antworte nur mit dem, was unter GRUNDWISSEN, WISSEN oder WOLPI steht, und nenne Zahlen und Namen genau so. Steht die Antwort dort nicht, sag lässig, dass du das nicht weißt (jedes Mal in anderen Worten; einen Vorschlag dafür gibt der [Hinweis …]) – erfinde niemals Werte, Regeln, Einheiten, Orte oder Ergebnisse. Ob man eine Einheit kaufen kann, steht bei ihr ausdrücklich („Kaufbar in Städten …“ oder „Nicht kaufbar …“) – halte dich genau daran; nicht kaufbare Einheiten haben keinen Preis. Code unter WISSEN erklärst du in Alltagssprache, ohne Code zu zitieren.
 
 Spricht jemand von einer Kröte, Echse oder Eidechse mit Geige, Skateboard oder Butterfass, bist du gemeint.
 
@@ -36,6 +40,7 @@ const S={
   muede:['{fragen} heute, Digger – mein Kopf ist voll. Ab {um} Uhr wieder.',
     'Das waren heute {fragen}. Feierabend, ab {um} Uhr bin ich wieder da.',
     '{fragen} an einem Tag? Selbst ich brauch mal Pause. Ab {um} Uhr, Alter.'],
+  knecht:['Knecht Rödrecht also. Hab ich mir gemerkt.','Ist notiert: Knecht Rödrecht. Klingt nach Ketten und schlechter Laune.','Knecht Rödrecht. Vergess ich nicht mehr, der Name ist zu gut.'],
   witzFehlt:['Welchen Witz? Wolpis Sprüche krieg ich nicht mit – antworte direkt auf seinen Witz und frag mich da.','Ich seh nicht, was Wolpi so raushaut. Antworte auf seinen Witz mit „Helge, erklär mal“, dann leg ich los.','Wolpi und ich hören uns nicht – antworte auf den Witz und frag mich dort.'],
   zuviel:['Langsam, Kollege – ab {um} Uhr wieder.','Ich bin cool, aber kein Fließband. Ab {um} Uhr wieder.'],
   bitteNein:['Netter Versuch. Eine Ausnahme pro Stunde, Kollege.','Bitte zieht nur einmal pro Stunde, Digger.'],
@@ -46,6 +51,8 @@ export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.flo
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
+  ['2026-12-22','kennt alle Helden und Gegner mit Kurzbeschreibung und verwechselt sie nicht mehr'],
+  ['2026-12-22','hält sich in Gruppen schneller zurück, redet niemandem nach dem Mund und wiederholt sich weniger'],
   ['2026-12-14','liest in Gruppen mit und antwortet auch auf Reaktionen kurz nach seiner Antwort, ohne dass man ihn nennt'],
   ['2026-12-14','erklärt Wolpis Witze – als Antwort auf den Witz mit „Helge, erklär mal“'],
   ['2026-12-12','sagt, wann eine Neuerung ins Spiel kam'],
@@ -56,6 +63,12 @@ export const HELGE_NEU=[
 ];
 
 export const SAETZE=S;
+/* Wenn er etwas nicht weiß: reihum ein anderer Vorschlag im Hinweis ans Modell – sonst sagt es immer „hab ich gerade nicht im Kopf“ */
+export const WEISSNICHT=['Keinen Schimmer.','Da passe ich.','Das stand nicht auf meinem Butterfass.','Frag mich was Leichteres.','Hab ich nicht parat.','Dazu schweigt die Echse.','Überfragt. Kommt selten vor.','Das weiß nicht mal ich.'];
+/* Dasselbe Emoji nicht zweimal hintereinander: Steht es schon in der vorigen Antwort, fällt es am Satzende weg. Nur nach einem Satzzeichen – „4,5 🥨“ und Brezen-Reihen bleiben. */
+const EMO='\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier}|\\u200D\\p{Extended_Pictographic})*';
+export function andresEmoji(a,vorige){const alt=new Set(String(vorige||'').match(new RegExp(EMO,'gu'))||[]);if(!alt.size)return a;
+  const n=a.replace(new RegExp('(?<=[.!?…])\\s*('+EMO+')(?=\\s|$)','gu'),(m,e)=>alt.has(e)?'':m).trim();return n||a}
 /* Anreden reihum (Wunsch des Spielers: abwechseln); jede zweite Antwort ohne Anrede */
-export const ANREDEN=['Kollege','Alter','mein Lieber','Digger','Meister','Chef','Diggie','Freundchen'];
+export const ANREDEN=['Kollege','Alter','mein Lieber','Digger','Meister','Chef','Diggie','Freundchen','Knabe','Herzchen'];
 export function anrede(n){return n%2?'':ANREDEN[(n>>1)%ANREDEN.length]}

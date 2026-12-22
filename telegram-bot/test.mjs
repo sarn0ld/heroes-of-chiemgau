@@ -444,7 +444,7 @@ await T('„Was kannst du Neues?“: Wolpi zeigt seine letzten neuen Fähigkeite
     /* von selbst sagt er dazu nichts: die Runde meldet nur Spiel-Neuigkeiten */
     M.m.set('gruppe',-5);M.m.set('zeit',99999);M.m.set('chg',3);n.tgRufe.length=0;await worker.scheduled({},e,{waitUntil:p=>p});await new Promise(r=>setTimeout(r,30));wahr(!gesendet(n).some(g=>/Kunststück|dazugelernt/.test(g.text)),'nichts von selbst')}finally{n.ende()}});
 await T('„Was geht?“ erzählt ab und zu, was los ist: gerade gespielt, eben beendet, Neues im Spiel, selbst etwas gelernt – ohne Namen und Kennungen',async()=>{const {wasLos}=await import('./worker.mjs'),{WOLPI_NEU}=await import('./wolpi-neues.mjs');
-  const J=Date.UTC(2026,11,12,12,0),PX={dev:'android',m:'Pixel 8',app:true,uid:'px-kenn',pl:[{n:'Arne',ai:false},{n:'Heinz',ai:true}]},M=merker(),e=env2(M),n=netz2(SPIELE);
+  const [tg_,mo_]=WOLPI_NEU[WOLPI_NEU.length-1][1].split('.'),J=Date.UTC(2026,mo_-1,+tg_,12,0)/* am Tag des neuesten Kunststücks */,PX={dev:'android',m:'Pixel 8',app:true,uid:'px-kenn',pl:[{n:'Arne',ai:false},{n:'Heinz',ai:true}]},M=merker(),e=env2(M),n=netz2(SPIELE);
   try{const leer=await wasLos(e,Date.UTC(2027,5,1));gleich(leer.length,0);
     await mitListe([R('x1',J-10*60000,{...PX,kind:'save',gid:'X',camp:'maibaum:3',day:5}),R('x2',J-2*36e5,{...PX,kind:'ende',gid:'Y',camp:'maibaum:2',day:11,win:0}),R('x3',J-9*36e5,{...PX,kind:'ende',gid:'Z',day:3,win:1})],async()=>{
       M.m.set('chgNeu',{t:J-36e5,text:'Neue Karte <Hinterm Berg>'});const z=await wasLos(e,J),t=z.join('\n');
@@ -540,4 +540,18 @@ await T('Wochenbote in der Runde: ohne Gruppe nichts, sonst einmal; scheitert Te
       wahr(!M.m.get('woche'),'nicht gemerkt, solange nichts ankam');await runde(e,jetzt+1000);let g=wb();gleich(g.length,1);gleich(g[0].chat_id,-5);wahr(g[0].text.includes('1 Partie zu Ende'),g[0].text);
       const m1=M.m.get('woche').m;await runde(e,jetzt+3e5);gleich(wb().length,1,'nicht doppelt');
       await runde(e,Date.parse('2026-12-27T17:00:00Z'));gleich(wb().length,2,'am Sonntag wieder');gleich(M.m.get('woche').m,m1,'Zwischenstand zählt nichts doppelt')})}finally{n.ende()}});
+await T('Aus dem Merkzettel gelernt (22.12.): Wochenbote auf Nachfrage, wer spielte zuletzt, Partien je Woche, Trost, Spielwissen ans Echsenwesen',async()=>{
+  const {SPRUCH}=await import('./sprueche.mjs'),{wocheNaechste,tagText}=await import('./woche.mjs'),M=merker(),e=env2(M),n=netz2(SPIELE),G={id:-5,type:'supergroup'},aus=(t,k)=>SPRUCH[k].some(x=>t.includes(x)),frag=async(t,ch)=>{n.tgRufe.length=0;await sag(e,t,ch);const g=gesendet(n);return {text:g.length?g[0].text:'',a:M.m.get('log').slice(-1)[0].a}};
+  const z=s=>Date.parse(s);gleich(wocheNaechste(z('2026-12-22T10:00:00Z')),z('2026-12-27T17:00:00Z'));gleich(wocheNaechste(z('2026-12-27T16:59:00Z')),z('2026-12-27T17:00:00Z'));gleich(wocheNaechste(z('2026-12-27T17:00:00Z')),z('2027-01-03T17:00:00Z'));gleich(tagText(z('2026-12-27T17:00:00Z')),'Sonntag, 27.12.');
+  const H=Date.now(),PX={dev:'android',m:'Pixel 8',app:true,uid:'px-w',kind:'ende',map:'chiemgau',pl:[{n:'Arne',ai:false},{n:'Heinz',ai:true}],win:0,day:9};
+  try{await mitListe([R('w1',H-30*36e5,{...PX,gid:'W1'}),R('w2',H-20*864e5,{...PX,gid:'W2'})],async()=>{let r;
+    r=await frag('Wolpi, wie war die Woche?',G);gleich(r.a,'woche');wahr(r.text.includes('1 Partie zu Ende gespielt')&&r.text.includes('um 18 Uhr')&&!r.text.includes('Ausgabe vom'),'ohne Ausgabe frisch gerechnet: '+r.text);
+    M.m.set('woche',{bis:9e15,t:z('2026-12-22T09:00:00Z'),text:'ALTE AUSGABE'});for(const q of ['Wolpi, wie war die Woche?','Wolpi, zeig den Wochenboten','Wolpi, Wochenrückblick','Wolpi, wer ist Pechvogel der Woche?','Wolpi, was war letzte Woche?']){r=await frag(q,G);wahr(r.a==='woche'&&r.text.includes('Ausgabe vom Dienstag, 22.12.')&&r.text.includes('ALTE AUSGABE'),q+': '+r.a+' '+r.text)}
+    r=await frag('Wann kommt der nächste Wochenbote?');wahr(r.a==='woche:wann'&&r.text.includes('Sonntag')&&aus(r.text,'wocheWann'),r.text);gleich(M.m.get('woche').bis,9e15,'Nachfrage ändert den Plan nicht');
+    for(const q of ['Wolpi, wer spielte zuletzt?','Wolpi, wer hat zuletzt gespielt?']){r=await frag(q,G);wahr(r.a==='gespielt:in den letzten 7 Tagen'&&r.text.includes('Pixel 8'),q+': '+r.a+' '+r.text)}
+    gleich((await frag('Wolpi, wer spielt gerade?',G)).a.split(':')[0],'stand');
+    r=await frag('Wolpi, wie viele Spiele gab es in den letzten 7 Tagen?',G);wahr(r.a==='statistik:in den letzten 7 Tagen'&&r.text.includes('1 beendete Partie in den letzten 7 Tagen'),r.a+' '+r.text);gleich((await frag('Wolpi, Statistik',G)).a,'statistik')});
+    for(const q of ['Der arme Wolpi! Ich hatte kurz Weihnachtsfeier und er wird sofort misshandelt. Geht\'s wieder Wolpi?','Wolpi, geht es dir besser?'])wahr((r=>r.a==='trost'&&aus(r.text,'trost'))(await frag(q,G)),q);
+    for(const q of ['Wolpi was ist die stärkste Einheit?','Wolpi, was kostet ein Seraph?','Wolpi, welche Einheit ist die schnellste?']){const r=await frag(q,G);wahr(r.a==='wissen'&&!/Helge/.test(r.text),q+': '+r.a)}
+    gleich((await frag('Wolpi, wer ist der Beste?',G)).a,'bester')}finally{n.ende()}});
 console.log('\n'+ok+' grün, '+rot+' rot');process.exit(rot?1:0);

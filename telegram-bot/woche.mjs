@@ -17,6 +17,11 @@ export function wocheFaellig(merk,jetzt){if(!merk||!merk.bis)return {von:jetzt-W
   const b=berlin(jetzt);let s=ausBerlin(b.y,b.m,b.d-b.wt%7,18);if(s>jetzt)s=ausBerlin(b.y,b.m,b.d-b.wt%7-7,18);
   return merk.bis<s&&jetzt-s<NACHHOLEN?{von:Math.max(merk.bis,ausBerlin(b.y,b.m,b.d-7,18)),bis:s}:null}
 
+/* Wann die nächste Ausgabe kommt: der kommende Sonntag, 18 Uhr */
+export function wocheNaechste(jetzt){const b=berlin(jetzt),s=ausBerlin(b.y,b.m,b.d+7-b.wt,18);return s>jetzt?s:ausBerlin(b.y,b.m,b.d+14-b.wt,18)}
+/* „Dienstag, 22.12.“ */
+export const tagText=t=>{const b=berlin(t);return ['','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][b.wt]+', '+b.d+'.'+b.m+'.'};
+
 /* Beendete Partien (ohne Online, ohne Tutorial), jede einmal. sieg: true/false, null = keine Computer dabei oder Sieger unbekannt. Das Team zählt: Gewinnt ein verbündeter Computer, hat auch der Mensch gewonnen. */
 export function beendetePartien(L,von,bis){const G=new Map();
   for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind!=='ende'||m.online||(a!=='solo'&&a!=='kampagne')||!(r.t>von&&r.t<=bis))continue;const key=m.gid||r.id;if(G.has(key))continue;
