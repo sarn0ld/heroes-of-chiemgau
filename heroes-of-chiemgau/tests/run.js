@@ -1977,7 +1977,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'4eec7f94',1:'65291562',2:'ab90cae4'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'4eec7f94',1:'65291562',2:'ab90cae4',3:'239b2d59'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
   UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
@@ -2087,6 +2087,31 @@ T('raben: Kapitel II – Lina in Berchtesgaden (nur Stufe 1–3, Gilde I ohne H�
  eq(r.raben,'6:true','sechs Rabenschwärme nur für Lina');eq(r.anschluss,'join:0','Raben schließen sich Lina kostenlos an');eq(r.wert,'0,true','Juli lässt die Raben in Ruhe');eq(r.juliDraussen,'true,false','Julis Gebiet');
  eq(r.weg.join(' '),'8:12/23 9:12/23 12:16/27 15:20/29','das Heer rückt vor');eq(r.axt,'1:true','Juli fällt Wald');ok(r.heer,'Erzähler beim Anblick des Heers');
  ok(!r.falsch,'Sieg, obwohl nicht der Spieler Juli geschlagen hat');eq(r.sieg,'true|Ziel erreicht: sieg|2|Lina','Sieg');eq(r.spaet,'true|Zeitlimit','Tag 16: verloren')});
+T('raben: Kapitel III – Zuzanne und Fenja mit Loni, vierzehn bewachte Sägewerke der Gräfin (sieben je Seite, gleich bewacht), Zähler der Wette in der Zielanzeige, das Hauptheer wartet bis zum fünften Sägewerk, die Gräfin bleibt in der Stadt; Bad Reichenhall eingenommen = Sieg',async pg=>{
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');closeModal();const said=[];const _cs=campSay;campSay=async a=>{for(const x of a||[])if(x.t&&!x.goal)said.push((x.s||x.as||'')+': '+x.t)};campStart('raben',3);for(let i=0;i<60&&!(G.camp.fired.includes('start')&&G.camp.goal.length);i++)await sleep(50);
+  const M=CAMP.raben.ms[3],g=G.camp,o={W:G.W,H:G.H,map:G.map,f:(()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)})()};
+  const H=n=>G.heroes.find(h=>h.name===n),zu=H('Zuzanne'),fe=H('Fenja'),lo=H('Loni'),gr=H('Die Salzgräfin'),gf=H('Graf vom Inn'),br=campTown('Bad Reichenhall'),bt=campTown('Berchtesgaden'),zw=campTown('Zauberwald'),sw=G.objs.filter(x=>x.type==='mine'&&x.kind==='wood');
+  o.pl=G.players.map(P=>[P.name,P.f,P.ai?1:0,P.hold?1:0].join(':')).join();o.h=[zu.owner,fe.owner,lo.owner,gr.owner,gr.stay,gf.owner,!!gf.stay].join();o.orte=[bt.owner,zw.owner,br.owner,!!br.zu,fe.x===zw.x&&fe.y===zw.y,gr.x===br.x&&gr.y===br.y].join();
+  o.sw=sw.length+':'+sw.every(x=>x.owner===1&&/^Sägewerk \S/.test(x.name))+':'+new Set(sw.map(x=>x.name)).size;
+  const wa=x=>G.objs.filter(m=>m.type==='mon'&&Math.max(Math.abs(m.x-x.x),Math.abs(m.y-x.y))<=2).map(m=>m.t+m.n).join('+'),ox=M.rect[0];o.wache=sw.every(x=>wa(x).split('+').length===1&&wa(x)!=='');
+  const seite=k=>M.add.filter(a=>a.type==='mine').slice(k*7,k*7+7).map(a=>a.guard.t+a.guard.n).join();o.seiten=seite(0)===seite(1);
+  o.ziel0=campGoalTxt();o.tav=G.names[0].map(l=>parseName(l).n).join();o.bau=townBuilds(bt).map(b=>b.id).filter(id=>/^(d|u|mage)\d$/.test(id)).sort().join();
+  const nimm=async(h,k)=>{const x=sw.filter(m=>m.owner!==0)[k||0];x.owner=0;await campMine(h,x)};
+  await nimm(fe);await nimm(fe);o.w1=[JSON.stringify(campWette()),said.filter(t=>/wink dir/.test(t)).join('|')].join(' ');o.ziel1=campGoalTxt();
+  await nimm(zu);await nimm(zu);o.gleich=said.filter(t=>/^Loni: /.test(t)).slice(1).join('|');o.vorHeer=[!!G.players[1].hold,g.fired.includes('heer')].join();
+  await nimm(lo);o.heer=[!!G.players[1].hold,g.fired.includes('heer'),said.some(t=>/Meine Geduld ist zu Ende/.test(t)),campWette().a+campWette().b].join();
+  const st=stateStr(),G2=parseState(st);o.laden=JSON.stringify(G2.camp.vars.capBy)===JSON.stringify(g.vars.capBy)&&!G2.players[1].hold;
+  while(sw.some(m=>m.owner!==0))await nimm(sw.filter(m=>m.owner!==0).length%2?zu:fe);const W=campWette();o.ende=[W.alle,W.a,W.b,g.fired.filter(k=>/^letztes/.test(k)).join()].join();o.endText=said.slice(-2).join('|');
+  await campEv('town',{h:G.heroes.find(h=>h.owner===1),o:br});o.falsch=G.over;br.owner=0;await campEv('town',{h:zu,o:br});await sleep(100);o.sieg=[G.over,campProgOf('raben').done.join(),Object.keys(campProgOf('raben').dev).sort().join()].join('|');o.schluss=said.slice(-3).map(t=>t.slice(0,24)).join('|');
+  closeModal();campSay=_cs;localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');return o});
+ eq(r.W+'×'+r.H+' '+r.map,'36×41 bgl');ok(CAMP_FP2[3]===null||CAMP_FP2[3]===r.f,'Fingerabdruck von Kapitel III geändert: '+r.f);
+ eq(r.pl,'Zuzanne:elves:0:0,Die Salzgräfin:kingdom:1:1','Parteien: die Gräfin wartet');eq(r.h,'0,0,0,1,1,1,false','Helden: drei eigene, die Gräfin als Wächterin, der Graf vom Inn führt das Hauptheer');eq(r.orte,'0,0,1,false,true,true','Berchtesgaden und Zauberwald gehören dem Spieler, Bad Reichenhall der Gräfin');
+ eq(r.sw,'14:true:14','vierzehn Sägewerke der Gräfin mit eigenen Namen');ok(r.wache,'jedes Sägewerk hat genau einen Wächter');ok(r.seiten,'beide Seiten sind gleich bewacht');
+ eq(r.ziel0,'Nimm Bad Reichenhall ein · Die Wette: Zuzanne 0 · Fenja 0');eq(r.tav,'Zuzanne,Lina,Patrick,Tobi','Taverne links');ok(/d5/.test(r.bau)&&/mage2/.test(r.bau)&&!/d6|d7|u6|u7|mage3/.test(r.bau),'Bauten bis Stufe 5 und Gilde II: '+r.bau);
+ ok(/"a":0,"b":2/.test(r.w1)&&/Fenja: Zwei zu null! Zuzanne, ich wink dir von vorn!/.test(r.w1),'Fenja führt mit zwei: '+r.w1);eq(r.ziel1,'Nimm Bad Reichenhall ein · Die Wette: Zuzanne 0 · Fenja 2');eq(r.gleich,'Loni: Zwei zu zwei.','Gleichstand');
+ eq(r.vorHeer,'true,false','nach vier Sägewerken wartet das Heer noch');eq(r.heer,'false,true,true,4','das fünfte Sägewerk (auch von Loni geholt) weckt das Heer; Lonis zählt für keine');ok(r.laden,'Spielstand merkt sich die Wette und das geweckte Heer');
+ ok(/^true,\d+,\d+,letztes[FZ]?$/.test(r.ende),'letztes Sägewerk: '+r.ende);ok(/Dann zählt die Stadt/.test(r.endText),'Schluss der Wette: '+r.endText);
+ eq(r.falsch,false,'die Gräfin in ihrer eigenen Stadt ist kein Sieg');eq(r.sieg,'true|3|Fenja,Zuzanne','Sieg, Entwicklung beider gespeichert');ok(/Der Knappe: Ich kenne di/.test(r.schluss),'Schlusstext: '+r.schluss)});
 T('raben: Kapitel I – Computer spielt beide Seiten 25 Tage fehlerfrei; die Elfen verlassen den Bannwald nicht',async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',1,{});G.players[0].ai=true;const z=CAMP.raben.ms[1].aiZone[1],ox=CAMP.raben.ms[1].rect[0],oy=CAMP.raben.ms[1].rect[1];let aus=0,d0=0;
   const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};

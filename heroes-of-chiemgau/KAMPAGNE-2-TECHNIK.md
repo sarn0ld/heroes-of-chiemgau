@@ -58,7 +58,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | I Holz für die Gräfin | `hh`, Ausschnitt Ruhpolding–Bad Reichenhall | `terr`, `on:'mine'`, `fell`, `on:'hold'`, Zähler | siehe 6 |
 | Prolog Drei Zutaten | `bgl` Süden | drei `q`-Artefakte, `must` | offen |
 | II Lina und der Holzfäller | `bgl` Mitte/Westen | `pals` Raben, Zeitlimit mit `lateSay`, Heer per `h` am Ereignis, Julis Entwicklung aus I für den Computer | offen |
-| III Die Wette | `bgl` Westen/Süden | zwei Zähler, Ereignis ab dem fünften Sägewerk weckt das Hauptheer (`wake`) | offen |
+| III Die Wette | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
 | IV Der Bart des Kaisers | `bgl` Norden/Osten | zwei Ziele nacheinander (vorhanden), Wächterin Loni (`stay`, `meet`) | offen |
 | V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'`, `must`, kein Anwerben | offen |
 | VI Davids Lehre | `bgl` Süden | `learn`, Wochenereignisse mit `add`, `must`, `pals` | offen |
@@ -100,7 +100,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
    Messung (`node tests/kampagne2-sim.js 100 2 30`): Sieg 48 %, sonst Frist abgelaufen; Sieg im Median an Tag 10. Das Modell läuft schwach in Julis Gebiet
    und wird dort geschlagen – ein Mensch, der erst Raben und Truppen sammelt, sollte deutlich besser abschneiden. Die Mission reagiert stark auf Julis Startarmee
    (26 Speerträger, 13 Schützen, 2 Adler; mit 30/14/4 gewann das Modell nur noch 6 %, mit 20/10/0 schon 96 %). **Im Probespiel festlegen.**
-   Als Nächstes: Kapitel III bis VII.
+   Als Nächstes: Kapitel IV bis VII.
 5. Bilder nach Bedarf je Kapitel (Erzählbilder, Kaiser, Titelbild) – Liste in `KAMPAGNE-2-PLAN.md` Abschnitt 8. Neu dazugekommen (Entwürfe, noch nicht freigegeben):
    der Knappe in karolingischer Tracht (`der-knappe` = Entwurf c, d liegt in `entwuerfe/bergelfen/helden/`; a und b mit Reichsadler verworfen – zu Karls Zeit gab es keine Wappen), die drei Zutaten (`img/artefakte/gamsbart|enzian|marmor`).
 6. Freischaltung, Wolpi/Helge, Veröffentlichung – nur auf Wunsch des Spielers.
@@ -137,6 +137,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`raben-berg` Prolog, `raben-berg-1` Kapitel I mit Rauch, `raben-berg-2` Kapitel II düsterer mit Kahlschlag); der Knappe steht jedes Mal anders. So weitermachen: je Kapitel ein Bild,
   weniger Raben, dunklerer Himmel (Aufträge `n2`–`n4` als Vorlage).
 - **Fehler behoben:** gerufene Raben konnten nach einem Sieg als „Verwundete“ in die Armee kommen (Feldscher-Regel zählte beschworene Stapel mit).
+- **Kapitel III „Die Wette“ (gebaut 22.12.2026):** Zuzanne (Berchtesgaden), Fenja (Zauberwald) und Loni gehören dem Spieler; in der Taverne Lina, Patrick, Tobi. Vierzehn Sägewerke
+  der Gräfin, je Seite sieben mit derselben Wächterfolge (Westen = Fenjas Seite, Osten = Zuzannes; Wege ab Start 3–30 gegen 4–26 Felder, Reichenhall für beide 24). Die zwei Sägewerke der
+  Karte werden per `clear` entfernt und mit eigenem Wächter neu gesetzt. **Wette:** `campMine` merkt in `vars.capBy`, wer ein Sägewerk als Erste geholt hat; `campWette()` zählt,
+  Ereignisse `on:'wette'`; Loni und Angeheuerte zählen für keine. Zwischenstände: Fenja vorn mit zwei (c3, Zahlen echt), Gleichstand ab zwei (Loni), letztes Sägewerk (c5: bei
+  Gleichstand sagt Zuzanne den Satz mit der Stadt, sonst die Unterlegene). **Neu und nicht abgesegnet:** das Spiegelbild von c3, falls Zuzanne führt („Fenja, ich wink dir von vorn!“ /
+  „Ich hab nur kurz den Kamek gesucht.“). **Hauptheer:** die Partei der Gräfin hat `hold`, das fünfte Sägewerk weckt sie (c4); die Gräfin selbst bleibt als Wächterin (`stay`) im
+  befestigten Bad Reichenhall, das Hauptheer führt der Graf vom Inn (ohne Text). Sieg: `on:'town'` Bad Reichenhall (c6: Erzähltext, Brief mit Sternsiegel, Knappe).
+  **Messung (100 Partien, Modell):** 77 % Siege, Median Tag 26 (16–60), 21 Niederlagen, Heer geweckt im Median an Tag 11; das Modell holt fast alles mit Fenja (Wette 2 zu 11 – Eigenheit
+  des Modells, die Wege sind gleich). Stellschrauben: Armee des Grafen (`h[4]`, mit 36/24/14/8 statt 60/40/20/10/6 gewann das Modell 16 von 16 an Tag 22; stärker als die Gräfin: 19 %),
+  Stufe der Gräfin-KI (`diff:'normal'`; mit `hard` 0 von 16). Offen: Vorteil für die Siegerin der Wette im Finale (Plan: Vorschlag), Bild der Kapitelseite.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

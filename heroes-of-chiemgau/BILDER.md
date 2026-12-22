@@ -251,3 +251,4 @@ python3 tools/bilder-klein.py
 
 `tools/bild-einbau.py` ruft das automatisch auf. Der Test „bilder: verkleinerte Fassungen …“ schlägt fehl, wenn eine Fassung fehlt oder veraltet ist.
 - Kampagne 2 (22.12.2026): Helden `patrick`, `tobi`, `koenig-watzmann`, `lazarus-gitschner` (Aufträge `hk30`, `hk31`); Erzählbilder `kampagne/raben-kaiser` (neu, Bart um den Tisch), `raben-meldung` (neu), `raben-berg-1`, `raben-berg-2` (Aufträge `n2`–`n4` in `entwuerfe/bergelfen/auftraege/`).
+- Kampagne 2, Kapitel III: Erzählbild `kampagne/raben-berg-3` (kein Rabe mehr am Berg, neun fern über dem Zauberwald; Auftrag `n5`).

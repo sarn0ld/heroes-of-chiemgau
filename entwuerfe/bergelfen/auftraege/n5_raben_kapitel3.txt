@@ -1,0 +1,12 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste ist das Bild „der Knappe zählt die Raben am Untersberg“ aus Kapitel 2 – denselben Berg, denselben Standort und denselben Malstil beibehalten. Das zweite zeigt den Knappen (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne) – er muss wiederzuerkennen sein, steht aber in einer ANDEREN Haltung als im ersten Bild.
+
+Es ist eine Bildfolge über mehrere Kapitel: Von Bild zu Bild fliegen weniger Raben, und die Stimmung wird düsterer.
+
+Bilder:
+1. erz_berg3 — Kapitel 3: derselbe Blick auf den Untersberg, jetzt am späten Nachmittag unter schwerem, dunkelgrauem Himmel, das Licht fahl. Um den Gipfel fliegt KEIN einziger Rabe mehr – der Himmel über dem Berg ist leer. Am Fuß des Berges ist der Wald breit abgeholzt (Baumstümpfe, Stapel von Stämmen), kein Rauch mehr. Weit hinten rechts, über einem fernen dunklen Bergwald in einem anderen Tal, kreisen ganz klein genau NEUN Raben (deutlich zählbar, neun einzelne Vögel). Der Knappe steht im Vordergrund mit dem Rücken halb zum Betrachter, zeigt mit ausgestrecktem Arm und dem Kerbholz in der Hand hinüber zu den fernen neun Raben, den Kopf vorgereckt, der Mantel weht im Wind.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
