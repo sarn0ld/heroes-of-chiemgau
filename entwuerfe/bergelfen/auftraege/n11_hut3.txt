@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Das erste beigefügte Bild ist die bisherige Fassung der Szene – Malstil, Wald, Licht, Juli (bärtiger Holzfäller im rot-schwarz karierten Hemd, normale Axt in der Hand), der fliegende grüne Trachtenhut mit Gamsbart und dem Pfeil quer hindurch sollen so bleiben. Das zweite zeigt die Elfe Loni (Bogenschützin, dunkles geflochtenes Haar, spitze Ohren, grünes Gewand).
+
+Einzige Änderung: Loni steht viel WEITER ENTFERNT. Sie ist nicht mehr groß links neben Juli, sondern klein im Hintergrund links, etwa dreißig Schritte tief im Wald zwischen den Stämmen (höchstens ein Viertel so groß wie Juli), auf einem moosigen Felsen oder am Waldrand, den Bogen noch erhoben. So stimmt die Perspektive: Juli groß rechts im Vordergrund, der Hut mit dem Pfeil fliegt von seinem Kopf nach rechts weg (Pfeilspitze nach rechts, Befiederung nach links zu Loni), und die Flugbahn des Pfeils führt erkennbar von der fernen Loni her. Alles in einer stimmigen Perspektive auf Augenhöhe.
+
+Bilder:
+1. raben_hut3 — wie beschrieben.
+2. raben_hut4 — wie beschrieben, Loni noch etwas kleiner und höher am Hang, ein feiner heller Strich in der Luft deutet die Flugbahn des Pfeils an.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
