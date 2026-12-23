@@ -252,6 +252,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   angeheuerten Heldinnen) Juli noch ohne Raben in 4 von 6; bei 18 300: ohne Raben 0/4, mit 46 Raben 2/4, mit 64 Raben 4/4; ohne Angeheuerte mit allen 108 Raben 0/4, mit Zuwachs der
   zweiten Woche 4/4; bei 21 400 reichten erst 84–108 Raben. Die Stärkezahl unterschätzt Linas Fernkämpfer deutlich. **Das Spielermodell taugt hier nicht:** es heuert nicht an und
   sammelt kaum Raben (0 von 32 Siegen) – Kapitel II wird über die Kampfproben und das Probespiel abgestimmt.
+- **Kapitel II, vierzehn Raben statt 108 (23.12.2026, Wahl des Spielers – „wie passen 108 Raben zu den übrigen neun?“):** neue Einheit **`untersbergrabe` „Rabe vom Untersberg“**
+  (am Ende von `U`, `el:1`, Stufe 5, Angriff 13, Abwehr 10, Schaden 11–17, 60 Leben, Tempo 10, fliegt; Bild `einheiten/untersbergrabe`, Auftrag `eu16`, Fassung a). Am Anfang kreisen 23,
+  am Ende sind neun übrig – genau die **vierzehn** dazwischen stehen an sechs Stellen (2, 2, 2, 3, 2, 3; zusammen so stark wie vorher 108 aus Schwärmen) und schließen sich nur Lina an
+  (`pals`, Ereignis `raben` hört auf `untersbergrabe`). Die einzelnen starken Raben kämpfen besser als die Schwärme, deshalb **Juli 106 Speerträger, 52 Bogenschützen, 10 Sturmadler
+  (19 900)**. Kampfproben (je 6): Lina mit zwei Angeheuerten und 0 oder 6 Raben 0/6, mit 8 Raben 3/6, mit 11 Raben 6/6; ohne Angeheuerte mit 14 Raben 0/6, mit Zuwachs der zweiten
+  Woche 6/6. Steile Kante: bei 18 300 reichten 6 Raben (4/4), bei 21 000 erst 11.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit

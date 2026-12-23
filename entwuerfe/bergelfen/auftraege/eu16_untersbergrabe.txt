@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist eine Einheit desselben Spiels (ein Sturmadler) – davon Malstil, Blickrichtung, Größe im Bild und die leichte Aufsicht übernehmen. Das zweite zeigt den Rabenschwarm desselben Spiels – die neue Einheit ist KEIN Schwarm, sondern EIN einzelner, großer Rabe.
+
+Neue Einheit „Rabe vom Untersberg“: einer der vierundzwanzig uralten Raben, die seit tausend Jahren um den Untersberg kreisen und über den Schlaf des Kaisers wachen. EIN einzelner, mächtiger Kolkrabe, deutlich größer und würdevoller als ein gewöhnlicher Rabe, im Flug nach rechts, Flügel weit gespannt, Krallen vorgestreckt, anatomisch korrekt, klare Silhouette, der Vogel füllt etwa 85 % der Bildbreite. Tiefschwarzes Gefieder mit blauviolettem Schimmer, die Spitzen einzelner Schwungfedern vom Alter silbergrau; kluge, schwach golden glimmende Augen; kräftiger dunkler Schnabel. Um ein Bein ein schmaler alter Goldreif. Ein paar lose Federn und ein Hauch kalter Bergnebel wehen hinter ihm. Kein Reiter, keine Rüstung, kein Schwarm, keine weiteren Vögel.
+
+Bilder:
+1. untersbergrabe_a — im Angriffsflug nach rechts, Flügel weit gespannt, Krallen vorgestreckt, Schnabel leicht geöffnet.
+2. untersbergrabe_b — im Gleitflug nach rechts, Flügel hoch erhoben, der Kopf wachsam nach vorn gereckt, Schnabel geschlossen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
