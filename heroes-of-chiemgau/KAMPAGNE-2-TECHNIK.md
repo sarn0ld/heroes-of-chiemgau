@@ -263,6 +263,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Proben mit zwei Angeheuerten (je 6): 8 Raben ohne Ausbau 1/6, 8 Raben mit 4 Mooshütern und 3 Eulenreiterinnen 5/6, 11 Raben 6/6; ohne Angeheuerte mit 14 Raben, Ausbau und zweiter
   Woche 5/6. Kapitel III ist danach nicht neu gemessen. Zieltexte (Wortlaut des Spielers): „Der Holzfäller hört nicht zu – hau ihm auf die Mütze, dann merkt er es schon“ und
   „Bring Juli dazu zuzuhören, bevor das Heer der Gräfin sein Lager erreicht (in … Tagen)“.
+- **Feste Farben in der ganzen Kampagne (23.12.2026, Vorgabe des Spielers):** Rot Juli, Blau die Salzgräfin, Lila Sisi und Paracelsus, Grün die Elfen, Türkis der Kaiser
+  (`CAMP.raben.farben`, `campFarben` setzt `G.players[i].color` nach dem Starthelden der Partei, sonst nach dem Volk `'@elves'`). Ergänzt, weil nicht vorgegeben: Orange für die
+  Freunde (David in Kapitel VI, Arne im Finale) und Hellgrün für die zweite Elfenpartei im Finale (Loni, `zweit`). Laufende Missionsstände behalten ihre alten Farben bis zum Neustart.
+  Weitere Wünsche: Bad Reichenhall in Kapitel II nicht mehr verschlossen, sondern mit riesiger Besatzung (400 Speerträger, 300 Bogenschützen, 160 Schwertkämpfer, 60 Lanzenreiter – alle
+  aufgewertet –, 10 Seraphim, `keep:1`); Linas Satz „Na gut. Dann auf die harte Tour.“; Fenja in Kapitel III: „Letzte Woche. Ich war zuerst am Gipfelkreuz. Weißt du noch?“
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
