@@ -136,7 +136,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Texte:** a1 bis a10. Am Ende kündigt die Gräfin den Wald am Untersberg an.
 
 ### Kapitel II – Lina und der Holzfäller (etwa 25 Minuten)
-- **Man spielt** Lina mit einem kleinen Elfenort; untere Einheiten (Stufe 1 bis 3), Gilde I.
+- **Man spielt** Lina mit einem kleinen Elfenort; alle Einheiten und Gilden sind baubar (seit 23.12.2026, Wunsch des Spielers; vorher nur Stufe 1 bis 3 und Gilde I).
 - **Sieg:** Juli schlagen (Computer mit seiner Entwicklung aus I, eigenes Lager). **Niederlage:** regulär oder Tageslimit – dann ist das Heer der Gräfin da.
 - **Besonders:** Rabenschwärme an den Rabenbäumen schließen sich Lina kostenlos an (b4). Das Heer der Gräfin steht als übermächtiger, langsam nachrückender
   Gegner auf der Karte (b5) – ausweichen, nicht schlagen.
@@ -144,7 +144,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Texte:** b1 bis b7. Der Abschluss erzählt, dass die Gräfin den Wald trotzdem nimmt; neun Raben bleiben und fliegen zu Leo in den Zauberwald.
 
 ### Kapitel III – Die Wette (etwa 35 Minuten)
-- **Man spielt** Zuzanne (Berchtesgaden) und Fenja (Zauberwald); Loni steht als Wächterin in Berchtesgaden. Einheiten bis Stufe 5, Gilde II.
+- **Man spielt** Zuzanne (Berchtesgaden) und Fenja (Zauberwald); Loni steht als Wächterin in Berchtesgaden. Alle Einheiten und Gilden baubar (seit 23.12.2026; vorher bis Stufe 5, Gilde II).
 - **Sieg:** Bad Reichenhall einnehmen. **Niederlage:** regulär.
 - **Besonders:** Zähler in der Zielanzeige, wer von beiden mehr Sägewerke und Behausungen besetzt hat (c3); ab dem fünften rückt das Hauptheer der Gräfin aus (c4).
   Der Wettlauf ist der Witz des Kapitels und entscheidet nichts über Sieg oder Niederlage; die Siegerin bekommt einen kleinen Vorteil fürs Finale (Vorschlag).

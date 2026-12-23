@@ -258,6 +258,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`pals`, Ereignis `raben` hört auf `untersbergrabe`). Die einzelnen starken Raben kämpfen besser als die Schwärme, deshalb **Juli 106 Speerträger, 52 Bogenschützen, 10 Sturmadler
   (19 900)**. Kampfproben (je 6): Lina mit zwei Angeheuerten und 0 oder 6 Raben 0/6, mit 8 Raben 3/6, mit 11 Raben 6/6; ohne Angeheuerte mit 14 Raben 0/6, mit Zuwachs der zweiten
   Woche 6/6. Steile Kante: bei 18 300 reichten 6 Raben (4/4), bei 21 000 erst 11.
+- **Keine Baugrenze mehr (23.12.2026, Wunsch des Spielers: „von Anfang an alles freischalten“):** `bauMax` aus Kapitel II (vorher Stufe 1–3, Gilde I) und III (vorher bis Stufe 5,
+  Gilde II) entfernt; die drei Hüterzauber bleiben über `noSpells` gesperrt (sie kommen in Kapitel VI). Juli deshalb 111 Speerträger, 55 Bogenschützen, 11 Sturmadler (20 900);
+  Proben mit zwei Angeheuerten (je 6): 8 Raben ohne Ausbau 1/6, 8 Raben mit 4 Mooshütern und 3 Eulenreiterinnen 5/6, 11 Raben 6/6; ohne Angeheuerte mit 14 Raben, Ausbau und zweiter
+  Woche 5/6. Kapitel III ist danach nicht neu gemessen. Zieltexte (Wortlaut des Spielers): „Der Holzfäller hört nicht zu – hau ihm auf die Mütze, dann merkt er es schon“ und
+  „Bring Juli dazu zuzuhören, bevor das Heer der Gräfin sein Lager erreicht (in … Tagen)“.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
