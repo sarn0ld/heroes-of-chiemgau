@@ -25,9 +25,13 @@ Rund 70 vorbereitete Stücke mit Regeln und Details, die weder in den Daten-Tabe
 
 ## Bilder schicken (`bild.mjs`, Wunsch des Spielers, 12/2026)
 
-„Zeig mir den Vampir“, „Wie sieht der Seedrache aus?“, „ein Bild von ihm“, „zeig mal ein Bild von dir“: Der Code sucht das Bild (`bilder.mjs`, von `wissen-bauen.js` erzeugt; versteckte Völker fehlen dort), das Modell schreibt nur den Spruch. Bilder gibt es **nur auf ausdrücklichen Wunsch** (Spieler, 12/2026), nie bei gewöhnlichen Fragen („Was kostet ein Vampir?“) und beim Mitlesen nur bei eindeutiger Bitte. Geschickt wird die Adresse auf der veröffentlichten Seite per `sendSticker` (WebP mit durchsichtigem Hintergrund), sonst `sendPhoto`, sonst steht die Adresse im Text. Gebäude und Volk zusammen („Kneipe der Untoten“ = Totenschenke) löst `volksBau` auf, auch bei Fragen ohne Bild. Im Merkzettel: `bild:`, `bildfoto:` oder `bildfehler:` und der Name; `/frage` liefert `bild`.
+„Zeig mir den Vampir“, „Wie sieht der Seedrache aus?“, „ein Bild von ihm“, „zeig mal ein Bild von dir“: Der Code sucht das Bild (`bilder.mjs`, von `wissen-bauen.js` erzeugt; versteckte Völker fehlen dort), das Modell schreibt nur den Spruch. Bilder gibt es **nur auf ausdrücklichen Wunsch** (Spieler, 12/2026), nie bei gewöhnlichen Fragen („Was kostet ein Vampir?“) und beim Mitlesen nur bei eindeutiger Bitte. Geschickt wird die Adresse auf der veröffentlichten Seite per `sendSticker` (WebP mit durchsichtigem Hintergrund), sonst `sendPhoto`, sonst steht die Adresse im Text. Gebäude und Volk zusammen („Kneipe der Untoten“ = Totenschenke) löst `volksBau` auf, auch bei Fragen ohne Bild. Spitznamen schlägt er in seinem Gedächtnis für diesen Chat nach („Bild vom Knecht“ → David). Im Merkzettel: `bild:`, `bildfoto:` oder `bildfehler:` und der Name; `/frage` liefert `bild`.
 
 „Sag nochmal“ (`NOCHMAL`): Er bekommt das alte Gespräch bis zu einem Tag zurück und nennt erst die Sache, dann seinen Spruch.
+
+## Echte Geschichte (`geschichte.js`, Wunsch des Spielers, 12/2026)
+
+Von Hand geschriebene, nachgeprüfte Stücke zu den Vorbildern der Helden und zu Leuten aus der Gegend (`a:'geschichte'`, Titel „Echte Geschichte: …“). Neues dort eintragen, vorher nachprüfen, Sagen und Umstrittenes kennzeichnen, keine lebenden Personen. Bei Fragen ohne Bezug zur Geschichte zählen die Stücke in der Suche weniger. Nichts zu Sagengestalten der versteckten Kampagne.
 
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
