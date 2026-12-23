@@ -1301,7 +1301,7 @@ for(const [KC,KMIN,KSEQ] of [['maibaum',70,20],['raben',10,6]])/* jede Kampagne;
  ok(seqs.length>=KSEQ,'zu wenige Dialogfolgen gefunden: '+seqs.length);
  const bad=[];let n=0;
  for(const {m,path:p0,goal} of seqs){const path=p0||('ms.'+m+'.goals.'+goal.join('+'));
-  await pg.evaluate(({m,path,goal,KC})=>{UI.sim=false;UI.autoplay=false;campBuild(KC,m,{});const M=CAMP[KC].ms[m];const arr=goal?[{goal:1,as:goal.length>1?'Neue Ziele':'Neues Ziel',t:goal.map(k=>campGoalFill(M.goals[k])).join('\n\n')}]:path.split('.').reduce((o,k)=>o[k],CAMP[KC]);window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path,goal,KC});
+  await pg.evaluate(({m,path,goal,KC})=>{UI.sim=false;UI.autoplay=false;campBuild(KC,m,{});const M=CAMP[KC].ms[m];const arr=goal?[{goal:1,as:goal.length>1?'Neue Ziele':'Neues Ziel',t:goal.map(k=>campGoalFill(M.goals[k])).join('\n\n')}]:path.split('.').reduce((o,k)=>o[k],CAMP[KC]).map(x=>x&&typeof x.s==='string'&&x.s.includes('{Held}')?Object.assign({},x,{s:x.s.replace('{Held}',baseName(G.heroes.find(h=>!G.players[h.owner].ai).name))}):x);/* {Held} setzt im Spiel das Ereignis ein (wer dort steht) – hier der erste eigene Held */window.__sayDone=false;campSay(arr).then(()=>window.__sayDone=true)},{m,path,goal,KC});
   for(let k=0;k<40;k++){
    const st=await pg.evaluate(async()=>{for(let i=0;i<50&&!document.getElementById('sayGo')&&!window.__sayDone;i++)await sleep(20);if(window.__sayDone)return null;await __imgsReady();await sleep(30);const b=__ovl();const pn=performance.now;performance.now=()=>pn.call(performance)+1e6;try{document.getElementById('sayGo').click()}finally{performance.now=pn}return b});
    if(st===null)break;n++;for(const x of st)bad.push(path+'['+k+']: '+x)}
