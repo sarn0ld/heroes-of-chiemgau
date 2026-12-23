@@ -310,6 +310,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Stadt steht. Ab zwei Tagen nach der Bekanntmachung holt er in seinem Zug Sägewerke zurück, die der Spieler hält, und sonst nichts (`campZurueckZug`); hält der Spieler keine
   mehr, geht er heim. Die Bekanntmachung fährt nicht mehr zur Stadt (kein `cam`). Die Wiederkehr nach vier Tagen bleibt. Das Spielermodell kommt damit gar nicht mehr durch
   (0 von 24 bis Tag 45, es greift die Torwache nie an) – Abstimmung nur noch über das Probespiel.
+- **Kapitel III, Korrektur der Torwache (23.12.2026, Klarstellung des Spielers):** (1) das Aufwecken über Sägewerke bleibt zusätzlich – **ab dem siebten** wacht die Partei auf
+  (`abmarsch`, `count:7`, `wake:[1]`), der Graf zieht dann als gewöhnlicher Gegner aus und greift an; die Regel `zurueck` gilt nur, solange die Partei auf `hold` steht.
+  (2) **Der Graf unterbricht den Zug des Spielers nicht mehr**, wenn man nur in seine Nähe oder in Sicht der Stadt kommt: in seinem eigenen Zug greift er an, wer auf vier Felder
+  an der Stadt steht; wer die Stadt selbst angreift, muss zuerst an ihm vorbei (`campTorwache` nur noch für das Stadtfeld, mit Kampffrage; danach geht der Angriff auf die Stadt
+  weiter). (3) **Spielermodell:** `kampagne2-sim.js` bündelt bei `zurueck` alle Truppen auf die stärkste Heldin und greift an, sobald sie `MODELL_FAKTOR` (Standard 1,2) mal so stark
+  ist wie Graf, Gräfin und Besatzung zusammen. Vorläufe mit je 24 Partien bis Tag 45: Faktor 1,0 → 17 % Siege (Angriff im Median an Tag 31), Faktor 1,2 → 8 %, 8–9 Niederlagen,
+  meist gegen den ab Tag 23–25 geweckten Grafen. Der Spieler gewann dreimal ohne verlorenen Kampf – das Modell bleibt deutlich schwächer als er.
+  Kapitel IV: Sisi sagt am Ende des Intros „Doch zuerst holen wir uns Bad Reichenhall zurück.“ (Wortlaut des Spielers).
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
