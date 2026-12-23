@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste zeigt den Malstil der Erzählbilder (Untersberg mit dem Knappen – nur den Stil übernehmen, Berg und Knappe kommen NICHT ins Bild). Das zweite zeigt Zuzanne, eine Kriegerin der Bergelfen (brauner Pferdeschwanz mit Pony, runde Hornbrille, Rindenrüstung, Speer und Rundschild). Das dritte zeigt Fenja, eine Bergelfe mit langen dunklen Haaren, Tätowierungen an den Armen und zwei Katzen (ein schwarz-weißer und ein rot getigerter Kater). Das vierte zeigt Loni, die dritte Bergelfe. Alle drei müssen wiederzuerkennen sein.
+
+Motiv: Die Elfen haben die Salzstadt Bad Reichenhall eingenommen und stehen in der verlassenen Schreibstube der Salzgräfin: ein vornehmes Zimmer mit dunklem Holz, schwerem Schreibpult, Tintenfass und Gänsekiel, umgestürztem Stuhl, einem Fenster mit Blick auf die Dächer der Stadt und die Berge, durch das Abendlicht fällt. Auf dem Pult und auf dem Boden liegen viele geöffnete Briefe – jeder trägt ein rotes Wachssiegel mit einem ACHTZACKIGEN STERN. Zuzanne hält einen der Briefe in der Hand und liest ihn mit gerunzelter Stirn, Fenja schaut ihr über die Schulter (der rote Kater sitzt zwischen den Briefen auf dem Pult), Loni steht dahinter am Fenster. Mindestens ein Sternsiegel ist im Vordergrund groß und deutlich zu sehen. Stimmung: Der Sieg ist da, aber etwas stimmt nicht – ein Rätsel. Keine lesbare Schrift auf den Briefen (nur angedeutete Zeilen).
+
+Bilder:
+1. raben_briefe_a — wie beschrieben, die drei Elfen in halber Figur am Pult, Blick von schräg vorn.
+2. raben_briefe_b — wie beschrieben, etwas weiter gefasst: man sieht mehr vom Zimmer und die verstreuten Briefe am Boden, im Vordergrund liegt ein Brief mit großem Sternsiegel.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -278,6 +278,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Sägewerk, das Hauptheer rückt erst beim sechsten aus** (`abmarsch`). Vorläufe mit je 24 Partien: 83 % / Tag 26 vor der Erweiterung, 75 % / Tag 26 danach (6 offen an Tag 45).
 - **Messung nach dem Umbau (23.12.2026, je 100 Partien bis Tag 45):** Kapitel III 72 % Siege, Median Tag 22 (16–43), 11 Niederlagen, 17 offen (vorher 77 % / Tag 26 / 21 Niederlagen);
   Hauptheer geweckt im Median an Tag 15. Kapitel IV 87 % Siege, Median Tag 27, 1 Niederlage, 12 offen (vorher 86 % / Tag 31).
+- **Probespiel von Kapitel III (23.12.2026, noch der alte Stand mit großen Heeren; Sieg an Tag 33, 52 Minuten):** fünf Sägewerke an Tag 3, am selben Tag schlug der Graf vom Inn
+  (36 600) Fenja (20 600), an Tag 7 Loni – beide kamen nicht wieder, die Wette stand ab da (Ende 10:4). Der Graf jagte Tag 8–14 wilde Kreaturen im Norden, holte an Tag 15
+  Bischofswiesen und fiel an Tag 16 gegen Zuzanne (46 400 gegen 39 300). Danach 17 Tage ohne Gegner im Feld, bis Zuzanne (107 000) die Gräfin (75 600) in der Stadt schlug.
+  Entscheidung des Spielers: Lina in Kapitel II darf fallen und neu angeheuert werden (kein `must`).
+- **Kapitel III, Nacharbeit:** **der Graf vom Inn kehrt wieder** (`respawn` mit `respawnTage:6`, `wiederkehr:3`: frühestens sechs Tage nach seiner Niederlage, bis zu dreimal, Heer
+  10/7/4/2 × (1+Tag/10); steht in der einzigen Stadt die Gräfin, tritt er daneben an). **Die Wette zählt zurück** (`campWette` zählt nur, was der Spieler noch hält; wer zurückerobert,
+  dem zählt es). Brief beginnt mit „Werte Salzgräfin,“. Schlussbild `raben-briefe` (die Elfen in der Schreibstube mit den Briefen). Vorlauf 32 Partien: 69 %, Median Tag 21.
+  Offen: der Satz des Knappen am Schluss („Die Kaiserin.“ – klingt nach seiner eigenen), ein Dialog beim zehnten Sägewerk.
 - **Kahlschlag am Untersberg (`kahl:[27,27,10]`):** ab Kapitel III (III, IV, V, VII) ist der Wald im Umkreis von zehn Feldern um den Berg Erde – am Ende von Kapitel II fällt er.
   Kapitel IV ohne die beiden Dörfer (`clear`). In V und VII bleiben Bischofswiesen und Marktschellenberg: dort sind sie Startorte und Eroberungsziele (Kaiser, Loni, Arne).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
