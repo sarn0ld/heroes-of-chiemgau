@@ -318,6 +318,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   ist wie Graf, Gräfin und Besatzung zusammen. Vorläufe mit je 24 Partien bis Tag 45: Faktor 1,0 → 17 % Siege (Angriff im Median an Tag 31), Faktor 1,2 → 8 %, 8–9 Niederlagen,
   meist gegen den ab Tag 23–25 geweckten Grafen. Der Spieler gewann dreimal ohne verlorenen Kampf – das Modell bleibt deutlich schwächer als er.
   Kapitel IV: Sisi sagt am Ende des Intros „Doch zuerst holen wir uns Bad Reichenhall zurück.“ (Wortlaut des Spielers).
+- **Städte des Spielers beginnen leer (`leereStaedte:1`, 23.12.2026):** der Spieler fand in Kapitel IV wieder eine Startbesatzung (Hallein: 26 Skelette, 15 Ghule, 5 Geister) und will
+  das nicht je Kapitel prüfen müssen. In der ganzen zweiten Kampagne beginnt jede Stadt, die dem Spieler am Anfang gehört, ohne Besatzung, außer das Kapitel legt sie mit
+  `garAdd`/`garX` ausdrücklich fest. Betraf noch Hallein (IV) sowie Zauberwald und Schöne Au (VII). Hallein ist außerdem klein (`ohne:['d3']`: zwei Behausungen und Taverne).
+  Ein Test geht alle Kapitel durch.
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
