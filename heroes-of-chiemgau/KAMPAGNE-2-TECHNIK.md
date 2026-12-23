@@ -276,6 +276,8 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Bischofswiesen, Marktschellenberg und die Schöne Au entfernt (`clear`); **Startheere halbiert** (Zuzanne/Fenja 20 Zirbenschützinnen, 10 Wetterruferinnen, 6 Klingentänzerinnen,
   2 Mooshüter; Loni 10/5), Wächter der Sägewerke halbiert, Gräfin und Graf vom Inn auf 70 % (bei 50 % gewann das Modell 24/24 an Tag 21). **Die Bekanntmachung kommt beim fünften
   Sägewerk, das Hauptheer rückt erst beim sechsten aus** (`abmarsch`). Vorläufe mit je 24 Partien: 83 % / Tag 26 vor der Erweiterung, 75 % / Tag 26 danach (6 offen an Tag 45).
+- **Messung nach dem Umbau (23.12.2026, je 100 Partien bis Tag 45):** Kapitel III 72 % Siege, Median Tag 22 (16–43), 11 Niederlagen, 17 offen (vorher 77 % / Tag 26 / 21 Niederlagen);
+  Hauptheer geweckt im Median an Tag 15. Kapitel IV 87 % Siege, Median Tag 27, 1 Niederlage, 12 offen (vorher 86 % / Tag 31).
 - **Kahlschlag am Untersberg (`kahl:[27,27,10]`):** ab Kapitel III (III, IV, V, VII) ist der Wald im Umkreis von zehn Feldern um den Berg Erde – am Ende von Kapitel II fällt er.
   Kapitel IV ohne die beiden Dörfer (`clear`). In V und VII bleiben Bischofswiesen und Marktschellenberg: dort sind sie Startorte und Eroberungsziele (Kaiser, Loni, Arne).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
