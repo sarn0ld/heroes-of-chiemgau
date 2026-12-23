@@ -321,7 +321,8 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Städte des Spielers beginnen leer (`leereStaedte:1`, 23.12.2026):** der Spieler fand in Kapitel IV wieder eine Startbesatzung (Hallein: 26 Skelette, 15 Ghule, 5 Geister) und will
   das nicht je Kapitel prüfen müssen. In der ganzen zweiten Kampagne beginnt jede Stadt, die dem Spieler am Anfang gehört, ohne Besatzung, außer das Kapitel legt sie mit
   `garAdd`/`garX` ausdrücklich fest. Betraf noch Hallein (IV) sowie Zauberwald und Schöne Au (VII). Hallein ist außerdem klein (`ohne:['d3']`: zwei Behausungen und Taverne).
-  Ein Test geht alle Kapitel durch.
+  Ein Test geht alle Kapitel durch. **Ausnahme Finale (`mitBesatzung:1`, Entscheidung des Spielers):** Zauberwald und Schöne Au behalten ihre Besatzung, und die drei Städte sind ein
+  wenig ausgebaut (Berchtesgaden: dritte Behausung, Taverne, Magiergilde I; Zauberwald: Rathaus; Schöne Au: Magiergilde I).
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
