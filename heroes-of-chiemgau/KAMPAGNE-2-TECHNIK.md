@@ -304,6 +304,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Graf stand bis zum Schluss mit vollem Heer neben der Stadt, Loni (87 400) schlug an Tag 19 die Gräfin (46 500). Die Wette endete 4:0, neun Sägewerke blieben bei der Gräfin.
   Die Heldinnen starteten noch mit Stufe 7 (Beginn vor der `devM`-Korrektur). **Offen (Vorschlag an den Spieler):** Hauptheer rückt spätestens an einem festen Tag aus, der Graf
   greift ein, wenn sich jemand der Stadt nähert, Bad Reichenhall erst angreifbar nach zehn Sägewerken.
+- **Kapitel III, der Graf als Torwache (23.12.2026, Entscheidung des Spielers nach dem dritten Probespiel):** die Partei der Gräfin bleibt immer auf `hold`, das Ereignis `abmarsch`
+  entfällt. Neue Regel `zurueck:{hero:'Graf vom Inn',stadt:'Bad Reichenhall',nah:4,heim:[12,23],kind:'wood',nach:'heer',tage:2}`: der Graf schläft vor der Stadt; betritt ein Held
+  des Spielers ein Feld im Umkreis von vier Feldern um die Stadt, greift der Graf sofort an (`campTorwache` in `moveHero`, der Marsch endet davor) – nur wenn er selbst an der
+  Stadt steht. Ab zwei Tagen nach der Bekanntmachung holt er in seinem Zug Sägewerke zurück, die der Spieler hält, und sonst nichts (`campZurueckZug`); hält der Spieler keine
+  mehr, geht er heim. Die Bekanntmachung fährt nicht mehr zur Stadt (kein `cam`). Die Wiederkehr nach vier Tagen bleibt. Das Spielermodell kommt damit gar nicht mehr durch
+  (0 von 24 bis Tag 45, es greift die Torwache nie an) – Abstimmung nur noch über das Probespiel.
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
