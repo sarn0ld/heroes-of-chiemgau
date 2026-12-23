@@ -23,6 +23,12 @@ Rund 70 vorbereitete Stücke mit Regeln und Details, die weder in den Daten-Tabe
 
 `synonyme.mjs`: andere Wörter für dasselbe (Dialekt, Englisch, Abkürzungen, weit entfernte Schreibweisen), eine Zeile je Begriff: `was die Leute schreiben > wonach gesucht wird`. Alltagswörter („einfach“, „heute“) dort nicht eintragen, sie verfälschen jede Frage. Einfache Tippfehler, gleich klingende und getrennt geschriebene Wörter („Vampier“, „Speer träger“) erkennt `vermutet` in `suche.mjs` selbst: Nur Wörter, die im Wissen gar nicht vorkommen, werden mit den Titelwörtern verglichen; das Modell bekommt dazu den Hinweis „Vermutlich gemeint: …“. Trifft es ein harmloses Wort, dieses in `ALLTAG` eintragen.
 
+## Bilder schicken (`bild.mjs`, Wunsch des Spielers, 12/2026)
+
+„Zeig mir den Vampir“, „Wie sieht der Seedrache aus?“, „ein Bild von ihm“, „zeig mal ein Bild von dir“: Der Code sucht das Bild (`bilder.mjs`, von `wissen-bauen.js` erzeugt; versteckte Völker fehlen dort), das Modell schreibt nur den Spruch. Bilder gibt es **nur auf ausdrücklichen Wunsch** (Spieler, 12/2026), nie bei gewöhnlichen Fragen („Was kostet ein Vampir?“) und beim Mitlesen nur bei eindeutiger Bitte. Geschickt wird die Adresse auf der veröffentlichten Seite per `sendSticker` (WebP mit durchsichtigem Hintergrund), sonst `sendPhoto`, sonst steht die Adresse im Text. Im Merkzettel: `bild:`, `bildfoto:` oder `bildfehler:` und der Name; `/frage` liefert `bild`.
+
+„Sag nochmal“ (`NOCHMAL`): Er bekommt das alte Gespräch bis zu einem Tag zurück und nennt erst die Sache, dann seinen Spruch.
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
