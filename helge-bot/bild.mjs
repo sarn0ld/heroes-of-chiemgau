@@ -18,10 +18,14 @@ export function bildWunsch(q){q=String(q||'');if(NICHT.test(q))return '';if(RB.t
 const NAMEN=[],TEIL=new Map();
 for(const b of BILDER){NAMEN.push([norm(b.n),b]);if(b.a==='held')for(const w of norm(b.n).split(' '))if(w.length>3&&!/^(?:stein|vom|herzog|graf|wild|gwirchtalm)$/.test(w))TEIL.set(w,TEIL.has(w)?null:b)}
 for(const [w,b] of TEIL)if(b)NAMEN.push([w,b]);
+/* Kurzformen der Städte und andere Wortstellungen für Wasserburgs Bauten; „Hütte“, „Truhe“ … erledigen die Synonyme */
+for(const [w,n] of Object.entries({wasserburg:'Wasserburg am Inn',prien:'Prien am Chiemsee',aschau:'Aschau im Chiemgau',reichenhall:'Bad Reichenhall',huberwirt:'Huberwirt am Kellerberg',central:'Café Central',stechl:'Stechl-Keller','rathaus in wasserburg':'Rathaus von Wasserburg','rathaus wasserburg':'Rathaus von Wasserburg','wasserburger rathaus':'Rathaus von Wasserburg','burg in wasserburg':'Burg von Wasserburg','wasserburger burg':'Burg von Wasserburg','sankt jakob':'St. Jakob',jakobskirche:'St. Jakob',truhe:'Schatztruhe',alm:'Almhütte',maibaeume:'Maibaum'})){const b=BILDER.find(x=>x.n===n);if(b)NAMEN.push([w,b])}
 NAMEN.sort((x,y)=>y[0].length-x[0].length);
 /* Bild zu einem im Text genannten Namen; I = Suchindex für Tippfehler */
-export function bildIn(text,I){let t=String(text||'');if(I)for(const g of vermutet(I,t))t=t.replace(g.war,g.w);const s=' '+norm(t)+' ';
-  for(const [n,b] of NAMEN)if(new RegExp(' '+n+'(?:s|n|en|e|es)? ').test(s))return b;return null}
+export function bildIn(text,I,nur){let t=String(text||'');if(I)for(const g of vermutet(I,t))t=t.replace(g.war,g.w);const s=' '+norm(t)+' ';
+  for(const [n,b] of NAMEN)if(new RegExp(' '+n+'(?:s|n|en|e|es)? ').test(s)&&(!nur||nur.test(b.a)))return b;return null}
+/* „Rosenheim der Untoten“: Stadtbild in der Fassung des Volks */
+function stadtVolk(q,I){const v=VOLK.find(x=>x[1].test(q));if(!v||v[0]==='kingdom')return null;const b=bildIn(q,I,/^stadt$/),k=v[0]==='covenant'?'grab':'ork';return b&&(b.v||'').split(',').includes(k)?{n:b.n+(k==='grab'?' des Grabesbunds':' der Horde'),p:b.p.replace('.webp','-'+k+'.webp'),a:'stadt'}:null}
 /* „Kneipe der Untoten“ = Totenschenke: Gebäude (auch umgangssprachlich) und Volk zusammen ergeben den Namen bei diesem Volk (Wunsch des Spielers, 12/2026) */
 const VOLK=[['covenant',/(?:^|[^\p{L}])(?:(?:un)?toten?|untoter|grabesbund(?:e?s)?|zombies?|skelette?n?|geister|vampiren?)(?![\p{L}])/iu],['stronghold',/(?:^|[^\p{L}])(?:orks?|orcs?|horde|goblins?|barbaren|grünhäuten?)(?![\p{L}])/iu],['kingdom',/(?:^|[^\p{L}])(?:menschen|königreich(?:e?s)?|ritter|royals?)(?![\p{L}])/iu]];
 const BAU=BILDER.filter(b=>b.a==='gebaeude').map(b=>{const m=b.p.match(/\/([a-z0-9]+)(?:_([a-z]+))?\.webp$/);return {b,k:m[1],f:m[2]||'kingdom'}});
@@ -29,12 +33,13 @@ export function volksBau(text){const t=String(text||''),v=VOLK.find(x=>x[1].test
   /* Gebäude an seinem gewöhnlichen Namen erkennen; bei „Magiergilde I/II“ zählt das Wort ohne Nummer */
   for(const x of BAU.filter(x=>x.f==='kingdom')){const n=woerter(x.b.n.replace(/ I+$/,''));if(n.length&&n.every(y=>S.has(y))){const z=BAU.find(y=>y.k===x.k&&y.f===f);if(z)return z.b}}
   return /(?:^|[^\p{L}])(?:stadt|burg|schloss|dorf|festung)(?![\p{L}])/iu.test(t)?BILDER.find(b=>b.p==='img/orte/'+f+'.webp')||null:null}
+const DAVOR=/einheit|held|artefakt|gebaeude|stadt|volk|ort/;   /* „ein Bild davon“: nicht Gold oder Glück aus der letzten Antwort */
 export function bildFuer(frage,verlauf,I){const w=bildWunsch(frage);if(!w)return null;const q=String(frage);
-  let b=volksBau(q)||bildIn(q,I);if(b)return b;
+  const vb=volksBau(q);let b=vb&&vb.a==='gebaeude'?vb:stadtVolk(q,I)||vb||bildIn(q,I);if(b)return b;
   if(/(?:^|[^\p{L}])(?:dich|dir|du aus|siehst du|schaust du|selfie)(?![\p{L}])/iu.test(q)&&!/kannst du|könntest du/i.test(q))return BILDER.find(x=>x.n==='Helge')||null;
   /* anderes Wort dafür („Wehrwolf“, „Kini“): Name, dessen Wörter alle zu den Synonymen gehören */
   const S=synonyme(q);if(S.size){let best=null;for(const x of BILDER){const W=woerter(x.n);if(W.length&&W.every(y=>S.has(y))&&(!best||W.length>woerter(best.n).length))best=x}if(best)return best}
   /* „ein Bild von ihm“: zuletzt Genanntes, erst in der Frage, dann in der Antwort */
-  if(/(?:^|[^\p{L}])(?:ihm|ihn|ihr|ihnen|er|sie|es|davon|dem|der|den|das|die)(?![\p{L}])/iu.test(q))for(const v of (verlauf||[]).slice(-3).reverse()){b=bildIn(v.q,I)||bildIn(v.a,null);if(b)return b}
+  if(/(?:^|[^\p{L}])(?:ihm|ihn|ihr|ihnen|er|sie|es|davon|dem|der|den|das|die)(?![\p{L}])/iu.test(q))for(const v of (verlauf||[]).slice(-3).reverse()){b=bildIn(v.q,I,DAVOR)||bildIn(v.a,null,DAVOR);if(b)return b}
   return null}
 export const adresse=b=>SEITE+b.p;

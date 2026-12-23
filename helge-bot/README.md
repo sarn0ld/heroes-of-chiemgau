@@ -29,6 +29,10 @@ Rund 70 vorbereitete Stücke mit Regeln und Details, die weder in den Daten-Tabe
 
 „Sag nochmal“ (`NOCHMAL`): Er bekommt das alte Gespräch bis zu einem Tag zurück und nennt erst die Sache, dann seinen Spruch.
 
+## Echte Geschichte (`geschichte.js`, Wunsch des Spielers, 12/2026)
+
+Von Hand geschriebene, nachgeprüfte Stücke zu den Vorbildern der Helden und zu Leuten aus der Gegend (`a:'geschichte'`, Titel „Echte Geschichte: …“). Neues dort eintragen, vorher nachprüfen, Sagen und Umstrittenes kennzeichnen, keine lebenden Personen. Bei Fragen ohne Bezug zur Geschichte zählen die Stücke in der Suche weniger. Nichts zu Sagengestalten der versteckten Kampagne.
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
