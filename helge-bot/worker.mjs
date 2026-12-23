@@ -4,7 +4,7 @@
 // Wissen: wissen.json (aus dem Spiel gebaut, wissen-bauen.js) über eine Stichwortsuche. Dazu fragt er bei jeder Frage still Wolpis Code
 // (dieselbe Antwort, die Wolpi im Einzelchat gäbe, aber nicht gesendet) – so kann er alles, was Wolpi kann, und erzählt es nur kürzer.
 // Geheimnisse des Workers: TELEGRAM_BOT_TOKEN (von @BotFather, eigener Bot), REPORT_KEY (Leseschlüssel der Spielberichte).
-import {index,suche} from './suche.mjs';
+import {index,suche,vermutet} from './suche.mjs';
 import {ANWEISUNG,HELGE_NEU,satz,anrede,ANREDEN,WEISSNICHT,andresEmoji} from './persona.mjs';
 import {merkeAus,ausAuftrag,AUFTRAG,ERKLAERT,lade,speichere,passend,vergiss,ZEIG} from './erinnern.mjs';
 import W from './wissen.json' with {type:'json'};
@@ -70,6 +70,7 @@ export async function denke(env,frage,verlauf,opt={}){
   if(L.length&&frage.split(/\s+/).length<=8&&(/(^|\s)(er|ihn|ihm)(\s|[?!.,]|$)/i.test(frage)||/(^|\s)(der|die|das|den|dem|dieser|diese|denen)(\s+(denn|eigentlich|so|genau|da|jetzt|überhaupt))*\s*[?!.]*$/i.test(frage))&&!EINHEITEN.some(nennt)){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit – nur bei echtem Fürwort, nicht bei „Was kostet das Rathaus?“ */
     const la=L[L.length-1].a||'';let best=null,pos=1e9;for(const n of EINHEITEN){const i=la.indexOf(n);if(i>=0&&i<pos){pos=i;best=n}}
     if(best)frage=frage+' [gemeint ist wohl: '+best+']'}
+  const tipp=vermutet(I,frage).slice(0,3).map(g=>'„'+g.war+'“ = '+g.w).join(', ');   /* Tippfehler: dem Modell sagen, was wohl gemeint war */
   let wissen=suche(I,frage,wo?4000:10000);
   if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,3000).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,18)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
   if(/\bneu|update|änderung|zuletzt|aktuell/i.test(frage)&&NEUESTE&&!wissen.includes(NEUESTE))wissen=[NEUESTE].concat(wissen).slice(0,18);   /* „Was gibt's Neues?“: die neuesten Änderungen immer dabei (die Stichwortsuche findet sonst zufällige alte) */
@@ -82,10 +83,11 @@ export async function denke(env,frage,verlauf,opt={}){
   for(const v of verlauf||[])messages.push({role:'user',content:v.q},{role:'assistant',content:v.a});
   const erkl=AUFTRAG.test(frage)||(ERKLAERT.test(frage)&&!SACHFRAGE.test(frage)&&!(/\?\s*$/.test(frage)&&/^(?:und |aber )?(?:ist|sind|heißt|kennst|weißt|hast|hat|bist|war|kann|kannst|verstehst|gibt)(?![\p{L}])/iu.test(frage)));   /* eine reine Frage („Wie heißt der Held?“) ist keine Erklärung */
   const an=opt.anrede!=null?opt.anrede:anrede(Math.floor(Math.random()*ANREDEN.length*2)),wn=WEISSNICHT[(opt.nr!=null?opt.nr:Math.floor(Math.random()*WEISSNICHT.length))%WEISSNICHT.length],zu=(an?'\n\n[Hinweis für dich, nicht zitieren: Sprich dein Gegenüber diesmal im Satz mit „'+an+'“ an.]':'\n\n[Hinweis für dich, nicht zitieren: diesmal ohne Anrede.]')+(erkl?'\n[Hier erklärt dir jemand etwas oder bittet dich, es dir zu merken: Nimm es an, sag nicht, dass du es nicht weißt, und schreib es als letzte Zeile „MERKE: …“ auf (außer es geht um Spielwerte oder steht schon im GEDÄCHTNIS).]':/\?/.test(frage)?'\n[Nur bei einer Sachfrage, deren Antwort du nicht weißt, sag es diesmal etwa so: „'+wn+'“ – sonst nicht verwenden.]':SACHFRAGE.test(frage)?'':'\n[Das ist keine Frage, sondern ein Spruch: Geh auf den Inhalt ein und kontere kurz mit einem eigenen, neuen Spruch. Nicht „weiß ich nicht“ sagen.]')+(opt.knecht?'\n[„Knecht Rödrecht“ ist ein Spitzname aus der Gruppe'+(opt.knecht==='selbst'?' für dein Gegenüber – die Person heißt bei dir so':'')+'. Du kennst ihn gut und redest von ihm wie von einem alten Bekannten; wer es ist, steht vielleicht im GEDÄCHTNIS. Eine Figur im Spiel ist er nicht, kündige ihn nicht an.]':'');
+  const tf=tipp?'\n\n[Vermutlich gemeint: '+tipp+'. Nimm den richtigen Namen und reite nicht auf dem Tippfehler herum.]':'';
   const vorher=opt.chat?'\n\n[Zuletzt im Gruppenchat, nur zum Verständnis, nicht zitieren:]\n'+String(opt.chat).slice(-1500):'';
   const mt=opt.mit?'\n\n[Mitgelesen: Diese Nachricht kam direkt nach deiner letzten Antwort, ohne deinen Namen. Meistens reagiert sie auf dich – dann antworte ganz normal (Beispiel: du sagst „flauschig bin ich nicht“, jemand schreibt „Eine flauschige Echse?!“ → du antwortest). Nur wenn sie offensichtlich nichts mit dir zu tun hat, weil die anderen untereinander über Alltag reden oder jemand anderen meinen (Beispiel: „Bringst du Milch mit?“), antworte genau mit einem Gedankenstrich: —]':'';
   const bz=opt.bezug?'\n\n[Die Frage antwortet auf diese Nachricht'+(opt.bezugVon?' von '+opt.bezugVon:'')+' – darauf bezieht sie sich (ein Witz von Wolpi: kurz und trocken erklären, worin die Pointe liegt):]\n„'+String(opt.bezug).slice(0,600)+'“':'';
-  messages.push({role:'user',content:wo?frage+vorher+bz+mt+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+vorher+bz+mt+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
+  messages.push({role:'user',content:wo?frage+tf+vorher+bz+mt+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+tf+vorher+bz+mt+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
   let r,von='';try{if(opt.groq)throw new Error('4006 (Probe: gleich Groq)');r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||220,temperature:0.5,chat_template_kwargs:{enable_thinking:false}})}
   catch(e){if(!aufgebraucht(e)||!env.GROQ_API_KEY)throw e;const g=await groq(env,messages,opt.max||220);r=g.r;von=g.modell}   /* Cloudflare-Kontingent leer: Groq (kostenlos, ohne Karte) */
   const roh=merkeAus(textVon(r).replace(/<think>[\s\S]*?<\/think>/g,'')),merke=roh.merke.length?roh.merke:[ausAuftrag(opt.roh||'')].filter(Boolean);   /* erst die Notiz abtrennen, dann kürzen */
