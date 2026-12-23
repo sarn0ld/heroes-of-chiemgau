@@ -2,7 +2,7 @@
 // Welches Bild gemeint ist, entscheidet der Code (Name, Tippfehler, Synonym, „von ihm“); das Modell liefert nur den Spruch dazu.
 // Geschickt wird die Adresse auf der veröffentlichten Spielseite; Telegram holt sie selbst. Als Sticker, weil das WebP mit durchsichtigem Hintergrund dort offiziell geht.
 import BILDER from './bilder.mjs';
-import {vermutet,synonyme,woerter} from './suche.mjs';
+import {vermutet,synonyme,woerter,abstand} from './suche.mjs';
 export const SEITE='https://heroes-of-chiemgau.pages.dev/';
 const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
 /* Bilder nur auf ausdrücklichen Wunsch, nie von selbst (Wunsch des Spielers, 12/2026).
@@ -34,8 +34,16 @@ export function volksBau(text){const t=String(text||''),v=VOLK.find(x=>x[1].test
   for(const x of BAU.filter(x=>x.f==='kingdom')){const n=woerter(x.b.n.replace(/ I+$/,''));if(n.length&&n.every(y=>S.has(y))){const z=BAU.find(y=>y.k===x.k&&y.f===f);if(z)return z.b}}
   return /(?:^|[^\p{L}])(?:stadt|burg|schloss|dorf|festung)(?![\p{L}])/iu.test(t)?BILDER.find(b=>b.p==='img/orte/'+f+'.webp')||null:null}
 const DAVOR=/einheit|held|artefakt|gebaeude|stadt|volk|ort/;   /* „ein Bild davon“: nicht Gold oder Glück aus der letzten Antwort */
-export function bildFuer(frage,verlauf,I){const w=bildWunsch(frage);if(!w)return null;const q=String(frage);
+/* Spitznamen aus Helges Gedächtnis („David hat den Spitznamen Knecht Rödrecht“ → „Bild vom Knecht“ = David; Wunsch des Spielers, 12/2026).
+   Jedes bedeutsame Wort der Bitte muss in der Notiz stehen (kleine Tippfehler erlaubt), sonst träfe „Bild von der Katze von David“ irgendetwas. */
+const FUELL=/^(?:bild(?:er|chen)?|fotos?|portraets?|portraits?|selfies?|pics?|zeig\w*|schick\w*|post\w*|gib|mal|mir|uns|bitte|jetzt|noch|nochmal|doch|auch|her|hier|helge|eins?|eine[nrsm]?|vom|von|der|die|das|den|dem|des|und|du|ich|kannst|koenntest|hast|habt|ihr|will|moechte|haben|sehen|wie|sieht|schaut|aus|eigentlich|denn|so|in|an|zu|zum|als|unser\w*)$/;
+function ausGedaechtnis(q,L){const w=norm(q).split(' ').filter(x=>x.length>2&&!FUELL.test(x));if(!w.length||!w.some(x=>x.length>3))return null;
+  for(const e of (L||[]).slice().reverse()){const x=String(e&&e.x||e),n=norm(x).split(' ');
+    if(w.every(a=>n.some(b=>a===b||a.length>5&&b.length>5&&abstand(a,b,1)<=1))){const b=bildIn(x,null,/^held$/)||bildIn(x,null,DAVOR);if(b)return b}}
+  return null}
+export function bildFuer(frage,verlauf,I,gedaechtnis){const w=bildWunsch(frage);if(!w)return null;const q=String(frage);
   const vb=volksBau(q);let b=vb&&vb.a==='gebaeude'?vb:stadtVolk(q,I)||vb||bildIn(q,I);if(b)return b;
+  b=ausGedaechtnis(q,gedaechtnis);if(b)return b;
   if(/(?:^|[^\p{L}])(?:dich|dir|du aus|siehst du|schaust du|selfie)(?![\p{L}])/iu.test(q)&&!/kannst du|könntest du/i.test(q))return BILDER.find(x=>x.n==='Helge')||null;
   /* anderes Wort dafür („Wehrwolf“, „Kini“): Name, dessen Wörter alle zu den Synonymen gehören */
   const S=synonyme(q);if(S.size){let best=null;for(const x of BILDER){const W=woerter(x.n);if(W.length&&W.every(y=>S.has(y))&&(!best||W.length>woerter(best.n).length))best=x}if(best)return best}
