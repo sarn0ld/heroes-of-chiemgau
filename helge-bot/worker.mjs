@@ -7,7 +7,7 @@
 import {index,suche,vermutet,uebersetzt} from './suche.mjs';
 import {ANWEISUNG,HELGE_NEU,satz,anrede,ANREDEN,WEISSNICHT,andresEmoji} from './persona.mjs';
 import {merkeAus,ausAuftrag,AUFTRAG,ERKLAERT,lade,speichere,passend,vergiss,ZEIG} from './erinnern.mjs';
-import {bildFuer,bildWunsch,adresse} from './bild.mjs';
+import {bildFuer,bildWunsch,volksBau,adresse} from './bild.mjs';
 import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
@@ -71,8 +71,9 @@ export async function denke(env,frage,verlauf,opt={}){
   if(L.length&&frage.split(/\s+/).length<=8&&(/(^|\s)(er|ihn|ihm)(\s|[?!.,]|$)/i.test(frage)||/(^|\s)(der|die|das|den|dem|dieser|diese|denen)(\s+(denn|eigentlich|so|genau|da|jetzt|überhaupt))*\s*[?!.]*$/i.test(frage))&&!EINHEITEN.some(nennt)){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit – nur bei echtem Fürwort, nicht bei „Was kostet das Rathaus?“ */
     const la=L[L.length-1].a||'';let best=null,pos=1e9;for(const n of EINHEITEN){const i=la.indexOf(n);if(i>=0&&i<pos){pos=i;best=n}}
     if(best)frage=frage+' [gemeint ist wohl: '+best+']'}
-  const tipp=vermutet(I,frage).slice(0,3).concat(uebersetzt(I,frage).slice(0,3)).map(g=>'„'+g.war+'“ = '+g.w).join(', ');   /* Tippfehler: dem Modell sagen, was wohl gemeint war */
-  let wissen=suche(I,frage,wo?4000:10000);
+  const vb=volksBau(frage);   /* „Kneipe der Untoten“ = Totenschenke */
+  const tipp=vermutet(I,frage).slice(0,3).concat(uebersetzt(I,frage).slice(0,3)).map(g=>'„'+g.war+'“ = '+g.w).concat(vb?['dieses Gebäude heißt bei diesem Volk „'+vb.n+'“']:[]).join(', ');   /* Tippfehler: dem Modell sagen, was wohl gemeint war */
+  let wissen=suche(I,vb?frage+' '+vb.n:frage,wo?4000:10000);
   if(vor&&frage.split(/\s+/).length<=10){const z=suche(I,vor+' '+frage,3000).slice(0,3);wissen=z.concat(wissen.filter(e=>!z.includes(e))).slice(0,18)}   /* kurze Rückfragen („und der?“) auch über die Frage davor */
   if(/\bneu|update|änderung|zuletzt|aktuell/i.test(frage)&&NEUESTE&&!wissen.includes(NEUESTE))wissen=[NEUESTE].concat(wissen).slice(0,18);   /* „Was gibt's Neues?“: die neuesten Änderungen immer dabei (die Stichwortsuche findet sonst zufällige alte) */
   const W1=wissen.map(e=>'['+e.t+'] '+e.x).join('\n\n')||'(nichts gefunden)';

@@ -75,6 +75,9 @@ export default [{"n":"Speerträger","p":"img/einheiten/spear.webp","a":"einheit"
 {"n":"Paracelsus","p":"img/helden/paracelsus.webp","a":"held"},
 {"n":"Sepp der Gamsjäger","p":"img/helden/sepp-der-gamsjaeger.webp","a":"held"},
 {"n":"Helge","p":"img/helden/helge.webp","a":"held"},
+{"n":"Stadt des Königreichs","p":"img/orte/kingdom.webp","a":"volk"},
+{"n":"Stadt des Grabesbunds","p":"img/orte/covenant.webp","a":"volk"},
+{"n":"Stadt der Horde","p":"img/orte/stronghold.webp","a":"volk"},
 {"n":"Klinge des Mutes","p":"img/artefakte/blade.webp","a":"artefakt"},
 {"n":"Schild der Wacht","p":"img/artefakte/aegis.webp","a":"artefakt"},
 {"n":"Helm der Weisheit","p":"img/artefakte/helm.webp","a":"artefakt"},
@@ -123,7 +126,6 @@ export default [{"n":"Speerträger","p":"img/einheiten/spear.webp","a":"einheit"
 {"n":"Kufstein","p":"img/orte/kufstein.webp","a":"stadt"},
 {"n":"Salzburg","p":"img/orte/salzburg.webp","a":"stadt"},
 {"n":"Walchsee","p":"img/orte/walchsee.webp","a":"stadt"},
-{"n":"Berchtesgaden","p":"img/orte/berchtesgaden.webp","a":"stadt"},
 {"n":"Wasserburg am Inn","p":"img/orte/wasserburg-am-inn.webp","a":"stadt"},
 {"n":"Traunstein","p":"img/orte/traunstein.webp","a":"stadt"},
 {"n":"Rosenheim","p":"img/orte/rosenheim.webp","a":"stadt"},
@@ -138,5 +140,4 @@ export default [{"n":"Speerträger","p":"img/einheiten/spear.webp","a":"einheit"
 {"n":"Queens","p":"img/orte/queens.webp","a":"stadt"},
 {"n":"Huberwirt am Kellerberg","p":"img/orte/huberwirt-am-kellerberg.webp","a":"stadt"},
 {"n":"Stechl-Keller","p":"img/orte/stechl-keller.webp","a":"stadt"},
-{"n":"Schöne Au","p":"img/orte/schoene-au.webp","a":"stadt"},
 {"n":"Aschau im Chiemgau","p":"img/orte/aschau-im-chiemgau.webp","a":"stadt"}];
