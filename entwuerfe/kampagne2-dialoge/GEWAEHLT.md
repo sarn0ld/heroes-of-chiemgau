@@ -184,6 +184,7 @@ Man spielt: Zuzanne und Fenja, dazu Loni · Ziel: Nehmt Bad Reichenhall ein. Daz
 
 **[c2] Zuzanne, Fenja, Loni** – gleich danach
 
+> Loni: Der Wald ist gerodet. Nur neun Raben sind übrig. Wenn wir die Gräfin so weitermachen lassen, ist bald keiner mehr da. Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf! *(Wortlaut des Spielers, 23.12.2026)*
 > Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?
 > Fenja: Letzte Woche. Ich war zuerst am Gipfelkreuz. Weißt du noch?
 > Zuzanne: Da bin ich gestolpert! Über deinen Kater!
