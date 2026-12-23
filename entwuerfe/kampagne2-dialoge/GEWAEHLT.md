@@ -221,7 +221,7 @@ Man spielt: Zuzanne und Fenja, dazu Loni · Ziel: Nehmt Bad Reichenhall ein. Daz
 >
 > „Der Wald muss fallen. Die Raben müssen fort. Wie, ist mir gleich.“ Kein Name darunter, nur ein Stern.
 >
-> Der Knappe: Ich kenne die Handschrift und den Stern auch. Die Kaiserin.
+> Der Knappe: Ich kenne die Handschrift und den Stern auch. Solche Sterne trägt nur eine im Haar: Sisi.
 
 *Anmerkung des Spielers:* In Salzburg gehen nachts die Lichter an?  eine, die schon lange tot sein müsste?  Das finde ich beides unpassend. Was könnte der knappe sonst sagen?
 
