@@ -50,7 +50,10 @@ export function vermutet(I,frage){const R=[];if(!I.ziel)return R;const L=String(
   return R}
 /* Synonyme: Wörter nach Stamm, Wendungen als Ganzes */
 const SYNW=new Map(),SYNP=[];for(const {von,zu} of SYN)for(const v of von){const z=woerter(zu);if(/\s/.test(v))SYNP.push([' '+norm(v)+' ',z]);else{const s=wort(v);SYNW.set(s,(SYNW.get(s)||[]).concat(z))}}
-function synonyme(frage){const S=new Set(),t=' '+norm(String(frage)).replace(/[^a-z0-9]+/g,' ').trim()+' ';for(const w of (String(frage).match(/[a-zäöüß]{2,}/gi)||[]))for(const z of SYNW.get(wort(w))||[])S.add(z);for(const [p,z] of SYNP)if(t.includes(p))z.forEach(x=>S.add(x));return S}
+/* Umgangssprache fürs Modell übersetzen: nur Wörter, die im Wissen gar nicht vorkommen („Boazn“ = Taverne) – sonst findet die Suche das Richtige, das Modell sieht aber den Zusammenhang nicht */
+const ORIG=new Map();for(const {von,zu} of SYN)for(const v of von)if(!/\s/.test(v)&&!ORIG.has(wort(v)))ORIG.set(wort(v),zu);
+export function uebersetzt(I,frage){const R=[];for(const w of new Set(String(frage).match(/[a-zäöüß]{2,}/gi)||[])){const s=wort(w);if(ORIG.has(s)&&!I.df.has(s)&&!STOP.has(w.toLowerCase()))R.push({war:w,w:ORIG.get(s)})}return R}
+export function synonyme(frage){const S=new Set(),t=' '+norm(String(frage)).replace(/[^a-z0-9]+/g,' ').trim()+' ';for(const w of (String(frage).match(/[a-zäöüß]{2,}/gi)||[]))for(const z of SYNW.get(wort(w))||[])S.add(z);for(const [p,z] of SYNP)if(t.includes(p))z.forEach(x=>S.add(x));return S}
 
 /* Die besten Stücke zur Frage; budget = höchstens so viele Zeichen Wissen */
 export function suche(I,frage,budget=7000,opt={}){
