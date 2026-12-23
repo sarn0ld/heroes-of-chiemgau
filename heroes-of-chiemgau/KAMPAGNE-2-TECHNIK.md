@@ -244,6 +244,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   anderes); der Marsch läuft von Tag 3 bis 15 über dreizehn Wegpunkte. **Juli steht vor dem Lager** (`vorStadt:['Juli']`, `campVorStadt` setzt ihn am Zugende auf ein Nachbarfeld).
   Modell (32 Partien): 63 % Siege, Median Tag 13 – wie vorher. **Offen:** der Helden-Trick; Vorschläge an den Spieler (kleines Geleit für Angeheuerte, Juli nimmt die Besatzung mit).
   Schlussbilder: `raben-heer` neu ohne Axt (`raben_heer_f`), drittes Bild `raben-sorge` (besorgter Knappe mit Rabenfeder) statt der Wiederholung aus dem Prolog.
+- **Kapitel II, Juli geschützt (23.12.2026, Entscheidung des Spielers: angeheuerte Helden bleiben, dafür Raben als Bedingung und Holzknechte):** `days:10` (Heer von Tag 3 bis 10,
+  acht Wegpunkte). **108 Raben** in sechs Schwärmen (14, 14 nahe Berchtesgaden; 18, 18 am Ostweg; 20 im Westen; 24 im Nordwesten am Weg des Heers). **Drei Trupps Holzknechte**
+  (`hueter:1`: 34 Speerträger im Süden auf (38/21) – sperrt den Südzugang ganz –, 20 Bogenschützen auf der Weststraße, 30 Speerträger auf der Nordstraße; `noJoin:['kingdom']`);
+  Computer kämpfen nicht gegen `hueter`-Kreaturen ihrer Partei, auch nicht im Vorbeigehen. **Juli ist friedlich** (`friedlich:['Juli']`, `campFriedlich`: greift keine Helden an)
+  und hat 98 Speerträger, 48 Bogenschützen, 9 Sturmadler (Stärke 18 300). Kampfproben mit dem Computer auf beiden Seiten (je 4–6 Kämpfe): bei 14 000 schlug Lina (10 600 mit zwei
+  angeheuerten Heldinnen) Juli noch ohne Raben in 4 von 6; bei 18 300: ohne Raben 0/4, mit 46 Raben 2/4, mit 64 Raben 4/4; ohne Angeheuerte mit allen 108 Raben 0/4, mit Zuwachs der
+  zweiten Woche 4/4; bei 21 400 reichten erst 84–108 Raben. Die Stärkezahl unterschätzt Linas Fernkämpfer deutlich. **Das Spielermodell taugt hier nicht:** es heuert nicht an und
+  sammelt kaum Raben (0 von 32 Siegen) – Kapitel II wird über die Kampfproben und das Probespiel abgestimmt.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
