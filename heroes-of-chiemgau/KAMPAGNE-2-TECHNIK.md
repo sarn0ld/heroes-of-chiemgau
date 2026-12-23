@@ -268,6 +268,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Freunde (David in Kapitel VI, Arne im Finale). Im Finale ist die Partei des Spielers (Lina, die Hüterinnen, Juli, David, Julebär) Rot und die Alten um Loni Grün (`farben` der Mission, Wunsch des Spielers). Laufende Missionsstände behalten ihre alten Farben bis zum Neustart.
   Weitere Wünsche: Bad Reichenhall in Kapitel II nicht mehr verschlossen, sondern mit riesiger Besatzung (400 Speerträger, 300 Bogenschützen, 160 Schwertkämpfer, 60 Lanzenreiter – alle
   aufgewertet –, 10 Seraphim, `keep:1`); Linas Satz „Na gut. Dann auf die harte Tour.“; Fenja in Kapitel III: „Letzte Woche. Ich war zuerst am Gipfelkreuz. Weißt du noch?“
+- **Drittes Probespiel von Kapitel II (23.12.2026, Sieg am letzten Tag 10):** Lina griff an Tag 8 mit 13 100 gegen Julis 16 400 an und verlor (Juli blieb mit 9 700), wurde in der
+  Taverne neu angeheuert und gewann an Tag 10 mit 12 700 gegen 11 600. Gefunden und behoben: **Juli erschlug am ersten Tag den Trupp Holzknechte im Süden** (nicht nachstellbar in
+  34 Probeläufen; `fightMonster` bricht jetzt für Computer bei `hueter` der eigenen Partei und fremdem `nur` immer ab) und **die Raben wuchsen mit dem Wochenwechsel** (4 statt 3;
+  Kreaturen mit `nur` wachsen nicht mehr). Offen: Lina kann fallen und neu angeheuert werden – der alte Plan sah „Heldin fällt = verloren“ vor (`must` gibt es nur in V und VI).
+- **Kapitel III umgebaut (23.12.2026, Wünsche des Spielers):** Ausschnitt `[0,16,44,66]` (45×51, vorher 36×41: nach Osten bis an die Salzach, nach Süden bis an den Königssee);
+  Bischofswiesen, Marktschellenberg und die Schöne Au entfernt (`clear`); **Startheere halbiert** (Zuzanne/Fenja 20 Zirbenschützinnen, 10 Wetterruferinnen, 6 Klingentänzerinnen,
+  2 Mooshüter; Loni 10/5), Wächter der Sägewerke halbiert, Gräfin und Graf vom Inn auf 70 % (bei 50 % gewann das Modell 24/24 an Tag 21). **Die Bekanntmachung kommt beim fünften
+  Sägewerk, das Hauptheer rückt erst beim sechsten aus** (`abmarsch`). Vorläufe mit je 24 Partien: 83 % / Tag 26 vor der Erweiterung, 75 % / Tag 26 danach (6 offen an Tag 45).
+- **Kahlschlag am Untersberg (`kahl:[27,27,10]`):** ab Kapitel III (III, IV, V, VII) ist der Wald im Umkreis von zehn Feldern um den Berg Erde – am Ende von Kapitel II fällt er.
+  Kapitel IV ohne die beiden Dörfer (`clear`). In V und VII bleiben Bischofswiesen und Marktschellenberg: dort sind sie Startorte und Eroberungsziele (Kaiser, Loni, Arne).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
