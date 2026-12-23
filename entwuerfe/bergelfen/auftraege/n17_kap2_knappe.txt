@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Das beigefügte Bild soll so GENAU wie möglich erhalten bleiben: derselbe Knappe, dieselbe Kleidung, Laterne, Rabenfeder in der Hand, dieselbe Halle mit dem schlafenden Kaiser am Marmortisch im Hintergrund, derselbe Malstil, Bildausschnitt und dasselbe Licht.
+
+Nur eine Änderung: der Gesichtsausdruck des Knappen. Er schmunzelt NICHT mehr. Er schaut BESORGT: zusammengezogene, sorgenvoll gehobene Augenbrauen, gerunzelte Stirn, geschlossener, leicht nach unten gezogener Mund, die Augen offen und ernst.
+
+Bilder:
+1. raben_sorge — wie beschrieben, der Blick geht besorgt zur Seite ins Dunkel.
+2. raben_sorge_b — wie beschrieben, er blickt besorgt über die Schulter zurück zum schlafenden Kaiser.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

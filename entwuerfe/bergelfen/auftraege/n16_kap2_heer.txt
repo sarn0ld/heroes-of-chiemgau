@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Die beigefügten Bilder: das erste ist die bisherige Fassung des Bildes – Bildidee, Malstil, Landschaft (Untersberg im Morgenlicht), die beiden Figuren von hinten und das kleine Holzfällerlager so übernehmen. Das zweite zeigt Juli, den Holzfäller, mit SEINER Axt – genau diese Axt muss ins Bild. Das dritte zeigt Lina, die Bergelfe im roten Kapuzengewand.
+
+Zwei Dinge ändern sich gegenüber dem ersten Bild:
+- Julis Axt: genau die Axt aus dem zweiten Bild – ein dicker, gerader, dunkelbrauner, grob behauener Holzstiel und ein großer, breiter, grauer eiserner Axtkopf mit geschwungener Schneide, der mit gekreuzten braunen Lederriemen am Stiel festgebunden ist. Keine helle schlanke Fällaxt. Juli trägt sie wie auf seinem Porträt über der Schulter (oder hält sie gesenkt neben sich), der Axtkopf ist gut zu sehen.
+- Das Heer: deutlich GRÖSSER und näher als im ersten Bild, aber nicht bildfüllend. Es zieht im Mittelgrund auf der Talstraße heran und nimmt etwa ein Viertel bis ein Drittel des Bildes ein: eine lange, breite Marschkolonne, vorn gut erkennbare Reiter mit Lanzen und mehrere blau-weiße Banner, dahinter Fußvolk mit Hellebarden, Staub über der Straße, das Ende der Kolonne verliert sich im Morgendunst. Man sieht sofort: Das ist ein Heer, gegen das zwei Leute nichts ausrichten.
+
+Bilder:
+1. raben_heer_d — wie beschrieben, Juli trägt die Axt über der Schulter.
+2. raben_heer_e — wie beschrieben, Juli hält die Axt gesenkt neben sich, der Axtkopf ruht am Boden.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
