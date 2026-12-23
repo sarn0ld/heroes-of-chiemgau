@@ -117,6 +117,7 @@ const NEUES_VOLK=/elves|[Ee]lfe|\bel:1|\.el\b|berg(?:Zauber|ritter|elf|geist)|ai
        'HELDEN zum Auswählen: '+(DEF_NAMES.ally||[]).join('; ')+'. GEGNER: '+(DEF_NAMES.enemy||[]).join('; ')+'. UNTOTE ÖSTERREICHER (Karte „Haberer & Habsburger“): '+(DEF_NAMES.austria||[]).join('; ')+'.'
      ].join('\n\n'),'grund')}
     return out},DAT);
+  W.push(...await require('./nachschlagewerk.js')(b,DATEI,fs.readFileSync(DATEI,'utf8')));
   await b.close();
   /* Code: erlaubte Abschnitte, Zeile für Zeile zu Stücken bis ~1500 Zeichen */
   const src=fs.readFileSync(DATEI,'utf8'),zeilen=src.split('\n');let ab='',stueck=[],n=0;const code=[];
@@ -129,5 +130,5 @@ const NEUES_VOLK=/elves|[Ee]lfe|\bel:1|\.el\b|berg(?:Zauber|ritter|elf|geist)|ai
   const alle=W.concat(code);
   fs.writeFileSync(path.join(__dirname,'wissen.json'),JSON.stringify(alle));
   const z=a=>alle.filter(e=>e.a===a).length,g=alle.find(e=>e.a==='grund');
-  console.log('wissen.json:',alle.length,'Stücke,',Math.round(JSON.stringify(alle).length/1024),'KB – Daten',z('daten'),'Anleitung',z('anleitung'),'Neu',z('neu'),'Kampagne',z('kampagne'),'Code',z('code'),'– Grundwissen',g?g.x.length:0,'Zeichen');
+  console.log('wissen.json:',alle.length,'Stücke,',Math.round(JSON.stringify(alle).length/1024),'KB – Daten',z('daten'),'Anleitung',z('anleitung'),'Neu',z('neu'),'Kampagne',z('kampagne'),'Nachschlagewerk',z('regel'),'Code',z('code'),'– Grundwissen',g?g.x.length:0,'Zeichen');
 })();
