@@ -265,7 +265,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   „Bring Juli dazu zuzuhören, bevor das Heer der Gräfin sein Lager erreicht (in … Tagen)“.
 - **Feste Farben in der ganzen Kampagne (23.12.2026, Vorgabe des Spielers):** Rot Juli, Blau die Salzgräfin, Lila Sisi und Paracelsus, Grün die Elfen, Türkis der Kaiser
   (`CAMP.raben.farben`, `campFarben` setzt `G.players[i].color` nach dem Starthelden der Partei, sonst nach dem Volk `'@elves'`). Ergänzt, weil nicht vorgegeben: Orange für die
-  Freunde (David in Kapitel VI, Arne im Finale) und Hellgrün für die zweite Elfenpartei im Finale (Loni, `zweit`). Laufende Missionsstände behalten ihre alten Farben bis zum Neustart.
+  Freunde (David in Kapitel VI, Arne im Finale). Im Finale ist die Partei des Spielers (Lina, die Hüterinnen, Juli, David, Julebär) Rot und die Alten um Loni Grün (`farben` der Mission, Wunsch des Spielers). Laufende Missionsstände behalten ihre alten Farben bis zum Neustart.
   Weitere Wünsche: Bad Reichenhall in Kapitel II nicht mehr verschlossen, sondern mit riesiger Besatzung (400 Speerträger, 300 Bogenschützen, 160 Schwertkämpfer, 60 Lanzenreiter – alle
   aufgewertet –, 10 Seraphim, `keep:1`); Linas Satz „Na gut. Dann auf die harte Tour.“; Fenja in Kapitel III: „Letzte Woche. Ich war zuerst am Gipfelkreuz. Weißt du noch?“
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
