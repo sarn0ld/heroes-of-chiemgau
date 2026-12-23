@@ -228,7 +228,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Briefe heißen oben „Brief von …“ (`as`). Zuzanne-Porträt neu (`zuzanne_k`: blasser, größere Augen, ohne Schönheitsflecken, freundlicheres Lächeln; `zuzanne_l` lächelt breiter).
 - **Kapitel II – Ziele in drei Schritten (Wunsch des Spielers):** Start „Sprich mit dem Holzfäller am Untersberg“ ohne Frist (`tageAb:'heer'` blendet die Tage aus); kommt Lina auf
   vier Felder an Juli heran (`on:'see'` mit `r`), ruft sie, er hört nicht → „Der Holzfäller hört nicht zu – schlage ihn“; an Tag 9 kommt das Heer in Sicht → „Schlage Juli, bevor das
-  Heer … (in 7 Tagen)“. **Die drei Zeilen dazu (`says.TAUB`) sind neu und nicht abgesegnet.**
+  Heer … (in 7 Tagen)“. Linas Schlusssatz dort („Na gut. Dann auf die harte Tour.“) hat der Spieler gewählt, die zwei Zeilen davor (`says.TAUB`) sind neu und nicht einzeln abgesegnet.
 - **Brückenenden am Ufer (22.12.2026, nach einem Spielstand des Spielers):** Auf der Karte „Berchtesgadener Land“ bekommt ein Brückenfeld, unter dem das Wasser nicht hindurchfließt
   (keine zwei Wasser-Nachbarn auf gegenüberliegenden Seiten), Erde statt Wasser als Untergrund, am Stadtpflaster Pflaster (`texKey`; andere Karten: nur der Pflaster-Fall).
   Zuzanne-Porträt endgültig `zuzanne_m` (Lächeln ohne Zähne, kleinere Ohren; Wahl des Spielers – die Fassung mit schwarzen Lippen `zuzanne_n` nicht).
