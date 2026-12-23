@@ -1,7 +1,8 @@
 // Helges Tests ohne Netz und ohne Modell: Suche, Geheimnisse, wann er gemeint ist, Grenzen, Fehler des Modells.
 // Aufruf: node helge-bot/test.mjs
 import fs from 'fs';
-import {index,suche,woerter} from './suche.mjs';
+import {index,suche,woerter,vermutet} from './suche.mjs';
+import {SYN} from './synonyme.mjs';
 import {FRAGEN} from './fragen.mjs';
 import {gemeint,frageAus,glatt,denke,darf,antworte,aufgebraucht,frageWolpi,WOLPI_JA,MIT_ZEIT} from './worker.mjs';
 import {ANWEISUNG} from './persona.mjs';
@@ -149,6 +150,11 @@ await T('nachschlagewerk: Alltagsfragen finden ihre Regel unter den ersten drei;
   for(const [q,r] of [['Was bringt die Aussichtsplattform?','Aussichtskanzel'],['Wie viele Erfahrungspunkte braucht Stufe 5?','Erfahrung und Stufen'],['Wie funktioniert die Fähre?','Fähre'],['Was passiert am Wochenanfang?','Wochenanfang'],['Wie viele Helden darf ich haben?','Taverne'],['Kann man sich im Kampf ergeben oder fliehen?','Flucht'],['Wie funktioniert die Belagerung?','Belagerung'],['Wie groß ist die gigantische Zufallskarte?','Zufallskarte Größen'],['Wie spiele ich online mit Freunden?','Online spielen'],['Was ist der Unterschied zwischen schwer und brutal?','Schwierigkeit'],['Welche Städte gibt es auf der Karte Wasserburg?','Orte auf der Karte Wasserburg'],['Mein Held ist tot, was jetzt?','Held besiegt']]){
     const t=suche(I,q,10000).slice(0,3).map(e=>e.t);muss(t.some(x=>x.includes(r)),q+' → '+t.join(' | '))}
   const R=W.filter(e=>e.a==='regel').map(e=>e.t+' '+e.x).join('\n');muss(!/Raben vom|Bergelf|Burg Tittmoning|Schloss Herrenchiemsee|Burgstallhof|Einödhof|undefined|NaN|\[object/.test(R),'Geheimes oder Kaputtes im Nachschlagewerk')});
+await T('suche: Tippfehler, getrennte Wörter, Dialekt und Synonyme; Alltagswörter bleiben in Ruhe',async()=>{
+  for(const [q,r] of [['Was kostet ein Behemot','Einheit Behemoth'],['was kann der Vampier','Einheit Vampir'],['Wer ist Jenerwein','Jennerwein'],['Speer träger','Einheit Speerträger'],['Zitatele kosten','Zitadelle'],['Hellebadier','Hellebardier'],['Knochendrahce','Knochendrache'],['Hohlenbar','Höhlenbär'],['Volpertinger','Wolpertinger'],['ork kriegsher','Ork-Kriegsherr'],['Wer ist der Wehrwolf','Mozart'],['Sissi','Sisi'],['Motzart','Mozart'],['Kohle verdienen wie','Einkommen'],['wie kann ich abhauen','Flucht'],['mein Held ist hops','Held besiegt'],['Was kostet die Boazn','Taverne'],['wie viel xp für lvl 4','Erfahrung'],['spielen mit nem Kumpel','Online']]){const t=suche(I,q).slice(0,3).map(e=>e.t);muss(t.some(x=>x.includes(r)),q+' → '+t.join(' | '))}
+  for(const q of ['heute leider keine Zeit','hör mal in Ruhe zu','Schön, dass du da bist','Freundchen, was soll das','bringst du Milch mit','Was kostet ein Speerträger?','Eine flauschige Echse ohne Schuppen'])muss(!vermutet(I,q).length,q+' → '+JSON.stringify(vermutet(I,q).map(g=>g.war+'='+g.w)));
+  for(const {zu} of SYN)for(const w of woerter(zu))muss(I.df.has(w),'Synonym ohne Treffer im Wissen: '+w+' in „'+zu+'“');
+  let c;await denke(env0(async(mo,b)=>{c=b.messages.at(-1).content;return {response:'x'}}),'Was kostet ein Behemot?',[]);muss(c.includes('„Behemot“ = Behemoth'),'Hinweis ans Modell fehlt')});
 await T('suche: Mehrzahl auf -s, „Wissen“ als Heldenwert, Gebäude unter Fraktionsnamen',()=>{const t=q=>suche(I,q,10000).map(e=>e.t);muss(t('Was kosten Goblins?')[0]==='Einheit Goblin','Goblins: '+t('Was kosten Goblins?'));muss(/Weisheit|Magus|Regel Mana/.test(t('Was bringt Wissen?')[0]),'Wissen: '+t('Was bringt Wissen?'));muss(/Grogstube/.test(t('Was kostet die Grogstube?')[0]),'Grogstube')});
 await T('glatt: Abkürzungen und Daten sind kein Satzende, Klammern mit Inhalt bleiben',()=>{const g=glatt('Änderung Nr. 150 kam am 11.12. ins Spiel. Seitdem stehen die Truppen richtig. Gut so.');muss(/Seitdem/.test(g),'abgeschnitten: '+g);muss(glatt('Kostet 3000 Gold (plus 1 Salz)')==='Kostet 3000 Gold (plus 1 Salz)','Klammer weg')});
 await T('denke: Fürwort nur bei echtem „der?“, nicht bei „Was kostet das Rathaus?“ oder „eigentlich“',async()=>{let got;const env={AI:{run:async(m,b)=>{got=b.messages[b.messages.length-1].content;return {response:'x'}}}},v=[{q:'Stärkste?',a:'Erzengel und Urbehemoth.'}];

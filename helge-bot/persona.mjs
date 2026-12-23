@@ -60,6 +60,7 @@ export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.flo
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
+  ['2026-12-23','versteht Tippfehler, Dialekt und andere Wörter für dasselbe („Behemot“, „Boazn“, „Kohle“)'],
   ['2026-12-23','kennt das Spiel viel genauer: Regeln im Kampf und auf der Karte, Orte aller Karten, Erfahrungsstufen, Zauberwirkung, Online-Spiel, Tipps für den Anfang'],
   ['2026-12-23','hat ein eigenes Gedächtnis: merkt sich, was man ihm über die Leute im Chat erzählt („Helge, merk dir: …“, „Was hast du dir gemerkt?“, „Vergiss das“)'],
   ['2026-12-22','kennt alle Helden und Gegner mit Kurzbeschreibung und verwechselt sie nicht mehr'],
