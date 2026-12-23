@@ -19,6 +19,10 @@
 
 Rund 70 vorbereitete Stücke mit Regeln und Details, die weder in den Daten-Tabellen noch in der Anleitung stehen (Bewegung, Fähre, Wochenwechsel, Taverne, Flucht, Schaden, Moral, Schwierigkeit, Orte der Karten, Zauberwirkung, Online-Spiel …). Sie gehen nicht in jede Frage mit, sondern nur bei passender Frage (im Schnitt rund 600 Zeichen mehr). `wissen-bauen.js` baut sie mit ein. Neue Regel: Eintrag in `REGELN` mit Suchwörtern im Titel `t`, Text `x` und Belegen `b` – Textstellen, die in `index.html` stehen müssen. Fehlt ein Beleg, hat sich die Regel geändert und der Bau bricht ab: Text prüfen, Beleg nachziehen. Schatz- und Artefaktorte sowie versteckte Kampagnen bleiben draußen.
 
+## Synonyme und Tippfehler (Wunsch des Spielers, 12/2026)
+
+`synonyme.mjs`: andere Wörter für dasselbe (Dialekt, Englisch, Abkürzungen, weit entfernte Schreibweisen), eine Zeile je Begriff: `was die Leute schreiben > wonach gesucht wird`. Alltagswörter („einfach“, „heute“) dort nicht eintragen, sie verfälschen jede Frage. Einfache Tippfehler, gleich klingende und getrennt geschriebene Wörter („Vampier“, „Speer träger“) erkennt `vermutet` in `suche.mjs` selbst: Nur Wörter, die im Wissen gar nicht vorkommen, werden mit den Titelwörtern verglichen; das Modell bekommt dazu den Hinweis „Vermutlich gemeint: …“. Trifft es ein harmloses Wort, dieses in `ALLTAG` eintragen.
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
