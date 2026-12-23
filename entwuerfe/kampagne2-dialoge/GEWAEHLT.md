@@ -185,7 +185,7 @@ Man spielt: Zuzanne und Fenja, dazu Loni · Ziel: Nehmt Bad Reichenhall ein. Daz
 **[c2] Zuzanne, Fenja, Loni** – gleich danach
 
 > Zuzanne: Fenja, wann hast du eigentlich zuletzt was gewonnen?
-> Fenja: Letzten Sommer. Ich war zuerst am Gipfelkreuz. Weißt du noch?
+> Fenja: Letzte Woche. Ich war zuerst am Gipfelkreuz. Weißt du noch?
 > Zuzanne: Da bin ich gestolpert! Über deinen Kater!
 > Fenja: Der Kamek lag da schon vorher.
 > Zuzanne: Dann jetzt was Richtiges: vierzehn Sägewerke der Gräfin. Wer mehr holt!
