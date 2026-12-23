@@ -118,6 +118,14 @@ const NEUES_VOLK=/elves|[Ee]lfe|\bel:1|\.el\b|berg(?:Zauber|ritter|elf|geist)|ai
      ].join('\n\n'),'grund')}
     return out},DAT);
   W.push(...await require('./nachschlagewerk.js')(b,DATEI,fs.readFileSync(DATEI,'utf8')));
+  /* Bilder, die Helge schicken kann (bild.mjs): Name → Datei auf der Spielseite; nur was es gibt und was kein verstecktes Volk verrät (oben schon entfernt) */
+  const BL=await pg.evaluate(()=>{const R=[],add=(n,p,a)=>R.push({n,p:'img/'+p+'.webp',a}),nm=h=>h.split(' – ')[0];
+    for(const k in U)add(U[k].n,'einheiten/'+k,'einheit');for(const g of ['ally','enemy','austria'])for(const h of DEF_NAMES[g])add(nm(h),'helden/'+slug(nm(h)),'held');add('Helge','helden/helge','held');
+    for(const k in ART)add(ART[k].n,'artefakte/'+k,'artefakt');for(const k in BLD)add(BLD[k].n,'gebaeude/'+k,'gebaeude');for(const f in BLD_F)for(const k in BLD_F[f])add(BLD_F[f][k],'gebaeude/'+k+'_'+f,'gebaeude');
+    for(const k in SP)add(SP[k].n,'symbole/'+k,'zauber');const T=new Set();for(const m of document.documentElement.innerHTML.matchAll(/["'`]([A-ZÄÖÜ][^"'`<>{}]{3,40})["'`]/g))if(TOWN_IMG.has(slug(m[1])))T.add(m[1]);for(const n of T)add(n,'orte/'+slug(n),'stadt');return R}),da=new Set();
+  const BEK=W.filter(e=>e.a!=='code').map(e=>e.t+' '+e.x).join('\n');   /* Städte nur, wenn sie im öffentlichen Wissen stehen (versteckte Karten nicht) */
+  const BO=BL.filter(b=>!da.has(b.n)&&(b.a!=='stadt'||BEK.includes(b.n))&&fs.existsSync(path.join(__dirname,'..','heroes-of-chiemgau',b.p))&&da.add(b.n));if(BO.length<100)throw new Error('zu wenige Bilder: '+BO.length);
+  fs.writeFileSync(path.join(__dirname,'bilder.mjs'),'// erzeugt von wissen-bauen.js – nicht von Hand ändern\nexport default '+JSON.stringify(BO).replace(/\},/g,'},\n')+';\n');console.log('bilder.mjs:',BO.length,'Bilder, ohne Datei:',BL.filter(b=>!BO.includes(b)&&!da.has(b.n)).map(b=>b.n).join(', ')||'keine');
   await b.close();
   /* Code: erlaubte Abschnitte, Zeile für Zeile zu Stücken bis ~1500 Zeichen */
   const src=fs.readFileSync(DATEI,'utf8'),zeilen=src.split('\n');let ab='',stueck=[],n=0;const code=[];
