@@ -295,6 +295,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   voller Stärke (50/36/18/10/6 und 60/40/20/10/6), der Graf kehrt schon nach vier Tagen zurück (`respawnTage:4`) und mit einem Heer wie beim ersten Mal (26/17/9/4/3 × (1+Tag/10)),
   Zauberwald ohne Startbesatzung (`garX:0`). **Das Modell taugt hier nicht mehr:** 9 % Siege (32 Partien; ohne Rückkehr 31 %), es holt das sechste Sägewerk erst um Tag 23 –
   Kapitel III wird wie II über das Probespiel abgestimmt. Schreine: Inferno, Wiederbelebung, Blitzschlag (`spSet`). Entfernte Städte hinterlassen Weg statt Lücke.
+- **Entwicklung je Kapitel gespeichert (`devM`, 23.12.2026):** bisher gab es je Held nur einen Stand, der überschrieben wurde – wer ein Kapitel noch einmal spielte, begann mit dem
+  Stand von dessen Ende (Zuzanne startete die Wette beim zweiten Probespiel mit Stufe 7, Inferno, Lawine, Versteinern; das hat den Durchlauf an Tag 19 mit erleichtert).
+  Bei `devAlle` merkt `campFinish` den Stand zusätzlich je Kapitel, `campDevFor` nimmt den vom letzten Kapitel **davor**. Alter Fortschritt ohne `devM` gilt nur für Kapitel, die noch
+  nicht geschafft sind. Die erste Kampagne ist unverändert. Startzauber allgemein: Magier beginnen mit einem ausgelosten Zauber (Bergelfen: Bergnebel oder Arnika, sonst Magischer
+  Pfeil, Segen, Eile, Steinhaut, Verlangsamen), Krieger ohne.
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
 - **Alle Helden nehmen ihre Entwicklung mit (`devAlle:1`, Wunsch des Spielers 23.12.2026):** beim Sieg werden alle eigenen Helden gespeichert (auch gefallene in der Taverne), jedes
   spätere Kapitel wendet jede gespeicherte Entwicklung an – auch auf Gegner und Wächterinnen – und hebt den Helden danach **mindestens auf die Stufe, die das Kapitel vorsieht**
