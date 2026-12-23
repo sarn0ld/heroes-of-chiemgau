@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, warmes Licht, satte Farben, märchenhafte Stimmung. Das zweite beigefügte Bild zeigt den Knappen, der in den Szenen vorkommt (hagerer, sehr alter Mann, runde Filzkappe, rote fränkische Tunika mit Borten, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – er muss wiederzuerkennen sein.
+
+Das beigefügte Bild soll so GENAU wie möglich erhalten bleiben: dieselbe Landschaft mit dem Untersberg im Morgenlicht, dasselbe Heer auf der Talstraße (gleiche Größe und Lage), dieselben beiden Figuren von hinten (die Elfe im roten Kapuzengewand links, der Holzfäller im rot-schwarz karierten Hemd mit Hosenträgern rechts), dasselbe kleine Lager mit Zelt und Holzstapel, derselbe Malstil und Bildausschnitt.
+
+Nur eine Änderung: Im ganzen Bild ist KEINE Axt mehr zu sehen. Die Axt neben dem Holzfäller entfällt ersatzlos; auch im Baumstumpf, am Holzstapel und am Boden liegt oder steckt keine Axt, kein Beil und kein anderes Werkzeug. Der Holzfäller hat leere Hände.
+
+Bilder:
+1. raben_heer_f — wie beschrieben, beide Arme des Holzfällers hängen locker herab, die Hände leer.
+2. raben_heer_g — wie beschrieben, der Holzfäller hat die Hände in die Hüften gestemmt.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

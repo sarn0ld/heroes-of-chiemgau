@@ -238,6 +238,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   sechs Rabenschwärme entlang beider Wege nach Norden, das Heer marschiert ab Tag 9 die Nordseite des Bergs entlang. Computer kämpfen nicht mehr gegen Kreaturen mit `nur` (Linas Raben).
   Julis Startheer ×1,75 (46 Speerträger, 23 Bogenschützen, 4 Sturmadler) – steile Kante: ×1,6 = 100 % Siege an Tag 8, ×2 = 21 %. **100 Partien: 70 % Siege, Median Tag 12 (6–15),
   30 Niederlagen durch das Zeitlimit.** Schluss des Knappen in drei Schritten mit Bildern (`raben-heer`, `raben-neun`, `raben-meldung`), Text unverändert.
+- **Kapitel II, zweites Probespiel (23.12.2026):** Sieg an Tag 3 – der Spieler heuerte zwei Heldinnen an (jede bringt ein volles Startheer mit: Lina 3 000 → mit Käufen 5 000, mit zwei
+  Angeheuerten 10 600 gegen Julis 8 600) und schlug Juli im Lager. **Fehler behoben:** nach dem Sieg lief noch der Sturm auf die Besatzung (`townAssault` bricht bei `G.over` ab).
+  **Das Heer kommt früher:** `heer` an Tag 3, oder schon vorher beim Besuch des Gipfelkreuzes (`kreuz`, `on:'visit'`, `als:'heer'` – neues Feld: das Ereignis gilt zugleich als ein
+  anderes); der Marsch läuft von Tag 3 bis 15 über dreizehn Wegpunkte. **Juli steht vor dem Lager** (`vorStadt:['Juli']`, `campVorStadt` setzt ihn am Zugende auf ein Nachbarfeld).
+  Modell (32 Partien): 63 % Siege, Median Tag 13 – wie vorher. **Offen:** der Helden-Trick; Vorschläge an den Spieler (kleines Geleit für Angeheuerte, Juli nimmt die Besatzung mit).
+  Schlussbilder: `raben-heer` neu ohne Axt (`raben_heer_f`), drittes Bild `raben-sorge` (besorgter Knappe mit Rabenfeder) statt der Wiederholung aus dem Prolog.
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
 
 **Was beim Bau anders wurde als in Abschnitt 3 geplant:** statt `terr`-Rechtecken ein Raster je Mission (`raster`, auch mehrere); statt `on:'hold'` mit
