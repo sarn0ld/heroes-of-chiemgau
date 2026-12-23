@@ -289,6 +289,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`on:'mine',count:10`, eine von sieben Fassungen über die neuen Bedingungen `lebt`/`fehlt`/`wvorn` und `gruppe:'zehn'` – nur eine kommt, nur einmal): alle drei im Feld
   (Fenja vorn, Zuzanne vorn, Gleichstand), nur Zuzanne oder nur Fenja mit Loni, nur Loni, ohne Loni (es spricht, wer das Sägewerk geholt hat).
 - **Sternseherin erst mit Magiergilde II (23.12.2026, Wunsch des Spielers):** die Behausung der Stufe 6 der Bergelfen verlangt zusätzlich `mage2` (`townBuilds`, nur `elves`). Computer mit Bergelfen bauen Gilde II und die Behausung weiterhin (Probe über 40 Tage).
+- **Zweites Probespiel von Kapitel III (23.12.2026, neuer Stand mit 70 % Gegner): Sieg an Tag 19 in 48 Minuten, 30 Kämpfe, keiner verloren.** Fünftes Sägewerk Tag 6, sechstes Tag 9,
+  zehntes Tag 11, alle Tag 15 (11:3 für Zuzanne). Zuzanne schlug den Grafen an Tag 13 mit 56 300 gegen 22 900 (er kam bis Tag 19 nicht wieder) und die Gräfin an Tag 19 mit 91 600
+  gegen 37 100. Das Modell hatte 72 % gemeldet – der Spieler bündelt alles auf eine Heldin und ist viel stärker. **Danach (Entscheidungen des Spielers):** Gräfin und Graf wieder in
+  voller Stärke (50/36/18/10/6 und 60/40/20/10/6), der Graf kehrt schon nach vier Tagen zurück (`respawnTage:4`) und mit einem Heer wie beim ersten Mal (26/17/9/4/3 × (1+Tag/10)),
+  Zauberwald ohne Startbesatzung (`garX:0`). **Das Modell taugt hier nicht mehr:** 9 % Siege (32 Partien; ohne Rückkehr 31 %), es holt das sechste Sägewerk erst um Tag 23 –
+  Kapitel III wird wie II über das Probespiel abgestimmt. Schreine: Inferno, Wiederbelebung, Blitzschlag (`spSet`). Entfernte Städte hinterlassen Weg statt Lücke.
+- **Alle Helden nehmen ihre Entwicklung mit (`devAlle:1`, Wunsch des Spielers 23.12.2026):** beim Sieg werden alle eigenen Helden gespeichert (auch gefallene in der Taverne), jedes
+  spätere Kapitel wendet jede gespeicherte Entwicklung an – auch auf Gegner und Wächterinnen – und hebt den Helden danach **mindestens auf die Stufe, die das Kapitel vorsieht**
+  (`lv`; Mindeststufe für Nichtspieler, Vorschlag des Spielers). Im Siegbildschirm stehen nur Helden, die man später wieder selbst führt (`campSpaeterEigen`: Startheld, eigener
+  Held der Mission oder Taverne der eigenen Elfen) – Loni nach Kapitel III also nicht. Die erste Kampagne speichert weiter nur `dev`.
 - **Kahlschlag am Untersberg (`kahl:[27,27,10]`):** ab Kapitel III (III, IV, V, VII) ist der Wald im Umkreis von zehn Feldern um den Berg Erde – am Ende von Kapitel II fällt er.
   Kapitel IV ohne die beiden Dörfer (`clear`). In V und VII bleiben Bischofswiesen und Marktschellenberg: dort sind sie Startorte und Eroberungsziele (Kaiser, Loni, Arne).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
