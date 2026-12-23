@@ -288,6 +288,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Satz des Knappen am Schluss (Wahl des Spielers): „Ich kenne die Handschrift und den Stern auch. Solche Sterne trägt nur eine im Haar: Sisi.“ **Dialog beim zehnten Sägewerk**
   (`on:'mine',count:10`, eine von sieben Fassungen über die neuen Bedingungen `lebt`/`fehlt`/`wvorn` und `gruppe:'zehn'` – nur eine kommt, nur einmal): alle drei im Feld
   (Fenja vorn, Zuzanne vorn, Gleichstand), nur Zuzanne oder nur Fenja mit Loni, nur Loni, ohne Loni (es spricht, wer das Sägewerk geholt hat).
+- **Sternseherin erst mit Magiergilde II (23.12.2026, Wunsch des Spielers):** die Behausung der Stufe 6 der Bergelfen verlangt zusätzlich `mage2` (`townBuilds`, nur `elves`). Computer mit Bergelfen bauen Gilde II und die Behausung weiterhin (Probe über 40 Tage).
 - **Kahlschlag am Untersberg (`kahl:[27,27,10]`):** ab Kapitel III (III, IV, V, VII) ist der Wald im Umkreis von zehn Feldern um den Berg Erde – am Ende von Kapitel II fällt er.
   Kapitel IV ohne die beiden Dörfer (`clear`). In V und VII bleiben Bischofswiesen und Marktschellenberg: dort sind sie Startorte und Eroberungsziele (Kaiser, Loni, Arne).
 - **Elfen bleiben auch auf der Flucht im Bannwald** (`aiFleeTile` beachtet `aiZone`; vorher lief eine heimatlose Heldin bis Ruhpolding).
