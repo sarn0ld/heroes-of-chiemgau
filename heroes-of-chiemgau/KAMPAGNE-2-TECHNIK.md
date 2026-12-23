@@ -300,6 +300,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Bei `devAlle` merkt `campFinish` den Stand zusätzlich je Kapitel, `campDevFor` nimmt den vom letzten Kapitel **davor**. Alter Fortschritt ohne `devM` gilt nur für Kapitel, die noch
   nicht geschafft sind. Die erste Kampagne ist unverändert. Startzauber allgemein: Magier beginnen mit einem ausgelosten Zauber (Bergelfen: Bergnebel oder Arnika, sonst Magischer
   Pfeil, Segen, Eile, Steinhaut, Verlangsamen), Krieger ohne.
+- **Drittes Probespiel von Kapitel III (23.12.2026, Sieg an Tag 19, kein Kampf verloren):** der Spieler nahm nur fünf Sägewerke und kein sechstes – das Hauptheer rückte nie aus, der
+  Graf stand bis zum Schluss mit vollem Heer neben der Stadt, Loni (87 400) schlug an Tag 19 die Gräfin (46 500). Die Wette endete 4:0, neun Sägewerke blieben bei der Gräfin.
+  Die Heldinnen starteten noch mit Stufe 7 (Beginn vor der `devM`-Korrektur). **Offen (Vorschlag an den Spieler):** Hauptheer rückt spätestens an einem festen Tag aus, der Graf
+  greift ein, wenn sich jemand der Stadt nähert, Bad Reichenhall erst angreifbar nach zehn Sägewerken.
+- **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
+  die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
 - **Alle Helden nehmen ihre Entwicklung mit (`devAlle:1`, Wunsch des Spielers 23.12.2026):** beim Sieg werden alle eigenen Helden gespeichert (auch gefallene in der Taverne), jedes
   spätere Kapitel wendet jede gespeicherte Entwicklung an – auch auf Gegner und Wächterinnen – und hebt den Helden danach **mindestens auf die Stufe, die das Kapitel vorsieht**
