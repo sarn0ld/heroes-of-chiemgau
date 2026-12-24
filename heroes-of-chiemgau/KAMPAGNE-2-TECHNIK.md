@@ -396,7 +396,7 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
   Tobis Mutter Magierin +1 Zaubermacht, uralt +2 Wissen. Die Werte hängen wie überall an Wörtern der Beschreibung (`TRAITS`).
 - ~~Hüterinnen~~ gestrichen (22.12.2026). In der Taverne von Juli stehen wie in der ersten Kampagne Bösewichte ohne Rolle (Tassilo, Jennerwein, Ludwig …), nicht mehr Heinz und der Abt.
 - Prolog: Hallein als befreundete Stadt zeigen? Brücke bei Hallein auch auf der ganzen Karte entfernen (drüben ist nur eine Spalte bis zum Kartenrand)?
-- Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – so gewollt?
+- Kapitel I: Der Satz „Die Säge kreischt …“ (a8) kommt nur beim ersten Sägewerk als Dialog; bei den weiteren sieht man nur den Wald fallen. Die Elfen verlassen den Bannwald nicht (Ruhpolding kann nicht fallen) – vom Spieler am 24.12.2026 bestätigt („in Kapitel 1 ok“).
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
 - Der Knappe: karolingisch neu gemalt (Spieler, 22.12.2026); eingebaut ist Entwurf c, d ist die Alternative.
 - Kapitel II: Frist 15 Tage und Julis Stärke nach dem Probespiel; der Satz des Knappen bei abgelaufener Frist ist neu („Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.“). Bischofswiesen darf Lina einnehmen – recht so?
