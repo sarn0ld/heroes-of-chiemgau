@@ -323,6 +323,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   `garAdd`/`garX` ausdrücklich fest. Betraf noch Hallein (IV) sowie Zauberwald und Schöne Au (VII). Hallein ist außerdem klein (`ohne:['d3']`: zwei Behausungen und Taverne).
   Ein Test geht alle Kapitel durch. **Ausnahme Finale (`mitBesatzung:1`, Entscheidung des Spielers):** Zauberwald und Schöne Au behalten ihre Besatzung, und die drei Städte sind ein
   wenig ausgebaut (Berchtesgaden: dritte Behausung, Taverne, Magiergilde I; Zauberwald: Rathaus; Schöne Au: Magiergilde I).
+- **Kapitel IV, Sackgasse im Süden (24.12.2026, Spielstand des Spielers):** der Steig von der Saalachstraße herüber (um 16–19/44–48) trifft erst in Reihe 49 auf die Straße nach
+  Berchtesgaden; der Ausschnitt endete bei 48, Sisi stand am Ostende fest. Ausschnitt jetzt `[0,0,49,50]` (50×51), Test prüft den Durchgang nach Ost und West.
+  Offen (Vorschlag an den Spieler): die verschütteten Steige am Untersberg wieder öffnen und Loni am Hochthron selbst wachen lassen.
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
