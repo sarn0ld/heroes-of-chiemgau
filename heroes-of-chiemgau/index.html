@@ -2046,9 +2046,10 @@ function findPaths(h,meet){
  for(const o of G.objs)occ[idx(o.x,o.y)]=o.type==='mon'?4:1;
  for(const o of G.heroes)if(o!==h)occ[idx(o.x,o.y)]=o.owner===h.owner?2:3;
  const z=zocMap(),fog=isHuman(h.owner)?G.fog[h.owner]:null,s=idx(h.x,h.y),hp=new Heap();
+ let zb=null;{const M0=G.camp&&campM(),zz=M0&&M0.aiZone&&M0.aiZone[h.owner];if(zz&&!isHuman(h.owner)){const ox=M0.rect?M0.rect[0]:0,oy=M0.rect?M0.rect[1]:0;zb=[zz[0]-ox,zz[1]-oy,zz[2]-ox,zz[3]-oy];if(h.x<zb[0]||h.y<zb[1]||h.x>zb[2]||h.y>zb[3])zb=null/* steht er schon draußen, darf er zurück */}}/* Kampagne 2: wer sein Gebiet nicht verlässt (aiZone), geht auch auf dem Weg zu einem Ziel im Gebiet nicht hinaus – Loni stand so einmal eine Reihe außerhalb des Bannwalds (selten, 12/2026) */
  dist[s]=0;hp.push(0,s);
  while(hp.size){const [d,u]=hp.pop();if(d>dist[u])continue;if(u!==s&&occ[u])continue;const zo=u!==s&&z[u]>=0;const ux=u%W,uy=(u/W)|0;
-  for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(occ[v]===2&&!meet))continue;if(zo&&occ[v]!==4)continue;if(fog&&!fog[v])continue;
+  for(const [dx,dy] of D8){const nx=ux+dx,ny=uy+dy;if(!inMap(nx,ny))continue;const v=idx(nx,ny);if(!TER[G.terr[v]].p||(occ[v]===2&&!meet))continue;if(zo&&occ[v]!==4)continue;if(fog&&!fog[v])continue;if(zb&&(nx<zb[0]||ny<zb[1]||nx>zb[2]||ny>zb[3]))continue;
    const nd=d+tcost(h,v)*(dx&&dy?1.414:1);if(nd<dist[v]){dist[v]=nd;prev[v]=u;hp.push(nd,v)}}}
  const P={dist,prev,s};if(fk){const c=_fpC={k:fk,g:G,P};Promise.resolve().then(()=>{if(_fpC===c)_fpC=null})}return P;
 }
