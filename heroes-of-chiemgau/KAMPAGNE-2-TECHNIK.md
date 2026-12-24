@@ -356,6 +356,8 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   bekannte (`campFrueherEigen`). Neue Durchläufe speichern je Kapitel und sind genau.
   Der Ersatzstand wird beim ersten Verwenden als Stand jenes früheren Kapitels eingefroren (`devM[k0]`) – sonst hätte jeder weitere Sieg im selben Kapitel den Helden für den
   nächsten Neustart besser gemacht (Hinweis des Spielers). Im Normalfall gibt es diese Lücke nicht: ein Kapitel beginnt immer mit dem Stand vom Ende des Kapitels davor.
+  **OFFEN – wieder ausbauen:** dieser Behelf (zweiter Fall in `campDevFor`, `campFrueherEigen`, Test „Paracelsus aus dem Prolog“/„eingefroren“) soll raus, sobald der Spieler
+  Kapitel IV fertig getestet hat (seine Bitte vom 24.12.2026). Danach gilt nur noch: Stand vom letzten Kapitel davor, sonst der Startwert des Kapitels.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
