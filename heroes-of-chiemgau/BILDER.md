@@ -261,3 +261,4 @@ python3 tools/bilder-klein.py
 - Kampagne 2 (23.12.2026): `kampagne/raben-heer` ersetzt (`raben_heer_f`: Heer im Tal, Juli ohne Axt – Aufträge `n16`, `n18`), neu `kampagne/raben-sorge` (der Knappe geht besorgt aus der Halle, Rabenfeder in der Hand; Aufträge `n15`, `n17`).
 - Kampagne 2, Kapitel II (23.12.2026): Einheit `einheiten/untersbergrabe` (Rabe vom Untersberg: ein einzelner großer Kolkrabe mit Goldreif am Bein, Auftrag `eu16`, Fassung a im Angriffsflug; b im Gleitflug liegt als Entwurf vor).
 - Kampagne 2, Kapitel III (23.12.2026): Erzählbild `kampagne/raben-briefe` (Zuzanne, Fenja und Loni in der Schreibstube der Gräfin, Briefe mit Sternsiegel; Auftrag `n19`, Fassung a; b weiter gefasst liegt als Entwurf vor).
+- Kampagne 2 (24.12.2026): Einheit `einheiten/bergschuetze` (Schütze des Berges: fränkischer Langbogenschütze aus dem Untersberg, zweite eigene Einheit des Kaisers; Auftrag `eu17`, Fassung a mit gespanntem Bogen, b zieht einen Pfeil).

@@ -334,6 +334,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   **Messung mit 100 Partien bis Tag 45: 38 % Siege, Median Tag 33, 29 Niederlagen (alle Helden und Städte verloren), 33 offen; in 80 Partien ging die Startstadt verloren.**
   Der Spieler gewann den alten Stand an Tag 20 mit 28 von 29 Kämpfen – das Modell ist hier wieder deutlich schwächer als er (leere Städte treffen es härter).
 - **Kapitel IV, Besatzungen (Entscheidung des Spielers):** Fenja und Zuzanne ziehen weiter umher, lassen aber die Hälfte der Besatzung zurück (`keep:0.5` für Bad Reichenhall und Berchtesgaden; Berchtesgaden bekommt dieselbe Besatzung 40/20/10). Vorlauf Modell (24 Partien): 17 % Siege, 11 Niederlagen – für das Modell jetzt hart, der Spieler gewann den alten Stand an Tag 20 mit dreifacher Übermacht.
+- **Probespiel von Kapitel V (24.12.2026): verloren an Tag 5 nach drei Minuten.** Bischofswiesen (Tag 2) und Bad Reichenhall (Tag 3, 81 600 → 66 900) genommen, dann vor
+  Berchtesgaden Zuzanne geschlagen (45 500) und ohne Pause gegen die Besatzung (62 100) gefallen. **Ursache: die Kampffrage nannte vor einer Stadt mit Held nur die Stärke des Helden**
+  (allgemeiner Mangel, jetzt behoben: `foeStr(o)` = Held und Garnison zusammen, Changelog 165).
+- **Kapitel V umgebaut (24.12.2026, Entscheidungen des Spielers):** (1) **zwei eigene Einheiten**: neu `bergschuetze` „Schütze des Berges“ (Stufe 4, Fernkämpfer, `el:1`, Bild
+  `einheiten/bergschuetze`); alle Heere des Kaisers bestehen nur noch aus Rittern und Schützen des Berges, gleich stark wie vorher (V: 69/45, Besatzung Berchtesgaden in VI: 32/21,
+  Finale: Kaiser 106/70, Tassilo 24/16, Graf vom Inn 27/18). (2) **Nachschub statt Anheuern** (`nachschub:[['bergritter',6],['bergschuetze',5]]`, `campNachschub` zum Wochenbeginn
+  in jede Stadt des Spielers); **die Städte öffnen sich nicht** (`openTown` bricht bei `ohneAnwerben` mit Hinweis ab), der Nachschub geht beim Betreten von selbst ins Heer.
+  (3) **Bischofswiesen und Marktschellenberg entfernt**, der Kaiser startet am Hochthron; **vier von sechs Städten** statt fünf von acht (Text des Knappen: „Vier Städte.“).
+  Im Finale sind die beiden Dörfer ebenfalls weg: die Alten um Loni und die Freunde um Arne rücken ohne eigene Stadt an. Offen: der Kaiser als eigene Figur auf dem Schlachtfeld
+  (ändert die Regel des Finales) – als nächster Schritt.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
