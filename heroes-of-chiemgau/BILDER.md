@@ -262,3 +262,4 @@ python3 tools/bilder-klein.py
 - Kampagne 2, Kapitel II (23.12.2026): Einheit `einheiten/untersbergrabe` (Rabe vom Untersberg: ein einzelner großer Kolkrabe mit Goldreif am Bein, Auftrag `eu16`, Fassung a im Angriffsflug; b im Gleitflug liegt als Entwurf vor).
 - Kampagne 2, Kapitel III (23.12.2026): Erzählbild `kampagne/raben-briefe` (Zuzanne, Fenja und Loni in der Schreibstube der Gräfin, Briefe mit Sternsiegel; Auftrag `n19`, Fassung a; b weiter gefasst liegt als Entwurf vor).
 - Kampagne 2 (24.12.2026): Einheit `einheiten/bergschuetze` (Schütze des Berges: fränkischer Langbogenschütze aus dem Untersberg, zweite eigene Einheit des Kaisers; Auftrag `eu17`, Fassung a mit gespanntem Bogen, b zieht einen Pfeil).
+- Kampagne 2, Finale (24.12.2026): Einheit `einheiten/kaiser` (der Kaiser als ganze Figur auf dem Schlachtfeld; Auftrag `eu18`, Fassung b mit vorgestrecktem Schwert, a mit erhobenem Schwert).

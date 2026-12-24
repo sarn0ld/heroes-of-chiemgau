@@ -344,6 +344,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (3) **Bischofswiesen und Marktschellenberg entfernt**, der Kaiser startet am Hochthron; **vier von sechs Städten** statt fünf von acht (Text des Knappen: „Vier Städte.“).
   Im Finale sind die beiden Dörfer ebenfalls weg: die Alten um Loni und die Freunde um Arne rücken ohne eigene Stadt an. Offen: der Kaiser als eigene Figur auf dem Schlachtfeld
   (ändert die Regel des Finales) – als nächster Schritt.
+- **Finale: der Kaiser steht selbst auf dem Schlachtfeld (24.12.2026, Wunsch des Spielers):** neue Einheit `kaiser` „Der Kaiser“ (ein Trupp aus einem Mann, so groß wie ein Drache
+  `sz:1.45`, Bild `einheiten/kaiser`), als erster Trupp in seinem Heer im Finale. **Wurzelgriff und Bergschlaf zählen nur, wenn sie ihn selbst treffen** (`campKaiserZauber(sp,tg)`,
+  sonst „… muss den Kaiser selbst treffen“); Rabenruf wie bisher. Er fällt und steht wie die anderen Trupps wieder auf. Im Kaiserkapitel (V), wo man ihn selbst führt, steht er
+  nicht auf dem Feld.
+- **Messung Kapitel V nach dem Umbau:** das Modell darf Städte mit fester Besatzung nur mit `STADT=1` angreifen (ohne: 0 von 100, alle offen – Messfehler, nicht das Kapitel).
+  Mit `STADT=1 MON=2.5`, 24 Partien: 24 Siege, Median Tag 24, Heer des Kaisers wächst durch den Nachschub (81 000 → 99 000 an Tag 28). Vorher (fünf von acht, ohne Nachschub):
+  90 %, Tag 29, 81 600 → 59 800. Das Kapitel ist für das Modell leichter geworden; Nachschub notfalls kleiner.
+- **Paracelsus ohne Prolog-Stand (24.12.2026):** der Spieler startete Kapitel IV neu, Paracelsus kam mit Stufe 4. Sein Prolog-Stand lag nur im alten Einzelstand und wurde beim Sieg
+  in IV überschrieben; `devM[0]` gab es noch nicht. Näherung: war ein Held in einem früheren, geschafften Kapitel schon eigener Held und fehlt ein Stand von davor, gilt der letzte
+  bekannte (`campFrueherEigen`). Neue Durchläufe speichern je Kapitel und sind genau.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.

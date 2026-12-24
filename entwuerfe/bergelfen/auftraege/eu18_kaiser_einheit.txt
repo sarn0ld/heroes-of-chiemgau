@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist der „Ritter des Berges“ – eine Einheit desselben Heeres (Malstil, Blickrichtung nach rechts, Größe im Bild, leichte Aufsicht und Farben so übernehmen). Das zweite zeigt das Porträt des Kaisers – GENAU dieser Mann soll als ganze Figur auf dem Schlachtfeld stehen: dasselbe Gesicht, derselbe Bart, dieselbe Reifkrone, dasselbe Schwert, dieselbe Kleidung.
+
+Neue Einheit „Der Kaiser“: Kaiser Karl der Große aus der Untersberg-Sage, nach tausend Jahren Schlaf erwacht, als Kämpfer mitten in der Schlacht. Ganzkörper, Blick und Bewegung nach rechts, anatomisch korrekt, klare Silhouette, die Figur füllt etwa 90 % der Bildhöhe und wirkt größer und mächtiger als der Ritter. Fränkische Tracht um das Jahr 800 wie im Porträt: goldene Reifkrone, langer weißer Bart, purpurroter Königsmantel mit Goldborte und Scheibenfibel, darunter Kettenhemd und Tunika, in der Rechten das erhobene Langschwert, die Linke zur Faust geballt oder am Schwertgurt. Etwas Steinstaub auf den Schultern, der Mantel weht; die Augen glimmen golden. Kein Schild, keine Plattenrüstung, kein Wappen, kein Pferd.
+
+Bilder:
+1. kaiser_einheit_a — schreitet nach rechts, das Schwert zum Hieb erhoben, grimmiger Blick.
+2. kaiser_einheit_b — steht breitbeinig, das Schwert mit der Spitze nach vorn rechts gerichtet, der Mantel weht nach links.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
