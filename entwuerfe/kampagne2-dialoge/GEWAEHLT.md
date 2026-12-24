@@ -244,7 +244,6 @@ Man spielt: Sisi, mit Salzburg und Hallein · Ziel: Hole Bad Reichenhall zurück
 > Paracelsus: Darf ich fragen, wessen Haar –
 > Sisi: Der Bart eines Kaisers. Meines Kaisers. Er wird aufstehen, und dieses Land wird wieder wissen, wem es gehört.
 > Paracelsus: Ich hatte auf einen Kahlkopf mit Geld gehofft. Nun gut.
-> Sisi: Doch zuerst holen wir uns Bad Reichenhall zurück. *(Wortlaut des Spielers, 23.12.2026)*
 
 **[d3] Sisi** – Bad Reichenhall zurückerobert
 

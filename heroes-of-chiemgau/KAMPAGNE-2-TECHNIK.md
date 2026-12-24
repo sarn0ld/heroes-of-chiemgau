@@ -326,6 +326,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Kapitel IV, Sackgasse im Süden (24.12.2026, Spielstand des Spielers):** der Steig von der Saalachstraße herüber (um 16–19/44–48) trifft erst in Reihe 49 auf die Straße nach
   Berchtesgaden; der Ausschnitt endete bei 48, Sisi stand am Ostende fest. Ausschnitt jetzt `[0,0,49,50]` (50×51), Test prüft den Durchgang nach Ost und West.
   Offen (Vorschlag an den Spieler): die verschütteten Steige am Untersberg wieder öffnen und Loni am Hochthron selbst wachen lassen.
+- **Kapitel IV umgebaut (24.12.2026, Entscheidung des Spielers):** einziges Ziel **„Besteige den Hochthron am Untersberg“** (Bad Reichenhall ist freiwillig, Sisis Satz dort bleibt;
+  der gestern ergänzte Intro-Satz „Doch zuerst holen wir uns Bad Reichenhall zurück.“ ist wieder entfernt). **Alle vier Steige offen** (die drei Felsriegel `raster` sind weg), an jedem
+  ein Trupp Elfen (`hueter:1`: Nord 10 Mooshüter 29/23, West 6 Eulenreiterinnen 26/27, Ost 24 Klingentänzerinnen 33/26, Süd 26 Wetterruferinnen 28/30), **Loni am Gipfelkreuz**
+  (28/26); gewonnen wird weiter nur, wenn Loni geschlagen ist (`noHero`). **Nur wilde Kreaturen und Elfen** im Westen, Süden und am Untersberg (`monNur:'neutral'` mit neuem
+  `monNurZone`, Elfen bleiben; `noJoin:['elves']`). Vorlauf Modell (24 Partien): 54 % Siege, Median Tag 31 (vorher 87 % / Tag 27 – ohne Stadtziel, Hallein leer).
+- **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
+  Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
+  Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
 - **Bad Reichenhall bleibt am Anfang verdeckt (Kapitel III und IV, Wunsch des Spielers):** kein `goalAt` mehr für die Stadt (das deckte sie beim ersten Ziel auf); in III zeigt sie erst
   die Bekanntmachung der Gräfin beim fünften Sägewerk (`cam`).
 - **Kapitel III, Anfang:** Loni sagt vor der Wette, worum es geht (Wortlaut des Spielers): „Der Wald ist gerodet. Nur neun Raben sind übrig. … Wir holen uns ihre vierzehn Sägewerke, und dann holen wir uns ihren Kopf!“ Rückkehrheer des Grafen auf drei Viertel (20/13/7/3/2 × (1+Tag/10)).
