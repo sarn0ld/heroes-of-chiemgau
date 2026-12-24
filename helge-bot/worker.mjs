@@ -49,7 +49,9 @@ const ohneHtml=s=>String(s||'').replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)
 export const WOLPI_JA=/^(analyse|archiv|bester|woche|schlechtester|geraet|gespielt|marke|neues|stand|statistik|spiel|werIstDas|bug|wunsch)(:|$)/;   /* bug/wunsch: Wolpis Code legt Fehler und Wünsche auf den Zettel (w:zettel, über /log) */   /* „wasgeht“ nicht: das ist Wolpis Plaudersatz */
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
-export async function frageWolpi(env,M,chat,frage,links){const out=[],lk=[];   /* links: hier landen Wolpis Knöpfe mit Adresse („Ganzer Bericht“) */
+/* Fragen nach der Kampagne selbst (Name, Kapitel, kommt eine neue?) beantwortet das Wissen – Wolpi schickte sonst den letzten Kampagnenbericht samt Knopf (12/2026) */
+export const KAMPAGNE_ALLG=/(?:neue|zweite|nächste|weitere|andere)[nrs]? kampagne|(?:wie|was) (?:heiß|gibt)[^.!?]*(?:kampagne|kapitel)|(?:name|titel)[^.!?]*(?:kampagne|kapitel)|wie viele kapitel/i;
+export async function frageWolpi(env,M,chat,frage,links){if(KAMPAGNE_ALLG.test(arguments[3])&&!/bericht|analys|gespielt|gewonnen|verloren|geschafft|partie/i.test(arguments[3]))return '';const out=[],lk=[];   /* links: hier landen Wolpis Knöpfe mit Adresse („Ganzer Bericht“) */
   const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text){out.push(b.text);for(const k of ((b.reply_markup||{}).inline_keyboard||[]).flat())if(k&&k.url&&/Bericht/.test(k.text||''))lk.push({text:k.text,url:k.url})}
     return {json:async()=>m==='getStickerSet'?{ok:false}:{ok:true,result:{message_id:1}}}}});
   let a='';try{a=await wolpiAntwort(wenv,{chat:{id:'h'+chat,type:'private'},from:{is_bot:false},message_id:1,text:frage})||''}catch(e){return ''}
