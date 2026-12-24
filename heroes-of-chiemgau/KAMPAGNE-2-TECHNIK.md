@@ -363,6 +363,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   zusammen (37 900 an Tag 6), nahm den Nordsteig (10 Mooshüter, 2 950) und schlug Loni (26 900). Die drei Elfenheldinnen und beide Städte kamen nie ins Spiel, drei Steigwachen
   blieben unberührt. **Danach:** Loni doppelt so stark (120 Meisterschützinnen, 60 Sturmruferinnen, 36/20/10 – 57 700), Steigwachen dreifach (je etwa 9 000). Startheere: Sisi
   11 100, Paracelsus 5 300. Nicht neu gemessen (das Modell kam schon vorher nur auf 17 %).
+- **Schwierigkeit der Computergegner (24.12.2026, Entscheidung des Spielers):** Kapitel IV (Elfen) und Kapitel V (Sisi und Elfen) `hard` statt `normal`; im Finale Sisi `brutal` wie der Kaiser (vorher `hard`). Übrige Kapitel `normal`. Das Kaiserkapitel hat jetzt ein Bild in der Kapitelübersicht (`pic[5]` = Porträt des Kaisers). Nicht neu gemessen.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
