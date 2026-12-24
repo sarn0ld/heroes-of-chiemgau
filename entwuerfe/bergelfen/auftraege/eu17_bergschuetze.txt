@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette, leichte Aufsicht von schräg oben. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: das erste ist der „Ritter des Berges“ – eine Einheit desselben Heeres. Die neue Einheit gehört zu ihm: gleicher Malstil, gleiche Blickrichtung, gleiche Größe im Bild, gleiche leichte Aufsicht, gleiche Farben (verblichenes Purpurrot, Eisen, grauer Steinstaub, Moos) und dieselbe Zeit (fränkische Krieger um das Jahr 800, die tausend Jahre im Untersberg geschlafen haben). Das zweite Bild zeigt einen Bogenschützen desselben Spiels – nur als Vorlage für die Haltung beim Schießen, NICHT für die Kleidung.
+
+Neue Einheit „Schütze des Berges“: ein Bogenschütze Kaiser Karls des Großen aus der Untersberg-Sage, der tausend Jahre im Berg geschlafen hat. Ganzkörper, Blick und Schussrichtung nach rechts, anatomisch korrekt, klare Silhouette, die Figur füllt etwa 85 % der Bildhöhe. Fränkische Ausrüstung um das Jahr 800: konischer Spangenhelm (leichter als beim Ritter, ohne Kettengeflecht) oder eine einfache Lederkappe, gesteppter Waffenrock über einer knielangen Tunika in verblichenem Purpurrot, lederner Armschutz, ein mannshoher Langbogen aus Eibenholz, am Gürtel ein Köcher mit Pfeilen und ein kurzes Sax (Hiebmesser), Wadenwickel, Lederschuhe, ein zerschlissener kurzer Umhang. Man sieht ihm den langen Schlaf an: grauer Steinstaub auf Schultern und Helm, etwas Moos am Bogen und am Köcher, Spinnweben, ein langer grauer Bart; die Augen glimmen schwach golden. Kein Schild, keine Armbrust, keine Plattenrüstung, kein Wappen.
+
+Bilder:
+1. bergschuetze_a — mit voll gespanntem Langbogen, der Pfeil zeigt nach rechts, fester Stand, Staub rieselt von den Schultern.
+2. bergschuetze_b — zieht gerade einen Pfeil aus dem Köcher, der Bogen in der vorgestreckten linken Hand nach rechts gerichtet, wachsamer Blick.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
