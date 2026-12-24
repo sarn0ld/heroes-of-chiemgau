@@ -359,6 +359,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   **OFFEN – wieder ausbauen:** dieser Behelf (zweiter Fall in `campDevFor`, `campFrueherEigen`, Test „Paracelsus aus dem Prolog“/„eingefroren“) soll raus, sobald der Spieler
   Kapitel IV fertig getestet hat (seine Bitte vom 24.12.2026). Danach gilt nur noch: Stand vom letzten Kapitel davor, sonst der Startwert des Kapitels.
 - **Elfen verlassen den Bannwald auch unterwegs nicht (24.12.2026):** der Test „Kapitel I – Computer spielt beide Seiten“ schlug in etwa einem von 76 Läufen an (einmal im Vorschau-Lauf): Loni stand auf dem Weg zu einem Ziel im Gebiet eine Reihe außerhalb. `findPaths` lässt Computerhelden mit `aiZone` jetzt keine Felder außerhalb betreten (wer schon draußen steht, darf zurück). 110 Probeläufe ohne Fall; Kapitel I im Vorlauf (24 Partien) 83 %, Median Tag 31.
+- **Zweites Probespiel von Kapitel IV (24.12.2026, neuer Stand): Sieg an Tag 7, neun Kämpfe, keiner verloren – „zu einfach“ (Spieler).** Paracelsus legte beide Startheere
+  zusammen (37 900 an Tag 6), nahm den Nordsteig (10 Mooshüter, 2 950) und schlug Loni (26 900). Die drei Elfenheldinnen und beide Städte kamen nie ins Spiel, drei Steigwachen
+  blieben unberührt. **Danach:** Loni doppelt so stark (120 Meisterschützinnen, 60 Sturmruferinnen, 36/20/10 – 57 700), Steigwachen dreifach (je etwa 9 000). Startheere: Sisi
+  11 100, Paracelsus 5 300. Nicht neu gemessen (das Modell kam schon vorher nur auf 17 %).
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
