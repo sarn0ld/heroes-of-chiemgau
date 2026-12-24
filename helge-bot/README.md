@@ -33,6 +33,10 @@ Rund 70 vorbereitete Stücke mit Regeln und Details, die weder in den Daten-Tabe
 
 Von Hand geschriebene, nachgeprüfte Stücke zu den Vorbildern der Helden und zu Leuten aus der Gegend (`a:'geschichte'`, Titel „Echte Geschichte: …“). Neues dort eintragen, vorher nachprüfen, Sagen und Umstrittenes kennzeichnen, keine lebenden Personen. Bei Fragen ohne Bezug zur Geschichte zählen die Stücke in der Suche weniger. Nichts zu Sagengestalten der versteckten Kampagne.
 
+## Kampagnen-Tipps (`kampagne.mjs`, Wunsch des Spielers, 12/2026)
+
+„Wie schaffe ich Kapitel 3?“, „… als Abt?“, „Warum ist Stefan so stark?“: `tippFrage` erkennt das Kapitel (Nummer, Titel, Held) und sucht ein bis zwei Tipps aus der abgesegneten Liste `TIPPS`; das Modell sieht nur diese. „Und sonst?“ bringt die nächsten (Stand je Chat unter `tipp:<chat>`). Fragen nach Täter, Versteck oder Ende blockt er ab. Die Tipps stehen absichtlich nicht im Wissen, sonst plaudert er alles auf einmal aus. Ändert sich ein Kapitel, Liste nachziehen. Nur die erste Kampagne; bei der zweiten eigene Tipps ergänzen und Kapitelnummern unterscheiden. Im Merkzettel `tipp:<kapitel>`.
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
