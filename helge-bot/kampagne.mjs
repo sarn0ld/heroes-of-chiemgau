@@ -59,7 +59,7 @@ export function tippFrage(q,letzt,jetzt){q=String(q||'').trim();const frisch=let
   const hilf=HILFE.test(q)&&!RUECKSCHAU.test(q);let k=kapitelIn(q);
   if(k===9)return hilf||/tipp/i.test(q)?{k:0,z:[],h:'Die Kampagne „Die Maibäume des Schicksals“ hat fünf Kapitel, die genannte Nummer gibt es nicht. Sag das knapp und frag, welches gemeint ist.'}:null;
   if(k&&!hilf&&!/^[^.!?]{0,30}$/.test(q))return null;   /* „Worum geht es in Kapitel 3 …“ beantwortet das Wissen */
-  if(k&&!hilf&&/worum|geht es|heißt|geschichte|ziel/i.test(q))return null;
+  if(k&&!hilf&&/worum|geht es|heiß|name|titel|nenn|geschichte|ziel/i.test(q))return null;
   if(!k&&hilf)k=kapitelHeld(q);
   if(!k&&frisch&&(WEITER.test(q)||hilf||/\?\s*$/.test(q)&&q.split(/\s+/).length<=10&&TIPPS[frisch.k].l.some(x=>x.s.test(q.replace(/(?:warum|wieso|weshalb)/gi,'')))&&!/kost|wert|zauber/i.test(q)))k=frisch.k;
   if(!k)return hilf&&/kampagne|kapit+el|mission|nicht (?:mehr )?weiter/i.test(q)?{k:0,z:[],h:'Hier braucht jemand Hilfe in der Kampagne, sagt aber nicht, wo. Frag kurz zurück, welches Kapitel (1 bis 5) oder mit welchem Helden. Gib noch keinen Tipp.'}:null;
