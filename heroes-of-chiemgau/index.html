@@ -405,7 +405,7 @@ const U={
  /* Kampagne 2: das Heer des Kaisers vom Untersberg; el = wird nie als wilde Kreatur ausgelost */
  bergritter:{n:'Ritter des Berges',f:'neutral',tier:5,el:1,sz:1.05,i:'🛡️',att:13,def:14,min:10,max:14,hp:55,spd:6,grow:3,cost:{gold:600}},
  untersbergrabe:{n:'Rabe vom Untersberg',f:'neutral',tier:5,el:1,sz:1.05,i:'🐦‍⬛',att:13,def:10,min:11,max:17,hp:60,spd:10,fly:1,grow:1,cost:{gold:700}},/* Kampagne 2, Kapitel II: einer der vierundzwanzig Raben des Kaisers – Lina kann genau vierzehn einsammeln (23 am Anfang, neun bleiben am Berg); kommt sonst nirgends vor */
- bergschuetze:{n:'Schütze des Berges',f:'neutral',tier:4,el:1,sz:1.0,i:'🏹',att:11,def:8,min:7,max:11,hp:32,spd:5,shots:12,grow:4,cost:{gold:380}},/* Kampagne 2: die zweite eigene Einheit des Kaisers – fränkische Langbogenschützen aus dem Berg (Wunsch des Spielers 12/2026: keine Königreich-Truppen in seinem Heer); kommt sonst nirgends vor */
+ bergschuetze:{n:'Schütze des Berges',pl:'Schützen des Berges',f:'neutral',tier:4,el:1,sz:1.0,i:'🏹',att:11,def:8,min:7,max:11,hp:32,spd:5,shots:12,grow:4,cost:{gold:380}},/* Kampagne 2: die zweite eigene Einheit des Kaisers – fränkische Langbogenschützen aus dem Berg (Wunsch des Spielers 12/2026: keine Königreich-Truppen in seinem Heer); kommt sonst nirgends vor */
  kaiser:{n:'Der Kaiser',f:'neutral',tier:7,el:1,sz:1.45,i:'👑',att:22,def:22,min:30,max:45,hp:500,spd:6,grow:0,cost:{gold:9999}},/* Kampagne 2, Finale: der Kaiser steht selbst in der Schlachtreihe (Wunsch des Spielers 12/2026) – Wurzelgriff und Bergschlaf müssen ihn treffen; kommt sonst nirgends vor */
 };
 for(const k in U){const t=U[k];t.id=k;if(t.f==='elves')t.el=1;t.aiv=Math.round(Math.sqrt(t.hp*(t.min+t.max)/2*(1+(t.att+t.def)*0.05))*(t.shots?1.4:1)*(t.fly?1.2:1)*(1+t.spd*0.03)*10)}
@@ -2462,7 +2462,7 @@ async function townAssault(h,o,t){
  checkEnd();return false;
 }
 function onEnterTown(h,o,openUI){
- if(G.camp&&(campM()||{}).nachschub&&campHum(h.owner)&&o.owner===h.owner&&armyCount(o.gar)){const was=o.gar.filter(Boolean).map(x=>x.n+' '+U[x.t].n).join(' und ');transferAll(o.gar,h.army);if(!armyCount(o.gar)&&!UI.sim)toast(`🛡️ ${was} aus dem Berg schließen sich ${esc(baseName(h.name))} an.`)}/* Kaiserkapitel: die Stadt öffnet sich nicht, der Nachschub aus dem Berg geht beim Betreten von selbst ins Heer */
+ if(G.camp&&(campM()||{}).nachschub&&campHum(h.owner)&&o.owner===h.owner&&armyCount(o.gar)){const was=o.gar.filter(Boolean).map(x=>x.n+' '+(U[x.t].pl||U[x.t].n)).join(' und ');transferAll(o.gar,h.army);if(!armyCount(o.gar)&&!UI.sim)toast(`🛡️ ${was} aus dem Berg schließen sich ${esc(baseName(h.name))} an.`)}/* Kaiserkapitel: die Stadt öffnet sich nicht, der Nachschub aus dem Berg geht beim Betreten von selbst ins Heer */
  for(const s of o.gs)if(!h.spells.includes(s))h.spells.push(s);
  if(o.b.mage1)h.mana=Math.max(h.mana,maxMana(h));
  if(!isHuman(h.owner)){aiGarTake(o,h)}
@@ -4405,7 +4405,7 @@ async function campKaiserZauber(sp,tg){const q=campM().kaiser.seq,i=C.kseq;if(q.
 function campWacheKampf(eh){return !!(G&&G.camp&&CAMP[G.camp.c].meetNah&&eh&&eh.stay&&eh.f==='elves')}
 /* ohneAnwerben (Kapitel V): der Spieler baut nichts, kauft keine Truppen und heuert niemanden an */
 /* nachschub:[[einheit,anzahl],…] (Kapitel V, Wunsch des Spielers 12/2026): zu jedem Wochenbeginn rücken diese Truppen in jede Stadt nach, die dem Spieler gehört – die Schläfer aus dem Berg; der Kaiser holt sie dort ab */
-function campNachschub(){const M=campM(),N=M&&M.nachschub;if(!N)return;let n=0;for(const t of G.objs)if(t.type==='town'&&campHum(t.owner)){for(const [u,k] of N)addUnits(t.gar,u,k);n++}if(n&&!UI.sim)toast(`🛡️ Aus dem Berg sind Krieger nachgerückt: in ${n===1?'deiner Stadt':'jeder deiner '+n+' Städte'} warten ${N.map(([u,k])=>k+' '+U[u].n).join(' und ')}.`)}
+function campNachschub(){const M=campM(),N=M&&M.nachschub;if(!N)return;const ts=G.objs.filter(t=>t.type==='town'&&campHum(t.owner));for(const t of ts)for(const [u,k] of N)addUnits(t.gar,u,k);if(ts.length)(G.camp.vars=G.camp.vars||{}).nach=`Aus dem Berg sind Krieger nachgerückt.\n\n${ts.length===1?'In '+ts[0].name+' warten':'In jeder deiner '+ts.length+' Städte ('+ts.map(t=>t.name).join(', ')+') warten'} ${N.map(([u,k])=>k+' '+(U[u].pl||U[u].n)).join(' und ')}. Der Kaiser nimmt sie mit, sobald er die Stadt betritt.`/* als Dialog zu Beginn des eigenen Zugs (campTurn): eine Meldung war dem Spieler zu schnell wieder weg */}
 function campSperre(){const M=G.camp&&campM();if(!M||!M.ohneAnwerben)return false;toast(M.ohneAnwerben===1?'Hier wird nichts angeworben und nichts gebaut.':M.ohneAnwerben);return true}
 /* must:['Name']: fällt dieser Held des Spielers (oder flieht er), ist die Mission verloren */
 async function campMust(h){const M=G.camp&&campM();if(!M||!M.must||G.over||!h||!campHum(h.owner)||!M.must.includes(baseName(h.name)))return;if(UI.sim){(G.camp.vars=G.camp.vars||{}).mustFall=baseName(h.name);return}await campSay(M.mustSay);await campEnd(false,!!M.mustSay,'gefallen: '+baseName(h.name))}
@@ -4621,7 +4621,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSaveSpaeter()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
-async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;if((G.camp.vars||{}).nach){const t=G.camp.vars.nach;delete G.camp.vars.nach;if(!UI.sim)await campSay([{u:'bergritter',as:'Nachschub aus dem Berg',t}])}campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 /* Endbild: Finale alle Freunde gleich groß (auch gefallene, aus der Taverne); sonst Hauptheld groß, die übrigen eigenen Helden klein darunter (Wunsch des Spielers) */
 function campEndPics(M,hs,best,maxW,win){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>{const px=Math.max(48,Math.min(110,Math.floor((Math.min(520,innerWidth*0.96)-40)/a.length)-4));/* Porträts passen nebeneinander auch aufs kleine iPhone */return `<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${px}px">${heroIcon(h,px)}</div>`).join('')}</div>`};
