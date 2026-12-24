@@ -333,6 +333,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   `monNurZone`, Elfen bleiben; `noJoin:['elves']`). Vorlauf Modell (24 Partien): 54 % Siege, Median Tag 31 (vorher 87 % / Tag 27 – ohne Stadtziel, Hallein leer).
   **Messung mit 100 Partien bis Tag 45: 38 % Siege, Median Tag 33, 29 Niederlagen (alle Helden und Städte verloren), 33 offen; in 80 Partien ging die Startstadt verloren.**
   Der Spieler gewann den alten Stand an Tag 20 mit 28 von 29 Kämpfen – das Modell ist hier wieder deutlich schwächer als er (leere Städte treffen es härter).
+- **Kapitel IV, Besatzungen (Entscheidung des Spielers):** Fenja und Zuzanne ziehen weiter umher, lassen aber die Hälfte der Besatzung zurück (`keep:0.5` für Bad Reichenhall und Berchtesgaden; Berchtesgaden bekommt dieselbe Besatzung 40/20/10). Vorlauf Modell (24 Partien): 17 % Siege, 11 Niederlagen – für das Modell jetzt hart, der Spieler gewann den alten Stand an Tag 20 mit dreifacher Übermacht.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
