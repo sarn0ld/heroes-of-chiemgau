@@ -97,6 +97,9 @@ module.exports=async(browser,datei,src)=>{const frisch=async f=>{const pg=await 
     out.push({t:`Orte auf der Karte ${k.n} – Städte, Startorte, Schreine, Kapellen, Maibäume, Größe`,x:`Karte „${k.n}“ (${k.wh} Felder). ${a.map(zeile).join('. ')}.`,a:'regel'});
     for(const t of b)out.push({t:`${W[t]} auf der Karte ${k.n}`,x:`Karte „${k.n}“ – ${zeile(t)}.`.slice(0,1500),a:'regel'})}
   out.push({t:'Zufallskarte Größen – winzig, klein, mittel, groß, riesig, gigantisch, Felder, Spieler',x:`Zufallskarten gibt es in ${O.Z.length} Größen: ${O.Z.map(([g,n,s])=>`${n} (${g} mal ${g} Felder, bis ${s} Spieler)`).join(', ')}. Sie entstehen jedes Mal neu.`,a:'regel'});
+  /* Übersicht mit allen Namen (Wunsch des Spielers, 12/2026). Von der neuen Kampagne nur, DASS sie in Planung ist – Name, Helden und Geschichte bleiben geheim. Ist sie veröffentlicht, den zweiten Satz streichen. */
+  const KN=[...new Set(O.kap.filter(k=>k.d).map(k=>k.c))];
+  out.push({t:'Kampagnen – Übersicht, Name der Kampagne, wie heißen die Kapitel, wie viele Kapitel, neue Kampagne, zweite Kampagne, in Planung',a:'regel',x:KN.map(c=>{const K=O.kap.filter(k=>k.c===c&&k.d);return `Die Kampagne heißt „${c}“ und hat ${K.length} Kapitel: ${K.map(k=>k.i+' „'+k.n+'“').join(', ')}`}).join('. ')+'. Eine neue, zweite Kampagne ist in Planung; einen Termin gibt es noch nicht, und worum es geht, wird nicht verraten.'});
   for(const k of O.kap)if(k.d)out.push({t:`Kampagne ${k.c} Kapitel ${k.i} ${k.n} – Geschichte, worum geht es`,x:`Kampagne „${k.c}“, Kapitel ${k.i} „${k.n}“: ${k.d.replace(/<[^>]+>/g,'')}`,a:'regel'});
   for(const s of O.zs)out.push({t:'Zauberwirkung '+s.n+' – was macht, wie stark, Formel, Runden',x:`${s.n}: ${s.x}`,a:'regel'});
   return out};
