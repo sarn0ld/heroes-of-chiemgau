@@ -8,7 +8,7 @@ import {index,suche,vermutet,uebersetzt} from './suche.mjs';
 import {ANWEISUNG,HELGE_NEU,satz,anrede,ANREDEN,WEISSNICHT,andresEmoji} from './persona.mjs';
 import {merkeAus,ausAuftrag,AUFTRAG,ERKLAERT,lade,speichere,passend,vergiss,ZEIG} from './erinnern.mjs';
 import {bildFuer,bildWunsch,volksBau,adresse} from './bild.mjs';
-import {tippFrage} from './kampagne.mjs';
+import {tippFrage,ohneHeld,STORY,HELDFEST} from './kampagne.mjs';
 import W from './wissen.json' with {type:'json'};
 import {antworte as wolpiAntwort} from '../telegram-bot/worker.mjs';
 
@@ -50,7 +50,7 @@ export const WOLPI_JA=/^(analyse|archiv|bester|woche|schlechtester|geraet|gespie
 /* Spielberichte nur, wenn wirklich nach einer Partie gefragt ist – Wolpi zeigt sonst bei „stärker“ (Abschnitt Verlauf/Stärke) einen Bericht */
 export const BERICHT_FRAGE=/partie|spiel(?!er)|runde|gewonnen|verloren|gewinn|sieg|niederlag|bericht|analys|kapitel|tutorial|kampagne|online|davor|vorletzt|letzte|wie (?:war|lief|ging)|ergebnis|ausgegangen|gerät|iphone|pixel|samsung|handy/i;
 /* Fragen nach der Kampagne selbst (Name, Kapitel, kommt eine neue?) beantwortet das Wissen – Wolpi schickte sonst den letzten Kampagnenbericht samt Knopf (12/2026) */
-export const KAMPAGNE_ALLG=/(?:neue|zweite|nächste|weitere|andere)[nrs]? kampagne|(?:wie|was) (?:heiß|gibt)[^.!?]*(?:kampagne|kapitel)|(?:name|titel)[^.!?]*(?:kampagne|kapitel)|wie viele kapitel/i;
+export const KAMPAGNE_ALLG=/(?:neue|zweite|nächste|weitere|andere)[nrs]? kampagne|(?:wie|was) (?:heiß|gibt)[^.!?]*(?:kampagne|kapitel)|(?:name|titel)[^.!?]*(?:kampagne|kapitel)|wie viele kapitel|(?:wen|welche[nrs]? held\w*|als wer) [^.!?]*(?:kampagne|kapitel)|(?:kampagne|kapitel)[^.!?]*(?:aussuchen|auswählen|wählen|nehmen)|(?:aussuchen|auswählen|wählen|nehmen)[^.!?]*(?:kampagne|kapitel)/i;
 export async function frageWolpi(env,M,chat,frage,links){if(KAMPAGNE_ALLG.test(arguments[3])&&!/bericht|analys|gespielt|gewonnen|verloren|geschafft|partie/i.test(arguments[3]))return '';const out=[],lk=[];   /* links: hier landen Wolpis Knöpfe mit Adresse („Ganzer Bericht“) */
   const wenv=Object.assign({},env,{MERK:wolpiMerk(M),TELEGRAM_BOT_TOKEN:'x',TG:async(u,o)=>{const m=u.split('/').pop(),b=JSON.parse(o.body);if(m==='sendMessage'&&b.text){out.push(b.text);for(const k of ((b.reply_markup||{}).inline_keyboard||[]).flat())if(k&&k.url&&/Bericht/.test(k.text||''))lk.push({text:k.text,url:k.url})}
     return {json:async()=>m==='getStickerSet'?{ok:false}:{ok:true,result:{message_id:1}}}}});
@@ -69,7 +69,7 @@ export const aufgebraucht=e=>/4006|daily free allocation|neurons|quota|rate.?lim
 
 /* Kern: Frage → Antwort. verlauf = frühere Fragen/Antworten dieses Chats; opt.wolpi = was Wolpi dazu sagt. Liefert {text, quellen, wolpi} */
 export async function denke(env,frage,verlauf,opt={}){
-  const wo=opt.wolpi||'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
+  const wo=ohneHeld(opt.wolpi),bzT=ohneHeld(opt.bezug),fest=STORY.test(wo)||STORY.test(bzT)?'\n\n['+HELDFEST+']':'',L=(verlauf||[]).slice(-2),vor=L.map(v=>v.q).join(' ')+' '+(L.length?L[L.length-1].a:'');   /* Rückfragen: auch die letzte eigene Antwort („Der Bergriese …“ → „Wie stark ist der?“) */
   const nennt=n=>new RegExp('(^|[^\\p{L}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\p{L}]|$)','iu').test(frage);
   if(L.length&&frage.split(/\s+/).length<=8&&(/(^|\s)(er|ihn|ihm)(\s|[?!.,]|$)/i.test(frage)||/(^|\s)(der|die|das|den|dem|dieser|diese|denen)(\s+(denn|eigentlich|so|genau|da|jetzt|überhaupt))*\s*[?!.]*$/i.test(frage))&&!EINHEITEN.some(nennt)){   /* „Wie stark ist der?“ nach mehreren Namen: die zuerst genannte Einheit – nur bei echtem Fürwort, nicht bei „Was kostet das Rathaus?“ */
     const la=L[L.length-1].a||'';let best=null,pos=1e9;for(const n of EINHEITEN){const i=la.indexOf(n);if(i>=0&&i<pos){pos=i;best=n}}
@@ -93,8 +93,8 @@ export async function denke(env,frage,verlauf,opt={}){
   const nm_=NOCHMAL.test(frage)?'\n\n[Dein Gegenüber will die Sache aus dem Gespräch davor noch einmal wissen. Nenn zuerst die Tatsache selbst, mit Namen oder Zahl (aus dem Gespräch, dem GEDÄCHTNIS oder dem WISSEN), dann gern noch deinen Spruch. Nur ein Spruch reicht nicht.]':'';
   const vorher=opt.chat?'\n\n[Zuletzt im Gruppenchat, nur zum Verständnis, nicht zitieren:]\n'+String(opt.chat).slice(-1500):'';
   const mt=opt.mit?'\n\n[Mitgelesen: Diese Nachricht kam direkt nach deiner letzten Antwort, ohne deinen Namen. Meistens reagiert sie auf dich – dann antworte ganz normal (Beispiel: du sagst „flauschig bin ich nicht“, jemand schreibt „Eine flauschige Echse?!“ → du antwortest). Nur wenn sie offensichtlich nichts mit dir zu tun hat, weil die anderen untereinander über Alltag reden oder jemand anderen meinen (Beispiel: „Bringst du Milch mit?“), antworte genau mit einem Gedankenstrich: —]':'';
-  const bz=opt.bezug?'\n\n[Die Frage antwortet auf diese Nachricht'+(opt.bezugVon?' von '+opt.bezugVon:'')+' – darauf bezieht sie sich (ein Witz von Wolpi: kurz und trocken erklären, worin die Pointe liegt):]\n„'+String(opt.bezug).slice(0,600)+'“':'';
-  messages.push({role:'user',content:wo?frage+tf+nm_+vorher+bz+mt+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo:frage+tf+bh+nm_+vorher+bz+mt+zu});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
+  const bz=opt.bezug?'\n\n[Die Frage antwortet auf diese Nachricht'+(opt.bezugVon?' von '+opt.bezugVon:'')+' – darauf bezieht sie sich (ein Witz von Wolpi: kurz und trocken erklären, worin die Pointe liegt):]\n„'+bzT.slice(0,600)+'“':'';
+  messages.push({role:'user',content:wo?frage+tf+nm_+vorher+bz+mt+zu+'\n\n[WOLPI hat genau dazu nachgesehen – das ist die Antwort, fasse sie kurz zusammen:]\n'+wo+fest:frage+tf+bh+nm_+vorher+bz+mt+zu+fest});   /* Wolpis Antwort direkt an der Frage: im System-Teil übersieht das Modell sie */
   let r,von='';try{if(opt.groq)throw new Error('4006 (Probe: gleich Groq)');r=await env.AI.run(opt.modell||env.MODELL||MODELL,{messages,max_tokens:opt.max||220,temperature:0.5,chat_template_kwargs:{enable_thinking:false}})}
   catch(e){if(!aufgebraucht(e)||!env.GROQ_API_KEY)throw e;const g=await groq(env,messages,opt.max||220);r=g.r;von=g.modell}   /* Cloudflare-Kontingent leer: Groq (kostenlos, ohne Karte) */
   const roh=merkeAus(textVon(r).replace(/<think>[\s\S]*?<\/think>/g,'')),merke=roh.merke.length?roh.merke:[ausAuftrag(opt.roh||'')].filter(Boolean);   /* erst die Notiz abtrennen, dann kürzen */

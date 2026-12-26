@@ -35,6 +35,17 @@ export const TIPPS={
   {t:'Wilde Bären schließen sich Julebär immer an. Mit ihm einsammeln gehen.',s:/julebär|bär|truppen|anschlie/i},
   {t:'Zum Sieg müssen auch alle Städte und Helden des Abts fallen, nicht nur er selbst.',s:/ziel|städte|stadt|fertig|sieg|ende/i},
   {t:'Die eigenen Städte sind oft leer, wenn die große Armee unterwegs ist. Ein paar Truppen daheim lassen oder schnell genug sein.',s:/verteidig|städte|überfall|verlier/i}]}};
+/* In Kampagne und Tutorial ist der Held fest vorgegeben: „Arne hat gewonnen“ sagt nichts darüber, wer gespielt hat, denn in Kapitel 2 spielt jeder Arne (Wunsch des Spielers, 12/2026).
+   ohneHeld schreibt Wolpis Bericht um: „Arne gewinnt gegen Stefan“ → „Kapitel geschafft“, „Stefan gewinnt gegen Arne“ → „Kapitel verloren“. Einzel- und Online-Spiele bleiben, wie sie sind (dort wählt man den Helden). */
+const FIGUR={1:'Juli',2:'Arne',3:'Stefan',4:'Der Abt von Seeon',5:'Juli'};
+export const STORY=/Kampagne\b|Tutorial|Kapitel [\dIV]+/;
+export function ohneHeld(t){t=String(t||'');const k=t.match(/Kampagne [„·][^\n]*?Kapitel (\d)/),tut=/^\S*\s*Tutorial „/m.test(t);if(!k&&!tut)return t;
+  const f=tut?'Juli':FIGUR[k[1]],was=tut?'Tutorial':'Kapitel';let weg=false;
+  t=t.replace(/🏁 (.+?) gewinnt an Tag (\d+)(?: gegen (.+?))?(?= – |\n|$)/,(m,s,tag,v)=>{weg=s!==f;return '🏁 '+was+(weg?' verloren':' geschafft')+' an Tag '+tag+(weg?' (Gegner im '+was+': '+s+')':v?' (Gegner im '+was+': '+v+')':'')});
+  if(/🏁 Kein Sieger gemeldet/.test(t))t=t.replace(/🏁 Kein Sieger gemeldet \(Tag (\d+)\)/,'🏁 '+was+' beendet an Tag $1, Ausgang nicht gemeldet (sag nicht, dass es verloren oder gewonnen wurde)').replace(/^(?:Das war nichts\.|Verloren\.|Kopf hoch\.).*$/m,'').replace(/^▫️ .* – (?:Mensch|Computer).*\n?/gm,'');   /* Wolpi erkennt Siege in Kapitel 3 nicht (Verbündete im selben Team) */
+  if(weg)t=t.replace('📍 Vom ersten Tag an vorn','📍 Der Gegner war vom ersten Tag an vorn').replace(/📍 Wendepunkt an Tag (\d+): ab da durchgehend vorn/,'📍 Wendepunkt an Tag $1: ab da war der Gegner durchgehend vorn');
+  return t}
+export const HELDFEST='In Kampagne und Tutorial ist der Held fest vorgegeben, jeder spielt denselben (Kapitel 1 und Tutorial Juli, 2 Arne, 3 Stefan, 4 der Abt, 5 alle fünf Freunde). Nenne den Helden dort nie als den, der gespielt, gewonnen oder verloren hat. Sag „jemand“ oder das Gerät, wenn es dasteht („auf dem großen iPhone wurde Kapitel 2 geschafft“). Als Figuren im Kapitel („Stefan nahm Burghausen ein“) dürfen Helden vorkommen.';
 const FERTIG='Mehr verrate ich zu diesem Kapitel nicht. Hilft alles nichts: Im Seitenmenü kann man die Mission neu starten, was die Helden in früheren Kapiteln gelernt haben, bleibt.';
 const ZAHL={eins:1,erste:1,i:1,zwei:2,zweite:2,ii:2,drei:3,dritte:3,iii:3,vier:4,vierte:4,iv:4,'fünf':5,'fünfte':5,v:5,letzte:5};
 const P='(?:^|[^\\p{L}])',Q='(?![\\p{L}])',re=x=>new RegExp(P+'(?:'+x+')'+Q,'iu');
@@ -59,7 +70,7 @@ export function tippFrage(q,letzt,jetzt){q=String(q||'').trim();const frisch=let
   const hilf=HILFE.test(q)&&!RUECKSCHAU.test(q);let k=kapitelIn(q);
   if(k===9)return hilf||/tipp/i.test(q)?{k:0,z:[],h:'Die Kampagne „Die Maibäume des Schicksals“ hat fünf Kapitel, die genannte Nummer gibt es nicht. Sag das knapp und frag, welches gemeint ist.'}:null;
   if(k&&!hilf&&!/^[^.!?]{0,30}$/.test(q))return null;   /* „Worum geht es in Kapitel 3 …“ beantwortet das Wissen */
-  if(k&&!hilf&&/worum|geht es|heiß|name|titel|nenn|geschichte|ziel/i.test(q))return null;
+  if(k&&!hilf&&/worum|geht es|heiß|name|titel|nenn|geschichte|ziel|(?:^|\s)(?:wen|wer|welche[nrs]?|aussuchen|auswählen|wählen|nehmen)(?![\p{L}])/iu.test(q))return null;
   if(!k&&hilf)k=kapitelHeld(q);
   if(!k&&frisch&&(WEITER.test(q)||hilf||/\?\s*$/.test(q)&&q.split(/\s+/).length<=10&&TIPPS[frisch.k].l.some(x=>x.s.test(q.replace(/(?:warum|wieso|weshalb)/gi,'')))&&!/kost|wert|zauber/i.test(q)))k=frisch.k;
   if(!k)return hilf&&/kampagne|kapit+el|mission|nicht (?:mehr )?weiter/i.test(q)?{k:0,z:[],h:'Hier braucht jemand Hilfe in der Kampagne, sagt aber nicht, wo. Frag kurz zurück, welches Kapitel (1 bis 5) oder mit welchem Helden. Gib noch keinen Tipp.'}:null;
