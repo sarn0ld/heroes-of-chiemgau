@@ -372,6 +372,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Kurztests (24 Partien, schwer): nur halbe Startheere 0 %, nur warten bis Tag 8 8 %, bis Tag 15 4 %, beides zusammen 33 %. **Gebaut:** die Elfen warten die erste Woche
   (`hold:1`, Ereignis `auf` an Tag 8 mit `wake:[1]`), Startheere von Zuzanne, Fenja und Lina halbiert (27/14/9/5, 22/11/8/3, 15/8/4). **Messung mit 100 Partien: 17 % Siege
   (Median Tag 51), 42 Niederlagen, 41 offen, Startstadt in 98 verloren** – für das Modell so hart wie der Stand vom 24.12., den der Spieler an Tag 7 gewann.
+- **Kapitel IV, Vorschlag des Spielers (26.12.2026, ersetzt das Warten bis Tag 8):** halbe Startheere bleiben, die Elfen ziehen wieder ab Tag 1 los (`hold` und Ereignis `auf`
+  wieder entfernt – „Tag 8 ist arg spät“), dafür bleibt die **ganze** Besatzung in Bad Reichenhall und Berchtesgaden (`keep:1` statt 0,5; die Heldinnen nehmen nichts mit).
+  Kurztests (24 Partien, `STADT=1`): 25 % Siege, 0 Niederlagen; zusätzliches Warten bis Tag 4/5 brachte nichts (21 % / 13 %). **Messung mit 100 Partien (`STADT=1`, bis Tag 60):
+  34 % Siege (Median Tag 44), 0 Niederlagen, 66 offen, Startstadt in 26 verloren (vorher 98).** Messen dieses Kapitels ab jetzt immer mit `STADT=1` (Städte haben `keep:1`).
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
