@@ -46,6 +46,9 @@ export function bericht({meta,st,D,extra}){
   if(meta.win!=null&&meta.win>=0&&P[meta.win]){const t=team(meta.win);sieger=P.map((p,i)=>i).filter(i=>team(i)===t)}
   else sieger=P.map((p,i)=>i).filter(i=>!P[i].out);
   if(sieger.length===P.length&&P.length>1)sieger=[];           /* niemand ausgeschieden und kein Sieger gemeldet */
+  /* Kapitel ohne Gegner (Kapitel 3: Stefan und der verbündete David): Das Team sagt dort nichts – gemeldet ist der Mensch = geschafft, der Verbündete = verloren (12/2026: Siege standen als „Verloren“ im Bericht) */
+  const ohneGegner=!!camp&&P.length>1&&menschen.length>0&&new Set(P.map((p,i)=>team(i))).size===1&&meta.win!=null&&!!P[meta.win];
+  if(ohneGegner)sieger=P[meta.win].ai?[]:menschen.slice();
   const gewonnen=i=>sieger.includes(i);
   const tage=hist.length?hist[hist.length-1].d:(st.day||meta.day||0);
   const objById=new Map(objs.map(o=>[o.id,o]));
@@ -61,7 +64,7 @@ export function bericht({meta,st,D,extra}){
   const linie=p=>{const a=S[p],n=Math.min(14,a.length),mx=Math.max(1,...spitze);let s='';for(let k=0;k<n;k++){const v=a[n===1?0:Math.round(k*(a.length-1)/(n-1))];s+=v<=0?'·':BALKEN[Math.min(7,Math.floor(v/mx*7.999))]}return s};
   const einbruch=[];P.forEach((_,p)=>{for(let i=1;i<hist.length;i++){const a=S[p][i-1],b=S[p][i];if(a>=3000&&b>=a*0.05&&b<a*0.65)einbruch.push({d:hist[i].d,p,a,b})}});
   /* seit wann liegt der Sieger vorn? */
-  let vornAb=null;if(sieger.length&&P.length>1){const t=team(sieger[0]);let i=fuehrt.length-1;while(i>=0&&fuehrt[i]>=0&&team(fuehrt[i])===t)i--;vornAb=i<0?0:(hist[i+1]||{}).d}
+  let vornAb=null;if(sieger.length&&P.length>1&&!ohneGegner){const t=team(sieger[0]);let i=fuehrt.length-1;while(i>=0&&fuehrt[i]>=0&&team(fuehrt[i])===t)i--;vornAb=i<0?0:(hist[i+1]||{}).d}
 
   /* ---------- Städte und Minen ---------- */
   const HO=st.histO||[],besitz=(i,p,typ)=>{let n=0;const o=hist[i].o||[];for(let k=0;k<HO.length;k++){const ob=objById.get(HO[k]);if(o[k]===p&&ob&&ob.type===typ)n++}return n};
@@ -236,7 +239,8 @@ export function bericht({meta,st,D,extra}){
   const K=['🗞️ <b>'+titel+'</b>',''];
   const wegen=grund?' – '+(zielN?'Ziel erreicht: '+ziel(zielN):esc(grund)):'';
   /* In Kampagne und Tutorial stehen keine Rollen dabei („Mensch“, „Computer“ sagt dort nichts); im Tutorial auch kein Gegner (Heinz kommt erst am Schluss) */
-  if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1,kl=i=>story?'':' ('+rolle(i)+')';K.push('🏁 <b>'+nm(sieger[0])+'</b>'+kl(sieger[0])+' gewinnt an Tag '+tage+(art==='tutorial'?'':' gegen <b>'+nm(v)+'</b>'+kl(v))+wegen)}
+  if(ohneGegner)K.push('🏁 <b>'+menschen.map(nm).join(' und ')+'</b> '+(sieger.length?'gewinnt':'verliert')+' an Tag '+tage+wegen);
+  else if(P.length===2&&sieger.length===1){const v=sieger[0]?0:1,kl=i=>story?'':' ('+rolle(i)+')';K.push('🏁 <b>'+nm(sieger[0])+'</b>'+kl(sieger[0])+' gewinnt an Tag '+tage+(art==='tutorial'?'':' gegen <b>'+nm(v)+'</b>'+kl(v))+wegen)}
   else{P.forEach((p,i)=>K.push((gewonnen(i)?'🏆 ':p.out?'💀 ':'▫️ ')+'<b>'+nm(i)+'</b> – '+rolle(i)));K.push('',sieger.length?'🏁 '+sieger.map(nm).join(' und ')+' gewinnt an Tag '+tage+wegen:'🏁 Kein Sieger gemeldet (Tag '+tage+')')}
   if(art!=='tutorial'&&P.length>1&&sieger.length&&vornAb!=null&&hist.length>1)K.push(vornAb<=1?'📍 Vom ersten Tag an vorn':'📍 Wendepunkt an Tag '+vornAb+': ab da durchgehend vorn');
   {const wer=ich!=null?[ich]:menschen.slice(0,4);wer.forEach((i,n)=>{const b=bilanz(i),v=brezen(i);K.push('⚔️ '+(wer.length>1?nm(i)+': ':'')+mz(b.w,'Sieg','Siege')+', '+mz(b.l,'Niederlage','Niederlagen'));
