@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder: Das erste ist das bisherige Bild dieser Szene – GENAU dieser Bildaufbau, diese Figuren und diese Stimmung sollen bleiben: Sisi (die untote Kaiserin mit langem dunklem gewelltem Haar, Sternen im Haar, weißem Spitzenkleid und roter Schärpe) steht links von schräg hinten an der beschädigten Brüstung der Festung von Salzburg, rechts Paracelsus mit rotem Barett, der hinauszeigt; unten die Stadt Salzburg mit Kuppeln und Türmen am Fluss; in der weiten Ebene dahinter das reglos wartende Heer des Kaisers in Reihen und davor der einzelne kahle Birnbaum mit dem Schild; Abendlicht, dunkle Wolken. Das zweite und dritte Bild zeigen den UNTERSBERG, wie er in diesem Spiel aussieht: ein breiter, wuchtiger Tafelberg mit flachem Gipfelplateau und hohen hellen Felswänden, die Hänge darunter kahlgeschlagen.
+
+Was sich ändern soll: Am Horizont hinter der Ebene steht jetzt GROSS UND UNVERKENNBAR DER UNTERSBERG – der breite Tafelberg mit den steilen Felswänden aus dem zweiten und dritten Bild, dunkel und drohend gegen den Abendhimmel, mit Abstand der mächtigste Berg im Bild (statt der gleichförmigen fernen Bergkette). Das Heer und der Birnbaum stehen auf der Ebene zwischen der Stadt und dem Berg, sodass man sieht: von dort ist der Kaiser gekommen. Alles andere bleibt wie im ersten Bild. Keine weiteren Figuren, keine Schrift.
+
+Bilder:
+1. raben_mauer_c — wie beschrieben, der Untersberg mittig am Horizont über Birnbaum und Heer, ein fahler Lichtstreifen zwischen Berg und Wolken.
+2. raben_mauer_d — wie beschrieben, der Untersberg etwas nach rechts gerückt hinter Paracelsus' ausgestreckter Hand, seine Felswände fangen das letzte rote Abendlicht.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
