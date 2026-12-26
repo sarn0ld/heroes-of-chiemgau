@@ -2306,7 +2306,7 @@ async function moveHero(h,steps){
   if(k>0&&UI.walkStop&&UI.walking===h.id)break;/* Tipp während des Laufens: nach dem aktuellen Schritt anhalten, Weg bleibt zum Weitergehen */
   const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t,h);
   if(h.mp<c)break;
-  if(G.camp){const th=heroAt(t);if(th&&th.tabu&&campHum(h.owner)&&!ally(th.owner,h.owner)){if(!UI.sim)toast(th.tabu);UI.path=null;delete h.plan;break}}/* Kampagne 2, Kapitel V: der Kaiser am Hochthron ist unangreifbar */
+  if(G.camp){const th=heroAt(t);if(th&&th.tabu&&campHum(h.owner)&&!ally(th.owner,h.owner)){UI.path=null;delete h.plan;await campSay([{s:'Der Knappe',cam:baseName(th.name),t:th.tabu}]);/* als Dialog, nicht als Meldung: die war gleich wieder weg (Spieler, 26.12.2026) */break}}/* Kampagne 2, Kapitel V: der Kaiser am Hochthron ist unangreifbar */
   if(G.camp&&campTorwache(h,t)){const r=await campTorwacheKampf(h);if(r!=='weiter'){UI.path=null;delete h.plan;if(r==='kampf')did=true;break}}/* Kampagne 2, Kapitel III: wer Bad Reichenhall angreift, muss zuerst am Graf vom Inn vorbei, solange der vor der Stadt wacht. Den Zug des Spielers unterbricht er sonst nie (Wunsch des Spielers) */
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}else if(!isHuman(h.owner)&&k===steps.length-1){aiMerge(h,eh);did=true}break}
