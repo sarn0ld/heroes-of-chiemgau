@@ -487,7 +487,7 @@ auch nie selbst (man erweckt ihn in einer Kampagne und bekämpft ihn in einer sp
 | Elfen | **Berchtesgaden steht als Elfenstadt mit Garnison, ohne Heldin. Sobald der Spieler die Stadt sieht, kommt ein Held des Kaisers vom Berg, nimmt sie vor seinen Augen ein und bleibt dort stehen.** Zauberwald und Schöne Au liegen außerhalb des Ausschnitts |
 | Aufbau | **Eigenes Kapitel** (nicht das Kapitel davor verlängern): Sisi und Paracelsus mit mittleren Heeren, Salzburg und Hallein gut ausgebaut, Salzburg mit Zitadelle |
 | Heerführer | **Karls Paladine: Roland, Olivier, Erzbischof Turpin** – drei neue Porträts im Stil des Kaisers und der Ritter des Berges |
-| Ende | **Beides:** der Kaiser ruft die Paladine zurück und zieht zum Birnbaum aufs Walserfeld (Sage), **und** Sisi schickt danach einen Boten um Hilfe (erklärt das Bündnis im Finale); Schlussdialog mit zwei Bildern |
+| Ende | Der Kaiser ruft die Paladine zurück und zieht zum Birnbaum aufs Walserfeld (Sage). **Kein Bote** (zuerst „beides“ gewählt, dann vom Spieler zurückgenommen: Sisi ist im Finale eine dritte Partei gegen alle, ein Hilferuf an die Feinde passt nicht – „Wie kommt Sisi dazu, sich bei den Feinden zu melden?“). **Sisi bleibt in Salzburg und wartet ab**; zweites Schlussbild: Sisi auf der Mauer. Bogen zu Davids Lehre über die Belagerung selbst (neuer Satz für David) |
 | Titel | **„Des Kaisers Zorn“** (Vorschlag des Spielers) |
 | Eröffnung | Der Dialog „Er ist wach.“ … „Dann gegen alle. Holt mein Schwert!“ bleibt mit beiden Bildern |
 

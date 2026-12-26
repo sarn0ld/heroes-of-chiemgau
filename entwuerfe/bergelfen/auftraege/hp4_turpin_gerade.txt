@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Das erste beigefügte Bild ist das Heldenporträt von Erzbischof Turpin, dem kämpfenden Bischof Karls des Großen. Dieses Porträt soll NEU GEMALT werden und dabei in allem gleich bleiben – dasselbe Gesicht mit dem grimmigen Lächeln, derselbe graue Vollbart, dieselbe niedrige weiße Bischofsmütze mit Goldborte, dasselbe weiße Pallium mit kleinen Kreuzen, dasselbe goldene Brustkreuz, Kettenhemd, purpurroter Mantel mit Scheibenfibel, derselbe Malstil, dieselbe Größe im Bild, Brustbild, transparenter Hintergrund.
+
+EINZIGE ÄNDERUNG: der Streitkolben. Im Vorbild ist sein Schaft unnatürlich verbogen und geknickt. Im neuen Bild ist der Streitkolben eine schwere Waffe mit einem VOLLKOMMEN GERADEN, starren Schaft aus dunklem Eisen oder eisenbeschlagenem Holz, von der Hand bis zum Kopf eine einzige gerade Linie ohne jede Krümmung, oben ein eiserner Kolbenkopf mit sechs Schlagblättern. Die Hand umfasst den Schaft natürlich und anatomisch korrekt.
+
+Das zweite beigefügte Bild (Porträt des Kaisers aus demselben Spiel) zeigt nur noch einmal den Malstil.
+
+Bilder:
+1. turpin_c — der gerade Streitkolben über die rechte Schulter gelegt, der Kolbenkopf hinter der Schulter sichtbar.
+2. turpin_d — der gerade Streitkolben senkrecht vor dem Körper gehalten wie ein Bischofsstab, der Kolbenkopf oben neben dem Gesicht.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

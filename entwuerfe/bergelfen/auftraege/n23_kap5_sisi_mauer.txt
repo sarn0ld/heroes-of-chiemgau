@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das erste beigefügte Bild (ein Erzählbild desselben Spiels): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder: Das erste zeigt den Malstil und zugleich das, was in der Ferne zu sehen ist: das Walserfeld mit dem dürren Birnbaum, an dem der Schild des Kaisers hängt, und sein wartendes Heer. Das zweite ist das Porträt von Sisi – GENAU diese Frau soll im Bild stehen: dieselben Gesichtszüge, dieselbe Frisur, dasselbe Kleid, dieselben Farben, dieselbe Krone oder derselbe Schmuck (sie ist eine untote Kaiserin: blass, kühl, elegant, hochmütig). Das dritte ist das Porträt von Paracelsus, ihrem Alchemisten – auch er muss wiederzuerkennen sein. Das vierte zeigt die Stadt Salzburg, wie sie im Spiel aussieht (Festung auf dem Berg, Türme, Kuppeln).
+
+Motiv: Nach drei Wochen Belagerung. Sisi steht hoch oben auf der Mauer der Festung von Salzburg, aufrecht und ungebrochen, eine Hand auf der steinernen Brüstung, und blickt kühl in die Ferne. Die Mauer trägt Spuren der Kämpfe: abgebrochene Zinnen, Rußflecken, ein zerbrochener fränkischer Rundschild und ein paar Pfeile liegen auf dem Wehrgang. Einen Schritt hinter ihr steht Paracelsus, etwas gebeugt, und zeigt mit der Hand hinaus. Weit unten in der Ebene, klein und fern, steht das Heer des Kaisers in Reihen und wartet reglos; davor ein einzelner kahler Birnbaum, an dem ein Schild hängt. Abendlicht, lange Schatten, über den Bergen am Horizont dunkle Wolken mit einem hellen Streifen. Stimmung: Sie hat gehalten, aber nicht gewonnen – und sie wartet ab. Keine Kampfhandlung, keine weiteren Figuren im Vordergrund.
+
+Bilder:
+1. raben_mauer_a — Sisi im Profil oder Dreiviertelprofil links vorn groß im Bild, Paracelsus hinter ihr, rechts der weite Blick über die Ebene zum Birnbaum.
+2. raben_mauer_b — Blick von schräg hinten über Sisis Schulter: man sieht sie und Paracelsus von der Seite an der Brüstung, die Ebene mit dem wartenden Heer nimmt die Bildmitte ein.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

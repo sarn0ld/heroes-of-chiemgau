@@ -266,7 +266,9 @@ Man spielt: Sisi, mit Salzburg und Hallein · Ziel: Hole Bad Reichenhall zurück
 
 *Anmerkung des Spielers:* Karl war aber nicht sisis Mann oder? Wie hieß der? Das sollten wir nochmals prüfen.
 
-## V – Der Kaiser räumt auf
+## V – Des Kaisers Zorn (früher: Der Kaiser räumt auf)
+
+> Seit 26.12.2026 spielt man in diesem Kapitel Sisi (siehe `KAMPAGNE-2.md`). Vom Folgenden bleiben die Eröffnung („Er ist wach.“ … „Holt mein Schwert!“), der Wortwechsel „Wir sind beide Kaiser“ und der Schlusssatz mit dem Birnbaum (statt „Vier Städte.“ jetzt „Drei Wochen. Dann rief er seine Paladine zurück, …“). Der Glocken-Wortwechsel entfällt. Neue Sätze von Claude (noch abzusegnen) stehen in `KAMPAGNE-2-TECHNIK.md` und im Spiel.
 
 Man spielt: der Kaiser, ohne Stadt · Ziel: Nimm fünf Städte ein. Der Kaiser wirbt nichts an.
 

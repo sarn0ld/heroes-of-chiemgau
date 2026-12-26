@@ -158,7 +158,11 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Übernahme:** Sisis Entwicklung. Stufengrenze 7.
 - **Texte:** d1 bis d5. Am Hochthron erwacht der Kaiser und gehorcht nicht.
 
-### Kapitel V – Der Kaiser räumt auf (etwa 25 Minuten)
+### Kapitel V – Des Kaisers Zorn (neu seit 26.12.2026)
+
+> **Überholt:** Der folgende Plan („Der Kaiser räumt auf“, man spielt den Kaiser) war gebaut und dem Spieler nach zwei Durchläufen zu langweilig. Seit 26.12.2026 spielt man **Sisi** und hält Salzburg drei Wochen gegen die Paladine des Kaisers (Roland, Olivier, Erzbischof Turpin). Entscheidungen: `KAMPAGNE-2.md`, letzter Abschnitt; Umsetzung und Messung: `KAMPAGNE-2-TECHNIK.md`.
+
+Alter Plan (Der Kaiser räumt auf, etwa 25 Minuten):
 - **Man spielt** den Kaiser: hohe feste Stufe, sehr großes Heer aus Rittern des Berges, **keine Stadt, kein Anwerben** – was fällt, ist weg.
 - **Sieg:** fünf beliebige der acht Städte einnehmen. **Niederlage:** der Kaiser fällt.
 - **Gegner:** Sisi und die Bergelfen, beide als Computer, die sich auch gegenseitig bekämpfen.

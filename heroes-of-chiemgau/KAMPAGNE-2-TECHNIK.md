@@ -383,6 +383,22 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   **Jetzt wirklich entfernt** (Test hält es fest). Messung mit 100 Partien (`STADT=1`, sofort los, halbe Heere, `keep:1`): **19 % Siege (Median Tag 42), 0 Niederlagen, 81 offen,
   Startstadt in 43 verloren.** Heere auf drei Viertel, 100 Partien: 5 % Siege, 0 Niederlagen, 95 offen, Startstadt in 74 verloren. Kurztests (24 Partien): Heere auf drei Viertel 0 % / 2 Niederlagen / 22 offen, volle alte Heere ebenso, volle Heere mit `keep:0.75` 20 Niederlagen.
   Der Spieler ist hier etwa doppelt so stark wie das Modell (40 000 gegen 22 000 an Tag 8). **Entscheidung des Spielers: drei Viertel** (Zuzanne 41/21/14/8, Fenja 33/17/12/5, Lina 23/12/6 – genau der gemessene Stand).
+- **Kapitel V neu gebaut: „Des Kaisers Zorn“ (26.12.2026).** Entscheidungen in `KAMPAGNE-2.md` (letzter Abschnitt). Man spielt Sisi und Paracelsus (Ausschnitt wie Kapitel IV,
+  `rect:[0,0,49,50]`, Fingerabdruck `fd68ae0e`), Salzburg mit Zitadelle, Hallein ausgebaut, Bad Reichenhall ohne Besatzung. Neue Bausteine:
+  `halten:{stadt,tage}` + `haltenSay` (Niederlage, sobald die Stadt fällt: `campStadtFall` in der Stadteroberung; Platzhalter `{halten}` = Resttage; Sieg über ein Tagesereignis `day:22`),
+  `tabu` am Helden (unangreifbar, nur Hinweis – der Kaiser am Hochthron), `see` mit `town` (Stadt zum ersten Mal sichtbar), **`los`/`losDanach` im Ereignis → `campLos`**: ein
+  Computerheld bekommt ein Heer und feste Ziele (`h.befehl`), tritt bei `von` neu an, wenn er gefallen ist, `neben`/`sofort`/`cam` für Auftritte vor den Augen des Spielers;
+  `campBefehlZug` zieht ihn jeden Tag (in `aiTurn` vor der `idle`-Prüfung), greift versperrende Helden und Wächter an und bleibt am letzten Ziel stehen. Die Parteien Kaiser
+  und Elfen sind `idle` – außer den Befehlen tun sie nichts. Paladine in `KAISER_NAMEN` (Roland, Olivier, Erzbischof Turpin).
+  **Ablauf:** Tag 1 Roland überrennt Bad Reichenhall (nach der Eröffnung, kampflos, bleibt dort) · sobald Berchtesgaden in Sicht kommt, erscheint Olivier drei Felder davor, nimmt es
+  und bleibt · Tag 4 Roland → Salzburg (20 Ritter/13 Schützen ≈ 22 000) · Tag 8 Turpin vom Berg → Hallein, Salzburg (33/21 ≈ 36 000) · Tag 15 Roland (38/25 ≈ 42 000) und Turpin
+  (33/21) · Tag 22 Sieg. **Messung:** `tests/kampagne2-sim.js` spielt Missionen mit `halten` als reinen Verteidiger (kauft nur Truppen, alle Helden in die Stadt, kein Ausbau, keine
+  Ausfälle; `SET="window.MODELL_FREI=1"` = altes Modell, `MODELL_BAUT=1` = KI-Stadtzug). 100 Partien: **14 % Siege**, Niederlagen meist an Tag 17–19 (dritte Welle). Kurztests
+  (24 Partien): Wellen 30/20 + 34/22 + 30/20 → 54 %, 36/24 + 44/28 + 36/24 → 0 %. Der Verteidiger ist die untere Grenze (sein Heer wächst nur von 33 000 auf 40 000, weil er nichts
+  ausbaut). Das alte Kaiserkapitel (Kaiser spielbar, `ohneAnwerben`, `nachschub`, `campNachschub`, `campSperre`) ist als Mission entfernt; die Funktionen stehen noch ungenutzt im
+  Code und können weg, sobald das neue Kapitel abgenommen ist. **Texte von Claude, noch abzusegnen:** Eröffnung (Sisi/Paracelsus/Knappe), drei Wellen-Sätze, Berchtesgaden,
+  Schluss (Paracelsus/Sisi), Niederlage, Davids neuer Satz am Anfang von Kapitel VI, Missionsbeschreibung, Hinweis am Kaiser. Offen: „So steht es in der Sage“ bei den drei Wochen
+  (steht nicht in der Sage – Frage an den Spieler). Der Glocken-Wortwechsel entfällt, „Wir sind beide Kaiser“ kommt, wenn Sisi dem Hochthron nahe ist (`r:5`).
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
