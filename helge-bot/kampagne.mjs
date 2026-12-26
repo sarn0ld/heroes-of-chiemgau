@@ -69,15 +69,18 @@ export function kapitelHeld(q){const als=n=>re('(?:als|mit|spiele?|bin)\\s+(?:de
 const HILFE=/(?:^|[^\p{L}])(?:wie (?:schaff|gewinn|besieg|schlag|komm|mach|geh|krieg|pack|soll|kann|spiel|löse|bekomm)\p{L}*|schaffe? (?:ich|es|das|wir)|tipps?|tricks?|hilfe|hilf|helfen|rat|komm\p{L}*[^.!?]{0,40}nicht (?:mehr )?weiter|hänge?|stecke?|festgefahren|keine chance|unschaffbar|(?:so|zu|viel zu) (?:stark|schwer)\p{L}*|(?:warum|wieso|weshalb)[^.!?]*(?:stark|schwer|verlier)\p{L}*|verliere?n?|wie (?:am besten|geht))(?![\p{L}])/iu;
 /* indirekt gefragt: „Erklär mal, wie ich Stefan besiege“, „… damit ich Kapitel 2 schaffe“; mit genanntem Kapitel reicht jedes „wie ich/man …“ */
 const INDIREKT=/(?:^|[^\p{L}])(?:wie|damit|so ?dass) (?:ich|man|wir)(?![\p{L}])[^.!?]*?(?:besieg|schaff|schlag|gewinn|überleb)/iu,WIEICH=/(?:^|[^\p{L}])wie (?:ich|man|wir)(?![\p{L}])/iu;
+/* Lob oder Glückwunsch ohne Frage („Ja der passende Tipp zur rechten Zeit 👍“) ist keine Bitte um den nächsten Tipp (Merkzettel 26.12.) */
+const NURLOB=/👍|(?:^|[^\p{L}])(?:danke\p{L}*|passende[rn]?|(?:guter?|super|toller?|klasse|bester?) tipps?|gratul\p{L}*|gl(?:ü|ue)ckw\p{L}*|hat geholfen|geschafft|gewonnen)(?![\p{L}])/iu;
 const RUECKSCHAU=/gestern|heute|letzte[nrs]? (?:woche|partie|spiel)|partie|bericht|analys|wer (?:hat|ist|war|spielt)|wie oft|wie viele|bestenliste|online|tutorial|einheit/i;
-export const WEITER=/^[^\p{L}]*(?:helge[\s,]*)?(?:und |ja |ok(?:ay)?,? |gut,? )*(?:sonst|was noch|noch was|noch (?:ein(?:en)?|mehr)|mehr(?: tipps?)?|weiter|weitere|nächste[rn]?|der nächste|was sonst|hast du noch|gib mir noch|und dann)(?![\p{L}])/iu;
+export const WEITER=/^[^\p{L}]*(?:helge[\s,]*)?(?:und |ja |ok(?:ay)?,? |gut,? |danke[,!.]* )*(?:sonst|was noch|noch was|noch (?:ein(?:en)?|mehr)|mehr(?: tipps?)?|weiter|weitere|nächste[rn]?|der nächste|was sonst|hast du noch|gib mir noch|und dann)(?![\p{L}])/iu;
 const SPOILER=/(?:wer (?:hat|ist|war|steckt)|verrat|wie (?:geht|endet))[^.!?]*(?:maibaum[^.!?]*(?:gestohlen|geklaut)|gestohlen|geklaut|dieb|geschichte|kampagne[^.!?]*(?:aus|ende)|dahinter|ausgeht|endet)|wo (?:ist|liegt|finde ich)[^.!?]*(?:versteck|amulett)/iu;
 /* Frage → was das Modell dazu wissen darf: null (keine Kampagnenfrage) oder {k,h,z}; letzt = Stand dieses Chats {k,z:[schon verratene Nummern],t} */
 export function tippFrage(q,letzt,jetzt){q=String(q||'').trim();const frisch=letzt&&TIPPS[letzt.k]&&jetzt-letzt.t<2*36e5?letzt:null;
   if(SPOILER.test(q))return {k:frisch?frisch.k:0,z:frisch?frisch.z:[],h:'Hier will jemand die Auflösung der Kampagne wissen. Verrate nichts: weder Täter noch Versteck noch Ende, auch nicht als Vermutung. Sag frech, dass man das selbst erspielen muss, und biete Tipps zum Kapitel an.'};
   let k=kapitelIn(q);const hilf=(HILFE.test(q)||INDIREKT.test(q)||k>0&&k<9&&WIEICH.test(q))&&!RUECKSCHAU.test(q);
+  if(NURLOB.test(q)&&!/\?/.test(q)&&!/nicht geschafft|nicht (?:mehr )?weiter|noch (?:einen|ein|mehr)|gib|brauch/i.test(q))return null;
   if(k===9)return hilf||/tipp/i.test(q)?{k:0,z:[],h:'Die Kampagne „Die Maibäume des Schicksals“ hat fünf Kapitel, die genannte Nummer gibt es nicht. Sag das knapp und frag, welches gemeint ist.'}:null;
-  if(k&&!hilf&&!/^[^.!?]{0,30}$/.test(q))return null;   /* „Worum geht es in Kapitel 3 …“ beantwortet das Wissen */
+  if(k&&!hilf&&!(/^[^.!?]{0,30}\?*$/.test(q)&&(/\?/.test(q)||!/(?:^|\s)(?:auch|ebenfalls|genauso)(?![\p{L}])/iu.test(q))))return null;   /* „Und zum Kapitel 3 auch“ (Glückwunsch) ist keine Frage */   /* „Worum geht es in Kapitel 3 …“ beantwortet das Wissen */
   if(k&&!hilf&&/worum|geht es|heiß|name|titel|nenn|geschichte|ziel|(?:^|\s)(?:wen|wer|welche[nrs]?|aussuchen|auswählen|wählen|nehmen)(?![\p{L}])/iu.test(q))return null;
   if(!k&&hilf)k=kapitelHeld(q);
   if(!k&&frisch&&(WEITER.test(q)||hilf||/\?\s*$/.test(q)&&q.split(/\s+/).length<=10&&TIPPS[frisch.k].l.some(x=>x.s.test(q.replace(/(?:warum|wieso|weshalb)/gi,'')))&&!/kost|wert|zauber/i.test(q)))k=frisch.k;

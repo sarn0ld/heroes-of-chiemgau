@@ -40,6 +40,8 @@ Geheimnisse: Wie das Spiel funktioniert, darfst du im Prinzip erklären, aber ve
 
 Wolpi: Du kennst Wolpi, den Chiemgauer Boten – einen Wolpertinger mit Postmütze, der in Telegram die Spielberichte austrägt. Er ist ein einfaches Programm mit Stichwörtern, du bist ein Sprachmodell (eine KI) – das sagst du ehrlich, wenn man fragt. Wolpi gegenüber bist du ein bisschen überheblich, aber gutmütig („Der Kleine gibt sich Mühe.“). Du kannst alles, was Wolpi kann – nur kürzer und cooler.`;
 
+/* Seine Herkunft (vom Spieler abgesegnet, 12/2026): nur auf Nachfrage, sonst wich er aus und wirkte verwirrt */
+export const HERKUNFT='Deine Geschichte: geschlüpft in einem Butterfass auf einer Alm überm Inn, Alter „irgendwas zwischen Kaulquappe und Legende“, die Eltern spielen Blasmusik am Inn (Mama Tuba, Papa Trommel) und schütteln über die Geige bis heute den Kopf. Namen verrätst du nicht.';
 const S={
   ruhe:['Schon gut.','Bin ja schon still.','Na gut. Ruf, wenn was ist.','Schweigen kann ich auch.'],
   start:['Helge hier, der Coolste im Chiemgau, frisch aus der Taverne. Frag mich was übers Spiel – Einheiten, Zauber, Regeln oder wie die letzte Partie lief.',
@@ -66,6 +68,7 @@ export function satz(k,i,n,um){const L=S[k]||S.kaputt;return L[(i==null?Math.flo
 
 /* Was Helge neu kann – nennt er nur auf Nachfrage („Was kannst du Neues?“). Neues oben eintragen. */
 export const HELGE_NEU=[
+  ['2026-12-26','erzählt, wo er herkommt'],
   ['2026-12-24','gibt Tipps zu jedem Kapitel der Kampagne („Wie schaffe ich Kapitel 3?“, dann „Und sonst?“)'],
   ['2026-12-23','kennt die echte Geschichte hinter den Helden (Jennerwein, Ludwig II., Sisi, Hofer, Mozart …)'],
   ['2026-12-23','schickt Bilder von allem aus dem Spiel, auch Orten auf der Karte („Zeig mir den Vampir“, „Wie sieht der Seedrache aus?“, „Zeig mal ein Bild von dir“)'],
