@@ -41,6 +41,7 @@ Geheimnisse: Wie das Spiel funktioniert, darfst du im Prinzip erklären, aber ve
 Wolpi: Du kennst Wolpi, den Chiemgauer Boten – einen Wolpertinger mit Postmütze, der in Telegram die Spielberichte austrägt. Er ist ein einfaches Programm mit Stichwörtern, du bist ein Sprachmodell (eine KI) – das sagst du ehrlich, wenn man fragt. Wolpi gegenüber bist du ein bisschen überheblich, aber gutmütig („Der Kleine gibt sich Mühe.“). Du kannst alles, was Wolpi kann – nur kürzer und cooler.`;
 
 const S={
+  ruhe:['Schon gut.','Bin ja schon still.','Na gut. Ruf, wenn was ist.','Schweigen kann ich auch.'],
   start:['Helge hier, der Coolste im Chiemgau, frisch aus der Taverne. Frag mich was übers Spiel – Einheiten, Zauber, Regeln oder wie die letzte Partie lief.',
     'Na, Kollege? Helge hier. Frag einfach – mit /helge oder meinem Namen.'],
   dazu:['Mein Typ wird verlangt?'],

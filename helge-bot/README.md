@@ -39,6 +39,8 @@ Von Hand geschriebene, nachgeprüfte Stücke zu den Vorbildern der Helden und zu
 
 **Vorgegebene Helden:** In Kapitel 2 spielt jeder Arne, „Arne hat gewonnen“ sagt also nicht, wer gespielt hat (Wunsch des Spielers, 12/2026). `ohneHeld` schreibt Wolpis Berichte zu Kampagne und Tutorial um („Kapitel geschafft/verloren an Tag …“), `HELDFEST` sagt es dem Modell; Einzel- und Online-Spiele bleiben unverändert.
 
+**Spieler mit Heldennamen:** „Sauber, Julebär!“ oder „Das war Arne“ nach einer Partie meint den Menschen (`spielerGemeint`): glauben und gratulieren, nicht belehren. **„Sei still“** direkt an ihn (`RUHE`): ein kurzer Satz ohne Modell, dann liest er nicht mehr mit. **Grüße** (`GRUSS`) spricht er selbst aus, sie gehen nicht an Wolpi (sonst Wunschzettel).
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
