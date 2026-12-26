@@ -72,13 +72,15 @@ export async function letzterBericht(env,art,id,L,ger,W){
     return mit(bericht({meta:e.c.r.meta,st,D,extra:zusatz(L,e.c.r,null)}),e.c.r.id)}
   return null}
 
+/* Kapitel 3 hat keinen Gegner, nur einen Verbündeten: „Stefan mit David“ statt „gegen“ */
+const nurFreunde=pl=>pl.length>1&&pl[0].team!=null&&pl.every(p=>p.team===pl[0].team),gegenWen=pl=>pl.map(p=>p.n).join(nurFreunde(pl)?' mit ':' gegen ');
 /* Archiv für die Webseite: alle beendeten Partien (auch Einzelspiele), neueste zuerst – nur Kopfdaten, keine Stände außer bei Online-Partien */
 export async function archiv(env,L){
   const S=env.SERVER||SERVER,k=encodeURIComponent(env.REPORT_KEY||''),E=[],da=new Set();L=L||await holListe(env);
   for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind!=='ende'||a==='online'||da.has(r.id))continue;da.add(r.id);
     const c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
     E.push({art:a,id:r.id,t:r.t,titel:a==='kampagne'?'Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+mis.n+'“':''):a==='tutorial'?'Tutorial':'Einzelspiel · '+(D.m[m.map]||'Karte'),
-      wer:pl.map(p=>p.n).join(' gegen ')+(m.day?' · '+m.day+' Tage':''),sieger:pl[m.win]?pl[m.win].n:''})}
+      wer:gegenWen(pl)+(m.day?' · '+m.day+' Tage':''),sieger:pl[m.win]&&!(pl[m.win].ai&&nurFreunde(pl))?pl[m.win].n:''})}
   const on=await Promise.all(L.filter(r=>(r.meta||{}).kind==='online').slice(0,6).map(async r=>{const g=await holJson(env,S+'/games/'+r.id+'?k='+k),st=stand(g);if(!beendet(g,st))return null;const P=st.players||[];
     return {art:'online',id:r.id,t:g.updated||r.t,titel:'Online-Partie · '+(D.m[st.map]||'Karte'),wer:P.map(p=>p.name).join(' gegen ')+(st.day?' · '+st.day+' Tage':''),sieger:P.filter(p=>!p.out).length<P.length?P.filter(p=>!p.out).map(p=>p.name).join(' und '):''}}));
   return E.concat(on.filter(Boolean)).sort((a,b)=>b.t-a.t)}
@@ -143,7 +145,7 @@ export function offene(L,arten,jetzt){const G=new Map();
 const offenZeile=(g,jetzt,N)=>{const m=g.letzt.meta,c=String(m.camp||'').split(':'),kap=D.c[c[0]],mis=kap&&kap.ms[+c[1]],pl=m.pl||[];
   const kopf=g.art==='kampagne'?'📜 <b>Kampagne · Kapitel '+(+c[1]+1)+(mis?' „'+escT(mis.n)+'“':'')+'</b>':g.art==='tutorial'?'🎒 <b>Tutorial</b>'+(mis&&mis.parts?' · Abschnitt '+(g.teil||1)+(mis&&mis.parts?' von '+(Array.isArray(mis.parts)?mis.parts.length:mis.parts):''):''):'⚔️ <b>Einzelspiel · '+escT(D.m[m.map]||'Karte')+'</b>';
   /* Im Tutorial sagt die Aufstellung nichts (immer Juli, Heinz kommt erst am Schluss); das Gerät ohne Systemversion, damit die Zeile am Handy nicht umbricht */
-  const wer=g.art==='tutorial'?'':g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):pl.map(p=>p.n).join(' gegen '),ger=nenn(m,N);
+  const wer=g.art==='tutorial'?'':g.art==='solo'?aufstellung(pl.map(p=>({name:p.n,ai:p.ai}))):gegenWen(pl),ger=nenn(m,N);
   return kopf+' · Tag '+(m.day||1)+(wer?'\n'+escT(wer):'')+'\nZuletzt gespielt vor '+dauer(jetzt-g.letzt.t)+(ger?' · '+escT(ger):'')};
 /* art: '' = Online, Kampagne und Tutorial (Einzelspiele nur auf Wunsch, wie bei /analyse) */
 export async function standText(env,jetzt,art){

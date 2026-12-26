@@ -26,7 +26,7 @@ export const tagText=t=>{const b=berlin(t);return ['','Montag','Dienstag','Mittw
 export function beendetePartien(L,von,bis){const G=new Map();
   for(const r of L){const m=r.meta||{},a=artVon(m);if(m.kind!=='ende'||m.online||(a!=='solo'&&a!=='kampagne')||!(r.t>von&&r.t<=bis))continue;const key=m.gid||r.id;if(G.has(key))continue;
     const pl=m.pl||[],team=p=>p.team??'p'+pl.indexOf(p),s=pl[m.win],menschen=pl.filter(p=>!p.ai),mt=new Set(menschen.map(team));
-    G.set(key,{id:key,m,art:a,t:r.t,tag:m.day|0,sieg:!s||!pl.some(p=>p.ai&&!mt.has(team(p)))?null:mt.has(team(s)),
+    G.set(key,{id:key,m,art:a,t:r.t,tag:m.day|0,sieg:!s?null:pl.some(p=>p.ai&&!mt.has(team(p)))?mt.has(team(s)):a==='kampagne'&&pl.some(p=>p.ai)?!s.ai:null,   /* Kapitel ohne Gegner (Kapitel 3): gemeldet ist der Mensch oder der Verbündete */
       gegner:pl.filter(p=>p.ai&&!mt.has(team(p))),menschen})}
   return [...G.values()]}
 
