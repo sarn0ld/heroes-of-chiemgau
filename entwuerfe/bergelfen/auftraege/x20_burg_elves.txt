@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, im Querformat 3:2 (mindestens 1536×1024), vollflächig gemalt ohne Transparenz. Ändere keine Dateien, schreibe keinen Code.
+
+Zweck: Kampfhintergrund für die Belagerung einer Stadt der Bergelfen. Über dem Bild liegt im Spiel ein Sechseck-Raster mit den kämpfenden Einheiten – deshalb müssen die unteren drei Viertel des Bildes ein freies, ruhiges, ebenes Schlachtfeld sein (keine Objekte, keine Figuren, keine starken Kontraste), nur ganz oben am Horizont steht die Stadt.
+
+Die beigefügten Bilder: Das erste ist der Belagerungshintergrund eines anderen Volkes aus demselben Spiel – GENAU diese Perspektive (Blick leicht von oben auf ein offenes Feld), diesen Bildaufbau (Mauer und Stadt nur im obersten Viertel, davor das freie Feld), dieselbe Helligkeit und denselben Malstil übernehmen. Das zweite zeigt die Stadt der Bergelfen, wie sie im Spiel aussieht – Bauweise, Farben und Stimmung der Mauer und Türme daran anlehnen. Das dritte zeigt einen Waldboden-Hintergrund desselben Spiels (Farbton des Bodens).
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben. Keine Schrift, kein Rahmen, keine Figuren, keine Tiere.
+
+Motiv: Stadt der Bergelfen in den Berchtesgadener Alpen. Oben am Horizont eine Wehrmauer aus hellem Kalkstein und lebendem, verflochtenem Wurzel- und Zirbenholz, mit schlanken, spitzen Holztürmen mit Schindeldächern, einem großen geschnitzten Tor in der Mitte, grünen Bannern mit silbernem Stern, Moos und Efeu an der Mauer; dahinter hohe alte Zirben und Tannen und ganz hinten verschneite Felsgipfel. Davor bis zum unteren Bildrand eine freie, ebene Bergwiese mit kurzem Gras, etwas Moos und wenigen kleinen Almblumen, gleichmäßig und ruhig.
+
+Bilder:
+1. burg_elves_a — heller Vormittag, warmes Sonnenlicht, die Mauer mehr aus hellem Stein mit Holztürmen.
+2. burg_elves_b — die Mauer mehr aus lebendem, verwachsenem Holz und Wurzeln zwischen Steinsockeln, leichter Morgendunst zwischen den Bäumen dahinter.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
