@@ -382,7 +382,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Paracelsus 40 000 an Tag 8, 63 000 an Tag 15, 86 800 gegen Loni (53 800); die Elfenheldinnen kamen nie über 14 000 und griffen kein einziges Mal an – wieder zu leicht.
   **Jetzt wirklich entfernt** (Test hält es fest). Messung mit 100 Partien (`STADT=1`, sofort los, halbe Heere, `keep:1`): **19 % Siege (Median Tag 42), 0 Niederlagen, 81 offen,
   Startstadt in 43 verloren.** Heere auf drei Viertel, 100 Partien: 5 % Siege, 0 Niederlagen, 95 offen, Startstadt in 74 verloren. Kurztests (24 Partien): Heere auf drei Viertel 0 % / 2 Niederlagen / 22 offen, volle alte Heere ebenso, volle Heere mit `keep:0.75` 20 Niederlagen.
-  Der Spieler ist hier etwa doppelt so stark wie das Modell (40 000 gegen 22 000 an Tag 8). Offen: Heere der Heldinnen auf drei Viertel? (Frage an den Spieler)
+  Der Spieler ist hier etwa doppelt so stark wie das Modell (40 000 gegen 22 000 an Tag 8). **Entscheidung des Spielers: drei Viertel** (Zuzanne 41/21/14/8, Fenja 33/17/12/5, Lina 23/12/6 – genau der gemessene Stand).
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
