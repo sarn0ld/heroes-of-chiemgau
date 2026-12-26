@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder: Das erste ist das bisherige Bild dieser Szene – GENAU dieser Bildaufbau soll bleiben (der Knappe steht links auf einem Felsen und schaut nach oben, das Kerbholz und ein kleines Messer in den Händen, die Laterne zu seinen Füßen; dahinter der Untersberg als breiter Tafelberg mit Felswänden; die Hänge ringsum sind kahlgeschlagen und voller Baumstümpfe; ganz klein rechts unten im Tal ein einzelner kahler Birnbaum, an dem ein Schild hängt, daneben ein kleines wartendes Heer). Das zweite Bild zeigt den Knappen genau (hagerer, sehr alter Mann, runde Filzkappe, schlichte einfarbig rote fränkische Tunika mit Borten – KEIN Wappen, kein Adler –, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne). Das dritte zeigt ein anderes Erzählbild desselben Spiels – diese wärmeren Farben und diese Art von Licht übernehmen.
+
+Was sich ändern soll: Das bisherige Bild sieht zu winterlich und weihnachtlich aus (Raureif, Frost, eisblaue Farben). Das neue Bild soll NICHT kalt wirken: KEIN Frost, kein Raureif, kein Schnee, kein Eis, keine eisblauen Töne. Stattdessen ein stiller, düsterer Herbstmorgen: schwere, dunkle Wolken am Himmel, Nebelschwaden zwischen den Baumstümpfen und in den Tälern, braune Erde, welkes Gras, graubrauner Fels, gedämpfte warme Erdfarben (Ocker, Umbra, Rostbraun, Moosgrün), durch eine Wolkenlücke fällt ein fahler gelblicher Lichtstreifen auf den Birnbaum im Tal. Die Laterne leuchtet warm. Stimmung: bedrückende Stille nach dem Kahlschlag, kein Vogel am Himmel, kein Rabe.
+
+Bilder:
+1. raben_still_b — wie beschrieben, Himmel mit dunklen, tief hängenden Wolken und einer hellen Lücke über dem Tal.
+2. raben_still_c — wie beschrieben, mehr Nebel in den Tälern, der Untersberg ragt aus dem Dunst, der Himmel gleichmäßig bleigrau mit einem schmalen warmen Lichtstreifen am Horizont.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
