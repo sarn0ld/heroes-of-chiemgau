@@ -148,7 +148,7 @@ Prompt-Zusatz: *„nahtlos kachelbare Textur in Draufsicht, ohne Schatten von Ob
 Belagerung (Kampf gegen eine Stadt-Garnison), gleiche Perspektive, oben am Horizont die Stadtmauer, das Schlachtfeld davor frei:
 - `burg_kingdom.png`: bayerische Stadtmauer mit Tortürmen, blau-weißen Fahnen und Zwiebelturm dahinter, Wiese davor
 - `burg_covenant.png`: düstere Festungsmauer aus schwarzem Stein mit Knochenzinnen, grünem Geisterlicht und kahlem Boden davor
-- `burg_elves.webp`: Stadt der Bergelfen – Mauer aus verflochtenem, lebendem Holz zwischen hellen Steinsockeln, geschnitztes Tor, grüne Banner mit silbernem Stern, dahinter Zirben, Morgendunst und Schneegipfel; Bergwiese davor (Entwurf `burg_elves_b`, Auftrag `entwuerfe/bergelfen/auftraege/x20_burg_elves.txt`; Variante a mit Steinmauer liegt unter `entwuerfe/bergelfen/kampf/`)
+- `burg_elves.webp`: Stadt der Bergelfen – Mauer aus verflochtenem, lebendem Holz zwischen hellen Steinsockeln, geschnitztes Tor, grüne Banner mit silbernem Stern, dahinter Zirben, Morgendunst und Schneegipfel; Bergwiese davor (Entwurf `burg_elves_b`, vom Spieler am 26.12.2026 gewählt; Auftrag `entwuerfe/bergelfen/auftraege/x20_burg_elves.txt`; Variante a mit Steinmauer liegt unter `entwuerfe/bergelfen/kampf/`)
 
 ## Neue Kartenorte → `img/objekte/<datei>.png`
 

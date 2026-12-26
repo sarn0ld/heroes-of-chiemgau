@@ -1986,6 +1986,16 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
 const CAMP_FP2={0:'aeef08af',1:'13c5829e',2:'169df3ad',3:'741c08f2',4:'8b0f1544',5:'efc55e6a',6:'bb580141',7:'8737e733'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+T('raben: in der Kampagnen-Auswahl steht „Weiterspielen“ direkt unter der laufenden Kampagne und setzt sie fort; auf der Kapitelseite bleibt der Knopf',async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);/* kleines iPhone */
+ const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=true;const ons=()=>[...document.querySelectorAll('#modal .mlist button')].map(b=>(b.getAttribute('onclick')||'').replace(/"/g,"'"));
+  campListe();await sleep(60);o.ohne=ons().join(';');
+  UI.sim=true;campBuild('raben',1,{});UI.sim=false;G.day=5;autoSave();svFlush();G=null;C=null;
+  campListe();await sleep(60);o.mit=ons().join(';');const b=[...document.querySelectorAll('#modal .mlist button')].find(x=>/campResume/.test(x.getAttribute('onclick')||''));o.text=b?b.innerText.replace(/\s+/g,' ').trim():'';o.ovl=__ovl().join('; ');
+  campPage('raben');await sleep(60);o.seite=[...document.querySelectorAll('#modal button')].filter(x=>/campResume/.test(x.getAttribute('onclick')||'')).length;
+  campListe();await sleep(60);[...document.querySelectorAll('#modal .mlist button')].find(x=>/campResume/.test(x.getAttribute('onclick')||'')).click();for(let i=0;i<40&&!(G&&G.camp);i++)await sleep(50);o.laeuft=G&&G.camp?[G.camp.c,G.camp.m,G.day].join():'';G.over=true;UI.preview=null;return o});
+ eq(r.ohne,"campPage('maibaum');campPage('raben')",'ohne laufendes Kapitel nur die beiden Kampagnen');eq(r.mit,"campPage('maibaum');campPage('raben');A.campResume('raben')",'mit laufendem Kapitel: Weiterspielen direkt unter der Kampagne, nur bei ihr');
+ ok(/Weiterspielen.*Kapitel I.*Tag 5/.test(r.text),'der Knopf nennt Kapitel und Tag: '+r.text);eq(r.ovl,'','nichts überlappt oder ist abgeschnitten');eq(r.seite,1,'auf der Kapitelseite bleibt der Knopf');eq(r.laeuft,'raben,1,5','ein Tipp setzt das Kapitel fort')});
 T('raben: auf der Hauptadresse unsichtbar; auf der Vorschau Auswahl aus zwei Kampagnen, ungebaute Kapitel gesperrt, „Prolog“ und „Kapitel I“ richtig benannt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=false;o.ids0=campIds().join();startScreen(false);o.menu0=document.getElementById('modal').innerText;
   UI.preview=true;o.ids1=campIds().join();startScreen(false);o.menu1=document.getElementById('modal').innerText;A.campMenu();await sleep(60);o.liste=[...document.querySelectorAll('#modal button')].map(b=>b.innerText.replace(/\s+/g,' ')).join(' | ');
