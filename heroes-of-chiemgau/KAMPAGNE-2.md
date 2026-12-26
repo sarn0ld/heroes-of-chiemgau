@@ -469,3 +469,27 @@ mit der „Schlafenden Hexe“. Nur mit Erweiterung nach Süden: Steinernes Meer
 **22.12.2026 (Spieler):** Lina wird einfache Magierin (keine Diplomatie – zu stark). Freunde und Heldinnen müssen gleich stark sein → alle Heldinnen auf drei Punkte gebracht (Einzelheiten in `KAMPAGNE-2-TECHNIK.md` Abschnitt 7). Wiedersehen g9 gewählt (Fassung mit Juli: „Das ist sie, Julebär. Die mit der roten Kapuze.“). Die Kampagne bekommt einen Schalter (`KAMPAGNE2='vorschau'`): nur auf der Vorschau, nicht versehentlich veröffentlichen. „Die Säge kreischt“ will der Spieler im Probespiel beurteilen.
 
 **22.12.2026 (Spieler, nach dem ersten Probespiel des Prologs):** Knappe karolingisch (Entwurf c gefällt). Keine namenlosen Hüterinnen: in der Taverne der Elfen links nur die schon bekannten Heldinnen, rechts leer; in Kapitel I kehren geschlagene Wächterinnen zurück. Prolog: keine Untoten im Weg (nur Haberer und andere wilde Kreaturen), Karte kleiner (rechte Spalte weg), Brücke bei Hallein sah komisch aus, aufgedeckter Fleck am Kartenrand war ein Fehler. Der Knappe soll vor dem Berg sprechen, sonst vor Schwarz – nicht vor Hallein. Offen: so viele sichtbare neutrale Städte im Prolog (Hallein befreundet?).
+
+### Kapitel V neu: „Des Kaisers Zorn“ – man spielt Sisi (26.12.2026)
+
+Der Spieler nach zwei Durchläufen des Kaiserkapitels: „So wie es aktuell ist, ist es langweilig.“ Im Vorbild des Genres spielt man den Erweckten
+auch nie selbst (man erweckt ihn in einer Kampagne und bekämpft ihn in einer späteren). Entscheidungen, einzeln abgefragt:
+
+| Thema | Entscheidung des Spielers |
+|---|---|
+| Wen spielt man | **Sisi** (statt des Kaisers). Sie startet mit den drei Salzstädten Salzburg, Hallein, Bad Reichenhall |
+| Auftakt | **Der Kaiser überrennt Bad Reichenhall an Tag 1.** Danach muss man Salzburg halten |
+| Frist | **Drei Wochen** – Sieg zu Beginn von Tag 22 |
+| Niederlage | **Nur wenn Salzburg fällt.** Sisi darf fallen und neu angeheuert werden |
+| Hallein | **Darf fallen, zählt nicht** (zweite Stadt für Einkommen; verteidigen oder aufgeben ist die Entscheidung des Spielers) |
+| Der Kaiser selbst | **Bleibt am Hochthron**, unangreifbar. Angegriffen wird Sisi nur von seinen Heerführern, die man normal schlagen kann |
+| Druck | **Feste Wellen:** jede Woche bricht ein Heerführer mit größerem Heer aus dem Berg auf und marschiert auf Salzburg, mit Ankündigung |
+| Elfen | **Berchtesgaden steht als Elfenstadt mit Garnison, ohne Heldin. Sobald der Spieler die Stadt sieht, kommt ein Held des Kaisers vom Berg, nimmt sie vor seinen Augen ein und bleibt dort stehen.** Zauberwald und Schöne Au liegen außerhalb des Ausschnitts |
+| Aufbau | **Eigenes Kapitel** (nicht das Kapitel davor verlängern): Sisi und Paracelsus mit mittleren Heeren, Salzburg und Hallein gut ausgebaut, Salzburg mit Zitadelle |
+| Heerführer | **Karls Paladine: Roland, Olivier, Erzbischof Turpin** – drei neue Porträts im Stil des Kaisers und der Ritter des Berges |
+| Ende | **Beides:** der Kaiser ruft die Paladine zurück und zieht zum Birnbaum aufs Walserfeld (Sage), **und** Sisi schickt danach einen Boten um Hilfe (erklärt das Bündnis im Finale); Schlussdialog mit zwei Bildern |
+| Titel | **„Des Kaisers Zorn“** (Vorschlag des Spielers) |
+| Eröffnung | Der Dialog „Er ist wach.“ … „Dann gegen alle. Holt mein Schwert!“ bleibt mit beiden Bildern |
+
+Das bisherige Kaiserkapitel (Kaiser spielbar, kein Anwerben, Nachschub aus dem Berg, vier Städte) entfällt damit. Neue Texte dieses Kapitels sind
+von Claude und noch abzusegnen.
