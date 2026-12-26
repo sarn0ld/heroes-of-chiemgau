@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung. Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit Kaiser Karl im Untersberg geschlafen haben (Kettenhemd, Schuppenpanzer, Spangenhelm, Rundschilde, Purpurrot, Gold und Eisen, etwas Steinstaub; KEINE Plattenrüstungen, keine Topfhelme, keine Lilien).
+
+Die beigefügten Bilder: Das erste ist das Porträt von Erzbischof Turpin, dem kämpfenden Bischof des Kaisers – GENAU dieser Mann: grauer Vollbart, grimmiges Lächeln, niedrige weiße Bischofsmütze mit Goldborte, weißes Pallium mit kleinen Kreuzen, goldenes Brustkreuz über dem Kettenhemd, purpurroter Mantel, ein schwerer eiserner Streitkolben mit VOLLKOMMEN GERADEM Schaft. Das zweite zeigt einen „Ritter des Berges“ aus dem Heer des Kaisers. Das dritte zeigt den Untersberg (breiter Tafelberg mit hohen Felswänden, die Hänge kahlgeschlagen) und den Malstil.
+
+Motiv: Der Erzbischof bricht auf. Aus einem dunklen Felsentor am Fuß des Untersbergs reitet Turpin auf einem schweren Schlachtross ins Morgenlicht, die rechte Hand segnend erhoben, in der linken den geraden Streitkolben wie einen Bischofsstab. Hinter ihm quillt in Reih und Glied sein Heer aus dem Berg: Ritter des Berges mit Flügellanzen und Rundschilden, dahinter Bogenschützen, ein purpurrotes Banner mit goldenem Kreuz. Staub und Steinchen rieseln vom Tor. Über allem ragt die Felswand des Untersbergs. Stimmung: feierlich und bedrohlich zugleich.
+
+Bilder:
+1. raben_turpin_a — Turpin groß im Vordergrund von schräg vorn, hinter ihm das Tor und das ausrückende Heer.
+2. raben_turpin_b — weiter gefasst: das Felsentor in der Bildmitte, das Heer zieht in einer langen Kolonne den Hang hinab, Turpin an der Spitze unten im Bild.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

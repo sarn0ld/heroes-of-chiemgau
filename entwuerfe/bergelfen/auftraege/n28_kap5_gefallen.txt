@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung. Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit Kaiser Karl im Untersberg geschlafen haben (Kettenhemd, Schuppenpanzer, Spangenhelm, Rundschilde, Purpurrot, Gold und Eisen, etwas Steinstaub; KEINE Plattenrüstungen, keine Topfhelme, keine Lilien).
+
+Die beigefügten Bilder: Das erste zeigt die Stadt Salzburg, wie sie im Spiel aussieht (Festung auf dem Berg, Kuppeln und Türme am Fluss). Das zweite zeigt einen „Ritter des Berges“ aus dem Heer des Kaisers, das dritte den Malstil der Erzählbilder.
+
+Motiv: Salzburg ist gefallen. Blick auf die Festung von Salzburg im fahlen Morgenlicht nach der Schlacht: Über dem höchsten Turm weht jetzt ein riesiges purpurrotes Banner mit goldenem Kreuz. Rauch steigt aus der Stadt, ein Stück der Mauer ist eingestürzt. Im Vordergrund ziehen fränkische Krieger mit Flügellanzen und Rundschilden in langer Kolonne durch das zerbrochene Stadttor hinein; am Wegrand liegt ein zerbrochenes schwarz-silbernes Banner mit einem achtzackigen Stern im Staub. Keine Kampfhandlung, keine Toten, keine erkennbaren Hauptfiguren. Stimmung: düster und endgültig.
+
+Bilder:
+1. raben_gefallen_a — die Festung groß im Bild von unten gesehen, das Banner des Kaisers deutlich am Turm.
+2. raben_gefallen_b — das zerbrochene Sternbanner groß im Vordergrund, dahinter Tor, Kolonne und Festung.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

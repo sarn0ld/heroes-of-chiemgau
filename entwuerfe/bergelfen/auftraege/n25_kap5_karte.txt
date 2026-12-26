@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung. Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit Kaiser Karl im Untersberg geschlafen haben (Kettenhemd, Schuppenpanzer, Spangenhelm, Rundschilde, Purpurrot, Gold und Eisen, etwas Steinstaub; KEINE Plattenrüstungen, keine Topfhelme, keine Lilien).
+
+Die beigefügten Bilder: Das erste und zweite zeigen die Höhle im Untersberg, den runden Marmortisch, den erwachten Kaiser (langer weißer Bart, goldene Reifkrone, purpurroter Mantel) und den Knappen (hagerer, sehr alter Mann, runde Filzkappe, schlichte EINFARBIG rote fränkische Tunika mit Borten – KEIN Wappen, kein Adler –, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe). Beide müssen wiederzuerkennen sein. Diese zwei Szenen NICHT wiederholen. Das dritte zeigt den Knappen noch einmal einzeln.
+
+Motiv: Der Kaiser ist gerade aufgestanden und will wissen, wo der Feind steht. Der Knappe hat hastig eine uralte, zerfledderte Landkarte aus Pergament auf dem Marmortisch ausgerollt und hält sie mit Kerzenleuchter und Kelch fest. Die Karte ist ein heilloses Durcheinander: viele Male übermalte und durchgestrichene Grenzen, Flicken, Tintenkleckse, Pfeile in alle Richtungen, kleine Fähnchen und Kreuze – KEINE lesbare Schrift, nur angedeutete Zeichen. Der Knappe zuckt verlegen mit den Schultern und hebt entschuldigend eine Hand. Der Kaiser steht mächtig daneben, beugt sich finster über die Karte, eine Faust auf dem Tisch, die Augen glimmen golden. Der lange Bart hängt noch um den Tischsockel gewickelt. Im Hintergrund erwachende Krieger. Kein Schwert in der Hand des Kaisers.
+
+Bilder:
+1. raben_karte_a — Blick von schräg oben auf Tisch und Karte, der Kaiser links, der Knappe rechts.
+2. raben_karte_b — näher heran: die Karte groß im Vordergrund, darüber die Gesichter von Kaiser (finster) und Knappe (verlegen).
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

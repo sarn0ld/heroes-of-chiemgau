@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung. Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit Kaiser Karl im Untersberg geschlafen haben (Kettenhemd, Schuppenpanzer, Spangenhelm, Rundschilde, Purpurrot, Gold und Eisen, etwas Steinstaub; KEINE Plattenrüstungen, keine Topfhelme, keine Lilien).
+
+Die beigefügten Bilder: Das erste ist das Porträt von Roland (junger Paladin, dunkelblonder Bart und schulterlanges Haar, Spangenhelm, Kettenhemd, purpurroter Mantel, das große geschnitzte Elfenbeinhorn Olifant mit Goldbeschlägen, Schwert). Das zweite ist das Porträt von Erzbischof Turpin (grauer Vollbart, niedrige weiße Bischofsmütze mit Goldborte, weißes Pallium mit Kreuzen, goldenes Brustkreuz, eiserner Streitkolben mit GERADEM Schaft). GENAU diese beiden Männer. Das dritte zeigt einen „Ritter des Berges“ aus ihrem Heer, das vierte die Stadt Salzburg (Festung auf dem Berg, Kuppeln und Türme am Fluss) und den Malstil.
+
+Motiv: Der letzte, große Angriff. Roland und Turpin reiten Seite an Seite an der Spitze eines gewaltigen Heeres über die Ebene auf Salzburg zu. Roland setzt das Horn Olifant an die Lippen und bläst, Turpin hebt den Streitkolben. Hinter ihnen ein Wald aus Flügellanzen, Rundschilden und purpurroten Bannern, Staubwolken, schwere Reiter. Am Horizont klein die Festung von Salzburg unter einem dunklen, gewittrigen Himmel mit rotem Lichtstreifen. Stimmung: unaufhaltsam.
+
+Bilder:
+1. raben_beide_a — die beiden Reiter groß von vorn, das Heer hinter ihnen, Salzburg ist nicht im Bild (sie reiten auf den Betrachter zu).
+2. raben_beide_b — von schräg hinten über die Schultern der beiden Reiter gesehen, vor ihnen die Ebene und in der Ferne Salzburg.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
