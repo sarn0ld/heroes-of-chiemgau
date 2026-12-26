@@ -397,8 +397,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (24 Partien): Wellen 30/20 + 34/22 + 30/20 → 54 %, 36/24 + 44/28 + 36/24 → 0 %. Der Verteidiger ist die untere Grenze (sein Heer wächst nur von 33 000 auf 40 000, weil er nichts
   ausbaut). Das alte Kaiserkapitel (Kaiser spielbar, `ohneAnwerben`, `nachschub`, `campNachschub`, `campSperre`) ist als Mission entfernt; die Funktionen stehen noch ungenutzt im
   Code und können weg, sobald das neue Kapitel abgenommen ist. **Texte von Claude, noch abzusegnen:** Eröffnung (Sisi/Paracelsus/Knappe), drei Wellen-Sätze, Berchtesgaden,
-  Schluss (Paracelsus/Sisi), Niederlage, Davids neuer Satz am Anfang von Kapitel VI, Missionsbeschreibung, Hinweis am Kaiser. Offen: „So steht es in der Sage“ bei den drei Wochen
-  (steht nicht in der Sage – Frage an den Spieler). Der Glocken-Wortwechsel entfällt, „Wir sind beide Kaiser“ kommt, wenn Sisi dem Hochthron nahe ist (`r:5`).
+  Schluss (Paracelsus/Sisi), Niederlage, Davids neuer Satz am Anfang von Kapitel VI, Missionsbeschreibung, Hinweis am Kaiser. Der Satz des Knappen zu den drei Wochen ist vom Spieler gewählt („Drei Wochen, schätze ich. Länger hat sein Zorn noch nie gehalten.“ – die Frist steht nicht in der Sage). Der Glocken-Wortwechsel entfällt, „Wir sind beide Kaiser“ kommt, wenn Sisi dem Hochthron nahe ist (`r:5`).
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
   Berchtesgaden an Tag 13; Paracelsus schlug Loni an Tag 20 mit 82 700 gegen 26 900. Offen (Vorschlag): Fenja bleibt in der Stadt, Loni deutlich stärker.
