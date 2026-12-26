@@ -46,6 +46,11 @@ export function ohneHeld(t){t=String(t||'');const k=t.match(/Kampagne [„·][^\
   if(weg)t=t.replace('📍 Vom ersten Tag an vorn','📍 Der Gegner war vom ersten Tag an vorn').replace(/📍 Wendepunkt an Tag (\d+): ab da durchgehend vorn/,'📍 Wendepunkt an Tag $1: ab da war der Gegner durchgehend vorn');
   return t}
 export const HELDFEST='In Kampagne und Tutorial ist der Held fest vorgegeben, jeder spielt denselben (Kapitel 1 und Tutorial Juli, 2 Arne, 3 Stefan, 4 der Abt, 5 alle fünf Freunde). Nenne den Helden dort nie als den, der gespielt, gewonnen oder verloren hat. Sag „jemand“ oder das Gerät, wenn es dasteht („auf dem großen iPhone wurde Kapitel 2 geschafft“). Als Figuren im Kapitel („Stefan nahm Burghausen ein“) dürfen Helden vorkommen.';
+/* Spieler nennen sich gern wie Helden: „Das war der große Julebär!“, „Sauber, Julebär!“ meint dann den Menschen (12/2026: Helge widersprach und verdarb das Lob).
+   Nur bei Lob oder „das war …“, nicht bei „Wer ist Julebär?“; „das war …“ zählt nur, wenn es gerade um Kampagne oder Partie ging. */
+const HELDNAME=/(?:^|[^\p{L}])(?:juli|arne|stefan|david|juleb(?:ä|ae)r|heinz|sepp)(?![\p{L}])/iu,LOB=/(?:^|[^\p{L}])(?:sauber|bravo|respekt|gl(?:ü|ue)ckwunsch|gratul\p{L}*|hut ab|gut gemacht|stark gemacht|super gemacht|weiter so|prost auf)(?![\p{L}])/iu,WARS=/(?:^|[^\p{L}])(?:(?:das|es) war(?:en)?|war(?:en)? (?:das|es)|(?:hat|haben) (?:es|das|kapitel)[^.!?]*(?:geschafft|gewonnen|gespielt))(?![\p{L}])/iu;
+export const spielerGemeint=(q,davor)=>HELDNAME.test(q)&&!/wer (?:ist|war) /i.test(q)&&(LOB.test(q)||WARS.test(q)&&/kapitel|kampagne|gewonnen|geschafft|partie|siege/i.test(q+' '+(davor||'')));
+export const SPIELERNAME='Hier ist mit dem Namen ein Mensch gemeint, der spielt und sich so nennt wie ein Held – nicht die Figur. Glaub, was man dir über ihn sagt, widersprich nicht und erklär nicht, dass der Held im Kapitel fest vorgegeben ist. Bei einem Erfolg gratulierst du in deinem Ton.';
 const FERTIG='Mehr verrate ich zu diesem Kapitel nicht. Hilft alles nichts: Im Seitenmenü kann man die Mission neu starten, was die Helden in früheren Kapiteln gelernt haben, bleibt.';
 const ZAHL={eins:1,erste:1,i:1,zwei:2,zweite:2,ii:2,drei:3,dritte:3,iii:3,vier:4,vierte:4,iv:4,'fünf':5,'fünfte':5,v:5,letzte:5};
 const P='(?:^|[^\\p{L}])',Q='(?![\\p{L}])',re=x=>new RegExp(P+'(?:'+x+')'+Q,'iu');
@@ -61,20 +66,22 @@ export function kapitelHeld(q){const als=n=>re('(?:als|mit|spiele?|bin)\\s+(?:de
   if(da('arne'))return 2;if(da('juli'))return 1;
   if(re('tatort').test(q))return 2;if(re('amulett|versteck').test(q))return 3;if(re('wipfeln?|hochfelln').test(q))return 4;return 0}
 const HILFE=/(?:^|[^\p{L}])(?:wie (?:schaff|gewinn|besieg|schlag|komm|mach|geh|krieg|pack|soll|kann|spiel|löse|bekomm)\p{L}*|schaffe? (?:ich|es|das|wir)|tipps?|tricks?|hilfe|hilf|helfen|rat|komm\p{L}*[^.!?]{0,40}nicht (?:mehr )?weiter|hänge?|stecke?|festgefahren|keine chance|unschaffbar|(?:so|zu|viel zu) (?:stark|schwer)\p{L}*|(?:warum|wieso|weshalb)[^.!?]*(?:stark|schwer|verlier)\p{L}*|verliere?n?|wie (?:am besten|geht))(?![\p{L}])/iu;
+/* indirekt gefragt: „Erklär mal, wie ich Stefan besiege“, „… damit ich Kapitel 2 schaffe“; mit genanntem Kapitel reicht jedes „wie ich/man …“ */
+const INDIREKT=/(?:^|[^\p{L}])(?:wie|damit|so ?dass) (?:ich|man|wir)(?![\p{L}])[^.!?]*?(?:besieg|schaff|schlag|gewinn|überleb)/iu,WIEICH=/(?:^|[^\p{L}])wie (?:ich|man|wir)(?![\p{L}])/iu;
 const RUECKSCHAU=/gestern|heute|letzte[nrs]? (?:woche|partie|spiel)|partie|bericht|analys|wer (?:hat|ist|war|spielt)|wie oft|wie viele|bestenliste|online|tutorial|einheit/i;
 export const WEITER=/^[^\p{L}]*(?:helge[\s,]*)?(?:und |ja |ok(?:ay)?,? |gut,? )*(?:sonst|was noch|noch was|noch (?:ein(?:en)?|mehr)|mehr(?: tipps?)?|weiter|weitere|nächste[rn]?|der nächste|was sonst|hast du noch|gib mir noch|und dann)(?![\p{L}])/iu;
 const SPOILER=/(?:wer (?:hat|ist|war|steckt)|verrat|wie (?:geht|endet))[^.!?]*(?:maibaum[^.!?]*(?:gestohlen|geklaut)|gestohlen|geklaut|dieb|geschichte|kampagne[^.!?]*(?:aus|ende)|dahinter|ausgeht|endet)|wo (?:ist|liegt|finde ich)[^.!?]*(?:versteck|amulett)/iu;
 /* Frage → was das Modell dazu wissen darf: null (keine Kampagnenfrage) oder {k,h,z}; letzt = Stand dieses Chats {k,z:[schon verratene Nummern],t} */
 export function tippFrage(q,letzt,jetzt){q=String(q||'').trim();const frisch=letzt&&TIPPS[letzt.k]&&jetzt-letzt.t<2*36e5?letzt:null;
   if(SPOILER.test(q))return {k:frisch?frisch.k:0,z:frisch?frisch.z:[],h:'Hier will jemand die Auflösung der Kampagne wissen. Verrate nichts: weder Täter noch Versteck noch Ende, auch nicht als Vermutung. Sag frech, dass man das selbst erspielen muss, und biete Tipps zum Kapitel an.'};
-  const hilf=HILFE.test(q)&&!RUECKSCHAU.test(q);let k=kapitelIn(q);
+  let k=kapitelIn(q);const hilf=(HILFE.test(q)||INDIREKT.test(q)||k>0&&k<9&&WIEICH.test(q))&&!RUECKSCHAU.test(q);
   if(k===9)return hilf||/tipp/i.test(q)?{k:0,z:[],h:'Die Kampagne „Die Maibäume des Schicksals“ hat fünf Kapitel, die genannte Nummer gibt es nicht. Sag das knapp und frag, welches gemeint ist.'}:null;
   if(k&&!hilf&&!/^[^.!?]{0,30}$/.test(q))return null;   /* „Worum geht es in Kapitel 3 …“ beantwortet das Wissen */
   if(k&&!hilf&&/worum|geht es|heiß|name|titel|nenn|geschichte|ziel|(?:^|\s)(?:wen|wer|welche[nrs]?|aussuchen|auswählen|wählen|nehmen)(?![\p{L}])/iu.test(q))return null;
   if(!k&&hilf)k=kapitelHeld(q);
   if(!k&&frisch&&(WEITER.test(q)||hilf||/\?\s*$/.test(q)&&q.split(/\s+/).length<=10&&TIPPS[frisch.k].l.some(x=>x.s.test(q.replace(/(?:warum|wieso|weshalb)/gi,'')))&&!/kost|wert|zauber/i.test(q)))k=frisch.k;
   if(!k)return hilf&&/kampagne|kapit+el|mission|nicht (?:mehr )?weiter/i.test(q)?{k:0,z:[],h:'Hier braucht jemand Hilfe in der Kampagne, sagt aber nicht, wo. Frag kurz zurück, welches Kapitel (1 bis 5) oder mit welchem Helden. Gib noch keinen Tipp.'}:null;
-  const T=TIPPS[k],war=letzt&&letzt.k===k?letzt.z:[],offen=T.l.map((x,i)=>i).filter(i=>!war.includes(i)),passt=i=>T.l[i].s.test(q)?1:0,mehr=WEITER.test(q);
+  const T=TIPPS[k],war=letzt&&letzt.k===k?letzt.z:[],offen=T.l.map((x,i)=>i).filter(i=>!war.includes(i)),passt=i=>{const p=q.search(T.l[i].s);return p<0?0:1e4-p},mehr=WEITER.test(q);
   if(!offen.length)return {k,z:[],h:'Zu Kapitel '+k+' hast du schon alle Tipps verraten. Sag sinngemäß: '+FERTIG};
   /* genauer gefragt („Warum ist Stefan so stark?“): das Passende zuerst, auch wenn es schon einmal kam */
   const genau=/warum|wieso|weshalb/i.test(q)?T.l.findIndex(x=>/warum/.test(x.s.source)&&x.s.test(q)):-1;
