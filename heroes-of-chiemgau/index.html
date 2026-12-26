@@ -660,7 +660,7 @@ function loadAssets(){for(const k in U)loadImg('u_'+k,`img/einheiten/${k}.webp`)
  for(const k of ['sanduhr','angst'])loadImg('ui_'+k,`img/ui/${k}.webp`);
  for(const a in ART)loadImg('a_'+a,`img/artefakte/${a}.webp`);
  for(const t of ['grass','dirt','sand','snow','swamp','water','forest','mount','road','bridge'])loadFull('g_'+t,`img/gelaende/${t}.webp`,()=>{dropChunks();texWarmGo()});
- for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold'])loadFull('k_'+t,`img/kampf/${t}.webp`)}
+ for(const t of ['standard','dirt','sand','snow','swamp','forest','mount','road','burg_kingdom','burg_covenant','burg_stronghold','burg_elves'/* Stadt der Bergelfen (12/2026) */])loadFull('k_'+t,`img/kampf/${t}.webp`)}
 /* Was das Gelände einer Karte zusätzlich braucht – tex: Geländetexturen (Pflaster um die Städte, Innleite am Ufer), img: Bilder (Schneetanne: Winterwald in der Mitte der Bergkarten, auf Zufallskarten am Schnee).
    Geladen beim Spielstart (loadGameImgs) oder schon im Menü, wenn hinter „Weiterspielen“ so eine Karte steckt (menuPrewarm) – kämen sie erst nach dem Laden, verwürfe das (spätestens beim ersten Schieben)
    alles vorab Gemalte. Neue Karten mit eigenen Texturen oder Geländebildern hier eintragen (Ausnahme Wasserburg: loadGameImgs, wird nicht vorab geladen). TEXW: Texturen gerade unterwegs */
