@@ -406,6 +406,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   und nimmt die Stadt (`eil:1`: bis zum ersten Ziel reicht die Bewegung). (4) **Todesritter erst ab Tag 8** (`bauAb:{d6:8}` in `campBauOk`; an Tag 2 ging zu schnell). (5) **Minenwacht**
   (`minenwacht:[28,25]`, `campMinenwacht`/`campAuftragZug`): nimmt der Spieler das Goldloch neben dem Kaiser, holt es der nächste freie Paladin zurück und kehrt auf seinen Posten zurück
   (`h.auftrag`; ein Befehl geht vor).
+- **Kapitel V, zweite Runde nach dem ersten ganzen Durchlauf des Spielers (26.12.2026; verloren an Tag 16):** Verlauf: Tag 8 Roland (21 400) an Sisi in Salzburg (50 600) zerschellt,
+  Tag 9 Ausfall gegen Turpin (44 400 gegen 36 200, Rest 26 600), Tag 10 Hochthron und Goldloch, Tag 12 Sisi (37 400) und danach Paracelsus (7 300) greifen Olivier in Berchtesgaden an
+  (43 800) und fallen beide; Tag 16 nimmt Roland (42 200) Salzburg gegen 16 400 Besatzung. Die Wellen 1 und 2 waren zu schaffen, verloren hat der Ausfall gegen Olivier.
+  **Geändert:** (1) gefallene Paladine treten **immer am Berg** neu an (`von:[27,27]` für Roland statt vor Bad Reichenhall). (2) **Todesritter nicht sperren** (`bauAb` wieder raus, die
+  Funktion bleibt), stattdessen startet Salzburg kleiner: Zitadelle, Markt, Taverne, drei Behausungen, **ohne** Vampire, Magiergilde, Liche – zum Todesritter fehlen vier Bautage,
+  12 500 Gold und mehr Holz/Erz/Kristall (20/30/8), als man hat (15/15/4); Hallein wie in Kapitel IV klein. (3) Wellen dazu leicht gesenkt: Tag 8 Turpin 30/20, Tag 15 Roland 34/22 und
+  Turpin 30/20. Der Verteidiger im Messskript baut jetzt nach dem Anwerben ein Gebäude je Tag. **Messung (100 Partien): 9 % Siege**, Verteidiger 33 800 / 39 100 / 34 800 an Tag 4/10/17
+  (der Spieler hatte an Tag 8 schon 50 600). (4) **Der Kaiser ist angreifbar** (kein `tabu`, kein Hinweis mehr), dafür 300 Ritter und 200 Schützen (über 300 000), und wer ihn
+  schlägt, sieht ihn sofort wieder aufstehen (Ereignis `steht`, `rep`, `losDanach` mit `bleib`; `ruht` hält ihn aus der Minenwacht). (5) **Bilder statt Schwarz:** Eröffnung mit drei
+  verschiedenen Bildern (Erwachen, Landkarte, Schwert), Turpins Aufbruch, „Jetzt kommen sie beide“, Niederlage – kein Satz des Knappen steht mehr vor Schwarz.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
