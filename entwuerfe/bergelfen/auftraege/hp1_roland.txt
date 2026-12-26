@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen.
+
+Die beigefügten Bilder stammen aus demselben Spiel: das erste ist das Heldenporträt des erwachten Kaisers Karl vom Untersberg, das zweite ein „Ritter des Berges“ aus seinem Heer. Übernimm GENAU diesen Malstil, diese Art von Heldenporträt (Brustbild, Größe im Bild) und die Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit dem Kaiser im Berg geschlafen haben – Kettenhemd und Schuppenpanzer, Spangenhelm, Tunika mit Borten, Mantel mit Scheibenfibel, Purpurrot, Gold und Eisen, etwas Steinstaub und Spinnweben auf den Schultern, in den Augen ein schwaches goldenes Glimmen. KEINE Plattenrüstung, kein Topfhelm, keine Wappenschilde des Hochmittelalters, keine Lilien.
+
+Heldenporträt: Brustbild, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund. Die Figur ist ein Paladin Karls des Großen aus der Karlssage und muss sich vom Kaiser (weißer Bart, Reifkrone) und von den beiden anderen Paladinen deutlich unterscheiden.
+
+Figur: ROLAND, der berühmteste Paladin, Neffe des Kaisers – jung, stolz, tollkühn. Etwa dreißig, kräftig, kurzer dunkelblonder Bart, schulterlanges dunkelblondes Haar, offener Spangenhelm mit Nasenschutz oder Helm unter dem Arm, Kettenhemd, purpurroter Mantel. An seinem Gürtel hängt das elfenbeinerne Horn Olifant (ein großes, geschnitztes Signalhorn aus Elfenbein mit Goldbeschlägen) – es muss deutlich zu sehen sein. In der Hand oder über der Schulter das Schwert Durendal.
+
+Bilder:
+1. roland_a — Helm auf dem Kopf, das Horn Olifant an einem Riemen vor der Brust, entschlossener Blick.
+2. roland_b — ohne Helm, das Haar im Wind, das Horn Olifant in der linken Hand halb erhoben, herausforderndes Lächeln.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen.
+
+Die beigefügten Bilder stammen aus demselben Spiel: das erste ist das Heldenporträt des erwachten Kaisers Karl vom Untersberg, das zweite ein „Ritter des Berges“ aus seinem Heer. Übernimm GENAU diesen Malstil, diese Art von Heldenporträt (Brustbild, Größe im Bild) und die Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit dem Kaiser im Berg geschlafen haben – Kettenhemd und Schuppenpanzer, Spangenhelm, Tunika mit Borten, Mantel mit Scheibenfibel, Purpurrot, Gold und Eisen, etwas Steinstaub und Spinnweben auf den Schultern, in den Augen ein schwaches goldenes Glimmen. KEINE Plattenrüstung, kein Topfhelm, keine Wappenschilde des Hochmittelalters, keine Lilien.
+
+Heldenporträt: Brustbild, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund. Die Figur ist ein Paladin Karls des Großen aus der Karlssage und muss sich vom Kaiser (weißer Bart, Reifkrone) und von den beiden anderen Paladinen deutlich unterscheiden.
+
+Figur: OLIVIER, Rolands Freund und Waffenbruder – der Besonnene, ruhig und wachsam. Etwa fünfunddreißig, schlank, schwarzes kurzes Haar, glatt rasiert oder nur ein schmaler Schnurrbart, schmale kluge Augen. Schuppenpanzer über dunkelblauer Tunika, grauer Mantel mit goldener Scheibenfibel, Spangenhelm mit Wangenklappen. Er trägt einen runden Schild mit eisernem Buckel auf dem Rücken oder am Arm und das Schwert Hauteclaire mit goldenem Griff und einem Kristall im Knauf.
+
+Bilder:
+1. olivier_a — Helm auf dem Kopf, Schild am linken Arm, der Blick prüfend zur Seite.
+2. olivier_b — ohne Helm, das Schwert mit dem Kristallknauf vor der Brust gehalten, ernster, ruhiger Blick.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

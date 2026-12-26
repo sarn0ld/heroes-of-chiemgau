@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen.
+
+Die beigefügten Bilder stammen aus demselben Spiel: das erste ist das Heldenporträt des erwachten Kaisers Karl vom Untersberg, das zweite ein „Ritter des Berges“ aus seinem Heer. Übernimm GENAU diesen Malstil, diese Art von Heldenporträt (Brustbild, Größe im Bild) und die Welt: fränkische Krieger um das Jahr 800, die tausend Jahre mit dem Kaiser im Berg geschlafen haben – Kettenhemd und Schuppenpanzer, Spangenhelm, Tunika mit Borten, Mantel mit Scheibenfibel, Purpurrot, Gold und Eisen, etwas Steinstaub und Spinnweben auf den Schultern, in den Augen ein schwaches goldenes Glimmen. KEINE Plattenrüstung, kein Topfhelm, keine Wappenschilde des Hochmittelalters, keine Lilien.
+
+Heldenporträt: Brustbild, Blick leicht zur Seite (nach rechts), ausdrucksstarkes Gesicht, anatomisch korrekt, transparenter Hintergrund. Die Figur ist ein Paladin Karls des Großen aus der Karlssage und muss sich vom Kaiser (weißer Bart, Reifkrone) und von den beiden anderen Paladinen deutlich unterscheiden.
+
+Figur: ERZBISCHOF TURPIN, der kämpfende Bischof des Kaisers – alt, breit und grimmig-fröhlich. Etwa sechzig, mächtiger grauer Vollbart (kürzer und dunkler als der weiße Bart des Kaisers), Tonsur oder eine einfache frühmittelalterliche Bischofsmütze (niedrig, weiß mit Goldborte, KEINE hohe gotische Mitra), ein schweres goldenes Brustkreuz über dem Kettenhemd, darüber ein weißes Pallium mit kleinen Kreuzen und ein purpurroter Mantel. In der Hand ein eiserner Streitkolben, den er wie einen Bischofsstab hält.
+
+Bilder:
+1. turpin_a — mit der niedrigen Bischofsmütze, der Streitkolben geschultert, grimmiges Lächeln.
+2. turpin_b — mit Tonsur und ohne Mütze, die rechte Hand segnend erhoben, in der linken der Streitkolben, strenger Blick.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
