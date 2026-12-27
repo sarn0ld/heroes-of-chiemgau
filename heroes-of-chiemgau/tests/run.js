@@ -2010,7 +2010,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'aeef08af',1:'13c5829e',2:'169df3ad',3:'741c08f2',4:'8b0f1544',5:'6f484b3a',6:'f9060e84',7:'ae0ac39d'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'aeef08af',1:'13c5829e',2:'169df3ad',3:'741c08f2',4:'8b0f1544',5:'6f484b3a',6:'f9060e84',7:'2646d9d9'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: in der Kampagnen-Auswahl und auf der Kapitelseite steht „Weiterspielen“ ganz oben und setzt das laufende Kapitel fort',async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);/* kleines iPhone */
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=true;const ons=()=>[...document.querySelectorAll('#modal .mlist button')].map(b=>(b.getAttribute('onclick')||'').replace(/"/g,"'"));
