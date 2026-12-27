@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das beigefügte Erzählbild desselben Spiels (das letzte Bild): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen am Königssee.
+
+Die beigefügten Bilder: 1. Porträt der Lehrmeisterin – GENAU diese Frau (Gesicht, Haare, Kleidung). 2. Porträt von David, einem jungen Magier – GENAU diese Figur. 3. Porträt von Julebär, seinem älteren Begleiter, einem Druiden – GENAU diese Figur. 4. Ein Erzählbild des Spiels, auf dem David und Julebär schon zu sehen sind: so sehen die beiden in ganzer Figur aus, und so ist der Malstil.
+
+Motiv: Leo, die Rabenruferin (düstere Zauberin in nachtblauem Samt mit tätowiertem Streifen über den Augen und bezauberndem Lächeln), bringt David und Julebär den Zauber „Rabenruf“ bei. Eine Lichtung im dunklen, moosigen Zauberwald vor einer alten Almhütte. David hält den Arm steif ausgestreckt; darauf ist gerade ein großer schwarzer RABE gelandet und hackt ihm in den Ärmel – David verzieht das Gesicht und zuckt zurück. Leo steht daneben, die Hände in die Hüften gestemmt, und lacht schadenfroh. Julebär steht einen Schritt dahinter und grinst; auf seiner Schulter sitzt ganz friedlich ein zweiter Rabe. In den Ästen ringsum sitzen weitere Raben und schauen zu. Dämmriges, grünblaues Waldlicht. Keine weiteren Figuren.
+
+Bilder:
+1. raben_lehre_leo_a — alle drei in halber Figur, der Rabe auf Davids Arm in der Bildmitte, Leo lachend rechts.
+2. raben_lehre_leo_b — etwas weiter gefasst mit der Almhütte und den Raben in den Bäumen.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

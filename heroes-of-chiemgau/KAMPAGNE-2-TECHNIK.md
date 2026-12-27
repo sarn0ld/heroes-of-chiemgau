@@ -489,6 +489,18 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Höhlenbären vorbei, von Süden übers Schneefeld). `CAMP_FP2[6]` = `4c5c5b2a`. **Offen (Fragen an den Spieler):** Reihenfolge, wenn man zuerst zu Leo geht (heute lernt man den Rabenruf
   sofort, Lauras Hinweis auf Leo passt dann nicht mehr) – Vorschlag: Reihenfolge erzwingen oder die Hinweise in die Folge-Ereignisse `zuLeo`/`zuMutter` verlegen; und ob Berchtesgaden im
   Finale dem Kaiser gehören soll (heute Startstadt des Spielers).
+- **Kapitel VI und Finale, dritte Rückmeldung des Spielers (27.12.2026 spät):** (1) **Reihenfolge erzwungen** (Laura → Leo → Tobis Mutter; `after` an `leo`/`zuMutter`/`mutter`, Abfuhren
+  `leoWeg`/`mutterWeg` mit `rep:1`, Ziel „Laura“ über `leoZiel` nur einmal). Sätze von Claude, noch abzusegnen: Leo „Haut ab. Erst die Wurzeln, dann die Raben. Laura, Insel, Königssee.“,
+  Tobis Mutter „Ihr riecht nicht nach Raben. Kommt wieder, wenn Leo mit euch fertig ist.“ (2) **Karte geöffnet** (neuer Missionsschlüssel `oeffne:[[x,y],…]` in Weltkoordinaten, macht
+  einzelne Wald-/Felsfelder zu Erde): `[32,58]` Nordostecke des Sees, `[32,62]`,`[31,63]` Ostufer, `[22,69]` Südwestecke, `[11,67]`,`[12,68]` vom Zauberwald nach Süden. Damit Rundweg um
+  den Königssee und vom Zauberwald geradewegs zum Seeende (22 Schritte; vorher nur über das Gebirge im Osten). (3) **Tobis Mutter ganz im Südosten** (`at:[44,73]`, Ende des Schneefelds),
+  die Ritter von Tag 8 stehen direkt vor ihr (`[43,73]`). Leo bleibt an der Blaueisalm. (4) **Ziele decken nichts mehr auf** (`goalAt` entfernt); Laura sagt „zu Leo, südlich vom
+  Zauberwald“, Ziel „Suche Leo südlich vom Zauberwald“. (5) **Beschreibung** berichtigt: vor tausend Jahren war nur die Uralte dabei („… die drei Lehrmeisterinnen, die die alten Zauber
+  noch können, mit denen er einst eingeschläfert wurde“). `CAMP_FP2[6]` = `1be484d2`. (6) **Finale: Berchtesgaden gehört dem Kaiser** (Startstadt des Kaisers, er baut und wirbt
+  uneingeschränkt; Olivier steht mit festen Fähigkeiten und 27 Rittern/18 Schützen als Wache darin). Lina startet im Zauberwald (Taverne, Magiergilde, Besatzung), Fenja daneben, Zuzanne
+  und Juli bei der Schönen Au. Bad Reichenhall bleibt neutral mit derselben Besatzung (`garX:0` + `garAdd`). `CAMP_FP2[7]` = `ae0ac39d`. Nebenbei: Helden mit vorgegebenen Zaubern (`sp`)
+  bekommen so viel Wissen, dass das Mana für alle hintereinander reicht (David ohne mitgebrachte Entwicklung hatte nur 20 von 30). **Finale noch nicht neu gemessen und nie probegespielt.**
+  (7) Drei Erzählbilder in Auftrag (`n35`–`n37`: Laura, Leo und Tobis Mutter lehren David und Julebär).
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm

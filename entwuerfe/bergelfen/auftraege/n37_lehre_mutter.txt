@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das beigefügte Erzählbild desselben Spiels (das letzte Bild): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen am Königssee.
+
+Die beigefügten Bilder: 1. Porträt der Lehrmeisterin – GENAU diese Frau (Gesicht, Haare, Kleidung). 2. Porträt von David, einem jungen Magier – GENAU diese Figur. 3. Porträt von Julebär, seinem älteren Begleiter, einem Druiden – GENAU diese Figur. 4. Ein Erzählbild des Spiels, auf dem David und Julebär schon zu sehen sind: so sehen die beiden in ganzer Figur aus, und so ist der Malstil.
+
+Motiv: Tobis Mutter, die uralte Elfe, die den „Bergschlaf“ hütet, bringt David und Julebär diesen Zauber bei. Ein Schneefeld hoch oben im Gebirge, auf dem auch im Sommer noch Schnee liegt, dahinter schroffe Gipfel und tief unten der Königssee. Tobis Mutter steht aufrecht und würdevoll vor den beiden und hebt eine Hand; aus ihrer Handfläche steigt ein blasser, silberweißer NEBEL mit einem kleinen leuchtenden SICHELMOND darin auf – der Schlafzauber. David steht verlegen und mit rotem Kopf vor ihr, eine Hand am Hinterkopf, und sieht staunend auf den Nebel. Julebär steht daneben und gähnt hinter vorgehaltener Hand, weil der Zauber schon wirkt. Kühles, klares Abendlicht, erste Sterne. Keine weiteren Figuren.
+
+Bilder:
+1. raben_lehre_mutter_a — alle drei in halber Figur, Tobis Mutter links, der Nebel mit dem Sichelmond in der Bildmitte.
+2. raben_lehre_mutter_b — weiter gefasst: das Schneefeld, die drei Figuren kleiner, Gipfel und der See in der Tiefe.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

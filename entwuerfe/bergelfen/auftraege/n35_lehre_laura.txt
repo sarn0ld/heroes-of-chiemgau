@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das beigefügte Erzählbild desselben Spiels (das letzte Bild): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen am Königssee.
+
+Die beigefügten Bilder: 1. Porträt der Lehrmeisterin – GENAU diese Frau (Gesicht, Haare, Kleidung). 2. Porträt von David, einem jungen Magier – GENAU diese Figur. 3. Porträt von Julebär, seinem älteren Begleiter, einem Druiden – GENAU diese Figur. 4. Ein Erzählbild des Spiels, auf dem David und Julebär schon zu sehen sind: so sehen die beiden in ganzer Figur aus, und so ist der Malstil.
+
+Motiv: Laura, die Heilerin von der Insel im Königssee, bringt David und Julebär den Zauber „Wurzelgriff“ bei. Eine kleine grüne Insel mitten im türkisgrünen See, ringsum steile Felswände. Alle drei sitzen im Gras. Laura hat eine Hand flach auf den Boden gelegt; um ihre Hand wachsen feine, grün schimmernde WURZELN aus der Erde und winden sich sanft nach oben. David macht es ihr nach, konzentriert, vor seiner Hand hebt sich eine erste dünne Wurzel. Julebär sitzt daneben und sieht aufmerksam zu, um seinen Finger hat sich schon eine kleine Wurzel gewickelt. Am Ufer liegt ein Holzboot. Freundliches Nachmittagslicht, ruhige Stimmung. Keine weiteren Figuren.
+
+Bilder:
+1. raben_lehre_laura_a — die drei im Halbkreis von vorn, Laura in der Mitte, die leuchtenden Wurzeln groß im Vordergrund.
+2. raben_lehre_laura_b — von schräg oben und etwas weiter gefasst: die kleine Insel mit den drei Sitzenden, See und Felswände ringsum.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
