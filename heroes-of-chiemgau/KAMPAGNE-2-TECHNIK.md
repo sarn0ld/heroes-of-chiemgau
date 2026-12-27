@@ -472,6 +472,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   ohne Gegenwehr gemessen (`q64.js` im Scratch) greift Roland an Tag 6, Turpin an Tag 12 (Hallein Tag 9), Roland an Tag 14 und im Schlussangriff Turpin an Tag 19 bzw. über Hallein
   später, Roland an Tag 20 an. Angezeigte Stärken: 26 800 · 40 900 · 44 000 · 2×53 000, Olivier 44 200. Der Kaiser selbst behält seine ausgelosten Fähigkeiten. Test „raben: Kapitel V –
   die Paladine haben feste Fähigkeiten …“ (schlägt auf dem alten Stand an).
+- **Kapitel V, erster Durchlauf mit festen Paladinen (27.12.2026, Stand 9a19175): Sieg an Tag 22, Urteil des Spielers „deutlicher Unterschied, Schwierigkeit gut so“.** Alle Paladin-Kämpfe
+  im Freien, keiner an Salzburg: Tag 5 Roland greift Paracelsus am Weg an (26 800 gegen 40 800, Rest 35 500) · Tag 11 Paracelsus schlägt Turpin (58 700 gegen 40 900, Rest 47 500) · Tag 13
+  schlägt Roland (62 300 gegen 43 600, Rest 46 000) · Tag 18 Turpin greift an (52 600 gegen 73 900, Rest 57 700) · Tag 19 Paracelsus schlägt Roland (64 800 gegen 52 600, Rest 31 300) ·
+  Tag 20 schlägt Olivier (43 400 gegen 41 900, Rest 11 300), Berchtesgaden genommen – am Ende alle vier Städte. Verluste je Kampf 13–26 %, nur bei knappem Verhältnis (1,2 : 1) 52 %.
+  14 800 Gold und volle Kasernen blieben übrig. Wellenstärken bleiben, wie sie sind.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
