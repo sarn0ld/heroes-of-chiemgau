@@ -466,6 +466,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   gewinnt das Heer des Spielers (48 646) 1 von 24, gegen frisch ausgeloste Rolands gleicher angezeigter Stärke 3 bis 5 von 8. Die Aussage „der Spieler kämpft schlechter als der
   Computer“ im Eintrag darüber stimmt so nicht – sie verglich mit Durchschnitts-Paladinen. **Vorschlag an den Spieler (offen): feste Fähigkeiten je Paladin**, damit jede Welle in
   jedem Spiel gleich stark ist; danach Wellenstärken neu eichen.
+- **Kapitel V: feste Fähigkeiten und Werte für die Paladine (27.12.2026, Entscheidung des Spielers: nur Führung und Wirkungsloses, Truppen unverändert).** Missionsschlüssel
+  `fest:{wer:[Roland, Olivier, Erzbischof Turpin],sk:{fuehrung:3,landbesitz:3,aufklaerung:3},werte:{9:[5,6,1,2],10:[5,7,1,2]}}`, angewendet von `campFest(h,M)` in `campSetup`
+  (nach den Aufstiegen) und in `campLos` (neu angetretene Paladine). Angriff/Verteidigung sind der Durchschnitt der bisher ausgelosten Werte. Ohne Logistik laufen alle gleich schnell:
+  ohne Gegenwehr gemessen (`q64.js` im Scratch) greift Roland an Tag 6, Turpin an Tag 12 (Hallein Tag 9), Roland an Tag 14 und im Schlussangriff Turpin an Tag 19 bzw. über Hallein
+  später, Roland an Tag 20 an. Angezeigte Stärken: 26 800 · 40 900 · 44 000 · 2×53 000, Olivier 44 200. Der Kaiser selbst behält seine ausgelosten Fähigkeiten. Test „raben: Kapitel V –
+  die Paladine haben feste Fähigkeiten …“ (schlägt auf dem alten Stand an).
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
