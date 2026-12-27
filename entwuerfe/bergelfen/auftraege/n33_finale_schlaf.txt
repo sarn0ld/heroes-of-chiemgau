@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen.
+
+Die beigefügten Bilder: Das erste zeigt das Walserfeld mit dem dürren Birnbaum, an dem der Schild des Kaisers hängt – DIESER Schauplatz und Malstil. Das zweite ist das Porträt des Kaisers (langer weißer Bart, goldene Reifkrone, purpurroter Mantel mit Goldborte) – GENAU dieser Mann. Das dritte zeigt den Knappen (hagerer, sehr alter Mann, runde Filzkappe, schlichte EINFARBIG rote fränkische Tunika mit Borten – KEIN Wappen, kein Adler –, blaugrauer Mantel mit Scheibenfibel, Kerbholz, kleine Laterne, ein Rabe) – GENAU dieser Mann.
+
+Motiv: Die Schlacht ist vorbei, der Kaiser schläft wieder ein. Er ist am Fuß des Birnbaums niedergesunken, lehnt mit dem Rücken am Stamm, die Augen fallen ihm zu, das Schwert ist ihm aus der Hand geglitten und liegt im Gras. Der Knappe kniet neben ihm und zieht ihm behutsam den purpurnen Mantel über die Schultern wie eine Decke; die Laterne steht daneben. Der Birnbaum trägt die ersten zarten grünen Blätter und ein paar weiße Blüten; der Schild hängt noch am Ast. Am hellen Abendhimmel ziehen Raben in ruhigem Kreis – man kann sie zählen, es sind etwa zwei Dutzend. Ein Rabe sitzt auf dem Schild. Warmes, friedliches Licht nach dem Gewitter. Keine Krieger, keine Kampfhandlung.
+
+Bilder:
+1. raben_schlaf_a — Kaiser und Knappe in halber Figur groß im Bild unter dem Baum, die Raben oben am Himmel.
+2. raben_schlaf_b — weiter gefasst: der ganze Birnbaum mit den ersten Blättern, darunter klein der schlafende Kaiser und der Knappe, weiter Himmel mit dem Rabenkreis.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

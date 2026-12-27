@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen.
+
+Die beigefügten Bilder: Das erste zeigt das Walserfeld mit dem dürren Birnbaum, an dem der Schild des Kaisers hängt, und dem Heer – DIESER Schauplatz und Malstil. Das zweite ist das Porträt des Kaisers (langer weißer Bart, goldene Reifkrone, purpurroter Mantel mit Goldborte, Schwert) – GENAU dieser Mann. Das dritte zeigt, wie ein Rabenschwarm in diesem Spiel gemalt ist.
+
+Motiv: Der Höhepunkt der letzten Schlacht. Der Kaiser steht mitten auf dem Feld neben dem kahlen Birnbaum. Aus dem Boden sind dicke, knorrige WURZELN gewachsen und halten seine Beine und seinen Schwertarm fest umschlungen. Über ihm ist der HIMMEL SCHWARZ VOR FLÜGELN: Hunderte Raben kreisen in einem gewaltigen Wirbel, einzelne stoßen herab, Federn fallen. Der Kaiser hat den Kopf in den Nacken gelegt und sieht hinauf – nicht zornig, sondern staunend, fast ergriffen: zum ersten Mal sieht er die Raben selbst. Durch den Schwarm bricht fahles Licht. Im Hintergrund klein und unscharf die erstarrten Heere beider Seiten. Keine weiteren Hauptfiguren.
+
+Bilder:
+1. raben_himmel_a — der Kaiser groß in halber Figur von schräg unten gesehen, über ihm der Rabenwirbel, die Wurzeln um Arm und Hüfte.
+2. raben_himmel_b — weiter gefasst: der Kaiser als ganze Figur klein unter dem riesigen Rabenwirbel, der den Großteil des Bildes füllt, daneben der Birnbaum mit dem Schild.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

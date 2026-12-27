@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen.
+
+Die beigefügten Bilder: Das erste ist das Porträt von David, einem jungen Helden – GENAU diese Figur (Gesicht, Haare, Kleidung). Das zweite ist das Porträt von Julebär, seinem Lehrer und Begleiter – GENAU diese Figur. Das dritte zeigt den Malstil der Erzählbilder (nur der Stil; Motiv NICHT übernehmen).
+
+Motiv: David hat die drei Zauber gelernt, mit denen der erwachte Kaiser wieder eingeschläfert werden kann. Abend am Ufer des Königssees, steile Felswände spiegeln sich im dunkelgrünen Wasser, ein Holzboot liegt am Kiesstrand. David steht aufrecht und hält die offenen Hände vor sich; darüber schweben drei kleine leuchtende Zauberzeichen nebeneinander: links eine grün glimmende WURZEL, die sich windet, in der Mitte eine schwarze RABENFEDER mit silbernem Schimmer, rechts ein blasser, silberweißer SICHELMOND mit feinem Nebel (der Schlaf). Julebär steht neben ihm, die Arme verschränkt, und nickt anerkennend. Das Licht der drei Zeichen fällt auf beide Gesichter. Keine weiteren Figuren, keine Schrift.
+
+Bilder:
+1. raben_dreizauber_a — beide in halber Figur von vorn, die drei Zeichen groß und klar in der Bildmitte, der See dahinter.
+2. raben_dreizauber_b — von der Seite und etwas weiter gefasst: David am Ufer, Julebär einen Schritt hinter ihm, See und Felswände nehmen die obere Bildhälfte ein.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

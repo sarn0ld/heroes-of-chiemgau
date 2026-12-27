@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen.
+
+Die beigefügten Bilder: Das erste ist das Porträt des Holzfällers Juli – GENAU dieser Mann (Gesicht, Bart, Hut, Kleidung) soll im Bild sein, mit einer gewöhnlichen Holzfälleraxt mit GERADEM Stiel. Das zweite zeigt ein Sägewerk, wie es im Spiel aussieht (Blockhaus mit Wasserrad und Sägegatter). Das dritte zeigt den Untersberg mit dichtem altem Wald und kreisenden Raben sowie den Malstil.
+
+Motiv: Der Bannwald ist gefallen. Juli steht müde, aber zufrieden auf einem hohen Stapel frisch geschlagener Stämme, die Axt geschultert, und wischt sich die Stirn. Um ihn eine weite, frisch gerodete Lichtung voller Baumstümpfe und Sägespäne; mehrere Sägewerke arbeiten, Wasserräder drehen sich, Rauch und Staub steigen auf, Fuhrwerke mit Stämmen fahren ab. Am Rand der Lichtung fliegt ein kleiner Schwarm schwarzer Raben auf und davon. Weit hinten, über dem verbliebenen Wald, steht dunkel und unberührt der Untersberg als breiter Tafelberg, bis an die Felswände dicht und uralt bewaldet – dorthin geht sein Blick. Spätes Nachmittagslicht. Stimmung: getane Arbeit und eine leise Ahnung, dass das nicht gut ausgeht.
+
+Bilder:
+1. raben_bannwald_a — Juli groß links im Vordergrund auf dem Holzstapel von schräg hinten, er blickt über die Rodung zum fernen Untersberg.
+2. raben_bannwald_b — weiter Blick über die Rodung mit den Sägewerken, Juli kleiner in der Bildmitte auf dem Holzstapel, die auffliegenden Raben und der Untersberg oben im Bild.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

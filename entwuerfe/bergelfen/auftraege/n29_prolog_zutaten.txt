@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung, Schauplatz sind die Berchtesgadener Alpen.
+
+Die beigefügten Bilder: Das erste ist das Porträt des Alchemisten Paracelsus – GENAU dieser Mann (Gesicht, Bart, rotes Barett mit Feder, Pelzkragen, Kleidung, Amulett) soll im Bild sein. Das zweite zeigt den Untersberg und den Malstil der Erzählbilder.
+
+Motiv: Paracelsus hat seine drei Zutaten beisammen und probiert die Tinktur aus. Er kniet abends an einem kleinen Feuer auf einer Alm, vor sich einen flachen Stein als Werkbank. Darauf liegen deutlich erkennbar die drei Zutaten: ein GAMSBART (ein dunkles Haarbüschel mit hellen Spitzen, wie am Trachtenhut), eine blaue ENZIANBLÜTE mit ihrer knorrigen gelben Wurzel und ein Brocken rot-weißer UNTERSBERGER MARMOR. In der Hand hält er ein kleines Glasfläschchen mit grün leuchtender Tinktur, aus dem gerade ein Tropfen fällt – auf einen runden Kieselstein, dem davon ein kleiner weißer Bart wächst. Paracelsus betrachtet das staunend und nachdenklich. Im Hintergrund in der Dämmerung der Untersberg als breiter Tafelberg. Mörser, Stößel, ein aufgeschlagenes Notizbuch mit Zeichnungen (keine lesbare Schrift), ein offener Brief mit einem roten Wachssiegel, das einen ACHTZACKIGEN STERN zeigt.
+
+Bilder:
+1. raben_zutaten_a — Paracelsus in halber Figur von schräg vorn, der bärtige Kieselstein und die drei Zutaten groß im Vordergrund.
+2. raben_zutaten_b — etwas weiter gefasst von der Seite: Feuer, Werkstein, Paracelsus, dahinter groß der Untersberg im Abendlicht.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
