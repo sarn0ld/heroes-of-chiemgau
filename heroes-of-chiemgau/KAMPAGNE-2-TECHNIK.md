@@ -501,6 +501,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   und Juli bei der Schönen Au. Bad Reichenhall bleibt neutral mit derselben Besatzung (`garX:0` + `garAdd`). `CAMP_FP2[7]` = `ae0ac39d`. Nebenbei: Helden mit vorgegebenen Zaubern (`sp`)
   bekommen so viel Wissen, dass das Mana für alle hintereinander reicht (David ohne mitgebrachte Entwicklung hatte nur 20 von 30). **Finale noch nicht neu gemessen und nie probegespielt.**
   (7) Drei Erzählbilder in Auftrag (`n35`–`n37`: Laura, Leo und Tobis Mutter lehren David und Julebär).
+- **Kapitel VI, vierte Rückmeldung (27.12.2026 nachts):** Leo sagt vor Laura nur „Haut ab.“ (kein Hinweis, kein Ziel). **Gelehrt wird nur, wenn David und Julebär beide in der Nähe sind**
+  (`beide:4`/`allein:4` in `campMatch`, `campBeide`: alle `must`-Helden im Umkreis 4 um den Ort – bei Laura reicht der Anleger am Ufer; in Messungen `UI.sim` immer erfüllt); sonst
+  „Wo ist der andere? Ich erkläre das nicht zweimal.“ (vom Spieler gutgeheißen). Die Ritter von Tag 8 stehen nicht mehr vor Tobis Mutter, sondern an den beiden Zugängen zum Schneefeld
+  (`[44,64]` Engstelle von Norden, `[38,70]` von Westen; zusammen sperren sie den Weg, Test). Am Start liegt der Magische Pfeil, der Blitzschlag an der Gotzenalm. Lehr-Bilder gewählt:
+  Laura 1, Leo 1, Tobis Mutter 2. **Mehr Verstecktes:** sechs stärkere Wächter (je rund 4 000: Haberfeldtreiber am Blitzschlag, Schemen am Inferno, Spinnen an der Nordostecke des Sees,
+  Wölfe an der Südwestecke, Tatzelwürmer im Schneefeld, Oger im Schneewinkel hinter der Blaueisalm), zwei bewachte Artefakte (Helm der Weisheit, Schild der Wacht), vier Truhen. Dichte
+  danach je 100 begehbare Felder: Gegner 6,3 (vorher 5,2; andere Kapitel 3,4–5,9), Truhen 1,9 (1,3; sonst 0,4–1,9), Artefakte 0,9 (0,6; sonst 0,3–1,0). `CAMP_FP2[6]` = `f9060e84`.
+  Offen: Tobis Mutters Abfuhr (Vorschläge beim Spieler), ob die Wochen-Ritter ganz entfallen.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
