@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder: Das erste ist das bisherige Bild dieser Szene – GENAU dieser Bildaufbau, diese Figuren, dieses Licht und diese Stimmung sollen bleiben: der Kaiser (langer weißer Bart, goldene Reifkrone, purpurroter Mantel) ist am Fuß des Birnbaums eingeschlafen, der Knappe (alter Mann mit Filzkappe, einfarbig rote Tunika, blaugrauer Mantel) deckt ihn mit dem Mantel zu, die Laterne steht daneben, das Schwert liegt im Gras, am Abendhimmel kreisen etwa zwei Dutzend Raben, der Birnbaum trägt erste Blätter. Das zweite Bild zeigt denselben Birnbaum mit dem Schild des Kaisers in einem anderen Bild des Spiels – SO sieht der Schild aus.
+
+EINZIGE ÄNDERUNG, der Schild am Baum: Im bisherigen Bild ist ein schwarzer Rabe als Wappen auf den Schild GEMALT. Das ist falsch. Der Schild ist ein schlichter runder fränkischer Holzschild, einfarbig dunkelrot bemalt, mit eisernem Buckel in der Mitte und eisernem Randbeschlag – OHNE jedes Wappen, ohne Tier, ohne Zeichen, ohne Aufmalung, genau wie im zweiten Bild. Stattdessen sitzt ein LEBENDIGER schwarzer Rabe oben auf dem Rand des Schildes (oder auf dem Ast direkt darüber), plastisch, mit Schatten, als echter Vogel erkennbar – nicht auf die Schildfläche gemalt.
+
+Bilder:
+1. raben_schlaf_c — wie beschrieben, der lebendige Rabe sitzt oben auf dem Schildrand und schaut auf den schlafenden Kaiser hinunter.
+2. raben_schlaf_d — wie beschrieben, der Schild ganz leer und schlicht, der lebendige Rabe sitzt auf dem Ast direkt über dem Schild.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
