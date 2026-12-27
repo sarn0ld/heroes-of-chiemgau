@@ -1688,6 +1688,31 @@ T('hinweis: Fällt ein verbündeter Held im Computerzug, erscheint sofort eine M
   a.army=emptyArmy();a.army[0]={t:'spear',n:1};e.army=emptyArmy();e.army[0]={t:'seraph',n:5};await battle(side('hero',e),side('hero',a));await sleep(200);
   return {t:[...document.querySelectorAll('.toast')].map(x=>x.innerText).join(' | '),gone:!G.heroes.includes(a)}})()`);
  ok(r.gone,'Held nicht gefallen');ok(/wurde von .* besiegt/.test(r.t),'keine Meldung: '+r.t)});
+T('kampf: Held verteidigt in eigener Stadt mit Zitadelle mit +3 Verteidigung wie die Garnison – nicht im Freien, nicht ohne Zitadelle, nicht als Angreifer',async pg=>{
+ const r=await pg.evaluate(async()=>{__start({players:[{ai:false,fac:'kingdom',hero:'Arne',name:'Arne'},{ai:true,fac:'covenant'},{ai:true,fac:'stronghold'}]});UI.autoplay=true;G.day=40;/* Schonfrist der Städte vorbei */G.players[0].ai=true;/* wie in Abwesenheit: niemand steuert, jeder Kampf rechnet sofort durch */
+  const h=__h(),e=G.heroes.find(x=>x.owner===1),t=__myTown(),ti=idx(t.x,t.y),frei=[];for(let i=0;i<G.W*G.H&&frei.length<2;i++)if(TER[G.terr[i]].p&&!objAt(i)&&!heroAt(i)&&Math.abs(i%G.W-t.x)>3)frei.push(i);
+  const hin=(x,i)=>{x.x=i%G.W;x.y=(i/G.W)|0},arm=()=>{h.army=emptyArmy();h.army[0]={t:'dragon',n:20};h.army[1]={t:'spear',n:30};e.army=emptyArmy();e.army[0]={t:'skel',n:3};e.army[1]={t:'bow',n:2}};
+  /* Zuschlag einer Seite = sDef ohne Zauber und ohne „Verteidigen“ minus Grundwert von Einheit und Held, über alle Trupps (muss für alle gleich sein) */
+  const plus=si=>{const sd=C.sides[si];return [...new Set(C.stacks.filter(s=>s.side===si).map(s=>sDef({side:si,t:s.t,buffs:{},defending:false})-U[s.t].def-(sd.hero?hstat(sd.hero,'def'):0)))].join()};
+  const probe=async(a,d)=>{C=null;await combat(a,d);G.mode='map';return plus(0)+'/'+plus(1)},out={};
+  arm();t.gar=emptyArmy();t.b.citadel=1;hin(h,ti);hin(e,frei[0]);
+  out.stadt=await probe(side('hero',e),side('hero',h));out.art=C.sides[1].kind+','+(sideFac(1)===h.f)+','+(C.sides[1].town===undefined)+','+(battleSide(C.sides[1])[0]);
+  delete t.b.citadel;out.ohne=await probe(side('hero',e),side('hero',h));t.b.citadel=1;
+  out.angreifer=await probe(side('hero',h),side('hero',e));/* greift aus der Stadt heraus an */
+  t.owner=1;out.fremd=await probe(side('hero',e),side('hero',h));/* Stadt gehört dem Feind */
+  G.players[0].team=7;G.players[2].team=7;t.owner=2;out.verbuendet=await probe(side('hero',e),side('hero',h));delete G.players[0].team;delete G.players[2].team;
+  out.dritter=await probe(side('hero',e),side('hero',h));/* Stadt eines Dritten, der kein Verbündeter ist */t.owner=0;
+  hin(h,frei[1]);out.freiesFeld=await probe(side('hero',e),side('hero',h));
+  t.gar[0]={t:'spear',n:10};out.garnison=await probe(side('hero',e),side('town',t));delete t.b.citadel;out.garnisonOhne=await probe(side('hero',e),side('town',t));t.b.citadel=1;t.gar=emptyArmy();
+  /* echter Ablauf: der Computerheld läuft in die Stadt, in der der Held steht (moveHero → battle → combat) */
+  arm();hin(h,ti);let nb=-1;for(const [dx,dy] of D8){const j=idx(t.x+dx,t.y+dy);if(inMap(t.x+dx,t.y+dy)&&TER[G.terr[j]].p&&!objAt(j)&&!heroAt(j)){nb=j;break}}hin(e,nb);e.mp=9999;G.blog=[];
+  await moveHero(e,[ti]);const b=G.blog[G.blog.length-1]||{};
+  out.zug=plus(0)+'/'+plus(1);out.zugWer=(C.sides[1].hero===h)+','+G.heroes.includes(h)+','+G.heroes.includes(e)+','+t.owner+','+G.blog.length+','+(b.b||[])[0]+','+b.w;out.nb=nb;return out});
+ ok(r.nb>=0,'kein freies Feld neben der Stadt');
+ eq(r.stadt,'0/3','Held in eigener Stadt mit Zitadelle (Angreifer/Verteidiger)');eq(r.art,'hero,true,true,held','Seite des Helden bleibt eine Heldenseite');
+ eq(r.ohne,'0/0','Stadt ohne Zitadelle');eq(r.angreifer,'0/0','Angriff aus der Stadt heraus');eq(r.fremd,'0/0','Held auf feindlicher Stadt');eq(r.verbuendet,'0/3','Held in verbündeter Stadt');eq(r.dritter,'0/0','Stadt eines Dritten');
+ eq(r.freiesFeld,'0/0','Held im Freien');eq(r.garnison,'0/3','Garnison mit Zitadelle');eq(r.garnisonOhne,'0/0','Garnison ohne Zitadelle');
+ eq(r.zug,'0/3','echter Angriff auf den Helden in der Stadt');eq(r.zugWer,'true,true,false,0,1,held,1','Ablauf: Verteidiger gewinnt, Stadt bleibt, ein Kampf Held gegen Held')},{timeout:60000});
 T('kampf: besiegter Held flieht in die Taverne, der Sieger erbeutet die Hälfte der Artefakte',async pg=>{
  const r=await pg.evaluate(async()=>{__start();UI.autoplay=true;const a=__h(),e=G.heroes.find(h=>h.owner===1);a.army=emptyArmy();a.army[0]={t:'spear',n:1};a.arts=['boots','crown','sword'].filter(x=>ART[x]);const n0=a.arts.length,lv=a.level;
   e.army=emptyArmy();e.army[0]={t:'dragon',n:20};const e0=e.arts.length;G.players[0].ai=true;/* wie in Abwesenheit: niemand steuert */await battle(side('hero',e),side('hero',a));G.players[0].ai=false;
