@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind SYMBOLE für eine Kapitelliste: ein einzelnes Motiv, freigestellt auf vollständig TRANSPARENTEM Hintergrund (kein Boden, keine Szene, kein Rahmen, keine Schrift), das Motiv füllt das Quadrat gut aus und ist auch klein (56 Pixel) noch klar zu erkennen. Stil GENAU wie das erste beigefügte Bild (zwei Bierkrüge, das Symbol eines anderen Kapitels): satte, warme Farben, kräftige dunkle Umrisslinie, plastisch gemalt wie ein Spiel-Icon.
+
+Das zweite beigefügte Bild zeigt die Szene, um die es geht: der dürre Birnbaum auf dem Walserfeld, an dem der Schild des Kaisers hängt.
+
+Motiv: der DÜRRE BIRNBAUM als Symbol der letzten Schlacht – ein knorriger, kahler Baum mit wenigen Ästen, an einem Ast hängt ein runder, schlicht dunkelroter fränkischer Holzschild mit eisernem Buckel (ohne Wappen, ohne Zeichen). Auf einem Ast sitzt ein schwarzer Rabe.
+
+Bilder:
+1. raben_symbol_birnbaum_a — der Baum kahl und dunkel, Schild und Rabe groß und deutlich.
+2. raben_symbol_birnbaum_b — derselbe Baum, an zwei Zweigen treiben schon die ersten grünen Blätter und eine weiße Blüte; Schild und Rabe wie oben.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
