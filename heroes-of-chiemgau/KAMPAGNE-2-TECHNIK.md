@@ -481,6 +481,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Berchtesgaden 240 Ritter + 160 Schützen des Berges (172 700 statt 22 900). Zauberwald und Schöne Au bleiben neutrale Elfenstädte (im Finale gehören alle drei Elfenorte den Elfen;
   Nachfrage des Spielers), ihre Elfen-Besatzung ist 25-fach (`garX:25`, rund 125 000), und sie haben einen eigenen Hinweis (`zuText` je Stadt: „die Elfen haben die Tore geschlossen“,
   Satz von Claude, noch abzusegnen) statt „hier herrscht jetzt der Kaiser“. Alle drei bleiben verschlossen (`zu`) – am Ablauf ändert sich nichts. Test angepasst.
+- **Kapitel VI, zweite Rückmeldung des Spielers (27.12.2026 abends):** (1) **Fehler „Der Anleger ist belegt“:** die Insel Christlieger hat drei Felder (Anleger, Bildstock, Landefeld); Laura
+  wich vom Feld des Bildstocks aufs Landefeld aus. Jetzt `clear:[{name:'Insel Christlieger'}]` – Laura steht an der Stelle des Bildstocks, das Landefeld ist frei (Test prüft beide Anleger).
+  (2) **Lehrmeisterinnen als Heldenmarken in Grün** (`lehreMarke`, `LEHRE_FARBE`, Porträt aus `img/helden`, geladen in `loadGameImgs`). (3) Leo heißt **„die Rabenruferin“** (Ort und
+  Heldenbeschreibung; dort „die Rabenruferin, eine Zauberin …“, weil `perksOf` die Klasse am Wort „Zauber“ erkennt). (4) **Leo an der Blaueisalm** (`at:[9,56]`, Sackgasse südlich des
+  Zauberwalds; die Ritter von Tag 15 stehen am Eingang `[9,54]`). (5) **Tobis Mutter an der Gotzenalm** (`at:[38,67]`, vom Schneefeld aus nicht zu sehen; zwei Zugänge: unter den Schuhen am
+  Höhlenbären vorbei, von Süden übers Schneefeld). `CAMP_FP2[6]` = `4c5c5b2a`. **Offen (Fragen an den Spieler):** Reihenfolge, wenn man zuerst zu Leo geht (heute lernt man den Rabenruf
+  sofort, Lauras Hinweis auf Leo passt dann nicht mehr) – Vorschlag: Reihenfolge erzwingen oder die Hinweise in die Folge-Ereignisse `zuLeo`/`zuMutter` verlegen; und ob Berchtesgaden im
+  Finale dem Kaiser gehören soll (heute Startstadt des Spielers).
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
