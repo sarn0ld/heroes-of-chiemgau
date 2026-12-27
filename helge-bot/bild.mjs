@@ -41,12 +41,21 @@ function ausGedaechtnis(q,L){const w=norm(q).split(' ').filter(x=>x.length>2&&!F
   for(const e of (L||[]).slice().reverse()){const x=String(e&&e.x||e),n=norm(x).split(' ');
     if(w.every(a=>n.some(b=>a===b||a.length>5&&b.length>5&&abstand(a,b,1)<=1))){const b=bildIn(x,null,/^held$/)||bildIn(x,null,DAVOR);if(b)return b}}
   return null}
-export function bildFuer(frage,verlauf,I,gedaechtnis){const w=bildWunsch(frage);if(!w)return null;const q=String(frage);
+/* „Schick ein Bild von einem Boss“: irgendeiner davon (Merkzettel 27.12.); test.mjs prüft die Liste am Spiel */
+export const BOSSE=['Bergriese','Wilde Jagd','Seedrache','Kasermandl'];
+/* Gibt es nicht („Bergdrache“): die Einheit mit dem längsten gleichen Wortende, bei Gleichstand ein Boss */
+function aehnlich(q){let best=null,l=5;for(const w0 of norm(q).split(' ')){if(w0.length<8)continue;for(const w of new Set([w0,...['n','s','en','es'].filter(e=>w0.endsWith(e)).map(e=>w0.slice(0,-e.length))]))for(const b of BILDER){if(b.a!=='einheit')continue;const n=norm(b.n);let i=0;while(i<n.length&&i<w.length&&n[n.length-1-i]===w[w.length-1-i])i++;
+  if(i>l||i===l&&i>5&&BOSSE.includes(b.n)&&!BOSSE.includes(best.n)){l=i;best=Object.assign({},b,{statt:w0})}}}return best}
+/* „Ich meine einen Bergdrachen oder so“ direkt nach einer Bildbitte ist noch dieselbe Bitte */
+export const bildNachfrage=(q,verlauf)=>{const v=(verlauf||[]).slice(-1)[0];return !!v&&/^(?:nein|ne|nee|nö)?[\s,.!]*ich mein/i.test(String(q||''))&&bildWunsch(v.q)==='sicher'};
+export function bildFuer(frage,verlauf,I,gedaechtnis){if(bildNachfrage(frage,verlauf))frage='Bild von '+frage;const w=bildWunsch(frage);if(!w)return null;const q=String(frage);
   const vb=volksBau(q);let b=vb&&vb.a==='gebaeude'?vb:stadtVolk(q,I)||vb||bildIn(q,I);if(b)return b;
   b=ausGedaechtnis(q,gedaechtnis);if(b)return b;
+  if(/(?:^|[^\p{L}])(?:boss(?:e|es|en)?|endgegner[ns]?)(?![\p{L}])/iu.test(q)){const L=BILDER.filter(x=>BOSSE.includes(x.n));if(L.length)return L[Math.floor(Math.random()*L.length)]}
   if(/(?:^|[^\p{L}])(?:dich|dir|du aus|siehst du|schaust du|selfie)(?![\p{L}])/iu.test(q)&&!/kannst du|könntest du/i.test(q))return BILDER.find(x=>x.n==='Helge')||null;
   /* anderes Wort dafür („Wehrwolf“, „Kini“): Name, dessen Wörter alle zu den Synonymen gehören */
   const S=synonyme(q);if(S.size){let best=null;for(const x of BILDER){const W=woerter(x.n);if(W.length&&W.every(y=>S.has(y))&&(!best||W.length>woerter(best.n).length))best=x}if(best)return best}
+  b=aehnlich(q);if(b)return b;
   /* „ein Bild von ihm“: zuletzt Genanntes, erst in der Frage, dann in der Antwort */
   if(/(?:^|[^\p{L}])(?:ihm|ihn|ihr|ihnen|er|sie|es|davon|dem|der|den|das|die)(?![\p{L}])/iu.test(q))for(const v of (verlauf||[]).slice(-3).reverse()){b=bildIn(v.q,I,DAVOR)||bildIn(v.a,null,DAVOR);if(b)return b}
   return null}

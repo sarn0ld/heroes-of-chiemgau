@@ -45,6 +45,10 @@ Von Hand geschriebene, nachgeprüfte Stücke zu den Vorbildern der Helden und zu
 
 **Aufgaben (`AUFGABEN`):** „Wo ist der Wipfel?“, „Was muss ich in Kapitel 2 machen?“ beantwortet er zuerst mit dem, was zu tun ist, wo und wer es bewacht (nur, was das Spiel selbst zeigt; Lage des Verstecks bleibt geheim). Nachfragen ohne Kapitel bleiben zwei Stunden beim letzten Kapitel. Ändern sich Ziele oder Wächter im Spiel, hier nachziehen.
 
+**Bilder, wenn der Name nicht passt:** „irgendein Boss“ schickt einen zufälligen (`BOSSE`), Erfundenes wie „Bergdrache“ die Einheit mit dem ähnlichsten Wortende (`aehnlich`); „Ich meine …“ nach einer Bildbitte zählt noch dazu (`bildNachfrage`).
+
+**Lebensgeschichte:** Der Kern (`HERKUNFT`) steht fest, beim Erzählen erfindet er jedes Mal etwas dazu; den Aufhänger lost der Code aus `EPISODEN` (persona.mjs) – neue einfach anhängen.
+
 ## Eigenes Gedächtnis (`erinnern.mjs`, Wunsch des Spielers, 12/2026)
 
 Was ihm Leute im Chat erzählen (Spitznamen, Insider, Vorlieben, Abmachungen), merkt Helge sich selbst: Das Modell hängt an die Antwort eine Zeile „MERKE: …“, der Code trennt sie ab und speichert sie. Keine zweite Abfrage. „Helge, merk dir: …“ wird auch gespeichert, wenn das Modell die Zeile vergisst. Je Chat getrennt, höchstens 60 Einträge; mitgegeben werden alle bis 14, danach die neuesten acht und die passenden. „Was hast du dir gemerkt?“ zeigt es, „Vergiss das“, „Vergiss alles“ und „Vergiss, dass …“ löschen. Lesen für uns: `/log` → `gedaechtnis` (nur Gruppen) und `knecht` (ob die Person gemerkt ist).
