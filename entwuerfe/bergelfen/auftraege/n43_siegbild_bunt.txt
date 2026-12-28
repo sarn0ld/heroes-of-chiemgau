@@ -1,0 +1,28 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, im QUERFORMAT 3:2 (1536×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es ist das SIEGERBILD am Ende einer Kampagne: eine vollflächig gemalte Szene bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das beigefügte Siegerbild der ersten Kampagne: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, warmes Abendlicht, fröhlich, märchenhaft.
+
+Die beigefügten Bilder, in dieser Reihenfolge:
+A. Figurenblatt 1 – sechs beschriftete Porträts: Paar 1 Julebär (alter Druide im Laubmantel) und Lina (Elfe mit rotblonden Locken und roter Kapuze); Paar 2 Stefan (Barbar im Fell mit Schnurrbart) und Leo (Elfe); Paar 3 Arne (Ritter mit blonden Locken und Brille) und Laura (Elfe)
+B. Figurenblatt 2 – fünf beschriftete Porträts: Paar 4 David (Zauberer im Sternenmantel) und Fenja (tätowierte Elfe mit Katzen); Paar 5 Juli (Holzfäller im karierten Hemd) und Zuzanne (Elfe mit Brille, Pferdeschwanz und Speer); dazu Loni (Elfe mit Zopf und Bogen, allein)
+C. das Siegerbild der ersten Kampagne (Stil, Stimmung, Bildaufbau)
+D. der bisherige Entwurf dieses Siegerbilds: Schauplatz, Licht, Figuren und Aufbau gefallen (blühender Birnbaum mit dem dunkelroten runden Schild, Untersberg im Abendlicht, Rabenkreis). ABER: dort sehen sich alle fünf Paare gleich verliebt an, Kopf an Kopf – das soll anders werden, siehe unten.
+
+Die Figurenblätter sind nur Vorlagen für das Aussehen: Beschriftungen und Kästen NICHT ins Bild übernehmen. Gib dem Bildwerkzeug alle vier Vorlagen mit. GENAU diese elf Figuren mit ihren Gesichtern, Frisuren und Gewändern; die sechs Elfen haben spitze Ohren. Keine zwölfte Person, niemand doppelt.
+
+Motiv: Die Schlacht ist gewonnen. Unter dem Birnbaum, der wieder grünt und weiß blüht (am Ast der dunkelrote runde Schild ohne Wappen), feiern die fünf Freunde mit ihren Elfenfreundinnen. Jedes Paar ist deutlich beisammen, aber JEDES TUT ETWAS ANDERES – keine zwei Paare in derselben Pose, und NICHT alle sehen sich verliebt an. Die Blickrichtungen sind gemischt: manche schauen zum Betrachter, manche zu den Raben am Himmel, manche zueinander, manche zu einem anderen Paar. Es ist ein ausgelassenes Fest unter Freunden, kein Hochzeitsbild:
+- Julebär und Lina (in der Mitte): Lina liest lachend aus ihrem Buch mit den Briefen vor, Julebär schaut ihr schmunzelnd über die Schulter und zeigt mit dem Finger auf eine Stelle.
+- Stefan und Leo: Auf Leos ausgestrecktem Arm sitzt ein Rabe; Stefan beugt sich neugierig hin, der Rabe zupft an seinem Schnurrbart, Stefan zuckt lachend zurück, Leo grinst zum Betrachter.
+- Arne und Laura: Laura setzt dem verlegenen Ritter Arne einen Kranz aus Birnblüten auf die blonden Locken; er steht steif da, wird rot und schaut hilfesuchend zum Betrachter, sie lacht.
+- David und Fenja: Fenjas schwarz-weiße Katze ist David auf den Kopf geklettert; er schielt verdutzt nach oben, Fenja hält die rote Katze im Arm und lacht mit zurückgeworfenem Kopf.
+- Juli und Zuzanne: Rücken an Rücken, breit grinsend zum Betrachter, Juli reckt die Axt, Zuzanne den Speer jubelnd in die Luft.
+Loni, die Stille, lehnt etwas abseits am Baumstamm, die Arme verschränkt, und sieht mit einem kleinen zufriedenen Lächeln zu den Raben hinauf.
+Im Hintergrund das weite Walserfeld und der Untersberg im goldenen Abendlicht; hoch am Himmel ein ruhiger Kreis aus Raben.
+
+WICHTIG – Anatomie: Achte bei allen elf Figuren genau darauf, dass alles anatomisch korrekt ist. Jede Person hat genau zwei Arme und zwei Hände, jede Hand genau fünf Finger in natürlicher Länge. Hände sind richtig ausgerichtet: Daumen auf der richtigen Seite, Handflächen und Handrücken passend zur Armhaltung, keine verdrehten Handgelenke, keine Hände ohne zugehörigen Arm, keine verschmolzenen oder überzähligen Finger. Bei Umarmungen muss klar sein, wessen Arm und Hand es ist; lieber eine Hand hinter dem Rücken der anderen Figur verschwinden lassen, als sie unklar zu malen. Gesichter symmetrisch, Augen gleich groß, Proportionen von Kopf, Schultern und Armen stimmig. Prüfe das Ergebnis vor der Abgabe darauf und erzeuge das Bild neu, wenn eine Hand oder ein Arm nicht stimmt.
+
+Bilder:
+1. raben_sieg_e — zwei Reihen: vorn sitzend im Gras drei Paare, dahinter stehend zwei Paare, Loni links am Baumstamm. Alle Gesichter gut erkennbar.
+2. raben_sieg_f — eine lockere Gruppe, alle stehend oder halb sitzend, Julebär und Lina in der Mitte, Loni links am Stamm. Etwas weiter gefasst, damit alle elf mit ihren Gesten Platz haben.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
