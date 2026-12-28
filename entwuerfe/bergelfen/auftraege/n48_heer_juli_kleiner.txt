@@ -1,0 +1,17 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das ERSTE beigefügte Bild (eine Elfe im roten Kleid und ein muskulöser Holzfäller im rot-schwarz karierten Hemd stehen mit dem Rücken zum Betrachter auf einer Anhöhe und sehen ein Heer mit blauen Bannern heranziehen). Gib dem Bildwerkzeug dieses Bild als Vorlage zum Bearbeiten mit. Ergebnis als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code.
+
+Das Bild soll SO BLEIBEN, WIE ES IST: derselbe Bildaufbau, dieselbe Elfe an derselben Stelle und in derselben Größe, dasselbe Heer, derselbe Berg und Himmel, dasselbe Zelt und Holz, derselbe Malstil.
+
+Ändere NUR die Größe und die Proportionen des Holzfällers (Juli): Er ist zu groß geraten, seine Beine sind zu lang – er wirkt gestreckt wie ein Riese.
+- Mach ihn KLEINER: Er ist nur etwa einen halben Kopf größer als die Elfe neben ihm; sein Scheitel reicht nicht mehr bis an den oberen Bildrand, über ihm bleibt deutlich Himmel.
+- KÜRZERE BEINE in natürlichem Verhältnis: Beine und Oberkörper etwa gleich lang (Schritt auf halber Körperhöhe), die Hüfte liegt etwa auf Höhe der Hüfte der Elfe.
+- Er bleibt so breit und muskulös wie jetzt: breite Schultern, breiter Rücken, dicke Unterarme – ein gedrungener, bulliger Mann statt eines langen.
+- Er steht mit den Füßen auf demselben Boden wie die Elfe, gleich weit vom Betrachter entfernt.
+Kleidung und Haltung bleiben (kariertes Hemd, Hosenträger, braune Hose, Stiefel, dunkle Locken, Bart; Arme hängen, Blick zum Heer). Das zweite beigefügte Bild ist sein Porträt.
+Achte auf richtige Anatomie und natürliche Proportionen.
+
+Bilder:
+1. raben_heer_juli_c — die Überarbeitung wie beschrieben.
+2. raben_heer_juli_d — ein zweiter Versuch, Juli noch etwas kleiner (kaum größer als die Elfe).
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
