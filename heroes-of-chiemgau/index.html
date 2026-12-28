@@ -2017,6 +2017,8 @@ function drawTerrainRegion(c,X0,Y0,X1,Y1){
    for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const nx=x+dx,ny=y+dy;if(!inMap(nx,ny)||!isR(nx,ny))continue;
     if(dx&&dy&&(isR(x+dx,y)||isR(x,y+dy)))continue;if(bridgeOnly&&!isB(x,y)&&!isB(nx,ny))continue;
     c.beginPath();c.moveTo(cx,cy);c.lineTo(nx*TS+TS/2,ny*TS+TS/2);c.stroke();any=true}
+   if(bridgeOnly&&isB(x,y)){/* Brückenende an Land ohne Weg (Pflaster in Salzburg): die Bohlen bis aufs Ufer ziehen – sonst endet die Brücke mitten im Wasserfeld (Spieler 28.12.2026) */const land=(a,b)=>{if(!inMap(a,b))return false;const u=G.terr[idx(a,b)];return u!=='water'&&u!=='road'&&u!=='bridge'&&!!TER[u].p},D4=[[1,0],[-1,0],[0,1],[0,-1]],nR=D4.some(([dx,dy])=>inMap(x+dx,y+dy)&&isR(x+dx,y+dy));
+    for(const [dx,dy] of D4){if(!land(x+dx,y+dy))continue;const gx=x-dx,gy=y-dy;if(!(inMap(gx,gy)&&(isR(gx,gy)||(!nR&&land(gx,gy)))))continue;/* nur in der Richtung, in der die Brücke verläuft */if([-1,1].some(q=>{const a=x+(dx||q),b=y+(dy||q);return inMap(a,b)&&isR(a,b)}))continue;/* kommt der Weg auf dieser Seite schräg an, braucht es kein Stück geradeaus */c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+dx*TS*0.62,cy+dy*TS*0.62);c.stroke()}}
    if(!bridgeOnly||isB(x,y)){c.beginPath();c.arc(cx,cy,w/2,0,7);c.fill()}});c.filter='none'}
  c.textAlign='center';c.textBaseline='middle';
  each((x,y,i)=>{const t=G.terr[i];

@@ -652,6 +652,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Brückenenden auf Pflaster (Spieler, 28.12.2026, Salzburg):** Die Bohlen wurden nur von Feldmitte zu Feldmitte zwischen Weg- und Brückenfeldern gezeichnet; grenzt das
+  Brückenende an Pflaster ohne Weg, endete die Brücke mitten im Wasserfeld. `drawTerrainRegion` zieht die Bohlen jetzt in Laufrichtung der Brücke 0,62 Feldbreiten weit aufs Ufer, wenn
+  dort begehbares Land ohne Weg liegt und der Weg auf dieser Seite auch nicht schräg ankommt. Betroffen sind nur Brücken der Karte „Berchtesgadener Land“ (gezählt: Prolog 1, II 2,
+  III 1, IV 4 Uferstücke); auf Chiemgau, Haberer & Habsburger, Wasserburg, beiden Bergkarten und in allen Kapiteln der ersten Kampagne 0.
+- **Kapitel III bleibt, wie es ist** (Spieler nach seinem zweiten Durchgang, Sieg an Tag 26: „hat sich gut angefühlt“) – der lange ruhige Aufbau zwischen Bekanntmachung und siebtem
+  Sägewerk ist gewollt.
 - **Siegbildschirm: nur Helden, die man später wieder führt – die Taverne zählt nicht mehr (Spieler, 28.12.2026):** Patrick und Tobi standen dort, wenn man sie angeheuert hatte,
   weil sie im Finale wieder in der Taverne stehen. `campSpaeterEigen` zählt jetzt nur noch Starthelden eigener Parteien und eigene Helden späterer Kapitel. Je Kapitel können damit
   stehen: Prolog Paracelsus · I Juli · II Lina, Zuzanne, Loni, Fenja · III Zuzanne, Fenja (und Lina, falls angeheuert) · IV Sisi, Paracelsus · V niemand · VI David, Julebär ·
