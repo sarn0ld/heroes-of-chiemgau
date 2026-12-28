@@ -2601,7 +2601,7 @@ async function combat(a,d){
  const wbO=G.map==='wasserburg'?wbgObstacles(bgT,!!tw2):null;/* Wasserburg: mehr und städtische Hindernisse (Stadtkampf) */
  const no=UI.obstN||(wbO?ri(5,7):ri(1,4));C.obst=placeObst(no,!!wbO);/* UI.obstN nur für Screenshots/Tests; in Wasserburg auch an den Rändern */
  C.obstIcon={};const ocnt={};for(const o of C.obst){const pool=wbO||['fels','laubbaum','fels','tanne'],ok=pool.filter(k=>(ocnt[k]||0)<(WBG_OMAX[k]||99)),k=pick(ok.length?ok:pool);ocnt[k]=(ocnt[k]||0)+1;C.obstIcon[o]=k}
- if(C.stacks.some(s=>s.t==='kaiser')){/* Kampagne 2: im Kampf gegen den Kaiser steht immer der Birnbaum auf dem Feld (Wunsch des Spielers 27.12.2026) */const bc=Math.floor(CH/2)*CW+Math.floor(CW/2)-1;if(!stackAt(bc)){for(const o of [...C.obst])if(C.obstIcon[o]==='laubbaum')C.obstIcon[o]='fels';/* nur ein Baum */C.obst.add(bc);C.obstIcon[bc]='laubbaum'}}
+ if(C.stacks.some(s=>s.t==='kaiser')){/* Kampagne 2: im Kampf gegen den Kaiser steht immer der Birnbaum auf dem Feld (Wunsch des Spielers 27.12.2026) */const bc=Math.floor(CH/2)*CW+Math.floor(CW/2)-1;if(!stackAt(bc)){loadImg('o_birnbaum','img/objekte/birnbaum.webp');/* eigenes Bild: der dürre Birnbaum mit dem Schild des Kaisers (Wunsch des Spielers 28.12.2026) */for(const o of [...C.obst])if(C.obstIcon[o]==='laubbaum')C.obstIcon[o]='fels';/* kein grüner Laubbaum daneben */C.obst.add(bc);C.obstIcon[bc]='birnbaum'}}
  if(human){G.mode='combat';closeModal();status('');renderCombatSide();clog(`⚔️ Der Kampf beginnt!`)}
  let winner=-1;
  outer:for(;;){
@@ -3550,7 +3550,7 @@ function drawCombatRest(g){
   if(f){ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=FULL[C.bg]?'rgba(255,245,200,.33)':'rgba(0,0,0,.28)';ctx.lineWidth=FULL[C.bg]?1.3:1;ctx.stroke()/* Raster liegt im Zwischenspeicher; nur markierte Felder neu umranden */}}
  /* Hindernisse und Einheiten von hinten (oben) nach vorn zeichnen, damit Überlappungen stimmen */
  const obs=[...C.obst].map(o=>[hc(o)[1],o]).sort((a,b)=>a[0]-b[0]);let oi=0;
- const drawOb=lim=>{while(oi<obs.length&&obs[oi][0]<=lim){const o=obs[oi++][1],[cx,cy]=hc(o),k=C.obstIcon[o];(IMGO['o_'+k]?iconMap:icon)('o_'+k,{fels:'🪨',laubbaum:'🌳',tanne:'🌲'}[k]||'🪨',cx,cy-g.R*0.25,g.R*1.45,true)}};
+ const drawOb=lim=>{while(oi<obs.length&&obs[oi][0]<=lim){const o=obs[oi++][1],[cx,cy]=hc(o),k0=C.obstIcon[o],bb=k0==='birnbaum',k=bb&&!IMG.o_birnbaum?'laubbaum':k0;/* solange das Birnbaum-Bild lädt, steht der Laubbaum */(IMGO['o_'+k]?iconMap:icon)('o_'+k,{fels:'🪨',laubbaum:'🌳',tanne:'🌲',birnbaum:'🌳'}[k]||'🪨',cx,cy-g.R*(bb?0.55:0.25),g.R*(bb?2.1:1.45),true)}};
  const ss=C.stacks.filter(s=>s.n>0).sort((a,b)=>(a.ay||hc(a.c)[1])-(b.ay||hc(b.c)[1]));
  const t=performance.now();
  for(const s of ss){let [cx,cy]=hc(s.c);if(s.ax!==undefined){cx=s.ax;cy=s.ay}drawOb(cy);

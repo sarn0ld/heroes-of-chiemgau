@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind SPIELOBJEKTE für das Kampffeld: ein einzelner Baum, freigestellt auf vollständig TRANSPARENTEM Hintergrund (kein Boden, keine Wiese, kein Schattenfleck, keine Szene, kein Rahmen, keine Schrift). Ansicht leicht von schräg oben wie das erste beigefügte Bild (der gewöhnliche Laubbaum desselben Spiels) – GENAU dieser Malstil, diese Perspektive, diese Größe im Bild und dieselbe kräftige dunkle Umrisslinie; der Stamm steht unten in der Bildmitte.
+
+Das zweite beigefügte Bild zeigt den Baum, um den es geht, in einer Erzählszene: der dürre Birnbaum auf dem Walserfeld mit dem Schild des Kaisers. Das dritte zeigt denselben Baum als kleines Symbol.
+
+Motiv: der DÜRRE BIRNBAUM – ein alter, knorriger, fast kahler Birnbaum mit verdrehtem Stamm und wenigen, weit ausgreifenden Ästen. An einem kräftigen Ast hängt an einem Lederriemen ein runder, schlicht dunkelroter fränkischer Holzschild mit eisernem Buckel und Randbeschlag (ohne Wappen, ohne Zeichen). Er soll sich klar vom grünen Laubbaum unterscheiden und auch klein (etwa 80 Pixel) noch als kahler Baum mit rotem Schild erkennbar sein.
+
+Bilder:
+1. birnbaum_kampf_a — ganz kahl, graubraunes Holz, der rote Schild gut sichtbar.
+2. birnbaum_kampf_b — derselbe Baum mit ein paar letzten welken Blättern an den Zweigspitzen und einem schwarzen Raben auf einem Ast.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
