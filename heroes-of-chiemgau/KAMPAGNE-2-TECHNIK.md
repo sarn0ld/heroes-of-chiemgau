@@ -652,6 +652,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Kapitel III: Zielzeile mit Loni, „Zehn. Noch vier.“ nach dem Bestand (Spieler, 28.12.2026):** In seinem Spiel (Tag 24) stand oben „Zuzanne 3 · Fenja 5“ und die Ansage
+  „Zehn. Noch vier.“ kam trotzdem: zehn Sägewerke waren je erobert worden (Zuzanne 3, Fenja 6, Loni 1), eines hatte die Gräfin zurückgeholt. Jetzt nennt `{wette}` auch, wer sonst
+  welche hält (`campWette().sonst`, z. B. „· Loni 1“), und die sieben `zehn…`-Ereignisse zählen mit `gehalten:1`, was der Spieler gerade hält (`campMatch`, `on:'mine'`); der Abmarsch
+  des Grafen (`count:7`) zählt weiter „je erobert“.
 - **Kapitel III: geschlagene Heldinnen sagen den Stand der Wette nicht mehr an (Spieler, 28.12.2026):** Loni war gefallen und sagte danach „Zwei zu zwei.“ Alle Zeilen von
   Zuzanne, Fenja und Loni in den `wette`-Ereignissen tragen jetzt `nurDa:<Sprecherin>` (11 Zeilen: `gleich`, `letztes`, `letztesF`, `letztesZ`, `fenjavorn`, `zuzannevorn`); die beiden
   „…vorn“-Ereignisse kommen nur, wenn die Führende auf der Karte steht (`lebt`). Die „Zehn. Noch vier.“-Ereignisse hatten das schon.

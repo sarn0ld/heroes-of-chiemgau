@@ -2426,6 +2426,13 @@ T('raben: Kapitel III – eine geschlagene Heldin sagt den Stand der Wette nicht
   try{o.alle=await lauf([]);o.ohneLoni=await lauf(['Loni']);o.ohneZuzanne=await lauf(['Zuzanne'])}finally{campSay=_cs;myTurn=_my}return o});
  eq(r.alle,'Loni|Loni+Zuzanne|Fenja+Zuzanne|["Fenja"]|["Zuzanne"]','alle da: wie bisher');eq(r.ohneLoni,'|Zuzanne|Fenja+Zuzanne|["Fenja"]|["Zuzanne"]','Loni geschlagen: sie sagt den Stand nicht an, die anderen reden weiter');eq(r.ohneZuzanne,'Loni|Loni|Fenja|["Fenja"]|["Zuzanne"]','Zuzanne geschlagen: ihre Zeilen entfallen');
 });
+T('raben: Kapitel III – die Zielzeile nennt auch Lonis Sägewerke, und „Zehn. Noch vier.“ kommt erst, wenn der Spieler zehn hält', async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;UI.me=0;campBuild('raben',3,{});const o={},v=G.camp.vars=G.camp.vars||{};v.capBy={};v.cap=[];const ms=G.objs.filter(x=>x.type==='mine'&&x.kind==='wood'),nimm=(k,wer)=>{ms[k].owner=0;v.capBy[ms[k].id]=wer;if(!v.cap.includes(ms[k].id))v.cap.push(ms[k].id)};
+  o.leer=campWetteText('{wette}');[0,1,2].forEach(k=>nimm(k,'Zuzanne'));[3,4,5,6,7,8].forEach(k=>nimm(k,'Fenja'));nimm(9,'Loni');o.zehn=campWetteText('{wette}');const e=campM().ev.find(x=>x.id==='zehnG'),E=Object.assign({},e,{gruppe:null,lebt:null,wvorn:undefined});
+  o.feuert10=campMatch(E,{o:ms[9]});ms[8].owner=1;/* die Gräfin holt eines zurück */o.neun=campWetteText('{wette}');o.feuert9=campMatch(E,{o:ms[9]});o.jeErobert=campCapN('wood');UI.sim=false;return o});
+ eq(r.leer,'Zuzanne 0 · Fenja 0','am Anfang nur die beiden Wettenden');eq(r.zehn,'Zuzanne 3 · Fenja 6 · Loni 1','Loni wird genannt, sobald sie eines hält');ok(r.feuert10,'zehn gehalten: die Ansage kommt');
+ eq(r.neun,'Zuzanne 3 · Fenja 5 · Loni 1','zurückgeholtes Sägewerk zählt nicht mehr');ok(!r.feuert9,'nur neun gehalten (zehn je erobert): keine Ansage');eq(r.jeErobert,10,'je erobert bleibt 10 (zählt für den Abmarsch des Grafen)');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;
