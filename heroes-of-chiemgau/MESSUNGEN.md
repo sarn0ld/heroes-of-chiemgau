@@ -34,6 +34,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
+| `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke an Tag 15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen | ≈ 20–60 s je 100 |
+| `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
 | `node tools/kampf-groessen.js <ordner>` | Bild: Größen aller Einheiten einer Fraktion im Kampf neben anderen Fraktionen | wenige s |
@@ -112,6 +114,22 @@ unter den freien Namen gelost (nicht in Kampagnen, Ludwigs Gold bleibt). Kontrol
 Chiemgau, vorher → nachher, Siege des Spielers: leicht 179 → 177 von 200, normal 124 → 133 von 200, schwer 31 → 24 von 300
 (10 % → 8 %) – alles im Zufallsbereich. Ältere Messungen je Sitzplatz (alle Karten mit drei oder mehr Computern) enthalten
 die feste Reihenfolge und sind dort nicht mehr vergleichbar.
+
+### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
+
+Alle Läufe höchstens 100 Partien, normal, Computer gegen Computer.
+
+- **Startorte „Berchtesgadener Land“** (`fairness-bgl.js`, Völker Königreich/Grabesbund/Horde und Helden je Partie ausgelost): **nicht fair.**
+  - 1 gegen 1 (500 Partien): Bad Reichenhall 32 %, Berchtesgaden 67 % (±4); Stärke Tag 15: 82 % / 118 %.
+  - Zu dritt (400): Reichenhall 18 %, Hallein 37 %, Schöne Au 44 % (fair 33); Tag 15: 78 / 98 / 124 %.
+  - Zu viert (400): Reichenhall 18 %, Hallein 27 %, Salzburg 18 %, Schöne Au 37 % (fair 25); Tag 15: 94 / 101 / 69 / 135 %.
+  - 2 gegen 2 (200): Salzstädte 66 %, Elfenorte 34 % (±7; das Team von Platz 1 startet immer in den Salzstädten); Tag 15: Reichenhall 77, Salzburg 147, Berchtesgaden 82, Schöne Au 95 %.
+  - Städte im freien Spiel: Salzburg, Bad Reichenhall, Hallein, Berchtesgaden, Zauberwald, Schöne Au; elf Minen ohne Besitzer; Bischofswiesen und Marktschellenberg fehlen als Städte.
+- **Bergelfen** (`FS=kingdom,covenant,stronghold,elves node tests/duell.js 100 "" <paarung>`, je Richtung 100; Siege als Bergelfen gegen Computer / Siege des anderen Volks gegen Bergelfen-Computer):
+  Königreich 58 % / 48 % (+10; am 21.12. 68 / 60), Grabesbund 71 % / 62 % (+9; 61 / 54), Horde 63 % / 62 % (+1; 57 / 59) – im Schnitt +7 (vorher +4), innerhalb der Streuung (je Paarung Unterschied ±14).
+- **Helden** (`helden.js`, je 100 Partien, ±10): Mit Königreich liegen alle 27 zwischen 54 % und 74 % (Mittel 65 %); Freunde 65,4 %, Elfen 65,2 %, Bösewichte 64,7 %, Österreicher 64,5 % – als Gruppen gleich, die Einzelunterschiede sind als Ganzes nicht belegbar (χ² 29 bei 23 Freiheitsgraden).
+  Als Anführer der Bergelfen: Freunde 64 %, Elfen 59 % (nicht belegbar); Einzelne streuen mehr als Zufall (χ² 25 bei 12, p ≈ 0,02): Julebär 74 % oben, Tobi/Tobis Mutter 51 %, Laura 52 %, Leo 53 % unten.
+  Für 10 Punkte Unterschied zwischen zwei Helden braucht es etwa 350 Partien je Held (bei vielen Vergleichen eher 700), für 5 Punkte etwa 1400.
 
 ### Menschlichere Messung (Menschen-Modell, ab 12/2026)
 
