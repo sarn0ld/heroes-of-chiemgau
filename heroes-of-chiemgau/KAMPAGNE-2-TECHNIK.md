@@ -577,6 +577,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   von Olivier); ihr Heer anderthalbfach (180 Skelette, 75 Ghule, 36 Geister, 18 Vampire, etwa 28 000); mit dem Ereignis `letzte` marschiert sie auf Schöne Au und Zauberwald (frei
   entscheidend kam sie in elf Tagen nie in den Süden: Bad Reichenhall und Kreaturen im Norden). Probelauf mit untätigem Spieler (alle Heere bei Fenja, Kämpfe automatisch): Roland und
   Turpin fallen an Tag 5 gegen Fenja (67 000 → 49 000), Sisi nimmt an Tag 5 die leere Schöne Au und fällt an Tag 6 (Fenja danach 38 000). Noch nicht vom Spieler probegespielt.
+  **Am selben Abend zurückgenommen (Entscheidung des Spielers: „jeder gegen jeden“, Sisi und der Kaiser dürfen sich die Städte nehmen, Sisi soll nur bevorzugt den Spieler angreifen):**
+  Sisi ist wieder eine eigene Partei (`team:3`) und hat keinen Marschbefehl mehr. Dafür `lieberSpieler:{4:8}` (`campLieber` in `consider`): Städte, Minen und Helden des Spielers zählen
+  für sie achtfach. `postenRuhen` und das anderthalbfache Heer bleiben. Fünf Probeläufe mit untätigem Spieler: sie zieht jedes Mal in den Süden und nimmt zwischen Tag 8 und 13 Zauberwald,
+  Schöne Au oder beide (zweimal war damit die Mission verloren); Berchtesgaden hat sie dabei nicht angegriffen. Mit Faktor 30 blieb sie in einem Lauf im Norden hängen (Zufall, nicht
+  weiter verfolgt).
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm

@@ -1,0 +1,20 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das ERSTE beigefügte Bild (das Siegerbild einer Kampagne: elf Figuren unter einem blühenden Birnbaum, Querformat 3:2). Gib dem Bildwerkzeug dieses Bild als Vorlage zum Bearbeiten mit. Ergebnis als PNG, QUERFORMAT 3:2 (1536×1024), vollflächig, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code.
+
+Das Bild soll SO BLEIBEN, WIE ES IST: derselbe Bildaufbau, dieselben elf Figuren an denselben Plätzen mit denselben Gesichtern, Frisuren, Gewändern und Gesten, derselbe Baum mit dem roten Schild, derselbe Himmel mit dem Rabenkreis, dieselben Farben und derselbe Malstil. Ändere NUR die folgenden Stellen:
+
+1. Loni (die Elfe links am Baumstamm, dunkler Zopf, grünes Gewand, Arme verschränkt): ihr Kinn weniger spitz – ein weicheres, runderes Kinn.
+2. Fenja (die tätowierte Elfe vorn links, die mit zurückgeworfenem Kopf lacht und die rote Katze hält): ihr Ohr kleiner – ein zierliches spitzes Elfenohr statt des großen.
+3. Leo (die Elfe mit den blonden Locken, der dunklen Augenmaske und dem nachtblauen Samtkleid, auf deren Arm der Rabe sitzt): ihr Lächeln weniger breit (ein feines, verschmitztes Lächeln mit geschlossenen oder nur leicht geöffneten Lippen) und ihr Gesicht etwas schmäler.
+4. Leos Arm: Sie soll ihren Arm wirklich auf Stefans Schulter ABLEGEN (Stefan ist der Barbar im Fell mit dem Schnurrbart links neben ihr) – der Unterarm liegt sichtbar und mit Gewicht auf seiner Schulter auf, der Rabe sitzt weiter auf ihrem Handgelenk und zupft an seinem Schnurrbart. Der merkwürdige Stoffsaum zwischen Leo und Stefans Brust muss weg: Dort sieht man einfach Leos Ärmel und Stefans Fellweste, klar voneinander getrennt.
+5. Arne (der Ritter in Rüstung mit blonden Locken, Brille und Blütenkranz): Ihm fehlt der Unterkörper. Er soll vollständig sein – unter dem Wappenrock Hüfte, Gürtel und Beine in Rüstung; er steht oder kniet glaubhaft hinter der vorderen Reihe, sodass man sieht, wo sein Körper weitergeht.
+6. Juli (der bärtige Holzfäller im rot-schwarz karierten Hemd rechts): Seine Beine passen nicht zum Oberkörper. Male Hüfte und Beine so, dass sie anatomisch richtig an den Oberkörper anschließen (er sitzt im Gras, Beine in brauner Hose natürlich angewinkelt). Die AXT soll WEG: Er hat keine Axt mehr in der Hand; stattdessen reckt er die geballte Faust jubelnd in die Luft.
+
+Achte bei allen geänderten Stellen auf richtige Anatomie: jede Hand fünf Finger, Daumen auf der richtigen Seite, Arme und Beine in natürlicher Länge und klar der richtigen Person zugeordnet. Alles andere im Bild bleibt unverändert.
+
+Das zweite beigefügte Bild ist nur die Vorlage für Leos Aussehen (Porträt), das dritte für Arne, das vierte für Juli.
+
+Bilder:
+1. raben_sieg_g — die Überarbeitung wie beschrieben.
+2. raben_sieg_h — ein zweiter Versuch derselben Überarbeitung.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
