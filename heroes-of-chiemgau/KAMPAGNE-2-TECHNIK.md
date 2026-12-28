@@ -652,6 +652,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Kapitel III: die Schöne Au steht wieder da, verschlossen (Spieler, 28.12.2026):** Entfernt wirkte sie auf ihn „verschwunden“. Verschieben und die Karte kürzen hätte die
+  Grundkarte für alle Kapitel geändert (Stadt vier Felder nach Süden) – verworfen. Jetzt `towns['Schöne Au']={fac:'elves',zu:1,garX:25,farbe:'#1f6b3a',zuText:'die Alten haben sich
+  hier zur Beratung zurückgezogen'}`: niemandem gehörend, nicht betretbar, Besatzung 109 000 (kein Computer nimmt sie), dunkelgrünes Fähnchen (das helle Grün ist dort die Farbe des
+  Spielers). `CAMP_FP2[3]` = `b3a5d6c3`.
 - **Wunsch des Spielers (28.12.2026): mit den Bergelfen wird nach geschaffter Kampagne auch die Karte „Berchtesgadener Land“ freigeschaltet.** Noch nicht gebaut; offene Fragen an
   den Spieler gestellt (online, Computergegner, Startorte und Fairness der Karte, Stärke der Bergelfen im freien Spiel, Meldung am Ende).
 - **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
