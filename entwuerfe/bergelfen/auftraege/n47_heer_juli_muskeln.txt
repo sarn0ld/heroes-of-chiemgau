@@ -1,0 +1,17 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das ERSTE beigefügte Bild (eine Elfe im roten Kleid und ein Holzfäller im rot-schwarz karierten Hemd stehen mit dem Rücken zum Betrachter auf einer Anhöhe und sehen ein Heer mit blauen Bannern heranziehen; rechts ein Zelt und Holzstapel, hinten der Untersberg im Abendlicht). Gib dem Bildwerkzeug dieses Bild als Vorlage zum Bearbeiten mit. Ergebnis als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code.
+
+Das Bild soll SO BLEIBEN, WIE ES IST: derselbe Bildaufbau, dieselbe Elfe (rotblonde Locken, rotes Kleid, grünes Tuch mit Edelweiß) an derselben Stelle, dasselbe Heer, derselbe Berg und Himmel, dasselbe Zelt und Holz, derselbe Malstil.
+
+Ändere NUR den Holzfäller (Juli): Er ist auf diesem Bild zu schmal und schmächtig. In allen anderen Bildern des Spiels ist er ein auffallend muskulöser Mann – siehe das zweite beigefügte Bild (sein Porträt) und das dritte (ein Gruppenbild, er ist der Bärtige im karierten Hemd rechts vorn). Male ihn von hinten genauso kräftig:
+- sehr breite Schultern und ein breiter, kräftiger Rücken, der das karierte Hemd spannt,
+- dicke, muskulöse Oberarme und sehnige Unterarme (die Ärmel sind hochgekrempelt),
+- kräftiger Nacken, schmale Hüfte, stämmige Beine – die Statur eines Mannes, der sein Leben lang Bäume fällt,
+- deutlich größer und breiter als die Elfe neben ihm.
+Kleidung und Haltung bleiben: rot-schwarz kariertes Hemd, lederne Hosenträger, braune Hose, Stiefel, dunkle Locken und Vollbart (von hinten/seitlich zu ahnen), die Arme hängen, er steht ruhig da und schaut auf das Heer.
+Achte auf richtige Anatomie: zwei Arme, Hände mit fünf Fingern, natürliche Proportionen – kräftig, aber kein Zerrbild.
+
+Bilder:
+1. raben_heer_juli_a — die Überarbeitung wie beschrieben.
+2. raben_heer_juli_b — ein zweiter Versuch derselben Überarbeitung.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
