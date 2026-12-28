@@ -1,0 +1,16 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das ERSTE beigefügte Bild (ein alter Knappe mit Kerbholz und Laterne steht links auf einem Felsvorsprung und zeigt hinauf zu einem Kreis aus Raben über dem Untersberg, Abendsonne). Gib dem Bildwerkzeug dieses Bild als Vorlage zum Bearbeiten mit. Ergebnis als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code.
+
+Das Bild soll SO BLEIBEN, WIE ES IST: derselbe Knappe an derselben Stelle (Filzkappe, rote Tunika, blaugrauer Flickenmantel, Kerbholz, Laterne), derselbe Berg mit denselben Felswänden, derselbe Himmel mit der tiefen Sonne und dem Rabenkreis, derselbe Malstil (detailreiche Fantasy-Malerei wie Gouache/Öl).
+
+Ändere NUR den Bewuchs: Auf dem Bild steht an den Hängen und im Vordergrund dichter, hoher Nadelwald. Das ist zu viel. Der Berg war lange kahl und tot; jetzt wächst gerade erst das ERSTE GRÜN. Also:
+- KEIN Wald, keine hohen Bäume, keine Tannen – weder an den Hängen noch im Vordergrund rechts unten.
+- Die Hänge sind überwiegend kahl: grauer und brauner Fels, Geröll, dunkle Erde, ein paar bleiche tote Baumstümpfe und umgestürzte graue Stämme.
+- Darauf das erste zarte Grün: frisches Gras in Flecken, Moos, niedrige Büsche, kniehohe Schösslinge, hier und da ein winziges junges Bäumchen, einzelne kleine Blumen. Hellgrün und frisch, deutlich sichtbar, aber spärlich und niedrig.
+- Die Nebelschwaden in den Tälern dürfen bleiben.
+Die beiden weiteren beigefügten Bilder zeigen denselben Berg in der Zeit, als er kahl war bzw. kahl wurde – so sehen die nackten Hänge aus, auf denen jetzt das erste Grün sprießt.
+
+Bilder:
+1. raben_gruen_a — die Überarbeitung wie beschrieben.
+2. raben_gruen_b — ein zweiter Versuch, noch etwas kahler: nur Gras, Moos und sehr kleine Büsche.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
