@@ -613,6 +613,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   von 8, Leo in 6 von 8, Laura in 3 von 4, Tobis Mutter in 1 von 4; Stefans und Arnes Ritt in 7 von 8. Dazu am selben Abend: Zeilen mit `nurDa:'<Held>'` entfallen im Dialog, wenn der
   Held nicht mehr steht (Lonis „So einfach.“ im Enddialog); im Kaiserkampf ruft der Rabenruf genau 24 Raben; der Birnbaum im Kampf ist kleiner (1,75 statt 2,1 Feldradien); letztes
   Bild `raben-berg-gruen`; Schlusssatz „Und er sagt nichts, weil er schläft.“ wie im Prolog.
+  **Sisis Partei gestärkt (Wunsch des Spielers nach der Messung, 28.12.2026):** Sisi 180 Skelette, 95 Ghule, 37 Geister, 26 Vampire (etwa 36 600 statt 31 600), Paracelsus 100/45/24
+  (etwa 14 600 statt 9 500); Salzburg zusätzlich die Behausung der Geister (`d3`, 7 sofort anwerbbar), Hallein die der Vampire (`d4`, 4 sofort anwerbbar). Die Elfen bleiben, wie sie
+  sind (Loni fällt meist – so gewollt). Noch nicht neu gemessen.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
