@@ -1211,10 +1211,10 @@ T('kampagne: Entwicklung geht in jedes spätere Kapitel mit (Kapitel I bis IV ge
   /* Kapitel I bis IV nacheinander „gewinnen“: Held vorher aufwerten, Entwicklung speichert campEnd */
   const up={0:['Juli',5],1:['Arne',6],2:['Stefan',7],3:['Der Abt von Seeon',9]};localStorage.removeItem('kk_camp');
   for(let m=0;m<4;m++){campStart('maibaum',m);await sleep(150);closeModal();const h=G.heroes.find(x=>baseName(x.name)===up[m][0]&&isHuman(x.owner));h.level=up[m][1];h.att=20+m;h.sk.schiessen=2;h.spells=['haste'];await campEnd(true,true,'test');closeModal()}
-  campStart('maibaum',3);await sleep(150);closeModal();const j=G.heroes.find(h=>h.name==='Juli');gildeNachholen();/* in Kapitel IV lernt Juli zu Beginn dazu, was in Wasserburgs Magiergilde liegt */const gs=campTown('Wasserburg').gs;out.iv=[j.level,j.att,j.sk.schiessen,j.spells.filter(z=>z==='haste'||!gs.includes(z)).join()].join();out.gilde=[gs.length,gs.every(z=>j.spells.includes(z))].join();
+  campStart('maibaum',3);await sleep(150);closeModal();const j=G.heroes.find(h=>h.name==='Juli');out.iv=[j.level,j.att,j.sk.schiessen,j.spells.join()].join();
   campStart('maibaum',4);await sleep(150);closeModal();out.v=['Juli','Arne','Stefan','Der Abt von Seeon'].map(n=>{const h=G.heroes.find(x=>baseName(x.name)===n);return n+':'+[h.level,h.att,h.sk.schiessen,h.spells.join()].join()}).join(' ');
   out.glueck=G.heroes.find(h=>h.name==='Der Abt von Seeon').sk.glueck;UI.autoplay=false;return out});
- eq(r.iv,'5,20,2,haste','Juli in Kapitel IV');eq(r.gilde,'3,true','dazu die drei Zauber aus Wasserburgs Magiergilde');
+ eq(r.iv,'5,20,2,haste','Juli in Kapitel IV');
  eq(r.v,'Juli:5,20,2,haste Arne:6,21,2,haste Stefan:7,22,2,haste Der Abt von Seeon:9,23,2,haste','alle vier im Finale');
  eq(r.glueck,3,'Abt hat im Finale meisterhaftes Glück')});
 T('kampagne: Dialoge haben Töne – Brief, Sprecher, Erzähler, Ziel',async pg=>{
@@ -2393,11 +2393,11 @@ T('raben: Finale – fallen Stefan und Arne, heuert ihre Partei sie in Bad Reich
    o.zurueck=G.heroes.filter(h=>h.owner===2).map(h=>h.name+':'+!!h.befehl).sort().join();o.taverne=(P.tav||[]).length}finally{campSay=_cs;UI.sim=false;UI.autoplay=false}return o});
  eq(r.grenze,'2,1','Arnes Partei darf im Finale zwei Helden führen (sonst erst ab Tag 10)');eq(r.gefallen,'0,Arne+Stefan','beide fallen am Kaiser und stehen in der Taverne ihrer Partei');eq(r.zurueck,'Arne:false,Stefan:false','beide wieder angeheuert, ohne den alten Befehl');eq(r.taverne,0,'Taverne leer');
 });
-T('raben: Finale – die Sternkammern, die Zauberwald und Schöne Au von Anfang an haben, bekommen ihre drei Zauber (waren leer); ebenso Wasserburg in der ersten Kampagne, Kapitel IV', async pg=>{
+T('raben: Finale – die Sternkammern, die Zauberwald und Schöne Au von Anfang an haben, bekommen ihre drei Zauber (waren leer); die erste Kampagne bleibt unberührt', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const o={};campBuild('raben',7,{});const zw=campTown('Zauberwald'),sa=campTown('Schöne Au'),L=t=>(t.gs||[]).map(z=>SP[z].l).sort().join('');o.vor=[L(zw),L(sa)].join();
   const _cs=campSay,_my=myTurn;campSay=async()=>{};myTurn=()=>true;try{await campTurn();o.nach=[L(zw),L(sa),zw.gs.every(z=>SP[z].el)].join();await campTurn();o.einmal=L(zw);
-   zw.b.mage2=1;gildeNachholen();o.zwei=L(zw);campBuild('maibaum',3,{});const wb=G.objs.find(t=>t.type==='town'&&t.b&&t.b.mage1);await campTurn();o.erste=wb?[wb.name,wb.f,(wb.gs||[]).map(z=>SP[z].l+(SP[z].el?'el':'')).join(''),new Set(wb.gs).size].join():''}finally{campSay=_cs;myTurn=_my;UI.sim=false;UI.autoplay=false}return o});
- eq(r.vor,',','vor dem ersten Zug leer (so war es)');eq(r.nach,'111,111,true','zum ersten Zugbeginn je drei Bergzauber der Stufe 1');eq(r.einmal,'111','nicht doppelt');eq(r.zwei,'11122','eine später gebaute zweite Stufe bekommt ihre zwei Zauber');eq(r.erste,'Wasserburg am Inn,kingdom,111,3','erste Kampagne, Kapitel IV: Wasserburg bekommt drei verschiedene gewöhnliche Zauber der Stufe 1');
+   zw.b.mage2=1;gildeNachholen();o.zwei=L(zw);campBuild('maibaum',3,{});const wb=G.objs.find(t=>t.type==='town'&&t.b&&t.b.mage1);await campTurn();o.erste=wb?(wb.gs||[]).length:-1}finally{campSay=_cs;myTurn=_my;UI.sim=false;UI.autoplay=false}return o});
+ eq(r.vor,',','vor dem ersten Zug leer (so war es)');eq(r.nach,'111,111,true','zum ersten Zugbeginn je drei Bergzauber der Stufe 1');eq(r.einmal,'111','nicht doppelt');eq(r.zwei,'11122','eine später gebaute zweite Stufe bekommt ihre zwei Zauber');eq(r.erste,0,'erste Kampagne, Kapitel IV: Wasserburg unverändert');
 });
 T('raben: Finale – die Ansage des Knappen kommt sofort, wenn der Spieler den ersten Paladin schlägt, und nennt nur die Paladine, die noch stehen', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;UI.me=0;const o={},_cs=campSay,_my=myTurn;
