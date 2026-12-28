@@ -644,7 +644,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Kampagne durch. Verlauf: Tag 1 David (72 600) schlägt Olivier; Tag 2 Arne nimmt Bad Reichenhall; Tag 3 Sisi (49 400) schlägt Stefan (43 200) direkt beim Kaiser und behält 13 900;
   Tag 6 David (82 100) schlägt Roland und Turpin auf ihren Posten (zusammen etwa 7 000 Verlust), die Ansage kam erst am Morgen danach (inzwischen behoben); Tag 7 der wieder angeheuerte
   Stefan reitet mit 7 Goblins (348) gegen den Kaiser und fällt, Arne schlägt Paracelsus; Tag 8 Elfen-Befehl und Arnes Ritt (bis zum Ende noch unterwegs); Tag 9 David (101 100) gegen
-  den Kaiser, Rest 68 100. Danach auf Wunsch: **die Elfen ziehen schon ab Tag 6 gegen Sisi** (`elfenJagd`, `day:6`).
+  den Kaiser, Rest 68 100. Danach auf Wunsch: **die Elfen ziehen schon ab Tag 6 gegen Sisi** (`elfenJagd`, `day:6`). Dass der wieder angeheuerte Stefan auch mit einer Handvoll Goblins gegen den Kaiser reitet, passt dem Spieler so (keine Mindeststärke einbauen).
 - **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
   Roland, nur Turpin, keiner; Sisis Zeile nur, wenn sie lebt) – im Probespiel kam an Tag 7 „Roland reitet euch entgegen …“, als beide schon geschlagen waren. Und sie kommt sofort, wenn
   der Spieler Roland oder Turpin schlägt, bevor sie gefeuert hat (`letzteR`/`letzteT`, `on:'beat'`, `als:'letzte'`): der andere reitet los, Sisi verliert die Schonfrist. Olivier zählt
