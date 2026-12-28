@@ -640,6 +640,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Versuch sie von Hand entfernt hatte statt im Kampf fallen zu lassen. Neu: `heldenMin:{2:2}` (`aiHeroCap`), damit auch der zweite gleich zurückkommt (sonst erst ab Tag 10), und
   `rehireHero` löscht den Marschbefehl (sonst ritte Stefan mit etwa 400 Stärke sofort wieder gegen den Kaiser). Versuch: beide fallen am Kaiser, Arne ist am nächsten Tag zurück, Stefan
   am übernächsten (je 2 500 Gold, mit einer Handvoll Truppen).
+- **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
+  Roland, nur Turpin, keiner; Sisis Zeile nur, wenn sie lebt) – im Probespiel kam an Tag 7 „Roland reitet euch entgegen …“, als beide schon geschlagen waren. Und sie kommt sofort, wenn
+  der Spieler Roland oder Turpin schlägt, bevor sie gefeuert hat (`letzteR`/`letzteT`, `on:'beat'`, `als:'letzte'`): der andere reitet los, Sisi verliert die Schonfrist. Olivier zählt
+  nicht (sonst käme sie an Tag 1; der Spieler will sie frühestens an Tag 3). Die drei gekürzten Fassungen des Satzes sind von Claude aus dem abgesegneten Satz gebildet.
 - **Fehler: leere Sternkammer (vom Spieler gefunden, 28.12.2026):** Städte, die ihre Magiergilde über `towns.b` der Mission haben, bekamen nie Zauber dieser Stufe (`t.gs` leer) –
   ausgelost wurde nur beim Bauen. Betroffen: im Finale Zauberwald und Schöne Au (Sternkammer I), sonst kein Kapitel der zweiten Kampagne; dazu **Kapitel IV der ersten Kampagne**
   (Wasserburg, Magiergilde I) – dort bewusst NICHT geändert (veröffentlicht, nur auf Wunsch des Spielers). Behebung: `gildeFuellen(t,id)` (aus dem Baucode herausgezogen) und

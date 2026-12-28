@@ -2399,6 +2399,22 @@ T('raben: Finale – die Sternkammern, die Zauberwald und Schöne Au von Anfang 
    zw.b.mage2=1;gildeNachholen();o.zwei=L(zw);campBuild('maibaum',3,{});const wb=G.objs.find(t=>t.type==='town'&&t.b&&t.b.mage1);await campTurn();o.erste=wb?(wb.gs||[]).length:-1}finally{campSay=_cs;myTurn=_my;UI.sim=false;UI.autoplay=false}return o});
  eq(r.vor,',','vor dem ersten Zug leer (so war es)');eq(r.nach,'111,111,true','zum ersten Zugbeginn je drei Bergzauber der Stufe 1');eq(r.einmal,'111','nicht doppelt');eq(r.zwei,'11122','eine später gebaute zweite Stufe bekommt ihre zwei Zauber');eq(r.erste,0,'erste Kampagne, Kapitel IV: Wasserburg unverändert');
 });
+T('raben: Finale – die Ansage des Knappen kommt sofort, wenn der Spieler den ersten Paladin schlägt, und nennt nur die Paladine, die noch stehen', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;UI.me=0;const o={},_cs=campSay,_my=myTurn;
+  const lauf=async vor=>{campBuild('raben',7,{});G.players[0].ai=true;const H=n=>G.heroes.find(h=>baseName(h.name)===n),fe=H('Fenja');for(const h of G.heroes.filter(h=>h.owner===0&&h!==fe)){for(const a of h.army)if(a)addUnits(fe.army,a.t,a.n);h.army=emptyArmy();h.army[0]={t:'zirbe',n:1}}
+   const said=[];campSay=async a=>{for(const x of a||[])if(x.t&&/Knappe|Sisi/.test(x.s||''))said.push(x.s==='Sisi'?'Sisi':(x.t.replace(/^.*Schlacht\.“\s?/,'')||'nur die Ansage'))};myTurn=()=>true;await vor(H,fe);
+   return [said.join('+'),G.camp.fired.filter(x=>/^letzte/.test(x)).join('+'),!!(H('Roland')||{}).befehl,!!(H('Erzbischof Turpin')||{}).befehl,townGrace(campTown('Zauberwald'),4)].join('|')};
+  try{o.roland=await lauf(async(H,fe)=>{G.day=2;await battle(side('hero',fe),side('hero',H('Roland')))});
+   o.turpin=await lauf(async(H,fe)=>{G.day=2;await battle(side('hero',fe),side('hero',H('Erzbischof Turpin')))});
+   o.beide=await lauf(async(H,fe)=>{G.day=2;await battle(side('hero',fe),side('hero',H('Roland')));await battle(side('hero',fe),side('hero',H('Erzbischof Turpin')));G.day=3;await campEv('day')});
+   o.olivier=await lauf(async(H,fe)=>{G.day=1;await battle(side('hero',fe),side('hero',H('Olivier')))});
+   o.ohneSisi=await lauf(async(H,fe)=>{G.heroes.splice(G.heroes.indexOf(H('Sisi')),1);G.day=3;await campEv('day')})}finally{campSay=_cs;myTurn=_my;UI.sim=false;UI.autoplay=false}return o});
+ eq(r.roland,'Der Erzbischof reitet zu euren Städten.+Sisi|letzteR+letzte|false|true|false','Roland geschlagen (auch vor Tag 3): Ansage sofort, nur der Erzbischof wird genannt und reitet los, Sisi ohne Schonfrist');
+ eq(r.turpin,'Roland reitet euch entgegen.+Sisi|letzteT+letzte|true|false|false','Turpin geschlagen: nur Roland wird genannt und reitet los');
+ eq(r.beide,'Der Erzbischof reitet zu euren Städten.+Sisi|letzteR+letzte|false|false|false','die Ansage kommt nur einmal, auch wenn danach der zweite fällt und der Morgen von Tag 3 kommt');
+ eq(r.olivier,'||false|false|true','Olivier in Berchtesgaden zählt nicht: keine Ansage');
+ eq(r.ohneSisi,'Roland reitet euch entgegen, der Erzbischof zu euren Städten.|letzte|true|true|false','ist Sisi gefallen, sagt sie nichts');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;
