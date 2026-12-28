@@ -1,0 +1,21 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, im QUERFORMAT 3:2 (1536×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es ist das SIEGERBILD am Ende einer Kampagne: eine vollflächig gemalte Szene bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie das beigefügte Siegerbild der ersten Kampagne (fünf Helden Arm in Arm auf einem Gipfel): detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, warmes Abendlicht, fröhlich, märchenhaft.
+
+Die beigefügten Bilder, in dieser Reihenfolge:
+A. Figurenblatt 1 – fünf beschriftete Porträts nebeneinander: 1 Lina (Elfe mit rotblonden Locken, rote Kapuze, grünes Tuch mit Edelweiß, Buch mit Briefen – die Erzählerin, sie steht in der MITTE des Siegerbilds), 2 Juli, 3 Zuzanne, 4 Loni, 5 Fenja
+B. Figurenblatt 2 – vier beschriftete Porträts: 6 David (Zauberer im nachtblauen Sternenmantel), 7 Julebär (alter Druide im Laubmantel mit Wurzelstab), 8 Arne (Holzfäller mit Vollbart, kariertes Hemd, Axt), 9 Stefan
+C. das Siegerbild der ersten Kampagne (Stil, Bildaufbau, Stimmung)
+D. der Schauplatz: der Birnbaum auf dem Walserfeld mit dem dunkelroten runden Schild am Ast, dahinter der Untersberg, am Himmel ein Kreis aus Raben
+
+Die Figurenblätter sind nur Vorlagen für das Aussehen: Beschriftungen, Nummern und Kästen NICHT ins Bild übernehmen. Gib dem Bildwerkzeug alle vier Vorlagen mit.
+
+GENAU diese Figuren mit ihren Gesichtern, Frisuren und Gewändern. Die Elfen haben spitze Ohren.
+
+Motiv: Die Schlacht ist gewonnen, der Kaiser schläft wieder im Berg. Die Heldinnen und Helden stehen und sitzen fröhlich beisammen unter dem Birnbaum, der wieder GRÜNT und weiß BLÜHT; am Ast hängt der dunkelrote runde Schild (kein Wappen). Sie lachen, haben einander die Arme um die Schultern gelegt, jubeln. Im Hintergrund das weite Walserfeld und der Untersberg im goldenen Abendlicht nach dem Gewitter; hoch am Himmel zieht ein ruhiger Kreis aus Raben um den Gipfel. Kein Kaiser, kein Knappe im Bild.
+
+Bilder:
+1. raben_sieg_a — die sieben aus den Bergen: Lina in der Mitte, links von ihr Juli und Zuzanne, rechts Loni und Fenja, außen David und Julebär. Halbfiguren bis Kniehöhe, nah, wie im Siegerbild der ersten Kampagne.
+2. raben_sieg_b — alle neun: wie oben, dazu Arne und Stefan, die gerade vom Chiemsee angeritten kamen, an den beiden Rändern; Stefan hebt lachend den Arm, Arne hat die Axt geschultert. Etwas weiter gefasst, damit alle Platz haben und der blühende Baum und der Rabenkreis gut zu sehen sind.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
