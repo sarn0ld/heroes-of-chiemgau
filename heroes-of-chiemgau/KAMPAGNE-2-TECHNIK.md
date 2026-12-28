@@ -603,6 +603,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   **Sprüche direkt vor dem Losreiten (Wunsch des Spielers, 28.12.2026):** neue Ereignisart `on:'zug',p:<partei>` – `aiTurn` ruft zu Beginn des Zuges einer Computerpartei
   `campEv('zug',{p})`. Am Morgen merkt nur noch der stille `paladineWeg` (`on:'day'`), dass Roland und Turpin gefallen sind; `stefanLos`, `arneLos` und `arneAllein` hängen an Arnes Zug
   (`p:2`). Im echten Ablauf geprüft: Spruch, dann zieht der Held sofort.
+  **Die verbündeten Elfen gegen Sisi (Wunsch des Spielers, 28.12.2026):** `elfenJagd` (`on:'zug',p:1,day:8`, solange Sisi lebt): Loni bekommt `held:'Sisi'`, Leo dasselbe mit
+  `nach:'Loni'`; in der ersten Woche sammeln sie frei ein (das gefiel dem Spieler), nach Sisis Ende sind sie wieder frei. Ohne Spruch. Acht Läufe mit untätigem Spieler über 18 Tage:
+  der Befehl kam in allen acht; Sisi am Ende dreimal gefallen, viermal auf 6 000–21 000 geschwächt, einmal noch bei 34 000; Loni fiel in sieben, Leo in sechs Läufen (ohne den Befehl
+  fiel Loni ebenfalls regelmäßig an Sisi, nur ohne ihr zu schaden). Arnes Ritt in 8 von 8, Stefans in 6 von 8.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm

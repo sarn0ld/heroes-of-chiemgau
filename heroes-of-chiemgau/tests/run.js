@@ -2374,6 +2374,13 @@ T('raben: Finale – sind Roland und Turpin gefallen, reitet am nächsten Morgen
  ok(!r.vorher,'solange die Paladine leben, reitet keiner');eq(r.morgens,'true,false,false,0','am Morgen merkt das Spiel nur still, dass die Paladine weg sind – noch kein Spruch, noch kein Befehl');eq(r.lauf,'stefanLos:true:false,stefanLos+arneLos:true:true','erst Stefan, einen Tag später Arne');
  eq(r.ende,'false,false,true,false,true,true','beide fallen, der Kaiser steht noch und hat ein paar Ritter weniger (höchstens 15 %)');eq(r.said,'Stefan+Arne+Stefan+Arne','je ein Spruch beim Losreiten und beim Fallen');eq(r.ereignisse,'stefanFaellt,arneFaellt','Stefan fällt zuerst: Arne wartet ein Feld vor dem Kaiser, bis er dran ist');
 });
+T('raben: Finale – die verbündeten Elfen ziehen ab Tag 8 gegen Sisi: erst Loni, Leo lässt ihr den Vortritt; vorher sammeln sie frei', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});G.players[0].ai=true;const o={},H=n=>G.heroes.find(h=>baseName(h.name)===n),lo=H('Loni'),le=H('Leo'),si=H('Sisi'),_cs=campSay;let said=0;campSay=async a=>{said+=(a||[]).length};
+  try{G.day=7;await campEv('zug',{p:1});o.frueh=[G.camp.fired.includes('elfenJagd'),!!lo.befehl].join();G.day=8;await campEv('zug',{p:2});o.falsch=G.camp.fired.includes('elfenJagd');await campEv('zug',{p:1});
+   o.los=[G.camp.fired.includes('elfenJagd'),JSON.stringify(lo.befehl),JSON.stringify(le.befehl),said].join('|');const d=h=>Math.max(Math.abs(h.x-si.x),Math.abs(h.y-si.y)),d0=d(lo);lo.mp=maxMp(lo);await campBefehlZug(lo);o.naeher=!G.heroes.includes(lo)||!G.heroes.includes(si)||d(lo)<d0;
+   if(G.heroes.includes(si)){G.heroes.splice(G.heroes.indexOf(si),1)}if(G.heroes.includes(le)){le.mp=maxMp(le);await campBefehlZug(le);o.frei=!le.befehl}else o.frei=true}finally{campSay=_cs;UI.sim=false;UI.autoplay=false}return o});
+ eq(r.frueh,'false,false','in der ersten Woche kein Befehl');ok(!r.falsch,'nur zu Beginn des Zuges der Elfen');eq(r.los,'true|{"z":[],"jagd":1,"held":"Sisi"}|{"z":[],"jagd":1,"held":"Sisi","nach":"Loni"}|0','ab Tag 8: Loni und Leo gegen Sisi, ohne Spruch');ok(r.naeher,'Loni rückt Sisi näher');ok(r.frei,'ist Sisi gefallen, sind sie wieder frei');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;
