@@ -652,6 +652,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Kapitel III: geschlagene Heldinnen sagen den Stand der Wette nicht mehr an (Spieler, 28.12.2026):** Loni war gefallen und sagte danach „Zwei zu zwei.“ Alle Zeilen von
+  Zuzanne, Fenja und Loni in den `wette`-Ereignissen tragen jetzt `nurDa:<Sprecherin>` (11 Zeilen: `gleich`, `letztes`, `letztesF`, `letztesZ`, `fenjavorn`, `zuzannevorn`); die beiden
+  „…vorn“-Ereignisse kommen nur, wenn die Führende auf der Karte steht (`lebt`). Die „Zehn. Noch vier.“-Ereignisse hatten das schon.
 - **Kapitel III: die Schöne Au steht wieder da, verschlossen (Spieler, 28.12.2026):** Entfernt wirkte sie auf ihn „verschwunden“. Verschieben und die Karte kürzen hätte die
   Grundkarte für alle Kapitel geändert (Stadt vier Felder nach Süden) – verworfen. Jetzt `towns['Schöne Au']={fac:'elves',zu:1,garX:25,farbe:'#1f6b3a',zuText:'die Alten haben sich
   hier zur Beratung zurückgezogen'}`: niemandem gehörend, nicht betretbar, Besatzung 109 000 (kein Computer nimmt sie), dunkelgrünes Fähnchen (das helle Grün ist dort die Farbe des

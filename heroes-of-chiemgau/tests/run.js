@@ -2419,6 +2419,13 @@ T('raben: Bischofswiesen und Marktschellenberg gibt es in keinem Kapitel', async
  const r=await pg.evaluate(()=>{UI.sim=true;const o=[];for(let m=0;m<CAMP.raben.ms.length;m++){campBuild('raben',m,{});const t=G.objs.filter(x=>x.type==='town'&&/^(Bischofswiesen|Marktschellenberg)$/.test(x.name)).map(x=>x.name);if(t.length)o.push(m+':'+t.join('+'))}UI.sim=false;return o.join()});
  eq(r,'','in keinem der acht Kapitel steht eines der beiden Dörfer (ohneOrte der Kampagne)');
 });
+T('raben: Kapitel III – eine geschlagene Heldin sagt den Stand der Wette nicht mehr an', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=false;UI.autoplay=false;const o={},_cs=campSay,_my=myTurn;const lauf=async weg=>{campBuild('raben',3,{});const said=[];campSay=async a=>{for(const x of a||[])if(x.t)said.push(x.s)};myTurn=()=>true;for(const n of weg){const h=G.heroes.find(x=>baseName(x.name)===n);if(h)G.heroes.splice(G.heroes.indexOf(h),1)}
+   const E=id=>campM().ev.find(e=>e.id===id);let says=E('gleich').say;const da=n=>G.heroes.some(h=>baseName(h.name)===n);const f=L=>L.filter(x=>[].concat(x.nurDa||[]).every(da)&&!(x.nurWeg||[]).some(da)).map(x=>x.s).join('+');
+   return [f(E('gleich').say),f(E('letztes').say),f(E('fenjavorn').say),JSON.stringify(E('fenjavorn').lebt),JSON.stringify(E('zuzannevorn').lebt)].join('|')};
+  try{o.alle=await lauf([]);o.ohneLoni=await lauf(['Loni']);o.ohneZuzanne=await lauf(['Zuzanne'])}finally{campSay=_cs;myTurn=_my}return o});
+ eq(r.alle,'Loni|Loni+Zuzanne|Fenja+Zuzanne|["Fenja"]|["Zuzanne"]','alle da: wie bisher');eq(r.ohneLoni,'|Zuzanne|Fenja+Zuzanne|["Fenja"]|["Zuzanne"]','Loni geschlagen: sie sagt den Stand nicht an, die anderen reden weiter');eq(r.ohneZuzanne,'Loni|Loni|Fenja|["Fenja"]|["Zuzanne"]','Zuzanne geschlagen: ihre Zeilen entfallen');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;
