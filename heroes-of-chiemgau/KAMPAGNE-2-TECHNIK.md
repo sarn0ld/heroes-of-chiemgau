@@ -635,6 +635,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Gemessen (8 Läufe, 14 Tage, Kämpfe mitgeschrieben): Stefan greift Roland nicht mehr an; stattdessen nimmt er an Tag 4/5 Bad Reichenhall (Besatzung 14 000, danach 37 000–38 000) und
   wird am selben Tag von Paracelsus (41 000) angegriffen – Stefan gewinnt 7 von 8 und reitet mit 16 000–22 000 an Tag 7/8 gegen den Kaiser (7 von 8), Arne 8 von 8. Die Paladine fallen
   in diesen Läufen am großen Heer des untätigen Spielers. Elfen: alle vier leben in 4 von 8, Sisi fällt in 2 von 8.
+  **Stefan und Arne kommen wieder (Wunsch des Spielers, 28.12.2026 nachts):** Fallen sie im Kampf, stehen sie ohnehin in der Taverne ihrer Partei (`P.tav`) und werden vor jedem
+  Ersatzhelden wieder angeheuert, sobald die Partei eine Stadt mit Taverne hält (Bad Reichenhall) – eine frühere Auskunft an den Spieler („kommen nicht zurück“) war falsch, weil der
+  Versuch sie von Hand entfernt hatte statt im Kampf fallen zu lassen. Neu: `heldenMin:{2:2}` (`aiHeroCap`), damit auch der zweite gleich zurückkommt (sonst erst ab Tag 10), und
+  `rehireHero` löscht den Marschbefehl (sonst ritte Stefan mit etwa 400 Stärke sofort wieder gegen den Kaiser). Versuch: beide fallen am Kaiser, Arne ist am nächsten Tag zurück, Stefan
+  am übernächsten (je 2 500 Gold, mit einer Handvoll Truppen).
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm

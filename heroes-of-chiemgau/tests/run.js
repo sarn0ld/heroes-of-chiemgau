@@ -2386,6 +2386,13 @@ T('raben: im Kampf gegen den Kaiser ruft der Rabenruf genau 24 Raben (sonst 3×M
  const r=await pg.evaluate(()=>{UI.sim=true;const mk=k=>{C={round:1,sides:[{},{}],stacks:[],obst:new Set(),obstIcon:{},log:[],fast:true,kaiser:k};bergZauber(0,'rabenruf',[],13,0);const rb=C.stacks.find(s=>s.sum);return rb?rb.n:-1},a=mk(null),b=mk(1),c=mk(0);C=null;UI.sim=false;return [a,b,c].join()});
  eq(r,'13,24,13','gewöhnlicher Kampf: wie berechnet; gegen den Kaiser 24; der Kaiser selbst riefe wie berechnet');
 });
+T('raben: Finale – fallen Stefan und Arne, heuert ihre Partei sie in Bad Reichenhall wieder an (beide, kein Ersatzheld), ohne den alten Marschbefehl', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});G.players[0].ai=true;const o={},H=n=>G.heroes.find(h=>baseName(h.name)===n),br=campTown('Bad Reichenhall'),P=G.players[2],ka=H('Der Kaiser'),_cs=campSay;campSay=async()=>{};
+  try{br.owner=2;br.gar=emptyArmy();delete P.hold;o.grenze=[aiHeroCap(2),aiHeroCap0(2)].join();for(const n of ['Stefan','Arne']){const h=H(n);h.befehl={z:[],jagd:1,held:'Der Kaiser'};await battle(side('hero',h),side('hero',ka))}
+   o.gefallen=[G.heroes.filter(h=>h.owner===2).length,(P.tav||[]).map(h=>h.name).sort().join('+')].join();for(let d=2;d<=4;d++){G.day=d;aiTownTurn(br);const h=heroAt(idx(br.x,br.y));if(h){const i=campFree(br.x,br.y,3);h.x=i%G.W;h.y=(i/G.W)|0}}
+   o.zurueck=G.heroes.filter(h=>h.owner===2).map(h=>h.name+':'+!!h.befehl).sort().join();o.taverne=(P.tav||[]).length}finally{campSay=_cs;UI.sim=false;UI.autoplay=false}return o});
+ eq(r.grenze,'2,1','Arnes Partei darf im Finale zwei Helden führen (sonst erst ab Tag 10)');eq(r.gefallen,'0,Arne+Stefan','beide fallen am Kaiser und stehen in der Taverne ihrer Partei');eq(r.zurueck,'Arne:false,Stefan:false','beide wieder angeheuert, ohne den alten Befehl');eq(r.taverne,0,'Taverne leer');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;
