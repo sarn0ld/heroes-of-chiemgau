@@ -2393,6 +2393,12 @@ T('raben: Finale – fallen Stefan und Arne, heuert ihre Partei sie in Bad Reich
    o.zurueck=G.heroes.filter(h=>h.owner===2).map(h=>h.name+':'+!!h.befehl).sort().join();o.taverne=(P.tav||[]).length}finally{campSay=_cs;UI.sim=false;UI.autoplay=false}return o});
  eq(r.grenze,'2,1','Arnes Partei darf im Finale zwei Helden führen (sonst erst ab Tag 10)');eq(r.gefallen,'0,Arne+Stefan','beide fallen am Kaiser und stehen in der Taverne ihrer Partei');eq(r.zurueck,'Arne:false,Stefan:false','beide wieder angeheuert, ohne den alten Befehl');eq(r.taverne,0,'Taverne leer');
 });
+T('raben: Finale – die Sternkammern, die Zauberwald und Schöne Au von Anfang an haben, bekommen ihre drei Zauber (waren leer); die erste Kampagne bleibt unberührt', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;const o={};campBuild('raben',7,{});const zw=campTown('Zauberwald'),sa=campTown('Schöne Au'),L=t=>(t.gs||[]).map(z=>SP[z].l).sort().join('');o.vor=[L(zw),L(sa)].join();
+  const _cs=campSay,_my=myTurn;campSay=async()=>{};myTurn=()=>true;try{await campTurn();o.nach=[L(zw),L(sa),zw.gs.every(z=>SP[z].el)].join();await campTurn();o.einmal=L(zw);
+   zw.b.mage2=1;gildeNachholen();o.zwei=L(zw);campBuild('maibaum',3,{});const wb=G.objs.find(t=>t.type==='town'&&t.b&&t.b.mage1);await campTurn();o.erste=wb?(wb.gs||[]).length:-1}finally{campSay=_cs;myTurn=_my;UI.sim=false;UI.autoplay=false}return o});
+ eq(r.vor,',','vor dem ersten Zug leer (so war es)');eq(r.nach,'111,111,true','zum ersten Zugbeginn je drei Bergzauber der Stufe 1');eq(r.einmal,'111','nicht doppelt');eq(r.zwei,'11122','eine später gebaute zweite Stufe bekommt ihre zwei Zauber');eq(r.erste,0,'erste Kampagne, Kapitel IV: Wasserburg unverändert');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;

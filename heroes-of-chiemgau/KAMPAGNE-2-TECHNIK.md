@@ -640,6 +640,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Versuch sie von Hand entfernt hatte statt im Kampf fallen zu lassen. Neu: `heldenMin:{2:2}` (`aiHeroCap`), damit auch der zweite gleich zurückkommt (sonst erst ab Tag 10), und
   `rehireHero` löscht den Marschbefehl (sonst ritte Stefan mit etwa 400 Stärke sofort wieder gegen den Kaiser). Versuch: beide fallen am Kaiser, Arne ist am nächsten Tag zurück, Stefan
   am übernächsten (je 2 500 Gold, mit einer Handvoll Truppen).
+- **Fehler: leere Sternkammer (vom Spieler gefunden, 28.12.2026):** Städte, die ihre Magiergilde über `towns.b` der Mission haben, bekamen nie Zauber dieser Stufe (`t.gs` leer) –
+  ausgelost wurde nur beim Bauen. Betroffen: im Finale Zauberwald und Schöne Au (Sternkammer I), sonst kein Kapitel der zweiten Kampagne; dazu **Kapitel IV der ersten Kampagne**
+  (Wasserburg, Magiergilde I) – dort bewusst NICHT geändert (veröffentlicht, nur auf Wunsch des Spielers). Behebung: `gildeFuellen(t,id)` (aus dem Baucode herausgezogen) und
+  `gildeNachholen()` zu jedem Zugbeginn (`campTurn`) und beim Öffnen der Stadt – so auch für laufende Spielstände; nicht beim Einrichten, weil `campM()` dort noch fehlt und die
+  gesperrten Hüterzauber sonst nicht ausgeschlossen würden.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
