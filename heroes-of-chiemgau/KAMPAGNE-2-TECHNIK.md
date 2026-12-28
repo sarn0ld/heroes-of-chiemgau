@@ -656,8 +656,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Grundkarte für alle Kapitel geändert (Stadt vier Felder nach Süden) – verworfen. Jetzt `towns['Schöne Au']={fac:'elves',zu:1,garX:25,farbe:'#1f6b3a',zuText:'die Alten haben sich
   hier zur Beratung zurückgezogen'}`: niemandem gehörend, nicht betretbar, Besatzung 109 000 (kein Computer nimmt sie), dunkelgrünes Fähnchen (das helle Grün ist dort die Farbe des
   Spielers). `CAMP_FP2[3]` = `b3a5d6c3`.
-- **Wunsch des Spielers (28.12.2026): mit den Bergelfen wird nach geschaffter Kampagne auch die Karte „Berchtesgadener Land“ freigeschaltet.** Noch nicht gebaut; offene Fragen an
-  den Spieler gestellt (online, Computergegner, Startorte und Fairness der Karte, Stärke der Bergelfen im freien Spiel, Meldung am Ende).
+- **Wunsch des Spielers (28.12.2026): mit den Bergelfen wird nach geschaffter Kampagne auch die Karte „Berchtesgadener Land“ freigeschaltet.** Seine Antworten auf die fünf Fragen:
+  (1) online darf, wer die Bergelfen freigeschaltet hat, sie auch gegen Mitspieler ohne Freischaltung spielen; (2) Computergegner sind vor der Freischaltung nie Bergelfen; (3) Startorte
+  der Karte erst messen, dann ausgleichen; (4) Stärke der Bergelfen: NICHT nachstellen, die Duelle wiederholen (Stand 21.12. in `KAMPAGNE-2-PLAN.md`), dazu messen, dass die
+  Elfenheldinnen etwa so stark sind wie die fünf Freunde – Freunde und Heldinnen dürfen minimal stärker sein als die Bösewichte, untereinander ausgeglichen; (5) Meldung: eine Zeile
+  unter dem Siegbild (Wortlaut vorlegen). Auf der Karte fehlen auch im freien Spiel Bischofswiesen und Marktschellenberg (`bglOhneDoerfer()` in `A.startWith`). Die Messungen
+  rechnet ein Subagent (Skripte `tests/fairness-bgl.js`, `tests/helden.js`); die Freischaltung selbst ist noch nicht gebaut.
 - **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
   Roland, nur Turpin, keiner; Sisis Zeile nur, wenn sie lebt) – im Probespiel kam an Tag 7 „Roland reitet euch entgegen …“, als beide schon geschlagen waren. Und sie kommt sofort, wenn
   der Spieler Roland oder Turpin schlägt, bevor sie gefeuert hat (`letzteR`/`letzteT`, `on:'beat'`, `als:'letzte'`): der andere reitet los, Sisi verliert die Schonfrist. Olivier zählt
