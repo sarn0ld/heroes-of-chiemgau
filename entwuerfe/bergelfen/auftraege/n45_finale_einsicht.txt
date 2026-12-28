@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder gehören zur selben Szenenfolge (die letzte Schlacht am dürren Birnbaum auf dem Walserfeld) und zeigen, wie alles aussieht: der Kaiser (sehr langer weißer Bart, goldener Reif, purpurroter Mantel mit Goldborte, Schwert), der kahle Birnbaum mit dem schlicht dunkelroten runden Holzschild (eiserner Buckel, KEIN Wappen, kein aufgemaltes Zeichen), der alte Knappe (Filzkappe, einfarbig rote Tunika, blaugrauer Mantel, Laterne, Kerbholz). GENAU diese Figuren und dieser Schauplatz.
+
+Die ersten beiden beigefügten Bilder sind das Bild DAVOR (der Kaiser sitzt am Baum und fragt nach den Raben, der Knappe zählt) und das Bild DANACH (der Kaiser schläft, der Knappe legt ihm den purpurnen Mantel über). Gesucht ist das Bild DAZWISCHEN – gleiche Figuren, gleicher Ort, gleiches warmes Abendlicht, am Ast der schlicht dunkelrote Schild ohne Wappen, am Birnbaum die ersten grünen Blätter.
+
+Motiv: Der Kaiser hat die Antwort gehört. Er lehnt am Stamm, die Augen fallen ihm zu, auf seinem Gesicht ein müdes, fast erleichtertes kleines Lächeln; sein Kopf sinkt zur Seite, die Hand mit dem Schwert hat sich geöffnet, das Schwert liegt im Gras. Er sagt gerade leise seinen letzten Satz. Der Knappe hat das Kerbholz weggesteckt und kniet sich neben ihn; er hält den purpurnen Mantel schon in beiden Händen bereit, hat ihn aber noch NICHT über den Kaiser gelegt, und sieht ihn freundlich an. Die Laterne steht im Gras. Am Himmel der ruhige Kreis der Raben.
+
+Achte auf richtige Anatomie: jede Hand fünf Finger, Daumen auf der richtigen Seite, Arme in natürlicher Länge.
+
+Bilder:
+1. raben_einsicht_a — beide in halber Figur, nah: das Gesicht des Kaisers mit den zufallenden Augen, daneben der kniende Knappe mit dem Mantel in den Händen.
+2. raben_einsicht_b — etwas weiter gefasst: der Baum mit dem Schild, der sitzende Kaiser, das Schwert im Gras, der Knappe kniet mit dem Mantel, darüber der Rabenkreis.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
