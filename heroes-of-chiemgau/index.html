@@ -2095,7 +2095,7 @@ function newDay(){
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
- if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;if(UI.town)A.closeTown();closeModal();svFlush();/* ausstehendes Speichern vor dem Zugende schreiben */UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
+ if(!G||UI.busy||G.over||G.mode!=='map'||(!myTurn()&&!G.players.every(p=>p.ai)))return;if(UI.town)A.closeTown();closeModal();svFlush();if(G.camp)campStarkMerken(G.heroes);/* ausstehendes Speichern vor dem Zugende schreiben */UI.busy=true;UI.path=null;UI.lastMover=null;elogDiff();
  {const P=G.players[G.cur];if(P&&!P.ai)P.own=G.objs.filter(x=>(x.type==='town'||x.type==='mine')&&x.owner===G.cur).map(x=>x.id)}/* für den Bericht beim nächsten Zugbeginn */
  const n=G.players.length,allAI=G.players.every(x=>x.ai);let guard=0;
  for(;;){if(++guard>n*400){G.over=true;break}
@@ -2827,7 +2827,7 @@ function battleLogStart(a,d){if(UI.sim||!G||G.online)return null;return {d:G.day
 function battleLogEnd(e,a,d,w){if(!e)return;const L=G.blog=G.blog||[];L.push({d:e.d,x:e.x,y:e.y,a:e.a,b:e.b,w,s:[e.s0[0],sideStr(a),e.s0[1],sideStr(d)]});if(L.length>3000)L.splice(0,L.length-3000)}
 async function battle(a,d){
  const sides=[a,d];
- const blog0=battleLogStart(a,d);
+ const blog0=battleLogStart(a,d);if(G.camp)campStarkMerken([a.hero,d.hero]);
  const w=await combat(a,d);
  elogBattle(a,d);elogWin(w);
  if(!UI.sim&&a.kind!=='mon'&&d.kind!=='mon'){const sd=[a,d],W=sd[w],L=sd[1-w],r=d.ref||{};(G.histEv=G.histEv||[]).push([r.x|0,r.y|0,W.hero?W.hero.id:-1,L.hero?L.hero.id:-1,L.kind==='town'?L.ref.id:-1,W.owner,L.owner])}
@@ -4435,6 +4435,9 @@ function campNurBekannte(p){return !!(G&&G.camp&&CAMP[G.camp.c].tavNur&&G.player
 function campFreieHeldin(p){const used=new Set(G.heroes.map(h=>baseName(h.name)).concat((G.usedNames||[]).map(baseName)));return (G.names[p]||[]).some(l=>!used.has(parseName(l).n))}
 /* lieberSpieler:{partei:faktor}: für diese Computerpartei zählen Städte, Minen und Helden des Spielers so viel mehr */
 function campLieber(p,i){const M=campM(),f=M&&M.lieberSpieler&&M.lieberSpieler[p];if(!f)return 1;const e=heroAt(i),o=objAt(i);return (e&&campHum(e.owner))||(o&&(o.type==='town'||o.type==='mine')&&campHum(o.owner))?f:1}
+/* merkt sich die größte Heeresstärke, die ein Held des Spielers in dieser Mission je geführt hat (Bedingung „stark“): im Finale trug der Spieler das große Heer tagsüber im Staffellauf
+   und parkte es über Nacht in der Stadt – am Morgen war kein einzelner Held stark genug, die Ansage kam erst an Tag 5 (Spiel vom 28.12.2026) */
+function campStarkMerken(hs){if(!G||!G.camp)return;const v=G.camp.vars=G.camp.vars||{};for(const h of hs||[])if(h&&h.army&&campHum(h.owner)){const st=armyStr(h.army,h);if(st>(v.maxStark||0))v.maxStark=st}}
 function campSteht(e){const M=campM(),m=M&&M.marsch;if(M&&M.postenRuhen&&e.stay&&!e.befehl)return true;/* postenRuhen: wer auf seinem Posten steht (Kaiser, Paladine vor dem Abmarsch, Olivier), bedroht keinen Computer – sonst blieb Sisi das ganze Finale in Salzburg (28.12.2026) */return !!m&&baseName(e.name)===m.hero}/* das nachrückende Heer bedroht niemanden außerhalb seines Feldes – sonst verkriecht sich jeder Computer in der Stadt */
 /* bauMax:{d:3,u:3,mage:1}: in dieser Mission gibt es Behausungen, Ausbauten und Gilden nur bis zu dieser Stufe */
 function campBauOk(id){const M=campM(),c=M&&M.bauMax;if(M&&M.bauAb&&M.bauAb[id]>G.day)return false;/* bauAb:{d6:8}: dieses Gebäude gibt es erst ab diesem Tag (Kapitel V: Todesritter erst in der zweiten Woche) */if(!c)return true;const m=/^(d|u|mage)(\d)$/.exec(id);return !m||c[m[1]]==null||+m[2]<=c[m[1]]}
@@ -4656,7 +4659,7 @@ function campMatch(e,d){const g=G.camp;if(e.after&&!g.fired.includes(e.after)){i
  if(e.alive!=null){const P=G.players[e.alive];if(!P||P.out)return false}/* nur, solange diese Partei noch im Spiel ist (sonst entfällt es ganz) */
  if(e.afterDays){const [id,n]=e.afterDays,d0=(g.vars||{})['d_'+id];if(d0==null||G.day<d0+n)return false}/* einige Tage nach einem anderen Ereignis */
  if(e.own){const t=campTown(e.own);if(!t||!isHuman(t.owner))return false}/* Stadt gehört dem Spieler */
- if(e.on==='day'){if(e.keineStadt&&G.objs.some(o=>o.type==='town'&&campHum(o.owner)))return false;/* erst wenn dem Spieler keine Stadt mehr gehört */if(e.stark&&!G.heroes.some(h=>campHum(h.owner)&&armyStr(h.army,h)>=e.stark))return false;/* erst wenn ein Held des Spielers so stark ist */return e.day==null||G.day>=e.day}
+ if(e.on==='day'){if(e.keineStadt&&G.objs.some(o=>o.type==='town'&&campHum(o.owner)))return false;/* erst wenn dem Spieler keine Stadt mehr gehört */if(e.stark){campStarkMerken(G.heroes);if(((G.camp.vars||{}).maxStark||0)<e.stark)return false}/* erst wenn ein Held des Spielers so stark ist – oder es seit Missionsbeginn einmal war (gemerkt bei jedem Kampf und am Zugende) */return e.day==null||G.day>=e.day}
  if(e.on==='see'&&e.town){const o=campTown(e.town);return !!o&&!!(G.fog[ME()]||[])[idx(o.x,o.y)]}/* Stadt zum ersten Mal sichtbar (Kapitel V: Berchtesgaden) */
  if(e.on==='see'){const t=G.heroes.find(x=>baseName(x.name)===e.hero);if(!t||!(G.fog[ME()]||[])[idx(t.x,t.y)])return false;return !e.r||G.heroes.some(h=>isHuman(h.owner)&&Math.max(Math.abs(h.x-t.x),Math.abs(h.y-t.y))<=e.r)}/* r: erst, wenn ein eigener Held so nah heran ist *//* Held zum ersten Mal sichtbar */
  if(e.on==='visit'||e.on==='town'){const o=d.o,h=d.h;if(!o||!h||!isHuman(h.owner))return false;if(e.obj&&o.name!==e.obj)return false;if(e.town&&o.key!==e.town)return false;if(e.hero&&baseName(h.name)!==e.hero){if(e.missWho&&!UI.sim)toast(oIc(o)+e.missWho);return false}
