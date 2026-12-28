@@ -648,7 +648,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Bischofswiesen und Marktschellenberg in keinem Kapitel (Spieler, 28.12.2026 nachts):** Im Prolog stand Marktschellenberg noch (als verschlossene neutrale Stadt). Jetzt
   `CAMP.raben.ohneOrte` – `campSetup` entfernt diese Orte in jedem Kapitel wie ein `clear`-Eintrag (die Straße läuft durch); die `clear`-Einträge der Kapitel bleiben daneben stehen.
   Als Startort-Anker (`pl.town`) bleiben die Namen in Kapitel V und im Finale nötig – die Stadt verschwindet danach. Paracelsus’ Satz am verschlossenen Tor kommt im Prolog jetzt nur
-  noch an Berchtesgaden. `CAMP_FP2[0]` = `2f117488`, die anderen unverändert. Das „Sägewerk Bischofswiesen“ heißt weiter so (Frage an den Spieler offen).
+  noch an Berchtesgaden. `CAMP_FP2[0]` = `2f117488`, die anderen unverändert. Das „Sägewerk Bischofswiesen“ darf so heißen (Spieler).
+- **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
+  5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
+  15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Wunsch des Spielers (28.12.2026): mit den Bergelfen wird nach geschaffter Kampagne auch die Karte „Berchtesgadener Land“ freigeschaltet.** Noch nicht gebaut; offene Fragen an
+  den Spieler gestellt (online, Computergegner, Startorte und Fairness der Karte, Stärke der Bergelfen im freien Spiel, Meldung am Ende).
 - **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
   Roland, nur Turpin, keiner; Sisis Zeile nur, wenn sie lebt) – im Probespiel kam an Tag 7 „Roland reitet euch entgegen …“, als beide schon geschlagen waren. Und sie kommt sofort, wenn
   der Spieler Roland oder Turpin schlägt, bevor sie gefeuert hat (`letzteR`/`letzteT`, `on:'beat'`, `als:'letzte'`): der andere reitet los, Sisi verliert die Schonfrist. Olivier zählt
