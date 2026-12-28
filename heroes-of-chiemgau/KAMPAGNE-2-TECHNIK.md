@@ -652,6 +652,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Siegbildschirm: nur Helden, die man später wieder führt – die Taverne zählt nicht mehr (Spieler, 28.12.2026):** Patrick und Tobi standen dort, wenn man sie angeheuert hatte,
+  weil sie im Finale wieder in der Taverne stehen. `campSpaeterEigen` zählt jetzt nur noch Starthelden eigener Parteien und eigene Helden späterer Kapitel. Je Kapitel können damit
+  stehen: Prolog Paracelsus · I Juli · II Lina, Zuzanne, Loni, Fenja · III Zuzanne, Fenja (und Lina, falls angeheuert) · IV Sisi, Paracelsus · V niemand · VI David, Julebär ·
+  Finale niemand. Die Entwicklung nehmen Patrick und Tobi weiter mit (`devAlle`).
 - **Kapitel III: Zielzeile mit Loni, „Zehn. Noch vier.“ nach dem Bestand (Spieler, 28.12.2026):** In seinem Spiel (Tag 24) stand oben „Zuzanne 3 · Fenja 5“ und die Ansage
   „Zehn. Noch vier.“ kam trotzdem: zehn Sägewerke waren je erobert worden (Zuzanne 3, Fenja 6, Loni 1), eines hatte die Gräfin zurückgeholt. Jetzt nennt `{wette}` auch, wer sonst
   welche hält (`campWette().sonst`, z. B. „· Loni 1“), und die sieben `zehn…`-Ereignisse zählen mit `gehalten:1`, was der Spieler gerade hält (`campMatch`, `on:'mine'`); der Abmarsch
