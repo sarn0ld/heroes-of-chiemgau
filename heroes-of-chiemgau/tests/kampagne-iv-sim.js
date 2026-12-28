@@ -15,9 +15,13 @@ const N=Math.min(100,+(process.argv[2]||20)),F=+(process.argv[3]||1.3),DEVJ=proc
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   await pg.evaluate(c=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(c)},code);
   while(next<N){next++;const r=await pg.evaluate(async([F,DEV,NOJOIN,SET])=>{UI.sim=true;UI.autoplay=true;if(SET)(0,eval)(SET);const M=3,Ms=JSON.parse(JSON.stringify(CAMP.maibaum.ms[M]));
-    campBuild('maibaum',M,DEV);CAMP.maibaum.ms[M]=Ms;G.players[0].ai=true;
+    campBuild('maibaum',M,DEV);CAMP.maibaum.ms[M]=Ms;
+    /* Im Spiel ruft campTurn am ersten Zugbeginn des Menschen gildeNachholen – in der Simulation läuft campTurn nicht. Einmal ohne UI.sim, damit auch ein Held in der Stadt die Zauber lernt. */
+    UI.sim=false;gildeNachholen();UI.sim=true;
+    const wb=campTown('Wasserburg'),Z=a=>(a||[]).map(k=>SP[k].n),gilde={besitzer:G.players[wb.owner].name,zauber:Z(wb.gs),helden:G.heroes.filter(h=>h.owner===wb.owner&&h.x===wb.x&&h.y===wb.y).map(h=>({n:h.name,mana:h.mana,kann:Z(h.spells)}))};
+    G.players[0].ai=true;
     const ABT='Der Abt von Seeon',abt=()=>G.heroes.find(h=>h.name===ABT),ob=n=>G.objs.find(o=>o.name===n),
-     G2={Julebär:'Maibaum Amerang','Graf vom Inn':'Maibaum Eggstätt'},out={g:{},w:{},ritual:null,abtDown:null,s7:null,s14:null,juliAtt:0,joins:0,joinStr:0,day:{},out0:null},got=new Set();
+     G2={Julebär:'Maibaum Amerang','Graf vom Inn':'Maibaum Eggstätt'},out={gilde,g:{},w:{},ritual:null,abtDown:null,s7:null,s14:null,juliAtt:0,joins:0,joinStr:0,day:{},out0:null},got=new Set();
     const _mm=monMood;if(NOJOIN)monMood=function(h,m){const r=_mm(h,m);return r.kind==='join'&&baseName(h.name)==='Juli'?{kind:null}:r};
     const _md=aiMonDeal;aiMonDeal=function(h,m){const s=m.n*U[m.t].aiv,r=_md(h,m);if(r&&baseName(h.name)==='Juli'){out.joins++;out.joinStr+=s}return r};
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
@@ -43,6 +47,7 @@ const N=Math.min(100,+(process.argv[2]||20)),F=+(process.argv[3]||1.3),DEVJ=proc
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
  const q=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!s.length)return `nie (0/${a.length})`;const p=f=>s[Math.min(s.length-1,Math.floor(s.length*f))];return `Median Tag ${p(.5)} (25 %: ${p(.25)}, 75 %: ${p(.75)}; ${s.length}/${a.length})`};
  console.log(`Kapitel IV, Übermacht ${F}, ${res.length} Partien`);
+ const G0=res[0].gilde;console.log(`Gilde Wasserburg (${G0.besitzer}, 1. Partie): ${G0.zauber.join(', ')||'keine Zauber'};`,G0.helden.map(h=>`${h.n} (Mana ${h.mana}) kann: ${h.kann.join(', ')||'nichts'}`).join(' | '),`· Partien mit Zaubern in der Gilde: ${res.filter(r=>r.gilde.zauber.length).length}/${res.length}`);
  console.log('Julebär geschlagen:',q(res.map(r=>r.g['Julebär'])));console.log('Graf geschlagen:  ',q(res.map(r=>r.g['Graf vom Inn'])));
  console.log('Ritual geschafft: ',q(res.map(r=>r.ritual)));
  for(const L of [12,13,15,18,21])console.log(`  bis Tag ${L}: ${res.filter(r=>r.ritual!=null&&r.ritual<=L).length}/${res.length}`);
