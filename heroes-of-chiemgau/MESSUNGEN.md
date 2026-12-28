@@ -42,9 +42,9 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 
 ### Zielwerte
 
-- **Leere Magiergilde in Wasserburg, erste Kampagne Kapitel IV (28.12.2026, vom Spieler gewünscht, von einem Subagenten gebaut und gemessen):** Wasserburg gehört dort der Computer-Heldin
-  Juli; die Gilde I bekommt jetzt 3 der 5 Zauber der Stufe 1 (`gildeNachholen` gilt für beide Kampagnen). `kampagne-iv-sim.js` ruft dafür nach dem Aufbau `gildeNachholen()` (die
-  Simulation kennt kein `campTurn`) und gibt eine Kontrollzeile „Gilde Wasserburg“ aus. Mit `DEV=tests/kampagne-dev-iv-arne.json`, je 2×100 Partien: Ritual geschafft 4 → 1, Graf
+- **Leere Magiergilde in Wasserburg, erste Kampagne Kapitel IV (28.12.2026) – gemessen und WIEDER ZURÜCKGENOMMEN:** Wasserburg gehört dort der Computer-Heldin Juli; mit der
+  Behebung bekäme die Gilde I 3 der 5 Zauber der Stufe 1. Weil das nur den Computergegner beträfe, will der Spieler die erste Kampagne so lassen (Commit zurückgenommen;
+  `gildeNachholen` gilt weiter nicht für `maibaum`). Gemessen hatte ein Subagent mit einem dafür ergänzten `kampagne-iv-sim.js` (ebenfalls zurückgenommen). Mit `DEV=tests/kampagne-dev-iv-arne.json`, je 2×100 Partien: Ritual geschafft 4 → 1, Graf
   geschlagen 33 → 41, Abt gefallen 196 → 199, Abt gewinnt 1 → 1 – alles innerhalb der Streuung zweier gleicher Läufe (4/0 und 1/0). Mit dieser Entwicklung kann Juli alle fünf Zauber
   schon; mit einer Juli ohne Zauber (Zusatzmessung): Ritual 10 → 5, Abt gefallen 190 → 195, ebenfalls nicht belastbar. Einschränkung: der Abt gewinnt in dieser Simulation fast nie,
   sie taugt für kleine Unterschiede wenig. Ausgaben: Arbeitsordner der Sitzung `gilde1/`.
