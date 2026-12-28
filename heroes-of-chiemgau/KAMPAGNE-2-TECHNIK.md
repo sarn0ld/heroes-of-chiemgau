@@ -607,6 +607,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   `nach:'Loni'`; in der ersten Woche sammeln sie frei ein (das gefiel dem Spieler), nach Sisis Ende sind sie wieder frei. Ohne Spruch. Acht Läufe mit untätigem Spieler über 18 Tage:
   der Befehl kam in allen acht; Sisi am Ende dreimal gefallen, viermal auf 6 000–21 000 geschwächt, einmal noch bei 34 000; Loni fiel in sieben, Leo in sechs Läufen (ohne den Befehl
   fiel Loni ebenfalls regelmäßig an Sisi, nur ohne ihr zu schaden). Arnes Ritt in 8 von 8, Stefans in 6 von 8.
+  **Alle vier Elfen gegen Sisis Partei, ohne Reihenfolge (Wunsch des Spielers, 28.12.2026 nachts):** `elfenJagd` gibt Loni, Leo, Laura und Tobis Mutter den neuen Befehl `gegen:4`
+  (`campJagdZug`: Ziele sind Helden und Städte dieser Partei, jede nimmt das nächste erreichbare; ohne Ziele endet der Befehl). Acht Läufe mit untätigem Spieler über 18 Tage: Salzburg
+  nehmen die Elfen in 7 von 8, Hallein in 3 von 4 (nur in der zweiten Hälfte mitgeschrieben); Sisi gefallen in 5, mit höchstens 1 000 übrig in 2, einmal bei 20 000; Loni fällt in 8
+  von 8, Leo in 6 von 8, Laura in 3 von 4, Tobis Mutter in 1 von 4; Stefans und Arnes Ritt in 7 von 8. Dazu am selben Abend: Zeilen mit `nurDa:'<Held>'` entfallen im Dialog, wenn der
+  Held nicht mehr steht (Lonis „So einfach.“ im Enddialog); im Kaiserkampf ruft der Rabenruf genau 24 Raben; der Birnbaum im Kampf ist kleiner (1,75 statt 2,1 Feldradien); letztes
+  Bild `raben-berg-gruen`; Schlusssatz „Und er sagt nichts, weil er schläft.“ wie im Prolog.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm
