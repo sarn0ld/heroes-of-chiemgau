@@ -550,6 +550,16 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   `ohneSchonfrist`: „⚔️ Keine Schonfrist: Der Kaiser greift deine Städte vom ersten Tag an“ (Kapitel V und Finale).
 - **Finale: Bären schließen sich Julebär an (28.12.2026, Fehler aus dem Probespiel).** `pals` für Julebär (Bär, Wolpertinger, Gams) stand nur in Kapitel VI; im Finale entschied der
   Zufall (von acht Bärentrupps flohen vier, zwei kämpften). Jetzt dieselbe Regel im Finale, Test dazu. In Kapitel VI hackt Leos Rabe immer in Davids Arm (wie im Bild).
+- **Finale, zweites Probespiel und Umbau (28.12.2026):** Sieg an Tag 6 (Stand 7baa455/179104c): Tag 1 schlägt Fenja mit dem zusammengelegten Heer (81 300) Olivier, Tag 1 nimmt
+  Turpin Salzburg (die abgeschaltete Schonfrist traf Sisi statt den Spieler), Tag 6 David (74 300) gegen den Kaiser (135 900): Sieg mit 2 950 Rest – Urteil des Spielers: „genau richtig“.
+  Die Paladine hat er nie gesehen. **Neu nach seiner Idee:** Roland und Turpin stehen mit `stay` beim Kaiser; Ereignis `letzte` (`on:'day'`, neue Bedingung `stark:50000` = ein Held des
+  Spielers führt so viel) schickt Roland mit `jagd` dem stärksten Helden entgegen (`campJagdZug`) und Turpin auf Zauberwald und Schöne Au; `gnadeWeg:[4]` hebt Sisis Schonfrist auf
+  (`G.camp.vars.ohneGnade`, in `townGrace`). Helden mit Befehl bekommen keinen gewöhnlichen KI-Zug mehr; `campBefehlZug` greift bei versperrtem Weg nur noch Helden des Spielers an (Turpin
+  ging sonst zuerst auf Sisi los). Probelauf: Roland erreicht die Heldin im dritten Kaiserzug (67 100 → 61 000), Turpin trifft sie im vierten (→ 52 400). Sätze von Claude (abzusegnen):
+  Knappe „Er hat euer Heer gesehen. ‚Das ist sie‘, sagt er. ‚Die letzte Schlacht.‘ Roland reitet euch entgegen, der Erzbischof zu euren Städten.“, Sisi „Jetzt sind sie beschäftigt.
+  Jetzt hole ich mir, was übrig bleibt.“ Kapitelseite: eigene `warnung`. **Bilder:** nach jedem der drei Zauber eines (`wurzeln` n:1, `raben` n:2, `bergschlaf` n:3; Knappe-Sätze von
+  Claude), Enddialog mit `raben-frage` und `raben-schlaf`, Loni sagt nur noch „So einfach.“ Der Birnbaum ersetzt auf der Karte die Kirche (`img:'birnbaum'` am Ort „Birnbaum am
+  Walserfeld“) und steht im Kaiserkampf als eigenes Hindernis. `CAMP_FP2[7]` = `e6f2c54a`.
 - **Kapitelseiten durchgesehen (26.12.2026, Hinweis des Spielers: in Kapitel V standen noch 9 Raben, „obwohl er doch wach ist“):** `raben` in Kapitel V jetzt 0 (Reihe 24, 24, 23, 9, 9, 0, 0, 0); Beschreibung von Kapitel V nennt die drei Wochen, die Seite zeigt „Salzburg halten: 21 Tage“ (`M.halten`); Kapitel II verrät das Heer der Gräfin nicht mehr („– bevor das Heer der Gräfin kommt“ gestrichen) und zeigt die Frist nicht vorab (`days` mit `tageAb` wird auf der Seite ausgelassen). Die übrigen Beschreibungen passen zum Stand. Offen: die Zeile heißt „Raben am Untersberg: 9“, der Knappe sagt in Kapitel III aber, sie flögen nur noch über dem Zauberwald.
 - **Probespiel von Kapitel IV (24.12.2026, alter Stand): Sieg an Tag 20 in 42 Minuten, 28 von 29 Kämpfen gewonnen.** Fenja (in Bad Reichenhall) zog an Tag 1 aus, verlor gegen wilde
   Kreaturen im Westen 21 100 → 0 und fiel an Tag 2 gegen einen Seraph; sie hatte die Besatzung mitgenommen, die Stadt fiel an Tag 3 gegen 700. Sisi schlug Lina an Tag 11, nahm

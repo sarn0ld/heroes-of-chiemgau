@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder gehören zur selben Szenenfolge (die letzte Schlacht am dürren Birnbaum auf dem Walserfeld) und zeigen, wie alles aussieht: der Kaiser (sehr langer weißer Bart, goldener Reif, purpurroter Mantel mit Goldborte, Schwert), der kahle Birnbaum mit dem schlicht dunkelroten runden Holzschild (eiserner Buckel, KEIN Wappen, kein aufgemaltes Zeichen), der alte Knappe (Filzkappe, einfarbig rote Tunika, blaugrauer Mantel, Laterne, Kerbholz). GENAU diese Figuren und dieser Schauplatz.
+
+Motiv (das Bild VOR dem schlafenden Kaiser unter dem Mantel): Die Schlacht ist vorbei. Der Kaiser sitzt erschöpft am Fuß des Birnbaums, an den Stamm gelehnt, und sieht mit halb offenen Augen zum Himmel hinauf. Der Knappe steht neben ihm, hält sein Kerbholz in der einen Hand und zählt mit dem ausgestreckten Zeigefinger der anderen die Raben, die am hellen Abendhimmel in einem ruhigen Kreis ziehen (etwa zwei Dutzend, einzeln zählbar). Der Kaiser fragt, der Knappe zählt. Am Birnbaum die ersten zarten grünen Blätter, der Schild hängt am Ast. Warmes Licht nach dem Gewitter. Der Mantel liegt noch NICHT als Decke über dem Kaiser, die Laterne steht im Gras.
+
+Bilder:
+1. raben_frage_a — beide in halber Figur, der Knappe zählend mit erhobenem Finger, der Rabenkreis oben im Bild.
+2. raben_frage_b — weiter gefasst: Baum, sitzender Kaiser und stehender Knappe klein, der große Himmel mit dem Rabenkreis.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

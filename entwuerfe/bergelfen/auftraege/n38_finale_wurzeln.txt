@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder gehören zur selben Szenenfolge (die letzte Schlacht am dürren Birnbaum auf dem Walserfeld) und zeigen, wie alles aussieht: der Kaiser (sehr langer weißer Bart, goldener Reif, purpurroter Mantel mit Goldborte, Schwert), der kahle Birnbaum mit dem schlicht dunkelroten runden Holzschild (eiserner Buckel, KEIN Wappen, kein aufgemaltes Zeichen), der alte Knappe (Filzkappe, einfarbig rote Tunika, blaugrauer Mantel, Laterne, Kerbholz). GENAU diese Figuren und dieser Schauplatz.
+
+Motiv (das Bild VOR dem Rabenhimmel): Der erste Zauber, der Wurzelgriff. Der Kaiser stürmt mit erhobenem Schwert vor dem kahlen Birnbaum nach vorn – da brechen dicke, knorrige WURZELN aus dem Boden und schlingen sich um seine Stiefel, seine Beine und seinen Mantelsaum. Er stockt mitten im Schritt, sieht überrascht und zornig nach unten, Erdbrocken fliegen. Der Himmel ist noch hell und gewittrig-grau, OHNE Raben. Im Hintergrund unscharf seine Ritter. Keine weiteren Hauptfiguren.
+
+Bilder:
+1. raben_wurzeln_a — der Kaiser in ganzer Figur von schräg vorn, die Wurzeln groß im Vordergrund.
+2. raben_wurzeln_b — näher: von der Hüfte abwärts die Wurzeln, die sich um Beine und Schwertarm winden, sein Gesicht im Zorn darüber.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

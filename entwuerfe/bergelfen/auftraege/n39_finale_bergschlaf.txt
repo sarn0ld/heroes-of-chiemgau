@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024). Ändere keine Dateien, schreibe keinen Code.
+
+Es sind Erzählbilder: vollflächig gemalte Szenen bis an alle vier Bildränder, OHNE transparenten Hintergrund, ohne Rahmen, ohne Schrift. Stil genau wie die beigefügten Erzählbilder desselben Spiels: detailreiche digitale Fantasy-Malerei wie Gouache/Öl, satte Farben, märchenhafte Stimmung.
+
+Die beigefügten Bilder gehören zur selben Szenenfolge (die letzte Schlacht am dürren Birnbaum auf dem Walserfeld) und zeigen, wie alles aussieht: der Kaiser (sehr langer weißer Bart, goldener Reif, purpurroter Mantel mit Goldborte, Schwert), der kahle Birnbaum mit dem schlicht dunkelroten runden Holzschild (eiserner Buckel, KEIN Wappen, kein aufgemaltes Zeichen), der alte Knappe (Filzkappe, einfarbig rote Tunika, blaugrauer Mantel, Laterne, Kerbholz). GENAU diese Figuren und dieser Schauplatz.
+
+Motiv (das Bild NACH dem Rabenhimmel): Der dritte Zauber, der Bergschlaf. Der Kaiser steht noch immer von Wurzeln gehalten vor dem Birnbaum, über ihm kreisen die Raben. Ein blasser, silberweißer NEBEL mit einem kleinen leuchtenden SICHELMOND zieht um seinen Kopf. Seine Augenlider werden schwer, der Kopf sinkt auf die Brust, das Schwert gleitet ihm aus der Hand und fällt gerade ins Gras. Der Zorn ist aus seinem Gesicht gewichen, er sieht nur noch müde aus. Kühles, stilles Licht. Keine weiteren Hauptfiguren.
+
+Bilder:
+1. raben_bergschlaf_a — der Kaiser in halber Figur, der Nebel mit dem Sichelmond deutlich um seinen Kopf, die Augen fast geschlossen.
+2. raben_bergschlaf_b — weiter gefasst: der Kaiser sinkt am Stamm des Birnbaums auf die Knie, das Schwert fällt, Nebel und Sichelmond über ihm, Raben am Himmel.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
