@@ -2093,7 +2093,7 @@ function newDay(){
  for(const h of G.heroes){h.mp=maxMp(h);h.mana=Math.min(maxMana(h),h.mana+2);const t=objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.b.mage1)h.mana=maxMana(h)}
  for(const t of G.objs){if(t.type!=='town')continue;t.built=false;
   if(week)FAC[t.f].units.forEach((u,k)=>{if(t.b['d'+(k+1)])t.av[k]=Math.max(0,t.av[k])+Math.floor(U[u].grow*(t.b.citadel?1.5:1))})}
- if(week){if(G.camp)campNachschub();for(const o of G.objs)if(o.type==='mon'&&o.nur==null/* Kreaturen, die nur für einen Spieler da sind, wachsen nicht: es bleiben vierzehn Raben vom Untersberg */&&(!o.kessel||Math.floor((G.day-1)/7)%TB_KESSEL_WOCHEN===0)/* Kreaturen im Kessel von „Teams hinterm Berg“ nur jede zweite Woche */&&(!o.boss||Math.floor((G.day-1)/7)%HB_BOSS_WOCHEN===0))o.n=Math.ceil(o.n*1.08);/* Pass-Bosse nur jede zweite Woche */toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
+ if(week){for(const o of G.objs)if(o.type==='mon'&&o.nur==null/* Kreaturen, die nur für einen Spieler da sind, wachsen nicht: es bleiben vierzehn Raben vom Untersberg */&&(!o.kessel||Math.floor((G.day-1)/7)%TB_KESSEL_WOCHEN===0)/* Kreaturen im Kessel von „Teams hinterm Berg“ nur jede zweite Woche */&&(!o.boss||Math.floor((G.day-1)/7)%HB_BOSS_WOCHEN===0))o.n=Math.ceil(o.n*1.08);/* Pass-Bosse nur jede zweite Woche */toast('🌅 Eine neue Woche beginnt – Kreaturen sind gewachsen!')}
 }
 function dateStr(day){const d=(day||G.day)-1;return `Monat ${Math.floor(d/28)+1}, Woche ${Math.floor(d%28/7)+1}, Tag ${d%7+1}`}
 async function endTurn(){
@@ -2311,7 +2311,6 @@ async function moveHero(h,steps){
   if(k>0&&UI.walkStop&&UI.walking===h.id)break;/* Tipp während des Laufens: nach dem aktuellen Schritt anhalten, Weg bleibt zum Weitergehen */
   const t=steps[k],from=idx(h.x,h.y),c=stepCost(from,t,h);
   if(h.mp<c)break;
-  if(G.camp){const th=heroAt(t);if(th&&th.tabu&&campHum(h.owner)&&!ally(th.owner,h.owner)){UI.path=null;delete h.plan;await campSay([{s:'Der Knappe',cam:baseName(th.name),t:th.tabu}]);/* als Dialog, nicht als Meldung: die war gleich wieder weg (Spieler, 26.12.2026) */break}}/* Kampagne 2, Kapitel V: der Kaiser am Hochthron ist unangreifbar */
   if(G.camp&&campTorwache(h,t)){const r=await campTorwacheKampf(h);if(r!=='weiter'){UI.path=null;delete h.plan;if(r==='kampf')did=true;break}}/* Kampagne 2, Kapitel III: wer Bad Reichenhall angreift, muss zuerst am Graf vom Inn vorbei, solange der vor der Stadt wacht. Den Zug des Spielers unterbricht er sonst nie (Wunsch des Spielers) */
   const eh=heroAt(t),o=objAt(t);
   if(eh){if(eh.owner===h.owner){if(isHuman(h.owner)&&!UI.sim&&k===steps.length-1){UI.path=null;delete h.plan;openExchange(h,eh)}else if(!isHuman(h.owner)&&k===steps.length-1){aiMerge(h,eh);did=true}break}
@@ -2468,7 +2467,6 @@ async function townAssault(h,o,t){
  checkEnd();return false;
 }
 function onEnterTown(h,o,openUI){
- if(G.camp&&(campM()||{}).nachschub&&campHum(h.owner)&&o.owner===h.owner&&armyCount(o.gar)){const was=o.gar.filter(Boolean).map(x=>x.n+' '+(U[x.t].pl||U[x.t].n)).join(' und ');transferAll(o.gar,h.army);if(!armyCount(o.gar)&&!UI.sim)toast(`🛡️ ${was} aus dem Berg schließen sich ${esc(baseName(h.name))} an.`)}/* Kaiserkapitel: die Stadt öffnet sich nicht, der Nachschub aus dem Berg geht beim Betreten von selbst ins Heer */
  for(const s of o.gs)if(!h.spells.includes(s))h.spells.push(s);
  if(o.b.mage1)h.mana=Math.max(h.mana,maxMana(h));
  if(!isHuman(h.owner)){aiGarTake(o,h)}
@@ -4428,8 +4426,6 @@ async function campKaiserZauber(sp,tg){const q=campM().kaiser.seq,i=C.kseq;if(q.
 /* Elfen-Wächterin (stay) in einer Kampagne mit meetNah: Gespräch und Kampf ohne Kampffrage, sobald ein Held des Spielers neben ihr stehen bleibt */
 function campWacheKampf(eh){return !!(G&&G.camp&&CAMP[G.camp.c].meetNah&&eh&&eh.stay&&eh.f==='elves')}
 /* ohneAnwerben (Kapitel V): der Spieler baut nichts, kauft keine Truppen und heuert niemanden an */
-/* nachschub:[[einheit,anzahl],…] (Kapitel V, Wunsch des Spielers 12/2026): zu jedem Wochenbeginn rücken diese Truppen in jede Stadt nach, die dem Spieler gehört – die Schläfer aus dem Berg; der Kaiser holt sie dort ab */
-function campNachschub(){const M=campM(),N=M&&M.nachschub;if(!N)return;const ts=G.objs.filter(t=>t.type==='town'&&campHum(t.owner));for(const t of ts)for(const [u,k] of N)addUnits(t.gar,u,k);if(ts.length)(G.camp.vars=G.camp.vars||{}).nach=`Aus dem Berg sind Krieger nachgerückt.\n\n${ts.length===1?'In '+ts[0].name+' warten':'In jeder deiner '+ts.length+' Städte ('+ts.map(t=>t.name).join(', ')+') warten'} ${N.map(([u,k])=>k+' '+(U[u].pl||U[u].n)).join(' und ')}. Der Kaiser nimmt sie mit, sobald er die Stadt betritt.`/* als Dialog zu Beginn des eigenen Zugs (campTurn): eine Meldung war dem Spieler zu schnell wieder weg */}
 function campSperre(){const M=G.camp&&campM();if(!M||!M.ohneAnwerben)return false;toast(M.ohneAnwerben===1?'Hier wird nichts angeworben und nichts gebaut.':M.ohneAnwerben);return true}
 /* must:['Name']: fällt dieser Held des Spielers (oder flieht er), ist die Mission verloren */
 async function campMust(h){const M=G.camp&&campM();if(!M||!M.must||G.over||!h||!campHum(h.owner)||!M.must.includes(baseName(h.name)))return;if(UI.sim){(G.camp.vars=G.camp.vars||{}).mustFall=baseName(h.name);return}await campSay(M.mustSay);await campEnd(false,!!M.mustSay,'gefallen: '+baseName(h.name))}
@@ -4452,7 +4448,7 @@ function campLieber(p,i){const M=campM(),f=M&&M.lieberSpieler&&M.lieberSpieler[p
 function campSchont(p,i){const M=campM(),L=M&&M.schont&&M.schont[p];if(!L)return false;const e=heroAt(i);return !!e&&L.includes(e.owner)}
 function campSteht(e){const M=campM(),m=M&&M.marsch;if(M&&M.postenRuhen&&e.stay&&!e.befehl)return true;/* postenRuhen: wer auf seinem Posten steht (Kaiser, Paladine vor dem Abmarsch, Olivier), bedroht keinen Computer – sonst blieb Sisi das ganze Finale in Salzburg (28.12.2026) */return !!m&&baseName(e.name)===m.hero}/* das nachrückende Heer bedroht niemanden außerhalb seines Feldes – sonst verkriecht sich jeder Computer in der Stadt */
 /* bauMax:{d:3,u:3,mage:1}: in dieser Mission gibt es Behausungen, Ausbauten und Gilden nur bis zu dieser Stufe */
-function campBauOk(id){const M=campM(),c=M&&M.bauMax;if(M&&M.bauAb&&M.bauAb[id]>G.day)return false;/* bauAb:{d6:8}: dieses Gebäude gibt es erst ab diesem Tag (Kapitel V: Todesritter erst in der zweiten Woche) */if(!c)return true;const m=/^(d|u|mage)(\d)$/.exec(id);return !m||c[m[1]]==null||+m[2]<=c[m[1]]}
+function campBauOk(id){const M=campM(),c=M&&M.bauMax;if(!c)return true;const m=/^(d|u|mage)(\d)$/.exec(id);return !m||c[m[1]]==null||+m[2]<=c[m[1]]}
 /* noSpells (je Kampagne): diese Zauber lehrt keine Gilde und kennt kein Held, bis eine Mission sie freigibt (alleZauber) – die drei Hüterzauber */
 function campOhneZ(){const g=G&&G.camp,C0=g&&CAMP[g.c],M=g&&C0.ms[g.m];return C0&&C0.noSpells&&!(M&&M.alleZauber)?C0.noSpells:null}
 /* zurueck:{hero,stadt,nah,heim:[x,y],kind,nach,tage} (Kampagne 2, Kapitel III – Wunsch des Spielers 12/2026): solange seine Partei auf hold steht, schläft dieser Computerheld neben seiner Stadt.
@@ -4503,7 +4499,7 @@ async function campBefehlZug(h){const B=h.befehl;if(!B||G.over)return;if(B.jagd)
 /* minenwacht:[x,y] (Weltkoordinaten einer Mine): nimmt der Spieler sie, holt der nächste freie Held dieser Partei (kein Befehl, nicht der unangreifbare Kaiser) sie zurück und kehrt danach
    auf seinen Posten zurück – immer wieder (Wunsch des Spielers, 26.12.2026: die Goldmine neben dem Kaiser). Kommt inzwischen ein Befehl (Welle), hat der Vorrang */
 function campMinenwacht(p){const M=campM(),W=M&&M.minenwacht;if(!W||G.over)return;const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,m=G.objs.find(o=>o.type==='mine'&&o.x===W[0]-ox&&o.y===W[1]-oy);
- if(!m||!campHum(m.owner)||G.heroes.some(h=>h.owner===p&&h.auftrag))return;let best=null,bd=Infinity;for(const h of G.heroes)if(h.owner===p&&!h.befehl&&!h.tabu&&!h.ruht){const d=findPaths(h,true).dist[idx(m.x,m.y)];if(d<bd){bd=d;best=h}}
+ if(!m||!campHum(m.owner)||G.heroes.some(h=>h.owner===p&&h.auftrag))return;let best=null,bd=Infinity;for(const h of G.heroes)if(h.owner===p&&!h.befehl&&!h.ruht){const d=findPaths(h,true).dist[idx(m.x,m.y)];if(d<bd){bd=d;best=h}}
  if(best){best.auftrag={m:[m.x,m.y],heim:[best.x,best.y]};delete best.stay}}
 async function campAuftragZug(h){const A=h.auftrag;if(!A||G.over)return;
  for(let n=0;n<6&&G.heroes.includes(h)&&!G.over;n++){const mi=idx(A.m[0],A.m[1]),m=objAt(mi),hin=m&&m.type==='mine'&&!ally(m.owner,h.owner),zi=hin?mi:idx(A.heim[0],A.heim[1]);
@@ -4563,7 +4559,7 @@ function campSetup(M,dev,c){const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,po
  if(M.friendFac)for(const m of G.objs)if(m.type==='mon'&&!m.friend&&U[m.t]&&U[m.t].f===M.friendFac)m.friend='versprengte Krieger deiner Horde';/* friendFac: Kreaturen dieser Fraktion schließen sich an */
  for(const s of M.h||[]){let h=G.heroes.find(x=>baseName(x.name)===s.n);if(s.remove){if(h)G.heroes=G.heroes.filter(x=>x!==h);continue}
   if(!h){const own=s.owner!=null?s.owner:0;h=makeHero(own,s.fac||G.players[own].f,0,0,true,campEntry(s.n))}
-  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.tabu)h.tabu=s.tabu;if(s.ruht)h.ruht=1;if(s.army)campBreit(h,M);/* ruht: rührt sich nie, auch nicht für die Minenwacht (der Kaiser) *//* tabu: der Spieler kann diesen Helden nicht angreifen (der Kaiser am Hochthron) */if(s.arts)h.arts.push(...s.arts);if(s.sp)h.spPlus=s.sp}/* sp: Zauber, die der Held sicher kennt (nach Entwicklung und noSpells gesetzt) */
+  if(s.at){const i=campAt(s.at,ox,oy);if(i>=0)pos(h,i)}if(s.army){h.army=emptyArmy();s.army.forEach(([t,n],k)=>h.army[k]={t,n})}if(s.stay)h.stay=1;if(s.ruht)h.ruht=1;if(s.army)campBreit(h,M);/* ruht: rührt sich nie, auch nicht für die Minenwacht (der Kaiser) */if(s.arts)h.arts.push(...s.arts);if(s.sp)h.spPlus=s.sp}/* sp: Zauber, die der Held sicher kennt (nach Entwicklung und noSpells gesetzt) */
  for(const h of G.heroes){const n=baseName(h.name),s=(M.h||[]).find(x=>x.n===n)||{};
   if(((M.use||[]).includes(n)||CAMP[c].devAlle)&&dev[n]){campDevApply(h,dev[n]);if(CAMP[c].devAlle&&s.lv)campLevelTo(h,s.lv)/* mindestens die Stufe, die das Kapitel vorsieht (Wächterinnen und Gegner werden nicht schwächer, weil man sie vorher klein gehalten hat) */}else if(s.lv)campLevelTo(h,s.lv);
   {const oz=CAMP[c].noSpells&&!M.alleZauber?CAMP[c].noSpells:null;if(oz&&h.spells.some(k=>oz.includes(k))){h.spells=h.spells.filter(k=>!oz.includes(k));if(!h.spells.length)h.spells.push('nebel')}}/* Kampagne 2: Hüterzauber kennt noch niemand */
@@ -4714,7 +4710,7 @@ async function campEv(on,d){const g=G&&G.camp,M=campM();if(!g||!M||G.over)return
  if(r&&on!=='have'&&!G.over)await campEv('have');/* neue Wipfel? */
  if(r&&!UI.sim){renderSide();try{autoSaveSpaeter()}catch(x){}}return r}
 /* bei jedem eigenen Zugbeginn: Missionsbeginn, Tagesereignisse, Zeitlimit */
-async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;gildeNachholen();if((G.camp.vars||{}).nach){const t=G.camp.vars.nach;delete G.camp.vars.nach;if(!UI.sim)await campSay([{u:'bergritter',as:'Nachschub aus dem Berg',t}])}campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
+async function campTurn(){if(!G||!G.camp||G.over||!myTurn())return;gildeNachholen();campMarsch();await campEv('start');await campEv('day');await campEv('see');const M=campM();
  if(M&&M.days&&G.day>M.days&&!G.over){await campSay(M.lateSay);await campEnd(false,!!M.lateSay,'Zeitlimit')}}
 /* Endbild: Finale alle Freunde gleich groß (auch gefallene, aus der Taverne); sonst Hauptheld groß, die übrigen eigenen Helden klein darunter (Wunsch des Spielers) */
 function campEndPics(M,hs,best,maxW,win){const find=n=>G.heroes.find(h=>baseName(h.name)===n)||G.players.flatMap(P=>P.tav||[]).find(h=>baseName(h.name)===n),row=(a,w)=>{const px=Math.max(48,Math.min(110,Math.floor((Math.min(520,innerWidth*0.96)-40)/a.length)-4));/* Porträts passen nebeneinander auch aufs kleine iPhone */return `<div class="endfriends" style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap">${a.map(h=>`<div style="width:${px}px">${heroIcon(h,px)}</div>`).join('')}</div>`};
