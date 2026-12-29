@@ -407,7 +407,7 @@ const U={
  /* Kampagne 2: das Heer des Kaisers vom Untersberg; el = wird nie als wilde Kreatur ausgelost */
  bergritter:{n:'Ritter des Berges',f:'neutral',tier:5,el:1,treu:1,/* die Ritter des Kaisers fliehen nie und schließen sich niemandem an (Wunsch des Spielers 29.12.2026) */sz:1.05,i:'🛡️',att:13,def:14,min:10,max:14,hp:55,spd:6,grow:3,cost:{gold:600}},
  untersbergrabe:{n:'Rabe vom Untersberg',f:'neutral',tier:5,el:1,sz:1.05,i:'🐦‍⬛',att:13,def:10,min:11,max:17,hp:60,spd:10,fly:1,grow:1,cost:{gold:700}},/* Kampagne 2, Kapitel II: einer der vierundzwanzig Raben des Kaisers – Lina kann genau vierzehn einsammeln (23 am Anfang, neun bleiben am Berg); kommt sonst nirgends vor */
- bergschuetze:{n:'Schütze des Berges',pl:'Schützen des Berges',f:'neutral',tier:4,el:1,treu:1,sz:1.0,i:'🏹',att:11,def:8,min:7,max:11,hp:32,spd:5,shots:12,grow:4,cost:{gold:380}},/* Kampagne 2: die zweite eigene Einheit des Kaisers – fränkische Langbogenschützen aus dem Berg (Wunsch des Spielers 12/2026: keine Königreich-Truppen in seinem Heer); kommt sonst nirgends vor */
+ bergschuetze:{n:'Schütze des Berges',f:'neutral',tier:4,el:1,treu:1,sz:1.0,i:'🏹',att:11,def:8,min:7,max:11,hp:32,spd:5,shots:12,grow:4,cost:{gold:380}},/* Kampagne 2: die zweite eigene Einheit des Kaisers – fränkische Langbogenschützen aus dem Berg (Wunsch des Spielers 12/2026: keine Königreich-Truppen in seinem Heer); kommt sonst nirgends vor */
  kaiser:{n:'Der Kaiser',f:'neutral',tier:7,el:1,sz:1.45,i:'👑',att:22,def:22,min:30,max:45,hp:500,spd:1,lahm:1,/* lahm: im Kampf nur ein Feld je Zug, und er ist als Letzter dran (Wunsch des Spielers 27.12.2026: sehr, sehr langsam) */grow:0,cost:{gold:9999}},/* Kampagne 2, Finale: der Kaiser steht selbst in der Schlachtreihe (Wunsch des Spielers 12/2026) – Wurzelgriff und Bergschlaf müssen ihn treffen; kommt sonst nirgends vor */
 };
 for(const k in U){const t=U[k];t.id=k;if(t.f==='elves')t.el=1;t.aiv=Math.round(Math.sqrt(t.hp*(t.min+t.max)/2*(1+(t.att+t.def)*0.05))*(t.shots?1.4:1)*(t.fly?1.2:1)*(1+t.spd*0.03)*10)}
@@ -548,7 +548,6 @@ function isHuman(p){return p>=0&&!!G.players[p]&&!G.players[p].ai}
 // Teams: gleiche Team-Nummer = verbündet (ohne Angabe ist jeder sein eigenes Team)
 function teamOf(p){const P=G.players[p];return P&&P.team!=null?P.team:p}
 function ally(a,b){return a===b||(a>=0&&b>=0&&!!G.players[a]&&!!G.players[b]&&teamOf(a)===teamOf(b))}
-function hasTeams(){return G.players.some((P,i)=>G.players.some((Q,j)=>i!==j&&ally(i,j)))}
 // Schwierigkeit je Computerspieler (ältere Spielstände: eine für alle)
 function pDiff(p){const P=G.players[p];return (P&&P.diff)||G.diff||'normal'}
 /* „brutal“ spielt wie „schwer“ (Ausweichen, Bündeln …), nur mit mehr Mitteln */
@@ -2233,7 +2232,6 @@ function checkEnd(){
 }
 const END_JOKE={win:'Was sagt die Ente, wenn der Raubritter endlich besiegt ist? – Ente gut, alles gut!',lose:'Was macht eine Ente nach einer verlorenen Schlacht? – Sie taucht erst mal unter.'};
 function startHeroName(p){const P=G.players[p];if(P&&!P.ai)return P.name;const n=G.names&&G.names[p]&&G.names[p][0];return n?parseName(n).n:(P?P.name:'Der Feind')}
-function leaderOf(p){const hs=G.heroes.filter(h=>h.owner===p).sort((a,b)=>b.level-a.level);if(hs[0])return hs[0];const n=(G.names&&G.names[p]&&G.names[p][0]);return n?{name:parseName(n).n,lv:null}:null}
 /* Sieger-Team als Gruppenbild: Hauptheld jedes Verbündeten, der Stärkste groß vorne, die anderen kleiner dahinter */
 function endTeamPic(mates){const pts=i=>{const P=G.players[i],st=P.st||{};return playerStr(i)+(st.won||0)*500+(st.towns||0)*1500};/* Punkte: Truppenstärke + Siege + eroberte Städte */
  const L=mates.map(i=>{const n=startHeroName(i),h=G.heroes.find(x=>x.owner===i&&baseName(x.name)===n)||(G.players[i].tav||[]).find(x=>baseName(x.name)===n);return {i,n,h,p:pts(i)}}).sort((a,b)=>b.p-a.p);
@@ -2315,11 +2313,11 @@ function canStep(h){if(!h)return false;const pth=UI.path&&UI.path.hid===h.id&&UI
  if(h.plan!=null&&idx(h.x,h.y)!==h.plan){const key=[h.x,h.y,h.plan,G.day,G.objs.length,UI.fogv].join(',');let first=_planC.get(h.id);if(!first||first.key!==key){const P=findPaths(h,!!heroAt(h.plan));first={key,c:P.dist[h.plan]<Infinity?stepCost(idx(h.x,h.y),pathTo(P,h.plan)[0],h):null};_planC.set(h.id,first)}if(first.c!=null)return h.mp>=first.c}
  return canMove(h)}
 /* nächste eigene Stadt (nach der offenen) mit etwas Bezahlbarem zum Bauen */
-function nextBuildTown(){if(!G||!myTurn())return null;if(G.camp&&(campM()||{}).ohneAnwerben)return null;/* Kaiserkapitel: nichts zu bauen, also auch kein Knopf „Bauen“ */const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town),order=ts.slice(i+1).concat(ts.slice(0,Math.max(0,i)));
+function nextBuildTown(){if(!G||!myTurn())return null;if(G.camp&&(campM()||{}).ohneAnwerben)return null;/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): nichts zu bauen, also auch kein Knopf „Bauen“ */const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town),order=ts.slice(i+1).concat(ts.slice(0,Math.max(0,i)));
  return order.find(t=>t.id!==UI.town&&!t.built&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)))||null}
 function nextTarget(){if(!G||!myTurn())return null;const cur=heroById(UI.sel),hs=myHeroes();const i=hs.indexOf(cur);const order=hs.slice(i+1).concat(hs.slice(0,i+1));
  const h=order.find(x=>x!==cur&&canStep(x))||(cur&&canStep(cur)?cur:null);if(h&&h!==cur)return {h};
- if(G.camp&&(campM()||{}).ohneAnwerben)return h?{h}:null;/* Kaiserkapitel: keine Stadt als nächstes Ziel – dort gibt es nichts zu bauen */
+ if(G.camp&&(campM()||{}).ohneAnwerben)return h?{h}:null;/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): keine Stadt als nächstes Ziel – dort gibt es nichts zu bauen */
  const vis=t=>(UI.tvis&&UI.tvis[t.id+':'+G.day])||0,can=myTowns().filter(t=>!t.built&&townBuilds(t).some(b=>!t.b[b.id]&&b.req.every(r=>t.b[r])&&canAfford(G.players[ME()],b.cost)));
  const t=can.find(t=>!vis(t));if(t)return {t};if(h)return {h};
  /* schon angeschaute Städte, in denen noch gebaut werden kann: reihum wieder anbieten (Knopf bleibt aktiv) */
@@ -2494,7 +2492,7 @@ function onEnterTown(h,o,openUI){
  for(const s of o.gs)if(!h.spells.includes(s))h.spells.push(s);
  if(o.b.mage1)h.mana=Math.max(h.mana,maxMana(h));
  if(!isHuman(h.owner)){aiGarTake(o,h)}
- else if(openUI&&isMe(h.owner)&&!(G.camp&&(campM()||{}).ohneAnwerben)/* Kaiserkapitel: kein Stadtbild, auch kein Hinweis bei jedem Betreten – den gibt es nur, wenn man die Stadt eigens antippt */)openTown(o);
+ else if(openUI&&isMe(h.owner)&&!(G.camp&&(campM()||{}).ohneAnwerben)/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): kein Stadtbild, auch kein Hinweis bei jedem Betreten – den gibt es nur, wenn man die Stadt eigens antippt */)openTown(o);
 }
 function transferAll(src,dst){for(let i=0;i<7;i++){const s=src[i];if(s&&addUnits(dst,s.t,s.n))src[i]=null}}
 function mineName(k){return {gold:'Brauerei',wood:'Sägewerk',ore:'Erzmine',crystal:'Saline'}[k]}
@@ -2664,7 +2662,6 @@ function armyMorale(army,h){const st=army.filter(x=>x&&x.n>0);if(!st.length)retu
  if(h&&h.bm){v+=1;why.push('+1 Wallfahrt')}
  return {v:clamp(v,-3,3),why,undeadOnly:!live.length}}
 function heroLuck(h){const why=[];let v=0;const g=skl(h,'glueck');if(g){v+=g;why.push(`+${g} Glück-Fähigkeit`)}const a=(h&&h.arts||[]).reduce((t,x)=>t+((ART[x]||{}).luck||0),0);if(a){v+=a;why.push(`+${a} Glückswipfel`)}/* Artefakte mit Glück (Kampagne) */if(h&&h.bl){v+=1;why.push('+1 Maibaum')}return {v:clamp(v,-3,3+Math.min(3,a)),why}}/* Wipfel heben die Grenze an: bis +6 (Wunsch des Spielers) */
-function sideMorale(si){return C.mor?C.mor[si]:0}
 function moraleTxt(m){return (m>0?'+':'')+m}
 function surrenderCost(si){return Math.round((1-0.2*skl(C.sides[si].hero,'diplomatie'))*C.stacks.filter(s=>s.side===si&&s.n>0).reduce((t,s)=>t+s.n*((U[s.t].cost||{}).gold||0),0)*0.5/10)*10}
 function humanCtrl(s){const o=C.sides[s.side].owner;return isMe(o)&&!C.auto}
@@ -2966,7 +2963,7 @@ function leaveForHuman(o,p){if(!G.players[p]||G.players[p].ai===false)return fal
   const theirs=cnt(q);if(mine>theirs||(mine===theirs&&(!G.players[q].ai||q<p)))return true}
  return false}
 function aiTownTurn(t){
- const P=G.players[t.owner];if(G.camp&&(campM()||{}).ohneAnwerben&&campHum(t.owner))return;/* Kampagne 2, Kapitel V (nur in der Messung, wo das Modell den Spieler spielt): der Kaiser wirbt nichts an */
+ const P=G.players[t.owner];if(G.camp&&(campM()||{}).ohneAnwerben&&campHum(t.owner))return;/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben), nur in der Messung, wo das Modell den Spieler spielt: der Spieler wirbt nichts an */
  /* ohne Helden 2500 Gold fürs Anheuern zurückhalten (nicht verbauen, nicht verrekrutieren) */
  const reserve=()=>(!G.heroes.some(h=>h.owner===t.owner)||aiHbHire(t))&&G.objs.some(o=>o.type==='town'&&o.owner===t.owner&&o.b.tavern)?Math.min(2500,P.res.gold):0;/* Hinterm Berg: auch für den zweiten und dritten Helden */
  let keep=reserve();P.res.gold-=keep;
@@ -3250,7 +3247,7 @@ function renderMobile(){if(!UI.mobile||!G)return;pathSync();requestAnimationFram
 /* Bedienknöpfe der Karte: Handy-Leiste unten (mit Menü) und Seitenleiste im Browser (ohne) – dieselbe Logik */
 function actBtns(menu){const dis=!myTurn()||UI.busy?'disabled':'';const h=heroById(UI.sel);
  if(G.online&&!myTurn())return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.replay()" ${replaySource()&&!UI.busy?'':'disabled'}>⏪<br>Wiederholung</button><button class="btn" onclick="showWaiting()">⏳<br>${G.players[G.cur].name} ist dran</button>`;
- return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${UI.town?`<button class="btn" onclick="A.nextBuildTown()" ${dis||(nextBuildTown()?'':'disabled')}>⏭<br>Bauen</button>`/* in der Stadt: zur nächsten Stadt mit Bauoption */:!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t||(!nextTarget()&&G.camp&&(campM()||{}).ohneAnwerben&&myTowns().length)/* Kaiserkapitel: hat er Städte, aber keinen Helden mehr am Zug, steht hier „Bauen“ ausgegraut statt eines Knopfs, der nur den Hinweis bringt (Wunsch des Spielers) */?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
+ return `${menu?'<button class="btn" onclick="A.side(true)">☰<br>Menü</button>':''}<button class="btn" onclick="A.nextHero()" ${dis}>${h?heroIcon(h,18):'🏇'}<br>Held</button>${UI.town?`<button class="btn" onclick="A.nextBuildTown()" ${dis||(nextBuildTown()?'':'disabled')}>⏭<br>Bauen</button>`/* in der Stadt: zur nächsten Stadt mit Bauoption */:!h||!canStep(h)||!UI.path/* ohne Ziel kein grauer Los-Knopf, sondern Weiter */?`<button class="btn" onclick="A.nextAction()" ${dis||(nextTarget()?'':'disabled')}>⏭<br>${(nextTarget()||{}).t||(!nextTarget()&&G.camp&&(campM()||{}).ohneAnwerben&&myTowns().length)/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): hat der Spieler Städte, aber keinen Helden mehr am Zug, steht hier „Bauen“ ausgegraut statt eines Knopfs, der nur den Hinweis bringt (Wunsch des Spielers) */?'Bauen':'Nächster'}</button>`:`<button class="btn" onclick="A.go()" ${UI.path?'':'disabled'} ${dis}>▶<br>Los</button>`}<button class="btn" onclick="A.townBtn()" ${dis}>🏰<br>Stadt</button><button class="btn" onclick="endTurn()" ${dis}>⌛<br>Zug Ende</button>`}
 function resize(){const mob=matchMedia('(max-width: 820px), (max-height: 520px)').matches;const mobNeu=mob!==UI.mobile;if(mobNeu){UI.mobile=mob;document.body.classList.toggle('mobile',mob);if(mob&&UI.z===1)UI.z=0.8;if(!mob)UI.z=1}const r=$('#view').getBoundingClientRect(),dpr=effDpr();VW=r.width;VH=r.height;UI.land=VW>VH;document.body.classList.toggle('land',UI.land);const nw=Math.round(VW*dpr),nh=Math.round(VH*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';UI.lastSig=null;clampCam();if(mobNeu&&G)try{renderSide()}catch(e){}/* Wechsel Handy ↔ breit (Drehen am Tablet): das am Handy zugeklappt nicht aufgebaute Seitenmenü jetzt füllen */}
 /* Höhe von Bedienleiste + Statuszeile unten (Handy hochkant): so weit darf die Karte über den unteren Rand hinaus geschoben werden, damit nichts darunter verdeckt bleibt */
 function barH(){const m=document.getElementById('mact'),st=document.getElementById('status');const h=(m&&m.offsetHeight||64)+(st&&st.offsetHeight&&getComputedStyle(st).display!=='none'?st.offsetHeight:0);return Math.max(64,h)+6}
@@ -3600,7 +3597,6 @@ function drawCombatRest(g){
 }
 
 /* ---------------- Seitenleiste ---------------- */
-function resLine(p){return `<div class="res">${RES.map(r=>`<span title="${RNAME[r]}">${resIcon(r,20)} ${p.res[r]}</span>`).join('')}</div>`}
 function slotHtml(s,key,i,sel,clickable){
  if(!s)return `<div class="slot ${clickable?'':'empty'} ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''}></div>`;
  const T=U[s.t];return `<div class="slot ${sel?'sel':''}" ${clickable?`onclick="A.slot('${key}',${i})"`:''} title="${T.n} (Stufe ${T.tier})&#10;⚔️${T.att} 🛡️${T.def} 🗡️${T.min}-${T.max} ❤️${T.hp} 🏃${bspd(T)}${T.shots?' 🏹Fernkampf':''}${T.fly?' 🪽Flieger':''}">${iconHtml('u_'+s.t,T.i,32)}<span class="n">${s.n}</span></div>`}
@@ -3656,7 +3652,7 @@ function renderCombatSide(){if(UI.sim)return;
 }
 
 /* ---------------- Stadtbildschirm ---------------- */
-function openTown(t){if(!t||t.owner!==ME())return;if(G.camp)gildeNachholen();/* auch mitten im Zug, für geladene Spielstände */if(G.camp&&(campM()||{}).ohneAnwerben){campSperre();return}/* Kampagne 2, Kaiserkapitel: in den Städten gibt es nichts zu tun – sie öffnen sich gar nicht erst (Wunsch des Spielers) */UI.town=t.id;UI.asel=null;renderTown()}
+function openTown(t){if(!t||t.owner!==ME())return;if(G.camp)gildeNachholen();/* auch mitten im Zug, für geladene Spielstände */if(G.camp&&(campM()||{}).ohneAnwerben){campSperre();return}/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): in den Städten gibt es nichts zu tun – sie öffnen sich gar nicht erst (Wunsch des Spielers) */UI.town=t.id;UI.asel=null;renderTown()}
 function tsecOpen(k){if(!UI.tsec){try{UI.tsec=JSON.parse(localStorage.getItem('kk_tsec')||'{}')}catch(e){UI.tsec={}}}return !UI.tsec[k]}
 function tcl(k){return tsecOpen(k)?'':' closed'}
 function secH(k,title,sum,fn){return `<h3 class="tsech" onclick="A.${fn||'tsec'}('${k}')"><span class="tarr">${tsecOpen(k)?'▾':'▸'}</span> ${title}${sum?` <span class="tsum">${sum}</span>`:''}</h3>`}
@@ -4015,7 +4011,7 @@ const A={
 Object.assign(A,{
  side(open){if(open&&UI.town)A.closeTown();/* Seitenmenü läge sonst hinter der Stadt */$('#side').classList.toggle('open',!!open);UI.lastSig=null;if(!open&&UI.mobile)miniFree();/* zugeklappt: Zeichenfläche der Minikarte freigeben */if(open){if(G&&G.mode==='combat')renderCombatSide();else{renderSide();if(G)drawMini()/* sofort malen – sonst erst, wenn sich auf der Karte etwas ändert */}}},
  nextBuildTown(){const t=nextBuildTown();if(t)A.openTown(t.id)},
- townBtn(){if(UI.busy||!G||G.mode!=='map')return;if(G.camp&&(campM()||{}).ohneAnwerben){campSperre();return}/* Kaiserkapitel: der Hinweis kommt auch über den Knopf „Stadt“, mit oder ohne eigene Stadt (Wunsch des Spielers) */if(UI.town){const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town);if(ts.length>1)A.openTown(ts[(i+1)%ts.length].id);return}/* in der Stadt: zur nächsten Stadt blättern */const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===ME())return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
+ townBtn(){if(UI.busy||!G||G.mode!=='map')return;if(G.camp&&(campM()||{}).ohneAnwerben){campSperre();return}/* Kampagne 2, Kapitel VI „Davids Lehre“ (ohneAnwerben): der Hinweis kommt auch über den Knopf „Stadt“, mit oder ohne eigene Stadt (Wunsch des Spielers) */if(UI.town){const ts=myTowns(),i=ts.findIndex(t=>t.id===UI.town);if(ts.length>1)A.openTown(ts[(i+1)%ts.length].id);return}/* in der Stadt: zur nächsten Stadt blättern */const h=heroById(UI.sel);const t=h&&objAt(idx(h.x,h.y));if(t&&t.type==='town'&&t.owner===ME())return A.openTown(t.id);const ts=myTowns();if(ts.length)A.openTown(ts[0].id)},
 });
 window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
 
@@ -4023,7 +4019,6 @@ window.A=A;window.endTurn=endTurn;window.closeModal=closeModal;
    kk_save_<n> = Spielstand, kk_savem_<n> = Kurzinfo für die Liste. Jeder Speichervorgang geht still auch an den Server (wie die Berichte, abschaltbar in der Anleitung). */
 const SAVE_N=5;
 function saveMeta(n){try{return JSON.parse(localStorage.getItem('kk_savem_'+n)||'null')}catch(e){return null}}
-function anySave(){for(let n=1;n<=SAVE_N;n++)if(saveMeta(n))return true;return false}
 function saveOk(){return !!(G&&!G.online&&!G.over&&G.mode==='map'&&!UI.busy&&!UI.rb&&myTurn())}
 function saveLabel(m){if(!m)return '<span class="msub">– frei –</span>';const d=new Date(m.t),td=new Date().toDateString()===d.toDateString();
  const cp=Array.isArray(m.camp)&&CAMP[m.camp[0]]&&CAMP[m.camp[0]].ms[m.camp[1]]?(m.camp[0]==='tut'?'📘 Tutorial':`🎋 ${CAMP[m.camp[0]].n}, ${campKap(m.camp[0],m.camp[1])}`):null;/* Kampagne statt Kartenname */
@@ -4125,7 +4120,6 @@ function describeTile(i){
   case 'mon':s=`${uI(o.t)} ${monWord(o.n)} ${U[o.t].n} – Stärke: ${strVs(heroById(UI.sel),o)}`;break}}
  if(UI.path&&UI.path.dest===i){const h=heroById(UI.path.hid);if(h){let tot=0,prev=idx(h.x,h.y);for(const st of UI.path.steps){tot+=stepCost(prev,st,h);prev=st}s+=` · Weg: ${Math.round(tot)} BP ${tot>h.mp?'(mehr als 1 Tag)':''}`}}
  return s}
-function myArmyRef(){const h=heroById(UI.sel);return h?h.army:[]}
 cv.addEventListener('mousemove',e=>{
  if(!G)return;const r=cv.getBoundingClientRect();UI.mouse=[e.clientX-r.left,e.clientY-r.top];
  if(UI.drag){UI.cam.x=UI.drag.cx-(e.clientX-UI.drag.x)/UI.z;UI.cam.y=UI.drag.cy-(e.clientY-UI.drag.y)/UI.z;clampCam();return}
@@ -4456,7 +4450,7 @@ async function campKaiserZauber(sp,tg){const q=campM().kaiser.seq,i=C.kseq;if(q.
  if(C.kseq>=q.length){C.kschlaf=true;clog('💤 Der Kaiser schläft ein.');const ks=C.stacks.find(s=>s.side===C.kaiser&&s.t==='kaiser');if(ks&&!C.fast)fx(ks.c,'💤','#cfe')}if(!G.over&&!UI.sim)await campEv('kzauber',{sp,n:C.kseq})}
 /* Elfen-Wächterin (stay) in einer Kampagne mit meetNah: Gespräch und Kampf ohne Kampffrage, sobald ein Held des Spielers neben ihr stehen bleibt */
 function campWacheKampf(eh){return !!(G&&G.camp&&CAMP[G.camp.c].meetNah&&eh&&eh.stay&&eh.f==='elves')}
-/* ohneAnwerben (Kapitel V): der Spieler baut nichts, kauft keine Truppen und heuert niemanden an */
+/* ohneAnwerben (Kampagne 2, Kapitel VI „Davids Lehre“; entstanden für das frühere, gestrichene Kaiserkapitel): der Spieler baut nichts, kauft keine Truppen und heuert niemanden an */
 function campSperre(){const M=G.camp&&campM();if(!M||!M.ohneAnwerben)return false;toast(M.ohneAnwerben===1?'Hier wird nichts angeworben und nichts gebaut.':M.ohneAnwerben);return true}
 /* must:['Name']: fällt dieser Held des Spielers (oder flieht er), ist die Mission verloren */
 async function campMust(h){const M=G.camp&&campM();if(!M||!M.must||G.over||!h||!campHum(h.owner)||!M.must.includes(baseName(h.name)))return;if(UI.sim){(G.camp.vars=G.camp.vars||{}).mustFall=baseName(h.name);return}await campSay(M.mustSay);await campEnd(false,!!M.mustSay,'gefallen: '+baseName(h.name))}
@@ -4527,7 +4521,7 @@ async function campBefehlZug(h){const B=h.befehl;if(!B||G.over)return;if(B.jagd)
   if(ziel<0)return;
   if(ziel===idx(t.x,t.y)){const inStadt=e=>{const o=objAt(idx(e.x,e.y));return !!o&&o.type==='town'};let opf=null;for(const c of pathTo(P,ziel)){const cx=c%G.W,cy=(c/G.W)|0;opf=G.heroes.find(e=>!ally(e.owner,h.owner)&&campHum(e.owner)&&!inStadt(e)&&Math.max(Math.abs(e.x-cx),Math.abs(e.y-cy))<=1&&ok(idx(e.x,e.y)));if(opf)break}if(opf)ziel=idx(opf.x,opf.y)}/* steht ein feindlicher Held auf seinem Weg oder direkt daneben, greift er ihn an und zieht danach weiter – keine Umwege darüber hinaus, der Marsch bleibt berechenbar (Idee des Spielers, 27.12.2026) */
   const mp0=h.mp,x0=h.x,y0=h.y;await moveHero(h,pathTo(P,ziel));if(h.mp===mp0&&h.x===x0&&h.y===y0)return}}
-/* minenwacht:[x,y] (Weltkoordinaten einer Mine): nimmt der Spieler sie, holt der nächste freie Held dieser Partei (kein Befehl, nicht der unangreifbare Kaiser) sie zurück und kehrt danach
+/* minenwacht:[x,y] (Weltkoordinaten einer Mine): nimmt der Spieler sie, holt der nächste freie Held dieser Partei (kein Befehl, nicht der Kaiser, der am Hochthron stehen bleibt) sie zurück und kehrt danach
    auf seinen Posten zurück – immer wieder (Wunsch des Spielers, 26.12.2026: die Goldmine neben dem Kaiser). Kommt inzwischen ein Befehl (Welle), hat der Vorrang */
 function campMinenwacht(p){const M=campM(),W=M&&M.minenwacht;if(!W||G.over)return;const ox=M.rect?M.rect[0]:0,oy=M.rect?M.rect[1]:0,m=G.objs.find(o=>o.type==='mine'&&o.x===W[0]-ox&&o.y===W[1]-oy);
  if(!m||!campHum(m.owner)||G.heroes.some(h=>h.owner===p&&h.auftrag))return;let best=null,bd=Infinity;for(const h of G.heroes)if(h.owner===p&&!h.befehl&&!h.ruht){const d=findPaths(h,true).dist[idx(m.x,m.y)];if(d<bd){bd=d;best=h}}
@@ -4960,7 +4954,7 @@ CAMP.raben={n:'Die Raben vom Untersberg',ohneOrte:['Bischofswiesen','Marktschell
     {id:'hall',on:'town',town:'Bad Reichenhall',say:[{s:'Sisi',nurDa:'Sisi',t:'Drei Salzstädte, wie es sich gehört. Die Elfen dürfen ihre Bäume behalten. Vorerst.'}]},
     {id:'loni',on:'meet',hero:'Loni',say:[{s:'Loni',t:'Hier geht es nicht weiter.'},{s:'Sisi',nurDa:'Sisi',/* eine gefallene Sisi antwortet nicht (Spieler 29.12.2026) */t:'Kind, ich war Kaiserin. Für mich geht es immer weiter.'}]},
     {id:'sieg',on:'visit',obj:'Hochthron',noHero:'Loni',missHero:'Hochthron: Die Wächterin lässt niemanden hinauf.',done:['thron'],win:1,
-     say:[{img:'raben-bart',as:'Der Knappe',t:'Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.'},{s:'Sisi',t:'Erhebt Euch, Kaiser Karl! Das Haus Habsburg ruft Euch!'},{s:'Der Kaiser',t:'… Habs-was?'},{s:'Sisi',t:'Habsburg. Euer Haus. Ihr seid der Fünfte Eures Namens.'},{s:'Der Kaiser',t:'Ich bin der Erste. Und der Einzige. Wer hat Euch in meinen Berg gelassen?'},{s:'Der Knappe',t:'Ich nicht. Das möchte ich festgehalten haben.'}]}]},{n:'Des Kaisers Zorn',bild:{'Der Knappe':{pic:'der-knappe-ohne'}},/* der Kaiser ist wach, es fliegt kein Rabe mehr: der Knappe ohne den Raben auf der Schulter (Spieler 29.12.2026) */koepfe:['Der Kaiser'],/* man spielt Sisi, aber das Bild des Kaisers bleibt – sieht einfach gut aus (Spieler 27.12.2026) */fest:{wer:['Roland','Olivier','Erzbischof Turpin'],sk:{fuehrung:3,landbesitz:3,aufklaerung:3},werte:{9:[5,6,1,2],10:[5,7,1,2]}},minenwacht:[28,25]/* das Goldloch im Untersberg, gleich neben dem Kaiser */,breit:[1],breitPlaetze:4/* die Heere stehen verteilt statt in zwei großen Trupps („pompöser“): der Kaiser selbst auf allen sieben Plätzen, die Paladine in vier Trupps (Ritter, Schützen im Wechsel) – sieben kleine Trupps waren im Sturm auf die Zitadelle viel zu schwach */,ohneSchonfrist:1,erzDunkel:1/* der Untersberg bleibt am Anfang ganz verdeckt (Entscheidung des Spielers, 26.12.2026): der Knappe spricht vor Schwarz oder vor einem Bild, kein Schwenk auf den Berg */,kahl:[27,27,10],map:'bgl',seed:2105,rect:[0,0,49,50],lv:7,dev:['Sisi'],use:['Paracelsus'],tav:['Patrick','Tobi'],uniqArts:1,raben:0/* der Kaiser ist wach: kein Rabe mehr (Hinweis des Spielers; passt zu „Kein Rabe“ am Anfang von Kapitel VI) */,clear:[{name:'Bischofswiesen'},{name:'Marktschellenberg'},{type:'mon',x:29,y:26},{type:'mon',x:13,y:21},{type:'mon',x:13,y:23}/* die zwei Trupps an der Straße vor Bad Reichenhall: Roland soll die Stadt an Tag 1 ohne Umweg nehmen */,{type:'mon',x:28,y:30}/* das Wolfsrudel am Südsteig: Olivier musste es auf dem Weg nach Berchtesgaden erst schlagen, einmal schloss es sich ihm an (Wunsch des Spielers, 27.12.2026) */],/* Kapitel V neu (26.12.2026, Entscheidungen in KAMPAGNE-2.md): man spielt Sisi und hält Salzburg drei Wochen gegen die Paladine des Kaisers. Der Kaiser selbst steht unangreifbar am Hochthron; seine Partei tut nichts außer den festen Wellen (los). Das frühere Kapitel („Der Kaiser räumt auf“, Kaiser spielbar) war dem Spieler zu langweilig */
+     say:[{img:'raben-bart',as:'Der Knappe',t:'Drei Tropfen. Der Bart zuckt. Er wächst über die Tischkante, einmal herum, und schließt die dritte Runde.'},{s:'Sisi',t:'Erhebt Euch, Kaiser Karl! Das Haus Habsburg ruft Euch!'},{s:'Der Kaiser',t:'… Habs-was?'},{s:'Sisi',t:'Habsburg. Euer Haus. Ihr seid der Fünfte Eures Namens.'},{s:'Der Kaiser',t:'Ich bin der Erste. Und der Einzige. Wer hat Euch in meinen Berg gelassen?'},{s:'Der Knappe',t:'Ich nicht. Das möchte ich festgehalten haben.'}]}]},{n:'Des Kaisers Zorn',bild:{'Der Knappe':{pic:'der-knappe-ohne'}},/* der Kaiser ist wach, es fliegt kein Rabe mehr: der Knappe ohne den Raben auf der Schulter (Spieler 29.12.2026) */koepfe:['Der Kaiser'],/* man spielt Sisi, aber das Bild des Kaisers bleibt – sieht einfach gut aus (Spieler 27.12.2026) */fest:{wer:['Roland','Olivier','Erzbischof Turpin'],sk:{fuehrung:3,landbesitz:3,aufklaerung:3},werte:{9:[5,6,1,2],10:[5,7,1,2]}},minenwacht:[28,25]/* das Goldloch im Untersberg, gleich neben dem Kaiser */,breit:[1],breitPlaetze:4/* die Heere stehen verteilt statt in zwei großen Trupps („pompöser“): der Kaiser selbst auf allen sieben Plätzen, die Paladine in vier Trupps (Ritter, Schützen im Wechsel) – sieben kleine Trupps waren im Sturm auf die Zitadelle viel zu schwach */,ohneSchonfrist:1,erzDunkel:1/* der Untersberg bleibt am Anfang ganz verdeckt (Entscheidung des Spielers, 26.12.2026): der Knappe spricht vor Schwarz oder vor einem Bild, kein Schwenk auf den Berg */,kahl:[27,27,10],map:'bgl',seed:2105,rect:[0,0,49,50],lv:7,dev:['Sisi'],use:['Paracelsus'],tav:['Patrick','Tobi'],uniqArts:1,raben:0/* der Kaiser ist wach: kein Rabe mehr (Hinweis des Spielers; passt zu „Kein Rabe“ am Anfang von Kapitel VI) */,clear:[{name:'Bischofswiesen'},{name:'Marktschellenberg'},{type:'mon',x:29,y:26},{type:'mon',x:13,y:21},{type:'mon',x:13,y:23}/* die zwei Trupps an der Straße vor Bad Reichenhall: Roland soll die Stadt an Tag 1 ohne Umweg nehmen */,{type:'mon',x:28,y:30}/* das Wolfsrudel am Südsteig: Olivier musste es auf dem Weg nach Berchtesgaden erst schlagen, einmal schloss es sich ihm an (Wunsch des Spielers, 27.12.2026) */],/* Kapitel V neu (26.12.2026, Entscheidungen in KAMPAGNE-2.md): man spielt Sisi und hält Salzburg drei Wochen gegen die Paladine des Kaisers. Der Kaiser selbst steht am Hochthron (angreifbar, aber kaum zu schaffen; geschlagen steht er wieder auf, Ereignis „steht“); seine Partei tut nichts außer den festen Wellen (los). Das frühere Kapitel („Der Kaiser räumt auf“, Kaiser spielbar) war dem Spieler zu langweilig */
    monNur:'neutral',monNurZone:[[0,14,24,50],[0,36,49,50],[18,16,38,36]],noJoin:['elves','kingdom'],
    halten:{stadt:'Salzburg',tage:21},haltenSay:[{img:'raben-gefallen',as:'Der Knappe',t:'Salzburg ist gefallen. Der Kaiser hat wieder eine Pfalz.'}],/* alle Sätze des Knappen in diesem Kapitel stehen vor einem Bild oder der Karte, keiner vor Schwarz (Wunsch des Spielers, 26.12.2026) */
    d:'Der Kaiser ist wach, und sein Zorn trifft zuerst die, die ihn geweckt hat. Sisi muss Salzburg drei Wochen halten.',

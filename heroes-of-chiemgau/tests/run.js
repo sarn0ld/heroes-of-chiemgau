@@ -467,11 +467,25 @@ T('darstellung: nach Hauptmenü und Weiterspielen sind Leiste unten und Kopfzeil
  ok(r.n0>=4&&r.h0>=3,'vorher keine Leisten: '+JSON.stringify(r));eq(r.leer,0,'Hauptmenü leert die Leiste');eq(r.n1,r.n0,'Leiste unten fehlt nach Weiterspielen: '+r.txt);eq(r.h1,r.h0,'Kopfzeile fehlt nach Weiterspielen')});
 T('darstellung: ohne freien Canvas-Speicher (Safari-Grenze) zeigt die Karte das Heldenbild statt des Ersatz-Reiters; verworfene Kacheln geben Speicher frei',async pg=>{
  const r=await pg.evaluate(async()=>{__start();closeModal();for(let k=0;k<60&&Object.values(IMGSRC).some(v=>v===null);k++)await sleep(100);const orig=HTMLCanvasElement.prototype.getContext;
-  delete IMGSRC.h_test;loadImg('h_test','img/helden/juli.webp');for(let k=0;k<40&&!IMGSRC.h_test;k++)await sleep(50);
+  delete IMGSRC.h_test;loadImg('h_test','img/helden/juli.webp');for(let k=0;k<400&&!IMGSRC.h_test;k++)await sleep(50);
   /* die Zeichenfläche entsteht erst beim ersten Zugriff: genau dann ist kein Canvas-Speicher frei */HTMLCanvasElement.prototype.getContext=function(t,...a){if(this.width===256&&this.height===256)return null;return orig.call(this,t,...a)};
   const im=IMG.h_test;HTMLCanvasElement.prototype.getContext=orig;let err=null;const h=__h();const n0=h.name;try{h.name='Test';drawHero(h)}catch(e){err=e.message}h.name=n0;
-  getChunk(0,0);const c=[...chunks.values()][0];dropChunks();return {typ:im&&im.constructor.name,err,frei:!!c&&c.width===0,leer:chunks.size}});
- eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');ok(r.frei,'Kachel nicht freigegeben');eq(r.leer,0,'Kacheln')});
+  /* Kacheln. Vorher nahm der Test gleich nach dem Start „die erste Kachel“ – mit Werkstatt gibt getChunk aber nur den Auftrag, und unter Last war noch keine angekommen: es gab nichts zu prüfen, der Test meldete „nicht freigegeben“.
+     Jetzt beide Wege einzeln und ohne Abhängigkeit davon, wer zuerst fertig ist: (1) Werkstatt – warten, bis wirklich eine Kachel (ImageBitmap) da ist; (2) Aufträge, die beim Verwerfen noch unterwegs sind – ihre Antwort muss geschlossen werden; (3) ohne Werkstatt selbst gemalt (Canvas), samt halb fertiger Kachel */
+  const k={},warte=async f=>{const t=performance.now();while(!f()){if(performance.now()-t>30000)return false;await sleep(50)}return true};
+  wkOn();k.wk=WK!==false;
+  if(k.wk){k.da=await warte(()=>{if(!wkOn())return false;wkReq(0,0,chunkScale());return [...chunks.values()].some(c=>c instanceof ImageBitmap)});
+   if(k.da){const alt=[],om=WK.w.onmessage;WK.w.onmessage=e=>{const m=e.data,v=!m.ovr&&m.gen!==WK.gen;om(e);if(v)alt.push(m.b.width)};
+    for(const L of [0.5,0.75,1,1.5,2])wkReq(0,0,L);/* damit beim Verwerfen sicher ein Auftrag unterwegs ist */k.offen=WK.jobs.size;
+    const bm=[...chunks.values()];k.bitmaps=bm.filter(c=>c instanceof ImageBitmap).length;dropChunks();k.bmFrei=bm.every(c=>c.width===0);k.leer=chunks.size;
+    k.altDa=await warte(()=>alt.length>=k.offen);k.alt=alt.slice();if(WK)WK.w.onmessage=om}}
+  wkOff();dropChunks();chunkBudget=1;getChunk(0,0);chunkBudget=1;getChunk(0,0);/* ab Kachelstufe 1,5: erst die halbe Auflösung, dann der erste Streifen der scharfen (chunkJobs) */
+  const cv=[...chunks.values()],jb=[...chunkJobs.values()].map(j=>j.c);k.S=chunkScale();k.canvas=cv.filter(c=>c instanceof HTMLCanvasElement).length;k.teile=jb.length;dropChunks();k.cvFrei=cv.concat(jb).every(c=>c.width===0);k.leer2=chunks.size+chunkJobs.size;
+  return {typ:im&&im.constructor.name,err,k}});
+ const k=r.k,d=' '+JSON.stringify(k);console.log('   Kacheln verwerfen',d);eq(r.typ,'HTMLImageElement','Bild als Ersatz');eq(r.err,null,'Zeichnen');
+ ok(k.wk&&k.da,'keine Kachel aus der Werkstatt angekommen (Prüfung wirkungslos):'+d);ok(k.bitmaps>=1&&k.bmFrei,'Kachel nicht freigegeben (aus der Werkstatt):'+d);eq(k.leer,0,'Kacheln nach dem Verwerfen');
+ ok(k.offen>=1,'beim Verwerfen war kein Auftrag unterwegs (Prüfung wirkungslos):'+d);ok(k.altDa&&k.alt.every(w=>w===0),'Kachel nicht freigegeben (Antwort der Werkstatt nach dem Verwerfen):'+d);
+ ok(k.canvas>=1&&k.cvFrei,'Kachel nicht freigegeben (selbst gemalt):'+d);ok(k.S<1.5||k.teile>=1,'keine halb fertige Kachel (Prüfung wirkungslos):'+d);eq(k.leer2,0,'Kacheln und Kachelteile nach dem Verwerfen')},{timeout:90000});
 T('darstellung: Wächter Canvas-Speicher – Chiemgau aufgedeckt, viermal zoomen und scrollen bleibt unter 140 MB (vorher 226 MB, jetzt etwa 80–131; Safari am älteren iPhone erlaubt etwa 224–384 MB; 12/2026 von 130 auf 140 angehoben für den größeren Speicher der Übergangsstücke, +5 MB)',async pg=>{
  const r=await pg.evaluate(async()=>{const all=[];const ce=document.createElement.bind(document);document.createElement=function(t,...a){const e=ce(t,...a);if(String(t).toLowerCase()==='canvas')all.push(e);return e};
   closeModal();A.startWith({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'kingdom',hero:'Juli',name:'Juli'},{ai:true,fac:'covenant'}]});G.fog[0].fill(1);UI.fogv++;await sleep(1500);
@@ -2360,7 +2374,7 @@ T('raben: Kapitel V – die Paladine haben feste Fähigkeiten und Werte (Führun
  eq(r.n,6,'Roland, Olivier und vier Wellen-Paladine geprüft');eq(r.sk,true,'alle haben genau Führung, Landbesitz und Aufklärung: '+r.z.join(' | '));
  eq(r.werte,'9:5/6,9:5/6,9:5/6,10:5/7,10:5/7,10:5/7','Angriff und Verteidigung sind je Stufe fest');eq(r.gleich,true,'drei Spiele: jede Welle gleich stark');eq(r.kaiser,true,'der Kaiser selbst behält seine Fähigkeiten');
 });
-T('raben: Kapitel V „Des Kaisers Zorn“ – man spielt Sisi; Bad Reichenhall fällt an Tag 1, der Kaiser steht unangreifbar am Hochthron, Olivier nimmt Berchtesgaden vor den Augen des Spielers, die Paladine ziehen in Wellen auf Salzburg; Sieg nach drei Wochen, Niederlage nur wenn Salzburg fällt',async pg=>{
+T('raben: Kapitel V „Des Kaisers Zorn“ – man spielt Sisi; Bad Reichenhall fällt an Tag 1, der Kaiser steht am Hochthron (angreifbar, aber übermächtig; geschlagen steht er wieder auf), Olivier nimmt Berchtesgaden vor den Augen des Spielers, die Paladine ziehen in Wellen auf Salzburg; Sieg nach drei Wochen, Niederlage nur wenn Salzburg fällt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_raben');closeModal();const said=[];const _cs=campSay;campSay=async a=>{for(const x of a||[])if(x.t&&!x.goal)said.push((x.s||x.as||'')+': '+x.t)};campStart('raben',5);for(let i=0;i<120&&!(G.camp.fired.includes('plan')&&G.camp.goal.length);i++)await sleep(50);
   const M=CAMP.raben.ms[5],g=G.camp,o={W:G.W,H:G.H,map:G.map,n:M.n,f:(()=>{const str=G.terr.join('')+'|'+G.objs.map(o=>o.type+o.x+','+o.y).join(';');let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)})()};
   const H=n=>G.heroes.find(h=>baseName(h.name)===n),T=n=>campTown(n),ka=H('Der Kaiser'),si=H('Sisi'),ro=H('Roland'),ol=H('Olivier');
