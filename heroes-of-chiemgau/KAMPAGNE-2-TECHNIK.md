@@ -662,6 +662,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   und vor der Meldung zum Lehrbild). Laura an Tag 2 (Posten `pass3` kam deshalb nie), Leo an Tag 8, Tobis Mutter an Tag 17 – Julebär stand schon an Tag 13 bei ihr, David kam erst
   vier Tage später nach (`mutterAllein` zweimal). Die Posten des Kaisers waren kein Hindernis: 3 und 5 Ritter flohen, 10/10/14 Ritter (4 650/4 650/6 510) gegen 25 000–38 000,
   Verluste je Kampf 0,5–3 %. Heer von 14 500 auf 39 000 gewachsen.
+- **Finale: Stefan reitet noch am selben Tag, die Elfen ziehen los, sobald der Kaiser das Heer entdeckt hat (Spieler, 29.12.2026, sein Stand von Tag 5):** Er hatte Roland und
+  Turpin an Tag 4 geschlagen; `paladineWeg` war ein Morgen-Ereignis (Tag 5), `stefanLos` kam erst zu Beginn von Arnes Zug danach – also zwei Computerrunden später („Warum hat Stefan
+  jetzt nicht angegriffen?“). `paladineWeg` ist jetzt `on:'zug',p:2`: Fallen die Paladine im Zug des Spielers, kommen Merker, Spruch und Befehl in derselben Runde; Arne weiter einen
+  Tag später. `elfenJagd` hat `after:'letzte'` (auch über `letzteR`/`letzteT`), `elfenJagdSpaet` bleibt als Auslöser an Tag 6 (`als:'elfenJagd'`). Mit seinem Stand nachgespielt: nach
+  dem Ende von Tag 5 hat Stefan den Befehl und steht bei 32/5, alle vier Elfen haben `gegen:4`.
 - **Kapitel VI: Posten des Kaisers 1,5-mal so stark (Entscheidung des Spielers nach seinem zweiten Durchgang, 29.12.2026: „ein bisschen mehr kosten, aber das Kapitel bleibt
   leicht“):** von Anfang an 5 und 8 Ritter (vorher 3 und 5), `pass3` 11 (7), `pass2` 15+15 (10+10), `pass1` 21+21 (14+14) – also 7 000 und 9 800 statt 4 650 und 6 510.
 - **Meldung „… gelernt“ zum Lehrbild (Spieler, 29.12.2026, Kapitel VI):** Dialogschritt mit `gelernt:'<zauber>'` zeigt beim Erscheinen `spellIcon` + Name + „gelernt“ als Meldung
