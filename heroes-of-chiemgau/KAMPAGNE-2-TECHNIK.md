@@ -58,10 +58,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 | I Holz für die Gräfin | `hh`, Ausschnitt Ruhpolding–Bad Reichenhall | `terr`, `on:'mine'`, `fell`, `on:'hold'`, Zähler | siehe 6 |
 | Prolog Drei Zutaten | `bgl` Süden | drei `q`-Artefakte, `must` | offen |
 | II Lina und der Holzfäller | `bgl` Mitte/Westen | `pals` Raben, Zeitlimit mit `lateSay`, Heer per `h` am Ereignis, Julis Entwicklung aus I für den Computer | offen |
-| III Die Wette | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
+| III Der Wald wehrt sich | `bgl` Westen (`rect:[0,16,35,56]`) | `wette:{a,b,kind}` mit `on:'wette'` (`vorn`/`um`, `gleich`, `alle`), Zahlwörter `{Vorn}`/`{hinten}`, Zielanzeige `{wette}`, `hold` + `wake` | **gebaut 22.12.2026** (Abschnitt „Kapitel III“) |
 | IV Der Bart des Kaisers | `bgl` Norden (`rect:[0,0,49,48]`) | zwei Ziele nacheinander, Wächterin Loni (`stay`, `meet`), `on:'visit'` mit `after`/`missAfter` und `noHero`/`missHero` | **gebaut 22.12.2026** (Abschnitt „Kapitel IV“) |
 | V Der Kaiser räumt auf | `bgl` ganz | `on:'towns'` + `{staedte}`, `must`/`mustSay`, `ohneAnwerben`, `on:'nah'`, Einheit `bergritter`, Held „Der Kaiser“ (`KAISER_NAMEN`) | **gebaut 22.12.2026** (Abschnitt „Kapitel V“) |
-| VI Davids Lehre | `bgl` Süden (`rect:[0,40,49,76]`) | Orte `type:'lehre'`, `learn`, `gib`, `mon` am Ereignis, `wenn`, `{Held}`, `must`, `pals` | **gebaut 22.12.2026** (Abschnitt „Kapitel VI“) |
+| VI Die alten Zauber | `bgl` Süden (`rect:[0,40,49,76]`) | Orte `type:'lehre'`, `learn`, `gib`, `mon` am Ereignis, `wenn`, `{Held}`, `must`, `pals` | **gebaut 22.12.2026** (Abschnitt „Kapitel VI“) |
 | VII Die Schlacht am Birnbaum | `bgl` ganz | sechs Helden, zwei verbündete Computerparteien, Kampfregel `kaiser`, `on:'kzauber'`, `keineStadt`, `sp` am Helden, Epilog im Schlussdialog | **gebaut 22.12.2026** (Abschnitt „Kapitel VII“) |
 
 ## 5. Tests und Messung
@@ -137,7 +137,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   (`raben-berg` Prolog, `raben-berg-1` Kapitel I mit Rauch, `raben-berg-2` Kapitel II düsterer mit Kahlschlag); der Knappe steht jedes Mal anders. So weitermachen: je Kapitel ein Bild,
   weniger Raben, dunklerer Himmel (Aufträge `n2`–`n4` als Vorlage).
 - **Fehler behoben:** gerufene Raben konnten nach einem Sieg als „Verwundete“ in die Armee kommen (Feldscher-Regel zählte beschworene Stapel mit).
-- **Kapitel III „Die Wette“ (gebaut 22.12.2026):** Zuzanne (Berchtesgaden), Fenja (Zauberwald) und Loni gehören dem Spieler; in der Taverne Lina, Patrick, Tobi. Vierzehn Sägewerke
+- **Kapitel III „Der Wald wehrt sich“ (bis 29.12.2026 „Die Wette“; gebaut 22.12.2026):** Zuzanne (Berchtesgaden), Fenja (Zauberwald) und Loni gehören dem Spieler; in der Taverne Lina, Patrick, Tobi. Vierzehn Sägewerke
   der Gräfin, je Seite sieben mit derselben Wächterfolge (Westen = Fenjas Seite, Osten = Zuzannes; Wege ab Start 3–30 gegen 4–26 Felder, Reichenhall für beide 24). Die zwei Sägewerke der
   Karte werden per `clear` entfernt und mit eigenem Wächter neu gesetzt. **Wette:** `campMine` merkt in `vars.capBy`, wer ein Sägewerk als Erste geholt hat; `campWette()` zählt,
   Ereignisse `on:'wette'`; Loni und Angeheuerte zählen für keine. Zwischenstände: Fenja vorn mit zwei (c3, Zahlen echt), Gleichstand ab zwei (Loni), letztes Sägewerk (c5: bei
@@ -162,7 +162,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Sieg: fünf Städte gleichzeitig (`on:'towns',n:5`, Zähler `{staedte}` im Ziel). e2 kommt, wenn der Kaiser zum ersten Mal dicht vor einer fremden Stadt steht (`on:'nah'`), e3 wenn Sisi
   in Sicht kommt. Bilder: `raben-wach` (Anfang), `raben-birnbaum` (Ende). **Messung (100 Partien, Modell mit `MON=2.5`):** 90 % Siege, Median Tag 29 (21–29), 10-mal fällt der Kaiser;
   sein Heer schrumpft von 81 600 auf im Median 59 800. Sehr steile Kante: Besatzungen ×4/Helden ×2,75 statt ×3,5/×2,5 → 38 %; mit den ersten kleinen Besatzungen verlor er gar nichts.
-- **Kapitel VI „Davids Lehre“ (gebaut 22.12.2026):** Süden der Karte (`rect:[0,40,49,76]`). David und Julebär ohne Stadt (`must` beide, `ohneAnwerben`, `noJoin` alle Völker);
+- **Kapitel VI „Die alten Zauber“ (bis 29.12.2026 „Davids Lehre“; gebaut 22.12.2026):** Süden der Karte (`rect:[0,40,49,76]`). David und Julebär ohne Stadt (`must` beide, `ohneAnwerben`, `noJoin` alle Völker);
   nur Bären, Wolpertinger und Gämsen schließen sich an, und nur Julebär (`pals`). Gegenpartei ist der Kaiser, untätig, mit Berchtesgaden (verschlossen) – er selbst steht nicht auf der Karte.
   **Lehrmeisterinnen sind Orte** (`type:'lehre'` mit Porträt als Bild `objekte/lehre-…`, kein Held: keine KI, keine geteilte Sicht): Laura auf der Insel (nur per Fähre), Leo beim Zauberwald,
   Tobis Mutter auf dem Schneefeld im Osten (Zugang nur über den Steig bei 42/50). Besuch (`on:'visit',obj`) → `learn` (alle eigenen Helden lernen den Zauber), `gib` (Truppen an den
@@ -782,6 +782,37 @@ Seit Kapitel II dazu: Ereignisse `on:'beat'` (Held geschlagen) und `on:'join'` (
 
 **Tests:** `node tests/run.js raben` (Menü, Prolog, Kapitel I: Aufbau, Ereignisse, Laden, Sieg, Computer gegen Computer, Dialoge am kleinen iPhone);
 Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem kleinen Playwright-Skript (Start über `campStart('raben',m)`, Dialoge über `#sayGo`).
+
+- **Durchsicht des Spielers, 29.12.2026 (alle Dialoge mit Bild durchgesehen und kommentiert; eingearbeitet am selben Tag):**
+  - *Kapitelnamen:* III heißt „Der Wald wehrt sich“ (bisher „Die Wette“), VI „Die alten Zauber“ (bisher „Davids Lehre“). Kein Code benutzt die Namen als Schlüssel
+    (Kapitel laufen über den Index); das Ziel in Kapitel III nennt weiter „Die Wette: …“ (das ist der Wettstand, nicht der Kapitelname).
+  - *Wortlaute des Spielers:* Prolog – Kapitelseite „… soll im Geheimen drei Zutaten beschaffen“, Fenja „Die Gams sagt nein. Die Katzen sagen nein. Wie sollte ich da ja sagen?“;
+    Kapitel I – Brief „man sagt, Ihr seid der beste Holzfäller des Chiemgau.“; Kapitel V – Kaiser ohne „Ihm auch nicht.“; Kapitel VI – `mutterWeg` ein Schritt
+    „Tz, tz, tz … (sie schläft)“, `mutter` „Ihr bekommt den Bergschlaf ohne Prüfung.“, die drei Meldungen der Ritter (`pass3`/`pass2`/`pass1`, `toast`) entfallen – die Posten
+    erscheinen weiter; Finale – Juli „Das ist sie, Julebär! Die mit der roten Kapuze …“, Arne „Wir haben den Brief bekommen. Ihr wolltet doch nicht ohne uns loslegen?“,
+    `arneFaellt` „Gut … Draufhauen hilft wirklich nicht … Ihr seid dran!“.
+  - *Endbildschirme (`endGleich:1` an `CAMP.raben`, `campEndPics`):* ab zwei gezeigten Helden stehen alle gleich groß in einem mittigen Raster (`.endpic.endgl`): 2–3 in einer
+    Reihe, 4–8 in zwei, 9 in drei; Porträts überlappen seitlich um ein Fünftel, unten weich ausgeblendet. Ein Held allein bleibt groß, das gemalte Siegbild (`winPic`) bleibt.
+    Das Verkleinern in `campEndScreen` (passt nicht alles auf den Bildschirm) greift weiter, weil der Rahmen `.endpic` heißt und seine Höhe mit der Breite schrumpft. Erste
+    Kampagne und Tutorial unverändert (kein `endGleich`). Fehlt ein Porträt als Bild, gibt es die einfache Reihe aus `heroIcon` (gleich groß).
+  - *Zauber-Bilder im Kaiserkampf:* `campSay` stellt den Erzähler mit Bild nicht mehr vor Schwarz, solange ein Kampf mit dem Menschen angezeigt wird
+    (`G.mode==='combat'&&C&&C.human` – `C` allein bleibt nach schnellen Computerkämpfen stehen); das Kampffeld bleibt dahinter sichtbar, so wie die Karte hinter gewöhnlichen
+    Erzähldialogen (deren Hintergrund ist durchsichtig, nicht abgedunkelt). Betrifft die drei `kzauber`-Dialoge des Finales; alle anderen bleiben wie bisher.
+  - *Kapitel VI, Berchtesgaden offen (Entscheidung des Spielers):* kein `zu` mehr, der Missionstext „hier herrscht jetzt der Kaiser“ ist entfallen. Wer die Stadt antippt,
+    bekommt die gewöhnliche Kampffrage („Die Garnison verteidigt die Stadt von Der Kaiser. Stärke: tödlich“; 240 Ritter + 160 Schützen des Berges, Stärke rund 172 700 gegen
+    Davids rund 6 800 am Start). Die Partei des Kaisers bleibt `idle`. Fällt die Stadt doch, scheidet die Partei des Kaisers aus, das Kapitel läuft weiter (kein `elim`), und in
+    der Stadt greift `ohneAnwerben` („Hier wird nichts angeworben und nichts gebaut.“). `CAMP_FP2[6]` unverändert (`zu` steht nicht im Fingerabdruck).
+  - *Finale, verloren erst ohne Stadt und ohne Helden (Entscheidung des Spielers):* das Ereignis `verloren` (`on:'day'`, `keineStadt`, `lose`) ist entfernt; der Satz des Knappen
+    („Die Elfenorte sind gefallen. …“, unverändert) ist jetzt `loseSay` des Kapitels – `campEnd` zeigt ihn einmal vor dem Niederlage-Bildschirm, wenn `campCheckEnd` das Ende
+    feststellt (kein Held und keine Stadt mehr). Die Bedingung `keineStadt` gibt es im Motor weiter, sie wird von keinem Kapitel mehr benutzt.
+  - *Fehler behoben:* Im Prolog stand beim Antippen von Hallein „Stadt von Sisi“ (`allyOwner` nahm den Starthelden der Partei). Trägt die Partei im Kapitel einen eigenen
+    Namen (`pl[i].name`: „Unbekannter Auftraggeber“, in Kapitel V „Die Bergelfen“), steht jetzt der da.
+  - *Im echten Ablauf nachgesehen (Handy-Format, ohne `UI.sim`, Klicks):* Kaiserkampf im Finale mit Wurzelgriff → Rabenruf → Bergschlaf über die Knöpfe; Kampffrage vor
+    Berchtesgaden; Finale drei Tage ohne Stadt, dann ohne Helden; Prolog: `zuSay` kommt beim ersten Versuch, Berchtesgaden zu betreten (danach die Meldung
+    „Paracelsus will kein Aufsehen erregen“); Kapitel V: der geschlagene Kaiser steht nach `steht` wieder auf demselben Feld (28/26) mit 300 Rittern, 200 Schützen und sich selbst.
+  - *Tests:* `raben: kleines iPhone … Endbildschirme …` (auch Safari nachgeahmt), `raben: Finale – die Bilder des Knappen …`, `raben: Kapitel VI – Berchtesgaden ist offen …`,
+    `raben: Prolog – die Stadt des Auftraggebers …`; der Finale-Test prüft „verloren erst ohne Stadt und ohne Helden“.
+  - `entwuerfe/kampagne2-dialoge/durchsicht/aufnehmen.js`: Eintrag `7:verloren` entfernt (der Satz läuft dort jetzt über `loseSay`, „Nach der Niederlage“); nicht neu aufgenommen.
 
 ## 6a. Freischaltung nach der Kampagne (gebaut 29.12.2026)
 

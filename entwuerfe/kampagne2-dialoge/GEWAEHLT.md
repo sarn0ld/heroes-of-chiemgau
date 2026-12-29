@@ -45,7 +45,7 @@ Man spielt: Paracelsus, ohne Stadt · Ziel: Finde die drei Zutaten.
 
 > Fenja: Schau, Lue, ein Gerippe mit Hut. Was will denn der Herr bei unserer Gams?
 > Paracelsus: Nur ein paar Haare, gnädige Frau. Für die Wissenschaft.
-> Fenja: Die Gams sagt nein. Die Katzen sagen auch nein. Wie könnte ich da ja sagen?
+> Fenja: Die Gams sagt nein. Die Katzen sagen nein. Wie sollte ich da ja sagen? *(Wortlaut des Spielers 29.12.2026)*
 
 *Anmerkung des Spielers:* Ein statt in. Sollen für die anderen Zutaten nicht auch Dialoge machen? Oder spielt man nur den gamsbart? Oder soll Fenja sagen 'erst pflückt er unsere Blumen, was will er jetzt von unserer gams?'
 
@@ -67,7 +67,7 @@ Man spielt: Juli, mit Ruhpolding · Ziel: Besetze alle sechs Sägewerke.
 
 > Meister Juli,
 >
-> man sagt, Ihr fällt einen Baum schneller, als andere ihn ansehen. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.
+> man sagt, Ihr seid der beste Holzfäller des Chiemgau. Meine Sudpfannen stehen kalt, weil mir das Holz ausgeht.
 >
 > Im Bannwald hinter Ruhpolding stehen sechs Sägewerke still. Bringt sie zum Laufen. Ich zahle gut. Dafür stellt Ihr keine Fragen.
 
@@ -174,7 +174,7 @@ Man spielt: Lina, mit einem Elfenort · Ziel: Schlage Juli, bevor das Heer der G
 >
 > Neun übrig. Ich bin wieder hinuntergestiegen und habe gesagt: „Majestät, sie fliegen noch.“ Gelogen war das nicht.
 
-## III – Die Wette
+## III – Der Wald wehrt sich (bis 29.12.2026 „Die Wette“)
 
 Man spielt: Zuzanne und Fenja, dazu Loni · Ziel: Nehmt Bad Reichenhall ein. Dazu die Wette: Wer besetzt mehr Sägewerke?
 
@@ -288,7 +288,7 @@ Man spielt: der Kaiser, ohne Stadt · Ziel: Nimm fünf Städte ein. Der Kaiser w
 **[e3] Sisi und der Kaiser** – Sisi in Sicht
 
 > Sisi: Wir sind beide Kaiser. Wir könnten teilen.
-> Der Kaiser: Ich habe einmal mit meinem Bruder geteilt. Es hat mir nicht gefallen. Ihm auch nicht.
+> Der Kaiser: Ich habe einmal mit meinem Bruder geteilt. Es hat mir nicht gefallen. *(Wortlaut des Spielers 29.12.2026)*
 
 *Anmerkung des Spielers:* Brüder? Was ist hier der Hintergrund?
 
@@ -300,7 +300,7 @@ Man spielt: der Kaiser, ohne Stadt · Ziel: Nimm fünf Städte ein. Der Kaiser w
 
 *Anmerkung des Spielers:* 3 Wochen wird nicht immer stimmen oder?
 
-## VI – Davids Lehre
+## VI – Die alten Zauber (bis 29.12.2026 „Davids Lehre“)
 
 Man spielt: David und Julebär, ohne Stadt · Ziel: Gewinne die drei Lehrmeisterinnen und lerne Wurzelgriff, Rabenruf und Bergschlaf.
 
@@ -351,7 +351,7 @@ Man spielt: David und Julebär, ohne Stadt · Ziel: Gewinne die drei Lehrmeister
 > Tobis Mutter: Sehe ich uralt aus?
 > David: Nein! Gar nicht! Im Gegenteil, also –
 > Julebär: David. Hör auf zu reden.
-> Tobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Für ihn mache ich eine Ausnahme: Er bekommt den Bergschlaf ohne Prüfung.
+> Tobis Mutter: Lass ihn. Seit dreihundert Jahren hat mir keiner mehr ein Kompliment verstottert. Für ihn mache ich eine Ausnahme: Ihr bekommt den Bergschlaf ohne Prüfung. *(Wortlaut des Spielers 29.12.2026)*
 
 *Anmerkung des Spielers:* Die Richtung finde ich am besten, aber umsonst verstehe ich nicht.
 
@@ -378,7 +378,7 @@ Man spielt: Lina, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den 
 
 **[g9] Juli, Julebär, Lina** – gleich nach der Besprechung der Sechs (Wiedersehen; Kamera erst auf Lina, dann auf Julebär)
 
-> Juli: Das ist sie, Julebär. Die mit der roten Kapuze.
+> Juli: Das ist sie, Julebär! Die mit der roten Kapuze … *(Wortlaut des Spielers 29.12.2026)*
 > Julebär: Ich seh's, Juli.
 > Lina: Julebär! Du bist alt geworden.
 > Julebär: Und du kein bisschen. Das ist ungerecht.
@@ -387,7 +387,7 @@ Man spielt: Lina, Zuzanne, Fenja, Juli, David, Julebär · Ziel: Schläfere den 
 **[g3] Stefan und Arne** – Tag 2
 
 > Erzähler: Von Norden her blitzt es auf der Straße. Ritter in Blau und Weiß, und dahinter, viel zu laut, eine Horde Oger.
-> Arne: Wir haben den Brief bekommen.
+> Arne: Wir haben den Brief bekommen. Ihr wolltet doch nicht ohne uns loslegen? *(Wortlaut des Spielers 29.12.2026)*
 > Stefan: Wo ist der Kaiser? Ich hab extra den großen Prügel mitgenommen.
 
 *Anmerkung des Spielers:* Lassen wir Arne und Stefan lieber persönlich kommen

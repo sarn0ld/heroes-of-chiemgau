@@ -109,7 +109,6 @@ const WANN = {
   '7:wurzeln': 'Im Kampf gegen den Kaiser: der erste Zauber (Wurzelgriff) sitzt',
   '7:raben': 'Im Kampf gegen den Kaiser: der zweite Zauber (Rabenruf) sitzt',
   '7:bergschlaf': 'Im Kampf gegen den Kaiser: der dritte Zauber (Bergschlaf) sitzt',
-  '7:verloren': 'Am Morgen, wenn dir keine Stadt mehr gehört (Niederlage)',
   '7:sieg': 'Wenn der Kaiser eingeschläfert und der Kampf gewonnen ist (Sieg, Ende der Kampagne)',
 };
 /* Nachgestellte Lage, wo sie sich nicht aus dem Ereignis ergibt. tag = angezeigter Spieltag (frei gewählt, plausibel);
@@ -134,7 +133,7 @@ const LAGE = {
   '6:mutterWeg': { tag: 2, ziele: ['laura'] }, '6:mutterAllein': { tag: 9 }, '6:mutter': { tag: 9 }, '6:sieg': { tag: 9, wie: 'visit', obj: 'Tobis Mutter', beide: 1 },
   '7:sisi': { tag: 4 }, '7:stefanLos': { tag: 8 }, '7:arneLos': { tag: 9 }, '7:arneAllein': { tag: 8 }, '7:stefanFaellt': { tag: 9 }, '7:arneFaellt': { tag: 10 },
   '7:vorKaiser': { tag: 10 }, '7:wurzeln': { tag: 10, wie: 'meet', hero: 'Der Kaiser' }, '7:raben': { tag: 10, wie: 'meet', hero: 'Der Kaiser' },
-  '7:bergschlaf': { tag: 10, wie: 'meet', hero: 'Der Kaiser' }, '7:verloren': { tag: 12 }, '7:sieg': { tag: 10 },
+  '7:bergschlaf': { tag: 10, wie: 'meet', hero: 'Der Kaiser' }, '7:sieg': { tag: 10 },
 };
 
 /* ------------------------------------------------------------------ */

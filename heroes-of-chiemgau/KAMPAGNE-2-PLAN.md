@@ -143,7 +143,7 @@ Die Kennungen in Klammern (p1, a5 …) sind die Stellen aus `entwuerfe/kampagne2
 - **Übernahme:** Linas Entwicklung. Stufengrenze 7.
 - **Texte:** b1 bis b7. Der Abschluss erzählt, dass die Gräfin den Wald trotzdem nimmt; neun Raben bleiben und fliegen zu Leo in den Zauberwald.
 
-### Kapitel III – Die Wette (etwa 35 Minuten)
+### Kapitel III – Der Wald wehrt sich (bis 29.12.2026 „Die Wette“) (etwa 35 Minuten)
 - **Man spielt** Zuzanne (Berchtesgaden) und Fenja (Zauberwald); Loni steht als Wächterin in Berchtesgaden. Alle Einheiten und Gilden baubar (seit 23.12.2026; vorher bis Stufe 5, Gilde II).
 - **Sieg:** Bad Reichenhall einnehmen. **Niederlage:** regulär.
 - **Besonders:** Zähler in der Zielanzeige, wer von beiden mehr Sägewerke und Behausungen besetzt hat (c3); ab dem fünften rückt das Hauptheer der Gräfin aus (c4).
@@ -168,7 +168,7 @@ Alter Plan (Der Kaiser räumt auf, etwa 25 Minuten):
 - **Gegner:** Sisi und die Bergelfen, beide als Computer, die sich auch gegenseitig bekämpfen.
 - **Texte:** e1 bis e4. Am Ende stellt er sich an den Birnbaum auf dem Walserfeld.
 
-### Kapitel VI – Davids Lehre (etwa 30 Minuten, darf länger sein als Stefans Kapitel)
+### Kapitel VI – Die alten Zauber (bis 29.12.2026 „Davids Lehre“) (etwa 30 Minuten, darf länger sein als Stefans Kapitel)
 - **Man spielt** David und Julebär ohne Stadt. Truppen nur von Sagentieren, die sich Julebär anschließen, und von den Lehrmeisterinnen.
 - **Sieg:** Wurzelgriff (Laura auf der Insel; Arnes Brief f4 kommt am zweiten Tag und weist den Weg, f5), Rabenruf (Leo im Zauberwald, f9; Laura schickt zu ihr,
   Leo gibt den Hinweis auf Tobis Mutter) und Bergschlaf (Tobis Mutter hoch am Berg, ohne Prüfung nach Davids verstottertem Kompliment, f6). Reihenfolge der
