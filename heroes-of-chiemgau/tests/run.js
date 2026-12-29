@@ -2459,6 +2459,13 @@ T('raben: Ritter des Berges fliehen nie und schließen sich niemandem an – auc
   /* Gegenprobe: eine gewöhnliche Kreatur flieht vor demselben Heer */const b={type:'mon',t:'bear',n:3,x:ms[0].x,y:ms[0].y};const a2=new Set();for(let k=0;k<300;k++){delete b.jr;a2.add(String(monMood(h,b).kind))}o.baer=[...a2].sort().join();UI.sim=false;return o});
  ok(r.n>=2,'Posten des Kaisers stehen in Kapitel VI: '+r.n);eq(r.ritter,'null','Ritter des Berges: weder Flucht noch Anschluss');ok(/flee|join/.test(r.baer),'Gegenprobe – Bären fliehen oder schließen sich an: '+r.baer);
 });
+T('raben: Kapitel VI – zum Lehrbild jeder Lehrmeisterin erscheint die Meldung „… gelernt“ (Wurzelgriff, Rabenruf, Bergschlaf), nicht vorher', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=false;UI.autoplay=false;campBuild('raben',6,{});const o=[],T=()=>[...document.querySelectorAll('#toasts .toast')].map(t=>t.innerText.replace(/\s+/g,' ').trim()).filter(t=>/gelernt/.test(t)).join('+')+([...document.querySelectorAll('#toasts .toast')].some(t=>/gelernt/.test(t.innerText)&&!t.querySelector('img'))?' (ohne Bild)':''),bis=async f=>{for(let k=0;k<200&&!f();k++)await sleep(25);return !!f()};
+  for(const id of ['laura','leo','mutter']){document.getElementById('toasts').innerHTML='';const e=campM().ev.find(x=>x.id===id),p=campSay(e.say);let vor='',beim='';
+   for(let i=0;i<e.say.length;i++){await bis(()=>document.querySelector('#modal .saypanel'));const bild=!!document.querySelector('#modal .saypanel.sayimg');if(bild)beim=T();else if(!beim)vor+=T();const alt=document.querySelector('#modal .saypanel');await sleep(320);document.getElementById('sayGo').click();if(document.querySelector('#modal .saypanel.sayimg'))document.getElementById('sayGo').click();await bis(()=>document.querySelector('#modal .saypanel')!==alt)}
+   await p;o.push(id+':'+vor+'|'+beim)}return o.join(' ; ')});
+ eq(r,'laura:|Wurzelgriff gelernt ; leo:|Rabenruf gelernt ; mutter:|Bergschlaf gelernt','Meldung erst beim Lehrbild');
+});
 T('raben: der Knappe trägt keinen Raben, solange der Kaiser wach ist (Kapitel V, VI, Finale bis zum Rabenruf)', async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const o=[];for(let m=0;m<8;m++){campBuild('raben',m,{});o.push(m+':'+(campBild('Der Knappe')||'-'))}G.camp.fired.push('raben');o.push('7nach:'+(campBild('Der Knappe')||'-'));UI.sim=false;return o.join()});
  eq(r,'0:-,1:-,2:-,3:-,4:-,5:der-knappe-ohne,6:der-knappe-ohne,7:der-knappe-ohne,7nach:-','mit Rabe bis Kapitel IV, ohne ab V; nach dem Rabenruf im Finale wieder mit');

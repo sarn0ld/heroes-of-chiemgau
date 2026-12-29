@@ -658,6 +658,8 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   das nicht. Mit seinen echten Ständen je 12-mal automatisch gekämpft: Tag 11 wie gespielt 0/12 (auch ohne alles Mitgebrachte nur 0–2/12 – der Angriff war zu früh, ihr Heer aus
   Fernkämpferinnen schlägt sein Skelettheer bei gleicher Anzeige); Tag 18 wie gespielt 5/12, ohne ihre Zauber 11/12, ohne Zauberei 8/12, ohne Bogenschießen 12/12, nur Kapitel-Vorgabe
   10/12. **Entscheidung des Spielers: so lassen** – wer Loni in Kapitel III groß macht, bekommt sie in Kapitel IV entsprechend stark zurück.
+- **Meldung „… gelernt“ zum Lehrbild (Spieler, 29.12.2026, Kapitel VI):** Dialogschritt mit `gelernt:'<zauber>'` zeigt beim Erscheinen `spellIcon` + Name + „gelernt“ als Meldung
+  (5 s) – an den drei Lehrbildern `raben-lehre-laura` (Wurzelgriff), `-leo` (Rabenruf), `-mutter` (Bergschlaf). Gelernt wird weiter über `learn` des Ereignisses.
 - **Ritter und Schützen des Berges fliehen nie und schließen sich niemandem an (Spieler, 29.12.2026, Kapitel VI):** Merkmal `treu:1` an `bergritter`/`bergschuetze`, `monMood`
   liefert dafür wie bei Bossen `{kind:null}`. Anlass: Der Posten am Anleger (3 Ritter, 1 400) floh an Tag 2 vor Julebär (14 800).
 - **Kapitel V, zweiter Durchgang des Spielers (29.12.2026): Sieg an Tag 22, ohne Niederlage.** Paracelsus schlug alle fünf Angriffe der Paladine in Salzburg ab (Roland 26 800 an Tag 6,
