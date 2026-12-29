@@ -676,7 +676,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Finale, Elfen ab der Entdeckung statt ab Tag 6 – Nebenwirkung gemessen (29.12.2026, je Lauf alles auf Fenja, Spieler passiv, bis Tag 12):** mit `after:'letzte'` (Entdeckung an
   Tag 3) fallen **alle vier Elfen in 8/8 Läufen**, Sisi lebt 8/8 und hält alle drei Salzstädte, Arne fällt in 7/8 an Tag 7 vor seinem Ritt. Zum Vergleich nur ab Tag 6 (4 Läufe):
   Sisi fällt 2/4, alle vier Elfen leben 1/4, mindestens eine 3/4, Arnes Ritt 4/4. Die Elfen werden bis Tag 6 nicht stärker (Partei 39 → 37 Tausend) – der Unterschied liegt an
-  Sisis Seite, die an Tag 3–5 noch unverbraucht ist. Entscheidung des Spielers steht aus.
+  Sisis Seite, die an Tag 3–5 noch unverbraucht ist. Danach auf Wunsch „zwei Tage nach der Entdeckung, frühestens Tag 5“ probiert: alle vier Elfen fallen 12/12, Sisi lebt
+  12/12, Arnes Ritt 11/12; Gegenprobe Tag 6 mit weiteren vier Läufen (zusammen 8): Sisi fällt 5/8, mindestens eine Elfe überlebt 5/8, alle vier fallen 3/8. **Entscheidung des
+  Spielers: wieder fest ab Tag 6** (`elfenJagd` wie am 28.12., `elfenJagdSpaet` entfernt). Stefans früherer Ritt bleibt.
 - **Finale: Stefan reitet noch am selben Tag, die Elfen ziehen los, sobald der Kaiser das Heer entdeckt hat (Spieler, 29.12.2026, sein Stand von Tag 5):** Er hatte Roland und
   Turpin an Tag 4 geschlagen; `paladineWeg` war ein Morgen-Ereignis (Tag 5), `stefanLos` kam erst zu Beginn von Arnes Zug danach – also zwei Computerrunden später („Warum hat Stefan
   jetzt nicht angegriffen?“). `paladineWeg` ist jetzt `on:'zug',p:2`: Fallen die Paladine im Zug des Spielers, kommen Merker, Spruch und Befehl in derselben Runde; Arne weiter einen
