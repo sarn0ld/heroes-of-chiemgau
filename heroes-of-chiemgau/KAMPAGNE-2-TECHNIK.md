@@ -670,6 +670,13 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
   Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
   100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
+- **Finale: 70 Ritter des Berges am Nordsteig (Entscheidung des Spielers 29.12.2026 nach der Messung oben):** `add` der Mission, Feld 29/24 – die engste Stelle (ein Feld breit,
+  dahinter liegt bei 29/23 ein Fund). Fliehen nicht (`treu`). `CAMP_FP2[7]` neu `4823dd23`. Vier Probeläufe bis Tag 12 (alles auf Fenja, Spieler passiv): die Wache steht 4/4, kein
+  Computerheld greift sie an (wächst in der zweiten Woche auf 76).
+- **Finale, Elfen ab der Entdeckung statt ab Tag 6 – Nebenwirkung gemessen (29.12.2026, je Lauf alles auf Fenja, Spieler passiv, bis Tag 12):** mit `after:'letzte'` (Entdeckung an
+  Tag 3) fallen **alle vier Elfen in 8/8 Läufen**, Sisi lebt 8/8 und hält alle drei Salzstädte, Arne fällt in 7/8 an Tag 7 vor seinem Ritt. Zum Vergleich nur ab Tag 6 (4 Läufe):
+  Sisi fällt 2/4, alle vier Elfen leben 1/4, mindestens eine 3/4, Arnes Ritt 4/4. Die Elfen werden bis Tag 6 nicht stärker (Partei 39 → 37 Tausend) – der Unterschied liegt an
+  Sisis Seite, die an Tag 3–5 noch unverbraucht ist. Entscheidung des Spielers steht aus.
 - **Finale: Stefan reitet noch am selben Tag, die Elfen ziehen los, sobald der Kaiser das Heer entdeckt hat (Spieler, 29.12.2026, sein Stand von Tag 5):** Er hatte Roland und
   Turpin an Tag 4 geschlagen; `paladineWeg` war ein Morgen-Ereignis (Tag 5), `stefanLos` kam erst zu Beginn von Arnes Zug danach – also zwei Computerrunden später („Warum hat Stefan
   jetzt nicht angegriffen?“). `paladineWeg` ist jetzt `on:'zug',p:2`: Fallen die Paladine im Zug des Spielers, kommen Merker, Spruch und Befehl in derselben Runde; Arne weiter einen

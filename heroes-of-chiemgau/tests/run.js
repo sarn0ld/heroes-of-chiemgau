@@ -2025,7 +2025,7 @@ T('bgl: Computer gegen Computer auf dem Berchtesgadener Land läuft fehlerfrei (
   return {day:G.day,over:G.over,towns:G.objs.filter(o=>o.type==='town'&&o.owner>=0).length,mines:G.objs.filter(o=>o.type==='mine'&&o.owner>=0).length}});
  ok(r.day>=20||r.over,'zu wenige Tage: '+r.day);ok(r.towns>=1,'keine Stadt besetzt')},{timeout:90000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
-const CAMP_FP2={0:'2f117488',1:'13c5829e',2:'169df3ad',3:'b3a5d6c3',4:'59df7c2f',5:'a932a0c1',6:'331a3948',7:'570221fb'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+const CAMP_FP2={0:'2f117488',1:'13c5829e',2:'169df3ad',3:'b3a5d6c3',4:'59df7c2f',5:'a932a0c1',6:'331a3948',7:'4823dd23'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
 T('raben: in der Kampagnen-Auswahl und auf der Kapitelseite steht „Weiterspielen“ ganz oben und setzt das laufende Kapitel fort',async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);/* kleines iPhone */
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=true;const ons=()=>[...document.querySelectorAll('#modal .mlist button')].map(b=>(b.getAttribute('onclick')||'').replace(/"/g,"'"));
@@ -2466,6 +2466,13 @@ T('raben: Kapitel VI – zum Lehrbild jeder Lehrmeisterin erscheint die Meldung 
    for(let i=0;i<e.say.length;i++){await bis(()=>document.querySelector('#modal .saypanel'));const bild=!!document.querySelector('#modal .saypanel.sayimg');if(bild)beim=T();else if(!beim)vor+=T();const alt=document.querySelector('#modal .saypanel');await sleep(320);document.getElementById('sayGo').click();if(document.querySelector('#modal .saypanel.sayimg'))document.getElementById('sayGo').click();await bis(()=>document.querySelector('#modal .saypanel')!==alt)}
    await p;o.push(id+':'+vor+'|'+beim)}return o.join(' ; ')});
  eq(r,'laura:|Wurzelgriff gelernt ; leo:|Rabenruf gelernt ; mutter:|Bergschlaf gelernt','Meldung erst beim Lehrbild');
+});
+T('raben: Finale – 70 Ritter des Berges sperren die engste Stelle des Nordsteigs; außen herum bleibt der Weg zum Kaiser frei', async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;campBuild('raben',7,{});const o={},m=G.objs.filter(x=>x.type==='mon'&&x.t==='bergritter'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');for(const f of G.fog)if(f)f.fill(1);
+  o.wache=m.map(x=>x.n+'@'+x.x+','+x.y).join();const w=m[0],pass=(x,y)=>inMap(x,y)&&!!TER[G.terr[idx(x,y)]].p;o.eng=w?[pass(w.x-1,w.y),pass(w.x+1,w.y),pass(w.x,w.y-1),pass(w.x,w.y+1)].join():'';o.mood=w?String(monMood(da,w).kind):'';
+  G.objs=G.objs.filter(x=>!(x.type==='res'&&x.x===29&&x.y===23));/* der Fund dahinter ist schon eingesammelt */da.x=29;da.y=27;let P=findPaths(da,false);const durch=P.dist[idx(29,21)];G.objs.splice(G.objs.indexOf(w),1);P=findPaths(da,false);o.umweg=durch>P.dist[idx(29,21)]*1.4;o.wege=Math.round(durch)+'/'+Math.round(P.dist[idx(29,21)]);G.objs.push(w);
+  const bg=G.objs.find(t=>t.type==='town'&&t.name==='Berchtesgaden');for(const h of G.heroes.filter(h=>h.owner===3&&h!==ka))G.heroes.splice(G.heroes.indexOf(h),1);da.x=bg.x;da.y=bg.y+1;P=findPaths(da,true);let best=Infinity;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)best=Math.min(best,P.dist[idx(ka.x+dx,ka.y+dy)]);o.tage=best/maxMp(da);UI.sim=false;return o});
+ eq(r.wache,'70@29,24','Wache an der engsten Stelle');eq(r.eng,'false,false,true,true','links und rechts Fels: der Steig ist dort ein Feld breit');eq(r.mood,'null','flieht nicht und schließt sich nicht an');ok(r.umweg,'ohne Kampf kommt man nicht mehr durch den Steig, nur noch außen herum (Wegkosten mit/ohne Wache): '+r.wege);ok(r.tage<3,'außen herum bleibt der Kaiser in unter drei Tagen erreichbar: '+r.tage);
 });
 T('raben: der Knappe trägt keinen Raben, solange der Kaiser wach ist (Kapitel V, VI, Finale bis zum Rabenruf)', async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const o=[];for(let m=0;m<8;m++){campBuild('raben',m,{});o.push(m+':'+(campBild('Der Knappe')||'-'))}G.camp.fired.push('raben');o.push('7nach:'+(campBild('Der Knappe')||'-'));UI.sim=false;return o.join()});
