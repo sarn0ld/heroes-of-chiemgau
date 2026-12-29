@@ -670,6 +670,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
   Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
   100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
+- **Spieldauer, zweiter Durchgang des Spielers (28./29.12.2026, aus den Berichten: Start bis Ende je Kapitel):** Prolog 7 min, I 9 min, II 27 min (ein Neustart davor, 6 min),
+  III 35 min (zwei Neustarts davor, 26 min – währenddessen kam die Änderung an der Schönen Au), IV 44 min (drei Mal neu geladen), V 41 min (davor ein verlorener Versuch, 14 min:
+  Salzburg fiel an Tag 6 – in der Auswertung von V oben fehlte dieser Versuch), VI 14 min, Finale 53 min (mit Pausen, ohne etwa 32 min). Siegläufe zusammen 3 h 50 min, mit
+  Fehlversuchen und Neustarts 4 h 40 min an zwei Sitzungen. Er kennt die Kampagne; für neue Spieler geschätzt 6–9 Stunden (nicht gemessen).
 - **Finale: 70 Ritter des Berges am Nordsteig (Entscheidung des Spielers 29.12.2026 nach der Messung oben):** `add` der Mission, Feld 29/24 – die engste Stelle (ein Feld breit,
   dahinter liegt bei 29/23 ein Fund). Fliehen nicht (`treu`). `CAMP_FP2[7]` neu `4823dd23`. Vier Probeläufe bis Tag 12 (alles auf Fenja, Spieler passiv): die Wache steht 4/4, kein
   Computerheld greift sie an (wächst in der zweiten Woche auf 76).
