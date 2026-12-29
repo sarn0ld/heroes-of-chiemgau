@@ -1,0 +1,13 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das ERSTE beigefügte Bild (ein alter Kaiser mit langem weißem Bart sitzt schlafend an einen Birnbaum gelehnt; ein alter Knappe beugt sich zu ihm und legt ein dunkelrotes Tuch über ihn; über ihnen fliegen Raben im Kreis). Ergebnis als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code. Achte auf korrekte Anatomie, besonders Hände.
+
+Das ZWEITE beigefügte Bild zeigt dieselbe Szene kurz davor: Dort TRÄGT der Kaiser seinen dunkelroten Umhang mit Goldborte über den Schultern.
+
+Das erste Bild soll GENAU so bleiben (Gesichter, Bart, Kleidung des Knappen, Baum mit rotem Schild, Raben, Landschaft, Laterne, Licht, Malstil) – auch die GESTE des Knappen bleibt: Er breitet mit beiden Händen fürsorglich ein Tuch über den Kaiser.
+
+Zwei Änderungen:
+ • Der Kaiser TRÄGT seinen dunkelroten Umhang über den Schultern wie im zweiten Bild (an den Schultern mit der runden goldenen Fibel sichtbar) – er hat ihn nicht abgelegt.
+ • Das Tuch in den Händen des Knappen ist deshalb eindeutig eine eigene DECKE: eine dicke, schlichte Wolldecke in derselben dunkelroten Farbe wie der Umhang, aber OHNE Goldborte und ohne Fibel, mit grober Webstruktur und Fransen am Rand. Der Knappe legt sie dem Kaiser über Brust und Schoß; der Umhang an den Schultern bleibt darüber oder daneben sichtbar, sodass man beides unterscheiden kann.
+
+Zwei Fassungen: einsicht_decke_a und einsicht_decke_b.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
