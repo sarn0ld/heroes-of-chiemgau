@@ -1,0 +1,15 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug zwei Erzählbilder eines Fantasy-Strategiespiels – jedes einzeln, jeweils mit dem genannten Bild als Vorlage zum Bearbeiten. Ergebnis je Bild als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code. Achte auf korrekte Anatomie, besonders Hände.
+
+Beigefügt sind vier Bilder: (1) das Erzählbild „Zutaten“ (ein Alchemist mit rotem Barett tropft aus einer grünen Phiole; vor ihm auf dem Felsen liegen ein dunkler Haarpinsel, eine blaue Enzianblüte mit Wurzel, ein grauer Stein, aus dem ein weißer Bart wächst, ein roter Marmorbrocken, ein Brief mit rotem Siegel, ein Buch, ein Mörser, ein kleines Feuer); (2) ein Symbol: die Wurzel vom GELBEN Enzian (goldgelbe knorrige Wurzel mit gelben Blüten, mit Schnur gebunden); (3) das Erzählbild „Einsicht“ (ein alter Kaiser mit langem weißem Bart sitzt an einen Birnbaum gelehnt, neben ihm ein alter Knappe, der einen dunkelroten Umhang in den Händen hält; über ihnen fliegen Raben im Kreis); (4) ein anderes Bild derselben Szene, auf dem der Kaiser seinen dunkelroten Umhang über den Schultern TRÄGT.
+
+Bild A – Vorlage ist Bild (1). Alles bleibt GENAU so (Alchemist, Haltung, Phiole, Buch, Mörser, Brief, Feuer, Landschaft, Licht, Malstil), mit genau drei Änderungen an den Dingen auf dem Felsen:
+ • Der dunkle Haarpinsel wird zum GAMSBART DER WEISSEN GAMS: ein aufgefächertes Büschel langer, GANZ WEISSER Haare, unten nur mit einem schmalen braunen Lederband umwickelt (kein Metall, kein Schmuck).
+ • Die blaue Enzianblüte wird zur WURZEL VOM GELBEN ENZIAN wie in Bild (2): goldgelbe knorrige Wurzel mit zwei, drei GELBEN Blüten. Nichts Blaues mehr an dieser Pflanze.
+ • Der graue Stein mit dem weißen Bart ist WEG – an seiner Stelle liegt nichts (freier Fels). Im ganzen Bild gibt es keinen Stein mit Bart und keinen Bart, der irgendwo herauswächst.
+ Der rote Marmorbrocken bleibt. Die drei Zutaten (weißer Gamsbart, gelbe Enzianwurzel, roter Marmor) liegen gut sichtbar nebeneinander vor dem Alchemisten.
+ Zwei Fassungen: zutaten_neu_a und zutaten_neu_b.
+
+Bild B – Vorlage ist Bild (3). Alles bleibt GENAU so (Kaiser, Gesicht, Bart, Knappe, Baum mit rotem Schild, Raben, Landschaft, Laterne, Licht, Malstil), mit einer Änderung: Der Kaiser TRÄGT seinen dunkelroten Umhang über den Schultern wie in Bild (4) – der Umhang ist NICHT abgenommen. Der Knappe hält keinen Umhang in den Händen; er beugt sich zu ihm und legt ihm eine Hand auf die Schulter (die andere hält höchstens den Saum des Umhangs, der dem Kaiser um die Schultern liegt).
+ Zwei Fassungen: einsicht_neu_a und einsicht_neu_b.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

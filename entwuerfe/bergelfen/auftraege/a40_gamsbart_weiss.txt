@@ -1,0 +1,13 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit vollständig TRANSPARENTEM Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Es ist ein GEGENSTAND (Artefakt-Symbol): ein einzelnes Motiv, zentriert, vollständig sichtbar, kräftige dunkle Umrisslinie, gemalt wie Gouache/Öl mit feinen Texturen und warmem Licht, auch klein (60 Pixel) gut erkennbar. Kein Rahmen, keine Schrift, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: Das ERSTE ist das bisherige Symbol „Gamsbart“ (ein Fächer aus Haaren, unten braun-schwarz, in einer silbernen Zierhülse mit Edelweiß) – Malstil, Größe im Bild und Fächerform übernehmen, aber Farbe und Fassung ändern (siehe unten). Das ZWEITE ist ein anderes Symbol desselben Spiels (Enzianwurzel, mit Schnur gebunden) – so schlicht soll die Bindung aussehen.
+
+Motiv: der GAMSBART DER WEISSEN GAMS – ein Büschel langer Haare, GANZ WEISS (reinweiß bis leicht cremefarben, KEINE dunklen oder braunen Spitzen, kein dunkler Ansatz), aufgefächert. Unten ist das Büschel NUR mit einem schmalen braunen LEDERBAND mehrfach umwickelt und verknotet. KEINE Metallhülse, KEIN Silberring, KEIN Edelweiß, kein Schmuck.
+
+Bilder:
+1. gamsbart_weiss_a — wie beschrieben, breiter Fächer.
+2. gamsbart_weiss_b — wie beschrieben, etwas schlankeres, längeres Büschel, das Lederband mit zwei kurzen herabhängenden Enden.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
