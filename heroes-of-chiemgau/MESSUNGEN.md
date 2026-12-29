@@ -35,6 +35,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
 | `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe | ≈ 30–50 s je 100 |
+| `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
@@ -185,11 +186,68 @@ Berchtesgaden +4000 55 : 45 (200), ±5000 49 : 51 (200); Hallein als Festung ohn
   (auf „schwer“ bleiben einem Menschen dort 3000 Gold).
 - 2 gegen 2 ist nach Teams ausgeglichen, aber Bad Reichenhall steht an der Front und fällt früh zurück (Tag 15: 73 %). Das Team von Platz 1 startet immer in den Salzstädten
   und zieht zuerst (so legt es `bglStart` fest) – Startort und Zugreihenfolge sind dort nicht getrennt gemessen.
-- Andere Aufstellungen (3 gegen 1, 2 gegen 1 gegen 1, 1 gegen 2) sind nicht gemessen und bekommen keinen Ausgleich. **Achtung Freischaltung:** ein drittes Team bekäme
-  nach `bglStart` die Dörfer Bischofswiesen/Marktschellenberg – die `bglOhneDoerfer` gleich wieder entfernt (Spieler ohne Stadt). Vor dem Freischalten klären.
+- Andere Aufstellungen (3 gegen 1, 2 gegen 1 gegen 1, 1 gegen 2): **erledigt am 29.12.2026, siehe nächsten Abschnitt** (vorher bekam ein drittes Team nach `bglStart`
+  die Dörfer Bischofswiesen/Marktschellenberg, die `bglOhneDoerfer` gleich wieder entfernt – Spieler ohne Stadt; die Einrichtung lehnte drei Teams zu viert deshalb ab).
 - Volk: der Grabesbund gewinnt auf dieser Karte seltener (Sieganteil je Spieler zu dritt 27 % statt 33, zu viert 19 % statt 25, 2 gegen 2 41 %; 1 gegen 1 46 %) – nicht nachgestellt.
 - Mit Bergelfen als Volk und gegen Menschen ist nicht gemessen. Die Kampagne ist unberührt (`CAMP_FP2` unverändert; Test „bgl: Startorte und Startgold …“).
 - Wer lieber bei Bad Reichenhall gegen Berchtesgaden bleibt: dafür bräuchte es ±5000 Gold (48 : 52 aus 100 Partien).
+
+### „Berchtesgadener Land“: jede Aufteilung in Teams (29.12.2026; gemessen auf `a306fa6` + dieser Änderung)
+
+Wunsch des Spielers: Im freien Spiel soll jede Kombination von Spielern und Teams gehen. Neu sind die Formen mit ungleich großen Teams: 2 gegen 1 (zu dritt),
+3 gegen 1 und 2 gegen 1 gegen 1 (zu viert). Die Sperre in der Einrichtung („zu viert nur zwei Teams oder jeder gegen jeden“) ist weg. Die vier schon gemessenen
+Aufstellungen (1 gegen 1, zu dritt, zu viert, 2 gegen 2) sind unverändert (`BGL_FFA`, `BGL_GOLD`; Tests halten Orte und Gold fest).
+
+**Regel (`BGL_TEAMS`, `bglForm`, `bglTeamOrte` in `bglStart`):** Die Startorte hängen nur von der Form ab – den Teamgrößen, größtes Team zuerst, gleich große Teams in
+Sitzreihenfolge, darin die Mitglieder in Sitzreihenfolge. Welcher Platz in welchem Team sitzt, welche Teamnummer er hat und ob Mensch oder Computer, ändert die Orte
+nicht („2 gegen 1“ und „1 gegen 2“ sind dieselbe Aufstellung). Die Kampagne läuft weiter über `town` je Platz; alle Karten der beiden Kampagnen und des Tutorials sind
+vorher/nachher Zeichen für Zeichen gleich (ganzer Stand verglichen, 14 Karten), `CAMP_FP`/`CAMP_FP2` unverändert.
+
+Alle Läufe höchstens 100 Partien, normal, Computer gegen Computer, Völker (Königreich, Grabesbund, Horde) und Helden je Partie ausgelost; die Teams wandern durch alle
+Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams (`node tests/fairness-bgl.js <Form> <Partien>`). Maßstab: Ungleich große Teams
+dürfen unfair sein, gleich große Parteien sollen untereinander gleiche Chancen haben.
+
+| Aufstellung | Startorte | Startgold | Siege je Partei | Stärke Tag 15 | Partien |
+|---|---|---|---|---|---|
+| 2 gegen 1 gegen 1 | Zweierteam: Hallein, Zauberwald · Einzelne (in Sitzreihenfolge): Salzburg, Schöne Au | – | Zweierteam 62 % (±5) · Salzburg 18 % · Schöne Au 19 % (je ±4) | Hallein 114 · Zauberwald 100 · Salzburg 95 · Schöne Au 91 % | 348 |
+| 2 gegen 1 (= 1 gegen 2) | Zweierteam: Hallein, Zauberwald · Einzelner: Schöne Au | – | Zweierteam 84 % · Einzelner 16 % (±4) | Hallein 128 · Zauberwald 94 · Schöne Au 78 % | 348 |
+| 3 gegen 1 (= 1 gegen 3) | Dreierteam: Berchtesgaden, Schöne Au, Zauberwald · Einzelner: Salzburg | – | Dreierteam 96 % · Einzelner 3 % (±2) | Berchtesgaden 108 · Schöne Au 106 · Zauberwald 107 · Salzburg 79 % | 348 |
+
+**Sitzreihenfolge** (dieselben Partien, je Sitzverteilung): 2 gegen 1 – Zweierteam auf Platz 1+2 86 %, 1+3 82 %, 2+3 84 % (je 116 Partien); mit Platz 1 84 %, ohne 84 %.
+2 gegen 1 gegen 1 – Zweierteam je nach Sitzverteilung 55–67 % (je 58 Partien, ±13), mit Platz 1 61 %, ohne 63 %; die Einzelnen: Salzburg mit Platz 1 12 % (11 von 90), ohne 21 %,
+Schöne Au mit Platz 1 23 % (19 von 84), ohne 17 % – im Zufallsbereich. 3 gegen 1 – der Einzelne gewinnt auf Platz 4 in 7 von 87 Partien, auf Platz 1 bis 3 in 2, 0 und 3 von je 87:
+klein und nicht gesichert (χ² 8,7 bei 3 Freiheitsgraden), bei 3 % ohnehin ohne Belang.
+
+**Wie die Orte gefunden wurden** (je Variante 48 Partien, wenn nicht anders angegeben; Anteil Zweierteam / Einzelner / Einzelner):
+- 2 gegen 1 gegen 1: Startet das Zweierteam beisammen, gewinnt es fast immer – Reichenhall + Salzburg gegen Berchtesgaden, Zauberwald 85 / 10 / 4; Salzburg + Hallein gegen
+  Zauberwald, Schöne Au 96 / 2 / 2; gegen Berchtesgaden, Zauberwald 94 / 2 / 4; Reichenhall + Hallein gegen Schöne Au, Zauberwald 92 / 4 / 4; Team im Süden (Zauberwald + Schöne Au)
+  gegen Salzburg, Hallein 83 / 8 / 8; Berchtesgaden + Schöne Au gegen Reichenhall, Hallein 75 / 6 / 19. Zwei Einzelne nebeneinander reiben sich gegenseitig auf, das Team hat
+  Ruhe. Erst ein getrenntes Team lässt den Einzelnen eine Chance: Hallein + Zauberwald (3,4 Tagesmärsche auseinander) gegen Salzburg, Schöne Au 67 / 17 / 17 → gewählt,
+  mit 348 Partien 62 / 18 / 19. Jeder Einzelne hat dort ein Teammitglied und eine freie Stadt als Nachbarn (Salzburg: Hallein 1,7, Reichenhall 1,7; Schöne Au: Zauberwald 1,2,
+  Berchtesgaden 0,8), die Einzelnen selbst liegen 3,1 Tagesmärsche auseinander. Ähnlich im Teamanteil, aber ungleich für die Einzelnen: Reichenhall + Zauberwald gegen Hallein,
+  Schöne Au 61 / 24 / 15 (148 Partien); Hallein + Zauberwald gegen Salzburg, Berchtesgaden 71 / 8 / 21; Salzburg + Zauberwald gegen Hallein, Schöne Au 67 / 25 / 8;
+  Salzburg + Schöne Au gegen Hallein, Zauberwald 73 / 15 / 13.
+- 2 gegen 1 (Anteil des Einzelnen): überall einseitig. Team beisammen: Reichenhall + Salzburg gegen Berchtesgaden 8 %, Salzburg + Hallein gegen Berchtesgaden 5 % (148),
+  gegen Schöne Au 9 % (148), gegen Zauberwald 8 %, Berchtesgaden + Schöne Au gegen Reichenhall 8 %. Team getrennt: Hallein + Zauberwald gegen Schöne Au 16 % (348, gewählt),
+  gegen Berchtesgaden 15 % (248), gegen Salzburg 10 %; die übrigen acht Varianten 6–11 % (je 48–96).
+- 3 gegen 1 (Anteil des Einzelnen): Dreierteam in den Salzstädten gegen Berchtesgaden 2 %, gegen Schöne Au 0 %, gegen Zauberwald 2 %; Dreierteam in den Elfenorten gegen
+  Salzburg 3 % (348, gewählt), gegen Hallein 3 % (148), gegen Reichenhall 0 %; gemischte Teams 0–2 %. Gewählt ist der Ort, an dem der Einzelne am längsten mithält
+  (Stärke Tag 15: 79 % statt 41–50 % in Berchtesgaden, Schöne Au oder Zauberwald; Sieg im Median an Tag 17 statt 15,5–16).
+- Startgold (je 100 Partien, gewählte Orte): 2 gegen 1 gegen 1 mit +3000 für beide Einzelnen 71 / 14 / 15 – keine Wirkung; dazu −3000 für beide im Team 46 / 37 / 17
+  (Team seltener, aber die Einzelnen ungleich); 2 gegen 1 mit +5000 für den Einzelnen 20 % statt 16 %. Wie bei den Startorten vom Vormittag: Gold wirkt erst in sehr
+  großen Schritten. Deshalb kein Startgold (`gold:{}` in `BGL_TEAMS`).
+
+**Offen / zu wissen:**
+- 2 gegen 1 und 3 gegen 1 bleiben einseitig (16 % bzw. 3 % für den Einzelnen): zwei oder drei Spieler gegen einen lassen sich auf sechs Städten durch die Lage nicht
+  ausgleichen, und Gold in vertretbarer Höhe ändert nichts. Wer das will, wählt es bewusst (ein Mensch mit Computer-Verbündetem hat es leicht, ein Mensch allein gegen ein Team schwer).
+- 2 gegen 1 gegen 1: das Zweierteam gewinnt knapp zwei von drei Partien (fair je Spieler wären 50 / 25 / 25). Die beiden Einzelnen sind untereinander gleichauf (18 : 19 %).
+  Verbündete starten hier weit auseinander (Hallein im Osten, Zauberwald im Südwesten) – anders als bei 2 gegen 2, wo das Team beisammen in den Salzstädten steht.
+- Innerhalb des Zweierteams ist Hallein der bessere Platz (Stärke Tag 15: 114–128 % gegen 94–100 % im Zauberwald) – innerhalb eines Teams nicht ausgeglichen.
+- 2 gegen 2 unverändert: das Team des ersten Platzes startet in den Salzstädten; Startort und Zugreihenfolge sind dort weiter nicht getrennt gemessen.
+- Mit Bergelfen als Volk, gegen Menschen und auf anderen Stufen als normal ist nichts davon gemessen. Der Grabesbund gewinnt auch hier seltener (2 gegen 1 gegen 1: Anteil je Spieler 34 % statt 43–44 %).
+- Im Mitspieler-Dialog steht für diese Karte kein Satz zu den Startorten (anders als bei „Haberer & Habsburger“ und Wasserburg) – es gibt also nichts, was jetzt falsch wäre.
+  Die Kartenwahl nennt die Karte weiter „Salzstädte gegen Elfenorte rund um den Untersberg“.
+- Rohausgaben der Läufe liegen nicht im Repo.
 
 ### Menschlichere Messung (Menschen-Modell, ab 12/2026)
 
