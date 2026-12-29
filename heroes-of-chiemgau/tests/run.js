@@ -2433,6 +2433,11 @@ T('raben: Kapitel III – die Zielzeile nennt auch Lonis Sägewerke, und „Zehn
  eq(r.leer,'Zuzanne 0 · Fenja 0','am Anfang nur die beiden Wettenden');eq(r.zehn,'Zuzanne 3 · Fenja 6 · Loni 1','Loni wird genannt, sobald sie eines hält');ok(r.feuert10,'zehn gehalten: die Ansage kommt');
  eq(r.neun,'Zuzanne 3 · Fenja 5 · Loni 1','zurückgeholtes Sägewerk zählt nicht mehr');ok(!r.feuert9,'nur neun gehalten (zehn je erobert): keine Ansage');eq(r.jeErobert,10,'je erobert bleibt 10 (zählt für den Abmarsch des Grafen)');
 });
+T('raben: Kapitel IV und V – eine gefallene Sisi spricht mitten im Kapitel nicht mehr', async pg=>{
+ const r=await pg.evaluate(async()=>{UI.sim=false;UI.autoplay=false;const o={},_cs=campSay,_my=myTurn;const lauf=async(m,id,d,ohne)=>{campBuild('raben',m,{});const said=[];campSay=async a=>{for(const x of a||[])if(x.t)said.push(x.s)};myTurn=()=>true;const H=n=>G.heroes.find(h=>baseName(h.name)===n);if(ohne)G.heroes.splice(G.heroes.indexOf(H('Sisi')),1);const e=campM().ev.find(x=>x.id===id),da=n=>G.heroes.some(h=>baseName(h.name)===n);return e.say.filter(x=>[].concat(x.nurDa||[]).every(da)&&!(x.nurWeg||[]).some(da)).map(x=>x.s).join('+')};
+  try{o.loni=[await lauf(4,'loni'),await lauf(4,'loni',0,1)].join('|');o.hall=[await lauf(4,'hall'),await lauf(4,'hall',0,1)].join('|');o.kaiser=[await lauf(5,'sisi'),await lauf(5,'sisi',0,1)].join('|');o.ende=await lauf(5,'sieg',0,1)}finally{campSay=_cs;myTurn=_my}return o});
+ eq(r.loni,'Loni+Sisi|Loni','Kapitel IV, Begegnung mit Loni: Sisi antwortet nur, wenn sie auf der Karte steht');eq(r.hall,'Sisi|','Kapitel IV, Bad Reichenhall');eq(r.kaiser.split('|')[1].includes('Sisi'),false,'Kapitel V, vor dem Kaiser: ohne Sisi keine Zeile von ihr');ok(/Sisi/.test(r.ende),'der Schlussdialog von Kapitel V bleibt vollständig');
+});
 T('raben: der Birnbaum am Walserfeld füllt Mana auf – auf der Karte und im Kampf gegen den Kaiser (mit Meldung)', async pg=>{
  const r=await pg.evaluate(async()=>{UI.sim=true;UI.autoplay=true;campBuild('raben',7,{});const o={},b=G.objs.find(x=>x.name==='Birnbaum am Walserfeld'),da=G.heroes.find(h=>h.name==='David'),ka=G.heroes.find(h=>h.name==='Der Kaiser');
   o.obj=[b.type,b.img,G.objs.filter(x=>x.img==='birnbaum').length].join();da.mana=2;const m=maxMana(da);await interact(da,b);o.voll=da.mana===m;

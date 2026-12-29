@@ -658,6 +658,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   das nicht. Mit seinen echten Ständen je 12-mal automatisch gekämpft: Tag 11 wie gespielt 0/12 (auch ohne alles Mitgebrachte nur 0–2/12 – der Angriff war zu früh, ihr Heer aus
   Fernkämpferinnen schlägt sein Skelettheer bei gleicher Anzeige); Tag 18 wie gespielt 5/12, ohne ihre Zauber 11/12, ohne Zauberei 8/12, ohne Bogenschießen 12/12, nur Kapitel-Vorgabe
   10/12. **Entscheidung des Spielers: so lassen** – wer Loni in Kapitel III groß macht, bekommt sie in Kapitel IV entsprechend stark zurück.
+- **Gefallene Sisi spricht nicht mehr mitten im Kapitel (Spieler, 29.12.2026):** `nurDa:'Sisi'` an ihren Zeilen in Kapitel IV (`loni`: „Kind, ich war Kaiserin. Für mich geht es
+  immer weiter.“, `hall`: „Drei Salzstädte …“) und Kapitel V (`sisi` vor dem Kaiser, `olivier`). Die Startdialoge und der Schlussdialog von Kapitel V bleiben vollständig (dort
+  führt ihr Satz ins nächste Kapitel).
 - **Brückenenden auf Pflaster (Spieler, 28.12.2026, Salzburg):** Die Bohlen wurden nur von Feldmitte zu Feldmitte zwischen Weg- und Brückenfeldern gezeichnet; grenzt das
   Brückenende an Pflaster ohne Weg, endete die Brücke mitten im Wasserfeld. `drawTerrainRegion` zieht die Bohlen jetzt in Laufrichtung der Brücke 0,62 Feldbreiten weit aufs Ufer, wenn
   dort begehbares Land ohne Weg liegt und der Weg auf dieser Seite auch nicht schräg ankommt. Betroffen sind nur Brücken der Karte „Berchtesgadener Land“ (gezählt: Prolog 1, II 2,
