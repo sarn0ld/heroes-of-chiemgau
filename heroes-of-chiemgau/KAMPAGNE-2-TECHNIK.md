@@ -671,6 +671,10 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
   Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
   100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
+- **Berchtesgadener Land, jede Aufteilung in Teams (29.12.2026, Subagent, Commit `17907cc`):** Wunsch des Spielers „jede Kombination von Spielern und Teams“. Startorte nach
+  Teamgrößen (`BGL_TEAMS`, `bglForm`, `bglTeamOrte`), Sperre in `A.ngPlayersNext` entfernt; Zahlen in `MESSUNGEN.md`. **Der Spieler hat bestätigt, dass die Verbündeten bei
+  2 gegen 1 gegen 1 weit getrennt starten dürfen** (Hallein und Zauberwald; beisammen gewänne das Team 75–96 %). Symbole der Freischaltung (Kater b, Watzmann, Stadtbild der
+  Bergelfen) und der Wortlaut „Freigeschaltet: Bergelfen und die Karte Berchtesgadener Land“ sind vom Spieler gewählt bzw. abgesegnet.
 - **Freischaltung und Startort-Ausgleich zusammengeführt (29.12.2026):** zwei Subagenten in eigenen Arbeitskopien (Commits `061db9c` Startorte, `51eaab4` Freischaltung), ohne
   Konflikt übernommen. Der Spieler hat die neuen Startorte bestätigt (Tabelle `BGL_FFA`, Zahlen in `MESSUNGEN.md`). Auf dem zusammengeführten Stand schlug der Test
   „freischaltung: online“ an: Er ersetzte `A.startWith` und ließ `A.start` 120-mal `createOnline()` ins Leere laufen; die Fehlermeldungen kamen an, als `G` schon `null` war
