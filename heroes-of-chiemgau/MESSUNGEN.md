@@ -34,7 +34,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
-| `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke an Tag 15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen | ≈ 20–60 s je 100 |
+| `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe | ≈ 30–50 s je 100 |
+| `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
@@ -130,6 +131,65 @@ Alle Läufe höchstens 100 Partien, normal, Computer gegen Computer.
 - **Helden** (`helden.js`, je 100 Partien, ±10): Mit Königreich liegen alle 27 zwischen 54 % und 74 % (Mittel 65 %); Freunde 65,4 %, Elfen 65,2 %, Bösewichte 64,7 %, Österreicher 64,5 % – als Gruppen gleich, die Einzelunterschiede sind als Ganzes nicht belegbar (χ² 29 bei 23 Freiheitsgraden).
   Als Anführer der Bergelfen: Freunde 64 %, Elfen 59 % (nicht belegbar); Einzelne streuen mehr als Zufall (χ² 25 bei 12, p ≈ 0,02): Julebär 74 % oben, Tobi/Tobis Mutter 51 %, Laura 52 %, Leo 53 % unten.
   Für 10 Punkte Unterschied zwischen zwei Helden braucht es etwa 350 Partien je Held (bei vielen Vergleichen eher 700), für 5 Punkte etwa 1400.
+
+### Startorte „Berchtesgadener Land“ im freien Spiel ausgeglichen (29.12.2026; gemessen auf `22e5ef5` und `50021a3` + Ausgleich)
+
+Alle Läufe höchstens 100 Partien, normal, Computer gegen Computer, Völker (Königreich, Grabesbund, Horde) und Helden je Partie ausgelost, die Startorte wandern
+durch alle Sitzplätze (`fairness-bgl.js`). Ziel wie bei den anderen Karten: 1 gegen 1 45–55 %, zu dritt je 33 % ± 7, zu viert je 25 % ± 7, Stärke an Tag 15 je Startort 100 % ± 10.
+
+**Vorher** (alte Startorte; eigene Nachmessung, dahinter die Messung vom 28.12.):
+
+| Aufstellung | Siege je Startort | Stärke Tag 15 | Partien |
+|---|---|---|---|
+| 1 gegen 1 | Bad Reichenhall 33 % · Berchtesgaden 68 % | 83 · 117 % | 200 (28.12.: 32 / 67 aus 500) |
+| zu dritt | Bad Reichenhall 18 % · Hallein 40 % · Schöne Au 39 % | 83 · 102 · 115 % | 200 (28.12.: 18 / 37 / 44 aus 400) |
+| zu viert | Bad Reichenhall 18 % · Hallein 25 % · Salzburg 15 % · Schöne Au 41 % | 82 · 98 · 68 · 152 % | 100 (28.12.: 18 / 27 / 18 / 37 aus 400) |
+| 2 gegen 2 | Salzstädte 70 % · Elfenorte 30 % | Reichenhall 96 · Salzburg 124 · Berchtesgaden 80 · Schöne Au 100 % | 100 (28.12.: 66 / 34 aus 200) |
+
+**Ursache: die Lage der Städte, nicht die Ausstattung.** `tests/bgl-umfeld.js` (Entfernungen über die Wegsuche des Spiels, 1 Tagesmarsch = 1500 Punkte):
+- Bad Reichenhall, der schwächste Startort, hat am meisten in der Nähe: 9 der 11 Minen und Funde im Wert von rund 75 000 Gold binnen zwei Tagesmärschen
+  (Hallein und Schöne Au: 5 Minen, rund 36 000–39 000). Minen, Funde und Wächter erklären die Unterschiede also nicht.
+- Die drei Orte im Süden liegen dicht beisammen (Berchtesgaden – Schöne Au 0,8, Berchtesgaden – Zauberwald 1,1, Schöne Au – Zauberwald 1,2 Tagesmärsche),
+  die drei im Norden weit auseinander (Reichenhall – Salzburg 1,7, Salzburg – Hallein 1,7, Reichenhall – Hallein 2,7). Wer im Süden allein startet, hat zwei
+  neutrale Städte vor der Tür; Reichenhalls nächste freie Stadt ist 1,6–1,7 Tagesmärsche weg.
+- Verlauf 1 gegen 1 (60 Partien, `bgl-umfeld.js verlauf`): Beide haben an Tag 7 zwei Städte. Reichenhall holt aber meist Salzburg (erste weitere Stadt in 47 von 60 Partien, Angriff im Mittel an Tag 3,4)
+  und steht damit weit weg von daheim; Berchtesgaden holt Schöne Au (Tag 2,4) oder den Zauberwald, alles beisammen, und fängt Reichenhalls Helden dann bei Salzburg ab
+  (39 solche Kämpfe in 60 Partien, um Tag 14). Stärke Tag 7 95 : 105 %, Tag 20 85 : 115 %.
+- Zu viert stand Salzburg zwischen Reichenhall und Hallein (je 1,7) eingeklemmt, die Schöne Au hatte Berchtesgaden und den Zauberwald für sich allein.
+
+**Gold allein hilft kaum** (1 gegen 1 Reichenhall gegen Berchtesgaden, je 100 Partien, Sieganteil Reichenhall): +3000 Gold 29 %, +6000 42 %, +10 000 47 %,
++5000/−5000 48 %. In den ersten Tagen ist nicht das Gold knapp (an Tag 3 liegen noch rund 7000 herum), sondern Kreaturen und Bautage. Ebenfalls je 100 Partien:
+Schöne Au als Festung 32 %, Schöne Au und Zauberwald als Festung 40 %, Zitadelle für Reichenhall 40 %, beides zusammen 45 %. Erst ein Unterschied von 10 000 Gold
+(das ganze Startgold) gleicht aus – das verzerrt jede Schwierigkeitsstufe.
+
+**Gewählter Ausgleich (nur freies Spiel):** andere Startorte je Spielerzahl (`BGL_FFA`), dazu wenig Startgold (`BGL_GOLD`, `bglAusgleich()` in `A.startWith`).
+Übersicht über alle Kombinationen (je 60–100 Partien, Rohausgaben nicht im Repo): fair sind nur Aufstellungen, in denen jeder etwa gleich viele freie Städte in der Nähe hat.
+1 gegen 1 waren auch Reichenhall – Hallein (99 : 99 aus 200), Hallein – Salzburg und Hallein – Schöne Au (je 51 : 48 aus 100) ausgeglichen; zu viert kam sonst nur
+Hallein – Salzburg – Schöne Au – Zauberwald in die Nähe (34 / 23 / 21 / 21 aus 168); wer allein in einer Kartenhälfte startet, gewann bis zu 72 %.
+
+| Aufstellung | Startorte (Platz 1, 2, …) | Startgold | Siege je Startort | Stärke Tag 15 | Partien |
+|---|---|---|---|---|---|
+| 1 gegen 1 | Salzburg, Berchtesgaden | Salzburg −1500, Berchtesgaden +1500 | Salzburg 49 % · Berchtesgaden 51 % (±3) | 95 · 105 % | 1400 |
+| zu dritt | Bad Reichenhall, Berchtesgaden, Zauberwald | – | 32 % · 35 % · 32 % (±4) | 102 · 95 · 103 % | 540 |
+| zu viert | Bad Reichenhall, Hallein, Berchtesgaden, Zauberwald | Hallein −4000 | Reichenhall 20 % · Hallein 26 % · Berchtesgaden 24 % · Zauberwald 28 % (±4) | 99 · 93 · 100 · 107 % | 480 |
+| 2 gegen 2 | unverändert (Reichenhall + Salzburg gegen Berchtesgaden + Schöne Au) | Salzburg −4000, Berchtesgaden +3000, Schöne Au +3000 | Salzstädte 47 % · Elfenorte 53 % (±5) | Reichenhall 73 · Salzburg 110 · Berchtesgaden 102 · Schöne Au 115 % | 400 |
+
+Zwischenschritte: 1 gegen 1 Salzburg – Berchtesgaden ohne Gold 55 : 44 (500), mit ±1000 54 : 46 (1400), mit ±1500 49 : 51 (1400). Vorsicht bei kleinen Schritten:
+mit ±1000 ergaben die ersten 600 Partien 51 : 49, die nächsten 800 dann 56 : 43 – einzelne 100er-Läufe streuen um ±10, für Unterschiede von 5 Punkten braucht es über 1000 Partien. Zu viert ohne Gold Hallein 31–32 %,
+Stärke Tag 15 rund 108 % (430 Partien; Hallein liegt allein im Osten und holt Salzburg in 52 von 72 Partien); Hallein −3000: 30 % (192), −4000: 26 % (480), −6000: 23 %, Stärke 80 % (192);
+Salzburg als Festung machte es schlimmer (Hallein 44 %, 192). 2 gegen 2: je ±2000 für alle vier 48 : 52, aber Reichenhall 73 %, Salzburg 125 % (200); Salzburg −4000 /
+Berchtesgaden +4000 55 : 45 (200), ±5000 49 : 51 (200); Hallein als Festung ohne Wirkung (71 : 29, 100).
+
+**Offen / zu wissen:**
+- Zu viert liegt Bad Reichenhall mit 20 % am unteren Rand (Ziel 18–32 %); an Tag 30 ist Hallein wieder vorn (119 %). Nicht weiter gedreht: der Abzug für Hallein ist schon groß
+  (auf „schwer“ bleiben einem Menschen dort 3000 Gold).
+- 2 gegen 2 ist nach Teams ausgeglichen, aber Bad Reichenhall steht an der Front und fällt früh zurück (Tag 15: 73 %). Das Team von Platz 1 startet immer in den Salzstädten
+  und zieht zuerst (so legt es `bglStart` fest) – Startort und Zugreihenfolge sind dort nicht getrennt gemessen.
+- Andere Aufstellungen (3 gegen 1, 2 gegen 1 gegen 1, 1 gegen 2) sind nicht gemessen und bekommen keinen Ausgleich. **Achtung Freischaltung:** ein drittes Team bekäme
+  nach `bglStart` die Dörfer Bischofswiesen/Marktschellenberg – die `bglOhneDoerfer` gleich wieder entfernt (Spieler ohne Stadt). Vor dem Freischalten klären.
+- Volk: der Grabesbund gewinnt auf dieser Karte seltener (Sieganteil je Spieler zu dritt 27 % statt 33, zu viert 19 % statt 25, 2 gegen 2 41 %; 1 gegen 1 46 %) – nicht nachgestellt.
+- Mit Bergelfen als Volk und gegen Menschen ist nicht gemessen. Die Kampagne ist unberührt (`CAMP_FP2` unverändert; Test „bgl: Startorte und Startgold …“).
+- Wer lieber bei Bad Reichenhall gegen Berchtesgaden bleibt: dafür bräuchte es ±5000 Gold (48 : 52 aus 100 Partien).
 
 ### Menschlichere Messung (Menschen-Modell, ab 12/2026)
 

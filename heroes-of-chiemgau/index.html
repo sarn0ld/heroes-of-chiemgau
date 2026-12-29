@@ -1263,8 +1263,11 @@ const BGL={rows:["WWWWWWWWWWWWW.....WWWWWWW~~WWW.....s~~,,........WW",
 function terrBgl(){const M={'.':'grass',',':'dirt','p':'dirt','s':'sand','*':'snow','%':'swamp','R':'road','B':'bridge','=':'pflaster','~':'water','^':'mount','W':'forest'};
  BGL.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)G.terr[idx(x,y)]=M[r[x]]||'grass'});
  return BGL.pl.filter(p=>['salz','elf','dorf'].includes(p[3])).map(([n,x,y,k])=>({x,y,name:n,key:n,owner:-1,cap:0,art:k}))}
-/* Startorte: Kampagne nach Mission (town), sonst erstes Team in den Salzstädten, zweites in den Elfenorten, drittes in den Dörfern; jeder gegen jeden weit verteilt */
-const BGL_FFA={2:['Bad Reichenhall','Berchtesgaden'],3:['Bad Reichenhall','Hallein','Schöne Au'],4:['Bad Reichenhall','Hallein','Salzburg','Schöne Au']};
+/* Startorte: Kampagne nach Mission (town), sonst erstes Team in den Salzstädten, zweites in den Elfenorten, drittes in den Dörfern; jeder gegen jeden nach Messung
+   (tests/fairness-bgl.js, 12/2026): Die drei Orte im Süden liegen dicht beisammen, die im Norden weit auseinander – wer im Süden allein startet, hat zwei Städte vor der Tür.
+   Fair sind nur Aufstellungen, in denen jeder etwa gleich viele freie Städte in der Nähe hat: Salzburg gegen Berchtesgaden; zu dritt der Westen und die Mitte; zu viert
+   bleiben Salzburg und die Schöne Au frei. BGL_FFA gilt nur im freien Spiel (in der Kampagne hat jeder Platz seinen Ort) */
+const BGL_FFA={2:['Salzburg','Berchtesgaden'],3:['Bad Reichenhall','Berchtesgaden','Zauberwald'],4:['Bad Reichenhall','Hallein','Berchtesgaden','Zauberwald']};
 function bglStart(slots,o){const towns=terrBgl(),nP=slots.length,tm=(x,i)=>x.team!=null?+x.team:i,tl=[];slots.forEach((x,i)=>{if(!tl.includes(tm(x,i)))tl.push(tm(x,i))});
  const ffa=tl.length===nP,pools=[['Bad Reichenhall','Salzburg','Hallein'],['Berchtesgaden','Schöne Au','Zauberwald'],['Bischofswiesen','Marktschellenberg']],used=new Set();
  slots.forEach((x,i)=>{let k=o.camp&&x.town?x.town:ffa&&BGL_FFA[nP]?BGL_FFA[nP][i]:(pools[Math.min(tl.indexOf(tm(x,i)),2)].find(k=>!used.has(k))||pools.flat().find(k=>!used.has(k)));used.add(k);
@@ -3954,7 +3957,7 @@ const A={
   modal(`<div class="panel mpanel">${mHead('Laufende Online-Spiele','startScreen(UI.inGame)')}<div class="mlist">${l.map((g,i)=>`<div class="choice" style="margin:0;flex-wrap:nowrap"><button class="btn big mbtn olbtn" style="flex:1;min-width:0" onclick="A.openOnline(${i})">${olItem(g)}</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Eigenen Link kopieren" onclick="A.ownLink(${i})">🔗</button><button class="btn" style="flex:0 0 58px;min-width:0;font-size:22px" title="Aus der Liste entfernen" onclick="A.olForget(${i})">🗑️</button></div>`).join('')}
   <button class="btn mbtn" onclick="A.joinLink()">📋 Spiel aus Link öffnen</button></div>
   <div class="small" style="margin-top:10px">🔗 kopiert deinen eigenen Link zum Spiel, z. B. um es in der App am Home-Bildschirm zu öffnen. 🗑️ entfernt ein Spiel nur von diesem Gerät.</div></div>`)},
- startWith(o,online){closeModal();{const old=readAuto();if(old&&!old.over&&!old.online&&old.players&&!UI.sim)autoReport(null,'abort',old)}/* unbeendetes Spiel wird ersetzt: letzten Stand melden */genWorld(o);if(G.map==='bgl')bglOhneDoerfer();G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);if(!online)autoReport(null,'start');/* online trägt der Server die Partie selbst ein */backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
+ startWith(o,online){closeModal();{const old=readAuto();if(old&&!old.over&&!old.online&&old.players&&!UI.sim)autoReport(null,'abort',old)}/* unbeendetes Spiel wird ersetzt: letzten Stand melden */genWorld(o);if(G.map==='bgl'){bglOhneDoerfer();bglAusgleich()}G.gid=Math.random().toString(16).slice(2,10);G.hist=[];histRec(0);if(!online)autoReport(null,'start');/* online trägt der Server die Partie selbst ein */backTrap();loadGameImgs();C=null;UI.busy=false;UI.sel=null;UI.path=null;UI.town=null;renderTerrain();resize();startTurn();
   setTimeout(()=>toast('Tipp: Klicke auf ein Ziel, dann erneut zum Losmarschieren.'),600)},
  help(){modal(`<div class="panel" style="max-width:640px"><button class="btn xbtn" title="Schließen" onclick="A.helpBack()">✖</button><h2>📜 Anleitung</h2>
   <p><b>Ziel:</b> Erobere alle feindlichen Städte und besiege alle gegnerischen Helden.</p>
@@ -4388,6 +4391,13 @@ function gildeFuellen(t,id){const elf=FAC[t.f].mageMax===3;/* Bergelfen: nur Ber
 function gildeNachholen(){if(!G||!G.camp||G.camp.c==='maibaum')return;/* die erste Kampagne bleibt, wie sie veröffentlicht ist: dort hat Wasserburg in Kapitel IV dieselbe leere Gilde – nur auf Wunsch des Spielers ändern */for(const t of G.objs)if(t.type==='town'&&t.b)for(const k of [1,2,3])if(t.b['mage'+k]&&!(t.gs||[]).some(z=>SP[z]&&SP[z].l===k)){gildeFuellen(t,'mage'+k);const h=heroAt(idx(t.x,t.y));if(h&&h.owner===t.owner&&!UI.sim)onEnterTown(h,t,false)}}
 /* Berchtesgadener Land im freien Spiel: die Dörfer Bischofswiesen und Marktschellenberg gibt es auf dieser Karte nie (Wunsch des Spielers 28.12.2026; in der Kampagne über
    CAMP.raben.ohneOrte) – die Straße läuft dort durch */
+/* Berchtesgadener Land im freien Spiel: Startgold je Startort als Ausgleich, je Aufstellung (2, 3, 4 = jeder gegen jeden, t = 2 gegen 2; gemessen mit
+   tests/fairness-bgl.js, Zahlen in MESSUNGEN.md). Die Hauptarbeit leistet die Wahl der Startorte (BGL_FFA): Gold wirkt hier nur in großen Schritten, weil in den
+   ersten Tagen nicht das Gold knapp ist. Zu viert liegt Hallein allein im Osten mit Salzburg vor der Tür; 2 gegen 2 liegt Salzburg hinter Bad Reichenhall geschützt,
+   die Elfenorte stehen an der Front. Gilt nur hier – die Kampagne baut ihre Karten ohne A.startWith und bleibt, wie sie ist */
+const BGL_GOLD={2:{'Salzburg':-1500,'Berchtesgaden':1500},3:{},4:{'Hallein':-4000},t:{'Salzburg':-4000,'Berchtesgaden':3000,'Schöne Au':3000}};
+function bglAufstellung(){const nP=G.players.length,je={};for(const p of G.players)je[p.team]=(je[p.team]||0)+1;const ts=Object.values(je);return ts.length===nP?nP:nP===4&&ts.length===2&&ts[0]===2?'t':0}
+function bglAusgleich(){const E=BGL_GOLD[bglAufstellung()];if(!E)return;for(const t of G.objs)if(t.type==='town'&&t.cap&&t.owner>=0){const R=G.players[t.owner].res;R.gold=Math.max(0,R.gold+(E[t.name]||0))}}
 function bglOhneDoerfer(){for(const n of CAMP.raben.ohneOrte){for(const o of G.objs)if(o.type==='town'&&o.name===n&&D8.some(([dx,dy])=>inMap(o.x+dx,o.y+dy)&&G.terr[idx(o.x+dx,o.y+dy)]==='road'))G.terr[idx(o.x,o.y)]='road';G.objs=G.objs.filter(o=>!(o.type==='town'&&o.name===n))}}
 function campTownFac(t,f){t.f=f;t.gar=t.gar.map(x=>x?{t:FAC[f].units[U[x.t].tier-1],n:x.n}:null)}
 /* befestigte neutrale Stadt (wie neutrale Festungen der freien Karte) */

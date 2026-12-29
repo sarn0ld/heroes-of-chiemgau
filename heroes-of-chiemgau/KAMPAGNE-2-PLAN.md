@@ -235,7 +235,7 @@ Alter Plan (Der Kaiser räumt auf, etwa 25 Minuten):
    Feste Orte (`BGL.pl`): 8 Städte, 12 Almen, Hochthron (Weitblick), 11 Minen mit Wache (Salz = Kristall: Alte Saline Reichenhall, Salzbergwerke Dürrnberg und Berchtesgaden;
    Gold: Goldwäscher an der Salzach, Goldloch im Untersberg; Holz: Grödig, Bischofswiesen, Zauberwald; Erz: Marmorbruch Fürstenbrunn, Erzgrube Hallthurm, Eisenhammer Hintersee),
    Birnbaum am Walserfeld, Wallfahrtskirche Maria Gern. Kreaturen, Schätze, Truhen, Heiligtümer werden wie auf Wasserburg zufällig verteilt (die Kampagne legt sie je Kapitel fest).
-   Freies Spiel (falls später gewünscht): bis 4 Spieler, Teams Salzstädte / Elfenorte / Dörfer, jeder gegen jeden `BGL_FFA`. Bild: `entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg`.
+   Freies Spiel (falls später gewünscht): bis 4 Spieler, Teams Salzstädte / Elfenorte / Dörfer, jeder gegen jeden `BGL_FFA` (Startorte nach Messung gewählt, dazu Startgold `BGL_GOLD` – nur freies Spiel; Zahlen in `MESSUNGEN.md` → „Startorte ‚Berchtesgadener Land‘ im freien Spiel ausgeglichen“). Bild: `entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg`.
    Nachbesserung nach dem ersten Bild (Wunsch des Spielers): keine zwei Straßen nebeneinander (Weg nach Hallein zweigt bei Fürstenbrunn ab), Wege geglättet
    (Eckfelder fallen weg, Schrägen statt Treppen), Brücken mindestens zwei Felder lang (ein Feld nur für Anleger), Schneegrat Ahornalm – Hoher Göll – Priesbergalm
    und Höhenweg übers Hagengebirge zur Gotzenalm.
