@@ -662,6 +662,14 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   und vor der Meldung zum Lehrbild). Laura an Tag 2 (Posten `pass3` kam deshalb nie), Leo an Tag 8, Tobis Mutter an Tag 17 – Julebär stand schon an Tag 13 bei ihr, David kam erst
   vier Tage später nach (`mutterAllein` zweimal). Die Posten des Kaisers waren kein Hindernis: 3 und 5 Ritter flohen, 10/10/14 Ritter (4 650/4 650/6 510) gegen 25 000–38 000,
   Verluste je Kampf 0,5–3 %. Heer von 14 500 auf 39 000 gewachsen.
+- **Finale, zweiter Durchgang des Spielers (29.12.2026): Sieg an Tag 5** (noch ohne die Änderung an Stefan und den Elfen). Tag 1 alles auf David (70 200), Olivier in Berchtesgaden
+  geschlagen (30 100, Rest 65 600); über den Nordsteig nach Norden; Tag 3 Ansage; Tag 4 Roland (26 800) und Turpin (30 100) geschlagen (66 400 → 55 800); Tag 5 Kaiser
+  (63 500 → 26 900). Stefan, Arne und die Elfen spielten keine Rolle. Stärke der Elfenpartei über die Tage: 39/38/37/37/37 Tausend – **sie werden bis Tag 6 nicht stärker** (keine
+  Stadt, nur Erfahrung; die frühere Aussage „an Tag 3 deutlich schwächer“ war falsch).
+- **Wächter am Nordsteig (Vorschlag des Spielers, 50 Ritter) – gemessen, noch nicht gebaut:** Der Nordsteig ist keine Abkürzung: Berchtesgaden → Kaiser ohne Kreaturen über den
+  Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
+  Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
+  100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
 - **Finale: Stefan reitet noch am selben Tag, die Elfen ziehen los, sobald der Kaiser das Heer entdeckt hat (Spieler, 29.12.2026, sein Stand von Tag 5):** Er hatte Roland und
   Turpin an Tag 4 geschlagen; `paladineWeg` war ein Morgen-Ereignis (Tag 5), `stefanLos` kam erst zu Beginn von Arnes Zug danach – also zwei Computerrunden später („Warum hat Stefan
   jetzt nicht angegriffen?“). `paladineWeg` ist jetzt `on:'zug',p:2`: Fallen die Paladine im Zug des Spielers, kommen Merker, Spruch und Befehl in derselben Runde; Arne weiter einen
