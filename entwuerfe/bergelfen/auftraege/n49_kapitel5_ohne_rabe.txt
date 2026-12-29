@@ -1,0 +1,9 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug die drei beigefügten Erzählbilder eines Fantasy-Strategiespiels – jedes Bild einzeln, jeweils mit genau diesem Bild als Vorlage zum Bearbeiten. Ergebnis je Bild als PNG, quadratisch (mindestens 1024×1024), vollflächig bis an alle Ränder, ohne Rahmen, ohne Schrift. Ändere keine Dateien, schreibe keinen Code.
+
+In allen drei Bildern ist ein alter Knappe zu sehen (Filzkappe, rote Tunika, blaugrauer Flickenmantel, Laterne), und bei ihm ein schwarzer RABE. In dieser Stelle der Geschichte gibt es aber keine Raben mehr – der Kaiser ist gerade deshalb aufgewacht. Jedes Bild soll GENAU SO BLEIBEN, wie es ist (Bildaufbau, Figuren, Gesichter, Kleidung, Licht, Farben, Malstil, alle Gegenstände). Einzige Änderung in jedem Bild: Der RABE ist WEG – kein Vogel, keine Federn, kein Vogelschatten. Wo er war, sieht man, was dahinter liegt (Schulter und Mantel des Knappen, Höhlenwand, Krieger im Hintergrund).
+
+1. Erstes beigefügtes Bild (der Kaiser steht an seinem Marmortisch, um den sich sein Bart windet, und streckt die Hand aus; der Knappe reicht ihm das Schwert; auf der Schulter des Knappen sitzt ein Rabe) → Name raben_wach_ohne
+2. Zweites beigefügtes Bild (der Kaiser fährt am Marmortisch hoch, Kerzen fallen um, der Knappe weicht erschrocken zurück; über ihm flattert ein Rabe auf) → Name raben_erwacht_ohne
+3. Drittes beigefügtes Bild (Kaiser und Knappe beugen sich über eine bunte Landkarte; auf der Schulter des Knappen sitzt ein Rabe) → Name raben_karte_ohne
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

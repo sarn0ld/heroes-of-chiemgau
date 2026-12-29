@@ -1,0 +1,11 @@
+Überarbeite mit deinem Bildgenerierungs-Werkzeug das beigefügte Heldenporträt (ein alter Knappe mit Filzkappe, roter Tunika, blaugrauem Flickenmantel, Kerbholz in der einen Hand, erhobenem Zeigefinger der anderen, Laterne am Gürtel – und einem RABEN auf seiner linken Schulter). Gib dem Bildwerkzeug dieses Bild als Vorlage zum Bearbeiten mit. Ergebnis als PNG, quadratisch (mindestens 1024×1024), mit TRANSPARENTEM Hintergrund, kein Rahmen, keine Schrift, kein Boden, kein Bodenschatten. Ändere keine Dateien, schreibe keinen Code.
+
+Das Porträt soll GENAU SO BLEIBEN: derselbe Mann, dasselbe Gesicht und derselbe Ausdruck, dieselbe Haltung, dieselbe Kleidung, derselbe Bildausschnitt und dieselbe Größe im Bild, derselbe Malstil.
+
+Einzige Änderung: Der RABE ist WEG. Auf der Schulter sitzt kein Vogel mehr; dort sieht man einfach die Schulter mit dem blaugrauen Mantel und dahinter den transparenten Hintergrund. Keine Feder, kein Schatten des Vogels, kein anderer Vogel im Bild.
+
+Bilder:
+1. knappe_ohne_a — die Überarbeitung wie beschrieben.
+2. knappe_ohne_b — ein zweiter Versuch derselben Überarbeitung.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
