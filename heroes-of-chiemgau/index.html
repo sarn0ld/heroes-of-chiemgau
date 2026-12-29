@@ -3953,7 +3953,7 @@ const A={
   const ds=players.filter(x=>x.ai).map(x=>x.diff);N.diff=['brutal','hard','normal','easy'].find(d=>ds.includes(d))||'normal';
   const online=N.kind==='friends'&&N.mode==='online'&&!!onlineServer();
   const o=N.map==='chiemgau'||N.map==='hh'||N.map==='wasserburg'||N.map==='hinterm'||N.map==='teamberg'||N.map==='bgl'?{map:N.map,diff:N.diff,players}:{w:sz[0],h:sz[1],diff:N.diff,players};
-  A.startWith(o,online);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));G.online=null})}},
+  A.startWith(o,online);if(online){UI.busy=true;createOnline().finally(()=>{UI.busy=false;renderSide()}).catch(e=>{toast('Online-Spiel konnte nicht erstellt werden: '+esc(e.message));if(G)G.online=null/* wer inzwischen ins Menü zurück ist, hat kein Spiel mehr offen */})}},
  onlineList(){UI.page='ol';const l=myOnlineGames();
   const olItem=g=>{
    const head=`🌐 ${MAPN[g.map]||'Online-Spiel'} · Tag ${g.day||1}`;let who='';

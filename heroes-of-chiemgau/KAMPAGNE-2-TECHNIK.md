@@ -671,6 +671,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
   Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
   100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
+- **Freischaltung und Startort-Ausgleich zusammengeführt (29.12.2026):** zwei Subagenten in eigenen Arbeitskopien (Commits `061db9c` Startorte, `51eaab4` Freischaltung), ohne
+  Konflikt übernommen. Der Spieler hat die neuen Startorte bestätigt (Tabelle `BGL_FFA`, Zahlen in `MESSUNGEN.md`). Auf dem zusammengeführten Stand schlug der Test
+  „freischaltung: online“ an: Er ersetzte `A.startWith` und ließ `A.start` 120-mal `createOnline()` ins Leere laufen; die Fehlermeldungen kamen an, als `G` schon `null` war
+  (`G.online=null` im Fehlerzweig). Behoben im Spiel (`if(G)G.online=null` – trifft auch, wer vor der Fehlermeldung ins Menü zurückgeht) und im Test (`createOnline` dort
+  ersetzt, `nosw`). Offen: Wortlaut der Zeile unter dem Siegbild und der neuen Texte der Einrichtung (Spieler), 2 gegen 2 (Bad Reichenhall an Tag 15 bei 73 %).
 - **Spieldauer, zweiter Durchgang des Spielers (28./29.12.2026, aus den Berichten: Start bis Ende je Kapitel):** Prolog 7 min, I 9 min, II 27 min (ein Neustart davor, 6 min),
   III 35 min (zwei Neustarts davor, 26 min – währenddessen kam die Änderung an der Schönen Au), IV 44 min (drei Mal neu geladen), V 41 min (davor ein verlorener Versuch, 14 min:
   Salzburg fiel an Tag 6 – in der Auswertung von V oben fehlte dieser Versuch), VI 14 min, Finale 53 min (mit Pausen, ohne etwa 32 min). Siegläufe zusammen 3 h 50 min, mit
