@@ -658,6 +658,11 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   das nicht. Mit seinen echten Ständen je 12-mal automatisch gekämpft: Tag 11 wie gespielt 0/12 (auch ohne alles Mitgebrachte nur 0–2/12 – der Angriff war zu früh, ihr Heer aus
   Fernkämpferinnen schlägt sein Skelettheer bei gleicher Anzeige); Tag 18 wie gespielt 5/12, ohne ihre Zauber 11/12, ohne Zauberei 8/12, ohne Bogenschießen 12/12, nur Kapitel-Vorgabe
   10/12. **Entscheidung des Spielers: so lassen** – wer Loni in Kapitel III groß macht, bekommt sie in Kapitel IV entsprechend stark zurück.
+- **Ritter und Schützen des Berges fliehen nie und schließen sich niemandem an (Spieler, 29.12.2026, Kapitel VI):** Merkmal `treu:1` an `bergritter`/`bergschuetze`, `monMood`
+  liefert dafür wie bei Bossen `{kind:null}`. Anlass: Der Posten am Anleger (3 Ritter, 1 400) floh an Tag 2 vor Julebär (14 800).
+- **Kapitel V, zweiter Durchgang des Spielers (29.12.2026): Sieg an Tag 22, ohne Niederlage.** Paracelsus schlug alle fünf Angriffe der Paladine in Salzburg ab (Roland 26 800 an Tag 6,
+  Turpin 40 900 an Tag 9, Roland 43 600 an Tag 13 und 52 600 an Tag 19, Turpin 53 200 an Tag 20; er selbst 49 400–84 100, Verluste je Kampf 10–23 %). Sisi floh an Tag 12 vor Olivier,
+  Hallein fiel an Tag 19 an Turpin und kam an Tag 20 zurück. 25 Kämpfe gegen Kreaturen, keiner verloren.
 - **„Laden“ nach einer verlorenen Mission (Spieler, 29.12.2026):** `campEndScreen(false)` zeigt neben „Nochmal“ den Knopf „Laden (Tag n)“, wenn einer der fünf Spielstände zu
   genau diesem Kapitel gehört (`campSaveSlot(c,m)` über `kk_savem_<n>`.camp, der neueste gewinnt); er ruft `A.loadFrom(n)`. Gilt für alle Kampagnen (auch die erste), nicht fürs
   Tutorial (eigener Endbildschirm mit Rücksetzpunkt). Changelog 169.

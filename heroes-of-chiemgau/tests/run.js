@@ -2453,6 +2453,12 @@ T('raben: Kapitel IV und V – eine gefallene Sisi spricht mitten im Kapitel nic
   try{o.loni=[await lauf(4,'loni'),await lauf(4,'loni',0,1)].join('|');o.hall=[await lauf(4,'hall'),await lauf(4,'hall',0,1)].join('|');o.kaiser=[await lauf(5,'sisi'),await lauf(5,'sisi',0,1)].join('|');o.ende=await lauf(5,'sieg',0,1)}finally{campSay=_cs;myTurn=_my}return o});
  eq(r.loni,'Loni+Sisi|Loni','Kapitel IV, Begegnung mit Loni: Sisi antwortet nur, wenn sie auf der Karte steht');eq(r.hall,'Sisi|','Kapitel IV, Bad Reichenhall');eq(r.kaiser.split('|')[1].includes('Sisi'),false,'Kapitel V, vor dem Kaiser: ohne Sisi keine Zeile von ihr');ok(/Sisi/.test(r.ende),'der Schlussdialog von Kapitel V bleibt vollständig');
 });
+T('raben: Ritter des Berges fliehen nie und schließen sich niemandem an – auch nicht vor einem riesigen Heer oder mit Diplomatie', async pg=>{
+ const r=await pg.evaluate(()=>{UI.sim=true;campBuild('raben',6,{});const h=G.heroes.find(x=>isHuman(x.owner)),ms=G.objs.filter(o=>o.type==='mon'&&o.t==='bergritter'),o={n:ms.length};h.army=[{t:'einhorn' in U?'einhorn':'unicorn',n:5000},null,null,null,null,null,null];h.sk=h.sk||{};h.sk.diplomatie=3;
+  const arten=new Set();for(let k=0;k<300;k++){for(const m of ms){delete m.jr;arten.add(String(monMood(h,m).kind))}}o.ritter=[...arten].join();
+  /* Gegenprobe: eine gewöhnliche Kreatur flieht vor demselben Heer */const b={type:'mon',t:'bear',n:3,x:ms[0].x,y:ms[0].y};const a2=new Set();for(let k=0;k<300;k++){delete b.jr;a2.add(String(monMood(h,b).kind))}o.baer=[...a2].sort().join();UI.sim=false;return o});
+ ok(r.n>=2,'Posten des Kaisers stehen in Kapitel VI: '+r.n);eq(r.ritter,'null','Ritter des Berges: weder Flucht noch Anschluss');ok(/flee|join/.test(r.baer),'Gegenprobe – Bären fliehen oder schließen sich an: '+r.baer);
+});
 T('raben: der Knappe trägt keinen Raben, solange der Kaiser wach ist (Kapitel V, VI, Finale bis zum Rabenruf)', async pg=>{
  const r=await pg.evaluate(()=>{UI.sim=true;const o=[];for(let m=0;m<8;m++){campBuild('raben',m,{});o.push(m+':'+(campBild('Der Knappe')||'-'))}G.camp.fired.push('raben');o.push('7nach:'+(campBild('Der Knappe')||'-'));UI.sim=false;return o.join()});
  eq(r,'0:-,1:-,2:-,3:-,4:-,5:der-knappe-ohne,6:der-knappe-ohne,7:der-knappe-ohne,7nach:-','mit Rabe bis Kapitel IV, ohne ab V; nach dem Rabenruf im Finale wieder mit');
