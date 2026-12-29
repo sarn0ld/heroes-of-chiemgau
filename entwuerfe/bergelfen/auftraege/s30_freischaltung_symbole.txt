@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit vollständig TRANSPARENTEM Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Es sind kleine SYMBOLE, die im Spiel neben einer Textzeile stehen (etwa 24 bis 40 Pixel groß, manchmal 100 Pixel). Deshalb: EIN klares, kompaktes Motiv, das das Bild fast ganz füllt, kräftige dunkle Umrisslinie, wenige große Formen, satte Farben, auch winzig noch erkennbar. Kein Rahmen, keine Schrift, kein Boden, kein Bodenschatten, nichts abgeschnitten.
+
+Die beigefügten Bilder: Das ERSTE und ZWEITE sind zwei vorhandene Kartensymbole desselben Spiels (Berge; ein Städtchen in einer Flussschleife) – übernimm davon GENAU Malstil, Detailgrad, Umrisslinie und die Größe des Motivs im Bild. Das DRITTE ist das Porträt der Heldin Fenja mit ihren zwei Katern Lue und Kamek – daraus nur die beiden Kater (Fellfarben und Zeichnung genau so). Das VIERTE ist die Stadt der Bergelfen (Holzhäuser mit Moosdächern in und um große Zirben) – daraus Farben und Bauart.
+
+Bilder:
+1. kater_a — die beiden Kater Lue und Kamek aus dem dritten Bild, dicht nebeneinander sitzend, beide schauen den Betrachter an, Fellfarben wie im Porträt. Nur die zwei Katzen, keine Person.
+2. kater_b — dieselben zwei Kater, einer sitzt, der andere schmiegt sich an ihn; nur Köpfe und Oberkörper, damit die Gesichter groß sind.
+3. bgl_a — Kartensymbol „Berchtesgadener Land“: der Watzmann (markanter Doppelgipfel mit dem kleinen Nebengipfel, schneebedeckt) über einem smaragdgrünen Bergsee, am Ufer winzig eine weiße Wallfahrtskirche mit roten Zwiebelkuppeln, dunkle Tannen als Rand. Kompakt wie das erste beigefügte Bild.
+4. bgl_b — Kartensymbol „Berchtesgadener Land“: der Untersberg als breiter Tafelberg mit steiler heller Felswand, darüber kreisen drei schwarze Raben, am Fuß dunkler Bergwald und ein kleiner blaugrüner See.
+5. bergelfen_a — Symbol für das Volk der Bergelfen: Kopf einer Bergelfe im Profil (spitzes Ohr, geflochtenes Haar mit einer Edelweißblüte, moosgrüne Kapuze), ruhig und stolz. Nur Kopf und Schultern.
+6. bergelfen_b — Symbol für das Volk der Bergelfen als Wappen ohne Person: eine alte Zirbe (Bergkiefer) mit einem kleinen Elfenhaus mit Moosdach im Geäst und einem warm leuchtenden Fenster, darüber ein silberner Stern. Farben wie im vierten Bild.
+
+Achte auf korrekte Anatomie (Katzenpfoten, Ohren, Hände gibt es keine).
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
