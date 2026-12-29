@@ -259,6 +259,6 @@ Alter Plan (Der Kaiser räumt auf, etwa 25 Minuten):
 - **Fehlende Bilder:** der Knappe (Erzähler, mehrere Szenen), Erzählbilder für die Kapitel wie in der ersten Kampagne (u. a. drei für p1), die drei Zutaten
   als Quest-Gegenstände (Gamsbart, Enzianwurzel, Marmorsplitter), Lager der Holzknechte, ein Titelbild der Kampagne. Neue Bilder im Stil der vorhandenen (Vorlagen mitgeben).
 - Werte aller Einheiten und Zauber; ob die Hüterzauber vor Kapitel VI in der Gilde fehlen (Vorschlag: ja); ob die Siegerin der Wette einen Vorteil bekommt.
-- Freischaltung der Bergelfen online: je Gerät, und müssen alle Mitspieler sie haben?
+- ~~Freischaltung der Bergelfen online~~ – entschieden und gebaut (29.12.2026): je Gerät; freigeschaltet sein muss nur, wer Elfen oder die Karte auswählt (`KAMPAGNE-2-TECHNIK.md`, Abschnitt 6a). Offen: Wortlaut der Zeile unter dem Siegbild.
 - Sisi im Epilog (eher nicht).
 - Stufengrenzen und Dauer sind Schätzungen; sie werden wie bei der ersten Kampagne im Probespiel festgelegt.

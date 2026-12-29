@@ -176,6 +176,33 @@ T('gepackt: Online-Partie anlegen, Züge gepackt hochladen und abholen; ?z=1 lie
   assert.equal((await call('GET', `/games/${id}?k=geheim`)).j.state, JSON.stringify({ day: 4, over: 1 }), 'Berichtsschlüssel entpackt auch gepackte Züge');
 });
 
+/* Freischaltung nach der zweiten Kampagne (12/2026): Der Server prüft weder Volk noch Karte noch Einheiten oder Zauber – der Stand ist für ihn Text.
+   Dieser Test hält fest, dass das so bleibt: eine Partie mit Bergelfen auf „Berchtesgadener Land“ wird unverändert angenommen, gespeichert und ausgeliefert
+   (ungepackt wie gepackt), und die Berichtsliste zeigt Volk und Karte. Wer hier eine Positivliste für Völker oder Karten einführt, muss elves und bgl aufnehmen. */
+T('freischaltung: Online-Partie mit Bergelfen auf „Berchtesgadener Land“ – Stand, Volk und Karte kommen unverändert an (ungepackt und gepackt), Berichtsliste zeigt elves und bgl', async ({ call }) => {
+  const zlib = require('zlib'), zz = s => zlib.gzipSync(s).toString('base64');
+  const stand = JSON.stringify({ map: 'bgl', W: 50, H: 77, day: 1, players: [{ f: 'elves', name: 'Lina' }, { f: 'kingdom', name: 'Arne' }, { f: 'elves', ai: true, name: 'Computer (Grün)' }],
+    heroes: [{ id: 1, name: 'Lina', f: 'elves', owner: 0, spells: ['nebel'], army: [{ t: 'zirbe', n: 22 }, { t: 'wetter', n: 9 }, { t: 'klinge', n: 3 }] }, { id: 2, name: 'Tobis Mutter', f: 'elves', owner: 2, spells: ['wurzel', 'rabenruf', 'schlaf'], army: [{ t: 'geist2', n: 1 }, { t: 'raben', n: 4 }] }],
+    objs: [{ id: 3, type: 'town', name: 'Schöne Au', f: 'elves', owner: 2, b: { mage3: 1 }, gs: ['lawine', 'versteinern', 'gluehen'], gar: [{ t: 'stern2', n: 2 }] }], names: [['Lina – die herzliche Magierin im roten Kapuzengewand, neugierig auf alles Fremde']] });
+  const slots = [{ name: 'Lina', human: true }, { name: 'Arne', human: true }, { name: 'Leo', human: false }], info = { map: 'bgl', ver: 'abc1234', pl: [{ f: 'elves', team: 0 }, { f: 'kingdom', team: 1 }, { f: 'elves', team: 1, diff: 'hard' }] };
+  for (const gepackt of [false, true]) {
+    const r = await call('POST', '/games', { ...(gepackt ? { statez: zz(stand) } : { state: stand }), cur: 0, slots, info });
+    assert.equal(r.status, 200, 'anlegen ' + (gepackt ? 'gepackt' : 'ungepackt')); const { id, tokens } = r.j;
+    /* der Mitspieler (Platz 2, kennt die Elfen, hat sie selbst nicht freigeschaltet) bekommt genau denselben Stand – der Server fragt nicht nach einer Freischaltung */
+    assert.equal((await call('GET', `/games/${id}?t=${tokens[1]}`)).j.state, stand, 'alter Abruf: unverändert');
+    const g = await call('GET', `/games/${id}?t=${tokens[1]}&z=1`); assert.equal(gepackt ? zlib.gunzipSync(Buffer.from(g.j.statez, 'base64')).toString() : g.j.state, stand, 'Abruf mit z=1: unverändert');
+    /* Zug des Elfen-Spielers, dann des Mitspielers: beide Stände kommen unverändert zurück */
+    const s2 = stand.replace('"day":1', '"day":2'), s3 = stand.replace('"day":1', '"day":3');
+    assert.equal((await call('PUT', `/games/${id}?t=${tokens[0]}`, { base: 1, ...(gepackt ? { statez: zz(s2) } : { state: s2 }), cur: 1 })).status, 200);
+    assert.equal((await call('GET', `/games/${id}?t=${tokens[1]}`)).j.state, s2);
+    assert.equal((await call('PUT', `/games/${id}?t=${tokens[1]}`, { base: 2, ...(gepackt ? { statez: zz(s3) } : { state: s3 }), cur: 0 })).status, 200);
+    assert.equal((await call('GET', `/games/${id}?t=${tokens[0]}`)).j.state, s3);
+    assert.equal((await call('GET', `/games/${id}?k=geheim`)).j.state, s3, 'Auswertung liest denselben Stand');
+  }
+  const rep = (await call('GET', '/reports?k=geheim')).j.reports; assert.equal(rep.length, 2);
+  for (const e of rep) { assert.equal(e.meta.map, 'bgl'); assert.deepEqual(e.meta.pl, [{ n: 'Lina', human: true, f: 'elves', team: 0 }, { n: 'Arne', human: true, f: 'kingdom', team: 1 }, { n: 'Leo', human: false, f: 'elves', team: 1, diff: 'hard' }]); }
+});
+
 T('live: der Spieler am Zug schickt Schritte, die anderen holen sie ab', async ({ call, newGame }) => {
   const { j: { id, tokens } } = await newGame();
   const L = (t, q = '') => `/games/${id}/live?t=${t}${q}`;

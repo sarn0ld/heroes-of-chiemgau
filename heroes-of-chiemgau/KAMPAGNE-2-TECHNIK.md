@@ -733,7 +733,7 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   der Karte erst messen, dann ausgleichen; (4) Stärke der Bergelfen: NICHT nachstellen, die Duelle wiederholen (Stand 21.12. in `KAMPAGNE-2-PLAN.md`), dazu messen, dass die
   Elfenheldinnen etwa so stark sind wie die fünf Freunde – Freunde und Heldinnen dürfen minimal stärker sein als die Bösewichte, untereinander ausgeglichen; (5) Meldung: eine Zeile
   unter dem Siegbild (Wortlaut vorlegen). Auf der Karte fehlen auch im freien Spiel Bischofswiesen und Marktschellenberg (`bglOhneDoerfer()` in `A.startWith`). Die Messungen
-  rechnet ein Subagent (Skripte `tests/fairness-bgl.js`, `tests/helden.js`); die Freischaltung selbst ist noch nicht gebaut.
+  rechnet ein Subagent (Skripte `tests/fairness-bgl.js`, `tests/helden.js`). **Die Freischaltung ist gebaut (29.12.2026) – siehe Abschnitt 6a.**
 - **Ansage des Knappen (Spieler, 28.12.2026 nachts):** Sie nennt nur noch die Paladine, die stehen (gemeinsamer Dialog `says.LETZTE` mit `nurDa`/`nurWeg` je Zeile: beide, nur
   Roland, nur Turpin, keiner; Sisis Zeile nur, wenn sie lebt) – im Probespiel kam an Tag 7 „Roland reitet euch entgegen …“, als beide schon geschlagen waren. Und sie kommt sofort, wenn
   der Spieler Roland oder Turpin schlägt, bevor sie gefeuert hat (`letzteR`/`letzteT`, `on:'beat'`, `als:'letzte'`): der andere reitet los, Sisi verliert die Schonfrist. Olivier zählt
@@ -771,6 +771,43 @@ Seit Kapitel II dazu: Ereignisse `on:'beat'` (Held geschlagen) und `on:'join'` (
 **Tests:** `node tests/run.js raben` (Menü, Prolog, Kapitel I: Aufbau, Ereignisse, Laden, Sieg, Computer gegen Computer, Dialoge am kleinen iPhone);
 Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem kleinen Playwright-Skript (Start über `campStart('raben',m)`, Dialoge über `#sayGo`).
 
+## 6a. Freischaltung nach der Kampagne (gebaut 29.12.2026)
+
+Entscheidungen des Spielers: Abschnitt 6, Eintrag vom 28.12.2026. Gebaut in `index.html`, Tests `node tests/run.js freischaltung` (7 Tests) und `node tests/server.js freischaltung`.
+Gegengeprüft: ohne Freischaltung sind die Dialoge der Einrichtung (Heldenwahl, Kartenwahl, Mitspieler je Karte, „wählt selbst“, Endbildschirme) Zeichen für Zeichen wie vorher und
+acht Welten mit fester Zufallsfolge gleich; 15 absichtlich eingebaute Fehler finden die Tests (einen erst, nachdem der Test geschärft war).
+
+- **Auslöser `elfenFrei()`:** wahr, wenn der Kampagnenfortschritt (`kk_camp`, gelesen über `campProg()` wie der Haken „geschafft“) das letzte Kapitel von `raben` enthält – oder
+  `kk_camp.frei.elves` gesetzt ist: das schreibt „Kampagne neu beginnen“ (`A.campReset`), damit die Freischaltung den Neubeginn überlebt (eigene Entscheidung beim Bau, eine Zeile).
+  Solange die Kampagne gesperrt ist (`campGesperrt('raben')`, Schalter `KAMPAGNE2`), ist nichts frei – auf der Hauptadresse also erst mit `'an'`. Auf der Vorschau lässt sich jedes
+  Kapitel direkt anspielen (`campOffen`): dort genügt ein Sieg im Finale.
+- **Was die Einrichtung dann zeigt** (nur dort wird gefragt; ohne Freischaltung ist das HTML der Dialoge unverändert): Heldenwahl `ngHero` mit zwei Gruppen „Freunde“ und „Bergelfen“
+  (alle neun aus `FAC.elves.names`); wer eine Elfen-Heldin wählt, bekommt die Bergelfen als Volk vorgeschlagen (`A.ngHeroNext`, Merker `N.facEl`; in der Kartenwahl änderbar, Held und
+  Volk bleiben wie bisher unabhängig). Kartenwahl `ngMap`: Karte „Berchtesgadener Land“ (`bgl`, bis 4 Plätze) und die Volkskarte Bergelfen (`facsFrei()`, Text `FAC_D.elves`, „Zufall:
+  eine der vier“). Mitspieler `ngPlayers`/`heroOpts`: Gruppe „Bergelfen“ bei den Helden, „Bergelfen“ bei den Fraktionen. Online „wählt selbst“ (`pickDialog`, `A.pickDone`,
+  `applyPick`): dasselbe für den, der an seinem Gerät freigeschaltet hat. Der Platzhalter für „Fraktion: wählt selbst“ ist nie Bergelfen (`A.start`) – sonst bekäme ein Mitspieler
+  ohne Freischaltung sie ungefragt, weil seine Auswahl sie nicht zeigt; fest zugeteilte Bergelfen („Fraktion: Bergelfen“ vom Gastgeber) bleiben.
+- **Computer:** `A.start` lost Völker aus `facsFrei()` (vorher `FACS`, also nie Bergelfen); „Fraktion: automatisch“ mit gewählter Elfen-Heldin ergibt Bergelfen. In `genWorld`
+  bekommt ein Computer mit `fac:'elves'` ohne festen Helden die Elfenliste als Heldenliste (nicht in Kampagnen: `!o.camp`) – Startheldin und alle später angeheuerten Helden kommen
+  daraus (`makeHero` ohne `want`), mehrere Elfen-Computer beginnen mit verschiedenen Heldinnen. **Das gilt auch für Messungen:** `tests/duell.js` und alle Skripte mit
+  `{ai:true,fac:'elves'}` ohne Held sahen bisher Bösewichte (Heinz vom Stein …) als Elfen-Helden, jetzt Heldinnen (Leo zuerst) – Duelle vor und nach dem 29.12.2026 sind deshalb nicht
+  genau vergleichbar.
+- **Kartenerzeugung bleibt ohne Elfen:** `FACS` ist unverändert die Liste für neutrale Städte (`FACS[i%3]`) und für „Volk ohne Angabe“ (`pick(FACS)`); wilde Kreaturen (`el`) und
+  Kartenzauber (`SPK()`) wie bisher. Der Test prüft 18 Welten mit Freischaltung (Zufallskarten und alle festen Karten, mit und ohne Elfen-Spieler).
+- **Berchtesgadener Land zu viert mit drei Teams** (2+1+1) lässt die Einrichtung nicht zu (Hinweis in `A.ngPlayersNext`): `bglStart` stellt das dritte Team in die Dörfer, die
+  `bglOhneDoerfer` im freien Spiel entfernt – zwei Spieler stünden ohne Stadt da (nachgestellt). Fällt weg, sobald `bglStart` für ein drittes Team andere Orte kennt.
+- **Meldung:** `elfenFreiZeile(c,fin)` setzt im Siegbildschirm (`campEndScreen`) unter Kopf und Kapitelzeile die Zeile „🌲 Freigeschaltet: Bergelfen und die Karte Berchtesgadener
+  Land“ – nur nach gewonnenem letzten Kapitel von `raben`. **Wortlaut ist ein Platzhalter und noch nicht abgesegnet.** Am kleinen iPhone bricht er auf zwei Zeilen um.
+- **Online:** Der Server prüft weder Volk noch Karte, Einheiten oder Zauber (der Stand ist Text; `cleanPl` und `registerOnline` lassen `elves` und `bgl` durch) – **an `worker.js`
+  war nichts zu ändern**, es gibt also auch nichts hochzuladen; `tests/server.js` hält das fest. Ein Mitspieler mit aktueller Fassung, aber ohne Freischaltung übernimmt eine Partie
+  mit Elfen unverändert (`stateKnown` wahr, `sanitizeState` ändert nichts, Zug, Kaufen und mehrere Tage im Test) – im laufenden Spiel fragt nichts nach der Freischaltung.
+  **Ältere Fassungen (Stand `main` vom 27.12.2026, kennt weder Elfen noch Karte, nachgestellt):** eine Partie mit Bergelfen zeigt „Neue Version nötig“ (`stateKnown`); eine Partie
+  auf „Berchtesgadener Land“ ganz ohne Elfen wird dagegen geöffnet und läuft (8 Tage ohne Fehler), aber mit einfarbigem Pflaster und ohne Bild für Birnbaum und die neuen Orte –
+  der Versionsschutz erkennt eine unbekannte Karte nicht.
+- **Beim Veröffentlichen der zweiten Kampagne nachtragen:** `KAMPAGNE2='an'` (erst damit wird auf der Hauptadresse überhaupt etwas frei), Changelog-Eintrag (bewusst noch keiner:
+  auf der veröffentlichten Seite kann niemand die Kampagne spielen), Wolpi (`node telegram-bot/daten-bauen.js`, Volksname „Bergelfen“ und Karte in den Berichten) und Helge
+  (`node helge-bot/wissen-bauen.js`), `CLAUDE.md` (dort steht noch „noch nicht wählbar“), Wortlaut der Zeile, Fairness der Startorte (läuft getrennt).
+
 ## 7. Offene Fragen an den Spieler
 
 - ~~g9~~ gewählt (22.12.2026): Juli erkennt Lina, „Ich war nur kurz Kräuter holen“ – steht in `GEWAEHLT.md`.
@@ -785,5 +822,5 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
 - Prolog: Sieg, sobald alle drei Zutaten im Besitz sind (nicht erst in Hallein, wie der Brief sagt) – so steht es im Plan.
 - Der Knappe: karolingisch neu gemalt (Spieler, 22.12.2026); eingebaut ist Entwurf c, d ist die Alternative.
 - Kapitel II: Frist 15 Tage und Julis Stärke nach dem Probespiel; der Satz des Knappen bei abgelaufener Frist ist neu („Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.“). Bischofswiesen darf Lina einnehmen – recht so?
-- Freischaltung der Bergelfen online (je Gerät? müssen alle Mitspieler sie haben?).
+- ~~Freischaltung der Bergelfen online~~ beantwortet (28.12.2026) und gebaut: je Gerät; freigeschaltet sein muss nur, wer Elfen oder die Karte auswählt (Abschnitt 6a). Offen: Wortlaut der Zeile unter dem Siegbild.
 - Soll die zweite Kampagne erst nach der ersten wählbar sein? (Vorschlag: nein, frei wählbar.)
