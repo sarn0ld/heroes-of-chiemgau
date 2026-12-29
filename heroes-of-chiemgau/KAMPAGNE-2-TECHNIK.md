@@ -658,6 +658,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   das nicht. Mit seinen echten Ständen je 12-mal automatisch gekämpft: Tag 11 wie gespielt 0/12 (auch ohne alles Mitgebrachte nur 0–2/12 – der Angriff war zu früh, ihr Heer aus
   Fernkämpferinnen schlägt sein Skelettheer bei gleicher Anzeige); Tag 18 wie gespielt 5/12, ohne ihre Zauber 11/12, ohne Zauberei 8/12, ohne Bogenschießen 12/12, nur Kapitel-Vorgabe
   10/12. **Entscheidung des Spielers: so lassen** – wer Loni in Kapitel III groß macht, bekommt sie in Kapitel IV entsprechend stark zurück.
+- **„Laden“ nach einer verlorenen Mission (Spieler, 29.12.2026):** `campEndScreen(false)` zeigt neben „Nochmal“ den Knopf „Laden (Tag n)“, wenn einer der fünf Spielstände zu
+  genau diesem Kapitel gehört (`campSaveSlot(c,m)` über `kk_savem_<n>`.camp, der neueste gewinnt); er ruft `A.loadFrom(n)`. Gilt für alle Kampagnen (auch die erste), nicht fürs
+  Tutorial (eigener Endbildschirm mit Rücksetzpunkt). Changelog 169.
 - **Der Knappe ohne Raben, solange der Kaiser wach ist (Spieler, 29.12.2026):** `bild:{'Der Knappe':{pic:'der-knappe-ohne'}}` an Kapitel V, VI und am Finale (dort `bis:'raben'`:
   nach dem Rabenruf wieder das Porträt mit Rabe, auch im Enddialog); `campBild` greift auch für `as`. Die drei Erzählbilder aus Kapitel V mit Rabe beim Knappen (`raben-wach`,
   `raben-erwacht`, `raben-karte`) sind ohne Vogel neu gemalt.

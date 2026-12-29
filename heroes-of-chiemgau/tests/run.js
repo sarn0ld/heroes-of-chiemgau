@@ -1389,6 +1389,21 @@ T('kampagne: Menü auch auf der Hauptadresse; Kapitel werden nacheinander frei; 
  ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
  const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:lsGet('kk_cs_maibaum')}});
  ok(!/maibaum/.test(left.p||''),'Fortschritt nicht gelöscht');eq(left.cs,null,'Stand nicht gelöscht')});
+T('kampagne: verlorene Mission – „Laden“ nur mit einem Spielstand dieses Kapitels, lädt den neuesten davon; kleines iPhone ohne Überlappung', async pg=>{
+ await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);
+ const knoepfe=()=>[...document.querySelectorAll('#modal .endbtns button')].map(b=>b.innerText.replace(/\s+/g,' ').trim()).join('|');
+ const r=await pg.evaluate(async kn=>{const knoepfe=eval(kn),o={};UI.autoplay=true;campStart('maibaum',1);await sleep(200);UI.autoplay=false;closeModal();
+  campEndScreen(false);await sleep(80);o.ohne=knoepfe();closeModal();
+  /* Stand eines anderen Kapitels und eines freien Spiels zählen nicht */lsSet('kk_save_1','x');localStorage.setItem('kk_savem_1',JSON.stringify({t:Date.now()+9e5,map:'chiemgau',day:9,hero:'Juli'}));lsSet('kk_save_2','x');localStorage.setItem('kk_savem_2',JSON.stringify({t:Date.now()+9e5,map:'hh',day:9,hero:'Juli',camp:['maibaum',2]}));
+  campEndScreen(false);await sleep(80);o.fremd=knoepfe();closeModal();
+  G.day=4;const st=stateStr();lsSet('kk_save_3',st);localStorage.setItem('kk_savem_3',JSON.stringify({t:Date.now()-5000,map:G.map,day:4,hero:'Juli',camp:['maibaum',1]}));G.day=7;lsSet('kk_save_4',stateStr());localStorage.setItem('kk_savem_4',JSON.stringify({t:Date.now(),map:G.map,day:7,hero:'Juli',camp:['maibaum',1]}));
+  G.day=12;G.over=true;campEndScreen(false);await sleep(150);o.mit=knoepfe();o.ovl=__ovl().join(' | ');const bs=[...document.querySelectorAll('#modal .endbtns button')].map(b=>b.getBoundingClientRect());o.gleich=bs.every(b=>Math.abs(b.width-bs[0].width)<2&&Math.abs(b.height-bs[0].height)<2);
+  campEndScreen(true);await sleep(80);o.sieg=knoepfe();campEndScreen(false);await sleep(80);
+  [...document.querySelectorAll('#modal .endbtns button')].find(b=>/Laden/.test(b.innerText)).click();await sleep(500);o.tag=G.day;o.over=!!G.over;o.m=G.camp&&G.camp.c+':'+G.camp.m;o.offen=!!document.querySelector('#modal .endp');return o},'('+knoepfe+')');
+ ok(!/Laden/.test(r.ohne)&&/Nochmal/.test(r.ohne),'ohne Spielstand kein Knopf: '+r.ohne);ok(!/Laden/.test(r.fremd),'Stände anderer Kapitel oder des freien Spiels zählen nicht: '+r.fremd);
+ ok(/Nochmal\|Laden \(Tag 7\)/.test(r.mit),'Knopf mit dem neuesten Stand gleich neben „Nochmal“: '+r.mit);eq(r.ovl,'','nichts überlappt oder abgeschnitten');ok(r.gleich,'Knöpfe gleich groß');ok(!/Laden/.test(r.sieg),'nach einem Sieg kein Laden-Knopf: '+r.sieg);
+ eq(r.tag,7,'der neueste Stand des Kapitels ist geladen');eq(r.over,false,'Spiel läuft wieder');eq(r.m,'maibaum:1','gleiches Kapitel');eq(r.offen,false,'Endbildschirm ist zu');
+});
 T('kampagne: Zeitlimit beendet die Mission als verloren (mit Abschlussdialog), Nochmal startet sie neu',async pg=>{
  await pg.evaluate(async()=>{UI.autoplay=true;campStart('maibaum',3);await sleep(200);UI.autoplay=false;closeModal();G.camp.fired.push('start','juli','eile');G.day=22;campTurn()});
  eq(await clickSay(pg,2),2,'Abschlussdialog „Zu spät“');await pg.waitForTimeout(400);
