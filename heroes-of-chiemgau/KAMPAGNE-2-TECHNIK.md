@@ -652,6 +652,12 @@ Alle zusätzlich; ohne das Feld passiert nichts.
 - **Zweiter Durchgang des Spielers durch die ganze Kampagne (ab 28.12.2026, 21 Uhr; „bis jetzt macht es großen Spaß“):** Prolog Sieg an Tag 8 (8 Kämpfe ohne Niederlage, Paracelsus
   5 200 → 3 700; gegen Fenja 3 780 gegen 3 965, Rest 2 920). Kapitel I Sieg an Tag 13 (11 Kämpfe ohne Niederlage; Zuzanne an Tag 6 leicht, Fenja an Tag 11 der schwerste Kampf:
   15 500 gegen 10 300, Rest 7 100; Loni an Tag 12: 9 400 gegen 6 400, Rest 6 700).
+- **Kapitel IV, zweiter Durchgang des Spielers (28.12.2026): Sieg an Tag 23, drei Niederlagen gegen Loni davor (jeweils neu geladen).** Tag 11 zweimal 50 400 gegen 52 100 (Loni
+  behält 27 800/32 300), Tag 18 67 300 gegen 52 100 (Loni behält 25 400), Tag 22 88 000 gegen 52 100 (Rest 58 500). **Ursache untersucht:** Loni bringt über `devAlle` ihre Entwicklung
+  aus Kapitel III mit – bei ihm Bogenschießen 3, Zauberei 3, Angriffskunst und sechs Zauber (Arnika, Bergnebel, Föhn, Inferno, Blitzschlag, Wiederbelebung); die Stärkeanzeige zählt
+  das nicht. Mit seinen echten Ständen je 12-mal automatisch gekämpft: Tag 11 wie gespielt 0/12 (auch ohne alles Mitgebrachte nur 0–2/12 – der Angriff war zu früh, ihr Heer aus
+  Fernkämpferinnen schlägt sein Skelettheer bei gleicher Anzeige); Tag 18 wie gespielt 5/12, ohne ihre Zauber 11/12, ohne Zauberei 8/12, ohne Bogenschießen 12/12, nur Kapitel-Vorgabe
+  10/12. **Entscheidung des Spielers: so lassen** – wer Loni in Kapitel III groß macht, bekommt sie in Kapitel IV entsprechend stark zurück.
 - **Brückenenden auf Pflaster (Spieler, 28.12.2026, Salzburg):** Die Bohlen wurden nur von Feldmitte zu Feldmitte zwischen Weg- und Brückenfeldern gezeichnet; grenzt das
   Brückenende an Pflaster ohne Weg, endete die Brücke mitten im Wasserfeld. `drawTerrainRegion` zieht die Bohlen jetzt in Laufrichtung der Brücke 0,62 Feldbreiten weit aufs Ufer, wenn
   dort begehbares Land ohne Weg liegt und der Weg auf dieser Seite auch nicht schräg ankommt. Betroffen sind nur Brücken der Karte „Berchtesgadener Land“ (gezählt: Prolog 1, II 2,
