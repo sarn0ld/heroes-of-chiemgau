@@ -671,6 +671,9 @@ Alle zusätzlich; ohne das Feld passiert nichts.
   Steig 2,16 Tage, außen im Westen 1,95, über die Straße im Osten 2,02. Zwei weitere Wächter mit Sperrkreis verlängern den Weg höchstens auf 2,19 Tage (offenes Walserfeld) – ein
   Wächter am Steig kostet also kein Tempo. Davids Heer von Tag 5 (58 000) automatisch je 10-mal gegen einen Trupp: 30 Ritter 2 % Verlust, 50 Ritter 3 %, 70 Ritter 11 %,
   100 Ritter 40 %, 60 Schützen 4 %, 90 Schützen 9 %.
+- **Changelog beim Veröffentlichen der zweiten Kampagne – Wortlaut des Spielers (29.12.2026), genau EIN Eintrag, der nichts verrät:** „Neue Kampagne: 'Die Raben vom
+  Untersberg' mit neuer Karte, neuem Volk und neuen Helden“. Kein eigener Eintrag zur Freischaltung. Vom Spieler vorgegeben sind auch die Texte der Einrichtung:
+  „Fernkämpferinnen und Berggeister – eigene Zauber“, „Berchtesgadener Land (bis 4 Spieler: Salzstädte gegen Bergdörfer rund um den Untersberg)“, Überschrift „Die 5 Freunde“.
 - **Berchtesgadener Land, jede Aufteilung in Teams (29.12.2026, Subagent, Commit `17907cc`):** Wunsch des Spielers „jede Kombination von Spielern und Teams“. Startorte nach
   Teamgrößen (`BGL_TEAMS`, `bglForm`, `bglTeamOrte`), Sperre in `A.ngPlayersNext` entfernt; Zahlen in `MESSUNGEN.md`. **Der Spieler hat bestätigt, dass die Verbündeten bei
   2 gegen 1 gegen 1 weit getrennt starten dürfen** (Hallein und Zauberwald; beisammen gewänne das Team 75–96 %). Symbole der Freischaltung (Kater b, Watzmann, Stadtbild der
