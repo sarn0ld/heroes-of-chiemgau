@@ -824,7 +824,7 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
     eigenen Heldenwahl (`ngHero`) stehen sie nicht – dort stehen auch die Bösewichte nicht. Volk: Held und Volk bleiben unabhängig; steht die Fraktion auf „automatisch“, werden
     es die Bergelfen (`sagenName` in `elfH`, wie bei den Elfen-Heldinnen). Weitere Helden der Partei: `sagenListe()` = die andere Sagengestalt, dann die Bergelfen
     (`listOf` in `genWorld`, `applyPick`); `FAC.elves.names` ist unverändert, kein ausgeloster Computer und keine Taverne des freien Spiels bekommt die beiden von selbst
-    (die rechte Tavernenseite des freien Spiels zeigt weiter nur Freunde, Bösewichte, Österreicher). Punkte wie bisher je 3 (Test `raben: … Punkte der Sagengestalten`).
+    (die rechte Tavernenseite des freien Spiels: siehe „Nacharbeit 2“ unten). Punkte wie bisher je 3 (Test `raben: … Punkte der Sagengestalten`).
   - *Kapitel VI, Knopf „Stadt“:* in der zweiten Kampagne (`stadtGrau:1` an `CAMP.raben`, `actBtns`) ist der Knopf ausgegraut, solange dem Spieler keine Stadt gehört; die
     Meldung „Hier wird nichts angeworben und nichts gebaut.“ gibt es nicht mehr. **`ohneAnwerben` und `campSperre` sind vollständig entfernt** (Schalter an Kapitel VI, Funktion,
     Auswertungen in `openTown`, `A.townBtn`, `A.build`/`recruit`/`hire`, `visitTown`, `nextBuildTown`, `nextTarget`, `actBtns`, `aiTownTurn`): Der Spieler hat in Kapitel VI keine
@@ -835,6 +835,27 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
     375×635), `raben: Kapitel VI – Berchtesgaden ist offen …` (Knopf grau, keine Meldung, eroberte Stadt öffnet sich), `freischaltung: Sagengestalten …`.
   - *Im echten Ablauf nachgesehen (Handy-Format, Tipps):* Kaiserkampf mit den drei Zaubern in beiden Größen; Kapitel VI: Knopf grau, Tipp ohne Wirkung, nach (erzwungener)
     Eroberung öffnet der Knopf Berchtesgaden und ein Gebäude lässt sich bauen; freies Spiel über die Einrichtung mit König Watzmann und Lazarus Gitschner als Computer, fünf Tage.
+- **Nacharbeit 2, 30.12.2026 (Wünsche des Spielers):**
+  - *Endbildschirm mit Angeheuerten (Kapitel mit `endGleich`: III, VI, Finale):* „Die angeworbenen sollen kleiner sein und eher vor als unter den 3 Elfinnen stehen. Also ähnlich
+    zu den Bildschirmen mit großem Haupthelden.“ `campEndPics` unterscheidet **Starthelden** (Hauptheld `M.pl[0].hero` und eigene Helden aus `M.h`, `owner:0`, ohne `remove`) von
+    allen übrigen eigenen Helden (angeheuert). Starthelden stehen wie bisher gleich groß im Raster; Angeheuerte (höchstens 6) kleiner (78 % der Großen, höchstens 110 px; bei drei
+    Starthelden 100 px bei 390 Breite, 97 px bei 375) in einer Reihe davor, die den unteren Teil der untersten Startreihe überlappt (Kasten `.endvor`, kleine Bilder `.endkl`,
+    Gesichter frei: sie beginnen unterhalb der halben Höhe). Ohne Angeheuerte ist das HTML unverändert (der Test hält den Aufbau fest) – also III ohne Anheuern, VI (zwei
+    Starthelden, keine Taverne) und die Niederlage im Finale (3+3, alles Starthelden) wie vorher. Der Dialog schrumpft das Bild weiter über `.endpic`, bis nichts gescrollt
+    werden muss. **Bekannte Grenze (schon vorher, auch in Kapiteln ohne `endGleich`):** mit fünf eigenen Helden *und* Heldeninfo-Karten (Sieg mit Entwicklung) passt der
+    Siegbildschirm am kleinen iPhone (375×635) nicht ohne Scrollen – die Karten sind zu hoch, nicht das Bild.
+  - *Sagengestalten in der Taverne:* „Nach der Freischaltung sollen die Sagen-Helden rechts auch dabei sein.“ Die Taverne der Menschen (`tavOffer`) berechnet ihr Angebot auf dem
+    Gerät dessen, der sie öffnet, und merkt es eine Woche im Spielstand (`P.tavOff`). `elfenFrei()` gilt nur je Gerät – deshalb steht beim Start (`A.startWith`, nie in Kampagnen
+    oder im Tutorial) der Vermerk **`G.sagen=1`** im Spielstand, wenn das startende Gerät freigeschaltet hat; `tavOffer` hängt dann `SAGEN_BGL` an die rechte Liste
+    (Freunde anderer, Bösewichte, Österreicher). Online gilt der Vermerk des Gastgebers für alle: auch ein Mitspieler ohne Freischaltung bekommt die beiden angeboten, und umgekehrt
+    zeigt eine Partie ohne Vermerk sie niemandem. Ohne Vermerk ist die Liste dieselbe wie vorher und es gibt keinen Zufallsaufruf mehr oder weniger (auch mit Vermerk bleibt die
+    Zahl der Aufrufe gleich: ein `pick` je Platz) – frühere Messungen ohne Freischaltung bleiben vergleichbar. Laufende Partien (ohne Vermerk) ändern sich nicht. **Computer** heuern
+    wie bisher nur aus ihrer eigenen Liste (`heroCandidates`) – die rechte Seite der Taverne gibt es für sie nicht, sie bekommen die beiden also nur als gewählten Startheld bzw.
+    über `sagenListe()`. Wer schon im Spiel ist (`G.heroes`, `usedNames`), steht nicht im Angebot. Mitgebrachte Truppe wie bei allen Tavernenhelden nach dem Volk der Stadt.
+  - *Tests:* `raben: kleines iPhone … Endbildschirme …` (III mit +1/+2/+6, VI mit zwei, Finale mit drei Zusätzlichen; gegen den alten Stand gegengeprüft),
+    `freischaltung: Sagengestalten in der Taverne …` (gegengeprüft mit drei eingebauten Fehlern: ohne Kampagnensperre, `elfenFrei()` statt Vermerk, ganz ohne).
+  - *Im echten Ablauf nachgesehen (390×760, Tipps, ohne `UI.sim`):* Neues Spiel → Allein → Weiter → Weiter → Los geht’s, Stadt → Taverne (Angebot für die Probe so lange neu
+    ausgelost, bis rechts eine Sagengestalt stand; Taverne und Gold gesetzt), „Anheuern“ getippt (König Watzmann bzw. Lazarus Gitschner schließt sich an), fünf Tage „Zug Ende“.
 
 ## 6·Ü. Übergabe – Stand 30.12.2026 (zuerst lesen)
 
