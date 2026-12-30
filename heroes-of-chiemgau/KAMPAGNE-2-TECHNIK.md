@@ -814,6 +814,34 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
     `raben: Prolog – die Stadt des Auftraggebers …`; der Finale-Test prüft „verloren erst ohne Stadt und ohne Helden“.
   - `entwuerfe/kampagne2-dialoge/durchsicht/aufnehmen.js`: Eintrag `7:verloren` entfernt (der Satz läuft dort jetzt über `loseSay`, „Nach der Niederlage“); nicht neu aufgenommen.
 
+## 6·Ü. Übergabe – Stand 30.12.2026 (zuerst lesen)
+
+**Wo wir stehen:** Die Kampagne ist fertig gebaut, der Spieler hat sie zweimal durchgespielt und alle Dialoge durchgesehen (34 Kommentare, eingearbeitet). Freischaltung, Startorte
+und alle Team-Aufstellungen der Karte „Berchtesgadener Land“ sind gebaut und gemessen. Alles liegt auf `develop` (Vorschau), nichts davon auf `main`.
+**Plan des Spielers:** noch zweimal alles durchspielen, dann zur Veröffentlichung freigeben.
+
+**Läuft noch (Subagent in eigener Arbeitskopie, Auftrag vom 30.12.2026; Ergebnis ansehen, per cherry-pick übernehmen, testen, auf `develop` schieben, dem Spieler zeigen):**
+1. `endGleich` (alle Helden gleich groß im Endbildschirm) nur noch an Kapitel III, VI und Finale (Index 3, 6, 7) – in den anderen Kapiteln wieder ein Held groß („bei Sisi hat es
+   gut so ausgeschaut“).
+2. Zauber-Dialoge im Kaiserkampf vertikal mittig.
+3. König Watzmann und Lazarus Gitschner nach der Freischaltung im freien Spiel wählbar, dort und so wie die anderen Gegner (Vorschlag Überschrift „Sagengestalten“ – Wortlaut dem
+   Spieler nennen).
+4. Kapitel VI: Knopf „Stadt“ ausgegraut, Meldung „Hier wird nichts angeworben …“ weg (ggf. `ohneAnwerben`/`campSperre` ganz entfernen).
+5. Finale, Abschlusssatz der Niederlage, Wortlaut des Spielers: „Die Bergelfen sind gefallen. Jetzt ist niemand mehr da, der ihn einschläfern könnte.“
+6. **Der Spieler will danach alle Endbildschirme sehen** (je Kapitel Sieg und Niederlage, auch mit zusätzlich angeheuerten Helden): Übersichten in
+   `/tmp/claude-0/s/433661026353/scratchpad/nacharbeit/ende/` – ihm schicken.
+
+**Entschieden am 29./30.12.2026 (nicht noch einmal fragen):** Sisis Porträt auf der Kampagnenseite bleibt; Ziel in Kapitel III bleibt mit der Wette; getrennte Verbündete bei
+2 gegen 1 gegen 1 bleiben; Rolands Porträt (Fassung a) bleibt; Durchsicht-Seite ist gelöscht; Texte der Einrichtung und der Freischaltung sind abgesegnet (siehe oben).
+
+**Offen beim Spieler:** Probespiel von Kapitel VI (stärkere Posten, offenes Berchtesgaden) und Finale (Wache am Nordsteig, Stefan reitet am selben Tag, Niederlage erst ohne Helden);
+sein Versuch, in Kapitel V Bad Reichenhall um jeden Preis zu halten (er wollte daran erinnert werden).
+
+**Beim Veröffentlichen (erst auf sein Wort):** `KAMPAGNE2` auf `'an'` (Test anpassen); genau EIN Changelog-Eintrag mit seinem Wortlaut „Neue Kampagne: 'Die Raben vom Untersberg' mit
+neuer Karte, neuem Volk und neuen Helden“; `node telegram-bot/daten-bauen.js` und `node helge-bot/wissen-bauen.js` (Wolpi/Helge kennen Elfen, Karte und Kapitel noch nicht; Helges
+Wissensdatei enthält noch drei entfernte Funktionen); `CLAUDE.md`-Absatz „Zweite Kampagne“ auf „veröffentlicht“ stellen; vorher `git log gh/main..gh/develop -- heroes-of-chiemgau`
+ansehen. Nicht gemessen: Bergelfen als Volk auf `bgl`, 2 gegen 2 (Bad Reichenhall an Tag 15 bei 73 %).
+
 ## 6a. Freischaltung nach der Kampagne (gebaut 29.12.2026)
 
 Entscheidungen des Spielers: Abschnitt 6, Eintrag vom 28.12.2026. Gebaut in `index.html`, Tests `node tests/run.js freischaltung` (7 Tests) und `node tests/server.js freischaltung`.
