@@ -45,6 +45,8 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 
 Codex bekommt bei jedem Auftrag die passenden Bilder aus dem Spiel als Vorlage mit (Heldenporträts, Einheiten, Orte, Symbole), bei Bedarf dazu ein Bild aus diesem Ordner für Stil und Aufbau. Keine Motive, die Kapitel II–V der Kampagne verraten.
 
+**Auftragstexte aufheben** (Wunsch des Spielers, 30.12.2026): Der Text jedes neuen Promo-Auftrags kommt nach `promo/auftraege/<bildname>.txt`, mit einer Kopfzeile, welche Vorlagen mitgegeben wurden. Für die Bilder bis 12/2026 sind die Aufträge nicht erhalten – dort das alte Bild als Stilvorlage mitgeben.
+
 Stil und Prompt-Hinweise für Codex: `heroes-of-chiemgau/BILDER.md`, `heroes-of-chiemgau/tools/codex-bilder-prompt.md`, Ablauf in `heroes-of-chiemgau/MESSUNGEN.md`.
 
 ## Sticker (`sticker/`)

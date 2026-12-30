@@ -296,7 +296,7 @@ Je Volk (eigenes Team gewinnt): Bergelfen 57 %, Königreich 56 %, Horde 50 %, Gr
 
 **Offen / nicht gemessen:** gegen Menschen bzw. mit dem Menschen-Modell; andere Stufen als normal; zwei oder mehr Elfen-Spieler in Partien zu dritt/zu viert/2 gegen 2;
 ungleich große Teams (2 gegen 1, 3 gegen 1, 2 gegen 1 gegen 1) mit Elfen; einzelne Elfen-Heldinnen (ausgelost, nicht ausgewertet); Elfen gegen Elfen nur 200 Partien.
-Die Schwäche des Grabesbunds auf dieser Karte ist weiter nicht nachgestellt.
+Die Schwäche des Grabesbunds auf dieser Karte ist weiter nicht nachgestellt. Der Spieler hat die Messung so abgenommen (30.12.2026); um einen Ausgleich für den Grabesbund im Allgemeinen (nicht nur auf dieser Karte) kümmert sich eventuell eine andere Sitzung – hier nichts je Karte nachstellen.
 Aufrufe: `VOLK=elves,kingdom node tests/fairness-bgl.js 100` (und `kingdom,elves`, `OFFSET=100`), `VOLK=elves,alt,alt node tests/fairness-bgl.js 0 96`,
 `VOLK=alt,elves,alt,alt node tests/fairness-bgl.js 0 0 96`, `VOLK=alt,alt,elves,alt node tests/fairness-bgl.js 0 0 0 100`.
 
