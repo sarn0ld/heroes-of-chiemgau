@@ -1,0 +1,87 @@
+Vorlagen: p3-heldinnen.png, p3-urlaub-alt.jpg, p2-hinterm-berg-urlaub.jpg, p2-bgl-spielkarte.jpg  (p3-heldinnen = Figurenblatt der sechs Heldinnen aus img/helden mit Namen, Leo mit Rabenmaske wie im Spiel; p3-urlaub-alt = bisheriges promo/berchtesgadener-land-urlaub.jpg; p2-hinterm-berg-urlaub = promo/hinterm-berg-urlaub.jpg; p2-bgl-spielkarte = entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg). Zwei Schritte je Fassung: erst der Auftrag, dann eine Nachbesserung mit dem Ergebnis des ersten Schritts als einziger Vorlage (Schnee vom Schild, Zeigegeste).
+
+===== Fassung a =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das zweite beigefügte Bild ist das bisherige Tourismus-Plakat im Stil der 1950er Jahre zur Karte „Berchtesgadener Land“ des Browserspiels „Heroes of Chiemgau“ (das dritte Bild ist sein Geschwister-Plakat, nur als Stilvorlage). Male es NEU mit gleichem Stil (Reiseplakat der 50er, gemalt, leicht vergilbter Druck mit hellem Rand), gleicher Schrift und gleichem Aufbau: große Überschrift oben, Unterzeile im Pinselstreifen, Landschaft aus der Vogelschau, vorn die Figuren, rechts unten ein Holzschild, Fußzeilen. Hochsommer: sattes Grün, blauer Himmel, türkisgrüner See. NIRGENDS Schnee im Tal, kein Schnee und kein Eis auf dem Holzschild oder auf dem Vordergrund – nur ganz oben am Watzmann dürfen kleine Firnreste liegen.
+
+Landschaft wie im bisherigen Plakat (das vierte Bild ist die Spielkarte, Norden oben, als Anhalt): vorn/unten der schmale, fjordartige Königssee zwischen steilen Felswänden mit der kleinen Wallfahrtskirche mit roten Zwiebelkuppeln am Ufer und einem Ruderboot, links der Watzmann (markanter Doppelgipfel), in der Mitte der Ort Berchtesgaden, dahinter der Untersberg (breites Felsmassiv mit flachem Plateau, der Himmel darüber leer, KEINE Vögel), ganz hinten in der Ebene Salzburg mit der Festung auf dem Hügel und zwei weitere Salzstädte, verbunden durch Wege; ein Salzkarren und Salzfässer am Weg. Keine Ortsnamen ins Bild schreiben.
+
+Figuren: Vorn stehen statt der bisherigen namenlosen Elfen 3 HELDINNEN der Bergelfen, groß und gut erkennbar. Das erste Bild ist das Figurenblatt der Heldinnen mit Namen (Namen NICHT schreiben). Male genau diese 3 – jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; spitze Elfenohren), keine weiteren Heldinnen vom Blatt:
+- als Fremdenführerin: Lina (rotblonde Locken, Sommersprossen, rotes Kapuzengewand, grünes Schultertuch mit Edelweiß, ein dickes Lederbuch unterm Arm); sie zeigt mit ausgestrecktem Arm einladend auf See und Berge und lacht den Betrachter an
+- Fenja (klein und kräftig, sehr lange dunkelbraune Haare, tätowierte Arme, braunes Ledermieder, grüner Umhang, mit ihren zwei Katern: ein schwarz-weißer auf der Schulter, ein orange getigerter im Arm); sie winkt fröhlich mit der freien Hand
+- Zuzanne (groß, hellbrauner Pferdeschwanz mit Pony, große runde Hornbrille, Rüstung aus Leder und Rinde, Speer und runder Holzschild); sie winkt mit breitem Grinsen, den Speer lässig an die Schulter gelehnt
+Keine weiteren großen Figuren im Vordergrund; ganz klein darf oben eine Elfe auf einer weißen Eule fliegen.
+
+Texte (genau so):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Echo gratis! Rückweg nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: keine kreisenden Raben oder Vogelschwärme am Himmel, kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Liebespaare, keine Kronen, keine Männer im Vordergrund. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, keine Namen der Figuren, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = berchtesgadener-land-urlaub_a).
+
+===== Fassung a – Nachbesserung (Vorlage: Ergebnis des ersten Schritts) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das beigefügte Bild ist ein fertiges Sommer-Reiseplakat. Male es so genau wie möglich noch einmal – gleiche Figuren mit gleichen Gesichtern, Haaren und Kleidern, gleiche Landschaft, gleiche Schrift und alle Texte unverändert – mit nur zwei Änderungen:
+1. Das rote Holzschild rechts unten hat am oberen und unteren Rand einen weißen Schnee-Belag. Der muss WEG: Es ist Hochsommer. Das Schild ist ein schlichtes rot gestrichenes Holzbrett mit glatten, sauberen Holzkanten, ohne Schnee, ohne Eis, ohne Reif, ohne weißen Rand; am Pfosten wachsen ein paar Grashalme und Almblumen.
+2. Geste: die Heldin links im roten Kapuzengewand zeigt mit ausgestrecktem Arm und Zeigefinger deutlich auf den See (wie eine Fremdenführerin).
+
+Texte (genau so, unverändert):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Echo gratis! Rückweg nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Keine weiteren Wörter, keine Vögel am Himmel, kein Schnee im Tal. Deutsche Rechtschreibung, Umlaute und ß richtig, Anführungszeichen „unten und oben“. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = urlaub-nach_a).
+
+===== Fassung b =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das zweite beigefügte Bild ist das bisherige Tourismus-Plakat im Stil der 1950er Jahre zur Karte „Berchtesgadener Land“ des Browserspiels „Heroes of Chiemgau“ (das dritte Bild ist sein Geschwister-Plakat, nur als Stilvorlage). Male es NEU mit gleichem Stil (Reiseplakat der 50er, gemalt, leicht vergilbter Druck mit hellem Rand), gleicher Schrift und gleichem Aufbau: große Überschrift oben, Unterzeile im Pinselstreifen, Landschaft aus der Vogelschau, vorn die Figuren, rechts unten ein Holzschild, Fußzeilen. Hochsommer: sattes Grün, blauer Himmel, türkisgrüner See. NIRGENDS Schnee im Tal, kein Schnee und kein Eis auf dem Holzschild oder auf dem Vordergrund – nur ganz oben am Watzmann dürfen kleine Firnreste liegen.
+
+Landschaft wie im bisherigen Plakat (das vierte Bild ist die Spielkarte, Norden oben, als Anhalt): vorn/unten der schmale, fjordartige Königssee zwischen steilen Felswänden mit der kleinen Wallfahrtskirche mit roten Zwiebelkuppeln am Ufer und einem Ruderboot, links der Watzmann (markanter Doppelgipfel), in der Mitte der Ort Berchtesgaden, dahinter der Untersberg (breites Felsmassiv mit flachem Plateau, der Himmel darüber leer, KEINE Vögel), ganz hinten in der Ebene Salzburg mit der Festung auf dem Hügel und zwei weitere Salzstädte, verbunden durch Wege; ein Salzkarren und Salzfässer am Weg. Keine Ortsnamen ins Bild schreiben.
+
+Figuren: Vorn stehen statt der bisherigen namenlosen Elfen 3 HELDINNEN der Bergelfen, groß und gut erkennbar. Das erste Bild ist das Figurenblatt der Heldinnen mit Namen (Namen NICHT schreiben). Male genau diese 3 – jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; spitze Elfenohren), keine weiteren Heldinnen vom Blatt:
+- als Fremdenführerin: Leo (üppige lange blonde Locken, über den Augen eine schmale dunkle Rabenmaske wie ein schwarzer Streifen – genau wie im Porträt, die Maske MUSS zu sehen sein –, schulterfreies schwarzblaues Samtkleid mit blauer Enzian-Stickerei, Kristallanhänger und Kristallohrringe, um die Hand violetter Zauberrauch); sie zeigt mit ausgestrecktem Arm einladend auf See und Berge und lacht den Betrachter an
+- Laura (lange weißblonde Wellen, Edelweiß-Stirnreif, weißes Gewand mit goldenem Schmuck, sanftes Licht in den Händen); sie winkt freundlich
+- Loni (ernst, dunkles Haar mit langem geflochtenem Zopf, Kristall-Stirnreif, dunkelgrüne Robe mit Edelweiß-Stickerei, schwarze Handschuhe, Langbogen und Köcher); sie steht mit verschränkten Armen daneben und schaut ernst und unbeeindruckt (sie winkt als Einzige nicht), Bogen auf dem Rücken
+Keine weiteren großen Figuren im Vordergrund; ganz klein darf oben eine Elfe auf einer weißen Eule fliegen.
+
+Texte (genau so):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Echo gratis! Rückweg nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: keine kreisenden Raben oder Vogelschwärme am Himmel, kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Liebespaare, keine Kronen, keine Männer im Vordergrund. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, keine Namen der Figuren, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = berchtesgadener-land-urlaub_b).
+
+===== Fassung b – Nachbesserung (Vorlage: Ergebnis des ersten Schritts) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das beigefügte Bild ist ein fertiges Sommer-Reiseplakat. Male es so genau wie möglich noch einmal – gleiche Figuren mit gleichen Gesichtern, Haaren und Kleidern, gleiche Landschaft, gleiche Schrift und alle Texte unverändert – mit nur zwei Änderungen:
+1. Das rote Holzschild rechts unten hat am oberen und unteren Rand einen weißen Schnee-Belag. Der muss WEG: Es ist Hochsommer. Das Schild ist ein schlichtes rot gestrichenes Holzbrett mit glatten, sauberen Holzkanten, ohne Schnee, ohne Eis, ohne Reif, ohne weißen Rand; am Pfosten wachsen ein paar Grashalme und Almblumen.
+2. Geste: die Heldin in der Mitte mit der dunklen Augenmaske zeigt mit ausgestrecktem Arm und Zeigefinger deutlich auf den See (wie eine Fremdenführerin), der violette Zauberrauch entfällt dabei.
+
+Texte (genau so, unverändert):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Echo gratis! Rückweg nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Keine weiteren Wörter, keine Vögel am Himmel, kein Schnee im Tal. Deutsche Rechtschreibung, Umlaute und ß richtig, Anführungszeichen „unten und oben“. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = urlaub-nach_b).

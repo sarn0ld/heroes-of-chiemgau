@@ -1,0 +1,48 @@
+Vorlagen: p3-heldinnen.png, p3-fraktion-bergelfen-alt.jpg, p2-bergelfen-einheiten.png, p2-ort-elves.png  (p3-heldinnen = Figurenblatt der sechs Heldinnen aus img/helden mit Namen, Leo mit Rabenmaske wie im Spiel; p3-fraktion-bergelfen-alt = bisheriges promo/fraktion-bergelfen.jpg; p2-bergelfen-einheiten = Figurenblatt der sieben Grundeinheiten; p2-ort-elves = img/orte/elves)
+
+===== Fassung a =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das zweite beigefügte Bild ist das bisherige Plakat für das Volk der BERGELFEN aus dem Browserspiel „Heroes of Chiemgau“. Male es NEU mit gleichem Aufbau, gleichem gemaltem Stil, gleicher Schrift und gleichem Rahmen (Überschrift oben auf Pergament, Stadt der Bergelfen oben in der Mitte im Hintergrund, Spruchband unten, Fußzeile, Rahmen aus Zirbenzweigen und Edelweiß, Bergwald im Morgennebel, kühles Grün, Weiß und Silber) – aber im Vordergrund stehen jetzt statt der einen Zirbenschützin 4 HELDINNEN der Bergelfen, groß und gut erkennbar.
+
+Das erste Bild ist das Figurenblatt der Heldinnen mit Namen (Namen NICHT aufs Plakat schreiben). Male genau diese 4 – jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; alle mit spitzen Elfenohren), keine weiteren Heldinnen vom Blatt:
+- groß vorn in der Mitte: Leo (üppige lange blonde Locken, über den Augen eine schmale dunkle Rabenmaske wie ein schwarzer Streifen – genau wie im Porträt, die Maske MUSS zu sehen sein –, schulterfreies schwarzblaues Samtkleid mit blauer Enzian-Stickerei, Kristallanhänger und Kristallohrringe, um die Hand violetter Zauberrauch); sie mustert den Betrachter kühl von oben herab, mit spöttischem Mundwinkel, die Arme verschränkt
+- Zuzanne (groß, hellbrauner Pferdeschwanz mit Pony, große runde Hornbrille, Rüstung aus Leder und Rinde, Speer und runder Holzschild)
+- Fenja (klein und kräftig, sehr lange dunkelbraune Haare, tätowierte Arme, braunes Ledermieder, grüner Umhang, mit ihren zwei Katern: ein schwarz-weißer auf der Schulter, ein orange getigerter im Arm)
+- Lina (rotblonde Locken, Sommersprossen, rotes Kapuzengewand, grünes Schultertuch mit Edelweiß, ein dickes Lederbuch unterm Arm)
+Alle wirken abweisend-stolz und ein wenig hochnäsig: kühle, abschätzige Blicke zum Betrachter, niemand lächelt einladend, niemand winkt. Die Heldinnen überschneiden sich nicht in den Gesichtern.
+
+Das dritte Bild ist das Figurenblatt der sieben Einheiten des Volks (Namen nicht schreiben): Sie erscheinen deutlich KLEINER im Hintergrund rings um die Stadt, jede höchstens einmal (Zirbenschützin, Wetterruferin, Klingentänzerin, Mooshüter als Baumwesen, Eulenreiterin auf weißer Schnee-Eule oben in der Luft, Sternseherin, Berggeist als Felskoloss mit Geweih ganz hinten). Das vierte Bild ist die Stadt der Bergelfen.
+
+Texte (genau so):
+- Überschrift oben, groß: „Die Bergelfen suchen niemanden.“
+- Spruchband unten: „Bewirb dich trotzdem. Antwort in etwa 100 Jahren.“
+- Fußzeile: „Fraktion Bergelfen · Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: keine kreisenden Raben oder Vogelschwärme am Himmel, kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Liebespaare, keine Kronen, keine Männer im Vordergrund. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, keine Namen der Figuren, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = fraktion-bergelfen_a).
+
+===== Fassung b =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das zweite beigefügte Bild ist das bisherige Plakat für das Volk der BERGELFEN aus dem Browserspiel „Heroes of Chiemgau“. Male es NEU mit gleichem Aufbau, gleichem gemaltem Stil, gleicher Schrift und gleichem Rahmen (Überschrift oben auf Pergament, Stadt der Bergelfen oben in der Mitte im Hintergrund, Spruchband unten, Fußzeile, Rahmen aus Zirbenzweigen und Edelweiß, Bergwald im Morgennebel, kühles Grün, Weiß und Silber) – aber im Vordergrund stehen jetzt statt der einen Zirbenschützin 3 HELDINNEN der Bergelfen, groß und gut erkennbar.
+
+Das erste Bild ist das Figurenblatt der Heldinnen mit Namen (Namen NICHT aufs Plakat schreiben). Male genau diese 3 – jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; alle mit spitzen Elfenohren), keine weiteren Heldinnen vom Blatt:
+- groß vorn in der Mitte: Loni (ernst, dunkles Haar mit langem geflochtenem Zopf, Kristall-Stirnreif, dunkelgrüne Robe mit Edelweiß-Stickerei, schwarze Handschuhe, Langbogen und Köcher); sie mustert den Betrachter finster und abschätzig, die Arme verschränkt, der Bogen lehnt an der Schulter (sie zielt NICHT)
+- Leo (üppige lange blonde Locken, über den Augen eine schmale dunkle Rabenmaske wie ein schwarzer Streifen – genau wie im Porträt, die Maske MUSS zu sehen sein –, schulterfreies schwarzblaues Samtkleid mit blauer Enzian-Stickerei, Kristallanhänger und Kristallohrringe, um die Hand violetter Zauberrauch)
+- Laura (lange weißblonde Wellen, Edelweiß-Stirnreif, weißes Gewand mit goldenem Schmuck, sanftes Licht in den Händen)
+Alle wirken abweisend-stolz und ein wenig hochnäsig: kühle, abschätzige Blicke zum Betrachter, niemand lächelt einladend, niemand winkt. Die Heldinnen überschneiden sich nicht in den Gesichtern.
+
+Das dritte Bild ist das Figurenblatt der sieben Einheiten des Volks (Namen nicht schreiben): Sie erscheinen deutlich KLEINER im Hintergrund rings um die Stadt, jede höchstens einmal (Zirbenschützin, Wetterruferin, Klingentänzerin, Mooshüter als Baumwesen, Eulenreiterin auf weißer Schnee-Eule oben in der Luft, Sternseherin, Berggeist als Felskoloss mit Geweih ganz hinten). Das vierte Bild ist die Stadt der Bergelfen.
+
+Texte (genau so):
+- Überschrift oben, groß: „Die Bergelfen suchen niemanden.“
+- Spruchband unten: „Bewirb dich trotzdem. Antwort in etwa 100 Jahren.“
+- Fußzeile: „Fraktion Bergelfen · Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: keine kreisenden Raben oder Vogelschwärme am Himmel, kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Liebespaare, keine Kronen, keine Männer im Vordergrund. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, keine Namen der Figuren, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = fraktion-bergelfen_b).
