@@ -1,0 +1,27 @@
+Vorlagen: p6-lina.png, p6-fenja.png, p6-laura.png, p6-zuzanne.png, p5-steckbrief-a.jpg  (die vier Originalporträts aus img/helden einzeln; promo4/steckbriefe-bergelfen_a.jpg nur für den Aufbau) – ein Wurf, keine Nachbesserung
+
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Ein Fahndungsanschlag („Steckbrief“) für die vier Heldinnen der Kampagne „Die Raben vom Untersberg“ des Spiels „Heroes of Chiemgau“.
+
+Die Bilder 1 bis 4 sind die ORIGINALPORTRÄTS der vier Heldinnen aus dem Spiel: Bild 1 = LINA (rote Kapuze, rotblonde Locken, grünes Schultertuch, Buch), Bild 2 = FENJA (lange dunkle Haare, Tätowierungen, schwarz-weißer Kater auf der Schulter, rot getigerter Kater im Arm), Bild 3 = LAURA (lange hellblonde Wellen, Edelweiß-Stirnreif, weißes Gewand, Licht in den Händen), Bild 4 = ZUZANNE (Pferdeschwanz mit Pony, große runde Hornbrille, Speer, Rindenrüstung, Schild). Bild 5 zeigt NUR den AUFBAU des Anschlags (vergilbtes, eingerissenes Papier, mit vier rostigen Nägeln an ein dunkles Holzbrett genagelt, oben groß GESUCHT, vier Bildfelder 2×2 mit je einem Namensschild darunter, kleine Fußzeile) – von Bild 5 NUR Aufbau, Papier, Brett und Schrift übernehmen, NICHT dessen Holzschnitt-Zeichenstil und NICHT dessen Gesichter.
+
+Male den Anschlag neu: gleicher Aufbau wie Bild 5, aber in den vier Feldern stehen GEMALTE PORTRÄTS im selben Malstil wie die Originalporträts (weich gemalt, plastisch, detailreich – KEIN Holzschnitt, KEINE Strichzeichnung, KEINE Schraffur, kein Kupferstich). Jede Heldin ist DIESELBE PERSON wie auf ihrem Originalporträt und sofort wiederzuerkennen: dieselbe Gesichtsform, dieselbe Nase, dieselben Augen und Augenbrauen, dasselbe Alter, dieselbe Frisur und Haarfarbe, dieselbe Kleidung, derselbe Schmuck, dieselbe Kopfhaltung und derselbe Bildausschnitt (Brustbild) wie auf dem Original – am besten das Originalporträt so genau wie möglich übernehmen und NUR den Gesichtsausdruck wie unten ändern. Keine Verschönerung, keine Verjüngung, keine anderen Gesichter. Alle mit spitzen Elfenohren.
+
+Die vier Felder:
+- oben links LINA (wie Bild 1): schaut ÜBERRASCHT und ertappt – große, weit geöffnete Augen, hochgezogene Augenbrauen, Mund leicht geöffnet. Sonst genau wie Bild 1.
+- oben rechts FENJA (wie Bild 2): schaut NEUTRAL und gelassen, Mund geschlossen, kein Lächeln, nicht grimmig. Alle Tätowierungen (Hals, Brust, Arme) wie im Original. Ihre BEIDEN KATER (schwarz-weiß auf der Schulter, rot getigert im Arm) schauen BÖSE und grantig: zusammengekniffene Augen, finsterer Blick.
+- unten links LAURA (wie Bild 3): LÄCHELT warm wie auf dem Original, die Lippen dabei leicht geöffnet, so dass man die oberen ZÄHNE ein wenig sieht. Sonst genau wie Bild 3.
+- unten rechts ZUZANNE (wie Bild 4): ERNST und selbstsicher wie auf dem Original, mit der großen runden HORNBRILLE (Schildpatt-Muster) und dem SPEER in der Hand. Sonst genau wie Bild 4.
+
+Farbe: Die Porträts sind leicht entsättigt und warm vergilbt, wie ein alter Farbdruck auf dem vergilbten Papier – die Farben (rote Kapuze, grünes Tuch, blondes Haar, rote Katze) bleiben aber erkennbar.
+
+Texte (genau so, sonst NICHTS):
+- Überschrift ganz oben, sehr groß, dunkle fette Plakatschrift: GESUCHT
+- unter den vier Bildern jeweils nur der Name: Lina (oben links), Fenja (oben rechts), Laura (unten links), Zuzanne (unten rechts)
+- kleine Fußzeile ganz unten: Die Raben vom Untersberg · Heroes of Chiemgau
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: KEINE Sprüche, KEINE Beschreibungen, KEINE Belohnung, KEINE Geldbeträge, keine Vorwürfe, kein „tot oder lebendig“, keine Nummern, keine Stempel, keine Unterschrift, keine Raben, keine weiteren Personen außer den vier, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben. Keine weiteren Wörter, kein Blindtext. Hände mit fünf Fingern.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = steckbriefe-bergelfen_c1).
