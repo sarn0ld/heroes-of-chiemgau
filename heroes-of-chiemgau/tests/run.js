@@ -2085,6 +2085,11 @@ T('bgl: jede Aufteilung von 2, 3 und 4 Spielern in Teams startet im freien Spiel
  ok(!r.hinweis,'die Sperre „zu viert nur zwei Teams oder jeder gegen jeden“ ist noch da')},{timeout:120000});
 /* ---------- Kampagne 2 „Die Raben vom Untersberg“ (CAMP.raben; noch versteckt: nur auf der Vorschau sichtbar) ---------- */
 const CAMP_FP2={0:'2f117488',1:'13c5829e',2:'169df3ad',3:'b3a5d6c3',4:'59df7c2f',5:'a932a0c1',6:'331a3948',7:'4823dd23'};/* Fingerabdruck je gebauter Mission (wie CAMP_FP): ändert sich die Kartenerzeugung, das Raster der Karte „Berchtesgadener Land“ oder die Mission, bewusst neu prüfen und eintragen */
+T('kampagne: die Statuszeile unten ist bei jedem Kapitelstart und beim Start eines freien Spiels leer (vorher blieb der Text des letzten Tipps stehen, z. B. der Gamsbart aus dem Prolog)',async pg=>{
+ const r=await pg.evaluate(async()=>{const o=[];UI.preview=true;const leer=()=>document.getElementById('status').textContent.trim();
+  for(const c of ['raben','maibaum'])for(let i=0;i<CAMP[c].ms.length;i++){status('Rest vom letzten Kapitel · Weg: 100 BP');G=null;campStart(c,i);await sleep(60);if(leer())o.push(c+':'+i+' '+leer());closeModal()}
+  status('Rest');G=null;__start();await sleep(60);if(leer())o.push('frei '+leer());return o});
+ if(r.length)throw new Error('Statuszeile nicht geleert: '+r.join(' | '))});
 T('raben: in der Kampagnen-Auswahl und auf der Kapitelseite steht „Weiterspielen“ ganz oben und setzt das laufende Kapitel fort',async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);/* kleines iPhone */
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');const o={};UI.preview=true;const ons=()=>[...document.querySelectorAll('#modal .mlist button')].map(b=>(b.getAttribute('onclick')||'').replace(/"/g,"'"));
