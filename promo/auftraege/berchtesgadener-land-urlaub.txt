@@ -1,0 +1,44 @@
+Vorlagen: p2-hinterm-berg-urlaub.jpg, p2-bgl-spielkarte.jpg, p2-bergelfen-einheiten.png, p2-ui-bgl.png, p2-raben.png  (p2-zeitung = promo/zeitung-chiemgauer-bote.jpg, p2-fraktion-* / p2-hinterm-berg-urlaub / p2-plakat-1995 = gleichnamige Bilder aus promo/, p2-raben = img/einheiten/raben, p2-ui-bgl = img/ui/bgl, p2-ort-elves = img/orte/elves, p2-bgl-spielkarte = entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg, p2-bergelfen-einheiten = Figurenblatt der sieben Grundeinheiten aus img/einheiten mit Namen)
+
+===== Fassung a =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das erste beigefügte Bild ist ein Tourismus-Plakat im Stil der 1950er Jahre zu einer Karte des Browserspiels „Heroes of Chiemgau“. Male das GESCHWISTER-PLAKAT für die neue Karte „Berchtesgadener Land“: gleicher Stil (Reiseplakat der 50er, gemalt, leicht vergilbter Druck mit hellem Rand), gleicher Aufbau (große Überschrift oben, Unterzeile im Pinselstreifen, Landschaft aus der Vogelschau, vorn zwei winkende Figuren, rechts unten ein Holzschild mit einem trockenen Witz, Fußzeilen). Diesmal Sommer statt Winter: sattes Grün, blauer Himmel, türkisgrüner See.
+
+Das zweite Bild ist die echte Spielkarte (Norden oben) als Anhalt für die Lage; das vierte das Kartensymbol. Landschaft: vorn/unten der schmale, fjordartige Königssee zwischen steilen Felswänden mit einem kleinen Ruderboot, daneben der Watzmann (markanter Doppelgipfel mit Schneeresten), in der Mitte der Ort Berchtesgaden, dahinter der Untersberg (breites Felsmassiv mit flachem Plateau), um dessen Gipfel ein kleiner Rabenschwarm kreist (Raben wie im fünften Bild), ganz hinten in der Ebene die drei Salzstädte Salzburg (mit Festung auf dem Hügel), Bad Reichenhall und Hallein, verbunden durch Wege; ein paar Salzfässer und ein Salzkarren am Weg. Keine Ortsnamen ins Bild schreiben.
+
+Figuren (aus dem dritten Bild, dem Figurenblatt der Bergelfen, die auf dieser Karte leben; Namen nicht schreiben): Vorn winken zwei Bergelfen den Urlaubern freundlich zu: die Zirbenschützin (Bogen auf dem Rücken) und die Klingentänzerin; oben fliegt die Eulenreiterin auf ihrer weißen Eule. Irgendwo am Waldrand lugt der Mooshüter (Baumwesen) hervor.
+
+Texte (genau so):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Seeblick garantiert! Heimreise nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Rabenmaske und keine maskierten Personen, keine Liebespaare, keine Kronen. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, kein Blindtext mit erfundenen Wörtern. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = berchtesgadener-land-urlaub_a).
+
+
+===== Fassung b =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das erste beigefügte Bild ist ein Tourismus-Plakat im Stil der 1950er Jahre zu einer Karte des Browserspiels „Heroes of Chiemgau“. Male das GESCHWISTER-PLAKAT für die neue Karte „Berchtesgadener Land“: gleicher Stil (Reiseplakat der 50er, gemalt, leicht vergilbter Druck mit hellem Rand), gleicher Aufbau (große Überschrift oben, Unterzeile im Pinselstreifen, Landschaft aus der Vogelschau, vorn zwei winkende Figuren, rechts unten ein Holzschild mit einem trockenen Witz, Fußzeilen). Diesmal Sommer statt Winter: sattes Grün, blauer Himmel, türkisgrüner See.
+
+Das zweite Bild ist die echte Spielkarte (Norden oben) als Anhalt für die Lage; das vierte das Kartensymbol. Landschaft: vorn/unten der schmale, fjordartige Königssee zwischen steilen Felswänden mit einem kleinen Ruderboot, daneben der Watzmann (markanter Doppelgipfel mit Schneeresten), in der Mitte der Ort Berchtesgaden, dahinter der Untersberg (breites Felsmassiv mit flachem Plateau), um dessen Gipfel ein kleiner Rabenschwarm kreist (Raben wie im fünften Bild), ganz hinten in der Ebene die drei Salzstädte Salzburg (mit Festung auf dem Hügel), Bad Reichenhall und Hallein, verbunden durch Wege; ein paar Salzfässer und ein Salzkarren am Weg. Keine Ortsnamen ins Bild schreiben.
+
+Figuren (aus dem dritten Bild, dem Figurenblatt der Bergelfen, die auf dieser Karte leben; Namen nicht schreiben): Vorn steht die Zirbenschützin wie eine Fremdenführerin mit erhobener Hand, neben ihr die Wetterruferin mit einem kleinen Gewitterwölkchen über dem Stab; oben fliegt die Eulenreiterin auf ihrer weißen Eule. Irgendwo am Waldrand lugt der Mooshüter (Baumwesen) hervor.
+
+Texte (genau so):
+- Überschrift oben: klein „Urlaub im“, darunter sehr groß „Berchtesgadener Land“
+- Unterzeile im Pinselstreifen: „Drei Salzstädte. Zwei Gipfel. Ein See.“
+- Holzschild rechts unten: „Echo gratis! Rückweg nicht.“
+- Fußzeile: „Karte „Berchtesgadener Land“ – bis 4 Spieler“
+- ganz unten im roten Band: „Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Rabenmaske und keine maskierten Personen, keine Liebespaare, keine Kronen. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, kein Blindtext mit erfundenen Wörtern. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = berchtesgadener-land-urlaub_b).

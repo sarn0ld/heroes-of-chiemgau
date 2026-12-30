@@ -1,0 +1,40 @@
+Vorlagen: p2-fraktion-koenigreich.jpg, p2-fraktion-grabesbund.jpg, p2-fraktion-horde.jpg, p2-bergelfen-einheiten.png, p2-ort-elves.png  (p2-zeitung = promo/zeitung-chiemgauer-bote.jpg, p2-fraktion-* / p2-hinterm-berg-urlaub / p2-plakat-1995 = gleichnamige Bilder aus promo/, p2-raben = img/einheiten/raben, p2-ui-bgl = img/ui/bgl, p2-ort-elves = img/orte/elves, p2-bgl-spielkarte = entwuerfe/karte-berchtesgadener-land/bgl-spielkarte.jpg, p2-bergelfen-einheiten = Figurenblatt der sieben Grundeinheiten aus img/einheiten mit Namen)
+
+===== Fassung a =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Die ersten drei beigefügten Bilder sind eine Plakatreihe zu den Völkern des Browserspiels „Heroes of Chiemgau“ (Königreich, Grabesbund, Horde). Male das VIERTE Plakat der Reihe für das neue Volk der BERGELFEN: gleicher Aufbau (große Überschrift oben, eine Hauptfigur groß vorn in der Mitte, die übrigen sechs Einheiten ringsum, die Stadt des Volks oben in der Mitte im Hintergrund, Spruchband unten, Fußzeile ganz unten, Zierrahmen), gleicher gemalter Stil, aber mit dem eigenen Ton der Bergelfen: still, stolz, ein wenig hochnäsig; Bergwald, Zirben, Moos, Edelweiß, Morgennebel, kühles Grün, Weiß und Silber statt Blau-Weiß. Rahmen aus Zirbenzweigen und Edelweiß.
+
+Das vierte Bild ist ein Figurenblatt mit den sieben Einheiten des Volks samt Namen (die Namen NICHT aufs Plakat schreiben). Alle sieben müssen genau einmal vorkommen und wie auf dem Blatt aussehen (Gewänder grün-weiß mit Edelweiß-Stickerei, spitze Ohren): Zirbenschützin, Wetterruferin, Klingentänzerin, Mooshüter (Baumwesen aus Rinde und Moos), Eulenreiterin (auf weißer Schnee-Eule, fliegt oben), Sternseherin (alte Elfe mit silbernem Haar), Berggeist (riesiger Felskoloss mit Geweih, hinten). Das fünfte Bild ist die Stadt der Bergelfen (oben im Hintergrund).
+
+Hauptfigur vorn: die Zirbenschützin, die den Betrachter kühl und abschätzig mustert, eine Augenbraue hochgezogen, die Arme verschränkt, der Bogen lehnt an der Schulter.
+
+Texte (genau so):
+- Überschrift oben, groß: „Die Bergelfen suchen niemanden.“
+- Spruchband unten: „Bewirb dich trotzdem. Antwort in etwa 100 Jahren.“
+- Fußzeile: „Fraktion Bergelfen · Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Rabenmaske und keine maskierten Personen, keine Liebespaare, keine Kronen. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, kein Blindtext mit erfundenen Wörtern. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = fraktion-bergelfen_a).
+
+
+===== Fassung b =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Die ersten drei beigefügten Bilder sind eine Plakatreihe zu den Völkern des Browserspiels „Heroes of Chiemgau“ (Königreich, Grabesbund, Horde). Male das VIERTE Plakat der Reihe für das neue Volk der BERGELFEN: gleicher Aufbau (große Überschrift oben, eine Hauptfigur groß vorn in der Mitte, die übrigen sechs Einheiten ringsum, die Stadt des Volks oben in der Mitte im Hintergrund, Spruchband unten, Fußzeile ganz unten, Zierrahmen), gleicher gemalter Stil, aber mit dem eigenen Ton der Bergelfen: still, stolz, ein wenig hochnäsig; Bergwald, Zirben, Moos, Edelweiß, Morgennebel, kühles Grün, Weiß und Silber statt Blau-Weiß. Rahmen aus Zirbenzweigen und Edelweiß.
+
+Das vierte Bild ist ein Figurenblatt mit den sieben Einheiten des Volks samt Namen (die Namen NICHT aufs Plakat schreiben). Alle sieben müssen genau einmal vorkommen und wie auf dem Blatt aussehen (Gewänder grün-weiß mit Edelweiß-Stickerei, spitze Ohren): Zirbenschützin, Wetterruferin, Klingentänzerin, Mooshüter (Baumwesen aus Rinde und Moos), Eulenreiterin (auf weißer Schnee-Eule, fliegt oben), Sternseherin (alte Elfe mit silbernem Haar), Berggeist (riesiger Felskoloss mit Geweih, hinten). Das fünfte Bild ist die Stadt der Bergelfen (oben im Hintergrund).
+
+Hauptfigur vorn: die Zirbenschützin, die den Betrachter kühl und abschätzig mustert, einen Finger an den Lippen (Pst!), in der anderen Hand den Bogen.
+
+Texte (genau so):
+- Überschrift oben, groß: „Zu den Bergelfen? Bitte leise.“
+- Spruchband unten: „Wartezeit: etwa 300 Jahre. Moos wird gestellt.“
+- Fußzeile: „Fraktion Bergelfen · Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein schlafender Kaiser oder König, kein Thron, keine Gestalt im Inneren des Bergs, keine Rabenmaske und keine maskierten Personen, keine Liebespaare, keine Kronen. Keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“). Keine weiteren Wörter, kein Blindtext mit erfundenen Wörtern. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = fraktion-bergelfen_b).
