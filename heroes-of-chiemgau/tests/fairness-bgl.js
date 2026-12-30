@@ -9,6 +9,9 @@
 //         node tests/fairness-bgl.js auswerten <Ausgabe> …      (mehrere Läufe zusammenzählen)
 // OFFSET=<n>: Nummer der ersten Partie (bei weiteren Etappen anschließen, damit die Startort-Tausche gleich oft vorkommen).
 // SET="…": Stellschrauben für Vergleichsläufe, z. B. SET="BGL_GOLD[4].Hallein=-6000" oder andere Startorte SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']".
+// VOLK="elves,alt": Volk je Sitzplatz vorgeben (kingdom, covenant, stronghold, elves; alt = eines der drei alten Völker, alle alt-Plätze einer Partie verschieden, solange es reicht).
+//   Bergelfen bekommen eine ausgeloste Elfen-Heldin. Die Startorte wandern weiter durch die Sitzplätze; die Auswertung zeigt dann zusätzlich Siege und Stärke je Volk und Startort.
+//   Ohne VOLK bleibt alles wie bisher (Volk je Platz ausgelost aus den drei alten).
 // Ausgegeben werden Siege je Startort und Sitzplatz, Stärke sowie Städte und Minen je Startort an Tag 7, 15 und 30. Umfeld und Verlauf je Startort: tests/bgl-umfeld.js.
 // Volk und Startheld werden je Partie ausgelost (nur Königreich, Grabesbund, Horde; Helden: Freunde und Bösewichte, ohne Doppelte).
 // Jeder gegen jeden: die Startorte aus BGL_FFA wandern reihum durch alle Sitzplätze (alle Vertauschungen), damit Startort und Zugreihenfolge getrennt sind.
@@ -37,6 +40,8 @@ function auswerten(res){const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.leng
    console.log(`    dasselbe je Partie gemittelt (Anteil am Partiedurchschnitt): `+Object.keys(by).sort().map(s=>`${s} ${Math.round(mean(by[s].r)*100)} %`).join(' · '));
    if(Object.values(by).every(e=>e.t.length))console.log(`    Städte / Minen im Mittel: `+Object.keys(by).sort().map(s=>`${s} ${mean(by[s].t).toFixed(1)} / ${mean(by[s].m).toFixed(1)}`).join(' · '))}
   const gr=f=>{const m={};for(const g of a)g.start.forEach((s,i)=>{const e=m[g[f][i]]||(m[g[f][i]]=[0,0]);e[1]++;if(g.gew?g.gew.includes(i):k==='t'?g.seite&&g.seite===g.seiten[i]:g.win===i)e[0]++});return Object.entries(m).map(([x,[w,n]])=>`${x} ${w}/${n} (${Math.round(100*w/n)} %)`).join(' · ')};
+  if(a.some(g=>g.volk)){/* nur bei Läufen mit VOLK=…: Siege und Stärke je Volk und Startort (2 gegen 2 und Teams: Sieg des eigenen Teams) */const m={};for(const g of a)g.start.forEach((s,i)=>{const e=m[g.fac[i]+' in '+s]||(m[g.fac[i]+' in '+s]={w:0,n:0,r:[]});e.n++;if(g.gew?g.gew.includes(i):k==='t'?g.seite&&g.seite===g.seiten[i]:g.win===i)e.w++;if(g.str[15]){const avg=mean(g.str[15])||1;e.r.push(g.str[15][i]/avg)}});
+   console.log('  Volk je Startort (Siege; Stärke Tag 15 als Anteil am Partiedurchschnitt):');for(const x of Object.keys(m).sort())console.log(`    ${x.padEnd(34)} ${String(m[x].w).padStart(3)}/${String(m[x].n).padEnd(4)} ${pm(m[x].w,m[x].n)}   Stärke ${m[x].r.length?Math.round(mean(m[x].r)*100)+' %':'–'}`)}
   console.log('  Kontrolle Volk:  '+gr('fac'));console.log('  Kontrolle Held:  '+gr('held'))}
  const err=res.filter(g=>g.err);if(err.length)console.log('\nPARTIEFEHLER',err.slice(0,5).map(g=>g.err))}
 
@@ -44,7 +49,7 @@ if(MODE==='auswerten'){const res=[];for(const f of process.argv.slice(3))for(con
 
 const FORM=/^\d([v+]\d)+$/.test(MODE)?'T'+MODE.split(/[v+]/).map(Number).sort((a,b)=>b-a).join('+'):null;/* 2v1, 1v2, 3v1, 2+1+1 … → Schlüssel wie in BGL_TEAMS */
 const counts=MODE==='karte'?[]:FORM?[[FORM,+(process.argv[3]||0)]]:[2,3,4,'t'].map((k,i)=>[k,+(process.argv[2+i]||0)]);
-const OFF=+(process.env.OFFSET||0);const jobs=[];for(const [k,n] of counts)for(let i=0;i<n;i++)jobs.push({k,g:OFF+i});
+const VOLK=process.env.VOLK?process.env.VOLK.split(',').map(x=>x.trim()):null;const OFF=+(process.env.OFFSET||0);const jobs=[];for(const [k,n] of counts)for(let i=0;i<n;i++)jobs.push({k,g:OFF+i});
 if(jobs.length>100){console.log('Höchstens 100 Partien je Lauf');process.exit(1)}
 /* eigener kleiner Webserver wie in tests/run.js: unter file:// wirft die Kachel-Werkstatt Fehler */
 const ROOT=path.join(__dirname,'..'),MIME={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.json':'application/json','.png':'image/png'};
@@ -62,7 +67,7 @@ const srv=require('http').createServer((q,a)=>{const p=path.join(ROOT,decodeURIC
   console.log('\nSeitenfehler:',fehler.length?fehler.slice(0,5):'keine');await b.close();srv.close();return}
  async function worker(){const pg=await seite();
   while(next<jobs.length){const job=jobs[next++];const vor=fehler.length;
-   const r=await pg.evaluate(async({k,g})=>{UI.sim=true;UI.autoplay=true;
+   const r=await pg.evaluate(async({k,g,volk})=>{UI.sim=true;UI.autoplay=true;
     if(!window.__nd){window.__nd=newDay;newDay=function(){window.__nd();if([7,15,30].includes(G.day)){window.__str[G.day]=G.players.map((p,i)=>playerStr(i));window.__tw[G.day]=G.players.map((p,i)=>G.objs.filter(o=>o.type==='town'&&o.owner===i).length);window.__mi[G.day]=G.players.map((p,i)=>G.objs.filter(o=>o.type==='mine'&&o.owner===i).length)}};window.__ffa0=JSON.stringify(BGL_FFA);window.__teams0=JSON.stringify(BGL_TEAMS)}
     const TF=typeof k==='string'&&k[0]==='T'?k.slice(1):null,perms=l=>l.length<2?[l]:l.flatMap((x,i)=>perms([...l.slice(0,i),...l.slice(i+1)]).map(p=>[x,...p])),kreuz=(a,b)=>a.flatMap(x=>b.map(y=>[...x,y]));
     for(const f in BGL_TEAMS)BGL_TEAMS[f].orte=JSON.parse(window.__teams0)[f].orte;/* Stand nach SET, vor dem Ortstausch der letzten Partie */
@@ -75,6 +80,7 @@ const srv=require('http').createServer((q,a)=>{const p=path.join(ROOT,decodeURIC
      V=V.flatMap(v=>v.reduce((acc,team)=>kreuz(acc,perms(team)),[[]]));BGL_TEAMS[TF].orte=V[Math.floor(g/A.length)%V.length]}
     const n=TF?teamV.length:k==='t'?4:k,FS=['kingdom','covenant','stronghold'],mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
     const held=mix([...DEF_NAMES.ally,...DEF_NAMES.enemy].map(l=>parseName(l).n)).slice(0,n),fac=[...Array(n)].map(()=>FS[Math.floor(Math.random()*3)]);
+    if(volk){/* VOLK: Volk je Sitzplatz vorgegeben */if(volk.length!==n)throw new Error('VOLK braucht '+n+' Einträge');let alt=[];const elf=mix(FAC.elves.names.map(l=>parseName(l).n));volk.forEach((v,i)=>{if(v==='alt'){if(!alt.length)alt=mix(FS);fac[i]=alt.pop()}else{if(!FAC[v])throw new Error('unbekanntes Volk '+v);fac[i]=v;if(v==='elves')held[i]=elf.pop()||null}})}
     Object.assign(BGL_FFA,JSON.parse(window.__ffa0));
     if(!TF&&k!=='t'){const a=BGL_FFA[n];const P=perms(a);BGL_FFA[n]=P[g%P.length]}
     window.__str={};window.__tw={};window.__mi={};closeModal();A.startWith({map:'bgl',diff:'normal',players:[...Array(n)].map((_,i)=>({ai:true,fac:fac[i],hero:held[i],team:TF?teamV[i]:k==='t'?1+i%2:i+1,diff:'normal'}))});
@@ -89,7 +95,7 @@ const srv=require('http').createServer((q,a)=>{const p=path.join(ROOT,decodeURIC
      sieger=w?w.orte:'';gew=w?w.sitze:[]}
     else if(k==='t'){const t=s=>G.players.reduce((x,p,i)=>x+(seiten[i]===s?towns(i):0),0);seite=G.over&&alive.length?seiten[alive[0]]:t('Salzstädte')>t('Elfenorte')?'Salzstädte':t('Elfenorte')>t('Salzstädte')?'Elfenorte':''}
     else if(G.over&&alive.length)win=alive[0];else{const m=Math.max(...alive.map(towns)),best=alive.filter(i=>towns(i)===m);if(best.length===1)win=best[0]}
-    return {k,g,tag:G.day,over:!!G.over&&alive.length>0,start,seiten,fac:fac.map(f=>FAC[f].n),held,win,seite,...(TF?{teams:teamV,parteien,sieger,gew}:{}),str:window.__str,tw:window.__tw,mi:window.__mi,err}},job);
+    return {k,g,tag:G.day,over:!!G.over&&alive.length>0,start,seiten,fac:fac.map(f=>FAC[f].n),held,win,seite,...(TF?{teams:teamV,parteien,sieger,gew}:{}),...(volk?{volk:volk.join()}:{}),str:window.__str,tw:window.__tw,mi:window.__mi,err}},{...job,volk:VOLK});
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(200);if(fehler.length>vor)r.err=(r.err?r.err+' | ':'')+'Seite: '+fehler[vor];res.push(r);console.log('P '+JSON.stringify(r))}
   await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);

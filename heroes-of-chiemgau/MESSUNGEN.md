@@ -34,7 +34,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
-| `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe | ≈ 30–50 s je 100 |
+| `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe, `VOLK="elves,alt"` gibt das Volk je Sitzplatz vor (auch Bergelfen) | ≈ 30–50 s je 100 |
 | `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
@@ -248,6 +248,57 @@ klein und nicht gesichert (χ² 8,7 bei 3 Freiheitsgraden), bei 3 % ohnehin ohne
 - Im Mitspieler-Dialog steht für diese Karte kein Satz zu den Startorten (anders als bei „Haberer & Habsburger“ und Wasserburg) – es gibt also nichts, was jetzt falsch wäre.
   Die Kartenwahl nennt die Karte weiter „Salzstädte gegen Elfenorte rund um den Untersberg“.
 - Rohausgaben der Läufe liegen nicht im Repo.
+
+### „Berchtesgadener Land“ mit Bergelfen (30.12.2026, nur gemessen, nichts geändert; Stand `e120d30`)
+
+Frage des Spielers: Die Startorte sind nur mit Königreich, Grabesbund und Horde gemessen – wie sieht es mit Bergelfen aus? Alle Läufe höchstens 100 Partien, normal,
+Computer gegen Computer, Startorte und Startgold wie im Spiel (`BGL_FFA`, `BGL_GOLD`). Neu im Skript: `VOLK="elves,alt"` gibt das Volk je Sitzplatz vor
+(`alt` = eines der drei alten Völker, in einer Partie alle verschieden); Bergelfen bekommen eine ausgeloste Elfen-Heldin, die anderen wie bisher Freunde und
+Bösewichte. Die Startorte wandern weiter durch die Sitzplätze. Ohne `VOLK` läuft das Skript wie vorher. Kein Lauf mit Fehlern.
+
+**1 gegen 1 (Salzburg gegen Berchtesgaden), Sieganteil der Bergelfen** (je Gegner 400 Partien: je 100 mit Elfen auf Platz 1 und 2 an jedem Startort; ±7 je Startort, ±5 gesamt):
+
+| Gegner | Elfen in Salzburg | Elfen in Berchtesgaden | gesamt | Stärke der Elfen Tag 15 (Salzburg / Berchtesgaden) |
+|---|---|---|---|---|
+| Königreich | 99/200 = 50 % | 106/200 = 53 % | 205/400 = 51 % | 90 / 103 % |
+| Grabesbund | 104/200 = 52 % | 96/200 = 48 % | 200/400 = 50 % | 99 / 107 % |
+| Horde | 91/200 = 46 % | 100/200 = 50 % | 191/400 = 48 % | 90 / 104 % |
+| alle drei | 294/600 = 49 % | 302/600 = 50 % | 596/1200 = 50 % (±3) | |
+
+- Elfen gegen Elfen (200): Salzburg 113 (57 %), Berchtesgaden 86 (43 %), ±7 – nur 200 Partien; ob der Norden im Spiegelduell wirklich vorn liegt, bräuchte über 1000.
+- Vergleich, alte Völker untereinander im selben Lauf (`VOLK=alt,alt`, 200): Salzburg 48 %, Berchtesgaden 53 % (dokumentiert: 49 / 51 aus 1400);
+  je Volk Königreich 81/139 = 58 %, Horde 68/141 = 48 %, Grabesbund 51/120 = 43 % (je ±8–9, kleine Zahlen).
+- Zugreihenfolge: Elfen auf Platz 1 gewannen 283/600 (47 %), auf Platz 2 313/600 (52 %); am deutlichsten gegen die Horde (83/200 = 42 % zu 108/200 = 54 %, je ±7 – an der Grenze, nicht belegt; ohne Elfen gewann Platz 1 95/200).
+
+**Jeder gegen jeden, ein Elfen-Spieler reihum auf jedem Sitzplatz und Startort, die anderen Plätze mit alten Völkern:**
+
+| Aufstellung | Elfen gesamt | Elfen je Startort (Siege; Stärke Tag 15) | altes Volk am selben Ort (dieselben Läufe) | je Volk | Partien |
+|---|---|---|---|---|---|
+| zu dritt (fair 33 %) | 191/576 = 33 % (±4) | Bad Reichenhall 56/192 = 29 %; 98 % · Berchtesgaden 60/192 = 31 %; 97 % · Zauberwald 75/192 = 39 %; 113 % (je ±7) | 34 % · 32 % · 33 % (je 384; Stärke 100 / 94 / 102 %) | Horde 41 % · Bergelfen 33 % · Königreich 32 % · Grabesbund 25 % | 576 |
+| zu viert (fair 25 %) | 230/768 = 30 % (±3) | Bad Reichenhall 51/192 = 27 %; 110 % · Hallein 61/192 = 32 %; 113 % · Berchtesgaden 62/192 = 32 %; 119 % · Zauberwald 56/192 = 29 %; 108 % (je ±7) | 19 % · 27 % · 19 % · 26 % (je 576; Stärke 95 / 96 / 91 / 102 %) | Bergelfen 30 % · Königreich 29 % · Horde 26 % · Grabesbund 13 % | 768 |
+
+Je Startort sind es 192 Partien (knapp unter 200, ±7). Elfen je Sitzplatz zu dritt 29 / 35 / 36 %, zu viert 29 / 33 / 27 / 31 % – kein belegbarer Unterschied.
+
+**2 gegen 2 (Reichenhall + Salzburg gegen Berchtesgaden + Schöne Au), ein Elfen-Spieler reihum auf jedem Platz, 400 Partien:** Das Team mit dem Elfen gewinnt
+226/400 = 57 % (±5). Je Platz (je 100, ±10): Bad Reichenhall 50 %, Berchtesgaden 56 %, Salzburg 61 %, Schöne Au 59 %; Stärke des Elfen an Tag 15: 81 / 91 / 113 / 123 %
+(die Orte liegen auch mit alten Völkern so: Reichenhall 73–81, Berchtesgaden 86–102, Salzburg 103–113, Schöne Au 117–125 %). Salzstädte insgesamt 195/400 = 49 %.
+Je Volk (eigenes Team gewinnt): Bergelfen 57 %, Königreich 56 %, Horde 50 %, Grabesbund 37 % (je 400, ±5).
+
+**Deutung:**
+- **Die Bergelfen sind auf dieser Karte etwa so stark wie Königreich und Horde, nicht stärker.** Im 1 gegen 1 genau 50 % (1200 Partien), zu dritt genau der faire Anteil.
+  Zu viert (30 statt 25 %) und 2 gegen 2 (57 %) liegen sie über dem Soll – das Königreich aber genauso (29 % bzw. 56 %): Der Überschuss kommt vom Grabesbund,
+  der auf dieser Karte deutlich schwächer ist (13 %, 25 %, 37 %; schon am 29.12. vermerkt) und dessen Anteil sich die anderen teilen. Der Vorsprung aus dem
+  allgemeinen Duell auf dem Chiemgau (+7 Punkte) zeigt sich hier im 1 gegen 1 nicht.
+- **Am Startort hängt es nicht erkennbar.** Im 1 gegen 1 Norden 49 %, Süden 50 % (je 600). Zu dritt und zu viert liegen alle Unterschiede zwischen den Orten in der Streuung (±7);
+  am ehesten auffällig: zu dritt im Zauberwald 39 % und Stärke 113 % (altes Volk dort 33 %, 102 %), zu viert in Berchtesgaden und Bad Reichenhall mehr Siege als alte Völker dort
+  (32 und 27 % gegen je 19 %) – wobei „altes Volk dort“ zu einem Drittel der schwache Grabesbund ist.
+- In der Stärke an Tag 15 liegen die Elfen zu viert an jedem Ort über dem Durchschnitt (108–119 %), im 1 gegen 1 nicht (Salzburg 90–99 %, Berchtesgaden 103–107 %, wie die alten Völker dort: 95 / 105 %).
+
+**Offen / nicht gemessen:** gegen Menschen bzw. mit dem Menschen-Modell; andere Stufen als normal; zwei oder mehr Elfen-Spieler in Partien zu dritt/zu viert/2 gegen 2;
+ungleich große Teams (2 gegen 1, 3 gegen 1, 2 gegen 1 gegen 1) mit Elfen; einzelne Elfen-Heldinnen (ausgelost, nicht ausgewertet); Elfen gegen Elfen nur 200 Partien.
+Die Schwäche des Grabesbunds auf dieser Karte ist weiter nicht nachgestellt.
+Aufrufe: `VOLK=elves,kingdom node tests/fairness-bgl.js 100` (und `kingdom,elves`, `OFFSET=100`), `VOLK=elves,alt,alt node tests/fairness-bgl.js 0 96`,
+`VOLK=alt,elves,alt,alt node tests/fairness-bgl.js 0 0 96`, `VOLK=alt,alt,elves,alt node tests/fairness-bgl.js 0 0 0 100`.
 
 ### Menschlichere Messung (Menschen-Modell, ab 12/2026)
 
