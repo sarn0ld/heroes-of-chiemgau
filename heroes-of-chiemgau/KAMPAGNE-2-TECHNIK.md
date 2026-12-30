@@ -834,13 +834,16 @@ und alle Team-Aufstellungen der Karte „Berchtesgadener Land“ sind gebaut und
 **Entschieden am 29./30.12.2026 (nicht noch einmal fragen):** Sisis Porträt auf der Kampagnenseite bleibt; Ziel in Kapitel III bleibt mit der Wette; getrennte Verbündete bei
 2 gegen 1 gegen 1 bleiben; Rolands Porträt (Fassung a) bleibt; Durchsicht-Seite ist gelöscht; Texte der Einrichtung und der Freischaltung sind abgesegnet (siehe oben).
 
-**Offen beim Spieler:** Probespiel von Kapitel VI (stärkere Posten, offenes Berchtesgaden) und Finale (Wache am Nordsteig, Stefan reitet am selben Tag, Niederlage erst ohne Helden);
-sein Versuch, in Kapitel V Bad Reichenhall um jeden Preis zu halten (er wollte daran erinnert werden).
+**Läuft außerdem (zweiter Subagent, nur Messung):** Karte `bgl` mit Bergelfen als Volk (1 gegen 1, zu dritt, zu viert, 2 gegen 2), Ergebnis kommt als Abschnitt in `MESSUNGEN.md` – nichts nachstellen, dem Spieler berichten.
+
+**Vom Spieler erledigt/entschieden (30.12.2026):** Bad Reichenhall in Kapitel V lässt sich nicht halten – „das passt so“; dass Bad Reichenhall im 2 gegen 2 schwächer ist, ist in Ordnung.
+
+**Offen beim Spieler:** Probespiel von Kapitel VI (stärkere Posten, offenes Berchtesgaden) und Finale (Wache am Nordsteig, Stefan reitet am selben Tag, Niederlage erst ohne Helden).
 
 **Beim Veröffentlichen (erst auf sein Wort):** `KAMPAGNE2` auf `'an'` (Test anpassen); genau EIN Changelog-Eintrag mit seinem Wortlaut „Neue Kampagne: 'Die Raben vom Untersberg' mit
 neuer Karte, neuem Volk und neuen Helden“; `node telegram-bot/daten-bauen.js` und `node helge-bot/wissen-bauen.js` (Wolpi/Helge kennen Elfen, Karte und Kapitel noch nicht; Helges
 Wissensdatei enthält noch drei entfernte Funktionen); `CLAUDE.md`-Absatz „Zweite Kampagne“ auf „veröffentlicht“ stellen; vorher `git log gh/main..gh/develop -- heroes-of-chiemgau`
-ansehen. Nicht gemessen: Bergelfen als Volk auf `bgl`, 2 gegen 2 (Bad Reichenhall an Tag 15 bei 73 %).
+ansehen. 
 
 ## 6a. Freischaltung nach der Kampagne (gebaut 29.12.2026)
 
