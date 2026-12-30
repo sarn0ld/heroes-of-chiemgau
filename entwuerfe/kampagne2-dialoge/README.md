@@ -9,7 +9,4 @@
 
 ## Durchsicht aller Dialoge mit Bild (29.12.2026)
 
-- `durchsicht/` – Aufnahme-Skript `aufnehmen.js`, Seite `index.html`, eigene `README.md`. Die Ausgabe (232 Bilder, `daten.json`) liegt nicht im Repo, sondern wird mit dem Skript
-  neu erzeugt.
-- Artefakt (nur für den Spieler): https://claude.ai/artifact/1aV1fPwSuriJJrbZhdU71r, Kennung `04acce9b-49b1-4482-af19-b1474c54dc81`. Haken und Kommentare liegen in seiner
-  Datenbank, Sammlung `durchsicht` (Dokument je Eintrag: `id`, `ok`, `n` = Kommentar, `t`). Eintrags-ids: `k<kapitel>-<ereignis>-<schritt>`.
+Erledigt: Der Spieler hat alle 260 Einträge durchgesehen (34 Kommentare, eingearbeitet am 29./30.12.2026, siehe `heroes-of-chiemgau/KAMPAGNE-2-TECHNIK.md`). Seite und Aufnahme-Skript sind auf seinen Wunsch gelöscht; das Skript steht in der Versionsgeschichte (Commit `c9ac978`).
