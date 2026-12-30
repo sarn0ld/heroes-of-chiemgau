@@ -1,0 +1,72 @@
+Vorlagen: p4-vier.png, p4-kaiser.png, dazu Fassung a p4-schulwandtafel-ungeheuer.jpg, Fassung b p4-plakat-1995.jpg  (p4-kaiser = Ausschnitt img/kampagne/raben-schlaf nur mit dem Kaiser, img/helden/der-kaiser, Ausschnitt img/kampagne/raben-berg; die beiden anderen = Promo-Bilder als Stilvorlage)
+
+===== Fassung a =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Ankündigungsbild für die neue Kampagne „Die Raben vom Untersberg“ des Browserspiels „Heroes of Chiemgau“: gestaltet wie eine Seite aus einem ALTEN SAGENBUCH um 1900 – fein kolorierte Buchillustration (Federzeichnung mit zarter Aquarellfarbe) auf vergilbtem Papier, ringsum ein reich verzierter Zierrahmen aus Zirbenzweigen, Edelweiß und Flechtband, Titel in alter Buchschrift mit verzierter Initiale. Das dritte Bild (eine alte Schautafel des Spiels) zeigt die Anmutung von Papier, Schrift und Zeichnung; nur den Stil übernehmen, nicht den Inhalt.
+
+Oben: der UNTERSBERG im Querschnitt (breites Kalksteinmassiv mit Hochfläche und Zirbenwald an den Hängen, wie im zweiten Bild rechts) – der Berg ist aufgeschnitten wie in einer Schautafel, man blickt in eine Höhle im Inneren: Dort schläft der alte KAISER (zweites Bild: sehr langer weißblonder Bart, zerzaustes helles Haar, schmaler goldener Stirnreif statt Krone, weinroter Mantel mit goldener Borte und runder Goldfibel, beiges Untergewand) sitzend an einem runden Steintisch aus rötlichem Marmor, den Kopf auf den Arm gelegt, friedlich; sein Bart ist lang gewachsen und windet sich mehrfach rund um den Tisch; Kerzen brennen. Um den Gipfel ziehen RABEN ruhig und friedlich ihre Kreise (etwa ein Dutzend, gemächlich, nicht bedrohlich, heller Himmel).
+Unten: die vier Heldinnen der Bergelfen als Wächterinnen am Fuß des Bergs, vor Zirben, ruhig und wachsam, dem Betrachter zugewandt. Lina legt den Zeigefinger an die Lippen („Pst!“-Geste, das Wort NICHT schreiben) und schaut verschwörerisch; Zuzanne hält Wache mit Speer; Fenja mit ihren Katern; Laura mit sanftem Licht in der Hand.
+
+Das erste beigefügte Bild ist das Figurenblatt der vier Heldinnen der Bergelfen mit Namen. Jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; alle mit spitzen Elfenohren):
+- Lina (rotblonde Locken, Sommersprossen, rotes Kapuzengewand, grünes Schultertuch mit Edelweiß, ein dickes Lederbuch unterm Arm)
+- Fenja (klein und kräftig, deutlich kleiner als die anderen, sehr lange dunkelbraune Haare, tätowierte Arme und Hals, braunes Ledermieder, grüner Umhang, mit ihren zwei Katern: ein schwarz-weißer auf der Schulter, ein orange getigerter im Arm)
+- Laura (lange weißblonde Wellen, Edelweiß-Stirnreif, weißes Gewand mit goldenem Schmuck)
+- Zuzanne (die Größte, hellbrauner Pferdeschwanz mit Pony, große runde Hornbrille, Rüstung aus Leder und Rinde, Speer und runder Holzschild)
+Namen NICHT aufs Bild schreiben.
+
+Texte (genau so):
+- Titel oben, groß: „Die Raben vom Untersberg“
+- Zeile: „Solange die Raben fliegen, schläft er.“
+- darunter: „Sorgen wir dafür, dass es so bleibt.“
+- Fußzeile unten: „Die neue Kampagne · Heroes of Chiemgau“
+Der Titel oben im Rahmen, die beiden Zeilen zwischen Bergbild und Heldinnen oder unter den Heldinnen wie eine Bildunterschrift, die Fußzeile klein ganz unten.
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein Knappe, keine weiteren Personen im Berg, keine Hand mit Fläschchen, kein Gift, kein Holzfäller, die Raben wirken NICHT bedrohlich (kein Gewitter, kein düsterer Schwarm), der Kaiser ist NICHT wach, kein Thron, keine weiteren Heldinnen oder Elfenfrauen außer den vier, keine Frau mit Maske, keine Könige, keine Kronen, keine Liebespaare, keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“ nur dort, wo sie oben im Text stehen – die Anführungszeichen um die Vorgaben selbst NICHT mitschreiben). Keine weiteren Wörter, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = sage-vom-untersberg_a).
+
+===== Fassung b =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Ankündigungsplakat für die neue Kampagne „Die Raben vom Untersberg“ des Browserspiels „Heroes of Chiemgau“: ein FARBIGES, kräftig gemaltes Sagenplakat im detailreichen Stil eines Fantasy-Spieleplakats, warmes Abendlicht am Himmel, im Berginneren goldenes Kerzenlicht, unten kühles Waldgrün. Das dritte Bild (ein älteres Plakat des Spiels) zeigt den Malstil; nur den Stil übernehmen, nicht Inhalt, Figuren oder Schrift.
+
+Oben: der UNTERSBERG im Querschnitt (breites Kalksteinmassiv mit Hochfläche und Zirbenwald an den Hängen, wie im zweiten Bild rechts) – der Berg ist aufgeschnitten wie in einer Schautafel, man blickt in eine Höhle im Inneren: Dort schläft der alte KAISER (zweites Bild: sehr langer weißblonder Bart, zerzaustes helles Haar, schmaler goldener Stirnreif statt Krone, weinroter Mantel mit goldener Borte und runder Goldfibel, beiges Untergewand) sitzend an einem runden Steintisch aus rötlichem Marmor, den Kopf auf den Arm gelegt, friedlich; sein Bart ist lang gewachsen und windet sich mehrfach rund um den Tisch; Kerzen brennen. Um den Gipfel ziehen RABEN ruhig und friedlich ihre Kreise (etwa ein Dutzend, gemächlich, nicht bedrohlich, heller Himmel).
+Unten: die vier Heldinnen der Bergelfen als Wächterinnen am Fuß des Bergs, vor Zirben, ruhig und wachsam, dem Betrachter zugewandt. Lina legt den Zeigefinger an die Lippen („Pst!“-Geste, das Wort NICHT schreiben) und schaut verschwörerisch; Zuzanne hält Wache mit Speer; Fenja mit ihren Katern; Laura mit sanftem Licht in der Hand.
+
+Das erste beigefügte Bild ist das Figurenblatt der vier Heldinnen der Bergelfen mit Namen. Jede muss ihrem Porträt klar ähneln (Gesicht, Haare, Kleidung, Farben; alle mit spitzen Elfenohren):
+- Lina (rotblonde Locken, Sommersprossen, rotes Kapuzengewand, grünes Schultertuch mit Edelweiß, ein dickes Lederbuch unterm Arm)
+- Fenja (klein und kräftig, deutlich kleiner als die anderen, sehr lange dunkelbraune Haare, tätowierte Arme und Hals, braunes Ledermieder, grüner Umhang, mit ihren zwei Katern: ein schwarz-weißer auf der Schulter, ein orange getigerter im Arm)
+- Laura (lange weißblonde Wellen, Edelweiß-Stirnreif, weißes Gewand mit goldenem Schmuck)
+- Zuzanne (die Größte, hellbrauner Pferdeschwanz mit Pony, große runde Hornbrille, Rüstung aus Leder und Rinde, Speer und runder Holzschild)
+Die Heldinnen groß im unteren Drittel, die Gesichter überschneiden sich nicht. Namen NICHT aufs Plakat schreiben.
+
+Texte (genau so):
+- Titel oben, groß: „Die Raben vom Untersberg“
+- Zeile: „Solange die Raben fliegen, schläft er.“
+- darunter: „Sorgen wir dafür, dass es so bleibt.“
+- Fußzeile unten: „Die neue Kampagne · Heroes of Chiemgau“
+Der Titel groß oben, die beiden Zeilen auf einem Spruchband zwischen Berg und Heldinnen, die Fußzeile klein ganz unten.
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein Knappe, keine weiteren Personen im Berg, keine Hand mit Fläschchen, kein Gift, kein Holzfäller, die Raben wirken NICHT bedrohlich (kein Gewitter, kein düsterer Schwarm), der Kaiser ist NICHT wach, kein Thron, keine weiteren Heldinnen oder Elfenfrauen außer den vier, keine Frau mit Maske, keine Könige, keine Kronen, keine Liebespaare, keine Namen echter Firmen oder Marken, keine Logos, keine Wasserzeichen.
+Schrift: Nur die oben genannten Texte, genau so geschrieben (deutsche Rechtschreibung, Umlaute ä ö ü und ß richtig, Anführungszeichen „unten und oben“ nur dort, wo sie oben im Text stehen – die Anführungszeichen um die Vorgaben selbst NICHT mitschreiben). Keine weiteren Wörter, kein Blindtext. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = sage-vom-untersberg_b).
+
+===== Fassung b, Nachbesserung (abgegeben als _b; Vorlagen: erster Wurf von b, p4-vier.png, p4-kaiser.png) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das erste beigefügte Bild ist ein fast fertiges Plakat. Male es NEU mit gleichem Stil, gleichen Farben, gleicher Schrift, gleichen Texten an gleicher Stelle und den gleichen vier Heldinnen unten (unverändert in Aussehen, Reihenfolge und Haltung; das zweite Bild ist ihr Figurenblatt, das dritte zeigt den Kaiser) – ändere nur den oberen Teil:
+- Der Untersberg ist als echter QUERSCHNITT zu sehen: Der Kaiser sitzt deutlich kleiner als bisher GANZ IM INNEREN des Bergs in einer einzigen großen, von Kerzen erhellten Höhle (er ragt nicht mehr über den Berg hinaus, über ihm ist Fels und darüber die Hochfläche mit Wald), schlafend am runden Steintisch aus rötlichem Marmor, den Kopf auf dem Arm.
+- Sein langer weißblonder Bart hängt vom Tisch herab und ist gut sichtbar mehrmals RUND UM DEN TISCH gewickelt (um Tischplatte und Tischfuß herum, wie ein aufgewickeltes Seil).
+- Um den Gipfel kreisen weiter ruhig und friedlich etwa ein Dutzend Raben am Abendhimmel.
+
+Texte (genau so wie im ersten Bild, sonst nichts):
+- Titel oben, groß: „Die Raben vom Untersberg“
+- Spruchband: „Solange die Raben fliegen, schläft er.“ und darunter „Sorgen wir dafür, dass es so bleibt.“
+- Fußzeile unten: „Die neue Kampagne · Heroes of Chiemgau“
+
+Wichtig – das darf NICHT zu sehen oder zu lesen sein: kein Knappe, keine weiteren Personen im Berg, kein Gift, kein Holzfäller, keine bedrohlichen Raben, der Kaiser ist NICHT wach, kein Thron, keine Krone (nur der schmale goldene Stirnreif), keine weiteren Heldinnen, keine Namen der Figuren, keine Marken, Logos oder Wasserzeichen. Deutsche Rechtschreibung mit Umlauten, keine weiteren Wörter. Hände mit fünf Fingern, saubere Gesichter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = sage-vom-untersberg_b2).
