@@ -800,10 +800,10 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
     Erzähldialogen (deren Hintergrund ist durchsichtig, nicht abgedunkelt). Betrifft die drei `kzauber`-Dialoge des Finales; alle anderen bleiben wie bisher.
   - *Kapitel VI, Berchtesgaden offen (Entscheidung des Spielers):* kein `zu` mehr, der Missionstext „hier herrscht jetzt der Kaiser“ ist entfallen. Wer die Stadt antippt,
     bekommt die gewöhnliche Kampffrage („Die Garnison verteidigt die Stadt von Der Kaiser. Stärke: tödlich“; 240 Ritter + 160 Schützen des Berges, Stärke rund 172 700 gegen
-    Davids rund 6 800 am Start). Die Partei des Kaisers bleibt `idle`. Fällt die Stadt doch, scheidet die Partei des Kaisers aus, das Kapitel läuft weiter (kein `elim`), und in
-    der Stadt greift `ohneAnwerben` („Hier wird nichts angeworben und nichts gebaut.“). `CAMP_FP2[6]` unverändert (`zu` steht nicht im Fingerabdruck).
+    Davids rund 6 800 am Start). Die Partei des Kaisers bleibt `idle`. Fällt die Stadt doch, scheidet die Partei des Kaisers aus, das Kapitel läuft weiter (kein `elim`); die Stadt
+    öffnet sich dann wie jede andere (`ohneAnwerben` ist seit 30.12.2026 entfernt, siehe Nacharbeit unten). `CAMP_FP2[6]` unverändert (`zu` steht nicht im Fingerabdruck).
   - *Finale, verloren erst ohne Stadt und ohne Helden (Entscheidung des Spielers):* das Ereignis `verloren` (`on:'day'`, `keineStadt`, `lose`) ist entfernt; der Satz des Knappen
-    („Die Elfenorte sind gefallen. …“, unverändert) ist jetzt `loseSay` des Kapitels – `campEnd` zeigt ihn einmal vor dem Niederlage-Bildschirm, wenn `campCheckEnd` das Ende
+    (seit 30.12.2026 „Die Bergelfen sind gefallen. …“) ist jetzt `loseSay` des Kapitels – `campEnd` zeigt ihn einmal vor dem Niederlage-Bildschirm, wenn `campCheckEnd` das Ende
     feststellt (kein Held und keine Stadt mehr). Die Bedingung `keineStadt` gibt es im Motor weiter, sie wird von keinem Kapitel mehr benutzt.
   - *Fehler behoben:* Im Prolog stand beim Antippen von Hallein „Stadt von Sisi“ (`allyOwner` nahm den Starthelden der Partei). Trägt die Partei im Kapitel einen eigenen
     Namen (`pl[i].name`: „Unbekannter Auftraggeber“, in Kapitel V „Die Bergelfen“), steht jetzt der da.
@@ -813,6 +813,28 @@ Fingerabdrücke `CAMP_FP2`. Bilder des Ablaufs am Handy macht man mit einem klei
   - *Tests:* `raben: kleines iPhone … Endbildschirme …` (auch Safari nachgeahmt), `raben: Finale – die Bilder des Knappen …`, `raben: Kapitel VI – Berchtesgaden ist offen …`,
     `raben: Prolog – die Stadt des Auftraggebers …`; der Finale-Test prüft „verloren erst ohne Stadt und ohne Helden“.
   - `entwuerfe/kampagne2-dialoge/durchsicht/aufnehmen.js`: Eintrag `7:verloren` entfernt (der Satz läuft dort jetzt über `loseSay`, „Nach der Niederlage“); nicht neu aufgenommen.
+- **Nacharbeit zur Durchsicht, 30.12.2026 (Entscheidungen des Spielers):**
+  - *Endbildschirme:* `endGleich:1` steht nicht mehr an der Kampagne, sondern nur an Kapitel III, VI und am Finale (`campEndPics` fragt `campM().endGleich`). Prolog, I, II, IV und V
+    sehen wieder aus wie vor dem 29.12. (Hauptheld groß, weitere eigene Helden klein davor – „bei Sisi hat es gut so ausgeschaut“). Das Siegbild des Finales (`winPic`) bleibt.
+  - *Zauber-Bilder im Kaiserkampf mittig:* steht der Erzähler mit Bild vor einem angezeigten Kampf, bekommt `#modal` zusätzlich die Klasse `saymitte` (Fenster in der
+    Bildschirmmitte, ohne den Abstand zur Leiste). Betrifft nur die drei `kzauber`-Dialoge; `closeModal` nimmt die Klasse wieder weg. Gemessen 390×760: oben/unten je 139–161 px,
+    375×635: je 95–117 px, „Weiter“ im Bild.
+  - *König Watzmann und Lazarus Gitschner im freien Spiel:* nach der Freischaltung (`elfenFrei()`) genau dort wählbar, wo auch die Bösewichte und die Österreicher stehen – im
+    Mitspieler-Dialog (`heroOpts`, für Mensch und Computer) und online bei „wählt selbst“ (`pickDialog`), je als eigene Gruppe **„Sagengestalten“** hinter „Bergelfen“. In der
+    eigenen Heldenwahl (`ngHero`) stehen sie nicht – dort stehen auch die Bösewichte nicht. Volk: Held und Volk bleiben unabhängig; steht die Fraktion auf „automatisch“, werden
+    es die Bergelfen (`sagenName` in `elfH`, wie bei den Elfen-Heldinnen). Weitere Helden der Partei: `sagenListe()` = die andere Sagengestalt, dann die Bergelfen
+    (`listOf` in `genWorld`, `applyPick`); `FAC.elves.names` ist unverändert, kein ausgeloster Computer und keine Taverne des freien Spiels bekommt die beiden von selbst
+    (die rechte Tavernenseite des freien Spiels zeigt weiter nur Freunde, Bösewichte, Österreicher). Punkte wie bisher je 3 (Test `raben: … Punkte der Sagengestalten`).
+  - *Kapitel VI, Knopf „Stadt“:* in der zweiten Kampagne (`stadtGrau:1` an `CAMP.raben`, `actBtns`) ist der Knopf ausgegraut, solange dem Spieler keine Stadt gehört; die
+    Meldung „Hier wird nichts angeworben und nichts gebaut.“ gibt es nicht mehr. **`ohneAnwerben` und `campSperre` sind vollständig entfernt** (Schalter an Kapitel VI, Funktion,
+    Auswertungen in `openTown`, `A.townBtn`, `A.build`/`recruit`/`hire`, `visitTown`, `nextBuildTown`, `nextTarget`, `actBtns`, `aiTownTurn`): Der Spieler hat in Kapitel VI keine
+    Stadt, Zauberwald und Schöne Au sind neutral und zu (`zu`), Berchtesgaden ist rechnerisch nicht zu erobern – fiele es doch, öffnet es sich wie jede Stadt (bauen, anwerben),
+    das Kapitel läuft weiter. `CAMP_FP2` unverändert. Erste Kampagne, Tutorial und freies Spiel: Knopf wie bisher (kein `stadtGrau`).
+  - *Finale, Abschlusssatz der Niederlage (`loseSay`), Wortlaut des Spielers:* „Die Bergelfen sind gefallen. Jetzt ist niemand mehr da, der ihn einschläfern könnte.“
+  - *Tests:* `raben: kleines iPhone … Endbildschirme …` (jetzt auch IV, V, II mit drei Helden: kein Raster), `raben: Finale – die Bilder des Knappen …` (mittig, 390×760 und
+    375×635), `raben: Kapitel VI – Berchtesgaden ist offen …` (Knopf grau, keine Meldung, eroberte Stadt öffnet sich), `freischaltung: Sagengestalten …`.
+  - *Im echten Ablauf nachgesehen (Handy-Format, Tipps):* Kaiserkampf mit den drei Zaubern in beiden Größen; Kapitel VI: Knopf grau, Tipp ohne Wirkung, nach (erzwungener)
+    Eroberung öffnet der Knopf Berchtesgaden und ein Gebäude lässt sich bauen; freies Spiel über die Einrichtung mit König Watzmann und Lazarus Gitschner als Computer, fünf Tage.
 
 ## 6·Ü. Übergabe – Stand 30.12.2026 (zuerst lesen)
 
