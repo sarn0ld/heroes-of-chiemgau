@@ -23,6 +23,7 @@ export const TIPPS={
   {t:'In Gars kann man ab Tag 8 Truppen und Helden anheuern. Vorher ist dort niemand.',s:/gars|anheuer|kaufen|truppen/i}]},
 4:{n:'Des Abtes Segen',wer:'der Abt',l:[
   {t:'Es zählen nur die Wipfel und der Hochfelln. Julis Stadt muss man nicht erobern.',s:/wasserburg|stadt|ziel|wipfel|hochfelln/i},
+  {t:'Pro Tipp: Gleich in den ersten Tagen in der Taverne Helden anheuern, jeder bringt eine kleine Truppe mit. Die Truppen alle dem Abt geben, dann ist er viel früher stark genug für die Wächter.',s:/truppen|armee|anheuer|taverne|(?:mehr|viele|weitere|neue|andere) helden|schwach/i},
   {t:'Der Wächter in Eggstätt ist schwächer als der in Amerang. Also mit Eggstätt anfangen.',s:/wächter|graf|julebär|eggstätt|amerang|wipfel|zuerst/i},
   {t:'Juli wird schnell stark. Entweder früh stellen, solange er klein ist, oder ihm aus dem Weg gehen.',s:/juli|stark|schlag|besieg/i},
   {t:'Hat Juli in Kapitel 1 Diplomatie gelernt, laufen ihm hier viele Kreaturen zu. Dann besonders früh handeln.',s:/juli|warum|wieso|diplomatie|stark/i},
@@ -103,4 +104,4 @@ export function tippFrage(q,letzt,jetzt){q=String(q||'').trim();const frisch=let
   /* genauer gefragt („Warum ist Stefan so stark?“): das Passende zuerst, auch wenn es schon einmal kam */
   const genau=/warum|wieso|weshalb/i.test(q)?T.l.findIndex(x=>/warum/.test(x.s.source)&&x.s.test(q)):-1;
   const w=[...(genau>=0?[genau]:[]),...offen.filter(i=>i!==genau).sort((a,b)=>mehr?a-b:passt(b)-passt(a)||a-b)].slice(0,2),z=[...new Set([...war,...w])],rest=T.l.length-z.length;
-  return {k,z,h:'Tipps zu Kapitel '+k+' „'+T.n+'“ der Kampagne (man spielt '+T.wer+'). Gib genau diese weiter, in deinen Worten, in höchstens drei kurzen Sätzen: '+w.map(i=>'• '+T.l[i].t).join(' ')+' Erfinde keine weiteren Tipps, Zahlen oder Orte und verrate nichts von der Geschichte.'+(rest>0?' Du hast noch mehr auf Lager: Deute am Ende kurz an, dass man nachfragen kann.':'')}}
+  return {k,z,h:'Tipps zu Kapitel '+k+' „'+T.n+'“ der Kampagne (man spielt '+T.wer+'). Gib genau diese weiter, in deinen Worten, in höchstens drei kurzen Sätzen: '+w.map(i=>'• '+T.l[i].t).join(' ')+(w.some(i=>T.l[i].t.startsWith('Pro Tipp:'))?' Die Worte „Pro Tipp:“ bleiben vor diesem Tipp stehen.':'')+' Erfinde keine weiteren Tipps, Zahlen oder Orte und verrate nichts von der Geschichte.'+(rest>0?' Du hast noch mehr auf Lager: Deute am Ende kurz an, dass man nachfragen kann.':'')}}
