@@ -941,3 +941,13 @@ acht Welten mit fester Zufallsfolge gleich; 15 absichtlich eingebaute Fehler fin
 - Kapitel II: Frist 15 Tage und Julis Stärke nach dem Probespiel; der Satz des Knappen bei abgelaufener Frist ist neu („Das Heer der Gräfin ist da. Am Abend steht am Untersberg kein Baum mehr, und kein Rabe ist geblieben.“). Bischofswiesen darf Lina einnehmen – recht so?
 - ~~Freischaltung der Bergelfen online~~ beantwortet (28.12.2026) und gebaut: je Gerät; freigeschaltet sein muss nur, wer Elfen oder die Karte auswählt (Abschnitt 6a). Offen: Wortlaut der Zeile unter dem Siegbild.
 - Soll die zweite Kampagne erst nach der ersten wählbar sein? (Vorschlag: nein, frei wählbar.)
+
+## Paladine weichen Kreaturen nicht aus (31.12.2026)
+
+Wunsch des Spielers (in Kapitel V): „Die Paladine sollen auch neutralen Kreaturen auf der Karte nicht ausweichen. Was in ihrem Weg liegt, wird angegriffen.“
+`campBefehlZug` (Befehle mit Ziel-Städten, also Kapitel V und Turpin im Finale; nicht `jagd`) fragt nach dem Helden am Weg jetzt `campWegKreatur(h,ziel,P)`:
+der Weg wird einmal ohne Kreaturen gerechnet (`findPaths(h,meet,ohneMon)` – Kreaturen und ihre Sperrfelder zählen nicht); die erste erreichbare Kreatur auf
+diesem Weg oder direkt daneben wird angegriffen, danach geht es weiter. Vorher umgingen die Paladine jede Kreatur (Roland nach Salzburg 3318 statt 2961
+Wegpunkte, Olivier nach Berchtesgaden 4109 statt 1583). Am Weg der ersten Welle liegen nur kleine Trupps (10 Höhlenbären, 8 Ork-Axtwerfer, 18 Wolpertinger).
+Test in „Kapitel V“ (`wegKreatur`, schlägt auf dem alten Stand an). Vergleich vorher/nachher: `SET="campWegKreatur=function(){return -1}"` stellt das alte Verhalten her.
+

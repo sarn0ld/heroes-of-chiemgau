@@ -2071,12 +2071,12 @@ function tcost(h,i){const c=TER[G.terr[i]].cost,l=skl(h,'pfadfinder');return c>1
 function stepCost(from,to,h){const fx=from%G.W,fy=(from/G.W)|0,tx=to%G.W,ty=(to/G.W)|0;return tcost(h,to)*((fx!==tx&&fy!==ty)?1.414:1)}
 /* Beim Heldenwechsel und beim Tippen fragen mehrere Stellen direkt nacheinander denselben Weg ab (Plan wiederherstellen, „reicht die Bewegung?“). Das Ergebnis gilt bis zum Ende des laufenden Aufrufs weiter (danach verworfen) – nur für Menschen, nicht in Simulationen. Gigantische Karte am Galaxy: 13–21 ms je Suche (12/2026) */
 let _fpC=null;
-function findPaths(h,meet){
- const fk=!UI.sim&&isHuman(h.owner)?h.id+','+h.x+','+h.y+','+(meet?1:0)+','+h.owner+','+G.objs.length+','+G.heroes.length+','+UI.fogv:null;if(fk&&_fpC&&_fpC.k===fk&&_fpC.g===G)return _fpC.P;
+function findPaths(h,meet,ohneMon){/* ohneMon: Kreaturen zählen nicht als Hindernis (wo ginge er, wenn nichts im Weg stünde?) */
+ const fk=!ohneMon&&!UI.sim&&isHuman(h.owner)?h.id+','+h.x+','+h.y+','+(meet?1:0)+','+h.owner+','+G.objs.length+','+G.heroes.length+','+UI.fogv:null;if(fk&&_fpC&&_fpC.k===fk&&_fpC.g===G)return _fpC.P;
  const W=G.W,N=W*G.H,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),occ=new Int8Array(N);
- for(const o of G.objs)occ[idx(o.x,o.y)]=o.type==='mon'?4:1;
+ for(const o of G.objs){if(ohneMon&&o.type==='mon')continue;occ[idx(o.x,o.y)]=o.type==='mon'?4:1}
  for(const o of G.heroes)if(o!==h)occ[idx(o.x,o.y)]=o.owner===h.owner?2:3;
- const z=zocMap(),fog=isHuman(h.owner)?G.fog[h.owner]:null,s=idx(h.x,h.y),hp=new Heap();
+ const z=ohneMon?new Int32Array(N).fill(-1):zocMap(),fog=isHuman(h.owner)?G.fog[h.owner]:null,s=idx(h.x,h.y),hp=new Heap();
  let zb=null;{const M0=G.camp&&campM(),zz=M0&&M0.aiZone&&M0.aiZone[h.owner];if(zz&&!isHuman(h.owner)){const ox=M0.rect?M0.rect[0]:0,oy=M0.rect?M0.rect[1]:0;zb=[zz[0]-ox,zz[1]-oy,zz[2]-ox,zz[3]-oy];if(h.x<zb[0]||h.y<zb[1]||h.x>zb[2]||h.y>zb[3])zb=null/* steht er schon draußen, darf er zurück */}}/* Kampagne 2: wer sein Gebiet nicht verlässt (aiZone), geht auch auf dem Weg zu einem Ziel im Gebiet nicht hinaus – Loni stand so einmal eine Reihe außerhalb des Bannwalds (selten, 12/2026) */
  dist[s]=0;hp.push(0,s);
  while(hp.size){const [d,u]=hp.pop();if(d>dist[u])continue;if(u!==s&&occ[u])continue;const zo=u!==s&&z[u]>=0;const ux=u%W,uy=(u/W)|0;
@@ -4511,6 +4511,8 @@ async function campJagdZug(h){for(let n=0;n<8&&G.heroes.includes(h)&&!G.over;n++
   if(ziel<0){const m=G.objs.filter(o=>o.type==='mon'&&ok(idx(o.x,o.y))).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(m)ziel=idx(m.x,m.y)}
   if(ziel<0){const f=zs.find(e=>ok(idx(e.x,e.y)));if(f)ziel=idx(f.x,f.y)}
   if(ziel<0)return;const mp0=h.mp,x0=h.x,y0=h.y;let weg=pathTo(P,ziel);if(B.nach&&ziel===idx(t.x,t.y)&&G.heroes.some(e=>baseName(e.name)===B.nach&&e.befehl&&e.befehl.held===B.held)){weg=weg.slice(0,-1);if(!weg.length)return}/* nach: er lässt diesem Helden den Vortritt und wartet ein Feld davor, bis der gefallen ist (Arne hinter Stefan) */await moveHero(h,weg);if(h.mp===mp0&&h.x===x0&&h.y===y0)return}}
+/* Kreaturen weicht ein Held mit Befehl nicht aus: steht eine auf dem Weg, den er ohne sie nähme, oder direkt daneben, greift er sie an und zieht danach weiter (Wunsch des Spielers, 31.12.2026). -1 = keine */
+function campWegKreatur(h,ziel,P){const mons=G.objs.filter(o=>o.type==='mon'&&isFinite(P.dist[idx(o.x,o.y)])&&P.dist[idx(o.x,o.y)]<1e8);if(!mons.length)return -1;const F=findPaths(h,true,1);if(!isFinite(F.dist[ziel]))return -1;for(const c of pathTo(F,ziel)){const cx=c%G.W,cy=(c/G.W)|0,m=mons.find(o=>Math.max(Math.abs(o.x-cx),Math.abs(o.y-cy))<=1);if(m)return idx(m.x,m.y)}return -1}
 async function campBefehlZug(h){const B=h.befehl;if(!B||G.over)return;if(B.jagd)return campJagdZug(h);
  for(let n=0;n<8&&G.heroes.includes(h)&&!G.over&&B.z.length;n++){const t=campTown(B.z[0]);
   if(B.eil){if(t&&!ally(t.owner,h.owner))h.mp=Math.max(h.mp,6000);else delete B.eil}/* eil: bis das erste Ziel genommen ist, reicht die Bewegung für den ganzen Weg */
@@ -4519,7 +4521,7 @@ async function campBefehlZug(h){const B=h.befehl;if(!B||G.over)return;if(B.jagd)
   if(ziel<0){const f=G.heroes.filter(e=>!ally(e.owner,h.owner)&&campHum(e.owner)/* nur Helden des Spielers: im Finale zögen die Paladine sonst gegen Sisi */&&ok(idx(e.x,e.y))).sort((a,b)=>P.dist[idx(a.x,a.y)]-P.dist[idx(b.x,b.y)])[0];if(f)ziel=idx(f.x,f.y)}/* der Weg ist versperrt: zuerst den feindlichen Helden angreifen */
   if(ziel<0){const m=G.objs.filter(o=>o.type==='mon'&&ok(idx(o.x,o.y))).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];if(m)ziel=idx(m.x,m.y)}/* … sonst die Kreaturen, die den Weg bewachen (die dem Ziel nächsten) */
   if(ziel<0)return;
-  if(ziel===idx(t.x,t.y)){const inStadt=e=>{const o=objAt(idx(e.x,e.y));return !!o&&o.type==='town'};let opf=null;for(const c of pathTo(P,ziel)){const cx=c%G.W,cy=(c/G.W)|0;opf=G.heroes.find(e=>!ally(e.owner,h.owner)&&campHum(e.owner)&&!inStadt(e)&&Math.max(Math.abs(e.x-cx),Math.abs(e.y-cy))<=1&&ok(idx(e.x,e.y)));if(opf)break}if(opf)ziel=idx(opf.x,opf.y)}/* steht ein feindlicher Held auf seinem Weg oder direkt daneben, greift er ihn an und zieht danach weiter – keine Umwege darüber hinaus, der Marsch bleibt berechenbar (Idee des Spielers, 27.12.2026) */
+  if(ziel===idx(t.x,t.y)){const inStadt=e=>{const o=objAt(idx(e.x,e.y));return !!o&&o.type==='town'};let opf=null;for(const c of pathTo(P,ziel)){const cx=c%G.W,cy=(c/G.W)|0;opf=G.heroes.find(e=>!ally(e.owner,h.owner)&&campHum(e.owner)&&!inStadt(e)&&Math.max(Math.abs(e.x-cx),Math.abs(e.y-cy))<=1&&ok(idx(e.x,e.y)));if(opf)break}if(opf)ziel=idx(opf.x,opf.y);else{const mo=campWegKreatur(h,ziel,P);if(mo>=0)ziel=mo}}/* steht ein feindlicher Held auf seinem Weg oder direkt daneben, greift er ihn an und zieht danach weiter – keine Umwege darüber hinaus, der Marsch bleibt berechenbar (Idee des Spielers, 27.12.2026) */
   const mp0=h.mp,x0=h.x,y0=h.y;await moveHero(h,pathTo(P,ziel));if(h.mp===mp0&&h.x===x0&&h.y===y0)return}}
 /* minenwacht:[x,y] (Weltkoordinaten einer Mine): nimmt der Spieler sie, holt der nächste freie Held dieser Partei (kein Befehl, nicht der Kaiser, der am Hochthron stehen bleibt) sie zurück und kehrt danach
    auf seinen Posten zurück – immer wieder (Wunsch des Spielers, 26.12.2026: die Goldmine neben dem Kaiser). Kommt inzwischen ein Befehl (Welle), hat der Vorrang */
