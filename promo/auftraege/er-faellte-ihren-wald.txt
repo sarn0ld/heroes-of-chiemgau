@@ -1,0 +1,100 @@
+Vorlagen: p7-wald-b2.jpg (= promo6/er-faellte-ihren-wald_b2.jpg, Stil/Schrift/Silhouetten), p6-juli.png (Gesicht); Nachbesserung f2: p8-f2v1.jpg (= promo8/roh/f2_v1.jpg), p6-juli.png
+Vermerk: ohne Netzsuche. Abgegeben: f1 und f3 = erste Fassung (keine Nachbesserung nötig), f2 = Nachbesserung 1, Lauf a (roh/f2_n1a.jpg; Lauf b = roh/f2_n1b.jpg, gleicher Auftrag, zweimal parallel gestartet).
+
+===== Wurf f1, erste Fassung (roh/f1_v1.jpg) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das ERSTE beigefügte Bild ist eine frühere Fassung dieses Plakats („Er fällte ihren Wald. Das war ein Fehler.“). Übernimm davon NUR: den gemalten Retro-Plakatstil mit leicht abgegriffener Anmutung, die Schrift, die Texte und ihre Plätze, den Gegensatz „heller sonniger Vordergrund – finsterer blaugrüner Wald dahinter“ und die Art der vier pechschwarzen Silhouetten. Der Holzfäller wird ganz NEU gemalt, mit neuem Motiv: Er hackt NICHT mehr, er ruht sich aus. Der große Baum am rechten Rand mit der Kerbe entfällt.
+
+Das ZWEITE beigefügte Bild ist das Porträt des Holzfällers Juli. Sein Gesicht muss ihm klar gleichen: dunkles, zerzaustes, welliges Haar, dunkler dichter Vollbart, kräftige dunkle Augenbrauen, gebräunte Haut, breite Statur; rot-schwarz kariertes Flanellhemd, braune Lederhosenträger mit Messingschnallen. (Die Axt auf dem Porträt NICHT übernehmen.)
+
+VORDERGRUND (hell, warmes Sonnenlicht, nimmt gut die untere Bildhälfte ein): Juli sitzt groß und bequem zurückgelehnt auf einem ordentlichen Stapel frisch gefällter, entasteter Baumstämme (waagrecht liegende Stämme mit Rinde, vorn die hellen runden Schnittflächen mit Jahresringen). Er ist glücklich erschöpft: verschwitzt (Schweißperlen, feuchte Haarsträhnen), zerzaust, breites zufriedenes Grinsen mit geschlossenen oder fast geschlossenen Augen, Hemdsärmel hochgekrempelt, Hemd am Kragen offen. Mit dem RECHTEN Handrücken bzw. Unterarm wischt er sich den Schweiß von der Stirn, die LINKE Hand liegt entspannt auf seinem Oberschenkel bzw. stützt sich auf einen Stamm. Beine locker auseinander, beide Stiefel sichtbar, auf einem unteren Stamm bzw. dem Boden abgestellt. Ganze Figur im Bild, dem Betrachter zugewandt. Ringsum auf der Lichtung: mehrere frische Baumstümpfe mit hellen Schnittflächen, Holzspäne und Sägemehl am Boden, Sonnenstrahlen.
+
+In diesem Bild gibt es KEINE AXT und kein anderes Werkzeug – nirgends, auch nicht klein im Hintergrund.
+
+HINTERGRUND: direkt hinter der Lichtung beginnt der finstere, blaugrüne, dichte Wald. Darin stehen reglos nebeneinander VIER pechschwarze Silhouetten – flache schwarze Umrisse OHNE Gesichter, ohne Binnenzeichnung, höchstens zwei schwach glimmende Augenpunkte je Gestalt. Von links nach rechts: (1) eine große Kriegerin mit Pferdeschwanz, spitzen Ohren, aufrechtem Speer und Rundschild; (2) eine Gestalt in Umhang mit spitzer Kapuze; (3) eine Gestalt mit langen welligen Haaren und einem Blütenreif auf dem Kopf; (4) eine kleine Gestalt mit einer Katze auf der Schulter und einer zweiten sitzenden Katze zu ihren Füßen (auch die Katzen nur schwarze Umrisse). Alle vier vollständig und frei sichtbar, von Juli nicht verdeckt; sie blicken stumm auf ihn herab. Juli bemerkt sie nicht. Der Witz ist der Gegensatz: vorn zufrieden und ahnungslos, hinten bedrohlich.
+
+TEXTE (genau so, deutsche Rechtschreibung, „fällte“ mit ä):
+- Überschrift oben, groß: Er fällte ihren Wald.
+- direkt darunter, etwas kleiner: Das war ein Fehler.
+- Fußzeile unten auf einem schmalen Band: Die Raben vom Untersberg · Die neue Kampagne · Heroes of Chiemgau
+
+ANATOMIE: genau zwei Arme, zwei Beine, zwei Hände mit je fünf Fingern, zwei Stiefel; jede Gliedmaße lückenlos mit dem Körper verbunden, natürliche Proportionen, nichts verdoppelt oder verdreht.
+
+Das darf NICHT zu sehen oder zu lesen sein: keine Raben, keine Vögel, kein Blut, kein Kampf, keine erkennbaren Gesichter bei den Schattengestalten, keine weiteren Personen, keine Säge, keine Namen, Logos, Wasserzeichen, keine weiteren Wörter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = er-faellte-ihren-wald_f1).
+
+===== Wurf f2, erste Fassung (roh/f2_v1.jpg) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das ERSTE beigefügte Bild ist eine frühere Fassung dieses Plakats („Er fällte ihren Wald. Das war ein Fehler.“). Übernimm davon NUR: den gemalten Retro-Plakatstil mit leicht abgegriffener Anmutung, die Schrift, die Texte und ihre Plätze, den Gegensatz „heller sonniger Vordergrund – finsterer blaugrüner Wald dahinter“ und die Art der vier pechschwarzen Silhouetten. Der Holzfäller wird ganz NEU gemalt, mit neuem Motiv: Er hackt NICHT mehr, er ruht sich aus. Der große Baum am rechten Rand mit der Kerbe entfällt.
+
+Das ZWEITE beigefügte Bild ist das Porträt des Holzfällers Juli. Sein Gesicht muss ihm klar gleichen: dunkles, zerzaustes, welliges Haar, dunkler dichter Vollbart, kräftige dunkle Augenbrauen, gebräunte Haut, breite Statur; rot-schwarz kariertes Flanellhemd, braune Lederhosenträger mit Messingschnallen. (Die Axt auf dem Porträt NICHT übernehmen.)
+
+VORDERGRUND (hell, warmes Sonnenlicht, nimmt gut die untere Bildhälfte ein): Juli sitzt groß und bequem auf einem ordentlichen Stapel frisch gefällter, entasteter Baumstämme (waagrecht liegende Stämme mit Rinde, vorn die hellen runden Schnittflächen mit Jahresringen). Er ist glücklich erschöpft: verschwitzt (Schweißperlen, feuchte Haarsträhnen), zerzaust, breites zufriedenes Grinsen, Hemdsärmel hochgekrempelt, Hemd am Kragen offen. Er lehnt sich zurück und stützt sich mit BEIDEN Händen hinter bzw. neben sich auf die Stämme (Hände flach aufgestützt, leer), Kopf leicht in den Nacken, Gesicht zur Sonne, Augen zufrieden halb geschlossen. Beine locker ausgestreckt, beide Stiefel sichtbar. Ganze Figur im Bild, dem Betrachter zugewandt. Ringsum auf der Lichtung: mehrere frische Baumstümpfe mit hellen Schnittflächen, Holzspäne am Boden, Sonnenstrahlen.
+
+DIE AXT (klein, unauffällig, Nebensache): Im Mittelgrund, deutlich abseits von Juli (z. B. links unten am Bildrand, mindestens eine Körperbreite von ihm entfernt), steht ein niedriger Baumstumpf, in dessen flacher Oberseite eine Axt steckt. Einfache, klare SEITENANSICHT: Der Stahlkopf sitzt unten, die Schneide steckt nach unten ein Stück im Holz der Stumpf-Oberseite; von dort ragt EIN gerader, schlanker Holzstiel (etwa 70 cm, überall gleich dick, nicht geknickt, nicht gebogen) schräg nach oben in die Luft. Der Kopf sitzt rechtwinklig am unteren Stielende (Stiel steckt mitten im Auge des Kopfs), eine einzige Schneide, stumpfer Nacken auf der Gegenseite, keine Lederwicklung. Die ganze Axt ist höchstens so groß wie Julis Unterschenkel. Juli berührt sie NICHT und sieht nicht hin; niemand hält sie. Genau EINE Axt im Bild, kein zweiter Stiel.
+
+HINTERGRUND: direkt hinter der Lichtung beginnt der finstere, blaugrüne, dichte Wald. Darin stehen reglos nebeneinander VIER pechschwarze Silhouetten – flache schwarze Umrisse OHNE Gesichter, ohne Binnenzeichnung, höchstens zwei schwach glimmende Augenpunkte je Gestalt. Von links nach rechts: (1) eine große Kriegerin mit Pferdeschwanz, spitzen Ohren, aufrechtem Speer und Rundschild; (2) eine Gestalt in Umhang mit spitzer Kapuze; (3) eine Gestalt mit langen welligen Haaren und einem Blütenreif auf dem Kopf; (4) eine kleine Gestalt mit einer Katze auf der Schulter und einer zweiten sitzenden Katze zu ihren Füßen (auch die Katzen nur schwarze Umrisse). Alle vier vollständig und frei sichtbar, von Juli nicht verdeckt; sie blicken stumm auf ihn herab. Juli bemerkt sie nicht. Der Witz ist der Gegensatz: vorn zufrieden und ahnungslos, hinten bedrohlich.
+
+TEXTE (genau so, deutsche Rechtschreibung, „fällte“ mit ä):
+- Überschrift oben, groß: Er fällte ihren Wald.
+- direkt darunter, etwas kleiner: Das war ein Fehler.
+- Fußzeile unten auf einem schmalen Band: Die Raben vom Untersberg · Die neue Kampagne · Heroes of Chiemgau
+
+ANATOMIE: genau zwei Arme, zwei Beine, zwei Hände mit je fünf Fingern, zwei Stiefel; jede Gliedmaße lückenlos mit dem Körper verbunden, natürliche Proportionen, nichts verdoppelt oder verdreht.
+
+Das darf NICHT zu sehen oder zu lesen sein: keine Raben, keine Vögel, kein Blut, kein Kampf, keine erkennbaren Gesichter bei den Schattengestalten, keine weiteren Personen, keine Säge, keine Namen, Logos, Wasserzeichen, keine weiteren Wörter.
+
+Prüfe dein Bild vor der Abgabe selbst: Axt gerade und richtig gebaut, steckt im Stumpf, Juli berührt sie nicht; Hände und Beine stimmen. Stimmt etwas nicht, erzeuge es einmal neu.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = er-faellte-ihren-wald_f2).
+
+===== Wurf f2, Nachbesserung 1 (abgegeben als er-faellte-ihren-wald_f2.jpg) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das ERSTE beigefügte Bild ist dein voriger Wurf dieses Plakats. Male es NOCH EINMAL so gleich wie möglich – Aufbau, Stil, Schrift, Texte, Juli (Haltung, Gesicht, Kleidung, Hände, Beine, Stiefel), Stämme, Stümpfe, Licht und die vier schwarzen Silhouetten bleiben genau so. Korrigiert wird NUR die kleine Axt im Baumstumpf links.
+
+Was an der Axt im ersten Bild FALSCH ist: Die Schneide zeigt senkrecht nach unten ins Holz, der Stiel ragt aber steil (etwa 55°) schräg nach oben – Stiel und Schneide bilden einen stumpfen Winkel von etwa 145°, der Kopf wirkt wie eine Pfeilspitze, die fast in Verlängerung des Stiels sitzt. Bei einer echten Axt steht die Schneide immer QUER (90°) zum Stiel.
+
+So muss die Axt aussehen (klare Seitenansicht, klein, am selben Platz: im Stumpf links, weit weg von Juli):
+- Die Axt hat die Form eines großen „L“ bzw. einer „7“: langer gerader Stiel, am Ende rechtwinklig der kurze Kopf.
+- Der Stahlkopf steckt mit der Schneide nach UNTEN in der flachen Oberseite des Stumpfs (die Schneide ist ein Stück im Holz versenkt, man sieht einen kleinen Spalt).
+- Der Stiel geht vom Kopf aus FAST WAAGRECHT zur Seite weg und steigt nur flach an (höchstens 20–30° über der Waagrechten), er ragt seitlich über den Stumpfrand hinaus in die Luft. Gerader, schlanker Holzstiel, etwa 70 cm, überall gleich dick, nicht geknickt.
+- Winkel zwischen Stiel und Schneidenrichtung: 90°. Der Stiel steckt mitten durch das Auge des Kopfs; auf der Oberseite des Kopfs der stumpfe flache Nacken (zeigt nach oben). Eine einzige Schneide, keine Lederwicklung. Man sieht die flache Wange des Kopfs von der Seite.
+- Die ganze Axt bleibt klein und unauffällig (höchstens so lang wie Julis Unterschenkel). Juli berührt sie nicht und sieht nicht hin. Genau EINE Axt im Bild.
+
+Das ZWEITE beigefügte Bild ist Julis Porträt (Gesicht muss ihm gleichen: dunkles zerzaustes Haar, dichter dunkler Vollbart, kräftige Augenbrauen; die Axt des Porträts NICHT übernehmen).
+
+Texte genau wie auf dem ersten Bild: oben groß „Er fällte ihren Wald.“, darunter „Das war ein Fehler.“, Fußzeile „Die Raben vom Untersberg · Die neue Kampagne · Heroes of Chiemgau“. Keine weiteren Wörter, keine Raben, kein Blut, keine weiteren Personen, keine zweite Axt, keine Logos. Silhouetten pechschwarz, ohne Gesichter, alle vier (Speerträgerin mit Schild, Kapuzengestalt, Gestalt mit langen Wellen und Blütenreif, Kleine mit Katze auf der Schulter und Katze zu Füßen). Juli: zwei Arme, zwei Beine, je fünf Finger.
+
+Prüfe dein Bild vor der Abgabe: Bilden Stiel und Schneide einen rechten Winkel? Steckt die Schneide im Stumpf? Wenn nicht, erzeuge es einmal neu.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = er-faellte-ihren-wald_f2).
+
+===== Wurf f3, erste Fassung (roh/f3_v1.jpg) =====
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild: ein Plakat im Hochformat 2:3 (1024×1536). Ändere keine Dateien, schreibe keinen Code.
+
+Das ERSTE beigefügte Bild ist eine frühere Fassung dieses Plakats („Er fällte ihren Wald. Das war ein Fehler.“). Übernimm davon NUR: den gemalten Retro-Plakatstil mit leicht abgegriffener Anmutung, die Schrift, die Texte und ihre Plätze, den Gegensatz „heller sonniger Vordergrund – finsterer blaugrüner Wald dahinter“ und die Art der vier pechschwarzen Silhouetten. Der Holzfäller wird ganz NEU gemalt, mit neuem Motiv: Er hackt NICHT mehr, er ruht sich aus. Der große Baum am rechten Rand mit der Kerbe entfällt.
+
+Das ZWEITE beigefügte Bild ist das Porträt des Holzfällers Juli. Sein Gesicht muss ihm klar gleichen: dunkles, zerzaustes, welliges Haar, dunkler dichter Vollbart, kräftige dunkle Augenbrauen, gebräunte Haut, breite Statur; rot-schwarz kariertes Flanellhemd, braune Lederhosenträger mit Messingschnallen. (Die Axt auf dem Porträt NICHT übernehmen.)
+
+ANDERER BILDAUFBAU – Blick von leicht unten: Quer durch den unteren Bildteil liegt breit ein Stapel frisch gefällter, entasteter Baumstämme (waagrecht, Rinde, an einer Seite die hellen runden Schnittflächen mit Jahresringen). OBEN auf dem Stapel liegt Juli lang ausgestreckt auf dem Rücken, in Seitenansicht quer durchs Bild (Kopf links, Füße rechts), wie in einer Hängematte: BEIDE Arme hinter dem Kopf verschränkt (Ellbogen zeigen nach außen, Hände unter dem Hinterkopf verborgen), ein Bein ausgestreckt, das andere bequem angewinkelt aufgestellt, beide Stiefel sichtbar. Sein Gesicht ist dem Betrachter zugedreht bzw. im Dreiviertelprofil gut zu erkennen: glücklich erschöpft, verschwitzt (Schweißperlen), zerzaust, breites zufriedenes Grinsen, Augen genüsslich geschlossen, ein Grashalm im Mundwinkel. Hemdsärmel hochgekrempelt. Warmes Sonnenlicht fällt auf ihn und den Stapel; vorn Baumstümpfe mit hellen Schnittflächen, Holzspäne, etwas Gras.
+
+In diesem Bild gibt es KEINE AXT und kein anderes Werkzeug – nirgends.
+
+DARÜBER, GRÖSSER ALS BISHER: Direkt hinter und über dem Stapel ragen im finsteren blaugrünen Wald die vier Silhouetten hoch auf – sie füllen die Bildmitte, deutlich größer als auf dem ersten Bild, und blicken von oben auf den Liegenden herab.
+
+HINTERGRUND: direkt hinter der Lichtung beginnt der finstere, blaugrüne, dichte Wald. Darin stehen reglos nebeneinander VIER pechschwarze Silhouetten – flache schwarze Umrisse OHNE Gesichter, ohne Binnenzeichnung, höchstens zwei schwach glimmende Augenpunkte je Gestalt. Von links nach rechts: (1) eine große Kriegerin mit Pferdeschwanz, spitzen Ohren, aufrechtem Speer und Rundschild; (2) eine Gestalt in Umhang mit spitzer Kapuze; (3) eine Gestalt mit langen welligen Haaren und einem Blütenreif auf dem Kopf; (4) eine kleine Gestalt mit einer Katze auf der Schulter und einer zweiten sitzenden Katze zu ihren Füßen (auch die Katzen nur schwarze Umrisse). Alle vier vollständig und frei sichtbar, von Juli nicht verdeckt; sie blicken stumm auf ihn herab. Juli bemerkt sie nicht. Der Witz ist der Gegensatz: vorn zufrieden und ahnungslos, hinten bedrohlich.
+
+TEXTE (genau so, deutsche Rechtschreibung, „fällte“ mit ä):
+- Überschrift oben, groß: Er fällte ihren Wald.
+- direkt darunter, etwas kleiner: Das war ein Fehler.
+- Fußzeile unten auf einem schmalen Band: Die Raben vom Untersberg · Die neue Kampagne · Heroes of Chiemgau
+
+ANATOMIE: genau zwei Arme, zwei Beine, zwei Hände mit je fünf Fingern, zwei Stiefel; jede Gliedmaße lückenlos mit dem Körper verbunden, natürliche Proportionen, nichts verdoppelt oder verdreht.
+
+Das darf NICHT zu sehen oder zu lesen sein: keine Raben, keine Vögel, kein Blut, kein Kampf, keine erkennbaren Gesichter bei den Schattengestalten, keine weiteren Personen, keine Säge, keine Namen, Logos, Wasserzeichen, keine weiteren Wörter.
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME = er-faellte-ihren-wald_f3).
