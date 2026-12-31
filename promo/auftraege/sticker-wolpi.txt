@@ -1,0 +1,122 @@
+Jeder Auftrag besteht aus: Vorgabe (mit oder ohne Schrift) + „Motiv: …“ + Schluss.
+
+=== Vorgabe mit Schrift ===
+Ein einzelner Sticker für Messenger-Gruppen, wie ein gestanzter Aufkleber, zum Fantasy-Strategiespiel 'Heroes of Chiemgau'. Quadratisches Bild 1024x1024. Stil: ausdrucksstarke, humorvolle Karikatur im warm gemalten Stil der beigelegten Vorlage aus dem Spiel, kräftige dunkle Außenkontur, klare Flächen, übertriebene, gut lesbare Mimik – auch winzig klein noch erkennbar. Die Figur muss der Vorlage genau gleichen (Gesicht, Frisur, Bart, Kleidung, Farben). Anatomisch korrekt (zwei Arme, fünf Finger je Hand). Figur und Schrift bilden EINE zusammenhängende Form, die groß und mittig das Bild füllt und rundum von einem gleichmäßig dicken, reinweißen Stanzrand (etwa 14 Pixel) umgeben ist. Rund um den Stanzrand bleibt überall mindestens 30 Pixel Abstand zum Bildrand, nichts ist angeschnitten. Hintergrund außerhalb des weißen Stanzrands: vollkommen einfarbiges, flächiges, reines Magenta (#FF00FF), ohne Verlauf, ohne Schatten, ohne Boden, ohne Muster; im Sticker selbst kommt kein Magenta und kein Pink vor. Schrift: fette, runde Comic-Schrift, sonnengelb mit dicker dunkelbrauner Kontur, groß und gut lesbar, fehlerfrei auf Deutsch, Buchstabe für Buchstabe genau wie angegeben, keine weitere Schrift.
+
+=== Vorgabe ohne Schrift ===
+Ein einzelner Sticker für Messenger-Gruppen, wie ein gestanzter Aufkleber, zum Fantasy-Strategiespiel 'Heroes of Chiemgau'. Quadratisches Bild 1024x1024. Stil: ausdrucksstarke, humorvolle Karikatur im warm gemalten Stil der beigelegten Vorlage aus dem Spiel, kräftige dunkle Außenkontur, klare Flächen, übertriebene, gut lesbare Mimik und Körpersprache – das Gefühl muss ganz OHNE Worte sofort klar sein, auch winzig klein. Die Figur muss der Vorlage genau gleichen (Gestalt, Kleidung, Farben). Anatomisch korrekt. Die Figur samt Beiwerk bildet EINE zusammenhängende Form, die groß und mittig das Bild füllt und rundum von einem gleichmäßig dicken, reinweißen Stanzrand (etwa 14 Pixel) umgeben ist. Rund um den Stanzrand bleibt überall mindestens 30 Pixel Abstand zum Bildrand, nichts ist angeschnitten. Hintergrund außerhalb des weißen Stanzrands: vollkommen einfarbiges, flächiges, reines Magenta (#FF00FF), ohne Verlauf, ohne Schatten, ohne Boden, ohne Muster; im Sticker selbst kommt kein Magenta und kein Pink vor. KEINE Schrift, keine Buchstaben, keine Zahlen, keine Sprechblase im Bild.
+
+=== Schluss ===
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild, ändere keine Dateien. Nenne am Ende den PNG-Pfad im Format NAME: PFAD. (NAME = <name>)
+
+=== Figur (steht am Anfang jedes Motivs) ===
+Vorlagen immer: wolpi-bote.png (promo/telegram-bot-profilbild.jpg), st-servus.png (Sticker „Servus!“ mit dem Wolpertinger)
+Wolpi, der Zeitungsbote – genau die Figur aus der ersten beigelegten Vorlage (nur die Figur übernehmen, NICHT den blauen Hintergrund): ein Wolpertinger, also ein rotbrauner Feldhase mit kleinem goldbraunem Rehgeweih, großen langen Ohren mit rosa Innenseite, kleinen braunen Flügeln mit blauem Spiegel, zwei weißen Hasenzähnen, dunkelblauer Briefträgermütze mit goldenem Posthorn-Abzeichen und ledernem Taschenriemen quer über der Brust.
+
+=== auf-gehts ===
+Ganze Figur. Er marschiert mit großem, schwungvollem Schritt nach rechts los, die Brust heraus, und zeigt mit weit ausgestrecktem Arm entschlossen nach vorn; in der anderen Pfote hält er ein glänzendes goldenes Posthorn wie eine Fanfare hoch erhoben. Tatendurstiger, fröhlicher Blick, die Botentasche schwingt mit, hinter ihm zwei kleine Bewegungsstriche. KEIN Konfetti. Schrift unten: 'Auf geht’s!'
+
+=== aufgeben (ohne Schrift) ===
+Halbfigur. Er gibt auf: erschöpft und zerzaust, mit einem Pflaster am Ohr und hängenden Schultern, schwenkt er matt ein weißes Fähnchen an einem kleinen Holzstock.
+
+=== ausdauer ===
+Halbfigur. Er ist über einer endlos langen Partie alt geworden: ein langer weißer Rauschebart bis zur Brust, buschige weiße Augenbrauen, zwischen den Geweihstangen hängt ein Spinnennetz mit einer winzigen Spinne am Faden, auf der Mütze liegt Staub. Trotzdem reckt er zäh und stolz eine Faust nach oben und grinst müde, aber ungebrochen. Schrift unten: 'Ausdauer!'
+
+=== bin-still ===
+Halbfigur. Er hält sich mit beiden Pfoten fest das Maul zu, die Backen leicht aufgeblasen, die Augen groß und unschuldig zur Seite schielend, die Ohren verlegen halb nach hinten gelegt, die Schultern hochgezogen. Schrift unten: 'Bin still.'
+
+=== bin-unterwegs ===
+Ganze Figur. Er rennt in vollem Lauf nach rechts, weit vorgebeugt, die Ohren fliegen nach hinten, eine Pfote hält die Mütze fest, die Botentasche flattert hinterher, aus ihr fällt ein Brief; hinter ihm eine kleine Staubwolke. Schrift unten: 'Bin unterwegs!'
+
+=== brotzeit ===
+Halbfigur. Er beißt mit prall gefüllten Backen genüsslich in eine riesige knusprige Breze, die er mit beiden Pfoten hält, die Augen selig geschlossen, Brösel fliegen. Schrift unten: 'Brotzeit!'
+
+=== bussi ===
+Halbfigur. Er wirft dem Betrachter mit gespitztem Maul und geschlossenen Augen einen Kuss zu, eine Pfote vom Maul weg nach vorn geöffnet; von dort fliegen drei kleine rote Herzen auf. Die Wangen leicht gerötet. Schrift unten: 'Bussi!'
+
+=== denken (ohne Schrift) ===
+Halbfigur. Er grübelt angestrengt: eine Pfote am Kinn, die Stirn in Falten, ein Auge zusammengekniffen, der Blick nach oben; über dem Kopf zwei kleine graue Zahnräder, die ineinandergreifen.
+
+=== des-ging-schnell ===
+Halbfigur. Er schaut völlig verblüfft mit weit aufgerissenen Augen und offenem Maul auf eine große silberne Stoppuhr, die er in einer erhobenen Pfote hält; die Mütze fliegt ihm vom Fahrtwind schräg vom Kopf, Fell und Ohren sind nach hinten geweht, hinter ihm eine kleine helle Staubwolke mit Geschwindigkeitsstrichen. Schrift unten: 'Des ging schnell!'
+
+=== eilmeldung ===
+Halbfigur. Er bläst mit dicken Backen und zugekniffenen Augen aus Leibeskräften in ein glänzendes goldenes Posthorn, das schräg nach oben zeigt; aus dem Trichter kommen drei gelbe Schallbögen und zwei kleine Noten. In der anderen Pfote schwenkt er ein einzelnes Zeitungsblatt (ohne lesbare Schrift). KEIN Konfetti, keine Papierschlangen. Schrift unten: 'Eilmeldung!'
+
+=== extrablatt ===
+Halbfigur. Er ruft aus vollem Hals mit weit offenem Maul und schwenkt mit hoch erhobener Pfote eine zusammengerollte Zeitung (ohne lesbare Schrift), die andere Pfote als Trichter am Maul. Schrift unten: 'Extrablatt!'
+
+=== feiern (ohne Schrift) ===
+Ganze Figur. Er springt jubelnd in die Luft, beide Arme hochgerissen, in einer Pfote einen überschäumenden gläsernen Maßkrug mit goldenem Bier, strahlendes Lachen, ein paar bunte Konfettischnipsel um ihn herum.
+
+=== gern-gschehn ===
+Halbfigur. Er macht eine bescheidene, galante kleine Verbeugung: eine Pfote aufs Herz gelegt, die andere mit der Mütze in der Hand seitlich ausgestreckt, die Augen freundlich geschlossen, ein warmes, zufriedenes Lächeln, die Wangen leicht gerötet. Schrift unten: 'Gern gschehn!'
+
+=== glueckwunsch ===
+Halbfigur. Er bläst mit dicken Backen in ein glänzendes goldenes Posthorn, aus dessen Trichter buntes Konfetti und Papierschlangen in Gelb, Blau, Rot und Grün schießen; er strahlt vor Freude. Schrift unten: 'Glückwunsch!'
+
+=== guad-nacht ===
+Halbfigur. Er trägt statt der Botenmütze eine lange dunkelblaue Schlafmütze mit goldenem Bommel (die Geweihstangen schauen links und rechts heraus), hält in einer Pfote einen kleinen Messing-Kerzenhalter mit brennender Kerze und gähnt hinter der anderen vorgehaltenen Pfote, die Augen fast zu. Neben ihm ein kleiner gelber Sichelmond und zwei Sternchen, die zum Sticker gehören. Passend zum Sticker 'Guten Morgen!'. Schrift unten: 'Guad Nacht!'
+
+=== gut-gespielt ===
+Halbfigur. Er klatscht begeistert Beifall: beide Pfoten vor der Brust kurz vor dem Zusammenschlagen, links und rechts davon kleine Klatsch-Striche, dazu ein breites, anerkennendes Lächeln mit offenen, freundlichen Augen und aufrechten Ohren. Fair und herzlich, wie ein Zuschauer, der beiden Spielern applaudiert. Schrift unten: 'Gut gespielt!'
+
+=== guten-morgen ===
+Halbfigur. Er ist noch völlig verschlafen: halb geschlossene Augen, zerzaustes Fell, die Mütze schief, ein Ohr hängt herab. Mit beiden Pfoten hält er einen großen dampfenden Kaffeebecher aus Steingut und gähnt herzhaft. Schrift unten: 'Guten Morgen!'
+
+=== hae ===
+Halbfigur. Er versteht überhaupt nichts: den Kopf weit zur Seite geneigt, ein Ohr steht hoch, das andere knickt ab, die Augen groß und ratlos, eine Augenbraue hochgezogen, der Mund ein kleines offenes O; mit einer Kralle kratzt er sich unter der Mütze am Kopf. Über seinem Kopf schweben zwei gelbe Fragezeichen, ein großes und ein kleines. Schrift unten: 'Hä?'
+
+=== ich-wars-nicht ===
+Halbfigur. Er schaut betont unschuldig nach oben zur Seite und pfeift mit gespitztem Maul (zwei kleine Musiknoten), die Pfoten hinter dem Rücken versteckt; über dem Kopf schwebt ein kleiner, schief sitzender goldener Heiligenschein. Schrift unten: 'Ich war’s nicht.'
+
+=== ja-mei ===
+Halbfigur. Er zuckt gelassen mit den Schultern, beide Pfoten mit den Handflächen nach oben seitlich erhoben, die Augen halb geschlossen, ein schiefes, entspanntes Lächeln. Schrift unten: 'Ja mei.'
+
+=== lachen (ohne Schrift) ===
+Ganze Figur. Er liegt auf dem Rücken und kugelt sich vor Lachen: die Pfoten am Bauch, das Maul weit offen, die Augen zugekniffen, dicke Lachtränen spritzen links und rechts weg, die Mütze ist heruntergefallen und liegt neben ihm.
+
+=== na-endlich ===
+Halbfigur. Er reißt erleichtert beide Arme in die Höhe, den Kopf in den Nacken gelegt, das Maul zu einem befreiten Ausruf geöffnet, die Augen gen Himmel. Schrift unten: 'Na endlich!'
+
+=== oh-mei ===
+Halbfigur. Er schlägt sich eine Pfote flach vors Gesicht (Facepalm), sodass sie Stirn und ein Auge verdeckt; das andere Auge linst zwischen den Fingern mitleidig hervor, die Ohren hängen schlaff herab, die Schultern sind gesunken, der Mund ein schiefer Strich. Mitfühlend und komisch, nicht verzweifelt, keine Tränen. Schrift unten: 'Oh mei.'
+
+=== pfiat-di ===
+Ganze Figur. Er flattert mit seinen kleinen Flügeln nach rechts oben davon, schaut über die Schulter zurück zum Betrachter und winkt freundlich mit einer Pfote; an der Seite baumelt die lederne Botentasche, dahinter zwei kleine Bewegungsstriche. Schrift unten: 'Pfiat di!'
+
+=== prost ===
+Halbfigur. Er stößt fröhlich mit einem großen gläsernen Maßkrug voll hellem Bier mit dicker weißer Schaumkrone an, den er mit einer Pfote weit zum Betrachter hin erhebt; Schaum schwappt über, er lacht mit offenem Maul und zwinkert, etwas Schaum hängt an seiner Nase. Schrift unten: 'Prost!'
+
+=== sauber ===
+Halbfigur. Er zwinkert mit einem Auge, grinst anerkennend und zeigt mit der ausgestreckten Pfote direkt auf den Betrachter, die andere Pfote lässig an der Mütze wie zum Gruß. Ein kleiner gelber Funkelstern neben dem Zeigefinger. Schrift unten: 'Sauber!'
+
+=== schlafen (ohne Schrift) ===
+Ganze Figur. Er schläft tief und fest, zusammengerollt auf seiner ledernen Botentasche wie auf einem Kissen, die Mütze über die Augen gezogen, eine kleine Schnarchblase an der Nase, ein Ohr hängt herunter.
+
+=== schublade-klemmt ===
+Ganze Figur. Er zerrt mit beiden Pfoten und aller Kraft am Griff einer verklemmten Schublade eines hohen hölzernen Aktenschranks (der Schrank gehört zum Sticker, drei Schubladen mit Messinggriffen, aus der mittleren ragen ein paar Zeitungsblätter ohne lesbare Schrift). Er stemmt einen Fuß gegen den Schrank, lehnt sich weit zurück, die Zähne zusammengebissen, die Augen zugekniffen, Schweißtropfen fliegen, die Mütze rutscht. Schrift unten: 'Schublade klemmt.'
+
+=== servus ===
+Halbfigur. Er grüßt strahlend und herzlich: eine Pfote lüpft die Botenmütze ein Stück vom Kopf, die andere winkt offen dem Betrachter zu, breites freundliches Lachen mit den zwei Hasenzähnen, die Ohren aufrecht. Eine Begrüßung, kein Abschied – er steht fest da und fliegt NICHT davon. Schrift unten: 'Servus!'
+
+=== verliebt (ohne Schrift) ===
+Halbfigur. Er ist hin und weg: statt der Augen zwei große rote Herzen, die Pfoten verzückt an die Wangen gelegt, ein seliges Lächeln, über dem Kopf zwei kleine rote Herzen.
+
+=== verstecken (ohne Schrift) ===
+Halbfigur. Er versteckt sich verlegen hinter einer aufgeschlagenen Zeitung (nur angedeutete graue Zeilen, keine lesbare Schrift): über den Rand der Zeitung schauen nur die großen Augen, die Mütze, das Geweih und die Ohren heraus, die Pfoten halten die Zeitung links und rechts fest, die Wangen gerötet.
+
+=== weinen (ohne Schrift) ===
+Halbfigur. Er heult herzzerreißend: das Maul weit offen, aus beiden zugekniffenen Augen schießen zwei dicke Tränenbögen wie Springbrunnen, die Ohren hängen schlaff herab, die Mütze schief.
+
+=== wer-ist-dran ===
+Halbfigur. Er hält eine goldene Taschenuhr an der Kette hoch, tippt mit einer Kralle ungeduldig aufs Zifferblatt und schaut den Betrachter mit einer hochgezogenen Augenbraue fragend und leicht vorwurfsvoll an. Schrift unten: 'Wer ist dran?'
+
+=== wo-bleibst-du ===
+Halbfigur. Er steht mit verschränkten Armen da, tippt ungeduldig mit einem Hinterlauf auf (kleine Bewegungsstriche) und schaut mit halb geschlossenen Augen genervt zur Seite. Schrift unten: 'Wo bleibst du?'
+
+=== zefix ===
+Halbfigur. Er ist fuchsteufelswild: die Zähne gefletscht, die Augen zu Schlitzen, die Fäuste geballt, das Fell gesträubt, aus beiden Ohren zischt weißer Dampf, die Mütze hebt vom Kopf ab. Schrift unten: 'Zefix!'
+
+=== zu-diensten ===
+Halbfigur. Er steht stramm und dienstbereit: Brust heraus, eine Pfote zackig zum militärischen Gruß an den Mützenschirm gelegt, in der anderen Pfote eine zusammengerollte Zeitung (ohne lesbare Schrift) unter den Arm geklemmt, wacher, eifriger Blick, die Ohren kerzengerade, ein kleiner gelber Funkelstern am Posthorn-Abzeichen. Schrift unten: 'Zu Diensten!'

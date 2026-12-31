@@ -1,0 +1,41 @@
+Hinweis: Zusammengesetzt: Kopf- und Fußzeile aus Wurf 2, Felder 1 und 3–8 aus Wurf 1, Feld 2 neu gemalt.
+
+=== 1. Ganzes Plakat (zwei Würfe) ===
+Vorlagen: img/helden/juli, img/helden/heinz-vom-stein, img/einheiten/eagle, img/einheiten/lancer
+
+Male ein lustiges, fröhliches Comic-Plakat im Hochformat (2:3) als "Spickzettel für Anfänger" zum Fantasy-Strategiespiel "Heroes of Chiemgau – Brezen, Burgen & Barbaren" (bayerisches Voralpenland, Chiemsee, Berge, Maibaum, Brezen). Stil: bunter, freundlicher Comic, kräftige fröhliche Farben (Himmelblau, Sonnengelb, Wiesengrün, Bayern-Rauten weiß-blau), dicke Konturen, Sprechblasen, augenzwinkernder Humor. Keine fotorealistischen Menschen.
+
+Die Heldin aus Bild 1 (juli.png) ist die Erklärerin, die die Tipps vorführt. Der Gegner aus Bild 2 (heinz.png) taucht als Bösewicht auf. Bild 3 (Adler) und Bild 4 (Speerträger) sind Einheiten aus dem Spiel – im gleichen Look verwenden.
+
+Oben großer Titel: "SPICKZETTEL FÜR GRÜNSCHNÄBEL"
+Darunter 8 nummerierte Comic-Felder, jedes mit kurzem deutschem Text (genau so schreiben, kurz halten, gut lesbar):
+1. "TRUPPEN KAUFEN!" – Heldin vor einer Burg mit Goldsäcken, kauft Speerträger.
+2. "AB ZUM HELDEN!" – Die gekauften Truppen sitzen gelangweilt in der Burg; Heldin winkt sie zu sich in ihr Heer. Sprechblase der Truppen: "Und wir?"
+3. "GOLD AUSGEBEN, NICHT HORTEN!" – Ein Drache schläft auf einem Goldberg, Heldin schüttelt den Kopf.
+4. "JEDEN TAG BAUEN!" – Bauarbeiter-Zwerge ziehen ein neues Gebäude hoch.
+5. "ERST STÄRKE VERGLEICHEN!" – Heldin mit Mini-Heer vor einem riesigen Adlerschwarm, Schild "LIEBER NICHT".
+6. "MINEN EROBERN = MEHR GOLD" – Heldin hisst eine weiß-blaue Fahne auf einer Goldmine.
+7. "ZWEITEN HELDEN ANHEUERN!" – zweiter Held kommt aus der Taverne mit Bierkrug.
+8. "ZUG BEENDEN!" – großer Sanduhr-Knopf, Mond geht auf, Bösewicht Heinz schaut grimmig hinter einem Berg hervor: "Ich werde auch stärker..."
+
+Unten Fußzeile: "Und jetzt: Pfiat di, Heinz!"
+
+Achte auf korrekt geschriebene deutsche Wörter mit Umlauten. Nenne am Ende die PNG-Pfade im Format PLAKAT: PFAD
+
+=== 2. Feld 2 neu ===
+Vorlagen: altes Feld 2 aus Wurf 1, img/helden/juli
+
+Male dieses Comic-Feld (Bild 1) neu, im exakt gleichen Stil, gleichen Farben, gleichem Format (breites Querformat, Seitenverhältnis wie Bild 1, etwa 5:3) und mit dem gleichen gelben Titelbalken oben links mit blauem Schild "2" und dem Text "AB ZUM HELDEN!".
+
+Neue Szene: Die Heldin (rotkariertes Hemd, lockige braune Haare, wie in Bild 1 und Bild 2) reitet fröhlich auf einem Pferd aus dem Burgtor davon, ganz allein, ohne Truppen. Die Speerträger in weiß-blauer Rüstung stehen verdattert und verlassen im Burgtor zurück, einer mit Sprechblase "Und wir?". Ein dicker Pfeil oder Hinweisschild macht klar: die Truppen gehören zum Helden. Optional zweite kleine Sprechblase der Heldin, die gerade merkt: "Huch?!". Lustig, eindeutig auf den ersten Blick, am Handy klein noch gut lesbar. Deutsche Texte genau so schreiben.
+
+Nenne am Ende die PNG-Pfade im Format FELD: PFAD
+
+=== 3. Feld 2: Pfeil nach rechts ===
+Vorlagen: neues Feld 2
+
+Male dieses Comic-Feld (Bild 1) noch einmal, möglichst exakt gleich: gleicher Stil, gleiche Farben, gleiches Querformat (Seitenverhältnis wie Bild 1), gleicher Titelbalken "2  AB ZUM HELDEN!", gleiche Szene (Heldin reitet allein aus dem Burgtor davon, verdatterte Speerträger mit Sprechblase "Und wir?").
+
+EINZIGE Änderung: Das große gelbe Holzschild "TRUPPEN GEHÖREN ZUM HELDEN" hat den Pfeil an der RECHTEN Seite und der Pfeil zeigt nach RECHTS, also zur davonreitenden Heldin hin (nicht zu den Truppen). Der Text auf dem Schild bleibt genau "TRUPPEN GEHÖREN ZUM HELDEN".
+
+Nenne am Ende die PNG-Pfade im Format FELD: PFAD
