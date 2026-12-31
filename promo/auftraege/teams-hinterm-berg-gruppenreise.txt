@@ -1,0 +1,22 @@
+Hinweis: Zwei Würfe mit demselben Text, gewählt Wurf B.
+
+Vorlagen: promo/hinterm-berg-urlaub.jpg, img/helden/juli, arne, stefan, david
+
+Male ein Werbeplakat im Hochformat 2:3 (1024x1536) als Fortsetzung des ersten mitgegebenen Bildes (vorlage-plakat.png). Das erste Bild ist die Vorlage fuer Malstil, Farben, Papierwirkung, Schriftarten und Aufbau: ein gemaltes Tourismus-Plakat der 1950er Jahre fuer einen Wintersportort in den Alpen. Das neue Plakat wirbt fuer die neue Karte "Teams hinterm Berg" desselben Spiels und soll neben dem alten Plakat als Geschwister-Plakat erkennbar sein, aber ein eigenes Motiv haben.
+
+Die Bilder 2 bis 5 sind die Portraets der vier Helden, die vorkommen: Bild 2 Juli (baertiger Holzfaeller, dunkle Haare, rot kariertes Hemd), Bild 3 Arne (blonder Paladin mit langen Locken und schwarzer Brille, Ruestung mit blau-weissem Wappen und goldenem Loewen), Bild 4 Stefan (braunhaariger Barbar mit Schnauzbart), Bild 5 David (Magier mit kurzem aschblondem bis grauem Haar). Die Gesichter muessen den Portraets aehnlich sehen. Anatomisch korrekt, natuerliche Haende.
+
+Texte auf dem Plakat (genau so, in fehlerfreiem Deutsch mit Umlauten, sonst keine weitere Schrift):
+- oben gross, zweizeilig wie in der Vorlage: "GRUPPENREISE NACH" und darunter groesser "REIT IM WINKL"
+- darunter auf einem hellen Pinselstreifen in roter Schreibschrift: "Vier Täler. Acht Helden. Vier Bosse."
+- unten rechts ein rotes, verschneites Holzschild: "Doppelzimmer frei! Ausgang nicht."
+- Fusszeile in dunkelblauer Schrift: "Karte „Teams hinterm Berg“ – bis 8 Spieler"
+- ganz unten im roten Banner: "Heroes of Chiemgau"
+
+Motiv: In der Bildmitte liegt wie in der Vorlage die verschneite, ummauerte Festung Reit im Winkl im Talkessel, diesmal aber sichtbar bewacht: auf den Mauern und Tuermen stehen Wachen mit Speeren, das Tor ist geschlossen. Rund um die Festung fuehren vier Paesse durch die Berge, jeder mit einem kleinen Tor im Fels. An den vier Paessen lauern wie in der Vorlage die vier Bosse: oben links der bemooste Bergriese mit Baumstamm, oben rechts die Wilde Jagd (gehoernter Reiter mit Horn auf dunklem Pferd in Sturmwolken), links der gruen-blaue Seedrache im Eis, rechts das Kasermandl (wilder Alm-Geist mit Kochloeffel und Laterne vor einer Almhuette). Neu gegenueber der Vorlage: in jedem der vier Taeler sind zwei kleine Doerfer zu sehen, getrennt durch einen Bach mit einer Holzbruecke, und zwischen den Taelern laufen schmale verschneite Berggrate.
+
+Vordergrund: Alles geschieht zu zweit. Vorn links winken Juli (mit Pudelmuetze und Skiern ueber der Schulter) und Arne (mit Pudelmuetze ueber den Locken, Brille, Ruestung) froehlich aus dem Bild, aehnlich wie in der Vorlage. Rechts daneben sausen Stefan und David gemeinsam auf einem hoelzernen Zweierschlitten (Hoernerschlitten) den Hang herunter: Stefan sitzt vorn und lacht mit wehendem Schnauzbart, David sitzt hinten, haelt sich fest und schaut skeptisch. Die vier bilden zwei gut gelaunte Zweier-Teams.
+
+Stimmung: heiter, nostalgisch, leicht ironisch. Kraeftige, etwas verblichene Plakatfarben (Dunkelblau, Schneeweiss, Rot, Ocker), leichte Papierstruktur und abgenutzter Rand wie in der Vorlage. Kein Rahmen ausser dem Papierrand, keine Logos, keine weiteren Texte.
+
+Speichere das Bild als PNG. Nenne am Ende den PNG-Pfad im Format PLAKAT: PFAD

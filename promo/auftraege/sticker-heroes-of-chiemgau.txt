@@ -1,0 +1,130 @@
+Jeder Auftrag besteht aus: Vorgabe (mit oder ohne Schrift) + „Motiv: …“ + Schluss.
+
+=== Vorgabe mit Schrift ===
+Ein einzelner Sticker für Messenger-Gruppen, wie ein gestanzter Aufkleber, zum Fantasy-Strategiespiel 'Heroes of Chiemgau'. Quadratisches Bild 1024x1024. Stil: ausdrucksstarke, humorvolle Karikatur im warm gemalten Stil der beigelegten Vorlage aus dem Spiel, kräftige dunkle Außenkontur, klare Flächen, übertriebene, gut lesbare Mimik – auch winzig klein noch erkennbar. Die Figur muss der Vorlage genau gleichen (Gesicht, Frisur, Bart, Kleidung, Farben). Anatomisch korrekt (zwei Arme, fünf Finger je Hand). Figur und Schrift bilden EINE zusammenhängende Form, die groß und mittig das Bild füllt und rundum von einem gleichmäßig dicken, reinweißen Stanzrand (etwa 14 Pixel) umgeben ist. Rund um den Stanzrand bleibt überall mindestens 30 Pixel Abstand zum Bildrand, nichts ist angeschnitten. Hintergrund außerhalb des weißen Stanzrands: vollkommen einfarbiges, flächiges, reines Magenta (#FF00FF), ohne Verlauf, ohne Schatten, ohne Boden, ohne Muster; im Sticker selbst kommt kein Magenta und kein Pink vor. Schrift: fette, runde Comic-Schrift, sonnengelb mit dicker dunkelbrauner Kontur, groß und gut lesbar, fehlerfrei auf Deutsch, Buchstabe für Buchstabe genau wie angegeben, keine weitere Schrift.
+
+=== Vorgabe ohne Schrift ===
+Ein einzelner Sticker für Messenger-Gruppen, wie ein gestanzter Aufkleber, zum Fantasy-Strategiespiel 'Heroes of Chiemgau'. Quadratisches Bild 1024x1024. Stil: ausdrucksstarke, humorvolle Karikatur im warm gemalten Stil der beigelegten Vorlage aus dem Spiel, kräftige dunkle Außenkontur, klare Flächen, übertriebene, gut lesbare Mimik und Körpersprache – das Gefühl muss ganz OHNE Worte sofort klar sein, auch winzig klein. Die Figur muss der Vorlage genau gleichen (Gestalt, Kleidung, Farben). Anatomisch korrekt. Die Figur samt Beiwerk bildet EINE zusammenhängende Form, die groß und mittig das Bild füllt und rundum von einem gleichmäßig dicken, reinweißen Stanzrand (etwa 14 Pixel) umgeben ist. Rund um den Stanzrand bleibt überall mindestens 30 Pixel Abstand zum Bildrand, nichts ist angeschnitten. Hintergrund außerhalb des weißen Stanzrands: vollkommen einfarbiges, flächiges, reines Magenta (#FF00FF), ohne Verlauf, ohne Schatten, ohne Boden, ohne Muster; im Sticker selbst kommt kein Magenta und kein Pink vor. KEINE Schrift, keine Buchstaben, keine Zahlen, keine Sprechblase im Bild.
+
+=== Schluss ===
+Erzeuge mit deinem Bildgenerierungs-Werkzeug genau EIN Bild, ändere keine Dateien. Nenne am Ende den PNG-Pfad im Format NAME: PFAD. (NAME = <name>)
+
+=== attacke ===
+Vorlagen: img/helden/arne
+Arne (Vorlage: Paladin mit langen blonden Locken, Brille mit dunklem Rahmen, blondem Vollbart, silberner Plattenrüstung und weiß-blauem Wappenrock mit goldenem Löwen) als Halbfigur. Er reckt seinen großen Kriegshammer mit dem Kreuz hoch über den Kopf und ruft mit weit offenem Mund begeistert zum Angriff. Schrift unten: 'Attacke!'
+
+=== aua ===
+Vorlagen: img/einheiten/skel
+Das Skelett (Vorlage: Skelettkrieger mit rostiger Rüstung und violettem zerfetztem Umhang) ist zu einem kleinen Knochenhaufen zusammengefallen. Aus dem Haufen ragt ein Knochenarm, der den eigenen Schädel hochhält; der Schädel schaut bedröppelt, über ihm kreisen drei kleine gelbe Sternchen. Daneben liegt der Schild. Schrift unten: 'Aua.'
+
+=== augenblick ===
+Vorlagen: img/einheiten/cyc
+Der Zyklop (Vorlage: hagerer, sehniger Riese mit EINEM großen gelben Auge mitten auf der Stirn, spitzen Ohren, struppigem braunem Haar und Bart, Lendenschurz aus Fell und Federn, Lederriemen) als Halbfigur. Er hebt bittend den Zeigefinger – 'einen Moment noch' – und reibt sich mit der anderen Hand sein eines großes, weit aufgerissenes Auge. Kein Felsbrocken. Schrift unten: 'Augenblick!'
+
+=== auuuu ===
+Vorlagen: img/einheiten/wolf
+Der Wolf (Vorlage: grauer Wolf mit hellem Bauchfell) sitzt auf den Hinterläufen, den Kopf steil in den Nacken gelegt, die Augen zugekniffen, und heult herzzerreißend zum Himmel; hinter seinem Kopf steht eine runde, blassgelbe Vollmondscheibe, die zum Sticker gehört. Eine einzelne dicke Träne am Auge. Schrift unten: 'Auuuu!'
+
+=== bin-am-zug ===
+Vorlagen: img/helden/stefan, img/ui/handy
+Brustbild von Stefan (Vorlage: muskulöser Barbar mit dunklem gewelltem Haar, großem geschwungenem Schnurrbart, Fellumhang und Lederriemen). Er hält mit beiden großen Händen ein kleines Handy (Vorlage) dicht vors Gesicht und tippt hochkonzentriert mit einem Finger, die Zungenspitze im Mundwinkel, die Stirn gerunzelt. Keine Axt. Schrift unten: 'Bin am Zug!'
+
+=== buh ===
+Vorlagen: img/einheiten/percht
+Die Percht (Vorlage: zottelige Gestalt im braunen Fellkostüm mit geschnitzter Holzmaske, langen gebogenen Hörnern, langen Reißzähnen, heraushängender roter Zunge, großen Kuhglocken am Gürtel und einer Reisigrute) springt mit weit ausgebreiteten Armen und gespreizten Krallenfingern auf den Betrachter zu und erschreckt ihn, die Glocken schwingen, die Rute in einer Hand. Eher lustig als gruselig. Schrift unten: 'Buh!'
+
+=== danke ===
+Vorlagen: img/einheiten/behe
+Der Behemoth (Vorlage: riesiges löwenartiges Untier mit Stierhörnern, rotbraunem Fell und roten Kriegsstreifen) sitzt brav wie ein Hund, mit großen glänzenden Kulleraugen, und hält vorsichtig eine Breze im Maul; über seinem Kopf schwebt ein kleines rotes Herz. Schrift unten: 'Danke!'
+
+=== donnerwetter ===
+Vorlagen: img/einheiten/thund
+Der Donnervogel (Vorlage: großer rotbrauner Raubvogel mit Federn in Rot-, Ocker- und Brauntönen, Federschmuck und Lederriemen mit Perlen, gelber Schnabel) mit weit ausgebreiteten Schwingen von vorn, den Schnabel staunend weit aufgerissen, die Augen kugelrund vor Verblüffung. Links und rechts von ihm zuckt je ein kleiner gelber Blitz, die zum Sticker gehören. Schrift unten: 'Donnerwetter!'
+
+=== du-bist-dran ===
+Vorlagen: img/einheiten/spear, img/ui/sanduhr
+Der Speerträger (Vorlage: weiß-blau gestreiftes Landsknecht-Gewand, blau-weißes Federbarett, dunkler Bart) als Halbfigur. Er zieht streng eine Augenbraue hoch, zeigt mit dem ausgestreckten rechten Zeigefinger direkt auf den Betrachter und hält in der linken Hand eine fast abgelaufene Sanduhr hoch (Vorlage Sanduhr). Kein Speer, kein Schild. Schrift unten: 'Du bist dran!'
+
+=== gut-gespielt ===
+Vorlagen: img/einheiten/monk
+Der Mönch (Vorlage: Mönch in brauner Kutte mit Tonsur) als Halbfigur. Er klatscht anerkennend Beifall, die Hände vor der Brust, und lächelt mild und ehrlich erfreut; kleine Bewegungsstriche an den Händen. Schrift unten: 'Gut gespielt!'
+
+=== gute-nacht ===
+Vorlagen: img/einheiten/bear
+Der Höhlenbär (Vorlage: großer brauner Bär) als Halbfigur, ganz friedlich: Er trägt eine weiß-blau gerautete Zipfelmütze, gähnt riesig mit geschlossenen Augen und hält ein weißes Kissen unter dem Arm. Schrift unten: 'Gute Nacht!'
+
+=== hab-dich ===
+Vorlagen: img/einheiten/spider
+Die Riesenspinne (Vorlage: riesige rotbraune Spinne mit gestreiftem Hinterleib, acht Beinen, mehreren kleinen roten Augen und großen Kieferklauen) hängt kopfüber an einem dicken Spinnfaden von oben herab, grinst triumphierend und hält zwischen zwei Vorderbeinen ein fest eingesponnenes weißes Päckchen aus Spinnenseide, aus dem unten nur zwei kleine zappelnde Stiefel herausschauen. Schrift unten: 'Hab dich!'
+
+=== hae ===
+Vorlagen: img/einheiten/ogre
+Der Oger (Vorlage: riesiger muskelbepackter Kerl mit ockerfarbener Haut, spitzen Ohren, wildem dunklem Haar und Bart, zerlumpter Kleidung aus Fell und Leder, großer Stachelkeule) als Halbfigur. Er schaut völlig ratlos und begriffsstutzig: den Kopf schief, den Mund halb offen, ein Auge größer als das andere, und kratzt sich mit einem dicken Finger am Kopf; die Keule lehnt an seiner Schulter. Über dem Kopf schwebt ein großes gelbes Fragezeichen. Schrift unten: 'Hä?'
+
+=== hehe ===
+Vorlagen: img/einheiten/gob
+Der Goblin (Vorlage: kleiner grüner Goblin mit roter zerfetzter Kapuze, großen spitzen Ohren und spitzen Zähnen) als Halbfigur. Er reibt sich hämisch die Hände, zieht die Schultern hoch und grinst breit und schadenfroh mit funkelnden Augen. Schrift unten: 'Hehe.'
+
+=== hunger ===
+Vorlagen: img/einheiten/wolf
+Der Wolf (Vorlage: grauer Wolf mit hellem Bauchfell) sitzt brav da wie ein bettelnder Hund, mit riesigen glänzenden Kulleraugen, hängender Zunge und einem Speichelfaden; um den Hals hat er sich eine weiße Serviette gebunden, in den Vorderpfoten hält er Messer und Gabel. Schrift unten: 'Hunger!'
+
+=== i-seh-di ===
+Vorlagen: heinz.png (img/helden/heinz-vom-stein)
+Heinz vom Stein (Vorlage: finsterer Raubritter mit rotem Vollbart, Eisenhelm mit Nasenschutz, Kettenhemd) späht von links hinter der Ecke einer grauen Steinmauer hervor: man sieht nur das halbe Gesicht mit Helm und Bart, ein misstrauisch zusammengekniffenes Auge, und vier Finger, die sich um die Mauerkante krallen. Die Mauerecke gehört zum Sticker. Schrift unten: 'I seh di!'
+
+=== i-wart ===
+Vorlagen: img/einheiten/spider
+Die Riesenspinne (Vorlage: riesige rotbraune Spinne mit gestreiftem Hinterleib, acht Beinen, mehreren kleinen roten Augen und großen Kieferklauen) sitzt gelangweilt in der Mitte ihres Spinnennetzes: den Kopf auf zwei Vorderbeine gestützt, die Augen halb geschlossen, mit einem weiteren Bein trommelt sie ungeduldig (kleine Bewegungsstriche). Daneben hängt an einem Faden eine kleine Sanduhr. Das Netz gehört zum Sticker, in hellem Grauweiß mit dunkler Kontur. Schrift unten: 'I wart.'
+
+=== laeuft ===
+Vorlagen: img/helden/david, img/ui/skateboard
+David (Vorlage: Magier mit sehr kurzem grauem Haar und Bartstoppeln, dunkelblaue Sternenrobe mit Goldborte) als ganze Figur. Er rollt völlig entspannt auf seinem violetten Zauber-Skateboard mit goldenen Runen (Vorlage) von links nach rechts, die Robe weht, die Augen halb geschlossen, ein zufriedenes Lächeln, eine Hand lässig erhoben; hinter dem Brett kleine goldene Funken. Schrift unten: 'Läuft.'
+
+=== obacht ===
+Vorlagen: img/einheiten/haber
+Der Haberfeldtreiber (Vorlage: kräftiger Mann mit dunkelgrüner Kapuze und Umhang, das Gesicht bis zur Nase mit einem Tuch vermummt, rot-schwarz kariertes Hemd, Lederhose mit Hosenträgern, in der Hand eine brennende Laterne) als Halbfigur. Er beugt sich verschwörerisch zum Betrachter vor, hebt warnend den Zeigefinger der einen Hand und hält mit der anderen die leuchtende Laterne hoch; über dem Tuch funkeln zwei eindringliche Augen. Kein Dreschflegel. Schrift unten: 'Obacht!'
+
+=== oh-mei ===
+Vorlagen: img/helden/julebaer
+Brustbild von Julebär (Vorlage: ein MENSCH, älterer drahtiger Druide mit Halbglatze, kurzem weißgrauem Haar und Bart, Umhang aus Herbstlaub und Moos, Holzamulett; KEIN Bär). Er schlägt sich die flache Hand vor die Stirn, die Augen zugekniffen, und seufzt tief. Kein Stab. Schrift unten: 'Oh mei.'
+
+=== passt ===
+Vorlagen: img/helden/juli
+Brustbild von Juli (Vorlage: kräftiger Holzfäller, dunkles zerzaustes Haar, dunkler Vollbart, rot-schwarz kariertes Hemd, Lederhosenträger). Er grinst breit, zwinkert mit einem Auge und streckt den rechten Daumen groß nach vorn zum Betrachter. Keine Axt. Schrift unten: 'Passt!'
+
+=== prost ===
+Vorlagen: keine
+Zwei große gläserne Maßkrüge mit goldenem Bier stoßen schräg aneinander an, weißer Schaum spritzt hoch; vor den Krügen liegt eine knusprige bayerische Breze mit Salzkörnern. Keine Figur, keine Hände. Schrift unten: 'Prost!'
+
+=== revanche ===
+Vorlagen: img/einheiten/orca
+Der Ork-Axtwerfer (Vorlage: grüne Haut, Hauer, Lederrüstung) als Halbfigur, sichtlich verprügelt: eine dicke Beule mit Pflaster auf dem Kopf, ein blaues Auge. Er schaut trotzig und wütend und reckt die geballte Faust in die Höhe. Keine Äxte. Schrift unten: 'Revanche!'
+
+=== schnurren (ohne Schrift) ===
+Vorlagen: img/einheiten/tatzel
+Der Tatzelwurm (Vorlage: Oberkörper und Kopf einer Wildkatze bzw. eines Luchses mit Pinselohren und getigertem Fell, zwei Vorderpfoten, dahinter ein langer rotbraun geschuppter Schlangenleib) liegt wohlig zu einem runden Kringel eingerollt wie eine schlafende Katze, das Kinn auf den Vorderpfoten, die Augen selig geschlossen, ein zufriedenes Lächeln, die Schwanzspitze zuckt; zwei kleine geschwungene Schnurr-Linien neben dem Kopf.
+
+=== servus ===
+Vorlagen: img/einheiten/wolpi
+Der Wolpertinger (Vorlage: Feldhase mit kleinem Rehgeweih, kleinen Entenflügeln und langen Ohren) sitzt aufrecht wie ein Männchen machender Hase und winkt freundlich mit einer Vorderpfote, das Maul zu einem fröhlichen Grinsen mit zwei Hasenzähnen geöffnet. Schrift unten: 'Servus!'
+
+=== umarmung (ohne Schrift) ===
+Vorlagen: img/einheiten/bear
+Der Höhlenbär (Vorlage: riesiger brauner Höhlenbär) aufrecht stehend von vorn, die mächtigen Arme weit ausgebreitet zu einer herzlichen Umarmung, die Augen freundlich zu Bögen geschlossen, ein breites gutmütiges Lächeln; über seiner Schulter schwebt ein kleines rotes Herz.
+
+=== zauberhaft ===
+Vorlagen: img/einheiten/unicorn
+Das Einhorn (Vorlage: strahlend weißes Pferd mit langem gedrehtem Horn und langer, perlmuttfarben schimmernder Mähne) als Brustbild im Dreiviertelprofil. Es wirft eitel die prächtige Mähne zurück, klimpert mit langen Wimpern und lächelt selbstzufrieden; rund um Horn und Mähne funkeln ein paar kleine goldene Sternchen. Schrift unten: 'Zauberhaft!'
+
+=== zisch-ab ===
+Vorlagen: img/einheiten/tatzel
+Der Tatzelwurm (Vorlage: Oberkörper und Kopf einer Wildkatze bzw. eines Luchses mit Pinselohren und getigertem Fell, zwei Vorderpfoten mit Krallen, dahinter ein langer rotbraun geschuppter Schlangenleib). Er hat sich aufgerichtet, faucht hochnäsig mit herausgestreckter gespaltener Zunge und weist mit einer ausgestreckten Vorderpfote streng zur Seite, als würde er jemanden wegschicken. Der Schlangenleib ringelt sich unter ihm. Schrift unten: 'Zisch ab!'
+
+=== zuschauen (ohne Schrift) ===
+Vorlagen: img/einheiten/gob
+Der Goblin (Vorlage) sitzt gemütlich im Schneidersitz, eine große Holzschüssel voll Popcorn auf dem Schoß, stopft sich mit einer Hand Popcorn ins breite Grinsen und schaut gebannt und schadenfroh zur Seite, als gäbe es dort ein großartiges Schauspiel.
+
+=== zwinkern (ohne Schrift) ===
+Vorlagen: img/einheiten/cyc
+Der Zyklop (Vorlage: hagerer, sehniger Riese mit EINEM großen gelben Auge mitten auf der Stirn, spitzen Ohren, struppigem braunem Haar und Bart, Lendenschurz aus Fell und Federn) als Brustbild. Er zwinkert verschmitzt mit seinem einen Auge – das Auge ist zu einem fröhlichen Bogen zusammengekniffen – grinst schief und zeigt mit beiden Zeigefingern lässig auf den Betrachter; ein kleiner gelber Funkelstern neben dem Auge. Kein Felsbrocken.
