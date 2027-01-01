@@ -37,6 +37,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe, `VOLK="elves,alt"` gibt das Volk je Sitzplatz vor (auch Bergelfen) | ≈ 30–50 s je 100 |
 | `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
+| `node tests/duell.js 25 "" stronghold-kingdom,kingdom-stronghold` | Fraktionen gegeneinander in ganzen Partien (Chiemgau, normal), Siege je Paarung. Vergleichsläufe: `SET="<JavaScript>"` (Stellschraube vor den Partien), `SAAT=1000` (gleiche Karte und Helden in jedem Lauf – Varianten paarweise vergleichbar), `TABS=2` | ≈ 75 s je 100 Partien bei zwei Läufen nebeneinander |
+| `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
@@ -116,6 +118,48 @@ unter den freien Namen gelost (nicht in Kampagnen, Ludwigs Gold bleibt). Kontrol
 Chiemgau, vorher → nachher, Siege des Spielers: leicht 179 → 177 von 200, normal 124 → 133 von 200, schwer 31 → 24 von 300
 (10 % → 8 %) – alles im Zufallsbereich. Ältere Messungen je Sitzplatz (alle Karten mit drei oder mehr Computern) enthalten
 die feste Reihenfolge und sind dort nicht mehr vergleichbar.
+
+### Kriegsgeschrei der Horde länger als eine Runde? (1.1.2027, nur gemessen, nichts geändert; Stand `7e235d9`)
+
+Anlass: `IDEEN.md` → „Kriegsgeschrei der Horde nützt kaum“. Computer gegen Computer, Läufe zu höchstens 100 Partien.
+
+- **Regel heute** (`sAtt`, `sideFac`; im Spiel nachgeprüft): +2 Angriff in Kampfrunde 1, für **alle** Trupps der Seite, wenn das **Volk des Helden** die Horde ist – auch für
+  Trupps anderer Völker, als Angreifer, Verteidiger und beim Zurückschlagen. Horde-Einheiten bei einem Helden eines anderen Volks und wilde Horde-Kreaturen bekommen nichts.
+  Ohne Helden zählt das Volk der Stadt (Garnison). Das Volk eines Helden ist das der Stadt, in der er angeheuert wird (`hireHero`).
+- **Wer hat etwas davon?** (`kriegsgeschrei.js partien 100`, 2682 Kämpfe von Hordenhelden; Mehrschaden über den ganzen Kampf durch +2 Angriff)
+
+  | Einheit | Schaden in Runde 1 | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|---|
+  | Zyklop | 45 % | +3,1 % | +5,2 % | +6,1 % | +7,0 % |
+  | Ork-Axtwerfer | 38 % | +3,0 % | +5,3 % | +6,6 % | +7,8 % |
+  | Donnervogel | 37 % | +2,8 % | +6,3 % | +7,3 % | +7,6 % |
+  | Wolfsreiter | 29 % | +2,2 % | +5,8 % | +7,2 % | +7,7 % |
+  | Goblin | 16 % | +1,2 % | +5,1 % | +6,8 % | +7,5 % |
+  | Behemoth | 11 % | +0,7 % | +4,1 % | +5,5 % | +6,6 % |
+  | Ogerkrieger | 9 % | +0,7 % | +3,6 % | +5,7 % | +7,4 % |
+  | ganze Armee | 26 % | +1,9 % | +5,0 % | +6,5 % | +7,5 % |
+
+  Der meiste Schaden fällt in Runde 2 (41 %). Kämpfe dauern im Mittel 3,2 Runden (Kreaturen 3,1, Städte 2,8, Helden 4,3); 68 % sind nach drei Runden vorbei.
+- **Reine Kampfduelle** (`kriegsgeschrei.js kampf 400 früh,mittel,spät kingdom,covenant,elves`; gleich gute Helden, keine Zauber, Kräfte so, dass es heute 50:50 steht):
+
+  | | kein Bonus | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|---|
+  | Siege der Horde, Mittel | 44 % | 50 % | 57 % | 61 % | 67 % |
+  | früh / mittel / spät | 46 / 44 / 42 | 50 | 56 / 60 / 56 | 62 / 64 / 58 | 69 / 70 / 61 |
+  | so viel wert wie mehr Truppen | – | 0,9 % | 2,1 % | 2,7 % | 3,7 % |
+- **Ganze Partien** (`duell.js`, Horde gegen Königreich und Grabesbund in beide Richtungen, je Variante 400 Partien mit denselben Saaten 1000/2000/3000/4000; offene Partien zählen halb):
+
+  | | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|
+  | Siege der Horde (±4,7) | 53,3 % | 49,8 % | 53,6 % | 54,4 % |
+  | gegen Königreich / Grabesbund | 54 / 53 | 52 / 48 | 55 / 53 | 53 / 56 |
+  | gegen heute, gleiche Partien (±5,6) | – | −3,5 | +0,4 | +1,1 |
+
+  Umgeschaltet mit `SET="window.__o=sAtt;window.__N=3;sAtt=s=>{const w=(FAC[sideFac(s.side)]||{}).warcry;return __o(s)+(w&&C.round>1&&C.round<=__N?2:0)}"`.
+  Zum Vergleich Königreich gegen Grabesbund (100 Partien): 54 % für das Königreich.
+- **Fazit:** Das Kräfteverhältnis verschiebt sich in ganzen Partien bei keiner Variante messbar; eine Verschiebung bis etwa 6 Punkte ist mit 400 Partien nicht auszuschließen. In knappen
+  Kämpfen ist der Bonus dagegen spürbar. Nicht gemessen: Schwierigkeit, Menschen-Modell, Kampagnen (Stefan ist in der ersten Kampagne Held der Horde, als Spieler- und als Computerheld;
+  auch in der zweiten tritt er mit der Horde an).
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 
