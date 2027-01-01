@@ -10,6 +10,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const rid = (bytes = 16) => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 const MAX_STATE = 2_000_000;
 const REP_MAX = 100000;/* so viele Berichte behält die Liste */
+const LOST_SCAN = 5000, LOST_MAX = 10;/* „Verlorene Spiele“: so viele Berichte durchsuchen, so viele Partien zeigen */
 const REP_PAGE = 20000;/* höchstens so viele Einträge je Abruf (ältere mit &until=<t>) */
 // Gepackter Spielstand (Berichte seit 12/2026): Base64 eines gzip-Stroms. Entpacken mit Obergrenze (gegen „Zip-Bomben“).
 async function gunzipB64(b64, max) {
@@ -40,7 +41,7 @@ export default {
     // Spielberichte (Offline-Partien, automatisch am Spielende): Liste in einem eigenen Durable Object
     if (parts[0] === 'reports') {
       const stub = env.GAME.get(env.GAME.idFromName('__reports__'));
-      const fwd = new URL(req.url); fwd.pathname = '/r';
+      const fwd = new URL(req.url); fwd.pathname = parts[1] === 'lost' ? '/r/lost' : '/r';
       return stub.fetch(new Request(fwd, req));
     }
     if (parts[0] !== 'games') return json({ error: 'not found' }, 404);
@@ -74,7 +75,7 @@ export class GameDO {
   constructor(ctx, env) { this.ctx = ctx; this.env = env; }
 
   async fetch(req) {
-    try { const pn = new URL(req.url).pathname; if (pn === '/r') return await this.reports(req); if (pn === '/r/online') return await this.registerOnline(req); return await this.handle(req); }
+    try { const pn = new URL(req.url).pathname; if (pn === '/r') return await this.reports(req); if (pn === '/r/online') return await this.registerOnline(req); if (pn === '/r/lost') return await this.lost(req); return await this.handle(req); }
     catch (e) { return json({ error: 'server' }, 500); }
   }
 
@@ -103,6 +104,26 @@ export class GameDO {
     if (meta.length > 3000) return json({ error: 'meta' }, 400);
     await this.repAdd({ id: b.id, token: b.token, meta: JSON.parse(meta), t: Date.now() });
     return json({ ok: true });
+  }
+
+  // „Verlorene Spiele“ (Wunsch des Spielers, 01/2027): GET /reports/lost?uid=<Gerätekennung> liefert die zuletzt ersetzten Offline-Partien
+  // genau dieses Geräts (Berichte mit kind 'abort'), neueste zuerst: je Partie nur den letzten Stand, keine beendeten, höchstens LOST_MAX.
+  // Die Kennung ist zufällig und kennt nur das Gerät; andere Berichte oder Geräte sind hier nicht erreichbar.
+  async lost(req) {
+    if (req.method !== 'GET') return json({ error: 'method' }, 405);
+    const uid = new URL(req.url).searchParams.get('uid') || '';
+    if (!/^[0-9a-z]{6,20}$/.test(uid)) return json({ error: 'uid' }, 400);
+    await this.repMigrate();
+    const m = await this.ctx.storage.list({ prefix: 'r:', reverse: true, limit: LOST_SCAN }), da = new Set(), lost = [];
+    for (const e of m.values()) {
+      const x = e.meta || {}; if (x.uid !== uid || x.online || !e.token) continue;
+      if (x.gid && da.has(x.gid)) continue;
+      if (x.gid && (x.kind === 'ende' || x.kind === 'abort')) da.add(x.gid);
+      if (x.kind !== 'abort') continue;
+      lost.push({ id: e.id, token: e.token, t: e.t, meta: { camp: x.camp, map: x.map, day: x.day, gid: x.gid, pl: x.pl, prog: x.prog, nur: x.nur } });
+      if (lost.length >= LOST_MAX) break;
+    }
+    return json({ lost });
   }
 
   // Eintrag speichern und die ältesten über REP_MAX entfernen

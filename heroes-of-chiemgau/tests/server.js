@@ -57,6 +57,17 @@ T('anlegen: bis zu 10 Plätze (5 gegen 5), mehr werden abgeschnitten', async ({ 
   assert.equal(r2.status, 200); assert.equal(r2.j.tokens.length, 10);
 });
 
+T('verlorene Spiele: nur das eigene Gerät, je Partie der letzte Stand, keine beendeten, Online- oder andere Berichte', async ({ call }) => {
+  let n = 0; const A = m => call('POST', '/reports', { id: (++n).toString(16).padStart(16, '0'), token: 'b'.repeat(32), meta: { kind: 'abort', uid: 'geraet1', ...m } }), w = () => new Promise(r => setTimeout(r, 2));
+  for (const m of [{ gid: 'a', day: 3 }, { gid: 'b', day: 5 }, { gid: 'b', kind: 'ende', day: 9 }, { gid: 'c', day: 4, uid: 'geraet2' }, { gid: 'd', kind: 'save' }, { gid: 'e', online: 'x' }, { gid: null, nur: 1, camp: 'maibaum:0' }, { gid: 'a', day: 7, scr: 'geheim' }]) { assert.equal((await A(m)).status, 200); await w(); }
+  const r = await call('GET', '/reports/lost?uid=geraet1'); assert.equal(r.status, 200);
+  assert.deepEqual(r.j.lost.map(x => [x.meta.gid, x.meta.day]), [['a', 7], [null, undefined]]); assert.equal(r.j.lost[0].meta.scr, undefined); assert.match(r.j.lost[0].token, /^b{32}$/);
+  assert.equal((await call('GET', '/reports/lost?uid=geraet3')).j.lost.length, 0);
+  for (const u of ['', '?uid=', '?uid=x', '?uid=GERAET1!']) assert.equal((await call('GET', '/reports/lost' + u)).status, 400);
+  assert.equal((await call('POST', '/reports/lost?uid=geraet1', {})).status, 405); assert.equal((await call('GET', '/reports')).status, 403);
+  for (let i = 0; i < 15; i++) await A({ gid: 'z' + i }); assert.equal((await call('GET', '/reports/lost?uid=geraet1')).j.lost.length, 10);
+});
+
 T('anlegen: ungültige Anfragen werden abgelehnt', async ({ call }) => {
   assert.equal((await call('POST', '/games', { state: '{}', cur: 0, slots: [{ name: 'a', human: true }] })).status, 400, 'ein Platz');
   assert.equal((await call('POST', '/games', { state: '', cur: 0, slots: [{ human: true }, { human: true }] })).status, 400, 'leerer Stand');
@@ -102,7 +113,7 @@ T('bericht: Online-Partie wird mit Gerät, Karte und Fraktionen eingetragen, Ber
   assert.equal(m.kind, 'online'); assert.equal(m.online, id); assert.equal(m.uid, 'u1'); assert.equal(m.map, 'chiemgau'); assert.equal(m.ver, 'abc1234');
   assert.deepEqual(m.pl, [{ n: 'Arne', human: true, f: 'kingdom', team: 0 }, { n: 'Stefan', human: true, f: 'covenant', team: 1, diff: 'schwer' }, { n: 'KI', human: false }]);
   /* alter Client ohne Gerät und Angaben */
-  await newGame(); const r2 = await call('GET', '/reports?k=geheim'); assert.equal(r2.j.reports.length, 2); assert.equal(r2.j.reports[1].meta.map, null);
+  await new Promise(r => setTimeout(r, 3));/* sonst dieselbe Millisekunde: Reihenfolge zufällig */ await newGame(); const r2 = await call('GET', '/reports?k=geheim'); assert.equal(r2.j.reports.length, 2); assert.equal(r2.j.reports[1].meta.map, null);
 });
 
 T('bericht: nur mit Schlüssel lesbar, Eingaben geprüft', async ({ call }) => {
