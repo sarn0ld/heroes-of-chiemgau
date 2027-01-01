@@ -938,6 +938,32 @@ T('bericht: Offline-Partie meldet Start und Ende still (gleiche gid), ein neues 
  /* alle Berichte gleich aufgebaut: Art, Kennung, Gerät, Version */const uid=metas[0]&&metas[0].uid;ok(/^[0-9a-z]{6,}$/.test(uid||''),'Kennung fehlt: '+uid);
  for(const m of metas){ok(m.kind&&m.uid===uid&&m.gid&&'ver' in m&&m.scr&&m.os!==undefined&&'diff' in m&&Array.isArray(m.pl)&&m.pl[0].f,'Bericht uneinheitlich: '+JSON.stringify(m))}
  ok(!r.box,'Schalter noch da');ok(r.note,'Hinweis fehlt');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
+T('verlorene Spiele: Kampagne samt Fortschritt und Einzelspiel kommen über die Einstellungen zurück, das laufende Spiel landet selbst in der Liste',async pg=>{
+ /* kleiner Server: merkt sich Stände und Berichte wie der echte */const games={},reps=[];let n=0;
+ await pg.route('https://bericht.test/**',async rt=>{const q=rt.request(),u=new URL(q.url()),b=q.method()==='POST'?JSON.parse(q.postData()):null;let o={ok:true};
+  if(u.pathname==='/games'){const id=(++n).toString(16).padStart(16,'0');games[id]=b;o={id,tokens:['c'.repeat(32)]}}else if(u.pathname==='/reports')reps.unshift({id:b.id,token:b.token,t:Date.now(),meta:b.meta});
+  else if(u.pathname==='/reports/lost'){const da=new Set();o={lost:reps.filter(r=>{const m=r.meta;if(m.uid!==u.searchParams.get('uid')||m.gid&&da.has(m.gid))return false;if(m.gid&&/^(ende|abort)$/.test(m.kind))da.add(m.gid);return m.kind==='abort'})}}
+  else if(u.pathname.startsWith('/games/')){const g=games[u.pathname.slice(7)];o=g.statez?{statez:g.statez}:{state:g.state}}
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(o)})});
+ const warte=async(f,a)=>{try{await pg.waitForFunction(f,a,{timeout:12000})}catch(e){throw new Error('gewartet auf '+f+' – '+await pg.evaluate(()=>JSON.stringify({page:UI.page,busy:UI.busy,lb:UI.lostBusy,g:G&&[G.gid,G.day,G.over],modal:($('#modal').innerText||'').slice(0,300),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText)})))}},abbr=async k=>{for(let i=0;i<100&&reps.filter(r=>r.meta.kind==='abort').length<k;i++)await pg.waitForTimeout(100);eq(reps.filter(r=>r.meta.kind==='abort').length,k,'Abbruchberichte')};
+ const liste=async()=>{await pg.evaluate(()=>{A.settings();document.getElementById('lostBtn').click()});await warte(()=>{const e=document.getElementById('lostList');return e&&!/Wird geladen/.test(e.innerText)});return pg.evaluate(()=>[...document.querySelectorAll('#lostList button')].map(b=>b.innerText.replace(/\s+/g,' ')))};
+ const hol=async i=>{await pg.evaluate(i=>{A.lostTake(i)},i);await warte(()=>[...document.querySelectorAll('#modal button')].some(b=>b.innerText.trim()==='Zurückholen'));await clickAsk(pg)};
+ /* Kampagne: Kapitel II läuft an Tag 5, dann „neu beginnen“ */
+ const v=await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';UI.sim=false;localStorage.setItem('kk_camp',JSON.stringify({v:1,c:{maibaum:{done:[0],dev:{Juli:{lv:4,xp:900,att:3,def:3,pow:1,know:1,sk:{angriff:2},sp:['bless']}}}}}));
+  campBuild('maibaum',1,campDevFor('maibaum',1));G.gid='11111111';G.hist=[];G.day=5;G.camp.fired=['start'];G.camp.goal=['tatort'];/* Kapitelanfang schon erzählt, sonst schiebt sich der Brief vor die Liste */G.players[0].res.gold=4321;lsSet('kk_cs_maibaum',stateStr());const p=localStorage.getItem('kk_camp');G=null;startScreen(false);A.campReset('maibaum');return p});
+ const frage=await pg.evaluate(()=>document.getElementById('modal').innerText);ok(/Verlorene Spiele/.test(frage),'Hinweis in der Rückfrage');await clickAsk(pg);await abbr(1);
+ eq(await pg.evaluate(()=>JSON.stringify([campProgOf('maibaum').done,campSavedInfo('maibaum')])),'[[],null]','wirklich zurückgesetzt');
+ let L=await liste();eq(L.length,1,'eine');ok(/Kapitel II · Tag 5/.test(L[0])&&/heute/.test(L[0]),L[0]);
+ await hol(0);await warte(()=>G&&G.camp&&G.day===5);
+ eq(await pg.evaluate(()=>[G.camp.m,G.gid,G.players[0].res.gold,localStorage.getItem('kk_camp')].join('|')),['1','11111111','4321',v].join('|'),'Kampagne zurück');
+ await pg.evaluate(()=>{const s=lsGet('kk_cs_maibaum');if(!s||parseState(s).day!==5)throw new Error('nicht gespeichert')});L=await liste();eq(L.length,0,'läuft wieder, also nicht mehr verloren: '+L);
+ /* zwischen zwei Kapiteln: nur der Fortschritt */
+ await pg.evaluate(()=>{closeModal();G=null;localStorage.removeItem('kk_cs_maibaum');startScreen(false);A.campReset('maibaum')});await clickAsk(pg);await abbr(2);L=await liste();const k=L.findIndex(x=>/1 Kapitel geschafft/.test(x));ok(k>=0,'Fortschritt: '+L);await hol(k);await warte(()=>campProgOf('maibaum').done.length===1);eq(await pg.evaluate(()=>localStorage.getItem('kk_camp')),v,'Entwicklung zurück');
+ /* Einzelspiel: ein neues ersetzt das alte, beide lassen sich tauschen */
+ const g=await pg.evaluate(async()=>{closeModal();__start();const a=G.gid;G.day=6;autoSave();__start();autoSave();return [a,G.gid]});await abbr(3);L=await liste();const e=L.findIndex(x=>/⚔️|Tag 6/.test(x)&&/Tag 6/.test(x));ok(e>=0,'Einzelspiel: '+L);
+ await hol(e);await warte(a=>G&&G.gid===a&&G.day===6,g[0]);await abbr(4);L=await liste();ok(L.some(x=>/Tag 1(?!\d)/.test(x)&&!/Kapitel/.test(x)),'das ersetzte steht jetzt drin: '+L);
+ eq(await pg.evaluate(()=>campProgOf('maibaum').done.length),1,'Kampagne unberührt');
+ /* kein Netz */await pg.unroute('https://bericht.test/**');await pg.route('https://bericht.test/**',r=>r.abort());await liste();ok(await pg.evaluate(()=>/Keine Verbindung/.test(document.getElementById('lostList').innerText)),'Meldung ohne Netz')},{nosw:true});
 T('bericht: ohne Netz bleibt alles spielbar; wartende Berichte höchstens 3 (Startberichte zuerst verworfen) und werden später nachgeschickt',async pg=>{
  const got=[];let netz=false;await pg.route('https://bericht.test/**',async rt=>{if(!netz)return rt.abort();const u=rt.request().url();if(u.endsWith('/reports'))got.push(JSON.parse(rt.request().postData()).meta.kind||'ende');
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
