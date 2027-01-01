@@ -365,13 +365,10 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Der Spieler beim Lesen der neuen Anleitung: „30 % kommt mir sehr viel vor.“ Noch keine Entscheidung, nur vorgemerkt.
 - Eine Änderung wirkt auf alle Karten, beide Kampagnen und das Tutorial (dort rechnen Missionen mit den heutigen Verlusten) – danach Schwierigkeit und Kampagnen neu messen.
 
-### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027)
+### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027) – erledigt
 
-- Heute: +2 Angriff für alle Trupps eines Hordenhelden (ohne Helden: einer Horde-Stadt), nur in Kampfrunde 1 (`sAtt`, `FAC.stronghold.warcry`) – das sind +10 % Schaden, wenn der Angriff mindestens so hoch ist wie die Verteidigung des Ziels, sonst +5 %.
-- Der Spieler: Gilt der Bonus wirklich nur in der ersten Runde, „dann bringt er für fast keine Einheit was“. Stimmt weitgehend: In Runde 1 schlagen meist nur die Fernkämpfer (Ork-Axtwerfer, Zyklop), der fliegende Donnervogel und Trupps, die zurückschlagen; Goblins, Oger und Behemoth kommen selten zum Schlag.
-- **Gemessen am 1.1.2027** (Zahlen in `heroes-of-chiemgau/MESSUNGEN.md` → „Kriegsgeschrei der Horde länger als eine Runde?“): heute +1,9 % Schaden über den ganzen Kampf, mit 2 Runden +5,0 %, mit 3 Runden +6,5 %, im ganzen Kampf +7,5 %. In ganzen Partien verschiebt keine Variante das Kräfteverhältnis messbar (Horde 50–54 % Siege, je 400 Partien ±5), in genau ausgeglichenen Kämpfen steigen die Siege der Horde von 50 auf 57 / 61 / 67 %.
+- **Gebaut am 1.1.2027:** +2 Angriff in den ersten **zwei** Kampfrunden statt nur in der ersten (Entscheidung des Spielers nach der Messung, 3 Runden waren der Vorschlag: „Oger sind gefühlt eh so stark“). Kräfteverhältnis der Völker und Kampagnen mit Stefan sind danach praktisch unverändert, nur genau ausgeglichene Kämpfe gehen öfter an die Horde (50 → 57 %). Zahlen: `heroes-of-chiemgau/MESSUNGEN.md` → „Kriegsgeschrei der Horde länger als eine Runde?“ und „Kampagnen mit Stefan“.
 - Der Bonus hängt am Volk des Helden (ohne Helden: der Stadt), nicht an den Einheiten: Ein Hordenheld gibt ihn auch fremden Trupps, Horde-Einheiten bei einem anderen Helden haben nichts davon.
-- Noch keine Entscheidung, wie es besser ginge (länger, stärker, anders). Vorschlag nach der Messung: 3 Runden. Jede Änderung mit `tests/duell.js` (Fraktionen gegeneinander) und der Schwierigkeit gegenmessen.
 
 ## Hinten angestellt
 
