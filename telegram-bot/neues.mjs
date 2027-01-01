@@ -28,20 +28,23 @@ const ENDE=[
  'Trinkgeld nehme ich in Karotten.',
  'Und jetzt alle zurück an die Arbeit. Also ans Spiel.',
  'Ende der Durchsage. Mein Geweih juckt.'];
-/* Zwischenrufe zu einzelnen Einträgen, nach Stichwort; je Meldung höchstens zwei */
+/* Zwischenrufe zu einzelnen Einträgen, nach Stichwort; je Meldung höchstens zwei. Eng fassen: Der Spruch muss zum Inhalt passen, nicht nur zum Wort –
+   zu „Verlorene Spiele“ kam wegen „Kampagnen“ einmal „Mehr zu lesen“ (01.01.2027). Genaues steht vor Allgemeinem. */
 const RUFE=[
+ [/verlorene spiele|zurückholen|wiederherstell/i,['Ich verliere auch ständig etwas. Meistens Briefe.','Wiedergefunden! Nur meine Karotten bleiben verschollen.']],
+ [/abfrage|rückfrage|fragt (?:das spiel |jetzt )?nach|aus versehen|neu beginnen/i,['Lieber einmal zu viel gefragt. Ich klingle auch immer zweimal.','Mit Pfoten vertippt man sich leicht. Ich weiß, wovon ich rede.']],
  [/fehler|behoben|nicht mehr|absturz|schwarz|hängt|korrigiert/i,['Der Fehler war ich nicht.','Darüber habe ich mich auch schon beschwert. Bei mir selbst.','Das fiel nur dem auf, der hingeschaut hat.']],
- [/kampagne|kapitel|maib/i,['Ich habe das Ende gelesen. Ich verrate nichts.','Mehr zu lesen. Ich lese ja nur die Überschriften.']],
- [/tutorial|julebär|juli\b/i,['Der Julebär erklärt es geduldiger als ich.']],
+ [/neue[sn]? (?:kampagne|kapitel|mission)/i,['Ich habe das Ende gelesen. Ich verrate nichts.','Mehr zu lesen. Ich lese ja nur die Überschriften.']],
+ [/neu[^:]*: tutorial|julebär zeigt/i,['Der Julebär erklärt es geduldiger als ich.']],
  [/schneller|tempo|flüssig|ruckel|speicher|lädt/i,['Schneller als ich? Das will ich sehen.','Endlich hält das Spiel mit meinen Hinterläufen mit.']],
- [/karte|\bberg|\btal\b|wasserburg|chiemsee/i,['Da war ich schon. Schöne Gegend, schlechte Karotten.','Ich kenne eine Abkürzung. Die sage ich aber nicht.']],
+ [/neue karte|zufallskarten/i,['Da war ich schon. Schöne Gegend, schlechte Karotten.','Ich kenne eine Abkürzung. Die sage ich aber nicht.']],
  [/computer|gegner|schwer|brutal|ki\b/i,['Der Computer schummelt nicht. Sagt der Computer.']],
  [/held|heldin/i,['Helden. Immer nur Helden. Über Boten schreibt keiner.']],
  [/online|live|mitspieler|zuschau/i,['Zusammen spielen – dann streitet wenigstens keiner allein.']],
  [/bild|symbol|grafik|zeichn|farbe/i,['Mich hat wieder keiner gemalt.','Hübsch. Fast so hübsch wie ich.']],
  [/gold|rohstoff|mine|schatz|schätze/i,['Gold! Wo? Nur aus beruflichem Interesse.']],
  [/zauber|magie|magier/i,['Zaubern kann ich auch: Karotte da – Karotte weg.']],
- [/stadt|städte|burg|festung|geb\u00e4ude|bauen/i,['Bauen, bauen, bauen. Und wer trägt die Post die Treppen hoch?']],
+ [/geb\u00e4ude|ausbau|\bbauen/i,['Bauen, bauen, bauen. Und wer trägt die Post die Treppen hoch?']],
  [/ton|musik|klang/i,['Ich habe mitgesungen. Man hat mich gebeten aufzuhören.']],
  [/einheit|truppe|armee|kreatur/i,['Wolpertinger kann man immer noch nicht anheuern. Skandal.']]];
 /* CHANGELOG aus der ausgelieferten Seite lesen (so wie das Spiel selbst): Liste [Nummer, Text], aufsteigend */
