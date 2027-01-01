@@ -359,12 +359,6 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Idee: beim Fliehen Felder neben einer Kreatur auslassen, außer sie ist schwach. Wirkt auf allen Karten – danach die Schwierigkeit neu messen (normal, schwer, brutal).
 - „Vielleicht irgendwann“ – nicht ohne Wunsch des Spielers bauen.
 
-### Lazarett: 30 % Rückkehrer prüfen (Anmerkung des Spielers, 1/2027)
-
-- Heute kehren nach jedem gewonnenen Kampf 30 % der Gefallenen jedes Trupps zum siegreichen Helden zurück, mit der Fähigkeit Feldscher 40/50/60 % (`0.3+0.1*skl(ws.hero,'feldscher')` am Kampfende); ohne Helden (Garnison, Kreaturen) nichts.
-- Der Spieler beim Lesen der neuen Anleitung: „30 % kommt mir sehr viel vor.“ Noch keine Entscheidung, nur vorgemerkt.
-- Eine Änderung wirkt auf alle Karten, beide Kampagnen und das Tutorial (dort rechnen Missionen mit den heutigen Verlusten) – danach Schwierigkeit und Kampagnen neu messen.
-
 ### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027)
 
 - Heute: +2 Angriff für alle Trupps der Horde, nur in Kampfrunde 1 (`sAtt`, `FAC.stronghold.warcry`) – das sind +10 % Schaden, wenn der Angriff mindestens so hoch ist wie die Verteidigung des Ziels, sonst +5 %.
