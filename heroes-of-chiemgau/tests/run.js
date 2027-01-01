@@ -3045,6 +3045,25 @@ T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
 T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
  const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
  for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt','Teams','Haberer'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
+T('anleitung: Stand des heutigen Spiels – Handy-Bedienung, Horde, alle Karten, Tutorial, Online, Speichern; Bergelfen nur mit Freischaltung',async pg=>{
+ const r=await pg.evaluate(async()=>{const les=async()=>{A.help();await sleep(200);const m=$('#modal'),p=m.querySelector('.panel');const o={t:m.innerText,html:m.innerHTML,x:!!m.querySelector('.xbtn'),zur:[...m.querySelectorAll('button')].some(b=>b.textContent.trim()==='Zurück'),breit:p.scrollWidth<=innerWidth+1};closeModal();return o};
+  const o={};localStorage.removeItem('kk_camp');o.frei0=elfenFrei();o.ohne=await les();campProgSave({v:1,c:{raben:{done:CAMP.raben.ms.map((_,i)=>i),dev:{}}}});o.frei1=elfenFrei();o.mit=await les();localStorage.removeItem('kk_camp');
+  o.laz=0.3+0.1*3;o.rsz=Object.values(RSZ).map(x=>x[1]+':'+x[2]);o.camp=CAMP.maibaum.n;o.save=SAVE_N;return o});
+ eq(r.frei0,false,'ohne Fortschritt schon freigeschaltet');eq(r.frei1,true,'Freischaltung im Test nicht hergestellt');
+ for(const [n,a] of [['ohne',r.ohne],['mit',r.mit]]){
+  for(const k of ['Horde','Kriegsgeschrei','Königreich','Grabesbund','Wasserburg','Hinterm Berg','Teams hinterm Berg','Zufallskarte','Gigantisch','bis 10 Spieler','Tutorial','Julebär',r.camp,'Online','Einladungslink','Wiederholung','Speichern','5 Spielstände','Rückblick','Taverne','Magiergilde','Artefakte','schließen sich dir an','fliehen','tödlich','Tippe','zwei Finger','Zug Ende','Feldscher','Brutal','Leertaste'])ok(a.t.includes(k),`${n} Freischaltung: „${k}“ fehlt`);
+  ok(a.x&&a.zur,n+': ✖ oder Zurück fehlt');ok(a.breit,n+': Dialog breiter als der Bildschirm');
+  ok(!/Nach einem Sieg kehren 30 % der Gefallenen verwundet zurück \(Lazarett\)\. Die Stärke/.test(a.t),n+': alter Lazarett-Satz (ohne Feldscher) steht noch da');ok(/30 % der Gefallenen[^.]*Lazarett[^.]*Feldscher bis zu 60 %/.test(a.t),n+': Lazarett stimmt nicht mit dem Kampfcode (30 % + 10 % je Stufe Feldscher)');
+  ok(!/Mausposition/.test(a.t),n+': Kampf noch mit Maus beschrieben');ok(!/stronghold|covenant|kingdom|elves/.test(a.t),n+': interner Schlüssel im Text')}
+ eq(r.save,5,'Zahl der Spielstände');ok(Math.abs(r.laz-0.6)<1e-9,'Lazarett-Rechnung');eq(r.rsz[0],'Winzig:2','kleinste Zufallskarte');eq(r.rsz[5],'Gigantisch:10','größte Zufallskarte');
+ for(const k of ['Bergelfen','Berchtesgadener','Untersberg','Raben','Bergzauber','Magiergilde III'])ok(!r.ohne.html.includes(k),`ohne Freischaltung steht „${k}“ in der Anleitung`);
+ for(const k of ['Bergelfen','Berchtesgadener Land','Magiergilde III'])ok(r.mit.t.includes(k),`mit Freischaltung fehlt „${k}“`);
+ for(const k of ['Untersberg','Raben'])ok(!r.mit.t.includes(k),`zweite Kampagne genannt: „${k}“`)});
+T('anleitung: am kleinen iPhone scrollt der Text, Zurück ist erreichbar',async pg=>{
+ await pg.setViewportSize({width:375,height:635});
+ const r=await pg.evaluate(async()=>{A.help();await sleep(250);const m=$('#modal'),p=m.querySelector('.panel'),sc=[m,p].find(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY));if(!sc)return {sc:false};sc.scrollTop=sc.scrollHeight;await sleep(100);const b=[...m.querySelectorAll('button')].find(x=>x.textContent.trim()==='Zurück').getBoundingClientRect();
+  return {sc:true,unten:b.bottom<=innerHeight+1&&b.top>=0,breit:p.getBoundingClientRect().right<=innerWidth+1&&p.scrollWidth<=p.clientWidth+1}});
+ ok(r.sc,'Anleitung scrollt nicht');ok(r.unten,'Zurück-Knopf nach dem Scrollen nicht sichtbar');ok(r.breit,'Text ragt seitlich hinaus')});
 
 // =====================================================================
 // H) Darstellung und Tempo
