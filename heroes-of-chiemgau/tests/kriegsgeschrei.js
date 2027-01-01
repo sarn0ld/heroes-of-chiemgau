@@ -1,16 +1,16 @@
-// Kriegsgeschrei der Horde: Was wäre, wenn die +2 Angriff länger gelten als nur in Kampfrunde 1? Ändert nichts am Spiel, ersetzt sAtt nur in der Messung.
+// Kriegsgeschrei der Horde: Was wäre, wenn die +2 Angriff länger oder kürzer gelten? (Im Spiel seit 1/2027 zwei Runden, FAC.stronghold.warcry, vorher eine.) Ändert nichts am Spiel, ersetzt sAtt nur in der Messung.
 // Aufruf: node tests/kriegsgeschrei.js kampf <Kämpfe je Punkt> [Phasen früh,mittel,spät] [Gegner kingdom,covenant]
 //   Horde gegen ein anderes Volk, zwei gleich gute Helden ohne Zauber und Fähigkeiten, Heere aus dem Wochenwachstum. Gesucht: wie viel Gold die Horde je Gold des Gegners braucht, um
-//   die Hälfte der Kämpfe zu gewinnen – je Dauer des Bonus (0 = keiner, 1 = heute, 2, 3, 99 = ganzer Kampf). Daraus: wie viele Prozent mehr Truppen der Bonus wert ist.
+//   die Hälfte der Kämpfe zu gewinnen – je Dauer des Bonus (0 = keiner, 1, 2 = heute, 3, 99 = ganzer Kampf; die Messung vom 1.1.2027 in MESSUNGEN.md bezieht „heute“ noch auf eine Runde). Daraus: wie viele Prozent mehr Truppen der Bonus wert ist.
 //        node tests/kriegsgeschrei.js partien <Partien>
 //   ganze Partien (Chiemgau, normal), Horde gegen Königreich und Grabesbund: wann Trupps eines Hordenhelden Schaden machen (je Einheit und Runde) und wie viel Schaden die +2 je Dauer bringen.
 const {chromium}=require('playwright'),path=require('path');
 const MODE=process.argv[2],N=+process.argv[3]||0;if(!['kampf','partien'].includes(MODE)||!N||(MODE==='partien'&&N>100)){console.log('Aufruf: kampf <Kämpfe je Punkt> | partien <höchstens 100>');process.exit(1)}
 const PH=(process.argv[4]||'früh,mittel,spät').split(','),GEG=(process.argv[5]||'kingdom,covenant').split(',');
-const DAUER=[0,1,2,3,99],nm=d=>d===99?'ganzer Kampf':d+(d===1?' Runde (heute)':' Runden');
-const VOR=()=>{UI.sim=true;const H=()=>FAC.stronghold;window.__N=1;const o=sAtt;
+const HEUTE=2,DAUER=[0,1,2,3,99],IH=DAUER.indexOf(HEUTE)/* Regel im Spiel, FAC.stronghold.warcry */,nm=d=>(d===99?'ganzer Kampf':d+(d===1?' Runde':' Runden'))+(d===HEUTE?' (heute)':'');
+const VOR=()=>{UI.sim=true;const H=()=>FAC.stronghold;window.__N=FAC.stronghold.warcry;const o=sAtt;
  /* wie im Spiel, nur mit wählbarer Dauer */
- sAtt=s=>{const w=(FAC[sideFac(s.side)]||{}).warcry;return o(s)-(C.round===1&&w?2:0)+(w&&C.round<=window.__N?2:0)};
+ sAtt=s=>{const w=(FAC[sideFac(s.side)]||{}).warcry;return o(s)-(w&&C.round<=w?2:0)+(w&&C.round<=window.__N?2:0)};
  /* Mitschrift: Schaden je Einheit und Runde, dazu der Mehrschaden durch +2 Angriff (gleicher Treffer mit und ohne) */
  window.__R={};window.__K=[];let cur=null,f=1;const hi=hit,ap=applyDmg,at=attack,cd=calcDmg;
  const mult=(A,D)=>A>=D?1+0.05*Math.min(60,A-D):1-0.025*Math.min(28,D-A);
@@ -34,7 +34,7 @@ function bericht(R,K){/* R: 'Einheit|Runde|Art' → [Treffer, Schaden ohne Bonus
  if(MODE==='kampf'){
   const jobs=[];for(const ph of PH)for(const g of GEG)jobs.push([ph,g]);let next=0;const out=[],RS=[];
   await Promise.all(Array.from({length:Math.min(4,jobs.length)},async()=>{const pg=await seite();
-   while(next<jobs.length){const [ph,g]=jobs[next++];const r=await pg.evaluate(async([ph,g,N,DAUER])=>{
+   while(next<jobs.length){const [ph,g]=jobs[next++];const r=await pg.evaluate(async([ph,g,N,DAUER,HEUTE])=>{
      A.startWith({map:'chiemgau',diff:'normal',players:[{ai:false,fac:'stronghold',hero:'Stefan',name:'Stefan'},{ai:true,fac:g}]});G.players[0].ai=true;
      const P={'früh':{w:2,t:4,up:0,h:3},'mittel':{w:3,t:6,up:0,h:6},'spät':{w:4,t:7,up:1,h:10}}[ph];
      let fx=5,fy=5;for(let i=0;i<G.terr.length;i++)if(G.terr[i]==='grass'&&!objAt(i)){fx=i%G.W;fy=i/G.W|0;break}
@@ -46,15 +46,15 @@ function bericht(R,K){/* R: 'Einheit|Runde|Art' → [Treffer, Schaden ohne Bonus
        const w=sd?await combat(side('hero',h),side('hero',e)):await combat(side('hero',e),side('hero',h));window.__K.push(['Held',C.round]);return (w===0)===!!sd};
      const quote=async(x,D,n,s0)=>{window.__N=D;let w=0;for(let i=0;i<n;i++){window.__saat(s0+i*7919);if(await kampf(x,i&1))w++}return w/n};
      /* Mitte für heute grob suchen (gleiche Saat), dann je Dauer neun Punkte ±16 % und eine logistische Kurve */
-     let lo=0.3,hi=3;for(let i=0;i<9;i++){const m=Math.sqrt(lo*hi);if(await quote(m,1,Math.max(60,N/4|0),1)>0.5)hi=m;else lo=m}const mid=Math.sqrt(lo*hi);
+     let lo=0.3,hi=3;for(let i=0;i<9;i++){const m=Math.sqrt(lo*hi);if(await quote(m,HEUTE,Math.max(60,N/4|0),1)>0.5)hi=m;else lo=m}const mid=Math.sqrt(lo*hi);
      const res=[];for(const D of DAUER){const pt=[];for(let i=-4;i<=4;i++){const x=mid*Math.exp(i*0.04);pt.push([Math.log(x/mid),await quote(x,D,N,1000*(i+5))])}
        let a=0,b=10;for(let it=0;it<40;it++){let g0=0,g1=0,h0=0,h1=0,h2=0;for(const [u,y] of pt){const p=1/(1+Math.exp(-(a+b*u))),w=Math.max(1e-6,p*(1-p));g0+=y-p;g1+=(y-p)*u;h0+=w;h1+=w*u;h2+=w*u*u}const det=h0*h2-h1*h1+1e-12;a+=(h2*g0-h1*g1)/det;b+=(h0*g1-h1*g0)/det}
        res.push({D,a,b,halb:mid*Math.exp(-a/b),q:pt[4][1],pt:pt.map(y=>+y[1].toFixed(3))})}
-     window.__mit=1;window.__R={};window.__K=[];await quote(mid,1,N,77);window.__mit=0;return {ph,g,mid,res,R:window.__R,K:window.__K}},[ph,g,N,DAUER]);
+     window.__mit=1;window.__R={};window.__K=[];await quote(mid,HEUTE,N,77);window.__mit=0;return {ph,g,mid,res,R:window.__R,K:window.__K}},[ph,g,N,DAUER,HEUTE]);
     out.push(r)}await pg.close()}));
   const nF={kingdom:'Königreich',covenant:'Grabesbund',elves:'Bergelfen'};
-  for(const r of out.sort((x,y)=>PH.indexOf(x.ph)-PH.indexOf(y.ph)||(x.g<y.g?1:-1))){const r0=r.res[0].halb;console.log(`\nHorde gegen ${nF[r.g]||r.g}, ${r.ph} (gleich stark heute bei ${r.res[1].halb.toFixed(2)} Gold je Gold des Gegners)`);
-   const u1=-r.res[1].a/r.res[1].b;/* Kräfteverhältnis, bei dem es heute genau 50:50 steht */r.q50=r.res.map(x=>1/(1+Math.exp(-(x.a+x.b*u1))));r.wert=r.res.map(x=>r0/x.halb-1);
+  for(const r of out.sort((x,y)=>PH.indexOf(x.ph)-PH.indexOf(y.ph)||(x.g<y.g?1:-1))){const r0=r.res[0].halb;console.log(`\nHorde gegen ${nF[r.g]||r.g}, ${r.ph} (gleich stark heute bei ${r.res[IH].halb.toFixed(2)} Gold je Gold des Gegners)`);
+   const u1=-r.res[IH].a/r.res[IH].b;/* Kräfteverhältnis, bei dem es heute genau 50:50 steht */r.q50=r.res.map(x=>1/(1+Math.exp(-(x.a+x.b*u1))));r.wert=r.res.map(x=>r0/x.halb-1);
    for(const x of r.res)console.log(`ERGEBNIS ${r.ph} ${nF[r.g]||r.g} ${nm(x.D).padEnd(18)} Siege der Horde ${(100*x.q).toFixed(1)} %   Bonus so viel wert wie ${((r0/x.halb-1)*100).toFixed(1)} % mehr Truppen   [${x.pt.join(' ')}]`);
    }
   const mit=(t,l)=>l.length&&console.log('MITTEL '+t.padEnd(12)+DAUER.map((d,i)=>`${nm(d)}: ${(100*l.reduce((s,r)=>s+r.q50[i],0)/l.length).toFixed(1)} % Siege, ${(100*l.reduce((s,r)=>s+r.wert[i],0)/l.length).toFixed(1)} % Truppen`).join(' | '));
