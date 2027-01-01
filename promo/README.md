@@ -15,6 +15,7 @@ Vorlagen für künftige Promo-Plakate, gemalt mit Codex (12/2026). Nicht Teil de
 | `du-schaffst-das-juli.jpg` | Mutmach-Plakat für Juli (Kampagne, Kapitel I) |
 | `juli-holzhacken.jpg` | Juli beim Holzhacken |
 | `glueckwunsch-juli.jpg` | „Glückwunsch, Juli! Der Maibaum steht!“ (Kampagne) |
+| `julebaer-hat-den-durchblick.jpg` | Julebär am Kartentisch in der Wirtsstube, bewundert von Juli, Arne, Stefan und David: „Julebär hat den Durchblick – Kaum da, schon mittendrin.“ (schnell in die Kampagne eingearbeitet; nur Helden der ersten Kampagne, Wunsch des Spielers) |
 | `interview-chiemgau-tv.jpg` | Chiemgau TV live: „Wann steigt ihr endlich ein?“ |
 | `spickzettel-gruenschnaebel.jpg` | Comic-Spickzettel mit 8 Anfänger-Tipps |
 | `arne-hoch-zu-ross.jpg` | Arne auf dem Schimmel vor Burghausen, Speerträger präsentiert den Prunkhelm |
