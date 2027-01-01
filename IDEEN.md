@@ -259,7 +259,7 @@ Nur Ideen, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
 
 - **Ein einziger Held, die ganze Kampagne nur aus seiner Sicht** – „mal zur Abwechslung“. Er entwickelt sich über mehrere Kapitel weiter.
 - **Variante A – Helges Geschichte, von klein auf:** In jedem Kapitel bekommt er eine Eigenschaft oder einen Gegenstand aus seiner Beschreibung.
-- **Variante B – selbst gewählter Held:** Dann müsste sich die Geschichte mehr um die Artefakte drehen als um den Helden.
+- **Variante B – selbst gewählter Held:** Am Anfang der Kampagne wählt man seinen Helden selbst. Dann müsste sich die Geschichte mehr um die Artefakte drehen als um den Helden. Zu bedenken: Heute legt jedes Kapitel seine Helden fest; bei freier Wahl müssten alle Kapitel und Dialoge mit jedem wählbaren Helden funktionieren.
 - **Artefakte mitnehmen, um ein Set abzuschließen,** gefällt ihm. Mit den bestehenden Artefakten geht es nicht, es sind viel zu wenige.
 - **Offen:** ob der Held wählbar ist (noch abwägen).
 
