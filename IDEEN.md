@@ -251,11 +251,40 @@ Nachteile:
 - Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
 - Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
 
-### Nächste Kampagne: ein selbst gewählter Held über mehrere Kapitel (Idee des Spielers, 1/2027)
+### Nächste Kampagne: ein Held über alle Kapitel, nur aus seiner Sicht (Idee des Spielers, 1/2027)
 
-- Am Anfang der Kampagne wählt man seinen Helden selbst und entwickelt ihn dann über mehrere Kapitel weiter.
-- Heute legt jedes Kapitel seine Helden fest; Stufe, Fähigkeiten und Artefakte wandern über `kk_camp` (`dev`) von Kapitel zu Kapitel mit. Neu wäre die freie Wahl am Anfang – die Kapitel und Dialoge müssten dann mit jedem wählbaren Helden funktionieren.
-- Nur die Idee, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
+Nur Ideen, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
+
+**Vom Spieler:**
+
+- **Ein einziger Held, die ganze Kampagne nur aus seiner Sicht** – „mal zur Abwechslung“. Er entwickelt sich über mehrere Kapitel weiter.
+- **Variante A – Helges Geschichte, von klein auf:** In jedem Kapitel bekommt er eine Eigenschaft oder einen Gegenstand aus seiner Beschreibung.
+- **Variante B – selbst gewählter Held:** Am Anfang der Kampagne wählt man seinen Helden selbst. Dann müsste sich die Geschichte mehr um die Artefakte drehen als um den Helden. Zu bedenken: Heute legt jedes Kapitel seine Helden fest; bei freier Wahl müssten alle Kapitel und Dialoge mit jedem wählbaren Helden funktionieren.
+- **Artefakte mitnehmen, um ein Set abzuschließen,** gefällt ihm. Mit den bestehenden Artefakten geht es nicht, es sind viel zu wenige.
+- **Offen:** ob der Held wählbar ist (noch abwägen).
+
+**Nachgesehen (1/2027):**
+
+- Von Kapitel zu Kapitel wandern heute Stufe, Erfahrung, Grundwerte, Fähigkeiten und Zauber (`campDevOf`), **keine Artefakte** – das wäre neu.
+- Ein Held hat 5 Fähigkeiten mit je 3 Stufen, voll ausgebaut ist er etwa mit Stufe 15. In den „Raben“ ist für alle bei Stufe 7 Schluss.
+- Helge hat 14 Eigenheiten: Butterfass, drahtig, Geige, Skateboard, Brille, Salz, Eisenhelm, „vom Inn“, kariertes Hemd, Bart, Kutte, Halbglatze, Kettenhemd, Krone. Zusammen mit dem Echsenwesen: +4 Angriff, +4 Verteidigung, +3 Zaubermacht, +2 Wissen, +600 Bewegung, +1 Salz pro Tag – rund 18 Punkte, die fünf Freunde haben je etwa 3.
+- Seit den Bergelfen fehlen ihm zehn Eigenheiten: Enzian (+1 Wissen) und tätowierter Streifen (+1 Zaubermacht) von Leo, Wortkarg (+1 Verteidigung) von Loni, rotes Kapuzengewand (+1 Verteidigung) und Neugierig (+150 Bewegung) von Lina, goldener Schmuck (+1 Zaubermacht) und weißes Gewand (+1 Verteidigung) von Laura, Uralt (+2 Wissen) von Tobis Mutter, Kristallgleve (+1 Verteidigung) von Patrick, die beiden Kater von Fenja. Die Berufe der anderen (Paladin, Druide, König …) hatte er nie.
+- Helges Herkunft ist schon abgesegnet (`HERKUNFT` in `helge-bot/persona.mjs`): geschlüpft in einem Butterfass auf einer Alm überm Inn, Mama Tuba, Papa Trommel; dazu Aufhänger in `EPISODEN`.
+- Heroes III: Ein Held über viele Karten war ab der ersten Erweiterung üblich, mit steigender Höchststufe je Karte (Crag Hack 10/15/20/25). Am nächsten an der Set-Idee: „Conquest of the Underworld“ (Tarnum behält nach und nach die Teile eines sechsteiligen Sets). Freie Heldenwahl am Anfang gab es nur auf einer einzigen Karte („Borderlands“), nie für eine ganze Kampagne.
+
+**Vorschlag von Claude (nicht entschieden):** Variante A. Helges Sachen sind dann selbst das Set, und fast jede gehört heute schon einem anderen Helden – jedes Kapitel ist eine Begegnung:
+
+| Kapitel | Begegnung | Helge bekommt |
+|---|---|---|
+| I | Sennerin von der Gwirchtalm | Butterfass, drahtig |
+| II | Wolferl Mozart | Geige |
+| III | David und Arne | Skateboard, Brille |
+| IV | Salzgräfin und Graf vom Inn (Floßfahrt) | Salz, Eisenhelm, „vom Inn“ |
+| V | Juli (Helges kürzester Beruf: Holzfäller) | kariertes Hemd, Bart |
+| VI | Der Abt von Seeon (Winter im Kloster, Tonsur) | Kutte, Halbglatze |
+| VII | Herzog Tassilo | Kettenhemd, Krone |
+
+Zu klären: Helge ist bisher der geheime Gast der Taverne – die Kampagne verrät ihn. Die Eigenheiten kommen zu den Stufen dazu, die Höchststufen müssen deshalb niedriger liegen. Je Lebensalter ein neues Porträt.
 
 ### Noch mehr Völker – zum Beispiel Elfen und Drachen
 
@@ -358,12 +387,6 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Gemessen (12/2026, 16 Partien „Teams hinterm Berg“, schwer/brutal bis Tag 30): 83 solche Fluchtkämpfe, 6 verloren; alle Kämpfe mit Verhältnis unter 1 waren Fluchten.
 - Idee: beim Fliehen Felder neben einer Kreatur auslassen, außer sie ist schwach. Wirkt auf allen Karten – danach die Schwierigkeit neu messen (normal, schwer, brutal).
 - „Vielleicht irgendwann“ – nicht ohne Wunsch des Spielers bauen.
-
-### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027)
-
-- Heute: +2 Angriff für alle Trupps der Horde, nur in Kampfrunde 1 (`sAtt`, `FAC.stronghold.warcry`) – das sind +10 % Schaden, wenn der Angriff mindestens so hoch ist wie die Verteidigung des Ziels, sonst +5 %.
-- Der Spieler: Gilt der Bonus wirklich nur in der ersten Runde, „dann bringt er für fast keine Einheit was“. Stimmt weitgehend: In Runde 1 schlagen meist nur die Fernkämpfer (Ork-Axtwerfer, Zyklop), der fliegende Donnervogel und Trupps, die zurückschlagen; Goblins, Oger und Behemoth kommen selten zum Schlag.
-- Noch keine Entscheidung, wie es besser ginge (länger, stärker, anders). Jede Änderung mit `tests/duell.js` (Fraktionen gegeneinander) und der Schwierigkeit gegenmessen.
 
 ## Hinten angestellt
 

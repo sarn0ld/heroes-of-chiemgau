@@ -3,6 +3,7 @@
 // Varianten (nur für Messungen, ändern die Missionsdaten im Browser): normal = wie in CAMP, hart = Gegner „schwer“,
 //   brutal = Gegner „brutal“, hartholz = schwer + keine Holzhaufen + 5 Startholz, hartfest = hartholz + Startstadt des Gegners befestigt
 // SET="…": JavaScript, das vor jeder Partie läuft (Missionsdaten probeweise ändern, z. B. SET="CAMP.maibaum.ms[4].towns.Rosenheim.b.d4=1")
+// Kapitel II und III (Mission 1 und 2) enden hier nie, weil niemand die Ziele ansteuert – dafür tests/kampagne-stefan.js.
 // Misst je Partie den Ausgang der Mission (Sieg/Niederlage mit Grund, Tag) und (dazu Gold des Gegners und Stärke seines stärksten Helden je Tag): Tag, an dem Spieler 0 insgesamt 99 Holz eingenommen (Ziel von Kapitel I) hat (Ausgaben nicht abgezogen – ein Mensch spart fürs Ziel), ob/wann Spieler 0 seine Stadt oder seinen Helden verliert,
 //   ob der Gegner ausscheidet, Stärke beider Seiten an Tag 7 und 14.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
@@ -23,7 +24,7 @@ const DEVF=process.env.DEV||(M===4?path.resolve(__dirname,'kampagne-dev-finale.j
     battle=async function(a,d){if(G.day<=14&&a.kind==='hero'&&a.hero){const o=out.att[hn(a.hero)]||(out.att[hn(a.hero)]={hero:0,town:0,mon:0});o[d.kind]=(o[d.kind]||0)+1}return _bt(a,d)};
     /* Kampagnen-Ereignisse (Missionsbeginn, Tagesereignisse wie Heinz' Bekanntmachung mit „wake“, Zeitlimit) laufen im Spiel nur in campTurn, und das nur am Zug eines Menschen (myTurn) –
        hier ist Spieler 0 ein Computer: vor seinem Zug campTurn mit myTurn=true ausführen. Ohne das blieben Parteien mit „hold“ (Heinz in Kapitel I, Stefan in Kapitel II) für immer daheim (bis 12/2026 so gemessen). */
-    out.end=null;const _ce=campEnd;campEnd=async function(win,said,why){if(!out.end)out.end={win:!!win,why:why||(win?'sieg':'niederlage'),day:G.day};return _ce.apply(this,arguments)};/* Ausgang der Mission */
+    out.end=null;const _ce=campEnd;campEnd=async function(win,said,why){if(!out.end){const lebt=!G.players[0].out;/* Spieler 0 gilt hier als Computer: löscht der Gegner ihn aus, meldet campCheckEnd trotzdem „Gegner ausgeschaltet“ – bis 1/2027 als Sieg gezählt (Finale „99 von 100“ waren Niederlagen) */out.end={win:!!win&&lebt,why:win&&!lebt?'Spieler ausgelöscht':why||(win?'sieg':'niederlage'),day:G.day}}return _ce.apply(this,arguments)};/* Ausgang der Mission */
     const _at=aiTurn;aiTurn=async function(p){if(p===0&&G.camp&&!G.over){const _my=myTurn;myTurn=()=>true;try{await campTurn()}finally{myTurn=_my}if(G.over)return}return _at.apply(this,arguments)};
     UI.simMaxDay=30;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&G.day<30&&Date.now()-t1<60000){await new Promise(r=>setTimeout(r,15));const d=G.day;

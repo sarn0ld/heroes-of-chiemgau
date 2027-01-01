@@ -37,6 +37,10 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe, `VOLK="elves,alt"` gibt das Volk je Sitzplatz vor (auch Bergelfen) | ≈ 30–50 s je 100 |
 | `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
+| `node tests/duell.js 25 "" stronghold-kingdom,kingdom-stronghold` | Fraktionen gegeneinander in ganzen Partien (Chiemgau, normal), Siege je Paarung. Vergleichsläufe: `SET="<JavaScript>"` (Stellschraube vor den Partien), `SAAT=1000` (gleiche Karte und Helden in jedem Lauf – Varianten paarweise vergleichbar), `TABS=2` | ≈ 75 s je 100 Partien bei zwei Läufen nebeneinander |
+| `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
+| `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
+| `node tests/kampagne-stefan-echt.js <ordner> <maibaum:1\|maibaum:2\|maibaum:4\|raben:7> 60 [Teil/Teile]` | dasselbe mit echten Aufstellungen: Ordner mit Spielständen aus den Berichten (`<id>.json`, `liste.json`), nie ins Repo legen | ≈ 30–120 s |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
@@ -56,7 +60,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
   - **Gemessen (27.12.2026, alter Stand `bb0c005` gegen `97e6f8d`, je Lauf 100 Partien, Haiku-Subagenten):** Chiemgau leicht 183/200 → 179/200, **normal 291/500 (58,2 %) → 323/500 (64,6 %)**,
     schwer 33/350 → 33/350 (je 9,4 %), brutal 4/200 → 1/200; „Haberer & Habsburger“ leicht 58 → 63, normal 38 → 46, schwer 11 → 10 (je 100). Fraktionsduelle (je 100 je Paarung) im Mittel 61 % → 60 %;
     Wasserburg 1:1 51:48 → 46:54, 2:2 59:41 → 62:38; Hinterm Berg Siege je Tal 33/20/22/25 → 31/23/22/23 %; große Karte 3:3 Bayern:Österreich 10:18 → 10:17. Kampagne 1 (`kampagne-sim.js` 0/1/2/4,
-    `kampagne-iv-sim.js`): unverändert (Finale 99 → 98 von 100). Kampagne 2 mit je 300 Partien: Kapitel I 206 → 205 Siege, III 4/87 → 6/84 (Sieg/Niederlage), IV (`STADT=1`, `dev4`) 11/8 → 4/1
+    `kampagne-iv-sim.js`): unverändert (Finale 99 → 98 von 100 – **Zählfehler, am 1.1.2027 gefunden:** das waren Niederlagen des Modells, `kampagne-sim.js` zählte den Untergang des Spielers als „Gegner ausgeschaltet“; inzwischen behoben). Kampagne 2 mit je 300 Partien: Kapitel I 206 → 205 Siege, III 4/87 → 6/84 (Sieg/Niederlage), IV (`STADT=1`, `dev4`) 11/8 → 4/1
     (mehr offene Partien: 281 → 295), Finale 0/16 → 0/15; die ersten 100er-Läufe hatten bei I (75 → 61) und VII (2 → 8 Niederlagen) Ausreißer gezeigt. **Fazit:** kein belegbarer Einfluss außer
     möglicherweise „normal“ auf dem Chiemgau (+6 Punkte für den Spieler, am Rand der Streuung, näher am Zielwert 5/8) und Kapitel IV der zweiten Kampagne (zäher, mehr Unentschieden).
 - **Raubzug (`aiRaid`, `AI_RAID`, 12/2026, Wunsch des Spielers):** Ein Computer-Held, der vor einem Stärkeren in der eigenen Stadt ausharrt, nimmt eine unbewachte fremde Mine, die er hin und zurück im selben Zug schafft, und kehrt zurück (ab normal). Menschen-Modell (`MENSCH=6,0.7`), je 200 Partien Chiemgau, ohne → mit: normal 88,0 % → 91,0 %, schwer 41,0 % → 47,5 % – kein messbarer Vorteil für den Computer (Unterschiede im Rauschen, eher leichter); bleibt wegen des Spielgefühls an. Erweitert auf den Rückzug unterwegs (Rückweg genau gerechnet): normal 92,0 %, schwer 40,5 % (je 200) – unverändert im Rahmen. Kampagne Kapitel I: Heinz zieht in etwa jeder fünften Partie los, nimmt die Mine und ist wieder in Trostberg.
@@ -116,6 +120,77 @@ unter den freien Namen gelost (nicht in Kampagnen, Ludwigs Gold bleibt). Kontrol
 Chiemgau, vorher → nachher, Siege des Spielers: leicht 179 → 177 von 200, normal 124 → 133 von 200, schwer 31 → 24 von 300
 (10 % → 8 %) – alles im Zufallsbereich. Ältere Messungen je Sitzplatz (alle Karten mit drei oder mehr Computern) enthalten
 die feste Reihenfolge und sind dort nicht mehr vergleichbar.
+
+### Kriegsgeschrei der Horde länger als eine Runde? (1.1.2027, gemessen am Stand `7e235d9`; danach auf **zwei Runden** umgestellt)
+
+**Entscheidung des Spielers (1.1.2027): zwei Runden** („Oger sind gefühlt eh so stark“). Die Zahl der Runden steht in `FAC.stronghold.warcry`. In diesem Abschnitt heißt „heute“ noch: eine Runde.
+
+Anlass: Anmerkung des Spielers, mit nur einer Runde bringe der Bonus „für fast keine Einheit was“. Computer gegen Computer, Läufe zu höchstens 100 Partien.
+
+- **Regel heute** (`sAtt`, `sideFac`; im Spiel nachgeprüft): +2 Angriff in Kampfrunde 1, für **alle** Trupps der Seite, wenn das **Volk des Helden** die Horde ist – auch für
+  Trupps anderer Völker, als Angreifer, Verteidiger und beim Zurückschlagen. Horde-Einheiten bei einem Helden eines anderen Volks und wilde Horde-Kreaturen bekommen nichts.
+  Ohne Helden zählt das Volk der Stadt (Garnison). Das Volk eines Helden ist das der Stadt, in der er angeheuert wird (`hireHero`).
+- **Wer hat etwas davon?** (`kriegsgeschrei.js partien 100`, 2682 Kämpfe von Hordenhelden; Mehrschaden über den ganzen Kampf durch +2 Angriff)
+
+  | Einheit | Schaden in Runde 1 | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|---|
+  | Zyklop | 45 % | +3,1 % | +5,2 % | +6,1 % | +7,0 % |
+  | Ork-Axtwerfer | 38 % | +3,0 % | +5,3 % | +6,6 % | +7,8 % |
+  | Donnervogel | 37 % | +2,8 % | +6,3 % | +7,3 % | +7,6 % |
+  | Wolfsreiter | 29 % | +2,2 % | +5,8 % | +7,2 % | +7,7 % |
+  | Goblin | 16 % | +1,2 % | +5,1 % | +6,8 % | +7,5 % |
+  | Behemoth | 11 % | +0,7 % | +4,1 % | +5,5 % | +6,6 % |
+  | Ogerkrieger | 9 % | +0,7 % | +3,6 % | +5,7 % | +7,4 % |
+  | ganze Armee | 26 % | +1,9 % | +5,0 % | +6,5 % | +7,5 % |
+
+  Der meiste Schaden fällt in Runde 2 (41 %). Kämpfe dauern im Mittel 3,2 Runden (Kreaturen 3,1, Städte 2,8, Helden 4,3); 68 % sind nach drei Runden vorbei.
+- **Reine Kampfduelle** (`kriegsgeschrei.js kampf 400 früh,mittel,spät kingdom,covenant,elves`; gleich gute Helden, keine Zauber, Kräfte so, dass es heute 50:50 steht):
+
+  | | kein Bonus | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|---|
+  | Siege der Horde, Mittel | 44 % | 50 % | 57 % | 61 % | 67 % |
+  | früh / mittel / spät | 46 / 44 / 42 | 50 | 56 / 60 / 56 | 62 / 64 / 58 | 69 / 70 / 61 |
+  | so viel wert wie mehr Truppen | – | 0,9 % | 2,1 % | 2,7 % | 3,7 % |
+- **Ganze Partien** (`duell.js`, Horde gegen Königreich und Grabesbund in beide Richtungen, je Variante 400 Partien mit denselben Saaten 1000/2000/3000/4000; offene Partien zählen halb):
+
+  | | heute | 2 Runden | 3 Runden | ganzer Kampf |
+  |---|---|---|---|---|
+  | Siege der Horde (±4,7) | 53,3 % | 49,8 % | 53,6 % | 54,4 % |
+  | gegen Königreich / Grabesbund | 54 / 53 | 52 / 48 | 55 / 53 | 53 / 56 |
+  | gegen heute, gleiche Partien (±5,6) | – | −3,5 | +0,4 | +1,1 |
+
+  Umgeschaltet (am alten Stand; seit der Umstellung genügt `SET="FAC.stronghold.warcry=1"`) mit `SET="window.__o=sAtt;window.__N=3;sAtt=s=>{const w=(FAC[sideFac(s.side)]||{}).warcry;return __o(s)+(w&&C.round>1&&C.round<=__N?2:0)}"`.
+  Zum Vergleich Königreich gegen Grabesbund (100 Partien): 54 % für das Königreich.
+- **Fazit:** Das Kräfteverhältnis verschiebt sich in ganzen Partien bei keiner Variante messbar; eine Verschiebung bis etwa 6 Punkte ist mit 400 Partien nicht auszuschließen. In knappen
+  Kämpfen ist der Bonus dagegen spürbar. Nicht gemessen: Schwierigkeit, Menschen-Modell. Kampagnen: nächster Abschnitt.
+
+### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
+
+Stefan führt die Horde in vier Kapiteln. Zwei Wege: ganze Kapitel mit Zieltreiber (`tests/kampagne-stefan.js`, gleiche Saaten alt und neu) und echte Aufstellungen aus den
+Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan auf der Karte, je Aufstellung und Regel 60 Autokämpfe).
+
+- **Ganze Kapitel, eine → zwei Runden:**
+
+  | Kapitel | Stefan ist | Ergebnis |
+  |---|---|---|
+  | 1. Kampagne, II „Der Frevel von Chieming“ | Gegner | Siege für Arne 66 → 69 von 300; gleiche Partien gegeneinander +1,0 ± 4,0 Punkte; Siegtag 18 → 18 |
+  | 1. Kampagne, III „Spurensuche mit der Axt“ | Held des Spielers | 100 → 100 von 100, Tag 8 → 8, Stärke mit Amulett 17 837 → 17 863 |
+  | 1. Kampagne, Finale | einer der Fünf | nur neu gerechnet: Modell verliert 100 von 100 – sagt nichts aus, siehe echte Aufstellungen |
+  | 2. Kampagne, Finale | verbündeter Computerheld | Ritt gegen den Kaiser 100 → 100 von 100, nimmt ihm 7 500 → 8 300 von 133 500 (Median); Stefan fällt dabei immer |
+
+- **Echte Aufstellungen, eine → zwei Runden** („knapp“ = Stefan gewinnt mit einer Runde zwischen 10 und 90 % der Kämpfe):
+
+  | Kapitel | Aufstellungen (Partien) | Siege Stefans | davon knappe | genau 50:50 wird zu | so viel wert wie |
+  |---|---|---|---|---|---|
+  | II, gegen Arne | 104 (24) | 82,2 → 82,4 % | 2: zu wenige | 58 % | 1,5 % mehr Truppen |
+  | III, gegen Kreaturen und Besatzungen | 726 (23) | 92,8 → 93,2 % | 49: 79 → 82 % | – | – |
+  | Finale, gegen den Abt und seine Helden | 186 (24) | 16,9 → 17,8 % | 24: 51 → 57 % | 58 % | 1,4 % mehr Truppen |
+  | 2. Kampagne, Finale, gegen Sisi, Paracelsus, Kaiser | 118 (8) | 44,2 → 45,6 % | 16: 50 → 57 % | 57 % | 1,3 % mehr Truppen |
+
+- **Fazit:** In keinem Kapitel messbar leichter oder schwerer, nichts nachzustellen. Nur genau ausgeglichene Kämpfe kippen etwas öfter zu Stefan (in Kapitel II gegen den Spieler, sonst für ihn).
+- **Grenzen:** Autokampf ohne das Können eines Menschen. Das Modell gewinnt Kapitel II nur in 22 %, die Spieler in 5 von 11 zu Ende gespielten echten Partien; es bekommt dafür schon
+  2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
+  reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 

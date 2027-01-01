@@ -2708,10 +2708,10 @@ T('einrichtung: Fraktion wählbar (auch Horde und Zufall), je Mitspieler eigene 
 T('kampf: Horde – Kriegsgeschrei, Felswurf, Durchschlag; Gilde I mit nur einem Zauber',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const h=__h();h.f='stronghold';const e=G.heroes.find(x=>x.owner===1);e.f='kingdom';
   C={sides:[side('hero',h),side('hero',e)],stacks:[{side:0,t:'gob',n:10,buffs:{},c:0},{side:1,t:'spear',n:10,buffs:{},c:5}],round:1};
-  const a1=sAtt(C.stacks[0]);C.round=2;const a2=sAtt(C.stacks[0]);C=null;
+  const a1=sAtt(C.stacks[0]);C.round=2;const a2=sAtt(C.stacks[0]);C.round=3;const a3=sAtt(C.stacks[0]);C.round=1;C.stacks[0].t='spear';const fremd=sAtt(C.stacks[0]);C.stacks[1].t='gob';const g1=sAtt(C.stacks[1]);C.round=3;const fremd3=sAtt(C.stacks[0]),g3=sAtt(C.stacks[1]);C=null;
   const t=__myTown();t.f='stronghold';const builds=townBuilds(t).map(b=>b.id),md=townBuilds(t).find(b=>b.id==='mage1').d;t.gs=[];G.players[t.owner].res.gold=99999;G.players[t.owner].res.wood=99;G.players[t.owner].res.ore=99;t.built=false;doBuild(t,'mage1');
-  return {a1,a2,builds,md,gs:t.gs.length,abil:[abil(U.cyc),abil(U.behe2),abil(U.behe),abil(U.thund2),abil(U.ogrk2)].join('|')}});
- eq(r.a1-r.a2,2,'Kriegsgeschrei +2 in Runde 1');ok(!r.builds.includes('mage2')&&r.builds.includes('mage1'),'nur Magiergilde I');eq(r.gs,1,'Gilde I der Horde: ein Zauber');ok(/1 Zauber/.test(r.md),'Text: '+r.md);
+  return {a1,a2,a3,fremd:fremd-fremd3,gegner:g1-g3,builds,md,gs:t.gs.length,abil:[abil(U.cyc),abil(U.behe2),abil(U.behe),abil(U.thund2),abil(U.ogrk2)].join('|')}});
+ eq([r.a1-r.a3,r.a2-r.a3].join(),'2,2','Kriegsgeschrei +2 in den Runden 1 und 2, danach nicht mehr');eq(r.fremd,2,'gilt auch für fremde Trupps eines Hordenhelden');eq(r.gegner,0,'Goblins bei einem Helden des Königreichs haben nichts davon');ok(!r.builds.includes('mage2')&&r.builds.includes('mage1'),'nur Magiergilde I');eq(r.gs,1,'Gilde I der Horde: ein Zauber');ok(/1 Zauber/.test(r.md),'Text: '+r.md);
  ok(/Nachbarn/.test(r.abil)&&/Verteidigung/.test(r.abil),'Beschreibungen: '+r.abil);ok(!/Kampfrausch|Blitz/.test(r.abil),'entfernte Fähigkeiten noch da: '+r.abil)});
 T('wbg: Bars, Minen und Wahrzeichen haben eigene Bilder; Häuser, Texturen und Kampfhintergründe laden',async pg=>{
  const r=await pg.evaluate(async()=>{__start({map:'wasserburg'});await sleep(2500);const miss=[];
