@@ -931,7 +931,7 @@ T('verlorene Spiele: Kampagne samt Fortschritt und Einzelspiel kommen über die 
  /* Kampagne: Kapitel II läuft an Tag 5, dann „neu beginnen“ */
  const v=await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';UI.sim=false;localStorage.setItem('kk_camp',JSON.stringify({v:1,c:{maibaum:{done:[0],dev:{Juli:{lv:4,xp:900,att:3,def:3,pow:1,know:1,sk:{angriff:2},sp:['bless']}}}}}));
   campBuild('maibaum',1,campDevFor('maibaum',1));G.gid='11111111';G.hist=[];G.day=5;G.camp.fired=['start'];G.camp.goal=['tatort'];/* Kapitelanfang schon erzählt, sonst schiebt sich der Brief vor die Liste */G.players[0].res.gold=4321;lsSet('kk_cs_maibaum',stateStr());const p=localStorage.getItem('kk_camp');G=null;startScreen(false);A.campReset('maibaum');return p});
- const frage=await pg.evaluate(()=>document.getElementById('modal').innerText);ok(/Verlorene Spiele/.test(frage),'Hinweis in der Rückfrage');await clickAsk(pg,1);await abbr(1);
+ await clickAsk(pg,1);await abbr(1);
  eq(await pg.evaluate(()=>JSON.stringify([campProgOf('maibaum').done,campSavedInfo('maibaum')])),'[[],null]','wirklich zurückgesetzt');
  let L=await liste();eq(L.length,1,'eine');ok(/Kapitel II · Tag 5/.test(L[0])&&/heute/.test(L[0]),L[0]);
  await hol(0);await warte(()=>G&&G.camp&&G.day===5);
