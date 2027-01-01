@@ -163,7 +163,6 @@ export default [{"n":"Speerträger","p":"img/einheiten/spear.webp","a":"einheit"
 {"n":"Kufstein","p":"img/orte/kufstein.webp","a":"stadt","v":"grab,ork"},
 {"n":"Salzburg","p":"img/orte/salzburg.webp","a":"stadt","v":"grab,ork"},
 {"n":"Walchsee","p":"img/orte/walchsee.webp","a":"stadt","v":"grab,ork"},
-{"n":"Berchtesgaden","p":"img/orte/berchtesgaden.webp","a":"stadt","v":"grab,ork"},
 {"n":"Wasserburg am Inn","p":"img/orte/wasserburg-am-inn.webp","a":"stadt","v":"grab,ork"},
 {"n":"Traunstein","p":"img/orte/traunstein.webp","a":"stadt","v":"grab,ork"},
 {"n":"Rosenheim","p":"img/orte/rosenheim.webp","a":"stadt","v":"grab,ork"},

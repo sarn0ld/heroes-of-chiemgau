@@ -190,6 +190,11 @@ await T('Tempo: „schnell“ und „lang“ messen sich an den bisherigen Siege
   const st=stand({camp:{c:'maibaum',m:1,done:['tatort'],goal:[]}}),B=(day,o)=>bericht({meta:meta(Object.assign({camp:'maibaum:1',day},o)),st,D,extra:{art:'kampagne',versuche:1,vergleich:[],vergleichArt:V}});
   gleich([B(6).tempo,B(15).tempo,B(40).tempo,B(6,{win:1}).tempo],['schnell','','lang',''],'im Bericht; Niederlage ohne')});
 
+await T('Neuigkeiten: Zwischenrufe passen zum Inhalt, nicht nur zum Wort',async()=>{
+  for(let n=1;n<40;n++){const r=t=>neuesText([[n,t]]);
+    for(const t of ['neu in den Einstellungen: „Verlorene Spiele“ – aus Versehen ersetzte Spiele und Kampagnen zurückholen','Kampagne neu beginnen: Abfrage zeigt deinen Stand, und auf Wunsch startet nur das laufende Kapitel neu','Kampagne: nach einer verlorenen Mission lässt sich ein Stand laden'])wahr(!/Mehr zu lesen|Ende gelesen/.test(r(t)),r(t));
+    wahr(!/Schöne Gegend|Abkürzung/.test(r('Karte: Städte ohne Garnison zeigen unten „unbewacht“')),'Karte');wahr(!/Treppen/.test(r('Kampffrage vor einer Stadt mit Held')),'Stadt')}
+  const alle=t=>Array.from({length:40},(_,i)=>neuesText([[i+1,t]])).join();wahr(/Mehr zu lesen|Ende gelesen/.test(alle('neue Kampagne „Die Maibäume des Schicksals“')),'neue Kampagne');wahr(/Schöne Gegend|Abkürzung/.test(alle('neue Karte „Hinterm Berg“')),'neue Karte');wahr(/verschollen|Briefe/.test(alle('„Verlorene Spiele“ zurückholen')),'verloren')});
 await T('/stand zeigt auch offene Kampagnen-, Tutorial- und Einzelspiele: je Gerät und Art nur die neueste, ohne Ende/Abbruch, zuletzt gespielt; mit Filter und als Frage',async()=>{
   const j=Date.now(),h=3600e3,M=(id,vor,m)=>({id,token:'t',t:j-vor*h,meta:Object.assign({kind:'save',day:4,dev:'ios',scr:'414x896@2',app:true,pl:[{n:'Juli',ai:false},{n:'Heinz <b>',ai:true}]},m)});
   const neu=[M('a1',2,{gid:'ka',camp:'maibaum:1',uid:'u1',day:7}),M('a0',30,{gid:'ka',camp:'maibaum:1',uid:'u1',kind:'start'}),M('b1',50,{gid:'kalt',camp:'maibaum:0',uid:'u1'}),

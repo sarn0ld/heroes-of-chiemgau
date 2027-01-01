@@ -938,6 +938,32 @@ T('bericht: Offline-Partie meldet Start und Ende still (gleiche gid), ein neues 
  /* alle Berichte gleich aufgebaut: Art, Kennung, Gerät, Version */const uid=metas[0]&&metas[0].uid;ok(/^[0-9a-z]{6,}$/.test(uid||''),'Kennung fehlt: '+uid);
  for(const m of metas){ok(m.kind&&m.uid===uid&&m.gid&&'ver' in m&&m.scr&&m.os!==undefined&&'diff' in m&&Array.isArray(m.pl)&&m.pl[0].f,'Bericht uneinheitlich: '+JSON.stringify(m))}
  ok(!r.box,'Schalter noch da');ok(r.note,'Hinweis fehlt');ok(!/gesendet|Bericht/i.test(r.toasts),'Hinweis angezeigt: '+r.toasts)},{nosw:true});
+T('verlorene Spiele: Kampagne samt Fortschritt und Einzelspiel kommen über die Einstellungen zurück, das laufende Spiel landet selbst in der Liste',async pg=>{
+ /* kleiner Server: merkt sich Stände und Berichte wie der echte */const games={},reps=[];let n=0;
+ await pg.route('https://bericht.test/**',async rt=>{const q=rt.request(),u=new URL(q.url()),b=q.method()==='POST'?JSON.parse(q.postData()):null;let o={ok:true};
+  if(u.pathname==='/games'){const id=(++n).toString(16).padStart(16,'0');games[id]=b;o={id,tokens:['c'.repeat(32)]}}else if(u.pathname==='/reports')reps.unshift({id:b.id,token:b.token,t:Date.now(),meta:b.meta});
+  else if(u.pathname==='/reports/lost'){const da=new Set();o={lost:reps.filter(r=>{const m=r.meta;if(m.uid!==u.searchParams.get('uid')||m.gid&&da.has(m.gid))return false;if(m.gid&&/^(ende|abort)$/.test(m.kind))da.add(m.gid);return m.kind==='abort'})}}
+  else if(u.pathname.startsWith('/games/')){const g=games[u.pathname.slice(7)];o=g.statez?{statez:g.statez}:{state:g.state}}
+  await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(o)})});
+ const warte=async(f,a)=>{try{await pg.waitForFunction(f,a,{timeout:12000})}catch(e){throw new Error('gewartet auf '+f+' – '+await pg.evaluate(()=>JSON.stringify({page:UI.page,busy:UI.busy,lb:UI.lostBusy,g:G&&[G.gid,G.day,G.over],modal:($('#modal').innerText||'').slice(0,300),toast:[...document.querySelectorAll('.toast')].map(t=>t.innerText)})))}},abbr=async k=>{for(let i=0;i<100&&reps.filter(r=>r.meta.kind==='abort').length<k;i++)await pg.waitForTimeout(100);eq(reps.filter(r=>r.meta.kind==='abort').length,k,'Abbruchberichte')};
+ const liste=async()=>{await pg.evaluate(()=>{A.settings();document.getElementById('lostBtn').click()});await warte(()=>{const e=document.getElementById('lostList');return e&&!/Wird geladen/.test(e.innerText)});return pg.evaluate(()=>[...document.querySelectorAll('#lostList button')].map(b=>b.innerText.replace(/\s+/g,' ')))};
+ const hol=async i=>{await pg.evaluate(i=>{A.lostTake(i)},i);await warte(()=>[...document.querySelectorAll('#modal button')].some(b=>b.innerText.trim()==='Zurückholen'));await clickAsk(pg)};
+ /* Kampagne: Kapitel II läuft an Tag 5, dann „neu beginnen“ */
+ const v=await pg.evaluate(async()=>{UI.reportServer='https://bericht.test';UI.sim=false;localStorage.setItem('kk_camp',JSON.stringify({v:1,c:{maibaum:{done:[0],dev:{Juli:{lv:4,xp:900,att:3,def:3,pow:1,know:1,sk:{angriff:2},sp:['bless']}}}}}));
+  campBuild('maibaum',1,campDevFor('maibaum',1));G.gid='11111111';G.hist=[];G.day=5;G.camp.fired=['start'];G.camp.goal=['tatort'];/* Kapitelanfang schon erzählt, sonst schiebt sich der Brief vor die Liste */G.players[0].res.gold=4321;lsSet('kk_cs_maibaum',stateStr());const p=localStorage.getItem('kk_camp');G=null;startScreen(false);A.campReset('maibaum');return p});
+ const frage=await pg.evaluate(()=>document.getElementById('modal').innerText);ok(/Verlorene Spiele/.test(frage),'Hinweis in der Rückfrage');await clickAsk(pg,1);await abbr(1);
+ eq(await pg.evaluate(()=>JSON.stringify([campProgOf('maibaum').done,campSavedInfo('maibaum')])),'[[],null]','wirklich zurückgesetzt');
+ let L=await liste();eq(L.length,1,'eine');ok(/Kapitel II · Tag 5/.test(L[0])&&/heute/.test(L[0]),L[0]);
+ await hol(0);await warte(()=>G&&G.camp&&G.day===5);
+ eq(await pg.evaluate(()=>[G.camp.m,G.gid,G.players[0].res.gold,localStorage.getItem('kk_camp')].join('|')),['1','11111111','4321',v].join('|'),'Kampagne zurück');
+ await pg.evaluate(()=>{const s=lsGet('kk_cs_maibaum');if(!s||parseState(s).day!==5)throw new Error('nicht gespeichert')});L=await liste();eq(L.length,0,'läuft wieder, also nicht mehr verloren: '+L);
+ /* zwischen zwei Kapiteln: nur der Fortschritt */
+ await pg.evaluate(()=>{closeModal();G=null;localStorage.removeItem('kk_cs_maibaum');startScreen(false);A.campReset('maibaum')});await clickAsk(pg,1);await abbr(2);L=await liste();const k=L.findIndex(x=>/1 Kapitel geschafft/.test(x));ok(k>=0,'Fortschritt: '+L);await hol(k);await warte(()=>campProgOf('maibaum').done.length===1);eq(await pg.evaluate(()=>localStorage.getItem('kk_camp')),v,'Entwicklung zurück');
+ /* Einzelspiel: ein neues ersetzt das alte, beide lassen sich tauschen */
+ const g=await pg.evaluate(async()=>{closeModal();__start();const a=G.gid;G.day=6;autoSave();__start();autoSave();return [a,G.gid]});await abbr(3);L=await liste();const e=L.findIndex(x=>/⚔️|Tag 6/.test(x)&&/Tag 6/.test(x));ok(e>=0,'Einzelspiel: '+L);
+ await hol(e);await warte(a=>G&&G.gid===a&&G.day===6,g[0]);await abbr(4);L=await liste();ok(L.some(x=>/Tag 1(?!\d)/.test(x)&&!/Kapitel/.test(x)),'das ersetzte steht jetzt drin: '+L);
+ eq(await pg.evaluate(()=>campProgOf('maibaum').done.length),1,'Kampagne unberührt');
+ /* kein Netz */await pg.unroute('https://bericht.test/**');await pg.route('https://bericht.test/**',r=>r.abort());await liste();ok(await pg.evaluate(()=>/Keine Verbindung/.test(document.getElementById('lostList').innerText)),'Meldung ohne Netz')},{nosw:true});
 T('bericht: ohne Netz bleibt alles spielbar; wartende Berichte höchstens 3 (Startberichte zuerst verworfen) und werden später nachgeschickt',async pg=>{
  const got=[];let netz=false;await pg.route('https://bericht.test/**',async rt=>{if(!netz)return rt.abort();const u=rt.request().url();if(u.endsWith('/reports'))got.push(JSON.parse(rt.request().postData()).meta.kind||'ende');
   await rt.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:u.endsWith('/games')?JSON.stringify({id:'0123456789abcdef',tokens:['0123456789abcdef0123456789abcdef']}):'{"ok":true}'})});
@@ -1113,7 +1139,7 @@ T('kampagne: Kapitel I – Trostberg vor der Bekanntmachung erobert: Juli leiht 
  await pg.evaluate(()=>{closeModal();G.day=3;campTurn()});eq(await clickSay(pg,2),2,'Bekanntmachung + Juli, solange Heinz lebt');
  const f2=await pg.evaluate(async()=>{closeModal();const j=myHeroes()[0],t=campTown('Trostberg');t.owner=0;await campEv('town',{h:j,o:t});return {f:G.camp.fired.join(),say:!!document.querySelector('#modal.say .saypanel')}});
  ok(!f2.say&&!/stadtl/.test(f2.f),'Spruch nach der Bekanntmachung: '+f2.f);await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
-const clickAsk=async pg=>{for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(()=>document.querySelector('#modal [data-ask] button[data-i]').click());return true}return false};
+const clickAsk=async (pg,letzter)=>{/* letzter: den letzten Knopf statt des ersten */for(let i=0;i<60;i++){await pg.waitForTimeout(100);const has=await pg.evaluate(()=>!!document.querySelector('#modal [data-ask] button[data-i]'));if(!has)continue;await pg.waitForTimeout(430);await pg.evaluate(l=>{const b=[...document.querySelectorAll('#modal [data-ask] button[data-i]')];b[l?b.length-1:0].click()},!!letzter);return true}return false};
 T('kampagne: Kapitel II – Hilferuf, Tatort mit Banner, Arnes Wut und Stefans Aufbruch am Tag danach, Davids Brief nach 2 Tagen, Gars erobern beendet die Mission; Gars vor dem Tatort zählt am nächsten Zugbeginn',async pg=>{
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');campStart('maibaum',1)});eq(await clickSay(pg,3),3,'Hilferuf + Arne + Ziel');
  const s1=await pg.evaluate(()=>({goal:JSON.stringify(G.camp.goal),may:G.objs.find(o=>o.name==='Maibaum Chieming').img}));eq(s1.goal,'["tatort"]','Ziel Tatort');eq(s1.may,'maibaum-leer','leerer Ständer');
@@ -1212,7 +1238,7 @@ T('kampagne: Tracking – jedes Ereignis meldet sich (auch Briefe), Wipfel stehe
  await pg.evaluate(async()=>{await window.__p;closeModal();const abt=myHeroes()[0],jb=G.heroes.find(h=>h.name==='Julebär');abt.army=emptyArmy();abt.army[0]={t:'skel',n:1};UI.autoNext=true;window.__b=battle(side('hero',abt),side('hero',jb))});
  for(let k=0;k<80&&!metas.some(m=>m.kind==='camp:held');k++){await pg.waitForTimeout(150);await pg.evaluate(()=>{const b=document.querySelector('#modal [data-ask] button[data-i]');if(b)b.click()})}
  const hd=metas.find(m=>m.kind==='camp:held');ok(hd&&/Abt/.test(hd.held)&&hd.by==='Julebär','Heldbericht: '+JSON.stringify(hd&&{h:hd.held,how:hd.how,by:hd.by}));
- const n0=metas.filter(m=>m.kind==='abort').length;await pg.evaluate(()=>{closeModal();autoSave();localStorage.setItem('kk_cs_maibaum',stateStr());A.campReset('maibaum')});await clickAsk(pg);
+ const n0=metas.filter(m=>m.kind==='abort').length;await pg.evaluate(()=>{closeModal();autoSave();localStorage.setItem('kk_cs_maibaum',stateStr());A.campReset('maibaum')});await clickAsk(pg,1);
  await wait(m=>m.kind==='abort'&&metas.filter(x=>x.kind==='abort').length>n0);eq(metas.filter(m=>m.kind==='abort').length,n0+1,'Kampagne neu beginnen meldet den laufenden Stand');
  await pg.evaluate(()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum')})},{timeout:60000,nosw:true});
 T('kampagne: Kapitel IV – geschlagene Juli wird wieder angeheuert, Wächter zählen nicht als Helden',async pg=>{
@@ -1391,6 +1417,15 @@ T('kampagne: Kapitel V – fünf Freunde, Drohung an Tag 7, Sieg über den Abt m
  await pg.evaluate(()=>{closeModal();G.heroes=G.heroes.filter(h=>h.owner!==1);for(const t of G.objs)if(t.type==='town'&&t.owner===1)t.owner=0;checkEnd()});eq(await clickSay(pg,5),5,'Ende des Abts (3) + Epilog (2)');
  await pg.waitForTimeout(400);const r=await pg.evaluate(()=>({over:G.over,end:document.getElementById('modal').innerText,prog:campProgOf('maibaum')}));
  ok(r.over&&/Kampagne abgeschlossen/.test(r.end),'Endbildschirm: '+r.end.slice(0,160));ok(r.prog.done.includes(4),'Finale nicht erledigt');await pg.evaluate(()=>localStorage.removeItem('kk_camp'))},{timeout:60000});
+T('kampagne: „Kampagne neu beginnen“ fragt mit eigenem Stand, Abbrechen zuerst, auf Wunsch nur das laufende Kapitel',async pg=>{await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);
+ const auf=async()=>{await pg.evaluate(()=>{A.campReset('maibaum')});await pg.waitForFunction(()=>document.querySelector('#modal [data-ask] button[data-i]'));return pg.evaluate(()=>({t:document.getElementById('modal').innerText,b:[...document.querySelectorAll('#modal button[data-i]')].map(x=>x.innerText.trim()),h:[...document.querySelectorAll('#modal button[data-i]')].map(x=>{const r=x.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)}),o:__ovl()}))};
+ const druck=async i=>{await pg.waitForTimeout(430);await pg.evaluate(i=>{document.querySelectorAll('#modal button[data-i]')[i].click()},i)};
+ const v=await pg.evaluate(()=>{campProgSave({v:1,c:{maibaum:{done:[0],dev:{Juli:{lv:4,xp:900,att:3,def:3,pow:1,know:1,sk:{angriff:2},sp:['bless']}}}}});campBuild('maibaum',1,campDevFor('maibaum',1));G.day=7;lsSet('kk_cs_maibaum',stateStr());G=null;campPage('maibaum');return localStorage.getItem('kk_camp')});
+ let d=await auf();eq(d.b.join('|'),'Abbrechen|Nur Kapitel II neu starten|Alles löschen, ab Kapitel I','Knöpfe');ok(/Kapitel II, Tag 7/.test(d.t)&&/1 Kapitel ist geschafft/.test(d.t),'eigener Stand: '+d.t);eq(new Set(d.h).size,1,'gleich große Knöpfe '+d.h);eq(d.o.join(),'','Überlappung');
+ await druck(0);await pg.waitForTimeout(100);eq(await pg.evaluate(()=>[campSavedInfo('maibaum').day,localStorage.getItem('kk_camp')].join('|')),'7|'+v,'Abbrechen ändert nichts');
+ await auf();await druck(1);await pg.waitForFunction(()=>G&&G.camp&&G.camp.m===1&&G.day===1);eq(await pg.evaluate(()=>localStorage.getItem('kk_camp')),v,'geschaffte Kapitel und Helden bleiben');
+ await pg.evaluate(()=>{closeModal();G=null;localStorage.removeItem('kk_cs_maibaum');campPage('maibaum')});
+ d=await auf();eq(d.b.join('|'),'Abbrechen|Alles löschen, ab Kapitel I','ohne laufendes Kapitel');await druck(1);await pg.waitForTimeout(100);eq(await pg.evaluate(()=>campProgOf('maibaum').done.length),0,'zurückgesetzt')});
 T('kampagne: Menü auch auf der Hauptadresse; Kapitel werden nacheinander frei; Weiterspielen; Neubeginn löscht den Fortschritt',async pg=>{
  const r=await pg.evaluate(async()=>{localStorage.removeItem('kk_camp');localStorage.removeItem('kk_cs_maibaum');UI.preview=false;startScreen(false);const hidden=!/Kampagne/.test(document.getElementById('modal').innerText);/* Hauptadresse: nur eine Kampagne sichtbar (die zweite ist noch versteckt) – der Knopf führt in die Auswahl (Tutorial, Maibäume), von dort ein Tipp hinein */
   const btn=[...document.querySelectorAll('#modal button')].find(b=>/Kampagne/.test(b.innerText));btn.click();await sleep(100);[...document.querySelectorAll('#modal button.cmis')].find(b=>/Maibäume/.test(b.innerText)).click();await sleep(100);const dis0=[...document.querySelectorAll('#modal button')].filter(b=>/ – /.test(b.innerText)).map(b=>b.disabled);UI.preview=null;
@@ -1401,7 +1436,7 @@ T('kampagne: Menü auch auf der Hauptadresse; Kapitel werden nacheinander frei; 
  ok(/Die Maibäume des Schicksals, Kapitel II · Tag 1/.test(r.sv.label),'Spielstand-Name: '+r.sv.label);
  ok(!r.hidden,'Kampagne auf der Hauptadresse unsichtbar');eq(JSON.stringify(r.dis0),'[false,true,true,true,true]','am Anfang nur Kapitel I frei');eq(JSON.stringify(r.dis1),'[false,false,true,true,true]','nach Kapitel I auch II frei');
  ok(/Weiterspielen/.test(r.txt)&&/Kapitel II · Tag 4/.test(r.txt),'Weiterspielen fehlt: '+r.txt.slice(0,300));eq(r.res.m,1,'Weiterspielen lädt Kapitel II');eq(r.res.day,4,'Tag');
- const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')][0];if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:lsGet('kk_cs_maibaum')}});
+ const left=await pg.evaluate(async()=>{const b=[...document.querySelectorAll('#modal button[data-i]')].pop();if(b){await sleep(450);b.click()}await sleep(200);return {p:localStorage.getItem('kk_camp'),cs:lsGet('kk_cs_maibaum')}});
  ok(!/maibaum/.test(left.p||''),'Fortschritt nicht gelöscht');eq(left.cs,null,'Stand nicht gelöscht')});
 T('kampagne: verlorene Mission – „Laden“ nur mit einem Spielstand dieses Kapitels, lädt den neuesten davon; kleines iPhone ohne Überlappung', async pg=>{
  await pg.setViewportSize({width:375,height:635});await pg.evaluate(OVL_JS);

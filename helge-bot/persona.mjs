@@ -77,7 +77,7 @@ export const HELGE_NEU=[
   ['2026-12-23','kennt die echte Geschichte hinter den Helden (Jennerwein, Ludwig II., Sisi, Hofer, Mozart …)'],
   ['2026-12-23','schickt Bilder von allem aus dem Spiel, auch Orten auf der Karte („Zeig mir den Vampir“, „Wie sieht der Seedrache aus?“, „Zeig mal ein Bild von dir“)'],
   ['2026-12-23','versteht Tippfehler, Dialekt und andere Wörter für dasselbe („Behemot“, „Boazn“, „Kohle“)'],
-  ['2026-12-23','kennt das Spiel viel genauer: Regeln, Orte aller Karten, Zauberwirkung, Tipps'],
+  ['2026-12-23','kennt Regeln, Orte aller Karten, Zauberwirkung, Tipps'],
   ['2026-12-23','hat ein eigenes Gedächtnis: merkt sich, was man ihm über die Leute im Chat erzählt („Helge, merk dir: …“, „Was hast du dir gemerkt?“, „Vergiss das“)'],
   ['2026-12-14','liest in Gruppen mit und erklärt Wolpis Witze'],
   ['2026-12-12','kennt alle Einheiten mit Werten und Preisen und sagt, wann eine Neuerung ins Spiel kam'],
