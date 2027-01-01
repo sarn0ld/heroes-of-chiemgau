@@ -365,11 +365,6 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Der Spieler beim Lesen der neuen Anleitung: „30 % kommt mir sehr viel vor.“ Noch keine Entscheidung, nur vorgemerkt.
 - Eine Änderung wirkt auf alle Karten, beide Kampagnen und das Tutorial (dort rechnen Missionen mit den heutigen Verlusten) – danach Schwierigkeit und Kampagnen neu messen.
 
-### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027) – erledigt
-
-- **Gebaut am 1.1.2027:** +2 Angriff in den ersten **zwei** Kampfrunden statt nur in der ersten (Entscheidung des Spielers nach der Messung, 3 Runden waren der Vorschlag: „Oger sind gefühlt eh so stark“). Kräfteverhältnis der Völker und Kampagnen mit Stefan sind danach praktisch unverändert, nur genau ausgeglichene Kämpfe gehen öfter an die Horde (50 → 57 %). Zahlen: `heroes-of-chiemgau/MESSUNGEN.md` → „Kriegsgeschrei der Horde länger als eine Runde?“ und „Kampagnen mit Stefan“.
-- Der Bonus hängt am Volk des Helden (ohne Helden: der Stadt), nicht an den Einheiten: Ein Hordenheld gibt ihn auch fremden Trupps, Horde-Einheiten bei einem anderen Helden haben nichts davon.
-
 ## Hinten angestellt
 
 - **Andere Bilder für Truhen und Schatzorte** (Fass, Schmugglerkiste, Opferstock …) – nur Optik.

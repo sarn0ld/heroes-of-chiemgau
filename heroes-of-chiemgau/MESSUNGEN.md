@@ -125,7 +125,7 @@ die feste Reihenfolge und sind dort nicht mehr vergleichbar.
 
 **Entscheidung des Spielers (1.1.2027): zwei Runden** („Oger sind gefühlt eh so stark“). Die Zahl der Runden steht in `FAC.stronghold.warcry`. In diesem Abschnitt heißt „heute“ noch: eine Runde.
 
-Anlass: `IDEEN.md` → „Kriegsgeschrei der Horde nützt kaum“. Computer gegen Computer, Läufe zu höchstens 100 Partien.
+Anlass: Anmerkung des Spielers, mit nur einer Runde bringe der Bonus „für fast keine Einheit was“. Computer gegen Computer, Läufe zu höchstens 100 Partien.
 
 - **Regel heute** (`sAtt`, `sideFac`; im Spiel nachgeprüft): +2 Angriff in Kampfrunde 1, für **alle** Trupps der Seite, wenn das **Volk des Helden** die Horde ist – auch für
   Trupps anderer Völker, als Angreifer, Verteidiger und beim Zurückschlagen. Horde-Einheiten bei einem Helden eines anderen Volks und wilde Horde-Kreaturen bekommen nichts.
