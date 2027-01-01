@@ -251,6 +251,12 @@ Nachteile:
 - Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
 - Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
 
+### Nächste Kampagne: ein selbst gewählter Held über mehrere Kapitel (Idee des Spielers, 1/2027)
+
+- Am Anfang der Kampagne wählt man seinen Helden selbst und entwickelt ihn dann über mehrere Kapitel weiter.
+- Heute legt jedes Kapitel seine Helden fest; Stufe, Fähigkeiten und Artefakte wandern über `kk_camp` (`dev`) von Kapitel zu Kapitel mit. Neu wäre die freie Wahl am Anfang – die Kapitel und Dialoge müssten dann mit jedem wählbaren Helden funktionieren.
+- Nur die Idee, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
+
 ### Noch mehr Völker – zum Beispiel Elfen und Drachen
 
 Heute drei Fraktionen (Königreich, Grabesbund, Horde); die Bergmagier oben wären die vierte.
@@ -352,6 +358,18 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 - Gemessen (12/2026, 16 Partien „Teams hinterm Berg“, schwer/brutal bis Tag 30): 83 solche Fluchtkämpfe, 6 verloren; alle Kämpfe mit Verhältnis unter 1 waren Fluchten.
 - Idee: beim Fliehen Felder neben einer Kreatur auslassen, außer sie ist schwach. Wirkt auf allen Karten – danach die Schwierigkeit neu messen (normal, schwer, brutal).
 - „Vielleicht irgendwann“ – nicht ohne Wunsch des Spielers bauen.
+
+### Lazarett: 30 % Rückkehrer prüfen (Anmerkung des Spielers, 1/2027)
+
+- Heute kehren nach jedem gewonnenen Kampf 30 % der Gefallenen jedes Trupps zum siegreichen Helden zurück, mit der Fähigkeit Feldscher 40/50/60 % (`0.3+0.1*skl(ws.hero,'feldscher')` am Kampfende); ohne Helden (Garnison, Kreaturen) nichts.
+- Der Spieler beim Lesen der neuen Anleitung: „30 % kommt mir sehr viel vor.“ Noch keine Entscheidung, nur vorgemerkt.
+- Eine Änderung wirkt auf alle Karten, beide Kampagnen und das Tutorial (dort rechnen Missionen mit den heutigen Verlusten) – danach Schwierigkeit und Kampagnen neu messen.
+
+### Kriegsgeschrei der Horde nützt kaum (Anmerkung des Spielers, 1/2027)
+
+- Heute: +2 Angriff für alle Trupps der Horde, nur in Kampfrunde 1 (`sAtt`, `FAC.stronghold.warcry`) – das sind +10 % Schaden, wenn der Angriff mindestens so hoch ist wie die Verteidigung des Ziels, sonst +5 %.
+- Der Spieler: Gilt der Bonus wirklich nur in der ersten Runde, „dann bringt er für fast keine Einheit was“. Stimmt weitgehend: In Runde 1 schlagen meist nur die Fernkämpfer (Ork-Axtwerfer, Zyklop), der fliegende Donnervogel und Trupps, die zurückschlagen; Goblins, Oger und Behemoth kommen selten zum Schlag.
+- Noch keine Entscheidung, wie es besser ginge (länger, stärker, anders). Jede Änderung mit `tests/duell.js` (Fraktionen gegeneinander) und der Schwierigkeit gegenmessen.
 
 ## Hinten angestellt
 
