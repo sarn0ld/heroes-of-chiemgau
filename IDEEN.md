@@ -402,19 +402,17 @@ Beispiele:
 
 Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der Gegner)? Orte helfen dem Menschen gegen den Computer – das macht das Spiel etwas leichter.
 
-### Balance zwischen den Fraktionen (in Arbeit, 1/2027)
+### Balance zwischen den Fraktionen (erster Teil live seit 2.1.2027, Changelog 171 und 172)
 
-Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Stand 2.1.2027: auf dem Sitzungs-Zweig `claude/trusting-clarke-7ptfns` eingebaut (Wunsch des Spielers), noch nicht auf `develop` oder live.
+Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Was unten „eingebaut“ heißt, ist live und auf `develop`; offen sind nur die Punkte „Offen“ und „Möglich dazu“.
 - **17 % Nekromantie geprüft und nicht eingebaut (2.1.2027):** „Des Abtes Segen“ würde messbar leichter (33 → 46 % Siege). Vorgabe des Spielers: Kampagnen dürfen sich nicht ändern.
 - **Eingebaut (auf fairen Karten gemessen, 2.1.2027):** Nekromantie des Grabesbunds 15 statt 12 % (ohne zusätzliche Skelette im Startheer, deren Nutzen ist nicht belegt), nur im freien Spiel und online; Kampagnen bleiben unverändert. Die Oger der Horde lassen.
 - **Startgold des Südens, eingebaut:** Wasserburg 1 gegen 1 −5000 (leicht +1500, Abzug nur für Computer), „Haberer & Habsburger“ 3 gegen 3 keines, sonst weiter 2500. Schwierigkeit auf allen Stufen gemessen: 1 gegen 1 passt, Wasserburg etwas leichter.
 - **Brutal mit Computer-Partnern, eingebaut:** war leichter als schwer; die Gegner bekommen jetzt 40 % mehr Zusatztruppen (Wunsch des Spielers, `BRUTAL_TEAM`), nur Wasserburg 2 gegen 2 und „Haberer & Habsburger“ 3 gegen 3. Andere Team-Aufstellungen und Karten (4 gegen 2, 2 gegen 2 auf der großen Karte, Chiemgau, Bergkarten, Zufallskarten) sind daraufhin nicht gemessen.
-- **Zum Veröffentlichen:** einzeln nach `main` übernehmen (Cherry-pick, `develop` enthält Unveröffentlichtes), Changelog-Nummer dort neu vergeben.
 - **Offen:** Auf kleinen Zufallskarten ist auch das Königreich zu schwach (16–22 % statt 25 %), Horde und Bergelfen sind dort stark.
 - **Offen:** Bergelfen auf „brutal“ 61 %, gegen den Grabesbund 81 % (Chiemgau, 1 gegen 1; auf „Hinterm Berg“ ausgeglichen) – vor ihrer Veröffentlichung ansehen.
 - **Geprüft (Vermutung des Spielers):** Der Grabesbund ist am Anfang schwach und holt später auf. In langen Partien („Hinterm Berg“) ist er schon heute ausgeglichen, 15 % Skelette machen ihn dort nicht zu stark.
 - **Möglich dazu:** Der Computer jagt mit dem Grabesbund sehr schwache Kreaturen (Hinweis des Spielers, +5 ±6 Punkte Siege). Kapitol früher bauen hilft allen Völkern etwa gleich – würde den Computer stärker machen, normal und schwer sollen aber bleiben, wie sie sind.
-**Changelog (Wunsch des Spielers, 2.1.2027):** Der nächste Changelog-Eintrag, mit dem davon etwas hinausgeht, soll im Text „Balance zwischen den Fraktionen“ nennen.
 
 ### Computer im Kampf: eine Einheit bleibt hinten bei den Fernkämpfern (Idee des Spielers, 12/2026)
 
