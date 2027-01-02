@@ -260,13 +260,13 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 - **Der Held ist Helge, fest vorgegeben,** von klein auf und nur aus seiner Sicht. In jedem Kapitel bekommt er Eigenschaften oder Gegenstände aus seiner Beschreibung. Der selbst gewählte Held mit Artefakt-Set wird eine eigene Kampagne (nächster Abschnitt).
 - **Titel: „Zwischen Kaulquappe und Legende“** (sein eigener Satz über sein Alter). Im Menü sichtbar, aber ohne seinen Namen; Eingeweihte dürfen es ahnen, er ist ja auch Bot im Chat.
 - **Helge erzählt selbst, lustig und auch ernst.** Er entwickelt sich charakterlich dahin, wo er heute im Chat ist, und die Spieler können das nachvollziehen. Am Ende mag man ihn vielleicht lieber – trotz seiner zu frechen Art.
-- **Der Witz an Helge:** Man sieht an ihm alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
+- **Der Witz an Helge (und an Helga, falls es sie gibt):** Beide sind ironisch gemeinte D&D-Superhelden. Man sieht an ihnen alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
 - **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden (gemessen, siehe „Nachgesehen“).
 - **Helge bleibt, wie er ist** (nach der Messung): Er bekommt keine neuen Eigenschaften, weder im freien Spiel noch in dieser dritten Kampagne. Dort sammelt er nur die Eigenheiten, die er heute schon hat; sein heutiges Porträt muss deshalb nicht angepasst werden.
 
 **Noch offen (Spieler):**
 
-- **Eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein Superheld wie Helge werden. Freundin, Gegenspielerin oder beides: Der Spieler neigt zu „erst Gegnerin, dann Freundin, am Ende trennen sich die Wege“, lässt es aber ausdrücklich noch offen. Helges Herkunft im Bot („keine Frau“) dürfte dafür geändert werden.
+- **Eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein genauso ironisch gemeinter D&D-Superheld wie Helge werden. Freundin, Gegenspielerin oder beides: Der Spieler neigt zu „erst Gegnerin, dann Freundin, am Ende trennen sich die Wege“, lässt es aber ausdrücklich noch offen. Helges Herkunft im Bot („keine Frau“) dürfte dafür geändert werden.
 
 **Nachgesehen (1/2027):**
 
@@ -283,7 +283,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
   | schwer, angeheuert ab Tag 10 | 37 % | 55 % | – |
   | brutal, angeheuert um Tag 3 | 3 % | 16 % | – |
 
-  „Helga“ ist hier eine Magierin mit allen zehn Elfen-Eigenheiten (11 Punkte). Faustregel aus beiden: Jeder Punkt über den üblichen drei bringt auf „schwer“ rund 2 Prozentpunkte mehr Siege. Helge ist also sehr stark, entscheidet die Partie aber nicht allein; dazu kommt er selten (0,5 % je Tavernenplatz, rund 1 % pro Woche). Einzelheiten: `MESSUNGEN.md`, „Helge im freien Spiel“, und `tests/helge.js` (beides vorerst nur auf dem Zweig `claude/gifted-fermi-lv0p7z`).
+  „Helga“ ist hier eine Magierin mit allen zehn Elfen-Eigenheiten (11 Punkte). Faustregel aus beiden: Jeder Punkt über den üblichen drei bringt auf „schwer“ rund 2 Prozentpunkte mehr Siege. Helge ist also sehr stark, entscheidet die Partie aber nicht allein; dazu kommt er selten (0,5 % je Tavernenplatz, rund 1 % pro Woche). Einzelheiten: `MESSUNGEN.md`, „Helge im freien Spiel“, und `tests/helge.js`.
 - Helges Herkunft ist schon abgesegnet (`HERKUNFT` in `helge-bot/persona.mjs`): geschlüpft in einem Butterfass auf einer Alm überm Inn, Mama Tuba, Papa Trommel; dazu Aufhänger in `EPISODEN`.
 - Heroes III: Ein Held über viele Karten war ab der ersten Erweiterung üblich, mit steigender Höchststufe je Karte (Crag Hack 10/15/20/25). Am nächsten an der Set-Idee: „Conquest of the Underworld“ (Tarnum behält nach und nach die Teile eines sechsteiligen Sets). Freie Heldenwahl am Anfang gab es nur auf einer einzigen Karte („Borderlands“), nie für eine ganze Kampagne.
 
