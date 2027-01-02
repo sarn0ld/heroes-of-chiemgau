@@ -262,7 +262,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 - **Helge erzählt selbst, lustig und auch ernst.** Er entwickelt sich charakterlich dahin, wo er heute im Chat ist, und die Spieler können das nachvollziehen. Am Ende mag man ihn vielleicht lieber – trotz seiner zu frechen Art.
 - **Der Witz an Helge (und an Helga, falls es sie gibt):** Beide sind ironisch gemeinte D&D-Superhelden. Man sieht an ihnen alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
 - **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden (gemessen, siehe „Nachgesehen“).
-- **Helge bekommt nichts dazu, nur sein „Echsenwesen“ bringt +1 statt +2 Angriff** (Wunsch des Spielers 2.1.2027, im Spiel geändert, Changelog 174; damit 14 Eigenheiten und 17 Punkte). Keine neuen Eigenschaften, weder im freien Spiel noch in dieser dritten Kampagne. Dort sammelt er nur die Eigenheiten, die er heute schon hat; sein heutiges Porträt muss deshalb nicht angepasst werden.
+- **Helge bekommt nichts dazu, nur sein „Echsenwesen“ bringt +1 statt +2 Angriff** (Wunsch des Spielers 2.1.2027, im Spiel geändert, auf seinen Wunsch ohne Changelog-Eintrag; damit 14 Eigenheiten und 17 Punkte). Keine neuen Eigenschaften, weder im freien Spiel noch in dieser dritten Kampagne. Dort sammelt er nur die Eigenheiten, die er heute schon hat; sein heutiges Porträt muss deshalb nicht angepasst werden.
 
 **Noch offen (Spieler):**
 
