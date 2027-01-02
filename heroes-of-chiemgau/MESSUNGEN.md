@@ -197,22 +197,26 @@ Anlass: Anmerkung des Spielers, mit nur einer Runde bringe der Bonus „für fas
 - **Fazit:** Das Kräfteverhältnis verschiebt sich in ganzen Partien bei keiner Variante messbar; eine Verschiebung bis etwa 6 Punkte ist mit 400 Partien nicht auszuschließen. In knappen
   Kämpfen ist der Bonus dagegen spürbar. Nicht gemessen: Schwierigkeit, Menschen-Modell. Kampagnen: nächster Abschnitt.
 
-### Völker gegeneinander: Königreich, Grabesbund, Horde vollständig (2.1.2027, nur gemessen; Stand `ac1b1ba`)
+### Völker gegeneinander: alle vier vollständig (2.1.2027, nur gemessen; Stand `ac1b1ba`)
 
-Chiemgau, 1 gegen 1, normal, `duell.js`, mit neuem Lazarett und zwei Runden Kriegsgeschrei. Jede Paarung 400 Partien: 200 je Richtung (ein Volk mit Spieler-Logik, das andere als Computer),
-Saaten 1000/2000/3000/4000 zu je 50, gleiche Karten und Helden in beiden Richtungen. Offene Partien (Tag 60; 87 von 1 200) zählen halb, ± = 95 %.
+Chiemgau, 1 gegen 1, normal, `duell.js`, mit neuem Lazarett und zwei Runden Kriegsgeschrei (beides seit 2.1.2027 live). 2 400 Partien, jede Paarung 400: 200 je Richtung (ein Volk mit
+Spieler-Logik, das andere als Computer), Saaten 1000/2000/3000/4000 zu je 50, gleiche Karten und Helden in allen Paarungen. Offene Partien (Tag 60; 197) zählen halb, ± = 95 %.
 
-| Paarung | Sieganteil | Siege mit Spieler-Logik (je 200) |
-|---|---|---|
-| Königreich gegen Grabesbund | 54 : 46 (±4) | 129 / 111 |
-| Horde gegen Königreich | 54 : 46 (±5) | 128 / 114 |
-| Horde gegen Grabesbund | **57 : 43** (±4) | 130 / 103 |
-| **insgesamt** (je 800) | Horde **55 %**, Königreich 50 %, Grabesbund **45 %** (je ±3) | |
+| Sieganteil | gegen Bergelfen | gegen Königreich | gegen Grabesbund | gegen Horde | **gegen alle drei** | mit Spieler-Logik | als Computer |
+|---|---|---|---|---|---|---|---|
+| Horde | 55 % | 54 % | 57 % | – | **55,0 % ±2,4** | 69 % | 42 % |
+| Bergelfen | – | 51 % | 57 % | 45 % | **51,2 % ±2,5** | 66 % | 37 % |
+| Königreich | 49 % | – | 54 % | 47 % | **49,5 % ±2,7** | 65 % | 34 % |
+| Grabesbund | 43 % | 47 % | – | 43 % | **44,2 % ±2,5** | 57 % | 32 % |
 
-- **Fazit:** Die Horde ist leicht am stärksten, der Grabesbund leicht am schwächsten; beides ist größer als der Zufall. Auf dem Chiemgau ist der Abstand aber klein. Deutlich schwächer ist der Grabesbund
-  auf „Berchtesgadener Land“ (zu viert 13 % statt 25, siehe unten) und im Menschen-Modell gegen „schwer“ (24 % gegen 43 und 46 %, je nur 100 Partien).
+(Einzelne Paarung je ±4–5.)
+
+- **Fazit:** Die Horde ist leicht am stärksten, der Grabesbund leicht am schwächsten, beides ist größer als der Zufall. Bergelfen und Königreich liegen in der Mitte; die Bergelfen sind also nicht zu
+  stark (am 28.12. schien es +7 Unterschied in den Siegen, je Paarung ±14). Der Grabesbund bleibt mit Spieler-Logik und als Computer zurück, es liegt also nicht nur am Computer.
+- Deutlicher ist die Schwäche des Grabesbunds auf „Berchtesgadener Land“ (zu viert 13 % statt 25, siehe unten) und im Menschen-Modell gegen „schwer“ (24 % gegen 43 und 46 %, je nur 100 Partien).
 - **Woran der Vorsprung der Horde liegt, ist offen.** Dieselben 400 Partien der Horde vom 1.1. mit altem Lazarett: eine Runde Kriegsgeschrei 53,3 %, zwei Runden 49,8 %, jetzt 54,5 % – das neue
   Lazarett brächte ihr danach +4,8 ±5,8, also nicht belegt. Das Kriegsgeschrei ist als Ursache nicht erkennbar (eine → zwei Runden −3,5 ±5,6). Eine Runde mit neuem Lazarett ist nicht gemessen.
+- **Grenzen:** nur normal, nur Chiemgau, nur 1 gegen 1, beide Seiten gesteuert vom Computer; die Bergelfen spielen hier mit den fünf Freunden als Starthelden, nicht mit Elfen-Heldinnen, wenn sie die Spieler-Logik haben.
 - Die Meldung „Non-origin-clean ImageBitmap cannot be transferred“ in den Läufen kommt nur vom Öffnen als lokale Datei (Kachel-Werkstatt) und berührt die Partien nicht.
 
 ### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
