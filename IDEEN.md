@@ -262,11 +262,11 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 - **Helge erzählt selbst, lustig und auch ernst.** Er entwickelt sich charakterlich dahin, wo er heute im Chat ist, und die Spieler können das nachvollziehen. Am Ende mag man ihn vielleicht lieber – trotz seiner zu frechen Art.
 - **Der Witz an Helge:** Man sieht an ihm alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
 - **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden (gemessen, siehe „Nachgesehen“).
+- **Helge bleibt, wie er ist** (nach der Messung): Er bekommt keine neuen Eigenschaften, weder im freien Spiel noch in dieser dritten Kampagne. Dort sammelt er nur die Eigenheiten, die er heute schon hat; sein heutiges Porträt muss deshalb nicht angepasst werden.
 
 **Noch offen (Spieler):**
 
-- **Neue Eigenschaften für Helge:** Neugierig, Enzian und tätowierter Streifen gefallen ihm; wenn es passt, auch viele weitere. Dann muss sein Porträt angepasst werden.
-- **Oder eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein Superheld wie Helge werden. Freundin, Gegenspielerin oder beides: Der Spieler neigt zu „erst Gegnerin, dann Freundin, am Ende trennen sich die Wege“, lässt es aber ausdrücklich noch offen. Helges Herkunft im Bot („keine Frau“) dürfte dafür geändert werden.
+- **Eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein Superheld wie Helge werden. Freundin, Gegenspielerin oder beides: Der Spieler neigt zu „erst Gegnerin, dann Freundin, am Ende trennen sich die Wege“, lässt es aber ausdrücklich noch offen. Helges Herkunft im Bot („keine Frau“) dürfte dafür geändert werden.
 
 **Nachgesehen (1/2027):**
 
@@ -300,7 +300,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 | VII | Herzog Tassilo | Kettenhemd, Krone |
 
 - **Warum er sammelt:** Der kleine Helge ist die einzige Echse unter lauter Fröschen und will sein wie die Helden, die er trifft. Von jedem behält er etwas. Was heute wie Angeberei aussieht, sind seine Erinnerungen.
-- **Helga statt noch mehr Sachen für Helge:** Sie sammelt genauso, nur bei den Elfen. Mit allen zehn Eigenheiten, die Helge fehlen, hätte sie etwa +4 Verteidigung, +3 Wissen, +2 Zaubermacht, +150 Bewegung und die Kater (rund 10 Punkte; Helge 18) – mehr Zauberin als Kämpferin. Helge selbst bliebe im freien Spiel, wie er ist. Nach der Messung spricht das auch fürs Gleichgewicht: Helga brächte etwa halb so viel Vorsprung wie Helge, weitere Eigenheiten würden ihn noch stärker machen.
+- **Helga sammelt die Elfen-Sachen:** Sie sammelt genauso, nur bei den Elfen. Mit allen zehn Eigenheiten, die Helge fehlen, hätte sie etwa +4 Verteidigung, +3 Wissen, +2 Zaubermacht, +150 Bewegung und die Kater (rund 10 Punkte; Helge 18) – mehr Zauberin als Kämpferin. Nach der Messung brächte sie im freien Spiel etwa halb so viel Vorsprung wie Helge.
 - **Erst Gegenspielerin, dann Freundin, am Ende getrennt:** Das passt zur abgesegneten Herkunft („mit der Geige verheiratet“, keine Frau) und erklärt, warum er dem Thema heute ausweicht.
 - **Stärke:** Die Eigenheiten kommen zu den Stufen dazu, die Höchststufen müssen deshalb niedriger liegen. Je Lebensalter ein neues Porträt.
 
