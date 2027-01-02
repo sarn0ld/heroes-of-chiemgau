@@ -251,17 +251,22 @@ Nachteile:
 - Viel Handarbeit (Orte, Wege, Bilder); weit herausgezoomt Zeichnen ist schon heute der schwierigste Fall.
 - Übersicht auf 375 px Breite: Minikarte und Springen zu Helden/Städten müssten besser werden.
 
-### Nächste Kampagne: ein Held über alle Kapitel, nur aus seiner Sicht (Idee des Spielers, 1/2027)
+### Nächste Kampagne: Helges Geschichte (Idee des Spielers, 1/2027)
 
-Nur Ideen, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
+Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 
-**Vom Spieler:**
+**Entschieden (Spieler, 2.1.2027):**
 
-- **Ein einziger Held, die ganze Kampagne nur aus seiner Sicht** – „mal zur Abwechslung“. Er entwickelt sich über mehrere Kapitel weiter.
-- **Variante A – Helges Geschichte, von klein auf:** In jedem Kapitel bekommt er eine Eigenschaft oder einen Gegenstand aus seiner Beschreibung.
-- **Variante B – selbst gewählter Held:** Am Anfang der Kampagne wählt man seinen Helden selbst. Dann müsste sich die Geschichte mehr um die Artefakte drehen als um den Helden. Zu bedenken: Heute legt jedes Kapitel seine Helden fest; bei freier Wahl müssten alle Kapitel und Dialoge mit jedem wählbaren Helden funktionieren.
-- **Artefakte mitnehmen, um ein Set abzuschließen,** gefällt ihm. Mit den bestehenden Artefakten geht es nicht, es sind viel zu wenige.
-- **Offen:** ob der Held wählbar ist (noch abwägen).
+- **Der Held ist Helge, fest vorgegeben,** von klein auf und nur aus seiner Sicht. In jedem Kapitel bekommt er Eigenschaften oder Gegenstände aus seiner Beschreibung. Der selbst gewählte Held mit Artefakt-Set wird eine eigene Kampagne (nächster Abschnitt).
+- **Im Menü sichtbar, aber ohne seinen Namen** – mit einem besseren Titel als „Die Geschichte eines Unbekannten“: So unbekannt ist Helge nicht, er ist ja auch Bot im Chat.
+- **Helge erzählt selbst, lustig und auch ernst.** Er entwickelt sich charakterlich dahin, wo er heute im Chat ist, und die Spieler können das nachvollziehen. Am Ende mag man ihn vielleicht lieber – trotz seiner zu frechen Art.
+- **Der Witz an Helge:** Man sieht an ihm alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
+- **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden.
+
+**Noch offen (Spieler):**
+
+- **Neue Eigenschaften für Helge:** Neugierig, Enzian und tätowierter Streifen gefallen ihm; wenn es passt, auch viele weitere. Dann muss sein Porträt angepasst werden.
+- **Oder eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein Superheld wie Helge werden. Freundin, Gegenspielerin oder beides – noch nicht entschieden.
 
 **Nachgesehen (1/2027):**
 
@@ -272,7 +277,7 @@ Nur Ideen, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
 - Helges Herkunft ist schon abgesegnet (`HERKUNFT` in `helge-bot/persona.mjs`): geschlüpft in einem Butterfass auf einer Alm überm Inn, Mama Tuba, Papa Trommel; dazu Aufhänger in `EPISODEN`.
 - Heroes III: Ein Held über viele Karten war ab der ersten Erweiterung üblich, mit steigender Höchststufe je Karte (Crag Hack 10/15/20/25). Am nächsten an der Set-Idee: „Conquest of the Underworld“ (Tarnum behält nach und nach die Teile eines sechsteiligen Sets). Freie Heldenwahl am Anfang gab es nur auf einer einzigen Karte („Borderlands“), nie für eine ganze Kampagne.
 
-**Vorschlag von Claude (nicht entschieden):** Variante A. Helges Sachen sind dann selbst das Set, und fast jede gehört heute schon einem anderen Helden – jedes Kapitel ist eine Begegnung:
+**Vorschlag von Claude (nicht entschieden):** Helges Sachen sind selbst das Set, und fast jede gehört heute schon einem anderen Helden – jedes Kapitel ist eine Begegnung:
 
 | Kapitel | Begegnung | Helge bekommt |
 |---|---|---|
@@ -284,7 +289,18 @@ Nur Ideen, noch nichts geplant; nicht ohne Wunsch des Spielers beginnen.
 | VI | Der Abt von Seeon (Winter im Kloster, Tonsur) | Kutte, Halbglatze |
 | VII | Herzog Tassilo | Kettenhemd, Krone |
 
-Zu klären: Helge ist bisher der geheime Gast der Taverne – die Kampagne verrät ihn. Die Eigenheiten kommen zu den Stufen dazu, die Höchststufen müssen deshalb niedriger liegen. Je Lebensalter ein neues Porträt.
+- **Warum er sammelt:** Der kleine Helge ist die einzige Echse unter lauter Fröschen und will sein wie die Helden, die er trifft. Von jedem behält er etwas. Was heute wie Angeberei aussieht, sind seine Erinnerungen.
+- **Helga statt noch mehr Sachen für Helge:** Sie sammelt genauso, nur bei den Elfen. Mit allen zehn Eigenheiten, die Helge fehlen, hätte sie etwa +4 Verteidigung, +3 Wissen, +2 Zaubermacht, +150 Bewegung und die Kater (rund 10 Punkte; Helge 18) – mehr Zauberin als Kämpferin. Helge selbst bliebe im freien Spiel, wie er ist.
+- **Erst Gegenspielerin, dann Freundin, am Ende getrennt:** Das passt zur abgesegneten Herkunft („mit der Geige verheiratet“, keine Frau) und erklärt, warum er dem Thema heute ausweicht.
+- **Titel:** „Zwischen Kaulquappe und Legende“ (sein eigener Satz über sein Alter), „Das Ei im Butterfass“ oder „Der Flussritter vom Inn“.
+- **Stärke:** Die Eigenheiten kommen zu den Stufen dazu, die Höchststufen müssen deshalb niedriger liegen. Je Lebensalter ein neues Porträt.
+
+### Weitere Kampagne: selbst gewählter Held mit Artefakt-Set (Idee des Spielers, 1/2027)
+
+- Eigene Kampagne, unabhängig von Helges Geschichte (Entscheidung des Spielers, 2.1.2027).
+- Am Anfang wählt man seinen Helden selbst, entwickelt ihn über alle Kapitel weiter und sammelt dabei ein Set aus Artefakten. Die Geschichte dreht sich mehr um die Artefakte als um den Helden.
+- Die bestehenden Artefakte reichen dafür nicht, es sind viel zu wenige (Ideen: „Neue Artefakte (Tracht)“ unten). Das Mitnehmen von Artefakten ins nächste Kapitel müsste erst gebaut werden.
+- Zu bedenken: Heute legt jedes Kapitel seine Helden fest; bei freier Wahl müssten alle Kapitel und Dialoge mit jedem wählbaren Helden funktionieren.
 
 ### Noch mehr Völker – zum Beispiel Elfen und Drachen
 
