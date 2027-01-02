@@ -13,6 +13,7 @@ und verschickt Web-Push-Nachrichten („Du bist dran“).
 | PUT | `/games/:id?t=TOKEN` | Zug hochladen `{base, state, cur, over}` – nur wer dran ist, nur auf den aktuellen Stand |
 | POST | `/games/:id/push?t=TOKEN` | Push-Abo des Spielers speichern |
 | POST | `/reports` | Spielverlauf einer Offline-Partie melden `{id, token, meta}` (vorher per POST `/games` angelegt); die letzten 100 000 werden gemerkt (je Eintrag ein eigener Schlüssel) |
+| GET | `/reports/lost?uid=KENNUNG` | „Verlorene Spiele“: letzte ersetzte Offline-Spiele eines Geräts (höchstens 10, je Partie der letzte `abort`; keine beendeten, keine Online-Partien), ohne Schlüssel; sucht in den neuesten 5000 Berichten (`LOST_SCAN`) |
 | GET | `/reports?k=SCHLÜSSEL` | Liste der Spielverläufe – nur mit dem geheimen `REPORT_KEY` (`npx wrangler secret put REPORT_KEY`); neueste 1000, `&n=` bis 20000, `&since=<ms>` nur neuere, `&until=<ms>` nur ältere |
 | GET | `/games/:id?k=SCHLÜSSEL` | Stand einer Partie zur Auswertung (nur lesen, mit `REPORT_KEY`), dazu `devs` = Gerät je Spielerplatz. Online-Partien stehen ab dem Anlegen in der Liste (`kind:'online'`) |
 | POST | `/games/:id/live?t=TOKEN` | Live-Ereignisse des Spielers am Zug `{v, at, ev:[[…Zahlen]]}` – nur im Arbeitsspeicher, verfallen mit dem nächsten Zug |
