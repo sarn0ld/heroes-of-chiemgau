@@ -1,0 +1,21 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Bearbeite das beigefügte Bild (Helga, ein Bergmolch-Wesen). Gesicht, Blick, Haut, Brille, Bartfäden, Zopf, Kapuze mit Stirnreif und Enzian, Schmuck, Gewand, Figur, alle drei Kater und der Malstil bleiben genau so. Die Kristallgleve steckt weiter hinten auf dem Rücken, Klinge rechts über der Schulter wie im Bild.
+
+Ändere NUR Folgendes:
+1. Das Skateboard auf dem Rücken oben links entfällt ganz; dort sind nur noch der graue Kater und freier Hintergrund.
+2. Den eingewickelten Nacktkater hält sie nur noch mit EINEM Arm, dem im Bild rechten (ihrem linken): Er liegt sicher in der Armbeuge, die Hand fasst von unten um das Tuch.
+3. Der andere Arm, im Bild links (ihr rechter), hängt locker und entspannt nach unten. Mit dieser Hand hält sie lässig ein Skateboard auf Hüfthöhe, unten im Bild vor bzw. neben dem Gürtel. Das Brett hängt fast waagerecht, leicht schräg, neben und vor ihrer Hüfte: Sie umfasst mit der Hand von oben die lange Kante in der Mitte, so wie man ein Skateboard lässig spazieren trägt.
+4. Der Bildausschnitt reicht etwas weiter nach unten als bisher (bis knapp unter die Hüfte), damit Hand und Skateboard gut zu sehen sind. Das Skateboard darf einen Teil des Gürtels und der Taschen verdecken.
+
+Das Skateboard muss technisch richtig gebaut sein:
+- OBERSEITE (auf ihr steht man): schwarzer, rauer Belag, völlig flach und leer – hier sind NIEMALS Achsen oder Rollen.
+- UNTERSEITE: helles, abgewetztes Holz mit Kratzern; NUR hier sitzen zwei metallene Achsen, je eine nahe jedem Ende, mit je zwei hellen Rollen, also vier Rollen.
+- Dem Betrachter zugewandt ist die hölzerne UNTERSEITE mit Achsen und Rollen; der schwarze Belag zeigt zu ihrem Körper und ist höchstens als schmaler dunkler Rand zu sehen. Beide Enden des Bretts sind leicht zur schwarzen Oberseite hin hochgebogen. Normale Größe, etwa so lang wie ihr Unterarm mit Oberarm, nicht verziert.
+Anatomisch korrekt: genau zwei Arme, zwei Hände, natürlicher Griff mit sichtbaren Fingern, die die Brettkante umfassen; nichts schwebt, nichts wirkt aufgeklebt.
+
+Bild: helga_molch_m
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).
