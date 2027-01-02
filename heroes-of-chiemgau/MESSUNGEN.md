@@ -388,7 +388,7 @@ Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, 
   Ursache ist, ist nicht geprüft (im 1 gegen 1 gewinnt auf brutal der Süden trotz schwächerem Startheer).
 - Nicht gemessen: „Haberer & Habsburger“ 2 gegen 2 und ungleiche Teams (4 gegen 2 wird gespielt). `fairness-hh.js` und `fairness-wbg.js` geben den Computern ohne Menschen die Startmittel ihrer Stufe nicht – für andere Stufen als normal `startgold.js` nehmen.
 
-**Eingebaut auf dem Sitzungs-Zweig und Schwierigkeit gemessen** (2.1.2027, noch nicht live): Nekromantie `killed*(G.camp?0.12:0.15)`; `WBG_SUED1` (Wasserburg 1 gegen 1: leicht +1500, sonst −5000, Abzug nur für Computer – ein Mensch im Süden
+**Eingebaut und Schwierigkeit gemessen** (live seit 2.1.2027): Nekromantie `killed*(G.camp?0.12:0.15)`; `WBG_SUED1` (Wasserburg 1 gegen 1: leicht +1500, sonst −5000, Abzug nur für Computer – ein Mensch im Süden
 bekommt ab normal 0); `HH_SUED.gold33` = 0 im 3 gegen 3, alle anderen Aufstellungen weiter 2500. 3 150 Partien mit `tests/schwierigkeit.js` (Spieler 0 im Norden mit Computerlogik, Fraktionen zufällig; `JE=2`/`JE=3`: mit Computer-Partnern derselben
 Stufe, Siege des ganzen Teams). „alt“ = derselbe Stand mit 12 % und dem früheren Startgold. Siege / Partien:
 
