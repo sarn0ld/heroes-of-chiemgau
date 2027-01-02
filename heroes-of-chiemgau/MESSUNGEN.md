@@ -149,7 +149,8 @@ Runde Kriegsgeschrei):
   III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400).
 - Raben I: 63 → 66 Siege. II, III, IV, VI: kein Unterschied (das Modell gewinnt oder verliert dort fast immer). VII: Gegner etwa 8 % schwächer, Spieler gleich.
 - **Raben V „Des Kaisers Zorn“ wird schwerer:** Das Modell verliert dort immer, aber die Stadt fällt schon vor Tag 20 in 27 → **97 von 300** Partien (drei Läufe: 6 → 23, 13 → 41, 8 → 33) – zwischen den Wellen
-  kommen weniger Gefallene zurück. Nichts nachgestellt; der Spieler will das Kapitel auf der Vorschau noch einmal spielen.
+  kommen weniger Gefallene zurück. Nichts nachgestellt: Der Spieler hat
+  das Kapitel am 2.1.2027 mit dem neuen Lazarett gespielt und gewonnen – es bleibt so. Das Lazarett ist seit 2.1.2027 veröffentlicht (einzeln, ohne den übrigen Stand von `develop`).
 
 ### Kriegsgeschrei der Horde länger als eine Runde? (1.1.2027, gemessen am Stand `7e235d9`; danach auf **zwei Runden** umgestellt)
 
