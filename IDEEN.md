@@ -399,6 +399,13 @@ Beispiele:
 
 Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der Gegner)? Orte helfen dem Menschen gegen den Computer – das macht das Spiel etwas leichter.
 
+### Balance zwischen den Fraktionen (in Arbeit, 1/2027)
+
+Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Noch nichts am Spiel geändert, das entscheidet der Spieler.
+- **Vorschlag:** Nekromantie des Grabesbunds 16 statt 12 %, Horde 3 statt 4 Oger je Woche. Danach Kampagnen und Schwierigkeit messen.
+- **Möglich dazu:** Der Computer jagt mit dem Grabesbund sehr schwache Kreaturen (Hinweis des Spielers, +5 ±6 Punkte Siege). Kapitol früher bauen hilft allen Völkern etwa gleich – würde den Computer stärker machen, normal und schwer sollen aber bleiben, wie sie sind.
+**Changelog (Wunsch des Spielers, 2.1.2027):** Der nächste Changelog-Eintrag, mit dem davon etwas hinausgeht, soll im Text „Balance zwischen den Fraktionen“ nennen.
+
 ### Computer im Kampf: eine Einheit bleibt hinten bei den Fernkämpfern (Idee des Spielers, 12/2026)
 
 - Der Computer behält im Kampf eine Einheit hinten, die seine Fernkämpfer schützt.

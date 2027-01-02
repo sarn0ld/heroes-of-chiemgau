@@ -38,6 +38,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/duell.js 25 "" stronghold-kingdom,kingdom-stronghold` | Fraktionen gegeneinander in ganzen Partien (Chiemgau, normal), Siege je Paarung. Vergleichsläufe: `SET="<JavaScript>"` (Stellschraube vor den Partien), `SAAT=1000` (gleiche Karte und Helden in jedem Lauf – Varianten paarweise vergleichbar), `TABS=2` | ≈ 75 s je 100 Partien bei zwei Läufen nebeneinander |
+| `SAAT=1000 node tests/voelker-verlauf.js 16 covenant-kingdom,kingdom-covenant,…` | ganze Partien wie `duell.js` (gleiche Saat = gleiche Partie), dazu der Verlauf je Volk: Stärke, Städte, Minen, Einkommen an Tag 8/15/22/29, Kämpfe gegen Kreaturen und deren Verluste, erweckte Skelette, Gebäudetage (`AUS=<datei.json>`). Andere Spielweise je Volk `ST='{"covenant":{"jagd":[5,1500,0.4]}}'` (Liste in `tests/voelker-strategie.js`), `ST_NUR=0` nur für Platz 1; andere Werte `U_SET="U.ogrk.grow=3"`; `SEITE=` andere Fassung | ≈ 70 s je 96 Partien bei zwei Läufen nebeneinander |
+| `node tests/voelker-kampf.js 100 [Phasen] [Paare]` | Kampfkraft der Völker je Gold, je Woche Nachwuchs und je angezeigter Stärke, ohne Karte, Aufbau, Zauber und Nekromantie (Phasen `start,früh,mittel,spät`; `ST`, `U_SET` wie oben) | ≈ 20–60 s |
 | `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
 | `node tests/kampagne-stefan-echt.js <ordner> <maibaum:1\|maibaum:2\|maibaum:4\|raben:7> 60 [Teil/Teile]` | dasselbe mit echten Aufstellungen: Ordner mit Spielständen aus den Berichten (`<id>.json`, `liste.json`), nie ins Repo legen | ≈ 30–120 s |
@@ -214,10 +216,67 @@ Spieler-Logik, das andere als Computer), Saaten 1000/2000/3000/4000 zu je 50, gl
 - **Fazit:** Die Horde ist leicht am stärksten, der Grabesbund leicht am schwächsten, beides ist größer als der Zufall. Bergelfen und Königreich liegen in der Mitte; die Bergelfen sind also nicht zu
   stark (am 28.12. schien es +7 Unterschied in den Siegen, je Paarung ±14). Der Grabesbund bleibt mit Spieler-Logik und als Computer zurück, es liegt also nicht nur am Computer.
 - Deutlicher ist die Schwäche des Grabesbunds auf „Berchtesgadener Land“ (zu viert 13 % statt 25, siehe unten) und im Menschen-Modell gegen „schwer“ (24 % gegen 43 und 46 %, je nur 100 Partien).
-- **Woran der Vorsprung der Horde liegt, ist offen.** Dieselben 400 Partien der Horde vom 1.1. mit altem Lazarett: eine Runde Kriegsgeschrei 53,3 %, zwei Runden 49,8 %, jetzt 54,5 % – das neue
+- **Woran der Vorsprung der Horde liegt:** an den günstigen Truppen, siehe nächster Abschnitt. Dieselben 400 Partien der Horde vom 1.1. mit altem Lazarett: eine Runde Kriegsgeschrei 53,3 %, zwei Runden 49,8 %, jetzt 54,5 % – das neue
   Lazarett brächte ihr danach +4,8 ±5,8, also nicht belegt. Das Kriegsgeschrei ist als Ursache nicht erkennbar (eine → zwei Runden −3,5 ±5,6). Eine Runde mit neuem Lazarett ist nicht gemessen.
 - **Grenzen:** nur normal, nur Chiemgau, nur 1 gegen 1, beide Seiten gesteuert vom Computer; die Bergelfen spielen hier mit den fünf Freunden als Starthelden, nicht mit Elfen-Heldinnen, wenn sie die Spieler-Logik haben.
 - Die Meldung „Non-origin-clean ImageBitmap cannot be transferred“ in den Läufen kommt nur vom Öffnen als lokale Datei (Kachel-Werkstatt) und berührt die Partien nicht.
+
+### Ausgleich der Völker: Ursachen und Vorschläge (2.1.2027, nur gemessen, am Spiel nichts geändert; Stand `ac1b1ba`)
+
+Skripte `tests/voelker-verlauf.js`, `tests/voelker-kampf.js`, `tests/voelker-strategie.js`; Chiemgau, 1 gegen 1, normal, Saaten 1000–4000 wie oben. Jede Variante wird mit **denselben Partien** von heute
+verglichen (gleiche Saat = gleiche Karte und Helden). Offene Partien zählen halb, ± = 95 %.
+
+**Woran es liegt**
+- **Kampfkraft je Gold** (reine Kämpfe, gleich gute Helden, ohne Nekromantie; 100 = Schnitt; Start/früh/mittel/spät): Horde 129/116/111/122, Königreich 104/104/106/110, Bergelfen 93/96/90/92,
+  Grabesbund 80/87/94/81. Der Vorsprung der Horde kommt von günstigen Truppen (Oger, Donnervogel, Goblins), **nicht vom Kriegsgeschrei**: 24,9 % ohne, 25,9 % mit einer, 27,5 % mit zwei Runden.
+- **Grabesbund im Verlauf** (192 Werte): schwächstes Startheer, an Tag 8 Stärke 5 389 (Königreich 6 352, Horde 6 669, Bergelfen 7 214), 1,8 statt 2,1–2,2 Städte; den Rückstand holt er nicht auf.
+  Gegen Kreaturen verliert er je besiegter Stärke am meisten (0,38 gegen 0,28–0,34). Nekromantie bringt rund 7 200 Stärke (~150 Skelette) je Partie.
+
+**Liegt es an der Spielweise des Computers?** Kaum:
+- Andere Kampfweisen: Grabesbund höchstens +0,5 %. Abwarten vor dem Vorrücken hilft früh der Horde (+6–9 %) und den Bergelfen (+10 %).
+- Kapitol vor Magiergilde und Stufe 5 hilft allen etwa gleich (im Schnitt rund +6 ±4,5). Spielen alle vier mit besserem Aufbau und Abwarten, bleibt die Reihenfolge: Horde 62, Königreich 51, Bergelfen 46,
+  Grabesbund 41 % (384 Partien, ±7).
+- **Skelettjagd** (Hinweis des Spielers: „möglichst alle schwachen Kreaturen angreifen“). Der Computer kennt das nicht: `objValue` bewertet Kreaturen für alle Völker gleich (ab 1,6-facher Übermacht 400 + 0,4 × Stärke,
+  eine Truhe 1 200). Je 384 Partien:
+
+  | Grabesbund | Kämpfe gegen Kreaturen | Skelette (Stärke) | Minen Tag 15 | Siege | dieselben Partien heute |
+  |---|---|---|---|---|---|
+  | wie heute | 14,5 | 7 200 | 4,0 | – | – |
+  | nur ab 5-facher Übermacht, knapp vor Truhen (`jagd:[5,1500,0.4]`) | 21 | 8 300 | 4,4 | 48,2 % | 42,7 % (+5,5 ±5,6) |
+  | ab 3-facher Übermacht, so viel wert wie Minen (`jagd:3`) | 35 | 11 200 | 3,1 | 32,8 % | 42,7 % (−9,9 ±6,1) |
+
+  Der Hinweis stimmt also, aber nur für wirklich schwache Trupps; der Gewinn kommt fast ganz aus den Partien gegen das Königreich (+14). Dem Königreich selbst bringt dieselbe Jagd nichts (−0,5 ±10,7, 96 Partien).
+
+**Stellschrauben einzeln** (Siege gegen alle drei anderen):
+
+| Änderung | Partien | heute | damit | Unterschied |
+|---|---|---|---|---|
+| Grabesbund: Nekromantie 16 statt 12 % | 384 | 42,7 % | **51,7 %** | +9,0 ±5,9 (gegen alle drei ähnlich) |
+| Grabesbund: Nekromantie 20 % | 384 | 42,7 % | 57,8 % | +15,1 ±5,6, zu viel |
+| Grabesbund: Skelett, Skelettwächter, Ghul, Schemen zäher | 384 | 42,7 % | 54,7 % | +12,0 ±5,8, gegen das Königreich 60 % |
+| Grabesbund: frühe Truppen billiger | 192 | 42,4 % | 45,3 % | +2,9 ±7,6 |
+| Grabesbund: 16 % **und** vorsichtige Jagd | 96 | 42,7 % | 54,2 % | +11,5 ±12,6 (16 % allein in diesen Partien 53,6 %) |
+| Horde: 3 statt 4 Oger je Woche (Idee des Spielers) | 192 | 54,7 % | **48,7 %** | −6,0 ±7,7 |
+| Horde: Oger 360/500 statt 320/450 Gold | 288 | 55,6 % | 49,3 % | −6,2 ±6,0 |
+| Horde: 2 Oger weniger nur beim Bau der Behausung | 192 | 54,7 % | 53,4 % | −1,3 ±8,1 |
+
+**Paket: Nekromantie 16 % und 3 Oger je Woche** (alle Paarungen, 768 Partien, je Volk 384):
+
+| Volk | heute, dieselben Partien | Paket | alle Läufe zusammen* |
+|---|---|---|---|
+| Königreich | 51,7 % | 54,3 % ±4,7 | 52–53 % |
+| Grabesbund | 42,7 % | 51,3 % ±4,8 | 51 % |
+| Horde | 54,6 % | 48,3 % ±4,8 | 48 % |
+| Bergelfen | 51,0 % | 46,1 % ±4,8 | 48 % |
+
+\* Dazu die Einzelläufe derselben Regel (Königreich und Bergelfen gegen den Grabesbund mit 16 %, gegen die Horde mit 3 Ogern) und für Königreich gegen Bergelfen die 400 Partien von oben: Diese Paarung berührt das Paket
+nicht, fiel in den 128 Partien aber zufällig 57:43 aus. Abstand zwischen stärkstem und schwächstem Volk damit rund 4–5 statt 11 Punkte.
+
+- **Empfehlung:** das Paket. Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte), nur der Nachschub der Oger und die Zahl der Skelette ändern sich.
+- **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
+  Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).
+- **Beim Umsetzen anpassen:** `killed*0.12` in `battle()`, `grow` von `ogrk`/`ogrk2`, dazu Helges Nachschlagewerk (`helge-bot/nachschlagewerk.js` sucht `killed*0.12`) und Wolpis Daten (`telegram-bot/daten-bauen.js`).
+- **Grenzen:** nur normal, nur Chiemgau, nur 1 gegen 1, beide Seiten vom Computer gespielt. Ein Mensch, der gezielt Skelette sammelt, könnte vom Zuschlag mehr haben als der Computer; im Lauf mit Jagd und 16 % (96 Partien) war das nicht zu sehen.
 
 ### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
 
