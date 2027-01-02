@@ -41,6 +41,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
 | `node tests/kampagne-stefan-echt.js <ordner> <maibaum:1\|maibaum:2\|maibaum:4\|raben:7> 60 [Teil/Teile]` | dasselbe mit echten Aufstellungen: Ordner mit Spielständen aus den Berichten (`<id>.json`, `liste.json`), nie ins Repo legen | ≈ 30–120 s |
+| `node tests/kampagne-finale.js <ordner> 100 <id,id,…>` | Finale der ersten Kampagne ab echten Anfangsständen, gespielt wie die echten Sieger; `SEITE=<index.html>` misst eine andere Fassung (Bilderordner daneben verlinken), `ZIT=0`, `KRIEG=1\|2`, schwächeres Modell `REF=0 WEG=2` | ≈ 60–120 s |
+| `node tests/zitadelle-echt.js <ordner> 40 [Teil/Teile]` | was der Mauerbonus für den Helden in der Stadt ausmacht, mit echten Armeen aus dem Finale | ≈ 130 s |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
@@ -175,7 +177,7 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
   |---|---|---|
   | 1. Kampagne, II „Der Frevel von Chieming“ | Gegner | Siege für Arne 66 → 69 von 300; gleiche Partien gegeneinander +1,0 ± 4,0 Punkte; Siegtag 18 → 18 |
   | 1. Kampagne, III „Spurensuche mit der Axt“ | Held des Spielers | 100 → 100 von 100, Tag 8 → 8, Stärke mit Amulett 17 837 → 17 863 |
-  | 1. Kampagne, Finale | einer der Fünf | nur neu gerechnet: Modell verliert 100 von 100 – sagt nichts aus, siehe echte Aufstellungen |
+  | 1. Kampagne, Finale | einer der Fünf | dieses Modell verliert 100 von 100 – sagt nichts aus; mit dem besseren Modell neu gemessen im nächsten Abschnitt |
   | 2. Kampagne, Finale | verbündeter Computerheld | Ritt gegen den Kaiser 100 → 100 von 100, nimmt ihm 7 500 → 8 300 von 133 500 (Median); Stefan fällt dabei immer |
 
 - **Echte Aufstellungen, eine → zwei Runden** („knapp“ = Stefan gewinnt mit einer Runde zwischen 10 und 90 % der Kämpfe):
@@ -191,6 +193,28 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
 - **Grenzen:** Autokampf ohne das Können eines Menschen. Das Modell gewinnt Kapitel II nur in 22 %, die Spieler in 5 von 11 zu Ende gespielten echten Partien; es bekommt dafür schon
   2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
   reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
+
+### Finale „Fünf gegen das Schicksal“ neu gemessen: Zitadelle und Kriegsgeschrei (2.1.2027)
+
+Anlass: Zwei Mitspieler sitzen gerade im Finale, und die frühere Messung war durch den Zählfehler wertlos. Gemessen wurden drei echte Fassungen der Seite: **vorher** (Stand direkt vor
+`45daf31`, Zitadelle hilft nur der Besatzung), **live** (`644590c`, Zitadelle auch für den Helden in der Stadt) und **develop** (`49d928a`, dazu zwei Runden Kriegsgeschrei).
+
+- **Neues Modell** (`tests/kampagne-finale.js`): startet aus echten Anfangsständen von vier Spielern und spielt wie die echten Sieger (Truppen bei einem Helden bündeln, ab 50 000 ein zweites Heer).
+  Stärke Freunde:Abt an Tag 4 rund 80:102 Tausend, an Tag 10 rund 92:65; Sieg im Median an Tag 14–16 (echte Siege: Tag 10–15). Dazu ein schwächeres Modell (`REF=0 WEG=2`: keine Truppen zurück, Nachschub zwei Tage unterwegs).
+
+  | Siege der Freunde | vorher | live | develop |
+  |---|---|---|---|
+  | geübt | 131 von 200 (66 %) | 128 von 200 (64 %) | 137 von 200 (68 %) |
+  | schwächer | 187 von 400 (47 %) | 172 von 400 (43 %) | 136 von 300 (45 %) |
+
+  Gleiche Partien gegeneinander: Zitadelle (vorher → live) −1,5 ± 7,0 Punkte geübt, −3,8 ± 5,1 schwächer; Kriegsgeschrei (live → develop) +4,5 ± 5,1 geübt, +0,7 ± 4,4 schwächer;
+  beides zusammen +3,0 ± 7,2 geübt, −3,7 ± 6,1 schwächer.
+- **Echte Armeen hinter Mauern** (`tests/zitadelle-echt.js`, 39 echte Stände, je 75 Aufstellungen und Richtung): Greift einer der Freunde einen Helden des Abts in der Stadt an, braucht er mit Mauerbonus 6 % mehr
+  Truppen (aus 50:50 werden 18 %). Bei 1,5-facher Stärke gewinnt er weiter immer, ihm bleiben 63 statt 68 % der Armee, bei doppelter 81 statt 83 %. Umgekehrt braucht der Abt 5 % mehr.
+- **Fazit:** Kein belegbarer Unterschied; höchstens ein paar Punkte schwerer für schwächere Spieler, was die zwei Runden Kriegsgeschrei nicht verschärfen. Nichts nachgestellt.
+- **Was in den echten Partien den Ausschlag gibt:** die gebündelte Armee. Fast alle Sieger hatten an Tag 3–5 einen Helden mit 50 000–90 000 Stärke; in den verlorenen und abgebrochenen Partien war sie meist auf
+  drei bis fünf Helden mit 5 000–35 000 verteilt. Die Heldenstufen beim Start sind nicht entscheidend: Aus dem Stand mit den schwächsten Helden (Juli 3, Stefan 2) gewinnt das Modell so oft wie im Schnitt.
+- **Grenzen:** Autokampf; das Modell ist an wenigen echten Partien ausgerichtet; Partien, die an Tag 40 noch laufen (13–20 %), zählen nicht als Sieg.
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 
