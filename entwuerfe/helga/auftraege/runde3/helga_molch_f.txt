@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das ERSTE beigefügte Bild ist die gewählte Fassung von Helga, einem uralten Bergmolch-Wesen. Bearbeite genau dieses Bild: dieselbe Figur, Haut, Farben, Haltung, Kleidung, Brille mit Kette, Bartfäden mit Goldperlen und schmaler silberner Kinnbart, langer Zopf, Stirnreif über der Kapuze, Enzian, Ketten, Ringe, Kristallgleve, voller Gürtel, tätowierter Augenstreifen, gleicher Malstil, Blick nach rechts. Aus dem ZWEITEN Bild stammen nur die zwei Katzen.
+
+Ändere NUR Folgendes:
+- Die braun getigerte Katze im Arm entfällt ganz.
+- Es sind jetzt genau DREI Kater im Bild: (1) der riesige graue Langhaarkater bleibt wie im ersten Bild schlafend um ihre Schultern liegen; (2) der cremeweiße, mürrische Plüschkater aus dem zweiten Bild thront oben auf der Kapuze hinter dem Stirnreif wie ein Hut; (3) der graue, faltige Nacktkater mit den großen Ohren aus dem zweiten Bild liegt in ihrem Arm, in einen Zipfel des roten Gewands gewickelt wie ein Baby. Alle drei klar voneinander und vom Gewand zu unterscheiden.
+- Etwas vollere Oberweite unter dem bestickten weißen Gewand, damit sie deutlicher weiblich wirkt: natürliche, zur Figur passende Proportionen, leicht betonte Taille. Das Gewand bleibt wie bisher bis zum Hals geschlossen und hochwertig bestickt, würdevoll und geschmackvoll, nicht anzüglich.
+- Am Gürtel hängt zusätzlich eine kleine schimmernde Flussmuschel an einer Kordel (sie kommt vom Fluss Inn).
+- Gesichtsausdruck etwas freundlicher als im ersten Bild, so wie im zweiten: entspannte Brauen, warme goldene Augen, Mund geschlossen, ein kleines trockenes Schmunzeln.
+- Anatomisch korrekt: genau zwei Arme, zwei Hände. Die Figur füllt das Bild trotz des Katers auf dem Kopf möglichst gut aus; das Gesicht gut beleuchtet, damit es auch klein gut zu erkennen ist.
+
+Bild: helga_molch_f
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).
