@@ -16,7 +16,7 @@ const jobs=[];for(const [d,n] of [['easy',+(process.argv[2]??8)],['normal',+(pro
     const snap={};UI.simMaxDay=70;let fin=false;const t1=Date.now();endTurn().then(()=>fin=true);
     while(!fin&&!G.over&&G.day<70&&Date.now()-t1<(MAP==='hh'?90000:30000)){await new Promise(r=>setTimeout(r,20));const w=Math.floor((G.day-1)/7);if(!snap[w])snap[w]=[str(0),str(1),G.objs.filter(o=>o.type==='town'&&von(1)(o)).length]}
     const alive=p=>G.objs.some(o=>o.type==='town'&&von(p)(o))||G.heroes.some(von(p));
-    return {d,f,fo,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',vorn:str(0)>str(1),woche3:snap[2]||null,kiStaedte:(snap[2]||snap[1]||[0,0,0])[2],sek:Math.round((Date.now()-t1)/1000)}},[d,MAP,process.env.FAC||'',+process.env.JE||1]);
+    return {d,f:G.players[0].f,fo:G.players.at(-1).f,tag:G.day,sieger:G.over?(alive(0)?'du':'Gegner'):'offen',vorn:str(0)>str(1),woche3:snap[2]||null,kiStaedte:(snap[2]||snap[1]||[0,0,0])[2],sek:Math.round((Date.now()-t1)/1000)}},[d,MAP,process.env.FAC||'',+process.env.JE||1]);
    await pg.evaluate(()=>{UI.autoplay=false;G.over=true});await pg.waitForTimeout(300);res.push(r);console.log(JSON.stringify(r))}
   if(e.length)console.log('FEHLER-TAB',e.slice(0,2));await pg.close()}
  await Promise.all([...Array(Math.max(1,+(process.env.TABS||4))).keys()].map(worker));/* TABS: parallele Seiten, FAC: feste Fraktion des Spielers */

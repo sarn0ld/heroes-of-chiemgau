@@ -30,6 +30,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 |---|---|---|
 | `node tests/schwierigkeit.js 200 300 200` | Siegquote je Stufe (leicht/normal/schwer), Fraktionen zufällig | ≈ 2,5 min |
 | `node tests/schwierigkeit.js 0 0 0 chiemgau 100` | Stufe „brutal“ (fünfte Zahl) | ≈ 1 min |
+| `JE=2 node tests/schwierigkeit.js 0 0 50 wasserburg 50` | Teams: du mit Computer-Partnern gegen gleich viele Computer (Wasserburg 2, `hh` bis 3 je Seite), Siege des Teams | Wasserburg ≈ 1 min, `hh` 3 gegen 3 ≈ 4 min je 75 |
 | `MENSCH=6,0.7 FAC=kingdom node tests/schwierigkeit.js 0 0 100` | wie oben, aber Spieler 0 spielt **wie ein Mensch** (Menschen-Modell, siehe unten); zählt auch Spaziergänge (Sieg bis Tag 12) | ≈ 2–3 min je 100 (mit `TABS=2` mehrere Läufe parallel) |
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
@@ -386,6 +387,30 @@ Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, 
 - Wasserburg 2 gegen 2 auf brutal (88 %) lässt sich mit Startgold nicht ausgleichen. Die Startheere liegen dort weit auseinander (Stärke je Held 9 100 gegen 6 900, auf normal 3 800 gegen 2 800), die Partie ist im Mittel an Tag 14 vorbei; ob das die
   Ursache ist, ist nicht geprüft (im 1 gegen 1 gewinnt auf brutal der Süden trotz schwächerem Startheer).
 - Nicht gemessen: „Haberer & Habsburger“ 2 gegen 2 und ungleiche Teams (4 gegen 2 wird gespielt). `fairness-hh.js` und `fairness-wbg.js` geben den Computern ohne Menschen die Startmittel ihrer Stufe nicht – für andere Stufen als normal `startgold.js` nehmen.
+
+**Eingebaut auf dem Sitzungs-Zweig und Schwierigkeit gemessen** (2.1.2027, noch nicht live): Nekromantie `killed*(G.camp?0.12:0.15)`; `WBG_SUED1` (Wasserburg 1 gegen 1: leicht +1500, sonst −5000, Abzug nur für Computer – ein Mensch im Süden
+bekommt ab normal 0); `HH_SUED.gold33` = 0 im 3 gegen 3, alle anderen Aufstellungen weiter 2500. 2 700 Partien mit `tests/schwierigkeit.js` (Spieler 0 im Norden mit Computerlogik, Fraktionen zufällig; `JE=2`/`JE=3`: mit Computer-Partnern derselben
+Stufe, Siege des ganzen Teams). „alt“ = derselbe Stand mit 12 % und dem früheren Startgold. Siege / Partien:
+
+| 1 gegen 1 | leicht | normal | schwer | brutal |
+|---|---|---|---|---|
+| Chiemgau neu | 55/60 (92 %) | 102/150 (68 %) | 13/120 (11 %) | 3/120 (2,5 %) |
+| Wasserburg alt | 20/20 | 45/80 (56 %) | 6/100 (6 %) | 2/100 (2 %) |
+| Wasserburg neu | 58/60 (97 %) | 83/120 (69 %) | 14/120 (12 %) | 7/150 (4,7 %) |
+| „Haberer & Habsburger“ alt | – | 14/40 (35 %, 12 offen) | 9/80 (11 %, 16 offen) | 2/30 (6 offen) |
+| „Haberer & Habsburger“ neu | 26/40 (65 %, 7 offen) | 37/80 (46 %, 17 offen) | 31/200 (15,5 %, 20 offen) | 3/100 (3 %, 14 offen) |
+
+| mit Computer-Partnern | leicht | normal | schwer | brutal |
+|---|---|---|---|---|
+| Wasserburg 2 gegen 2 alt | 13/15 | 11/20 | 12/55 (22 %) | 21/60 (35 %) |
+| Wasserburg 2 gegen 2 neu | 15/15 | 10/20 | 15/100 (15 %) | 31/100 (31 %) |
+| „Haberer & Habsburger“ 3 gegen 3 alt | 10/10 | 15/30 | 8/35 (23 %) | 17/35 (49 %) |
+| „Haberer & Habsburger“ 3 gegen 3 neu | 10/10 | 16/30 | 9/35 (26 %) | 11/35 (31 %) |
+
+- Im 1 gegen 1 bleiben alle Stufen klar getrennt und nahe an den Zielen. Wasserburg wird etwas leichter (normal +13, schwer +6, brutal +3 Punkte; einzeln nicht gesichert, aber alle in dieselbe Richtung – der Computer hat 7 500 Gold weniger als vorher).
+- **Mit Computer-Partnern ist brutal nicht schwerer als schwer** (Wasserburg 2 gegen 2: 31 gegen 15 %, gesichert; 3 gegen 3 derselbe Trend). Das war schon vorher so. Grund: Auch die Partner bekommen Startmittel und Zusatztruppen der Stufe, und gleich
+  viele Zusatztruppen sind beim Königreich mehr wert (Startheer Partner 8 700, Gegner 7 400 und 7 800). Probe mit mehr Zusatztruppen für die Gegner auf brutal (nur Messkopie, **nicht eingebaut**): Wasserburg 2 gegen 2 +25 % → 10/75 (13 %), +50 % → 8/75
+  (11 %), +100 % → 1/75 (1 %); „Haberer & Habsburger“ 3 gegen 3 +50 % → 3/50 (6 %), +100 % → 1/50 (2 %).
 
 **Alle Rohdaten noch einmal von vorne** (2.1.2027, auf Wunsch des Spielers, ohne neue Partien; Abstand = mittlere Abweichung vom fairen Wert über alle drei Karten, Unsicherheit durch Ziehen ganzer Partieblöcke):
 - **Nur die direkt verglichenen Partien:** Abstand heute 6,8, 15 % 4,0, Kombi 3,2, 17 % 7,9. Die Kombi liegt in 65 % der Ziehungen näher an fair als 15 % – so gut wie unentschieden. 17 % ist zu viel („Hinterm Berg“ 36 %).

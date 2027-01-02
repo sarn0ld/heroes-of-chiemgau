@@ -404,10 +404,12 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 
 ### Balance zwischen den Fraktionen (in Arbeit, 1/2027)
 
-Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Noch nichts am Spiel geändert, das entscheidet der Spieler.
+Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Stand 2.1.2027: auf dem Sitzungs-Zweig `claude/trusting-clarke-7ptfns` eingebaut (Wunsch des Spielers), noch nicht auf `develop` oder live.
 - **17 % Nekromantie geprüft und nicht eingebaut (2.1.2027):** „Des Abtes Segen“ würde messbar leichter (33 → 46 % Siege). Vorgabe des Spielers: Kampagnen dürfen sich nicht ändern.
-- **Vorschlag (auf fairen Karten gemessen, 2.1.2027):** Nekromantie des Grabesbunds 15 statt 12 % (ohne zusätzliche Skelette im Startheer, deren Nutzen ist nicht belegt), nur im freien Spiel und online; Kampagnen bleiben unverändert. Die Oger der Horde lassen.
-- **Reihenfolge danach (mit dem Spieler abgestimmt):** 1. Wasserburg und „Haberer & Habsburger“ über das Startgold des Südens ausgleichen (Ziel Wasserburg 50 : 50, Bayern gegen Österreich etwa 55 : 45 für Bayern), 2. Schwierigkeit auf allen Stufen messen, 3. Test, Helges Nachschlagewerk (`killed*0.12`) und Changelog. Neue Messungen erst, wenn der Spieler sie will.
+- **Eingebaut (auf fairen Karten gemessen, 2.1.2027):** Nekromantie des Grabesbunds 15 statt 12 % (ohne zusätzliche Skelette im Startheer, deren Nutzen ist nicht belegt), nur im freien Spiel und online; Kampagnen bleiben unverändert. Die Oger der Horde lassen.
+- **Startgold des Südens, eingebaut:** Wasserburg 1 gegen 1 −5000 (leicht +1500, Abzug nur für Computer), „Haberer & Habsburger“ 3 gegen 3 keines, sonst weiter 2500. Schwierigkeit auf allen Stufen gemessen: 1 gegen 1 passt, Wasserburg etwas leichter.
+- **Offen, der Spieler entscheidet:** Mit Computer-Partnern ist brutal nicht schwerer als schwer (schon vorher so). Vorschlag: auf brutal 50 % mehr Zusatztruppen für die Gegner in Teampartien (Wasserburg 2 gegen 2: 31 → 11 %, 3 gegen 3: 31 → 6 %).
+- **Zum Veröffentlichen:** einzeln nach `main` übernehmen (Cherry-pick, `develop` enthält Unveröffentlichtes), Changelog-Nummer dort neu vergeben.
 - **Offen:** Auf kleinen Zufallskarten ist auch das Königreich zu schwach (16–22 % statt 25 %), Horde und Bergelfen sind dort stark.
 - **Offen:** Bergelfen auf „brutal“ 61 %, gegen den Grabesbund 81 % (Chiemgau, 1 gegen 1; auf „Hinterm Berg“ ausgeglichen) – vor ihrer Veröffentlichung ansehen.
 - **Geprüft (Vermutung des Spielers):** Der Grabesbund ist am Anfang schwach und holt später auf. In langen Partien („Hinterm Berg“) ist er schon heute ausgeglichen, 15 % Skelette machen ihn dort nicht zu stark.
