@@ -42,6 +42,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
 | `node tests/kampagne-stefan-echt.js <ordner> <maibaum:1\|maibaum:2\|maibaum:4\|raben:7> 60 [Teil/Teile]` | dasselbe mit echten Aufstellungen: Ordner mit Spielständen aus den Berichten (`<id>.json`, `liste.json`), nie ins Repo legen | ≈ 30–120 s |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
+| `node tests/helge.js partien 50 freund,helge-heer hard` · `node tests/helge.js kampf 300` | Helge (geheimer Gast der Taverne) gegen einen der fünf Freunde als zweiter Held: dieselben Partien (Chiemgau, Menschen-Modell), nur der angeheuerte Held ist ein anderer; Fälle `freund`, `freund-heer`, `helge`, `helge-heer`, `helga-heer`, `freund-spaet`, `helge-spaet` (Erklärung im Kopf des Skripts), `SAAT=<n>` Startnummer, `auswerten <Ausgaben>` · Einzelkämpfe: wie viele Truppen seine Eigenheiten wert sind | ≈ 45 s je 100 Partien · ≈ 35 s |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
 | `node tests/anschluss.js 24` | wie oft sich Kreaturen anschließen oder fliehen (nach Stärkeverhältnis und Woche) | ≈ 1–2 min |
 | `node tools/kampf-groessen.js <ordner>` | Bild: Größen aller Einheiten einer Fraktion im Kampf neben anderen Fraktionen | wenige s |
@@ -221,6 +222,32 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
 - **Grenzen:** Autokampf ohne das Können eines Menschen. Das Modell gewinnt Kapitel II nur in 22 %, die Spieler in 5 von 11 zu Ende gespielten echten Partien; es bekommt dafür schon
   2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
   reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
+
+### Helge im freien Spiel (2.1.2027, nur gemessen, nichts geändert; Stand `9b1aaa8`)
+
+Anlass: Wunsch des Spielers, Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden. Dazu die Frage, wie stark eine „Helga“ werden dürfte (`IDEEN.md`, „Helges Geschichte“).
+
+- **Aufbau** (`tests/helge.js`): Chiemgau, 1 gegen 1, Spieler 0 nach dem Menschen-Modell (6/0,7), Völker reihum, Startheld einer der fünf Freunde. Partie n hat in jedem Fall dieselbe Saat,
+  nur der erste in der Taverne angeheuerte Held ist ein anderer. „Heer“: Der Neue bekommt das Hauptheer, sobald beide höchstens 12 Felder auseinander sind (bei Helge in der Hälfte der
+  Partien, beim Freund in drei Vierteln). „Ab Tag 10“: Der geprüfte Held kommt zusätzlich als dritter. Offene Partien (Tag 70) zählen halb. Läufe zu höchstens 100 Partien, keine Fehler.
+- **Siege** (± = 95 %; Unterschied aus denselben Partien):
+
+  | Stufe, Zeitpunkt | Freund | Freund mit Heer | Helge mit Heer | Unterschied Helge – Freund mit Heer | Partien je Fall |
+  |---|---|---|---|---|---|
+  | normal, um Tag 3 | 89 % ±7 | – | 98 % ±3 | +9 ±7 (gegen Freund ohne Heer) | 75 |
+  | schwer, um Tag 3 | 38 % ±6 | 37 % ±6 | 71 % ±5 | **+34 ±7** | 300 |
+  | schwer, ab Tag 10 | – | 37 % ±8 | 55 % ±8 | **+18 ±8** | 150 |
+  | brutal, um Tag 3 | 2 % ±2 | 3 % ±2 | 16 % ±5 | **+13 ±6** | 225 (Freund mit Heer 200) |
+
+  Die Heer-Übergabe allein bringt nichts (−1 ±5), der Vorsprung kommt von Helges Eigenheiten. Ab Tag 10 wurde in 129 der 150 Partien wirklich angeheuert (die übrigen waren vorher vorbei); nur
+  dort: 38 % → 59 %. Auf „schwer“ siegt Helge auch früher (Median Tag 16 statt 22); Siege bis Tag 12: 67 von 300 Partien statt 17.
+- **Nach Volk** (schwer, je 100 Partien, Freund → Helge mit Heer): Königreich 43 % → 69 %, Grabesbund 24 % → 70 %, Horde 46 % → 74 %.
+- **Gedachte „Helga“** (Magierin mit allen zehn Elfen-Eigenheiten, 11 Punkte; schwer, um Tag 3, 200 Partien): 51 % ±7, das sind +16 ±8 gegen einen Freund mit Heer und −20 ±8 gegen Helge.
+- **Faustregel:** Helge hat 18 Punkte, Helga 11, ein Freund 3 (1 Punkt = +1 auf einen Wert oder +150 Bewegung). Das sind in beiden Fällen gut 2 Prozentpunkte Siege je Zusatzpunkt auf „schwer“.
+- **Einzelkämpfe** (`kampf 300`, gleiches Heer aus dem Wochenwachstum): Helge ist gegenüber einem Freund so viel wert wie 20 % mehr Truppen auf Stufe 1, 36 % auf Stufe 5, 28 % auf Stufe 10
+  (ab Stufe 5 beide mit denselben vier Zaubern).
+- **Wie oft kommt er?** `HELGE_P` = 0,5 % je Tavernenplatz, zwei Plätze, neues Angebot jede Woche: rund 1 % pro Woche, rund 4 % in vier Wochen. Im Schnitt aller Partien fällt er damit nicht ins Gewicht.
+- **Nicht gemessen:** andere Karten, mehr als zwei Spieler, Helge und Helga zusammen, Helge mit weiteren Eigenheiten.
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 
