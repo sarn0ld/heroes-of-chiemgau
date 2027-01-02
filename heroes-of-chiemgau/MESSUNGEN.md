@@ -370,7 +370,13 @@ Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, 
 
 - **Ziel auf „Haberer & Habsburger“ (Spieler, 2.1.2027):** Bayern soll leicht vorn bleiben, aber weniger als heute im 1 gegen 1 – etwa 55 : 45 der entschiedenen Partien. Stellschraube: Startgold des Südens (`HH_SUED`), auf Wasserburg `WBG_SUED` (Ziel etwa 50 : 50).
 
-- **Empfehlung:** 15 % Nekromantie und 12 Skelette mehr im Startheer, nur im freien Spiel und online (Kampagnen bleiben, wie sie sind), die Oger lassen. Noch nicht eingebaut, das entscheidet der Spieler. Frühere Fassung (nur Nekromantie auf 15–16 %): Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
+**Alle Rohdaten noch einmal von vorne** (2.1.2027, auf Wunsch des Spielers, ohne neue Partien; Abstand = mittlere Abweichung vom fairen Wert über alle drei Karten, Unsicherheit durch Ziehen ganzer Partieblöcke):
+- **Nur die direkt verglichenen Partien:** Abstand heute 6,9, 15 % 4,0, Kombi 3,2, 17 % 7,9. Die Kombi liegt in 65 % der Ziehungen näher an fair als 15 % – so gut wie unentschieden. 17 % ist zu viel („Hinterm Berg“ 36 %).
+- **Alle Fassungen zusammen** (logistisches Modell, Grundwert je Karte und Saat, rund 5 800 Partien): Je Prozentpunkt Nekromantie gut 1,5 Punkte Siege im Duell (sicher), 12 Startskelette knapp 3 Punkte. Am nächsten an fair liegt 15 % ohne Startskelette
+  (50 / 30 / 19 %), die Kombi kommt auf 53 / 33 / 21 % und wirkt etwa wie 17 %. Das Modell nimmt auf allen Karten dieselbe Wirkung an.
+- **Kein Wert passt überall:** Mehr Skelette helfen auf den Zufallskarten und verschieben „Hinterm Berg“ weiter über fair. 15 % ist der Kompromiss; die kleinen Zufallskarten bleiben mit etwa 20 % zu schwach.
+
+- **Empfehlung:** 15 % Nekromantie ohne zusätzliche Startskelette, nur im freien Spiel und online (Kampagnen bleiben, wie sie sind), die Oger lassen. Noch nicht eingebaut, das entscheidet der Spieler. Frühere Fassung (nur Nekromantie auf 15–16 %): Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
   Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte). Die Bergelfen auf „brutal“ vor ihrer Veröffentlichung getrennt ansehen.
 - **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
   Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).

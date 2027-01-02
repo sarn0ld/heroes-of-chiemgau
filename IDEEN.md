@@ -403,7 +403,7 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 
 Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Noch nichts am Spiel geändert, das entscheidet der Spieler.
 - **17 % Nekromantie geprüft und nicht eingebaut (2.1.2027):** „Des Abtes Segen“ würde messbar leichter (33 → 46 % Siege). Vorgabe des Spielers: Kampagnen dürfen sich nicht ändern.
-- **Vorschlag (auf fairen Karten gemessen, 2.1.2027):** Nekromantie des Grabesbunds 15 statt 12 % und 12 Skelette mehr im Startheer, nur im freien Spiel und online; Kampagnen bleiben unverändert. Die Oger der Horde lassen.
+- **Vorschlag (auf fairen Karten gemessen, 2.1.2027):** Nekromantie des Grabesbunds 15 statt 12 % (ohne zusätzliche Skelette im Startheer, deren Nutzen ist nicht belegt), nur im freien Spiel und online; Kampagnen bleiben unverändert. Die Oger der Horde lassen.
 - **Reihenfolge danach (mit dem Spieler abgestimmt):** 1. Wasserburg und „Haberer & Habsburger“ über das Startgold des Südens ausgleichen (Ziel Wasserburg 50 : 50, Bayern gegen Österreich etwa 55 : 45 für Bayern), 2. Schwierigkeit auf allen Stufen messen, 3. Test, Helges Nachschlagewerk (`killed*0.12`) und Changelog. Neue Messungen erst, wenn der Spieler sie will.
 - **Offen:** Auf kleinen Zufallskarten ist auch das Königreich zu schwach (16–22 % statt 25 %), Horde und Bergelfen sind dort stark.
 - **Offen:** Bergelfen auf „brutal“ 61 %, gegen den Grabesbund 81 % (Chiemgau, 1 gegen 1; auf „Hinterm Berg“ ausgeglichen) – vor ihrer Veröffentlichung ansehen.
