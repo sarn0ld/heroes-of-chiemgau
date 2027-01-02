@@ -2172,9 +2172,16 @@ T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
   const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await pr;G.mode='map';/* Kampf ohne Animation zu Ende rechnen (combat() allein verlässt den Kampfmodus nicht – früher 10 s Wartezeit) */return res});
  eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
+T('kampf: Lazarett – 10 % der Gefallenen kehren zurück, mit Feldscher 30/45/60 %, je Trupp abgerundet',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const _c=combat,o={};UI.sim=true;
+  try{for(const st of [0,1,2,3]){const h=__h();h.sk=st?{feldscher:st}:{};h.army=emptyArmy();h.army[0]={t:'spear',n:100};h.army[1]={t:'bow',n:9};const m={type:'mon',t:'gob',n:5,x:h.x+1,y:h.y,id:9990+st};G.objs.push(m);
+    /* Ausgang des Kampfs vorgeben: 80 von 100 Speerträgern und 9 von 9 Schützen fallen, der Held gewinnt */
+    combat=async(a,d)=>{C={human:false,stacks:[{side:0,t:'spear',n0:100,n:20,slot:0},{side:0,t:'bow',n0:9,n:0,slot:1},{side:1,t:'gob',n0:5,n:0,slot:0}]};return 0};
+    await battle(side('hero',h),side('mon',m));const z=t=>h.army.reduce((s,x)=>s+(x&&x.t===t?x.n:0),0);o[st]=z('spear')+'/'+z('bow')}}finally{combat=_c;UI.sim=false}return o});
+ eq(r[0],'28/0','ohne Feldscher');eq(r[1],'44/2','Feldscher Grundlagen');eq(r[2],'56/4','Feldscher Fortgeschritten');eq(r[3],'68/5','Feldscher Experte')});
 T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
  const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
- for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt','Teams','Haberer'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
+ for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt','Teams','Haberer'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(/ 10 % der Gefallenen[^.]*Lazarett[^.]*Feldscher 30, 45 oder 60 %/.test(r.t),'Lazarett in der Anleitung stimmt nicht');ok(r.back,'Zurück führt nicht ins Menü')});
 
 // =====================================================================
 // H) Darstellung und Tempo
