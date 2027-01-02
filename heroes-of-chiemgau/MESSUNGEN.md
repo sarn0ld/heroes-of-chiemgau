@@ -123,6 +123,35 @@ Chiemgau, vorher → nachher, Siege des Spielers: leicht 179 → 177 von 200, no
 (10 % → 8 %) – alles im Zufallsbereich. Ältere Messungen je Sitzplatz (alle Karten mit drei oder mehr Computern) enthalten
 die feste Reihenfolge und sind dort nicht mehr vergleichbar.
 
+### Lazarett 10 % statt 30 %, Feldscher +20/35/50 % (1./2.1.2027, Wunsch des Spielers)
+
+**Anlass:** Partie des Spielers (Chiemgau, drei Computer „brutal“), Tag 12: Helge (17 721) greift den Abt von Seeon (18 676) an und verliert. Dem Abt bleiben rechnerisch 6 Skelette (Stärke 386), das Lazarett
+bringt ihm 35 Gefallene zurück – danach 5 733. Regel jetzt: `LAZ=[10,30,45,60]` (Prozent ohne Feldscher, dann je Stufe; vorher 30/40/50/60), gerechnet je Trupp und abgerundet, also ohne Feldscher erst ab
+10 Gefallenen. Verworfen vom Spieler: Rückkehr nur bis zur Stärke der Überlebenden, nur für Trupps, von denen noch jemand steht.
+
+**Echte Partien** (gut 100 freie Partien aus den Berichten, Verlust je gewonnenem Kampf mit Held, gewichtet): Spieler selbst 1,9 %, andere Menschen 3,2 %, Computer 11,8 % der Armee – das Lazarett nützt also vor
+allem den Computern. Siege mit mehr als 77 % Verlust: Computer 32 von 3 660, Menschen 4 von 2 061.
+
+**Freie Partien** (Chiemgau 1 gegen 1, `tests/schwierigkeit.js`, alt und neu über `SET="LAZ.splice(0,4,…)"` in derselben Datei; Siege von Spieler 0, letzte Spalte Prozentpunkte ± Standardfehler; noch mit einer
+Runde Kriegsgeschrei):
+
+| Stufe | alt | neu | Unterschied |
+|---|---|---|---|
+| leicht | 86/100 (86,0 %) | 88/100 (88,0 %) | +2,0 ± 4,8 |
+| normal | 178/300 (59,3 %) | 190/300 (63,3 %) | +4,0 ± 4,0 |
+| schwer | 32/300 (10,7 %) | 32/300 (10,7 %) | +0,0 ± 2,5 |
+| brutal | 4/300 (1,3 %) | 0/300 (0,0 %) | −1,3 ± 0,7 |
+| normal, Menschen-Modell | 89/100 (89,0 %) | 92/100 (92,0 %) | +3,0 ± 4,1 |
+| schwer, Menschen-Modell | 66/200 (33,0 %) | 75/200 (37,5 %) | +4,5 ± 4,8 |
+| brutal, Menschen-Modell | 12/200 (6,0 %) | 12/200 (6,0 %) | +0,0 ± 2,4 |
+
+**Kampagnen** (je Stand 100 Partien, Menschen-Modell):
+- Maibäume I: Gegner an Tag 14 etwa 11 % schwächer, Stadt 87 → 80-mal verloren. II (`kampagne-stefan.js`, 300 je Stand): 69 → 80 Siege, im Rauschen (erster Lauf 22 → 31, danach 25 → 24 und 22 → 25).
+  III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400).
+- Raben I: 63 → 66 Siege. II, III, IV, VI: kein Unterschied (das Modell gewinnt oder verliert dort fast immer). VII: Gegner etwa 8 % schwächer, Spieler gleich.
+- **Raben V „Des Kaisers Zorn“ wird schwerer:** Das Modell verliert dort immer, aber die Stadt fällt schon vor Tag 20 in 27 → **97 von 300** Partien (drei Läufe: 6 → 23, 13 → 41, 8 → 33) – zwischen den Wellen
+  kommen weniger Gefallene zurück. Nichts nachgestellt; der Spieler will das Kapitel auf der Vorschau noch einmal spielen.
+
 ### Kriegsgeschrei der Horde länger als eine Runde? (1.1.2027, gemessen am Stand `7e235d9`; danach auf **zwei Runden** umgestellt)
 
 **Entscheidung des Spielers (1.1.2027): zwei Runden** („Oger sind gefühlt eh so stark“). Die Zahl der Runden steht in `FAC.stronghold.warcry`. In diesem Abschnitt heißt „heute“ noch: eine Runde.

@@ -3077,20 +3077,27 @@ T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
   const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await pr;G.mode='map';/* Kampf ohne Animation zu Ende rechnen (combat() allein verlässt den Kampfmodus nicht – früher 10 s Wartezeit) */return res});
  eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
+T('kampf: Lazarett – 10 % der Gefallenen kehren zurück, mit Feldscher 30/45/60 %, je Trupp abgerundet',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const _c=combat,o={};UI.sim=true;
+  try{for(const st of [0,1,2,3]){const h=__h();h.sk=st?{feldscher:st}:{};h.army=emptyArmy();h.army[0]={t:'spear',n:100};h.army[1]={t:'bow',n:9};const m={type:'mon',t:'gob',n:5,x:h.x+1,y:h.y,id:9990+st};G.objs.push(m);
+    /* Ausgang des Kampfs vorgeben: 80 von 100 Speerträgern und 9 von 9 Schützen fallen, der Held gewinnt */
+    combat=async(a,d)=>{C={human:false,stacks:[{side:0,t:'spear',n0:100,n:20,slot:0},{side:0,t:'bow',n0:9,n:0,slot:1},{side:1,t:'gob',n0:5,n:0,slot:0}]};return 0};
+    await battle(side('hero',h),side('mon',m));const z=t=>h.army.reduce((s,x)=>s+(x&&x.t===t?x.n:0),0);o[st]=z('spear')+'/'+z('bow')}}finally{combat=_c;UI.sim=false}return o});
+ eq(r[0],'28/0','ohne Feldscher');eq(r[1],'44/2','Feldscher Grundlagen');eq(r[2],'56/4','Feldscher Fortgeschritten');eq(r[3],'68/5','Feldscher Experte')});
 T('anleitung: öffnet, alle Abschnitte da, Zurück führt ins Menü',async pg=>{
  const r=await pg.evaluate(async()=>{A.help();await sleep(200);const t=$('#modal').innerText;A.helpBack();await sleep(200);return {t,back:!!document.querySelector('.startp')}});
  for(const k of ['Ziel','Abenteuerkarte','Moral','Fähigkeiten','Stadt','Teams','Haberer'])ok(r.t.includes(k),`Abschnitt „${k}“ fehlt`);ok(r.back,'Zurück führt nicht ins Menü')});
 T('anleitung: Stand des heutigen Spiels – Handy-Bedienung, Horde, alle Karten, Tutorial, Online, Speichern; Bergelfen nur mit Freischaltung',async pg=>{
  const r=await pg.evaluate(async()=>{const les=async()=>{A.help();await sleep(200);const m=$('#modal'),p=m.querySelector('.panel');const o={t:m.innerText,html:m.innerHTML,x:!!m.querySelector('.xbtn'),zur:[...m.querySelectorAll('button')].some(b=>b.textContent.trim()==='Zurück'),breit:p.scrollWidth<=innerWidth+1};closeModal();return o};
   const o={};localStorage.removeItem('kk_camp');o.frei0=elfenFrei();o.ohne=await les();campProgSave({v:1,c:{raben:{done:CAMP.raben.ms.map((_,i)=>i),dev:{}}}});o.frei1=elfenFrei();o.mit=await les();localStorage.removeItem('kk_camp');
-  o.laz=0.3+0.1*3;o.rsz=Object.values(RSZ).map(x=>x[1]+':'+x[2]);o.camp=CAMP.maibaum.n;o.save=SAVE_N;return o});
+  o.laz=[0,1,2,3].map(l=>lazProz({sk:{feldscher:l}})).join();o.lazTxt=[1,2,3].map(l=>SK.feldscher.d(l).match(/\+(\d+) %/)[1]).join();o.rsz=Object.values(RSZ).map(x=>x[1]+':'+x[2]);o.camp=CAMP.maibaum.n;o.save=SAVE_N;return o});
  eq(r.frei0,false,'ohne Fortschritt schon freigeschaltet');eq(r.frei1,true,'Freischaltung im Test nicht hergestellt');
  for(const [n,a] of [['ohne',r.ohne],['mit',r.mit]]){
   for(const k of ['Horde','Kriegsgeschrei','Königreich','Grabesbund','Wasserburg','Hinterm Berg','Teams hinterm Berg','Zufallskarte','Gigantisch','bis 10 Spieler','Tutorial','Julebär',r.camp,'Online','Einladungslink','Wiederholung','Speichern','5 Spielstände','Rückblick','Taverne','Magiergilde','Artefakte','schließen sich dir an','fliehen','tödlich','Tippe','zwei Finger','Zug Ende','Feldscher','Brutal','Leertaste'])ok(a.t.includes(k),`${n} Freischaltung: „${k}“ fehlt`);
   ok(a.x&&a.zur,n+': ✖ oder Zurück fehlt');ok(a.breit,n+': Dialog breiter als der Bildschirm');
-  ok(!/Nach einem Sieg kehren 30 % der Gefallenen verwundet zurück \(Lazarett\)\. Die Stärke/.test(a.t),n+': alter Lazarett-Satz (ohne Feldscher) steht noch da');ok(/30 % der Gefallenen[^.]*Lazarett[^.]*Feldscher bis zu 60 %/.test(a.t),n+': Lazarett stimmt nicht mit dem Kampfcode (30 % + 10 % je Stufe Feldscher)');
+  ok(/ 10 % der Gefallenen[^.]*Lazarett[^.]*Feldscher 30, 45 oder 60 %/.test(a.t),n+': Lazarett in der Anleitung stimmt nicht mit dem Kampfcode (LAZ) überein');
   ok(!/Mausposition/.test(a.t),n+': Kampf noch mit Maus beschrieben');ok(!/stronghold|covenant|kingdom|elves/.test(a.t),n+': interner Schlüssel im Text')}
- eq(r.save,5,'Zahl der Spielstände');ok(Math.abs(r.laz-0.6)<1e-9,'Lazarett-Rechnung');eq(r.rsz[0],'Winzig:2','kleinste Zufallskarte');eq(r.rsz[5],'Gigantisch:10','größte Zufallskarte');
+ eq(r.save,5,'Zahl der Spielstände');eq(r.laz,'10,30,45,60','Lazarett-Rechnung');eq(r.lazTxt,'20,35,50','Lazarett im Text der Fähigkeit Feldscher');eq(r.rsz[0],'Winzig:2','kleinste Zufallskarte');eq(r.rsz[5],'Gigantisch:10','größte Zufallskarte');
  for(const k of ['Bergelfen','Berchtesgadener','Untersberg','Raben','Bergzauber','Magiergilde III'])ok(!r.ohne.html.includes(k),`ohne Freischaltung steht „${k}“ in der Anleitung`);
  for(const k of ['Bergelfen','Berchtesgadener Land','Magiergilde III'])ok(r.mit.t.includes(k),`mit Freischaltung fehlt „${k}“`);
  for(const k of ['Untersberg','Raben'])ok(!r.mit.t.includes(k),`zweite Kampagne genannt: „${k}“`)});

@@ -881,7 +881,7 @@ und alle Team-Aufstellungen der Karte „Berchtesgadener Land“ sind gebaut und
 
 **Vom Spieler erledigt/entschieden (30.12.2026):** Bad Reichenhall in Kapitel V lässt sich nicht halten – „das passt so“; dass Bad Reichenhall im 2 gegen 2 schwächer ist, ist in Ordnung.
 
-**Offen beim Spieler:** Probespiel von Kapitel VI (stärkere Posten, offenes Berchtesgaden) und Finale (Wache am Nordsteig, Stefan reitet am selben Tag, Niederlage erst ohne Helden).
+**Offen beim Spieler:** Probespiel von Kapitel V „Des Kaisers Zorn“ mit dem neuen Lazarett (10 % statt 30 %, seit 2.1.2027; in der Messung schwerer, siehe `MESSUNGEN.md`); Probespiel von Kapitel VI (stärkere Posten, offenes Berchtesgaden) und Finale (Wache am Nordsteig, Stefan reitet am selben Tag, Niederlage erst ohne Helden).
 
 **Beim Veröffentlichen (erst auf sein Wort):** `KAMPAGNE2` auf `'an'` (Test anpassen); genau EIN Changelog-Eintrag mit seinem Wortlaut „Neue Kampagne: 'Die Raben vom Untersberg' mit
 neuer Karte, neuem Volk und neuen Helden“; `node telegram-bot/daten-bauen.js` und `node helge-bot/wissen-bauen.js` (Wolpi/Helge kennen Elfen, Karte und Kapitel noch nicht; Helges
