@@ -402,7 +402,8 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 ### Balance zwischen den Fraktionen (in Arbeit, 1/2027)
 
 Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Noch nichts am Spiel geändert, das entscheidet der Spieler.
-- **Vorschlag:** nur die Nekromantie des Grabesbunds auf 15–16 statt 12 %; die Oger der Horde lassen (auf „brutal“ ist die Horde nicht zu stark). Danach Kampagnen und Schwierigkeit messen.
+- **17 % Nekromantie geprüft und nicht eingebaut (2.1.2027):** „Des Abtes Segen“ würde messbar leichter (33 → 46 % Siege). Vorgabe des Spielers: Kampagnen dürfen sich nicht ändern.
+- **Vorschlag:** Nekromantie des Grabesbunds 15 statt 12 %, aber nur im freien Spiel und online; Kampagnen behalten 12 %. Die Oger der Horde lassen. Vorher messen: 15 % allein auf Chiemgau, Fairness auf Wasserburg und „Haberer & Habsburger“ (Gegner dort meist Grabesbund), Schwierigkeit. Dazu ein Test, Helges Nachschlagewerk (`killed*0.12`) und der Changelog.
 - **Offen:** Bergelfen auf „brutal“ 61 %, gegen den Grabesbund 81 % (Chiemgau, 1 gegen 1; auf „Hinterm Berg“ ausgeglichen) – vor ihrer Veröffentlichung ansehen.
 - **Geprüft (Vermutung des Spielers):** Der Grabesbund ist am Anfang schwach und holt später auf. In langen Partien („Hinterm Berg“) ist er schon heute ausgeglichen, 15 % Skelette machen ihn dort nicht zu stark.
 - **Möglich dazu:** Der Computer jagt mit dem Grabesbund sehr schwache Kreaturen (Hinweis des Spielers, +5 ±6 Punkte Siege). Kapitol früher bauen hilft allen Völkern etwa gleich – würde den Computer stärker machen, normal und schwer sollen aber bleiben, wie sie sind.

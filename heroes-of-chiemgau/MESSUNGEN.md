@@ -314,11 +314,37 @@ Königreich 48,6 ±3,5, Grabesbund 51,7 ±4,7, Horde 51,9 ±3,5, Bergelfen 47,7 
 - **Seine Schwäche ist der Anfang.** In allen vier Messungen hat er an Tag 7 den kleinsten Anteil an der Stärke aller (21–22 %, Bergelfen 27–30 %) und holt bis etwa Tag 35–49 zum Durchschnitt auf. Auf „Hinterm Berg“, wo die Pässe
   frühe Angriffe verhindern, ist er schon heute ausgeglichen; auf der offenen Chiemgau-Karte verliert er vor allem kurze Partien.
 - **Ob er spät klar davonzieht, ist nicht belegt.** Anteil an Tag 56: 25 und 34 % (heute, normal und brutal), 27 und 25 % (15 %). Die 34 % wiederholen sich mit mehr Skeletten nicht, und so spät laufen auf „brutal“ nur noch gut 50 von 128 Partien.
-- Mehr Skelette ändern auf „Hinterm Berg“ nichts Messbares (gepaart −1,6 ±7,4 Punkte, 256 Partien), machen ihn dort also auch nicht zu stark.
+- Mehr Skelette ändern auf „Hinterm Berg“ nichts Messbares (gepaart −1,6 ±7,4 Punkte, 256 Partien), machen ihn dort also auch nicht zu stark (gilt für 15 %; 17 % siehe unten).
 - Auf Chiemgau (normal) helfen sie auch früh: Anteil an der Stärke beider Seiten an Tag 8 44 → 47 %, Siege in Partien bis Tag 24 etwa 34 → 43 %. Zähere Skelette, Ghule und Schemen (Leben 6/15/18 → 8/18/21, aufgewertet ähnlich) treffen den
   Anfang genauer (Tag 8 49 %, Siege in jeder Länge 54–56 %), ändern aber auch die untoten Kreaturen auf allen Karten und damit die Kampagnen.
 
-- **Empfehlung:** nur die Nekromantie auf 15–16 %, die Oger lassen. Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
+**17 % Nekromantie, mit Kampagnen (2.1.2027) – NICHT eingebaut.** Vorgabe des Spielers: live nur, wenn die Kampagnen weder messbar leichter noch schwerer werden. Siege des Grabesbunds, Oger unverändert:
+
+| Karte, Stufe | heute (12 %) | 17 % | Unterschied in denselben Partien |
+|---|---|---|---|
+| Chiemgau 1 gegen 1, normal | 43 % | 53 % | +10,0 ±6,0 (384) |
+| Chiemgau 1 gegen 1, brutal | 43 % | 45 % | +2,1 ±7,5 (240) |
+| „Hinterm Berg“, normal (fair 25 %) | 30 % | 36 % | +6,8 ±8,8 (192) |
+| „Hinterm Berg“, brutal (fair 25 %) | 26 % | 23 % | −3,1 ±9,5 (128) |
+
+| Kampagne (veröffentlichte Fassung, Stand `3852ebb`) | 12 % | 17 % | Unterschied |
+|---|---|---|---|
+| „Des Abtes Segen“ (Spieler = Abt, Ritual bis Tag 15) | 163 von 500 | 229 von 500 | **+13,2 ±5,6: messbar leichter** |
+| „Fünf gegen das Schicksal“, geübt | 278 von 400 | 262 von 400 | −4,0 ±5,6 |
+| „Fünf gegen das Schicksal“, schwächer | 93 von 200 | 80 von 200 | −6,5 ±8,3 (beide zusammen −4,8 ±4,6, Grenzfall) |
+
+- „Des Abtes Segen“: `SAAT=1000 SEITE=… SET="const P0=CAMP.maibaum.ms[3].pl[0];P0.res={...(P0.res||{}),gold:15000,wood:20,ore:20}" node tests/kampagne-iv-sim.js 100 1.1`, Saaten 1000–5000. 15 000 statt 7 000 Startgold,
+  damit das Modell etwa so oft gewinnt wie die Spieler (6 von 18 beendeten echten Partien, davon 11 von einem Gerät). Die Richtung ist verlässlich, die Größe nicht.
+- Nur Kapitel mit Helden des Grabesbunds sind betroffen: diese beiden und in der zweiten Kampagne Prolog, „Der Bart des Kaisers“, „Des Kaisers Zorn“ und das Finale (nicht gemessen, das Modell gewinnt dort nie).
+- In echten Partien gäbe es mit 17 % im Mittel etwa 5–10 % mehr Armee (Überschlag aus den Kampfprotokollen, ohne Folgewirkungen).
+- **Unabhängig nachgerechnet** (eigener Subagent, nur Rohdaten): Zahlen bestätigt, 17 % nicht live stellen ist richtig. Seine Hinweise, am Code geprüft:
+  - **Wasserburg und „Haberer & Habsburger“:** Dort spielen Gegner von selbst bevorzugt den Grabesbund, und der Ausgleich für den Süden (`WBG_SUED`, `HH_SUED`) ist mit 12 % geeicht. Vor jeder Erhöhung im freien Spiel
+    `tests/fairness-wbg.js` und `tests/fairness-hh.js` laufen lassen.
+  - Das Menschen-Modell gibt Verluste zurück und rechnet erweckte Skelette dagegen (`tests/mensch-modell.js`) – der Effekt für einen Menschen ist eher größer als gemessen.
+  - 15 % allein (ohne weniger Oger) ist auf Chiemgau nicht gemessen, nur 16, 17 und 20 %.
+  - Die Paarung über gleiche Saaten spart kaum Streuung (nur der erste Tag ist gleich), die Intervalle stimmen.
+
+- **Empfehlung:** nur die Nekromantie auf 15–16 %, nur im freien Spiel und online (Kampagnen bleiben bei 12 %), die Oger lassen. Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
   Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte). Die Bergelfen auf „brutal“ vor ihrer Veröffentlichung getrennt ansehen.
 - **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
   Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).

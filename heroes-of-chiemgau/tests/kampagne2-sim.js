@@ -2,15 +2,16 @@
 // Aufruf: node tests/kampagne2-sim.js <Partien> <Mission> [Tage=40]   (höchstens 100 Partien je Lauf; Mission = Index in CAMP.raben.ms, 1 = Kapitel I)
 // SET="…": JavaScript vor jeder Partie (Missionsdaten probeweise ändern, z. B. SET="CAMP.raben.ms[1].h[1].army=[['zirbe',30]]"); DEV=<datei.json>: Heldenentwicklung aus früheren Kapiteln.
 // MON=<Übermacht>: ab welcher Übermacht das Modell Monster angreift (Vorgabe 6; für Missionen ohne Nachschub, in denen Kämpfe Pflicht sind, etwa 2.5).
+// SAAT=<zahl>: Partie i beginnt mit dem Zufall SAAT+i (für gepaarte Vergleiche). SEITE=<index.html> misst eine andere Fassung (Bilderordner daneben verlinken). OUT=<datei.json>: jede Partie einzeln.
 // Misst: Ausgang (Sieg/Niederlage mit Grund, Tag), an welchem Tag wie viele Minen der Zielart besetzt waren, wann welcher Wächter fiel, Stärke beider Seiten an Tag 7/14/21, Stadtverlust.
 const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
 const N=Math.min(100,+(process.argv[2]||20)),M=+(process.argv[3]||1),TAGE=+(process.argv[4]||40);
 const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{};
 (async()=>{const b=await chromium.launch(),t0=Date.now(),res=[];let next=0;const code=fs.readFileSync(path.resolve(__dirname,'mensch-modell.js'),'utf8');
- async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
+ async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>/ImageBitmap/.test(e.message)||errs.push(e.message));
+  await pg.goto(url.pathToFileURL(path.resolve(process.env.SEITE||path.join(__dirname,'../index.html'))).href);await pg.waitForTimeout(300);
   await pg.evaluate(([c,mon])=>{window.MENSCH_MON=mon;window.MENSCH_REF=0.7;(0,eval)(c);const _o2=objValue;objValue=function(h,o,P){if(G.camp&&o.type==='town'&&o.keep===1&&h.owner===0&&!ally(o.owner,0)&&armyStr(o.gar)>armyStr(h.army,h)*0.8)return 0;/* befestigte Stadt mit fester Besatzung: ein Mensch sieht „tödlich“ und lässt sie stehen, das Modell rennte sonst hinein */if(G.camp&&o.type==='mon'&&h.owner===0&&campPal(h,o)&&h.army.some(a=>!a||a.t===o.t))return 3000;/* Kreaturen, die sich diesem Helden immer anschließen: holen, nicht meiden */return _o2(h,o,P)}},[code,+process.env.MON||6]);
-  while(next<N){next++;const r=await pg.evaluate(async([M,SET,DEV,TAGE,process_env_STADT])=>{UI.sim=true;UI.autoplay=true;const Ms=JSON.stringify(CAMP.raben.ms[M]);if(SET)(0,eval)(SET);const MODELL_FAKTOR=+(window.MODELL_FAKTOR||1.2);/* SET="window.MODELL_FAKTOR=1.1" ändert die Schwelle des Sammelangriffs */
+  while(next<N){const nr=next++;const r=await pg.evaluate(async([M,SET,DEV,TAGE,process_env_STADT,SAAT])=>{if(SAAT!=null){let a=SAAT>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}UI.sim=true;UI.autoplay=true;const Ms=JSON.stringify(CAMP.raben.ms[M]);if(SET)(0,eval)(SET);const MODELL_FAKTOR=+(window.MODELL_FAKTOR||1.2);/* SET="window.MODELL_FAKTOR=1.1" ändert die Schwelle des Sammelangriffs */
     campBuild('raben',M,DEV);const C0=CAMP.raben.ms[M];G.players[0].ai=true;const _ta=townAssault;if(!process_env_STADT){for(const t of G.objs)if(t.type==='town'&&t.keep===1&&t.owner>0)t.zu=1;townAssault=async function(h,o){if(h.owner===0&&o.keep===1)return false;/* nach dem Sieg über eine Heldin in der Stadt stürmt das Modell nicht hinterher */return _ta.apply(this,arguments)}}/* befestigte Stadt mit fester Besatzung: ein Mensch sieht „tödlich“ und lässt sie stehen – das Modell rennt sonst hinein und verliert den Helden (STADT=1: Modell darf angreifen) */
     const str=p=>Math.round(G.heroes.filter(h=>h.owner===p&&!h.stay).reduce((t,h)=>t+armyStr(h.army,h),0)+G.objs.filter(o=>o.type==='town'&&o.owner===p).reduce((t,o)=>t+armyStr(o.gar),0));
     const home=G.objs.find(o=>o.type==='town'&&o.owner===0),stay=G.heroes.filter(h=>h.stay).map(h=>baseName(h.name)),kind=((C0.ev||[]).find(e=>e.on==='hold')||{}).kind||'wood',hab=(C0.ev||[]).find(e=>e.on==='have'&&e.win),stadt=(C0.ev||[]).find(e=>e.on==='town'&&e.win),besuch=(C0.ev||[]).find(e=>e.on==='visit'&&e.win),vorher=besuch&&besuch.after&&(C0.ev||[]).find(e=>e.id===besuch.after&&e.on==='town'),viele=(C0.ev||[]).find(e=>e.on==='towns'&&e.win);
@@ -49,11 +50,11 @@ const DEVJ=process.env.DEV?JSON.parse(fs.readFileSync(process.env.DEV,'utf8')):{
      if(!out.end&&!G.heroes.some(h=>h.owner===0)&&!G.objs.some(o=>o.type==='town'&&o.owner===0)){out.end={win:false,why:'alle Helden und Städte verloren',day:d};G.over=true}
      if([3,5,7,10,14,21,28].includes(d))out.s[d]=[str(0),str(1)];const j=G.heroes.find(h=>h.owner===0);if(j){out.lv=j.level;out.arm=Math.round(armyStr(j.army,j))}out.h0[d]=G.heroes.filter(h=>h.owner===0).length}
     if(C0.halten){out.kampf=(G.blog||[]).filter(b=>b.b[0]==='stadt'||(b.b[0]==='held'&&b.b[1]===0)||(b.a[0]==='held'&&b.a[1]===0&&b.b[0]==='held')).map(b=>'T'+b.d+' '+(b.a[3]||'')+'→'+(b.b[3]||'')+' '+Math.round(b.s[0]/1000)+'k/'+Math.round(b.s[2]/1000)+'k '+(b.w===0?'A':'V')).join('; ')}
-    out.day=G.day;campEnd=_ce;aiTurn=_at;townAssault=_ta;CAMP.raben.ms[M]=(0,eval)('('+Ms+')');return out},[M,process.env.SET||'',DEVJ,TAGE,!!process.env.STADT]).catch(e=>({err:String(e)}));
-   await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);res.push(r);process.stdout.write('.')}
+    out.day=G.day;campEnd=_ce;aiTurn=_at;townAssault=_ta;CAMP.raben.ms[M]=(0,eval)('('+Ms+')');return out},[M,process.env.SET||'',DEVJ,TAGE,!!process.env.STADT,process.env.SAAT?+process.env.SAAT+nr:null]).catch(e=>({err:String(e)}));
+   await pg.evaluate(()=>{UI.autoplay=false;if(G)G.over=true});await pg.waitForTimeout(100);r.nr=nr;res.push(r);process.stdout.write('.')}
   if(errs.length)console.log('\nFEHLER',errs.slice(0,3));await pg.close()}
  await Promise.all([worker(),worker(),worker(),worker()]);console.log('');
- const ok=res.filter(r=>!r.err);if(ok.length<res.length)console.log('Abbrüche:',res.filter(r=>r.err).slice(0,2));
+ if(process.env.OUT)fs.writeFileSync(process.env.OUT,JSON.stringify(res));const ok=res.filter(r=>!r.err);if(ok.length<res.length)console.log('Abbrüche:',res.filter(r=>r.err).slice(0,2));
  const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:'-'};
  const w=ok.filter(r=>r.end&&r.end.win),l=ok.filter(r=>r.end&&!r.end.win),o=ok.filter(r=>!r.end),by={};for(const r of ok){const k=r.end?(r.end.win?'Sieg: ':'Niederlage: ')+r.end.why:'offen bis Tag '+TAGE;by[k]=(by[k]||0)+1}
  console.log(`Kampagne 2, Mission ${M}, ${ok.length} Partien`);
