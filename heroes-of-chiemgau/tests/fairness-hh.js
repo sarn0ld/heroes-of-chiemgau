@@ -9,7 +9,7 @@ const jobs=[...Array(n11).fill(1),...Array(n33).fill(3)];
  async function worker(){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
   while(next<jobs.length){const k=jobs[next++];
-   const r=await pg.evaluate(async([k,gold])=>{UI.sim=true;UI.autoplay=true;if(gold)HH_SUED.gold=+gold;
+   const r=await pg.evaluate(async([k,gold])=>{UI.sim=true;UI.autoplay=true;if(gold)HH_SUED.gold=HH_SUED.gold33=+gold;
     const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
     const nb=mix(DEF_NAMES.ally.map(parseName).map(e=>e.n)),ne=mix(DEF_NAMES.austria.map(parseName).map(e=>e.n));
     const pl=[];for(let i=0;i<k;i++)pl.push({ai:true,fac:'kingdom',team:1,diff:'normal',hero:nb[i]});for(let i=0;i<k;i++)pl.push({ai:true,fac:'covenant',team:2,diff:'normal',hero:ne[i]});
