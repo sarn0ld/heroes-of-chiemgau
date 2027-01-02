@@ -1,0 +1,15 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das ERSTE beigefügte Bild ist Helga, ein uraltes Bergmolch-Wesen: dieselbe Figur, Haut, Farben, Kleidung, goldene Lesebrille mit Kette, silberne Bartfäden mit Goldperlen und schmaler Kinnbart, langer silberner Zopf, Stirnreif über der roten Kapuze, Enzian, Goldketten, Ringe, Kristallgleve auf dem Rücken, voller Gürtel mit Flussmuschel, tätowierter Augenstreifen und dieselben drei Kater (grauer Langhaarkater schlafend um die Schultern, cremeweißer mürrischer Plüschkater oben auf der Kapuze, faltiger grauer Nacktkater in rotem Tuch). Gleicher Malstil. Haltung, Gesicht und Anordnung dürfen und sollen sich deutlich ändern. Das ZWEITE Bild ist Helge, ihr Gegenstück: Er trägt ein Skateboard auf dem Rücken – nur als Vorbild für die Form eines Skateboards.
+
+Neu:
+- SKATEBOARD: Helga hat ein eigenes, anderes als Helge: Brett aus hellem, poliertem Zirbenholz mit geschnitzten, vergoldeten Edelweißblüten, Achsen aus Messing, vier Rollen aus schimmerndem Bergkristall. Es muss auf den ersten Blick als Skateboard zu erkennen sein (Rollen und Achsen gut sichtbar). Es ist mit einem Riemen schräg auf den Rücken geschnallt und kreuzt sich dort mit der Gleve: Das obere Ende mit zwei Rollen ragt groß und gut sichtbar links neben der Kapuze über die Schulter, Rollen nach vorn. Der graue Kater liegt etwas tiefer davor. Der Nacktkater liegt tief in ihrem Arm auf Höhe des Gürtels.
+- GESICHT, deutlich anders als im ersten Bild: klar erkennbares, breites, verschmitztes Schmunzeln mit hochgezogenen Mundwinkeln, Lachfalten, eine Braue weit hochgezogen; Blick nach rechts. Mund geschlossen, keine Zähne, keine Zunge.
+- FIGUR: weiblich, mit voller Oberweite und betonter Taille in natürlichen Proportionen, im bis zum Hals geschlossenen, reich bestickten weißen Gewand – würdevoll und geschmackvoll, nicht anzüglich. Kater und Zopf so legen, dass das bestickte Oberteil gut zu sehen ist.
+- Anatomisch korrekt: genau zwei Arme, zwei Hände, genau drei Kater. Die Figur füllt das Bild möglichst gut aus; das Gesicht hell beleuchtet.
+
+Bild: helga_molch_g
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).
