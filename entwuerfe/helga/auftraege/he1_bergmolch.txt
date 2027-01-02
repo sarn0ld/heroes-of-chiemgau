@@ -1,0 +1,24 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts aus demselben Spiel. Das ERSTE ist Helge, ein Echsenwesen, das ironisch viel zu viel Ausrüstung auf einmal trägt: Malstil, Bildausschnitt, Größe im Bild und der Witz der Überladung sind die Vorgabe. Aus den anderen stammen nur einzelne Sachen: aus dem ZWEITEN (Fenja) die zwei Kater (einer schwarz-weiß, einer orange mit Weiß), aus dem DRITTEN (Lina) das rote Kapuzengewand, aus dem VIERTEN (Laura) das weiße Gewand mit Goldstickerei und der Goldschmuck, aus dem FÜNFTEN (Patrick) die Gleve mit Klingen aus Bergkristall. Keine dieser Personen soll selbst zu sehen sein.
+
+Die neue Figur heißt Helga und ist Helges Gegenstück: genauso ironisch überladen, aber würdevoll. Brustbild bis etwa zur Taille, Körper und Blick leicht nach rechts, anatomisch korrekt (zwei Arme, zwei Hände).
+
+Helga ist ein aufrecht gehendes Bergmolch-Wesen (Alpenmolch), eindeutig ein Molch und keine Echse: glatte, feucht glänzende Haut ohne Schuppen, blaugrau mit feiner dunkler Marmorierung, leuchtend orange Kehle, breites rundes Maul, große goldene Augen, schlanke Finger ohne Krallen. Kein Menschengesicht, keine Haare, keine weiblichen Rundungen nötig – weiblich wirkt sie durch Haltung, Gewand und Schmuck. Quer über die Augen läuft ein tätowierter schwarzer Streifen.
+
+Sie trägt alles zugleich, klar erkennbar und übereinander:
+- weißes Gewand mit Goldborte, darüber das rote Kapuzengewand, Kapuze auf dem Kopf; ÜBER der Kapuze ein goldener Stirnreif (so wie Helge seine Krone über dem Helm trägt)
+- mehrere Goldketten übereinander, goldene Armreife, Ringe – bewusst ein paar zu viel
+- ein kleiner Strauß blauer Enzian seitlich an der Kapuze
+- die Kristallgleve schräg auf dem Rücken, obere Klinge gut sichtbar über der Schulter
+- zwei Kater: einer sitzt auf der Schulter, der andere liegt in ihrem Arm wie bei Helge die Geige; beide schauen beleidigt
+- sie ist uralt: feine Falten, silbriger Hautkamm, aufrechte Haltung
+Ausdruck: wortkarg und trocken – Mund fest geschlossen, KEINE Zunge, kein Grinsen, eine Braue hochgezogen, ein Blick wie „Bist du fertig?“; dabei neugierig ein wenig vorgebeugt.
+
+Bilder:
+1. helga_molch_a — der silbrige Hautkamm ist zu einem langen Zopf geflochten, der vorn aus der Kapuze über die Schulter fällt; der schwarz-weiße Kater auf der Schulter, der orange im Arm.
+2. helga_molch_b — der gezackte Hautkamm steht hoch und schaut wie ein Fächer aus einem Schlitz der Kapuze, links und rechts am Kopf zarte rötliche Kiemenbüschel, die an spitze Elfenohren erinnern; der orange Kater auf der Schulter, der schwarz-weiße im Arm.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).

@@ -1,0 +1,24 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug die unten genannten Bilder für ein Fantasy-Strategiespiel. Jedes Bild einzeln erzeugen, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil (für alle Bilder gleich): Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder sind Heldenporträts aus demselben Spiel. Das ERSTE ist Helge, ein Echsenwesen, das ironisch viel zu viel Ausrüstung auf einmal trägt: Malstil, Bildausschnitt, Größe im Bild und der Witz der Überladung sind die Vorgabe. Aus den anderen stammen nur einzelne Sachen: aus dem ZWEITEN (Fenja) die zwei Kater (einer schwarz-weiß, einer orange mit Weiß), aus dem DRITTEN (Lina) das rote Kapuzengewand, aus dem VIERTEN (Laura) das weiße Gewand mit Goldstickerei und der Goldschmuck, aus dem FÜNFTEN (Patrick) die Gleve mit Klingen aus Bergkristall. Keine dieser Personen soll selbst zu sehen sein.
+
+Die neue Figur heißt Helga und ist Helges Gegenstück: genauso ironisch überladen, aber würdevoll. Brustbild bis etwa zur Taille, Körper und Blick leicht nach rechts, anatomisch korrekt (zwei Arme, zwei Hände).
+
+Helga ist ein aufrecht gehendes Feuersalamander-Wesen, eindeutig ein Salamander und keine Echse: glatte, feucht glänzende, tiefschwarze Haut ohne Schuppen mit leuchtend gelben Flecken und Bändern, breiter runder Kopf, große dunkle, glänzende Augen mit goldenem Rand, schlanke Finger ohne Krallen. Kein Menschengesicht, keine Haare, keine weiblichen Rundungen nötig – weiblich wirkt sie durch Haltung, Gewand und Schmuck.
+
+Sie trägt alles zugleich, klar erkennbar und übereinander:
+- weißes Gewand mit Goldborte, darüber das rote Kapuzengewand, Kapuze auf dem Kopf; ÜBER der Kapuze ein goldener Stirnreif (so wie Helge seine Krone über dem Helm trägt)
+- mehrere Goldketten übereinander, goldene Armreife, Ringe – bewusst ein paar zu viel
+- ein kleiner Strauß blauer Enzian seitlich an der Kapuze
+- die Kristallgleve schräg auf dem Rücken, obere Klinge gut sichtbar über der Schulter
+- zwei Kater: einer sitzt auf der Schulter, der andere liegt in ihrem Arm wie bei Helge die Geige; beide schauen beleidigt
+- sie ist uralt: feine Falten, silbriger Hautkamm, aufrechte Haltung
+Ausdruck: wortkarg und trocken – Mund fest geschlossen, KEINE Zunge, kein Grinsen, eine Braue hochgezogen, ein Blick wie „Bist du fertig?“; dabei neugierig ein wenig vorgebeugt.
+
+Bilder:
+1. helga_salamander_a — das Gesicht überwiegend gelb, sodass der quer über die Augen tätowierte schwarze Streifen klar zu sehen ist; der silbrige Hautkamm als langer Zopf vorn über der Schulter; der schwarz-weiße Kater auf der Schulter, der orange im Arm.
+2. helga_salamander_b — das Gesicht überwiegend schwarz mit gelben Flecken über den Augen, quer über die Augen ein tätowierter Streifen aus feinen, silbrig schimmernden Runen (nicht lesbar); der silbrige Hautkamm ist hochgesteckt und mit Goldnadeln festgehalten; der orange Kater auf der Schulter, der schwarz-weiße im Arm.
+
+Nenne am Ende für jedes Bild den Pfad der PNG-Datei, je eine Zeile genau im Format NAME: PFAD (NAME wie oben).
