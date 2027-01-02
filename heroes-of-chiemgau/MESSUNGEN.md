@@ -401,6 +401,18 @@ Anlass: Wunsch des Spielers, Helge anzuheuern darf ein freies Spiel nicht komple
   (ab Stufe 5 beide mit denselben vier Zaubern).
 - **Wie oft kommt er?** `HELGE_P` = 0,5 % je Tavernenplatz, zwei Plätze, neues Angebot jede Woche: rund 1 % pro Woche, rund 4 % in vier Wochen. Im Schnitt aller Partien fällt er damit nicht ins Gewicht.
 - **Nicht gemessen:** andere Karten, mehr als zwei Spieler, Helge und Helga zusammen, Helge mit weiteren Eigenheiten.
+- **Nachmessung (2.1.2027): Helge mit +1 statt +2 Angriff als Echsenwesen (17 Punkte) und Helga mit 14 Eigenheiten und 17 Punkten** (dazu Brille, Bart, vom Inn, Skateboard;
+  `HELGA` in `tests/helge.js`), schwer, um Tag 3, Saaten 0–198, je 199 Partien:
+
+  | | Siege | gegen Freund mit Heer (gleiche Saaten) | Siege bis Tag 12 |
+  |---|---|---|---|
+  | Freund mit Heer | 35 % ±7 | – | 11 |
+  | Helge, früher (+2; `ECHSE=2`) | 71 % ±6 | – | – |
+  | Helge, neu (+1) | 65 % ±7 | +29 ±8 | 47 |
+  | Helga (17 Punkte) | 67 % ±7 | +32 ±8 | 45 |
+
+  Helga und Helge sind gleich stark (+2 ±8), Helge ist durch die Änderung um etwa 6 Punkte schwächer (−6 ±7, für sich allein knapp nicht gesichert). Nach Volk (Helge neu / Helga): Königreich 64 / 72 %,
+  Grabesbund 60 / 56 %, Horde 70 / 73 %. Eine Partie des alten Werts meldete einen Werkstatt-Fehler („Non-origin-clean ImageBitmap“, nur beim Öffnen als Datei), sie lief trotzdem zu Ende.
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 
