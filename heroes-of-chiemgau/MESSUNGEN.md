@@ -33,6 +33,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `MENSCH=6,0.7 FAC=kingdom node tests/schwierigkeit.js 0 0 100` | wie oben, aber Spieler 0 spielt **wie ein Mensch** (Menschen-Modell, siehe unten); zählt auch Spaziergänge (Sieg bis Tag 12) | ≈ 2–3 min je 100 (mit `TABS=2` mehrere Läufe parallel) |
 | `node tests/fairness-hh.js 12 30` | große Karte Nord gegen Süd (1:1, 3:3), Stärke je Startort und Held an Tag 15/30 | 1–3 min |
 | `node tests/fairness-wbg.js 400 200` | Wasserburg Altstadt gegen Süden | ≈ 1,5 min |
+| `SAAT=1000 node tests/startgold.js hh 3 normal 0 50` | Startgold des Südens ausprobieren (`hh` 1–3, `wbg` 1–2 Spieler je Seite, alle Stufen, `heute` = Wert im Spiel), Computer mit Startmitteln ihrer Stufe; gleiche Saat = gleicher Anfang | 50–75 Partien: Wasserburg ≈ 0,5 min, große Karte 1,5–3 min |
 | `node tests/fairness-ffa.js 12 16 80` | jeder gegen jeden: Siege je Startort | ≈ 1 min |
 | `node tests/fairness-bgl.js 100 [zu dritt] [zu viert] [2 gegen 2]` | „Berchtesgadener Land“ im freien Spiel: Siege je Startort und Sitzplatz (Startorte wandern durch die Sitzplätze), Stärke, Städte und Minen an Tag 7/15/30; `karte` zeigt Städte und Minen, `auswerten <Ausgaben>` zählt Läufe zusammen, `OFFSET=` für weitere Etappen, `SET="BGL_GOLD[4].Hallein=-6000"` bzw. `SET="BGL_FFA[2]=['Bad Reichenhall','Hallein']"` für Vergleichsläufe, `VOLK="elves,alt"` gibt das Volk je Sitzplatz vor (auch Bergelfen) | ≈ 30–50 s je 100 |
 | `node tests/fairness-bgl.js 2+1+1 100` (auch `2v1`, `1v2`, `3v1`, `1v3`) | dieselbe Karte mit ungleich großen Teams: Siege je Partei (= Startorte des Teams), je Sitzverteilung und danach, ob die Partei Platz 1 hat; Stärke, Städte, Minen je Startort an Tag 7/15/30. Die Teams wandern durch alle Sitzverteilungen, die Orte tauschen innerhalb der Teams und zwischen gleich großen Teams. Vergleichsläufe: `SET="BGL_TEAMS['2+1+1'].orte=[['Salzburg','Hallein'],['Zauberwald'],['Schöne Au']]"`, Gold: `SET="BGL_TEAMS['2+1'].gold={'Schöne Au':5000}"` | ≈ 35–45 s je 100 |
@@ -369,6 +370,22 @@ Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, 
 | „Haberer & Habsburger“ 3 gegen 3, Bayern : Österreich (offen) | 57 : 57 (6) | 41 : 75 (4) |
 
 - **Ziel auf „Haberer & Habsburger“ (Spieler, 2.1.2027):** Bayern soll leicht vorn bleiben, aber weniger als heute im 1 gegen 1 – etwa 55 : 45 der entschiedenen Partien. Stellschraube: Startgold des Südens (`HH_SUED`), auf Wasserburg `WBG_SUED` (Ziel etwa 50 : 50).
+
+**Startgold des Südens mit 15 % auf allen Stufen** (2.1.2027, Stand `3852ebb` mit `killed*(G.camp?0.12:0.15)`, `tests/startgold.js`, Saat 1000, beide Seiten Computer derselben Stufe mit deren Startmitteln und Zusatztruppen; Wasserburg und
+1 gegen 1 je 75 Partien ±11, 3 gegen 3 je 50 Partien ±14). Siege des **Nordens** in %, offene Partien zählen für die am Ende stärkere Seite:
+
+| Startgold Süd | leicht | normal | schwer | brutal |
+|---|---|---|---|---|
+| Wasserburg 1 gegen 1: −5000 / 0 / 2500 (heute) | – / 57 / 45 | 55 / 37 / 36 | 44 / 31 / 27 | 51 / 35 / 32 |
+| Wasserburg 2 gegen 2: 0 / 2500 (heute) / 5000 | 79 / 60 / 41 | 61 / 52 / – | 65 / 51 / – | 88 / 88 / – |
+| „Haberer & Habsburger“ 1 gegen 1: 0 / 2500 (heute) / 7500 | 80 / 76 / 72 | 68 / 71 / 63 | 47 / 47 / – | 63 / 56 / – |
+| „Haberer & Habsburger“ 3 gegen 3: −2500 / 0 / 2500 (heute) | 80 / – / 46 | 70 / 54 / 36 | 52 / 44 / 36 | 68 / – / 60 |
+
+- Ein gemeinsamer Wert für beide Formate passt auf keiner der beiden Karten. Wasserburg (Ziel 50): 1 gegen 1 etwa −5000 ab normal und +1500 auf leicht, 2 gegen 2 bleibt bei 2500 (leicht eher 4000).
+- „Haberer & Habsburger“ (Ziel 55 für Bayern): 3 gegen 3 etwa 1500 / 0 / −2500 / 2500 je Stufe, ein Wert für alle Stufen wäre 0. Im 1 gegen 1 wirkt Startgold kaum (je 2500 Gold +3,7 ±4,3 Punkte) – dort 2500 lassen.
+- Wasserburg 2 gegen 2 auf brutal (88 %) lässt sich mit Startgold nicht ausgleichen. Die Startheere liegen dort weit auseinander (Stärke je Held 9 100 gegen 6 900, auf normal 3 800 gegen 2 800), die Partie ist im Mittel an Tag 14 vorbei; ob das die
+  Ursache ist, ist nicht geprüft (im 1 gegen 1 gewinnt auf brutal der Süden trotz schwächerem Startheer).
+- Nicht gemessen: „Haberer & Habsburger“ 2 gegen 2 und ungleiche Teams (4 gegen 2 wird gespielt). `fairness-hh.js` und `fairness-wbg.js` geben den Computern ohne Menschen die Startmittel ihrer Stufe nicht – für andere Stufen als normal `startgold.js` nehmen.
 
 **Alle Rohdaten noch einmal von vorne** (2.1.2027, auf Wunsch des Spielers, ohne neue Partien; Abstand = mittlere Abweichung vom fairen Wert über alle drei Karten, Unsicherheit durch Ziehen ganzer Partieblöcke):
 - **Nur die direkt verglichenen Partien:** Abstand heute 6,8, 15 % 4,0, Kombi 3,2, 17 % 7,9. Die Kombi liegt in 65 % der Ziehungen näher an fair als 15 % – so gut wie unentschieden. 17 % ist zu viel („Hinterm Berg“ 36 %).
