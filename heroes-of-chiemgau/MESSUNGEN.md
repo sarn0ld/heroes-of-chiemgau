@@ -243,7 +243,6 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
   2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
   reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
 
-<<<<<<< HEAD
 ### Finale „Fünf gegen das Schicksal“ neu gemessen: Zitadelle, Kriegsgeschrei, Lazarett (2.1.2027)
 
 Anlass: Zwei Mitspieler sitzen gerade im Finale, und die frühere Messung war durch den Zählfehler wertlos. Gemessen wurden vier echte Fassungen der Seite: **vorher** (Stand direkt vor
@@ -266,7 +265,7 @@ und **+ Lazarett** (`9b1aaa8`, dazu 10 statt 30 % Rückkehrer).
 - **Was in den echten Partien den Ausschlag gibt:** die gebündelte Armee. Fast alle Sieger hatten an Tag 3–5 einen Helden mit 50 000–90 000 Stärke; in den verlorenen und abgebrochenen Partien war sie meist auf
   drei bis fünf Helden mit 5 000–35 000 verteilt. Die Heldenstufen beim Start sind nicht entscheidend: Aus dem Stand mit den schwächsten Helden (Juli 3, Stefan 2) gewinnt das Modell so oft wie im Schnitt.
 - **Grenzen:** Autokampf; das Modell ist an wenigen echten Partien ausgerichtet; Partien, die an Tag 40 noch laufen (13–20 %), zählen nicht als Sieg.
-=======
+
 ### Helge im freien Spiel (2.1.2027, nur gemessen, nichts geändert; Stand `9b1aaa8`)
 
 Anlass: Wunsch des Spielers, Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden. Dazu die Frage, wie stark eine „Helga“ werden dürfte (`IDEEN.md`, „Helges Geschichte“).
@@ -292,7 +291,6 @@ Anlass: Wunsch des Spielers, Helge anzuheuern darf ein freies Spiel nicht komple
   (ab Stufe 5 beide mit denselben vier Zaubern).
 - **Wie oft kommt er?** `HELGE_P` = 0,5 % je Tavernenplatz, zwei Plätze, neues Angebot jede Woche: rund 1 % pro Woche, rund 4 % in vier Wochen. Im Schnitt aller Partien fällt er damit nicht ins Gewicht.
 - **Nicht gemessen:** andere Karten, mehr als zwei Spieler, Helge und Helga zusammen, Helge mit weiteren Eigenheiten.
->>>>>>> gh/develop
 
 ### Freischaltung: „Berchtesgadener Land“, Bergelfen, Helden (28.12.2026, nur gemessen, nichts nachgestellt; Stand `005da80`)
 
