@@ -39,7 +39,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/duell.js 25 "" stronghold-kingdom,kingdom-stronghold` | Fraktionen gegeneinander in ganzen Partien (Chiemgau, normal), Siege je Paarung. Vergleichsläufe: `SET="<JavaScript>"` (Stellschraube vor den Partien), `SAAT=1000` (gleiche Karte und Helden in jedem Lauf – Varianten paarweise vergleichbar), `TABS=2` | ≈ 75 s je 100 Partien bei zwei Läufen nebeneinander |
 | `SAAT=1000 node tests/voelker-verlauf.js 16 covenant-kingdom,kingdom-covenant,…` | ganze Partien wie `duell.js` (gleiche Saat = gleiche Partie), dazu der Verlauf je Volk: Stärke, Städte, Minen, Einkommen an Tag 8/15/22/29, Kämpfe gegen Kreaturen und deren Verluste, erweckte Skelette, Gebäudetage (`AUS=<datei.json>`). Andere Spielweise je Volk `ST='{"covenant":{"jagd":[5,1500,0.4]}}'` (Liste in `tests/voelker-strategie.js`), `ST_NUR=0` nur für Platz 1; andere Werte `U_SET="U.ogrk.grow=3"`; `STUFE=brutal` beide Seiten als Computer dieser Stufe; `SEITE=` andere Fassung | ≈ 70 s je 96 Partien bei zwei Läufen nebeneinander |
-| `SAAT=1000 node tests/voelker-berg.js 64 normal` | alle vier Völker in einer Partie auf „Hinterm Berg“ (normal oder brutal, bis Tag 100): Siege, Anteil an der Stärke aller je Woche, Skelette, Tag des Pass-Bosses; Partienzahl am besten 64 (Völker, Helden, Täler reihum), `U_SET=` wie oben; 64 Partien ≈ 2–3 min |
+| `SAAT=1000 node tests/voelker-berg.js 64 normal` | alle vier Völker in einer Partie auf „Hinterm Berg“ (normal oder brutal, bis Tag 100): Siege, Anteil an der Stärke aller je Woche, Skelette, Tag des Pass-Bosses; Partienzahl am besten 64 (Völker, Helden, Täler reihum), `U_SET=` wie oben; 64 Partien ≈ 2–3 min. `KARTE=s` (x, s, m, l …): stattdessen Zufallskarten, jede viermal mit gewechselten Plätzen (Partienzahl durch 4 teilbar, 96 Partien bis Tag 80 ≈ 1,5 min) |
 | `node tests/voelker-kampf.js 100 [Phasen] [Paare]` | Kampfkraft der Völker je Gold, je Woche Nachwuchs und je angezeigter Stärke, ohne Karte, Aufbau, Zauber und Nekromantie (Phasen `start,früh,mittel,spät`; `ST`, `U_SET` wie oben) | ≈ 20–60 s |
 | `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
@@ -344,7 +344,33 @@ Königreich 48,6 ±3,5, Grabesbund 51,7 ±4,7, Horde 51,9 ±3,5, Bergelfen 47,7 
   - 15 % allein (ohne weniger Oger) ist auf Chiemgau nicht gemessen, nur 16, 17 und 20 %.
   - Die Paarung über gleiche Saaten spart kaum Streuung (nur der erste Tag ist gleich), die Intervalle stimmen.
 
-- **Empfehlung:** nur die Nekromantie auf 15–16 %, nur im freien Spiel und online (Kampagnen bleiben bei 12 %), die Oger lassen. Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
+**Erst faire Karten, dann der Rest** (Vorgehen mit dem Spieler abgestimmt, 2.1.2027): Zuerst muss der Grabesbund dort stimmen, wo kein Startplatz bevorzugt ist, danach werden Wasserburg und „Haberer & Habsburger“ ausgeglichen, zuletzt
+die Schwierigkeit gemessen. Die Völker wechseln auf allen drei Karten die Startplätze; die Zufallskarten (`KARTE=s`, Klein 48×48, vier Völker, bis Tag 80) spielt jede Karte viermal, jedes Volk einmal auf jedem Platz. „Start“ = zusätzliche
+Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, Königreich und Bergelfen 2 870; mit 12 Skeletten mehr 2 930), „Kombi“ = 15 % und 12 Skelette mehr. Siege des Grabesbunds, normal:
+
+| | fair | heute | nur 15 % | nur 17 % | nur Start +12 | nur Start +24 | Kombi |
+|---|---|---|---|---|---|---|---|
+| Chiemgau, 1 gegen 1 | 50 % | 43 % | 50,5 ±4,8 (384) | 52,7 ±4,8 (384) | 49,7 ±6,8 (192) | 49,5 ±6,8 (192) | 51,8 ±6,9 (192) |
+| „Hinterm Berg“ | 25 % | 30 ±6 (192) | 30 ±6 (192) | 36 ±7 (192) | – | – | 27 ±6 (192) |
+| Zufallskarten, klein | 25 % | 17 ±5 (192) | 20 ±4 (384) | 19 ±6 (192) | 13 ±5 (192) | 19 ±6 (192) | 23 ±4 (384) |
+
+- **15 % und Kombi passen beide**, die Kombi liegt auf allen drei Karten innerhalb von gut 2 Punkten am fairen Wert. Belegt ist ihr Vorsprung vor 15 % allein nicht (Zufallskarten, dieselben 384 Partien: +2,6 ±5,5; „Hinterm Berg“ −2,6 ±8,9).
+- Das Startheer allein reicht nicht (Zufallskarten 13 und 19 %).
+- Chiemgau mit der Kombi je Gegner: Königreich 49, Horde 52, Bergelfen 55 %. Zufallskarten, heute → Kombi: Königreich 16 → 20, Horde 33 → 26, Bergelfen 34 → 31 %.
+- **Auf kleinen Zufallskarten ist auch das Königreich zu schwach** (16–22 %), Horde und Bergelfen sind stark – dort fällt die Entscheidung früh. Eigenes Thema, nichts geändert.
+
+**Unfaire Karten mit 15 % allein** (Stand `3852ebb`, Kampagnen 12 %; vor dem Ausgleich mit dem gewählten Wert neu messen). Siege der Seite, die von selbst meist den Grabesbund spielt:
+
+| | 12 % | 15 % |
+|---|---|---|
+| Wasserburg 1 gegen 1, Süden | 138 von 300 (46 %) | 174 von 300 (58 %) |
+| Wasserburg 2 gegen 2, Süden | 61 von 150 (41 %) | 65 von 150 (43 %) |
+| „Haberer & Habsburger“ 1 gegen 1, Bayern : Österreich (offen) | 128 : 76 (66) | 114 : 94 (62) |
+| „Haberer & Habsburger“ 3 gegen 3, Bayern : Österreich (offen) | 57 : 57 (6) | 41 : 75 (4) |
+
+- **Ziel auf „Haberer & Habsburger“ (Spieler, 2.1.2027):** Bayern soll leicht vorn bleiben, aber weniger als heute im 1 gegen 1 – etwa 55 : 45 der entschiedenen Partien. Stellschraube: Startgold des Südens (`HH_SUED`), auf Wasserburg `WBG_SUED` (Ziel etwa 50 : 50).
+
+- **Empfehlung:** 15 % Nekromantie und 12 Skelette mehr im Startheer, nur im freien Spiel und online (Kampagnen bleiben, wie sie sind), die Oger lassen. Noch nicht eingebaut, das entscheidet der Spieler. Frühere Fassung (nur Nekromantie auf 15–16 %): Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
   Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte). Die Bergelfen auf „brutal“ vor ihrer Veröffentlichung getrennt ansehen.
 - **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
   Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).
