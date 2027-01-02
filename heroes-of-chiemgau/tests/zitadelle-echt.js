@@ -1,0 +1,26 @@
+// Was bringt die Zitadelle dem Helden, der in der Stadt angegriffen wird? Nimmt echte Spielstände aus dem Finale der ersten Kampagne (Berichte der Spieler) und lässt einen Helden der Freunde
+// einen Helden des Abts in dessen Stadt angreifen (und umgekehrt) – mit und ohne den Mauerbonus für den Helden (sd.burg, seit dem 27.12.2026). Autokampf auf beiden Seiten, ändert nichts am Spiel.
+// Aufruf: node tests/zitadelle-echt.js <ordner> [Kämpfe=40] [Teil/Teile]    (ordner wie bei kampagne-stefan-echt.js, nie ins Repo legen)
+// Die Armee des Angreifers wird so weit vergrößert oder verkleinert, dass es ohne Bonus 50:50 steht; gemessen wird, wie viel mehr Truppen er mit Bonus dafür braucht und was ihm bei klarer Übermacht bleibt.
+const {chromium}=require('playwright'),path=require('path'),url=require('url'),fs=require('fs');
+const [,,DIR,N0='40',T0='1/1']=process.argv,N=+N0,[TI,TN]=T0.split('/').map(Number),UEB=[1.25,1.5,2,3];
+const L=JSON.parse(fs.readFileSync(path.join(DIR,'liste.json'),'utf8')).filter(r=>r.camp==='maibaum:4'),by={};
+for(const r of L){let s;try{s=JSON.parse(fs.readFileSync(path.join(DIR,r.id+'.json'),'utf8')).state}catch(e){continue}if(typeof s==='string')s=JSON.parse(s);if(!s||!s.heroes||s.day<2)continue;(by[r.gid||r.id]??={})[s.day]=s}
+const list=[];for(const g in by){const d=Object.keys(by[g]).map(Number).sort((a,b)=>a-b),k=Math.min(4,d.length),w=new Set();for(let i=0;i<k;i++)w.add(d[k===1?0:Math.round(i*(d.length-1)/(k-1))]);for(const x of w)list.push({g,d:x,s:by[g][x]})}
+const teil=list.filter((_,i)=>i%TN===TI-1);
+(async()=>{const b=await chromium.launch(),t0=Date.now(),out=[];let next=0;
+ await Promise.all([1,2].map(async()=>{const pg=await b.newPage();pg.on('pageerror',e=>{if(!/Non-origin-clean/.test(e.message))console.log('FEHLER',e.message.slice(0,200))});await pg.goto(url.pathToFileURL(path.resolve(__dirname,'../index.html')).href);await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{const d0=sDef;window.__zit=1;sDef=s=>{if(window.__zit)return d0(s);const sd=C.sides[s.side],b=sd.burg;sd.burg=null;try{return d0(s)}finally{sd.burg=b}}});
+  while(next<teil.length){const e=teil[next++];const r=await pg.evaluate(async([js,N,UEB])=>{UI.sim=true;UI.autoplay=true;UI.me=0;const zuf=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296},mr=Math.random,res=[];
+    G=parseState(js);G.over=false;for(const P of G.players)P.ai=true;const H0=G.heroes.map(h=>JSON.stringify(h)),str=G.heroes.map(h=>armyStr(h.army,h)),best=p=>G.heroes.map((h,i)=>i).filter(i=>G.heroes[i].owner===p&&str[i]>=8000).sort((a,b)=>str[b]-str[a]).slice(0,2);
+    const burg=p=>G.objs.find(o=>o.type==='town'&&o.owner===p&&o.b.citadel&&!G.heroes.some(h=>h.x===o.x&&h.y===o.y));
+    const kampf=async(a,d,t,x,zit,k)=>{const A=G.heroes[a]=JSON.parse(H0[a]),D=G.heroes[d]=JSON.parse(H0[d]);for(const s of A.army)if(s)s.n=Math.max(1,Math.round(s.n*x));D.x=t.x;D.y=t.y;window.__zit=zit;Math.random=zuf(k*7919+3);const sA=armyStr(A.army),sD=armyStr(D.army),win=await combat(side('hero',A),side('hero',D));if(!C.sides[1].burg)throw Error('keine Zitadelle');const r=i=>C.stacks.filter(q=>q.side===i&&!q.sum&&q.n>0).reduce((t,q)=>t+q.n*U[q.t].aiv,0);return [win===0?1:0,r(0)/sA,r(1)/sD]};
+    for(const p of [0,1]){const t=burg(1-p);if(!t)continue;for(const a of best(p))for(const d of best(1-p)){const q=Math.min(8,Math.max(0.1,str[d]/str[a])),mitte=async zit=>{let lo=0.25,hi=4;for(let i=0;i<9;i++){const m=Math.sqrt(lo*hi);let s=0;for(let k=0;k<N;k++)s+=(await kampf(a,d,t,m*q,zit,k+500))[0];if(s>=N/2)hi=m;else lo=m}return Math.sqrt(lo*hi)*q};
+      const x0=await mitte(0),x1=await mitte(1),e={p,a:baseName(G.heroes[a].name),d:baseName(G.heroes[d].name),mehr:x1/x0-1,pari:0,u:{}};for(let k=0;k<N;k++)e.pari+=(await kampf(a,d,t,x0,1,k+3000))[0]/N;
+      for(const u of UEB){e.u[u]=[];for(const zit of [0,1]){const s=[0,0,0];for(let k=0;k<N;k++)(await kampf(a,d,t,x0*u,zit,k+7000)).forEach((v,i)=>s[i]+=v/N);e.u[u].push(s)}}res.push(e)}}
+    Math.random=mr;C=null;G.over=true;return res},[JSON.stringify(e.s),N,UEB]).catch(x=>{console.log('ABBRUCH',String(x).slice(0,200));return []});out.push(...r.map(x=>({...x,g:e.g,tag:e.d})));process.stdout.write('.')}}));
+ await b.close();console.log('');const mw=a=>a.length?a.reduce((t,x)=>t+x,0)/a.length:0,pz=x=>(x*100).toFixed(0)+' %';
+ console.log(`ERGEBNIS Zitadelle Teil ${T0}: ${teil.length} echte Spielstände aus ${new Set(teil.map(e=>e.g)).size} Partien, ${out.length} Aufstellungen, je ${N} Kämpfe`);
+ for(const p of [0,1]){const l=out.filter(e=>e.p===p);if(!l.length)continue;console.log(`${p?'Abt und seine Helden greifen einen der Freunde in dessen Stadt an':'Einer der Freunde greift den Abt oder seine Helden in der Stadt an'} (${l.length}): ohne Bonus 50:50 → mit Bonus gewinnt der Angreifer ${pz(mw(l.map(e=>e.pari)))}; er braucht ${pz(mw(l.map(e=>e.mehr)))} mehr Truppen`);
+  for(const u of UEB)console.log(`   ${u}-fache Stärke: Siege ${pz(mw(l.map(e=>e.u[u][0][0])))} → ${pz(mw(l.map(e=>e.u[u][1][0])))}, dem Angreifer bleiben ${pz(mw(l.map(e=>e.u[u][0][1])))} → ${pz(mw(l.map(e=>e.u[u][1][1])))}`)}
+ if(process.env.OUT)fs.writeFileSync(process.env.OUT,JSON.stringify(out));console.log('Dauer',Math.round((Date.now()-t0)/1000),'s')})();

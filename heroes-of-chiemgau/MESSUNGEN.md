@@ -41,6 +41,8 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
 | `node tests/kampagne-stefan-echt.js <ordner> <maibaum:1\|maibaum:2\|maibaum:4\|raben:7> 60 [Teil/Teile]` | dasselbe mit echten Aufstellungen: Ordner mit Spielständen aus den Berichten (`<id>.json`, `liste.json`), nie ins Repo legen | ≈ 30–120 s |
+| `node tests/kampagne-finale.js <ordner> 100 <id,id,…>` | Finale der ersten Kampagne ab echten Anfangsständen, gespielt wie die echten Sieger; `SEITE=<index.html>` misst eine andere Fassung (Bilderordner daneben verlinken), `ZIT=0`, `KRIEG=1\|2`, schwächeres Modell `REF=0 WEG=2` | ≈ 60–120 s |
+| `node tests/zitadelle-echt.js <ordner> 40 [Teil/Teile]` | was der Mauerbonus für den Helden in der Stadt ausmacht, mit echten Armeen aus dem Finale | ≈ 130 s |
 | `node tests/helden.js 100 Juli [Volk]` | Stärke eines Helden: nur der Held variiert (Chiemgau, normal, gleiche Zufallssaat, Gegner ohne Eigenheiten); `boni` zeigt alle Eigenheiten, `auswerten <Ausgaben>` die Tabelle | ≈ 35 s je Held |
 | `node tests/helge.js partien 50 freund,helge-heer hard` · `node tests/helge.js kampf 300` | Helge (geheimer Gast der Taverne) gegen einen der fünf Freunde als zweiter Held: dieselben Partien (Chiemgau, Menschen-Modell), nur der angeheuerte Held ist ein anderer; Fälle `freund`, `freund-heer`, `helge`, `helge-heer`, `helga-heer`, `freund-spaet`, `helge-spaet` (Erklärung im Kopf des Skripts), `SAAT=<n>` Startnummer, `auswerten <Ausgaben>` · Einzelkämpfe: wie viele Truppen seine Eigenheiten wert sind | ≈ 45 s je 100 Partien · ≈ 35 s |
 | `node tests/fairness-hb.js 64 normal 100 dreh` | „Hinterm Berg“: Siege je Tal und je Sitzplatz, Boss- und Festungstag, Stärke an Tag 14/21/28; mit `MENSCH=6,0.7,3` davor spielen alle vier nach dem Menschen-Modell (`MENSCH_ALLE`, dritte Zahl = Übermacht gegen den Boss) | 64 Partien ≈ 1 min allein, ≈ 4 min bei sechs Läufen nebeneinander |
@@ -146,7 +148,7 @@ Runde Kriegsgeschrei):
 
 **Kampagnen** (je Stand 100 Partien, Menschen-Modell):
 - Maibäume I: Gegner an Tag 14 etwa 11 % schwächer, Stadt 87 → 80-mal verloren. II (`kampagne-stefan.js`, 300 je Stand): 69 → 80 Siege, im Rauschen (erster Lauf 22 → 31, danach 25 → 24 und 22 → 25).
-  III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400).
+  III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400) – mit dem besseren Modell nachgemessen: nicht schwerer (Abschnitt „Finale … neu gemessen“).
 - Raben I: 63 → 66 Siege. II, III, IV, VI: kein Unterschied (das Modell gewinnt oder verliert dort fast immer). VII: Gegner etwa 8 % schwächer, Spieler gleich.
 - **Raben V „Des Kaisers Zorn“ wird schwerer:** Das Modell verliert dort immer, aber die Stadt fällt schon vor Tag 20 in 27 → **97 von 300** Partien (drei Läufe: 6 → 23, 13 → 41, 8 → 33) – zwischen den Wellen
   kommen weniger Gefallene zurück. Nichts nachgestellt: Der Spieler hat
@@ -195,6 +197,28 @@ Anlass: Anmerkung des Spielers, mit nur einer Runde bringe der Bonus „für fas
 - **Fazit:** Das Kräfteverhältnis verschiebt sich in ganzen Partien bei keiner Variante messbar; eine Verschiebung bis etwa 6 Punkte ist mit 400 Partien nicht auszuschließen. In knappen
   Kämpfen ist der Bonus dagegen spürbar. Nicht gemessen: Schwierigkeit, Menschen-Modell. Kampagnen: nächster Abschnitt.
 
+### Völker gegeneinander: alle vier vollständig (2.1.2027, nur gemessen; Stand `ac1b1ba`)
+
+Chiemgau, 1 gegen 1, normal, `duell.js`, mit neuem Lazarett und zwei Runden Kriegsgeschrei (beides seit 2.1.2027 live). 2 400 Partien, jede Paarung 400: 200 je Richtung (ein Volk mit
+Spieler-Logik, das andere als Computer), Saaten 1000/2000/3000/4000 zu je 50, gleiche Karten und Helden in allen Paarungen. Offene Partien (Tag 60; 197) zählen halb, ± = 95 %.
+
+| Sieganteil | gegen Bergelfen | gegen Königreich | gegen Grabesbund | gegen Horde | **gegen alle drei** | mit Spieler-Logik | als Computer |
+|---|---|---|---|---|---|---|---|
+| Horde | 55 % | 54 % | 57 % | – | **55,0 % ±2,4** | 69 % | 42 % |
+| Bergelfen | – | 51 % | 57 % | 45 % | **51,2 % ±2,5** | 66 % | 37 % |
+| Königreich | 49 % | – | 54 % | 47 % | **49,5 % ±2,7** | 65 % | 34 % |
+| Grabesbund | 43 % | 47 % | – | 43 % | **44,2 % ±2,5** | 57 % | 32 % |
+
+(Einzelne Paarung je ±4–5.)
+
+- **Fazit:** Die Horde ist leicht am stärksten, der Grabesbund leicht am schwächsten, beides ist größer als der Zufall. Bergelfen und Königreich liegen in der Mitte; die Bergelfen sind also nicht zu
+  stark (am 28.12. schien es +7 Unterschied in den Siegen, je Paarung ±14). Der Grabesbund bleibt mit Spieler-Logik und als Computer zurück, es liegt also nicht nur am Computer.
+- Deutlicher ist die Schwäche des Grabesbunds auf „Berchtesgadener Land“ (zu viert 13 % statt 25, siehe unten) und im Menschen-Modell gegen „schwer“ (24 % gegen 43 und 46 %, je nur 100 Partien).
+- **Woran der Vorsprung der Horde liegt, ist offen.** Dieselben 400 Partien der Horde vom 1.1. mit altem Lazarett: eine Runde Kriegsgeschrei 53,3 %, zwei Runden 49,8 %, jetzt 54,5 % – das neue
+  Lazarett brächte ihr danach +4,8 ±5,8, also nicht belegt. Das Kriegsgeschrei ist als Ursache nicht erkennbar (eine → zwei Runden −3,5 ±5,6). Eine Runde mit neuem Lazarett ist nicht gemessen.
+- **Grenzen:** nur normal, nur Chiemgau, nur 1 gegen 1, beide Seiten gesteuert vom Computer; die Bergelfen spielen hier mit den fünf Freunden als Starthelden, nicht mit Elfen-Heldinnen, wenn sie die Spieler-Logik haben.
+- Die Meldung „Non-origin-clean ImageBitmap cannot be transferred“ in den Läufen kommt nur vom Öffnen als lokale Datei (Kachel-Werkstatt) und berührt die Partien nicht.
+
 ### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
 
 Stefan führt die Horde in vier Kapiteln. Zwei Wege: ganze Kapitel mit Zieltreiber (`tests/kampagne-stefan.js`, gleiche Saaten alt und neu) und echte Aufstellungen aus den
@@ -206,7 +230,7 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
   |---|---|---|
   | 1. Kampagne, II „Der Frevel von Chieming“ | Gegner | Siege für Arne 66 → 69 von 300; gleiche Partien gegeneinander +1,0 ± 4,0 Punkte; Siegtag 18 → 18 |
   | 1. Kampagne, III „Spurensuche mit der Axt“ | Held des Spielers | 100 → 100 von 100, Tag 8 → 8, Stärke mit Amulett 17 837 → 17 863 |
-  | 1. Kampagne, Finale | einer der Fünf | nur neu gerechnet: Modell verliert 100 von 100 – sagt nichts aus, siehe echte Aufstellungen |
+  | 1. Kampagne, Finale | einer der Fünf | dieses Modell verliert 100 von 100 – sagt nichts aus; mit dem besseren Modell neu gemessen im nächsten Abschnitt |
   | 2. Kampagne, Finale | verbündeter Computerheld | Ritt gegen den Kaiser 100 → 100 von 100, nimmt ihm 7 500 → 8 300 von 133 500 (Median); Stefan fällt dabei immer |
 
 - **Echte Aufstellungen, eine → zwei Runden** („knapp“ = Stefan gewinnt mit einer Runde zwischen 10 und 90 % der Kämpfe):
@@ -222,6 +246,29 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
 - **Grenzen:** Autokampf ohne das Können eines Menschen. Das Modell gewinnt Kapitel II nur in 22 %, die Spieler in 5 von 11 zu Ende gespielten echten Partien; es bekommt dafür schon
   2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
   reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
+
+### Finale „Fünf gegen das Schicksal“ neu gemessen: Zitadelle, Kriegsgeschrei, Lazarett (2.1.2027)
+
+Anlass: Zwei Mitspieler sitzen gerade im Finale, und die frühere Messung war durch den Zählfehler wertlos. Gemessen wurden vier echte Fassungen der Seite: **vorher** (Stand direkt vor
+`45daf31`, Zitadelle hilft nur der Besatzung), **live** (`644590c`, Zitadelle auch für den Helden in der Stadt) und **+ Kriegsgeschrei** (`49d928a`, dazu zwei Runden)
+und **+ Lazarett** (`9b1aaa8`, dazu 10 statt 30 % Rückkehrer).
+
+- **Neues Modell** (`tests/kampagne-finale.js`): startet aus echten Anfangsständen von vier Spielern und spielt wie die echten Sieger (Truppen bei einem Helden bündeln, ab 50 000 ein zweites Heer).
+  Stärke Freunde:Abt an Tag 4 rund 80:102 Tausend, an Tag 10 rund 92:65; Sieg im Median an Tag 14–16 (echte Siege: Tag 10–15). Dazu ein schwächeres Modell (`REF=0 WEG=2`: keine Truppen zurück, Nachschub zwei Tage unterwegs).
+
+  | Siege der Freunde | vorher | live | + Kriegsgeschrei | + Lazarett |
+  |---|---|---|---|---|
+  | geübt | 131 von 200 (66 %) | 128 von 200 (64 %) | 137 von 200 (68 %) | 147 von 200 (74 %) |
+  | schwächer | 187 von 400 (47 %) | 172 von 400 (43 %) | 136 von 300 (45 %) | 140 von 300 (47 %) |
+
+  Gleiche Partien gegeneinander: Zitadelle (vorher → live) −1,5 ± 7,0 Punkte geübt, −3,8 ± 5,1 schwächer; Kriegsgeschrei +4,5 ± 5,1 geübt, +0,7 ± 4,4 schwächer;
+  Lazarett +5,0 ± 8,3 geübt, +1,3 ± 7,1 schwächer. Live gegen alles zusammen: +9,5 ± 8,3 geübt, +2,0 ± 6,9 schwächer.
+- **Echte Armeen hinter Mauern** (`tests/zitadelle-echt.js`, 39 echte Stände, je 75 Aufstellungen und Richtung): Greift einer der Freunde einen Helden des Abts in der Stadt an, braucht er mit Mauerbonus 6 % mehr
+  Truppen (aus 50:50 werden 18 %). Bei 1,5-facher Stärke gewinnt er weiter immer, ihm bleiben 63 statt 68 % der Armee, bei doppelter 81 statt 83 %. Umgekehrt braucht der Abt 5 % mehr.
+- **Fazit:** Kein belegbarer Unterschied; die Zitadelle macht es höchstens ein paar Punkte schwerer, Kriegsgeschrei und Lazarett machen es nicht schwerer, eher etwas leichter. Nichts nachgestellt.
+- **Was in den echten Partien den Ausschlag gibt:** die gebündelte Armee. Fast alle Sieger hatten an Tag 3–5 einen Helden mit 50 000–90 000 Stärke; in den verlorenen und abgebrochenen Partien war sie meist auf
+  drei bis fünf Helden mit 5 000–35 000 verteilt. Die Heldenstufen beim Start sind nicht entscheidend: Aus dem Stand mit den schwächsten Helden (Juli 3, Stefan 2) gewinnt das Modell so oft wie im Schnitt.
+- **Grenzen:** Autokampf; das Modell ist an wenigen echten Partien ausgerichtet; Partien, die an Tag 40 noch laufen (13–20 %), zählen nicht als Sieg.
 
 ### Helge im freien Spiel (2.1.2027, nur gemessen, nichts geändert; Stand `9b1aaa8`)
 
