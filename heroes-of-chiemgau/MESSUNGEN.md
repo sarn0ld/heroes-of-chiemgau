@@ -147,7 +147,7 @@ Runde Kriegsgeschrei):
 
 **Kampagnen** (je Stand 100 Partien, Menschen-Modell):
 - Maibäume I: Gegner an Tag 14 etwa 11 % schwächer, Stadt 87 → 80-mal verloren. II (`kampagne-stefan.js`, 300 je Stand): 69 → 80 Siege, im Rauschen (erster Lauf 22 → 31, danach 25 → 24 und 22 → 25).
-  III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400).
+  III: 100 → 100 von 100. IV: Abt gewinnt 1 → 0, unverändert. V: Modell verliert immer, Stärke gleich (Spieler an Tag 7: 46 800 → 47 400) – mit dem besseren Modell nachgemessen: nicht schwerer (Abschnitt „Finale … neu gemessen“).
 - Raben I: 63 → 66 Siege. II, III, IV, VI: kein Unterschied (das Modell gewinnt oder verliert dort fast immer). VII: Gegner etwa 8 % schwächer, Spieler gleich.
 - **Raben V „Des Kaisers Zorn“ wird schwerer:** Das Modell verliert dort immer, aber die Stadt fällt schon vor Tag 20 in 27 → **97 von 300** Partien (drei Läufe: 6 → 23, 13 → 41, 8 → 33) – zwischen den Wellen
   kommen weniger Gefallene zurück. Nichts nachgestellt; der Spieler will das Kapitel auf der Vorschau noch einmal spielen.
@@ -223,24 +223,25 @@ Berichten der Spieler (`tests/kampagne-stefan-echt.js`: Spielstände mit Stefan 
   2 000 Gold je Tag extra. Im Finale der zweiten Kampagne bleibt der Spieler untätig, die Paladine nimmt das Skript an Tag 5 vom Feld (ohne das heuert der Kaiser sie einzeln wieder an und Stefan
   reitet nie los). Die echten Stände sind Momentaufnahmen, auch aus Tagen, an denen sich die beiden gar nicht begegnet sind.
 
-### Finale „Fünf gegen das Schicksal“ neu gemessen: Zitadelle und Kriegsgeschrei (2.1.2027)
+### Finale „Fünf gegen das Schicksal“ neu gemessen: Zitadelle, Kriegsgeschrei, Lazarett (2.1.2027)
 
-Anlass: Zwei Mitspieler sitzen gerade im Finale, und die frühere Messung war durch den Zählfehler wertlos. Gemessen wurden drei echte Fassungen der Seite: **vorher** (Stand direkt vor
-`45daf31`, Zitadelle hilft nur der Besatzung), **live** (`644590c`, Zitadelle auch für den Helden in der Stadt) und **develop** (`49d928a`, dazu zwei Runden Kriegsgeschrei).
+Anlass: Zwei Mitspieler sitzen gerade im Finale, und die frühere Messung war durch den Zählfehler wertlos. Gemessen wurden vier echte Fassungen der Seite: **vorher** (Stand direkt vor
+`45daf31`, Zitadelle hilft nur der Besatzung), **live** (`644590c`, Zitadelle auch für den Helden in der Stadt) und **+ Kriegsgeschrei** (`49d928a`, dazu zwei Runden)
+und **+ Lazarett** (`9b1aaa8`, dazu 10 statt 30 % Rückkehrer).
 
 - **Neues Modell** (`tests/kampagne-finale.js`): startet aus echten Anfangsständen von vier Spielern und spielt wie die echten Sieger (Truppen bei einem Helden bündeln, ab 50 000 ein zweites Heer).
   Stärke Freunde:Abt an Tag 4 rund 80:102 Tausend, an Tag 10 rund 92:65; Sieg im Median an Tag 14–16 (echte Siege: Tag 10–15). Dazu ein schwächeres Modell (`REF=0 WEG=2`: keine Truppen zurück, Nachschub zwei Tage unterwegs).
 
-  | Siege der Freunde | vorher | live | develop |
-  |---|---|---|---|
-  | geübt | 131 von 200 (66 %) | 128 von 200 (64 %) | 137 von 200 (68 %) |
-  | schwächer | 187 von 400 (47 %) | 172 von 400 (43 %) | 136 von 300 (45 %) |
+  | Siege der Freunde | vorher | live | + Kriegsgeschrei | + Lazarett |
+  |---|---|---|---|---|
+  | geübt | 131 von 200 (66 %) | 128 von 200 (64 %) | 137 von 200 (68 %) | 147 von 200 (74 %) |
+  | schwächer | 187 von 400 (47 %) | 172 von 400 (43 %) | 136 von 300 (45 %) | 140 von 300 (47 %) |
 
-  Gleiche Partien gegeneinander: Zitadelle (vorher → live) −1,5 ± 7,0 Punkte geübt, −3,8 ± 5,1 schwächer; Kriegsgeschrei (live → develop) +4,5 ± 5,1 geübt, +0,7 ± 4,4 schwächer;
-  beides zusammen +3,0 ± 7,2 geübt, −3,7 ± 6,1 schwächer.
+  Gleiche Partien gegeneinander: Zitadelle (vorher → live) −1,5 ± 7,0 Punkte geübt, −3,8 ± 5,1 schwächer; Kriegsgeschrei +4,5 ± 5,1 geübt, +0,7 ± 4,4 schwächer;
+  Lazarett +5,0 ± 8,3 geübt, +1,3 ± 7,1 schwächer. Live gegen alles zusammen: +9,5 ± 8,3 geübt, +2,0 ± 6,9 schwächer.
 - **Echte Armeen hinter Mauern** (`tests/zitadelle-echt.js`, 39 echte Stände, je 75 Aufstellungen und Richtung): Greift einer der Freunde einen Helden des Abts in der Stadt an, braucht er mit Mauerbonus 6 % mehr
   Truppen (aus 50:50 werden 18 %). Bei 1,5-facher Stärke gewinnt er weiter immer, ihm bleiben 63 statt 68 % der Armee, bei doppelter 81 statt 83 %. Umgekehrt braucht der Abt 5 % mehr.
-- **Fazit:** Kein belegbarer Unterschied; höchstens ein paar Punkte schwerer für schwächere Spieler, was die zwei Runden Kriegsgeschrei nicht verschärfen. Nichts nachgestellt.
+- **Fazit:** Kein belegbarer Unterschied; die Zitadelle macht es höchstens ein paar Punkte schwerer, Kriegsgeschrei und Lazarett machen es nicht schwerer, eher etwas leichter. Nichts nachgestellt.
 - **Was in den echten Partien den Ausschlag gibt:** die gebündelte Armee. Fast alle Sieger hatten an Tag 3–5 einen Helden mit 50 000–90 000 Stärke; in den verlorenen und abgebrochenen Partien war sie meist auf
   drei bis fünf Helden mit 5 000–35 000 verteilt. Die Heldenstufen beim Start sind nicht entscheidend: Aus dem Stand mit den schwächsten Helden (Juli 3, Stefan 2) gewinnt das Modell so oft wie im Schnitt.
 - **Grenzen:** Autokampf; das Modell ist an wenigen echten Partien ausgerichtet; Partien, die an Tag 40 noch laufen (13–20 %), zählen nicht als Sieg.
