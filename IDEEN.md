@@ -261,7 +261,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 - **Titel: „Zwischen Kaulquappe und Legende“** (sein eigener Satz über sein Alter). Im Menü sichtbar, aber ohne seinen Namen; Eingeweihte dürfen es ahnen, er ist ja auch Bot im Chat.
 - **Helge erzählt selbst, lustig und auch ernst.** Er entwickelt sich charakterlich dahin, wo er heute im Chat ist, und die Spieler können das nachvollziehen. Am Ende mag man ihn vielleicht lieber – trotz seiner zu frechen Art.
 - **Der Witz an Helge:** Man sieht an ihm alles, was andere Helden haben, nur total geballt – wie Power-User bei D&D, die möglichst viele Rüstungsteile übereinander anziehen, um die Regeln zu beugen und den besten Helden zu bekommen.
-- **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden.
+- **Grenze:** Helge anzuheuern darf ein freies Spiel nicht komplett entscheiden (gemessen, siehe „Nachgesehen“).
 
 **Noch offen (Spieler):**
 
@@ -274,6 +274,16 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 - Ein Held hat 5 Fähigkeiten mit je 3 Stufen, voll ausgebaut ist er etwa mit Stufe 15. In den „Raben“ ist für alle bei Stufe 7 Schluss.
 - Helge hat 14 Eigenheiten: Butterfass, drahtig, Geige, Skateboard, Brille, Salz, Eisenhelm, „vom Inn“, kariertes Hemd, Bart, Kutte, Halbglatze, Kettenhemd, Krone. Zusammen mit dem Echsenwesen: +4 Angriff, +4 Verteidigung, +3 Zaubermacht, +2 Wissen, +600 Bewegung, +1 Salz pro Tag – rund 18 Punkte, die fünf Freunde haben je etwa 3.
 - Seit den Bergelfen fehlen ihm zehn Eigenheiten: Enzian (+1 Wissen) und tätowierter Streifen (+1 Zaubermacht) von Leo, Wortkarg (+1 Verteidigung) von Loni, rotes Kapuzengewand (+1 Verteidigung) und Neugierig (+150 Bewegung) von Lina, goldener Schmuck (+1 Zaubermacht) und weißes Gewand (+1 Verteidigung) von Laura, Uralt (+2 Wissen) von Tobis Mutter, Kristallgleve (+1 Verteidigung) von Patrick, die beiden Kater von Fenja. Die Berufe der anderen (Paladin, Druide, König …) hatte er nie.
+- **Wie stark ist Helge im freien Spiel? (gemessen 2.1.2027, Chiemgau 1 gegen 1, Menschen-Modell, dieselben Partien einmal mit einem der fünf Freunde und einmal mit Helge als zweitem Helden samt Hauptheer):**
+
+  | | mit einem Freund | mit Helge | mit „Helga“ |
+  |---|---|---|---|
+  | normal, angeheuert um Tag 3 | 89 % Siege | 98 % | – |
+  | schwer, angeheuert um Tag 3 | 37 % | 71 % | 51 % |
+  | schwer, angeheuert ab Tag 10 | 37 % | 55 % | – |
+  | brutal, angeheuert um Tag 3 | 3 % | 16 % | – |
+
+  „Helga“ ist hier eine Magierin mit allen zehn Elfen-Eigenheiten (11 Punkte). Faustregel aus beiden: Jeder Punkt über den üblichen drei bringt auf „schwer“ rund 2 Prozentpunkte mehr Siege. Helge ist also sehr stark, entscheidet die Partie aber nicht allein; dazu kommt er selten (0,5 % je Tavernenplatz, rund 1 % pro Woche). Einzelheiten: `MESSUNGEN.md`, „Helge im freien Spiel“, und `tests/helge.js` (beides vorerst nur auf dem Zweig `claude/gifted-fermi-lv0p7z`).
 - Helges Herkunft ist schon abgesegnet (`HERKUNFT` in `helge-bot/persona.mjs`): geschlüpft in einem Butterfass auf einer Alm überm Inn, Mama Tuba, Papa Trommel; dazu Aufhänger in `EPISODEN`.
 - Heroes III: Ein Held über viele Karten war ab der ersten Erweiterung üblich, mit steigender Höchststufe je Karte (Crag Hack 10/15/20/25). Am nächsten an der Set-Idee: „Conquest of the Underworld“ (Tarnum behält nach und nach die Teile eines sechsteiligen Sets). Freie Heldenwahl am Anfang gab es nur auf einer einzigen Karte („Borderlands“), nie für eine ganze Kampagne.
 
@@ -290,7 +300,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 | VII | Herzog Tassilo | Kettenhemd, Krone |
 
 - **Warum er sammelt:** Der kleine Helge ist die einzige Echse unter lauter Fröschen und will sein wie die Helden, die er trifft. Von jedem behält er etwas. Was heute wie Angeberei aussieht, sind seine Erinnerungen.
-- **Helga statt noch mehr Sachen für Helge:** Sie sammelt genauso, nur bei den Elfen. Mit allen zehn Eigenheiten, die Helge fehlen, hätte sie etwa +4 Verteidigung, +3 Wissen, +2 Zaubermacht, +150 Bewegung und die Kater (rund 10 Punkte; Helge 18) – mehr Zauberin als Kämpferin. Helge selbst bliebe im freien Spiel, wie er ist.
+- **Helga statt noch mehr Sachen für Helge:** Sie sammelt genauso, nur bei den Elfen. Mit allen zehn Eigenheiten, die Helge fehlen, hätte sie etwa +4 Verteidigung, +3 Wissen, +2 Zaubermacht, +150 Bewegung und die Kater (rund 10 Punkte; Helge 18) – mehr Zauberin als Kämpferin. Helge selbst bliebe im freien Spiel, wie er ist. Nach der Messung spricht das auch fürs Gleichgewicht: Helga brächte etwa halb so viel Vorsprung wie Helge, weitere Eigenheiten würden ihn noch stärker machen.
 - **Erst Gegenspielerin, dann Freundin, am Ende getrennt:** Das passt zur abgesegneten Herkunft („mit der Geige verheiratet“, keine Frau) und erklärt, warum er dem Thema heute ausweicht.
 - **Stärke:** Die Eigenheiten kommen zu den Stufen dazu, die Höchststufen müssen deshalb niedriger liegen. Je Lebensalter ein neues Porträt.
 
