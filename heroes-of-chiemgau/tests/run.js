@@ -1967,6 +1967,10 @@ T('hh: Helden starten in ihrer Heimatstadt (Stefan in Gars, Arne in Burghausen �
 T('hh: Südseite bekommt im Team-Modus Startkapital als Ausgleich',async pg=>{
  const r=await pg.evaluate(`(()=>{__start({map:'hh',players:${P([[1,1],[2,1],[2,1],[2,1]])}});const g={};G.players.forEach((p,i)=>{g[G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name]=p.res.gold});return g})()`);
  ok(r['Salzburg']>r['Wasserburg am Inn']&&r['Walchsee']>r['Wasserburg am Inn']&&r['Kufstein']>r['Wasserburg am Inn'],'kein Vorsprung: '+JSON.stringify(r))});
+T('hh: Startgold des Südens – im 3 gegen 3 keines, in allen anderen Aufstellungen 2500 je Spieler',async pg=>{
+ const r=await pg.evaluate(`(()=>{const d=pl=>{__start({map:'hh',diff:'normal',players:pl});return G.players.map((p,i)=>pools1(G.objs.find(o=>o.type==='town'&&o.owner===i&&o.cap).name)?p.res.gold-10000:null).filter(x=>x!=null).join()};
+  return {d11:d(${P([[1,0],[2,1]])}),d22:d(${P([[1,0],[1,1],[2,1],[2,1]])}),d33:d(${P([[1,0],[1,1],[1,1],[2,1],[2,1],[2,1]])}),d42:d(${P([[1,0],[1,1],[1,1],[1,1],[2,1],[2,1]])})}})()`);
+ eq(JSON.stringify(r),JSON.stringify({d11:'2500',d22:'2500,2500',d33:'0,0,0',d42:'2500,2500'}),'Startgold Süd')});
 T('hh: Einrichtung bietet 6 Plätze und Teams 1–6, Bayern gegen Grabesbund',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);document.querySelector('input[name=map][value=hh]').checked=true;A.ngMapNext();await sleep(150);
   const slots=document.querySelectorAll('[id^=pt][id$=t]').length,teams=$('#pt1t').options.length;$('#pt2').value='ai';A.prow(2);$('#pt2t').value='1';A.ngPlayersNext();await sleep(600);
@@ -2694,6 +2698,11 @@ T('wbg: Startorte – 1 gegen 1 Café Central gegen Universum, 2 gegen 2 Altstad
  eq(r.d11.join(),'Café Central:kingdom,Universum:covenant','1 gegen 1');
  eq(r.d22.map(x=>x.split(':')[0]).join(),'Roter Turm,Kinowerkstatt,Universum,Achatz','2 gegen 2');
  eq(new Set(r.ffa.map(x=>x.split(':')[0])).size,4,'jeder gegen jeden: verschiedene Startorte')});
+T('wbg: Startgold des Südens – im 1 gegen 1 je Stufe, Abzug nur für Computer, 2 gegen 2 unverändert',async pg=>{
+ const r=await pg.evaluate(`(()=>{const d=(pl,diff)=>{__start({map:'wasserburg',diff,players:pl.map(x=>x.ai?{...x,diff}:x)});return G.players.at(-1).res.gold};const o={};
+  for(const k of ['easy','normal','hard','brutal'])o[k]=[d(${P([[1,0],[2,1]])},k),d(${P([[1,1],[2,0]])},k)].join();
+  __start({map:'wasserburg',diff:'normal',players:${P([[1,0],[1,1],[2,1],[2,1]])}});o.d22=G.players.slice(2).reduce((t,p)=>t+p.res.gold,0);o.brutal0=BRUTAL_GOLD;return o})()`);
+ eq(JSON.stringify(r),JSON.stringify({easy:'8500,21500',normal:'5000,10000',hard:'10000,7000',brutal:(r.brutal0-5000)+',7000',d22:25000,brutal0:r.brutal0}),'Startgold Süd (Computer, Mensch)')});
 T('wbg: Einrichtung bietet die Karte an, du spielst Königreich in der Altstadt',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
   const hint=document.getElementById('modal').innerText;A.ngPlayersNext();await sleep(600);return {opt,hint,map:G.map,f:G.players.map(p=>p.f),start:G.objs.find(o=>o.type==='town'&&o.owner===0&&o.cap).name}});
@@ -3077,6 +3086,13 @@ T('kampf: Zauber kostet Mana und schadet dem Ziel',async pg=>{
  const r=await pg.evaluate(async()=>{__start();__spySfx();const h=__h();h.mana=50;h.spells=['arrow'];h.army=emptyArmy();h.army[0]={t:'seraph',n:3};const m={type:'mon',t:'bear',n:6,x:h.x+1,y:h.y,id:9998};G.objs.push(m);
   const pr=combat(side('hero',h),side('mon',m));await sleep(300);const tgt=C.stacks.find(s=>s.side===1);const hp0=pool(tgt);await castSpell(0,'arrow',tgt.c);const res={mana:h.mana,dmg:hp0-pool(tgt),snd:__snd};C.fast=true;C.auto=true;if(C.resolve)C.resolve({type:'auto'});await pr;G.mode='map';/* Kampf ohne Animation zu Ende rechnen (combat() allein verlässt den Kampfmodus nicht – früher 10 s Wartezeit) */return res});
  eq(r.mana,45,'Mana nicht abgezogen');ok(r.dmg>0,'kein Schaden');ok(r.snd.includes('magic'),'kein Zaubersound')},{timeout:60000});
+T('kampf: Nekromantie – 15 % im freien Spiel, 12 % in Kampagne und Tutorial, nur beim Grabesbund',async pg=>{
+ const r=await pg.evaluate(async()=>{__start();const _c=combat,o={};UI.sim=true;
+  try{for(const [n,f,camp] of [['frei','covenant',0],['kampagne','covenant',1],['koenigreich','kingdom',0]]){const h=__h();h.f=f;h.sk={};h.army=emptyArmy();h.army[0]={t:'spear',n:100};const m={type:'mon',t:'gob',n:5,x:h.x+1,y:h.y,id:9980+camp};G.objs.push(m);if(camp)G.camp={c:'maibaum',m:0,in:{},fired:[],done:[],goal:[],vars:{}};
+    /* Ausgang vorgegeben: 213 gefallene Speerträger des Gegners, der Held verliert niemanden */
+    combat=async()=>{C={human:false,stacks:[{side:0,t:'spear',n0:100,n:100,slot:0},{side:1,t:'spear',n0:213,n:0,slot:0}]};return 0};
+    await battle(side('hero',h),side('mon',m));delete G.camp;o[n]=h.army.reduce((s,x)=>s+(x&&x.t==='skel'?x.n:0),0)}o.voll=213*U.spear.hp/6}finally{combat=_c;UI.sim=false}return o});
+ eq([r.frei,r.kampagne,r.koenigreich].join(),[Math.floor(r.voll*.15),Math.floor(r.voll*.12),0].join(),'erweckte Skelette (freies Spiel, Kampagne, Königreich)')});
 T('kampf: Lazarett – 10 % der Gefallenen kehren zurück, mit Feldscher 30/45/60 %, je Trupp abgerundet',async pg=>{
  const r=await pg.evaluate(async()=>{__start();const _c=combat,o={};UI.sim=true;
   try{for(const st of [0,1,2,3]){const h=__h();h.sk=st?{feldscher:st}:{};h.army=emptyArmy();h.army[0]={t:'spear',n:100};h.army[1]={t:'bow',n:9};const m={type:'mon',t:'gob',n:5,x:h.x+1,y:h.y,id:9990+st};G.objs.push(m);

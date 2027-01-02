@@ -1,6 +1,6 @@
 // Startgold des Südens auf den beiden Karten mit ungleichen Startplätzen messen: Norden (Königreich) gegen Süden (Grabesbund), beide Seiten Computer derselben Stufe. Ändert nichts am Spiel.
 // Aufruf: SAAT=1000 node tests/startgold.js <hh|wbg> <Spieler je Seite: hh 1–3, wbg 1–2> <easy|normal|hard|brutal> <Startgold Süd je Spieler> [Partien, höchstens 100]
-//   hh = „Haberer & Habsburger“ (Bayern gegen Österreich), wbg = Wasserburg (Altstadt gegen Süden). Gold ersetzt HH_SUED.gold bzw. WBG_SUED.gold; „heute“ lässt den Wert im Spiel.
+//   hh = „Haberer & Habsburger“ (Bayern gegen Österreich), wbg = Wasserburg (Altstadt gegen Süden). Gold ersetzt die Werte im Spiel (HH_SUED.gold/gold33, WBG_SUED.gold/WBG_SUED1); „heute“ lässt sie.
 //   Anders als fairness-hh.js/fairness-wbg.js bekommen beide Seiten die Startmittel und Zusatztruppen ihrer Stufe, wie Computer in einer echten Partie (ohne Menschen gäbe das Spiel sie sonst nicht).
 //   Gleiche Saat = gleicher Anfang, auch bei anderem Gold. AUS=<datei.json>, TABS=2, SEITE=<index.html>, U_SET="<JavaScript>" (läuft vor den Partien).
 const {chromium}=require('playwright'),path=require('path'),url=require('url');
@@ -12,7 +12,7 @@ if(N>100){console.log('höchstens 100 Partien je Lauf');process.exit(1)}
   await pg.goto(url.pathToFileURL(path.resolve(process.env.SEITE||path.join(__dirname,'../index.html'))).href);await pg.waitForTimeout(300);
   if(process.env.U_SET)await pg.evaluate(c=>(0,eval)(c),process.env.U_SET);
   wert=await pg.evaluate(([karte,gold])=>{UI.sim=true;const a=genWorld.toString(),z=a.replace('bot:!!x.ai&&anyHuman','bot:!!x.ai');if(a===z)throw new Error('genWorld: bot nicht gefunden');genWorld=(0,eval)('('+z+')');
-   const S=karte==='hh'?HH_SUED:WBG_SUED;if(gold!=='heute')S.gold=+gold;return S.gold},[KARTE,GOLD]);
+   if(gold==='heute')return gold;if(karte==='hh')HH_SUED.gold=HH_SUED.gold33=+gold;else{WBG_SUED.gold=+gold;if(typeof WBG_SUED1!=='undefined')for(const d in WBG_SUED1)WBG_SUED1[d]=+gold}return +gold},[KARTE,GOLD]);
   while(next<N){const k=next++;res.push(await pg.evaluate(async([k,saat,karte,K,stufe,MAX])=>{
    let a=saat>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
    const mix=l=>l.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),nb=mix(DEF_NAMES.ally.map(parseName).map(e=>e.n)),ne=mix(DEF_NAMES.austria.map(parseName).map(e=>e.n)),pl=[];
