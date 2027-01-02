@@ -389,7 +389,7 @@ Skelette im Startheer (Startheer heute, Stärke: Grabesbund 2 370, Horde 2 450, 
 - Nicht gemessen: „Haberer & Habsburger“ 2 gegen 2 und ungleiche Teams (4 gegen 2 wird gespielt). `fairness-hh.js` und `fairness-wbg.js` geben den Computern ohne Menschen die Startmittel ihrer Stufe nicht – für andere Stufen als normal `startgold.js` nehmen.
 
 **Eingebaut auf dem Sitzungs-Zweig und Schwierigkeit gemessen** (2.1.2027, noch nicht live): Nekromantie `killed*(G.camp?0.12:0.15)`; `WBG_SUED1` (Wasserburg 1 gegen 1: leicht +1500, sonst −5000, Abzug nur für Computer – ein Mensch im Süden
-bekommt ab normal 0); `HH_SUED.gold33` = 0 im 3 gegen 3, alle anderen Aufstellungen weiter 2500. 2 700 Partien mit `tests/schwierigkeit.js` (Spieler 0 im Norden mit Computerlogik, Fraktionen zufällig; `JE=2`/`JE=3`: mit Computer-Partnern derselben
+bekommt ab normal 0); `HH_SUED.gold33` = 0 im 3 gegen 3, alle anderen Aufstellungen weiter 2500. 3 150 Partien mit `tests/schwierigkeit.js` (Spieler 0 im Norden mit Computerlogik, Fraktionen zufällig; `JE=2`/`JE=3`: mit Computer-Partnern derselben
 Stufe, Siege des ganzen Teams). „alt“ = derselbe Stand mit 12 % und dem früheren Startgold. Siege / Partien:
 
 | 1 gegen 1 | leicht | normal | schwer | brutal |
@@ -405,12 +405,14 @@ Stufe, Siege des ganzen Teams). „alt“ = derselbe Stand mit 12 % und dem frü
 | Wasserburg 2 gegen 2 alt | 13/15 | 11/20 | 12/55 (22 %) | 21/60 (35 %) |
 | Wasserburg 2 gegen 2 neu | 15/15 | 10/20 | 15/100 (15 %) | 31/100 (31 %) |
 | „Haberer & Habsburger“ 3 gegen 3 alt | 10/10 | 15/30 | 8/35 (23 %) | 17/35 (49 %) |
-| „Haberer & Habsburger“ 3 gegen 3 neu | 10/10 | 16/30 | 9/35 (26 %) | 11/35 (31 %) |
+| „Haberer & Habsburger“ 3 gegen 3 neu | 10/10 | 16/30 | 42/135 (31 %) | 11/35 (31 %) |
 
 - Im 1 gegen 1 bleiben alle Stufen klar getrennt und nahe an den Zielen. Wasserburg wird etwas leichter (normal +13, schwer +6, brutal +3 Punkte; einzeln nicht gesichert, aber alle in dieselbe Richtung – der Computer hat 7 500 Gold weniger als vorher).
 - **Mit Computer-Partnern ist brutal nicht schwerer als schwer** (Wasserburg 2 gegen 2: 31 gegen 15 %, gesichert; 3 gegen 3 derselbe Trend). Das war schon vorher so. Grund: Auch die Partner bekommen Startmittel und Zusatztruppen der Stufe, und gleich
-  viele Zusatztruppen sind beim Königreich mehr wert (Startheer Partner 8 700, Gegner 7 400 und 7 800). Probe mit mehr Zusatztruppen für die Gegner auf brutal (nur Messkopie, **nicht eingebaut**): Wasserburg 2 gegen 2 +25 % → 10/75 (13 %), +50 % → 8/75
-  (11 %), +100 % → 1/75 (1 %); „Haberer & Habsburger“ 3 gegen 3 +50 % → 3/50 (6 %), +100 % → 1/50 (2 %).
+  viele Zusatztruppen sind beim Königreich mehr wert (Startheer Partner 8 700, Gegner 7 400 und 7 800). Proben mit mehr Zusatztruppen für die Gegner auf brutal: Wasserburg 2 gegen 2 +25 % → 10/75 (13 %), +50 % → 8/75
+  (11 %), +100 % → 1/75 (1 %); „Haberer & Habsburger“ 3 gegen 3 +50 % → 16/150 (11 %; die ersten 50 Partien hatten nur 3 Siege), +100 % → 1/50 (2 %).
+- **Eingebaut: +40 % (`BRUTAL_TEAM`=0.4, Wunsch des Spielers; je Gegner 12/6/3/1 Einheiten mehr), nur auf brutal, nur Wasserburg 2 gegen 2 und „Haberer & Habsburger“ 3 gegen 3 und nur, wenn ein Mensch mit Computer-Partnern im Norden gegen lauter Computer spielt.**
+  Nachgemessen: Wasserburg 9/150 (6 %, schwer 15 %), „Haberer & Habsburger“ 20/100 (20 %, schwer 31 %) – brutal ist damit auf beiden Karten wieder die schwerste Stufe.
 
 **Alle Rohdaten noch einmal von vorne** (2.1.2027, auf Wunsch des Spielers, ohne neue Partien; Abstand = mittlere Abweichung vom fairen Wert über alle drei Karten, Unsicherheit durch Ziehen ganzer Partieblöcke):
 - **Nur die direkt verglichenen Partien:** Abstand heute 6,8, 15 % 4,0, Kombi 3,2, 17 % 7,9. Die Kombi liegt in 65 % der Ziehungen näher an fair als 15 % – so gut wie unentschieden. 17 % ist zu viel („Hinterm Berg“ 36 %).
