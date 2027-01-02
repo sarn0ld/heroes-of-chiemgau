@@ -402,7 +402,8 @@ Offene Frage: nur Ranglisten (wer hat am meisten) oder auch Orte (wo steht der G
 ### Balance zwischen den Fraktionen (in Arbeit, 1/2027)
 
 Messungen und Vorschläge: `heroes-of-chiemgau/MESSUNGEN.md` → „Ausgleich der Völker“. Noch nichts am Spiel geändert, das entscheidet der Spieler.
-- **Vorschlag:** Nekromantie des Grabesbunds 16 statt 12 %, Horde 3 statt 4 Oger je Woche. Danach Kampagnen und Schwierigkeit messen.
+- **Vorschlag:** nur die Nekromantie des Grabesbunds auf 15–16 statt 12 %; die Oger der Horde lassen (auf „brutal“ ist die Horde nicht zu stark). Danach Kampagnen und Schwierigkeit messen.
+- **Offen:** Bergelfen auf „brutal“ 61 %, gegen den Grabesbund 81 % – vor ihrer Veröffentlichung ansehen.
 - **Möglich dazu:** Der Computer jagt mit dem Grabesbund sehr schwache Kreaturen (Hinweis des Spielers, +5 ±6 Punkte Siege). Kapitol früher bauen hilft allen Völkern etwa gleich – würde den Computer stärker machen, normal und schwer sollen aber bleiben, wie sie sind.
 **Changelog (Wunsch des Spielers, 2.1.2027):** Der nächste Changelog-Eintrag, mit dem davon etwas hinausgeht, soll im Text „Balance zwischen den Fraktionen“ nennen.
 
