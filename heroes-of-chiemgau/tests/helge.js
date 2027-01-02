@@ -7,7 +7,8 @@
 //     helge-heer  = Helge bekommt das Hauptheer, sobald beide höchstens 12 Felder auseinander sind (so spielt ein Mensch ihn)
 //     freund-heer = wie „freund“, aber mit derselben Übergabe (Gegenprobe: liegt es an Helge oder an der Übergabe?)
 //     freund-spaet / helge-spaet = der zweite Held kommt wie im Spiel, der geprüfte Held erst ab Tag 10 als dritter, mit Übergabe (so eher im echten Spiel: Helge taucht selten früh auf)
-//     helga-heer = gedachte „Helga“ (IDEEN.md): Magierin mit allen zehn Eigenheiten der Bergelfen, die Helge fehlen; Übergabe wie helge-heer
+//     helga-heer = gedachte „Helga“ (IDEEN.md): Magierin mit allen Eigenheiten der Bergelfen, dazu Brille, Bart, vom Inn und Skateboard (14 Eigenheiten, 17 Punkte wie Helge); Übergabe wie helge-heer
+//   ECHSE=2 rechnet Helge mit dem früheren +2 Angriff als Echsenwesen (bis 1/2027)
 //        node tests/helge.js kampf <Kämpfe je Punkt>   Einzelkämpfe: wie viele Truppen sind Helges Eigenheiten gegenüber einem Freund wert (Stufe 1, 5, 10)?
 //        node tests/helge.js auswerten <Ausgabe> …     Tabelle über mehrere Läufe
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
@@ -21,9 +22,9 @@ function auswerten(rows){const ord=['freund','freund-heer','helge','helge-heer',
 if(MODE==='auswerten'){const rows=[];for(const f of process.argv.slice(3))for(const l of fs.readFileSync(f,'utf8').split('\n'))if(l.startsWith('P {'))rows.push(JSON.parse(l.slice(2)));auswerten(rows);return}
 const FAELLE=(process.argv[4]||'').split(',').filter(Boolean),STUFE=process.argv[5]||'hard',SAAT=+(process.env.SAAT||0),TABS=+process.env.TABS||2;
 if(!N||!['partien','kampf'].includes(MODE)||(MODE==='partien'&&(!FAELLE.length||FAELLE.some(f=>!['freund','freund-heer','helge','helge-heer','freund-spaet','helge-spaet','helga-heer'].includes(f))||N*FAELLE.length>100))){console.log('Aufruf: partien <Partien je Fall> <freund,freund-heer,helge,helge-heer,helga-heer,freund-spaet,helge-spaet> <Stufe> (höchstens 100) | kampf <Kämpfe je Punkt> | auswerten <Dateien>');process.exit(1)}
-const VOR=()=>{UI.sim=true;HELGE_P=0;window.HELGA='Helga – Magierin in Weiß, tätowierter Streifen, Enzian, wortkarg, rotes Kapuzengewand, neugierig, mit goldenem Schmuck, uralt, Kristallgleve und zwei Katern';window.__saat=s=>{let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}};
+const VOR=()=>{UI.sim=true;HELGE_P=0;window.HELGA='Helga – uralte Magierin vom Inn, in Weiß mit goldenem Schmuck, rotem Kapuzengewand, Enzian und tätowiertem Streifen, wortkarg, neugierig, mit Brille, Bart, Kristallgleve, Skateboard und Katern';/* höchstens 200 Zeichen (cleanName), sonst fehlt die letzte Eigenheit */window.__saat=s=>{let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}};
 (async()=>{const b=await chromium.launch(),t0=Date.now(),fehler=[];
- async function seite(){const pg=await b.newPage();pg.on('pageerror',e=>fehler.push(e.message));await pg.goto(require('url').pathToFileURL(path.join(__dirname,'../index.html')).href);await pg.waitForTimeout(300);await pg.evaluate(VOR);return pg}
+ async function seite(){const pg=await b.newPage();pg.on('pageerror',e=>fehler.push(e.message));await pg.goto(require('url').pathToFileURL(path.join(__dirname,'../index.html')).href);await pg.waitForTimeout(300);await pg.evaluate(VOR);if(process.env.ECHSE)await pg.evaluate(n=>{TRAITS.find(t=>t.t==='Echsenwesen').st.att=n},+process.env.ECHSE);return pg}
  if(MODE==='partien'){const code=fs.readFileSync(path.join(__dirname,'mensch-modell.js'),'utf8'),jobs=[],res=[];for(let k=0;k<N;k++)for(const f of FAELLE)jobs.push([f,SAAT+k]);let next=0;
   await Promise.all(Array.from({length:TABS},async()=>{const pg=await seite();
    await pg.evaluate(code=>{window.MENSCH_MON=6;window.MENSCH_REF=0.7;(0,eval)(code);
