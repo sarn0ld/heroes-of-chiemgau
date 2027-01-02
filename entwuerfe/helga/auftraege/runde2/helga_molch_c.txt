@@ -1,0 +1,18 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Das ERSTE beigefügte Bild ist der bisherige Entwurf von Helga: dieselbe Figur, dieselbe Haut, derselbe silberne Zopf, das rote Kapuzengewand mit Goldborte über dem weißen Gewand, der goldene Stirnreif über der Kapuze, der Enzian, die vielen Goldketten, Ringe und Armreife, die Kristallgleve auf dem Rücken, derselbe tätowierte Streifen über den Augen, gleicher Malstil, gleicher Bildausschnitt, Blick nach rechts. Das ZWEITE ist Helge, ihr Gegenstück aus demselben Spiel (nur zum Vergleich: so herrlich überladen soll auch sie sein). Anatomisch korrekt: genau zwei Arme, zwei Hände.
+
+Ändere Folgendes:
+- Sie trägt jetzt zusätzlich eine BRILLE: goldgefasste Lesebrille mit zwei runden Gläsern, tief auf der Schnauze sitzend, an einer feinen goldenen Brillenkette; sie schaut darüber hinweg. Der tätowierte Augenstreifen bleibt gut sichtbar.
+- Sie trägt jetzt zusätzlich einen BART: zwei lange, silbrig schimmernde Bartfäden, die wie bei einem weisen alten Wels oder Drachen links und rechts vom Maul herabhängen, mit kleinen Goldperlen an den Enden, dazu ein schmaler silberner Kinnbart.
+- Breiter Ledergürtel, vollgestopft mit Taschen, Schriftrolle, kleinem Buch, Beutel und Anhängern.
+- Ausdruck sympathischer: trocken und wortkarg mit geschlossenem Mund, aber warme, kluge, neugierige Augen und ein kaum sichtbares Schmunzeln in einem Mundwinkel – wie eine uralte Großtante, die alles schon gesehen hat und einen trotzdem mag. Nicht zornig, keine Zunge, keine Zähne.
+- Die zwei bisherigen Katzen (schwarz-weiß und orange) kommen NICHT mehr vor. Stattdessen zwei ganz andere Kater mit anderer Haltung: Ein riesiger, sehr flauschiger grauer Langhaarkater liegt quer über ihren Schultern wie ein Pelzkragen und schläft fast. Ein kleiner, struppiger, braun getigerter Kater mit eingerissenem Ohr sitzt aufrecht in ihrem Arm und angelt mit einer Pfote nach den Goldketten.
+
+Helga ist ein Bergmolch-Wesen: glatte blaugraue, marmorierte Haut ohne Schuppen, orange Kehle, goldene Augen. Das Gesicht gut beleuchtet, damit es unter der Kapuze auch klein gut zu erkennen ist.
+
+Bild: helga_molch_c
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).

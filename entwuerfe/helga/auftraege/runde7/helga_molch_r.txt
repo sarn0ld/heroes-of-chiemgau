@@ -1,0 +1,20 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Schatten.
+
+Das ERSTE beigefügte Bild ist Helga, ein Bergmolch-Wesen. Sie bleibt dieselbe: Gesicht, trockener Blick, Haut, goldene Lesebrille mit Kette, Bartfäden, silberner Zopf, rote Kapuze mit Stirnreif und Enzian, Goldketten, Ringe, weißes besticktes Gewand, rotes Kapuzengewand, weibliche Figur, Kristallgleve hinten auf dem Rücken (Klinge rechts oben), alle drei Kater, Skateboard, gleicher Malstil.
+Das ZWEITE Bild (Stefan) ist NUR die Vorgabe für Bildausschnitt und Größe: Brustbild, großer Kopf, breite Schultern, die Figur füllt das Quadrat in Breite UND Höhe fast ganz aus. Von ihm nichts anderes übernehmen.
+
+Das Problem des ersten Bildes: Helga ist zu klein und zu schmal im Bild. Male sie neu als KOMPAKTES, BREITES BRUSTBILD:
+- Ausschnitt nur vom Kopf bis zum Gürtel, der untere Bildrand schneidet die Figur gerade ab. Kein Rock, keine Hüfte, keine Taschen unterhalb des Gürtels.
+- Kopf mit Kapuze deutlich größer, etwa ein Drittel der Bildbreite; das Gesicht ist der Blickfang.
+- Der cremeweiße, mürrische Plüschkater liegt ganz flach und breit auf der Kapuze, Kopf auf den Pfoten, und braucht wenig Höhe.
+- Der rote Umhang fällt breit über ausladende Schultern; der graue Langhaarkater liegt lang ausgestreckt quer über beide Schultern, Kopf links, buschiger Schwanz rechts weit außen. So reicht die Figur von der linken bis zur rechten Bildkante.
+- Der faltige Nacktkater liegt eingewickelt in der Beuge des im Bild rechten Arms, von diesem einen Arm gehalten.
+- Der im Bild linke Arm ist angewinkelt, Ellbogen nach außen. Das Skateboard steht schräg hochkant an ihrer Seite, das obere Ende reicht links bis auf Brusthöhe, das untere Ende wird vom Bildrand abgeschnitten: Die Hand hält es lässig von außen in der Mitte an der langen Kante, Finger sichtbar.
+- Skateboard richtig gebaut: Dem Betrachter zugewandt ist die UNTERSEITE aus hellem, abgewetztem Holz; nur dort sitzen zwei Metallachsen mit je zwei hellen Rollen. Die schwarze, raue Oberseite zeigt zu ihrem Körper und hat NIEMALS Rollen.
+- Anatomisch korrekt: genau zwei Arme, zwei Hände, genau drei Kater; nichts schwebt.
+
+Bild: helga_molch_r
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).
