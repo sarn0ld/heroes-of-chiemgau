@@ -39,6 +39,7 @@ Alle Skripte laufen im Ordner `heroes-of-chiemgau/` und brauchen Playwright mit 
 | `node tests/bgl-umfeld.js [Aufbauten]` · `node tests/bgl-umfeld.js verlauf <2\|3\|4\|t> <Partien>` | Ursachensuche dazu: Umfeld je Startort (Minen, Funde, Kreaturen, neutrale Städte, Gegner in Tagesmärschen über die Wegsuche des Spiels) bzw. Verlauf je Startort (Stärke, Städte, Minen, Gold je Tag, erste weitere Stadt, Kämpfe aus dem Kampfprotokoll) | ≈ 10 s · ≈ 30 s je 60 |
 | `node tests/duell.js 25 "" stronghold-kingdom,kingdom-stronghold` | Fraktionen gegeneinander in ganzen Partien (Chiemgau, normal), Siege je Paarung. Vergleichsläufe: `SET="<JavaScript>"` (Stellschraube vor den Partien), `SAAT=1000` (gleiche Karte und Helden in jedem Lauf – Varianten paarweise vergleichbar), `TABS=2` | ≈ 75 s je 100 Partien bei zwei Läufen nebeneinander |
 | `SAAT=1000 node tests/voelker-verlauf.js 16 covenant-kingdom,kingdom-covenant,…` | ganze Partien wie `duell.js` (gleiche Saat = gleiche Partie), dazu der Verlauf je Volk: Stärke, Städte, Minen, Einkommen an Tag 8/15/22/29, Kämpfe gegen Kreaturen und deren Verluste, erweckte Skelette, Gebäudetage (`AUS=<datei.json>`). Andere Spielweise je Volk `ST='{"covenant":{"jagd":[5,1500,0.4]}}'` (Liste in `tests/voelker-strategie.js`), `ST_NUR=0` nur für Platz 1; andere Werte `U_SET="U.ogrk.grow=3"`; `STUFE=brutal` beide Seiten als Computer dieser Stufe; `SEITE=` andere Fassung | ≈ 70 s je 96 Partien bei zwei Läufen nebeneinander |
+| `SAAT=1000 node tests/voelker-berg.js 64 normal` | alle vier Völker in einer Partie auf „Hinterm Berg“ (normal oder brutal, bis Tag 100): Siege, Anteil an der Stärke aller je Woche, Skelette, Tag des Pass-Bosses; Partienzahl am besten 64 (Völker, Helden, Täler reihum), `U_SET=` wie oben; 64 Partien ≈ 2–3 min |
 | `node tests/voelker-kampf.js 100 [Phasen] [Paare]` | Kampfkraft der Völker je Gold, je Woche Nachwuchs und je angezeigter Stärke, ohne Karte, Aufbau, Zauber und Nekromantie (Phasen `start,früh,mittel,spät`; `ST`, `U_SET` wie oben) | ≈ 20–60 s |
 | `node tests/kriegsgeschrei.js kampf 400 [Phasen] [Gegner]` · `node tests/kriegsgeschrei.js partien 100` | Kriegsgeschrei der Horde mit 0, 1, 2, 3 Runden oder im ganzen Kampf: reine Kampfduelle bei gleich guten Helden (Siege, Wert des Bonus in Truppen) bzw. Schaden je Einheit und Runde in ganzen Partien. Ändert das Spiel nicht | ≈ 3 min · ≈ 1 min |
 | `node tests/kampagne-stefan.js 100 <2\|3\|5\|raben> [Runden]` | Kampagnenkapitel mit Stefan samt Zielen (Tatort und Gars, Amulett und Trostberg, Finale beider Kampagnen); jeder Kampf mit einer Horden-Seite wird zusätzlich mit 1 und 2 Runden Kriegsgeschrei nachgekämpft. `SAAT=`, `SET=` | ≈ 20–80 s |
@@ -292,12 +293,37 @@ und Einkommen (`STUFE=brutal`), 480 Partien je Fassung, dieselben Karten:
 **Nur die Nekromantie, Oger unverändert** (normal; Partien mit Grabesbund aus dem Lauf mit 16 %, die anderen Paarungen aus den 2 400 von oben, die berührt die Regel nicht):
 Königreich 48,6 ±3,5, Grabesbund 51,7 ±4,7, Horde 51,9 ±3,5, Bergelfen 47,7 ±3,5 %. Der stärkere Grabesbund holt die Horde schon allein zurück.
 
+**Wird der Grabesbund später stark?** (Frage des Spielers, 2.1.2027) Chiemgau, die 2 400 Partien auf „normal“ mit heutigen Regeln, Siege je nach Länge der Partie:
+
+| Ende an Tag | Grabesbund | Horde | Königreich | Bergelfen |
+|---|---|---|---|---|
+| bis 17 | 23 % | 72 % | 55 % | 53 % |
+| 18–24 | 36 % | 57 % | 54 % | 54 % |
+| 25–35 | 47 % | 52 % | 50 % | 51 % |
+| 36–59 | 52 % | 54 % | 45 % | 49 % |
+
+**„Hinterm Berg“** (`tests/voelker-berg.js`; alle vier Völker in einer Partie, jeder gegen jeden, bis Tag 100; 128 Partien je Zelle, Saaten 1000 und 2000, ±8). Siege, in offenen Partien zählt der Stärkste am Ende; fair sind 25 %:
+
+| Volk | normal heute | normal 15 % | brutal heute | brutal 15 % |
+|---|---|---|---|---|
+| Königreich | 29 % | 24 % | 24 % | 23 % |
+| Grabesbund | 30 % | 28 % | 26 % | 25 % |
+| Horde | 23 % | 24 % | 23 % | 26 % |
+| Bergelfen | 18 % | 23 % | 27 % | 27 % |
+
+- **Seine Schwäche ist der Anfang.** In allen vier Messungen hat er an Tag 7 den kleinsten Anteil an der Stärke aller (21–22 %, Bergelfen 27–30 %) und holt bis etwa Tag 35–49 zum Durchschnitt auf. Auf „Hinterm Berg“, wo die Pässe
+  frühe Angriffe verhindern, ist er schon heute ausgeglichen; auf der offenen Chiemgau-Karte verliert er vor allem kurze Partien.
+- **Ob er spät klar davonzieht, ist nicht belegt.** Anteil an Tag 56: 25 und 34 % (heute, normal und brutal), 27 und 25 % (15 %). Die 34 % wiederholen sich mit mehr Skeletten nicht, und so spät laufen auf „brutal“ nur noch gut 50 von 128 Partien.
+- Mehr Skelette ändern auf „Hinterm Berg“ nichts Messbares (gepaart −1,6 ±7,4 Punkte, 256 Partien), machen ihn dort also auch nicht zu stark.
+- Auf Chiemgau (normal) helfen sie auch früh: Anteil an der Stärke beider Seiten an Tag 8 44 → 47 %, Siege in Partien bis Tag 24 etwa 34 → 43 %. Zähere Skelette, Ghule und Schemen (Leben 6/15/18 → 8/18/21, aufgewertet ähnlich) treffen den
+  Anfang genauer (Tag 8 49 %, Siege in jeder Länge 54–56 %), ändern aber auch die untoten Kreaturen auf allen Karten und damit die Kampagnen.
+
 - **Empfehlung:** nur die Nekromantie auf 15–16 %, die Oger lassen. Auf „normal“ liegen dann alle vier zwischen 48 und 52 %, auf „brutal“ ändert sich fast nichts, und die Horde wird dort nicht weiter geschwächt.
   Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte). Die Bergelfen auf „brutal“ vor ihrer Veröffentlichung getrennt ansehen.
 - **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
   Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).
 - **Beim Umsetzen anpassen:** `killed*0.12` in `battle()`, `grow` von `ogrk`/`ogrk2`, dazu Helges Nachschlagewerk (`helge-bot/nachschlagewerk.js` sucht `killed*0.12`) und sein Wissen neu bauen. Wolpis Daten enthalten beides nicht.
-- **Grenzen:** nur normal und brutal, nur Chiemgau, nur 1 gegen 1, beide Seiten vom Computer gespielt. Ein Mensch, der gezielt Skelette sammelt, könnte vom Zuschlag mehr haben als der Computer; im Lauf mit Jagd und 16 % (96 Partien) war das nicht zu sehen.
+- **Grenzen:** nur normal und brutal, nur Chiemgau 1 gegen 1 und „Hinterm Berg“ zu viert, alle Seiten vom Computer gespielt. Ein Mensch, der gezielt Skelette sammelt, könnte vom Zuschlag mehr haben als der Computer; im Lauf mit Jagd und 16 % (96 Partien) war das nicht zu sehen.
 
 ### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
 
