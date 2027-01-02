@@ -2703,6 +2703,15 @@ T('wbg: Startgold des Südens – im 1 gegen 1 je Stufe, Abzug nur für Computer
   for(const k of ['easy','normal','hard','brutal'])o[k]=[d(${P([[1,0],[2,1]])},k),d(${P([[1,1],[2,0]])},k)].join();
   __start({map:'wasserburg',diff:'normal',players:${P([[1,0],[1,1],[2,1],[2,1]])}});o.d22=G.players.slice(2).reduce((t,p)=>t+p.res.gold,0);o.brutal0=BRUTAL_GOLD;return o})()`);
  eq(JSON.stringify(r),JSON.stringify({easy:'8500,21500',normal:'5000,10000',hard:'10000,7000',brutal:(r.brutal0-5000)+',7000',d22:25000,brutal0:r.brutal0}),'Startgold Süd (Computer, Mensch)')});
+T('brutal mit Computer-Partnern: 40 % mehr Zusatztruppen für die Gegner im Süden – nur Wasserburg 2 gegen 2 und hh 3 gegen 3, nur auf brutal',async pg=>{
+ const r=await pg.evaluate(()=>{const o={},pl=(spec,diff)=>spec.map(([team,ai],i)=>({ai:!!ai,fac:team===1?'kingdom':'covenant',team,...(ai?{diff}:{hero:['Juli','Arne','Stefan','David'][i],name:['Juli','Arne','Stefan','David'][i]})}));
+  /* gleiche Saat mit und ohne Zuschlag: der Unterschied je Spieler und Trupp */
+  const u=(map,spec,diff)=>{const L=f=>{const b=BRUTAL_TEAM;BRUTAL_TEAM=f;campSeeded(77,()=>__start({map,diff,players:pl(spec,diff)}));BRUTAL_TEAM=b;return G.players.map((p,i)=>G.heroes.find(h=>h.owner===i).army.map(s=>s?s.n:0))},a=L(0),z=L(BRUTAL_TEAM);return z.map((x,i)=>x.map((n,j)=>n-a[i][j]).join('/').replace(/(\/0)+$/,'')).join(' ')};
+  const W2=[[1,0],[1,1],[2,1],[2,1]],H3=[[1,0],[1,1],[1,1],[2,1],[2,1],[2,1]];
+  o.wbg=u('wasserburg',W2,'brutal');o.hh=u('hh',H3,'brutal');o.schwer=u('wasserburg',W2,'hard')+' | '+u('hh',H3,'hard');
+  o.einzeln=u('wasserburg',[[1,0],[2,1]],'brutal');o.freunde=u('wasserburg',[[1,0],[1,0],[2,1],[2,1]],'brutal');o.sued=u('wasserburg',[[1,1],[1,1],[2,0],[2,1]],'brutal');o.hh22=u('hh',W2,'brutal');o.andere=u('chiemgau',W2,'brutal');return o});
+ const p='12/6/3/1';eq(r.wbg,`0 0 ${p} ${p}`,'Wasserburg 2 gegen 2');eq(r.hh,`0 0 0 ${p} ${p} ${p}`,'hh 3 gegen 3');eq(r.schwer,'0 0 0 0 | 0 0 0 0 0 0','schwer unverändert');
+ for(const k of ['freunde','sued','hh22','andere'])eq(r[k],'0 0 0 0',k+': kein Zuschlag');eq(r.einzeln,'0 0','1 gegen 1: kein Zuschlag')});
 T('wbg: Einrichtung bietet die Karte an, du spielst Königreich in der Altstadt',async pg=>{
  const r=await pg.evaluate(async()=>{A.ng('solo');await sleep(100);A.ngHeroNext();await sleep(150);const opt=!!document.querySelector('input[name=map][value=wasserburg]');document.querySelector('input[name=map][value=wasserburg]').checked=true;A.ngMapNext();await sleep(150);
   const hint=document.getElementById('modal').innerText;A.ngPlayersNext();await sleep(600);return {opt,hint,map:G.map,f:G.players.map(p=>p.f),start:G.objs.find(o=>o.type==='town'&&o.owner===0&&o.cap).name}});
