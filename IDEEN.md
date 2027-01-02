@@ -267,6 +267,7 @@ Noch nicht geplant oder gebaut; nicht ohne Wunsch des Spielers beginnen.
 **Noch offen (Spieler):**
 
 - **Eine Frau für Helge – „Helga“ (Arbeitsname):** Die Elfinnen sind als Gegenstücke zu den fünf Freunden angelegt. Helga könnte alle Eigenschaften der neuen Elfenhelden in sich versammeln und so ein genauso ironisch gemeinter D&D-Superheld wie Helge werden. Freundin, Gegenspielerin oder beides: Der Spieler neigt zu „erst Gegnerin, dann Freundin, am Ende trennen sich die Wege“, lässt es aber ausdrücklich noch offen. Helges Herkunft im Bot („keine Frau“) dürfte dafür geändert werden.
+- **Helgas Aussehen (Entwürfe 2.1.2027, nichts eingebaut, Auswahl offen):** `entwuerfe/helga/` (`vergleich.webp`, `vergleich2.webp`, Malaufträge in `auftraege/`). Der Spieler schwankt zwischen Bergmolch (wirkt sympathischer) und Feuersalamander (seine Idee). Ihre Kater dürfen nicht aussehen wie die von Fenja. Was Freunde und Elfen gemeinsam haben, soll sie auch bekommen: **Brille** (Arne – Zuzanne, Tobi; +2 Wissen), **Bart** (Juli, Stefan – Patrick; +1 Angriff) und der Beruf **Magier** (David – Leo, Lina, Tobi, Tobis Mutter). Damit 14 statt der gemessenen 11 Punkte; in dieser Fassung noch nicht gemessen.
 
 **Nachgesehen (1/2027):**
 
