@@ -1,0 +1,17 @@
+Erzeuge mit deinem Bildgenerierungs-Werkzeug das unten genannte Bild für ein Fantasy-Strategiespiel. Ein Bild, als PNG, quadratisch (mindestens 1024×1024), mit transparentem Hintergrund. Ändere keine Dateien, schreibe keinen Code.
+
+Stil: Hochauflösende, detailreiche digitale Fantasy-Malerei im Stil klassischer Strategiespiel-Artworks: gemalt wie Gouache/Öl, feine Texturen, warmes Licht, satte Farben, klare Silhouette. Ein einzelnes Motiv, zentriert, vollständig sichtbar (nichts abgeschnitten, ringsum etwas Rand), transparenter Hintergrund, keine Schrift, kein Rahmen, kein Boden, kein Bodenschatten.
+
+Die beigefügten Bilder: Das ERSTE ist Helga, ein uraltes Bergmolch-Wesen, in der Fassung, die dem Auftraggeber am besten gefällt – Gesicht, trockener Blick, Haut, Kleidung, Brille, Bartfäden, Zopf und Malstil sind der Maßstab. Das ZWEITE zeigt dieselbe Figur mit den richtigen drei Katern (die getigerte Katze aus dem ersten Bild entfällt). Das DRITTE ist Helge, ihr Gegenstück: Vorbild für Größe und Machart des Skateboards.
+
+Immer gleich: rote Kapuze mit goldenem Stirnreif und Enzian, weißes besticktes Gewand, rotes Kapuzengewand, Goldketten, Ringe, goldene Lesebrille mit Kette, silberne Bartfäden, silberner Zopf, tätowierter Augenstreifen, Kristallgleve, voller Gürtel mit kleiner Flussmuschel. Genau drei Kater: ein großer grauer Langhaarkater schlafend um die Schultern, ein cremeweißer mürrischer Plüschkater oben auf der Kapuze, ein faltiger grauer Nacktkater mit großen Ohren.
+Skateboard: schlicht und gebraucht wie das von Helge, dunkles Brett mit Kratzern, normale helle Rollen, NICHT verziert, NICHT übergroß (höchstens so lang wie ihr Oberkörper), sofort als Skateboard zu erkennen.
+Figur: natürliche weibliche Formen mit etwas vollerer Oberweite, weich fallender Stoff mit Falten (kein glatter Panzer, kein Korsett), hochgeschlossen, geschmackvoll, nicht anzüglich. Anatomisch korrekt: genau zwei Arme, zwei Hände. Natürliche, lockere Haltung, nichts wirkt aufgeklebt.
+Gesicht: trocken, wortkarg, klug; Mund geschlossen, KEIN breites Grinsen.
+
+Diese Fassung:
+Neue Haltung: Sie trägt das Skateboard lässig unter den linken Arm geklemmt, hochkant, Rollen nach außen zum Betrachter. Mit der anderen Hand hält sie die Gleve aufrecht wie einen Wanderstab. Der Nacktkater schaut mit Kopf und Pfoten aus einer großen Umhängetasche vor ihrem Bauch. Gesicht wie im ersten Bild, der Kopf etwas mehr nach rechts gedreht.
+
+Bild: helga_molch_j
+
+Nenne am Ende den Pfad der PNG-Datei in einer Zeile genau im Format NAME: PFAD (NAME wie oben).
