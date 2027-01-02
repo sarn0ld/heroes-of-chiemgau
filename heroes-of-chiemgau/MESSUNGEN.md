@@ -275,7 +275,7 @@ nicht, fiel in den 128 Partien aber zufällig 57:43 aus. Abstand zwischen stärk
 - **Empfehlung:** das Paket. Die Werte der Einheiten bleiben gleich (also auch Stärkeanzeige und Kreaturen auf der Karte), nur der Nachschub der Oger und die Zahl der Skelette ändern sich.
 - **Kampagnen:** Alle 14 Kapitel (beide Kampagnen, Tutorial) entstehen mit 3 Ogern gleich, nur in Kapitel II der ersten Kampagne stehen zu Beginn in Gars 3 statt 4 Oger zum Anwerben. Die Nekromantie wirkt dort während des
   Spiels (Gegner vom Grabesbund). **Vor dem Veröffentlichen messen:** Kampagnen (`kampagne-sim.js`, `kampagne-finale.js`, `kampagne-stefan.js`, `kampagne2-sim.js`) und Schwierigkeit (`schwierigkeit.js`).
-- **Beim Umsetzen anpassen:** `killed*0.12` in `battle()`, `grow` von `ogrk`/`ogrk2`, dazu Helges Nachschlagewerk (`helge-bot/nachschlagewerk.js` sucht `killed*0.12`) und Wolpis Daten (`telegram-bot/daten-bauen.js`).
+- **Beim Umsetzen anpassen:** `killed*0.12` in `battle()`, `grow` von `ogrk`/`ogrk2`, dazu Helges Nachschlagewerk (`helge-bot/nachschlagewerk.js` sucht `killed*0.12`) und sein Wissen neu bauen. Wolpis Daten enthalten beides nicht.
 - **Grenzen:** nur normal, nur Chiemgau, nur 1 gegen 1, beide Seiten vom Computer gespielt. Ein Mensch, der gezielt Skelette sammelt, könnte vom Zuschlag mehr haben als der Computer; im Lauf mit Jagd und 16 % (96 Partien) war das nicht zu sehen.
 
 ### Kampagnen mit Stefan: Kriegsgeschrei eine gegen zwei Runden (1.1.2027, nach der Umstellung)
